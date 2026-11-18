@@ -178,6 +178,10 @@ media/<file> and media/<file>.yaml                an image, audio or video file 
 Directory and file names are a convenience. What identifies a collection, deck or note is the `id`
 inside its file.
 
+To see what the folder holds without opening every file, run
+`node .hondicard/validate.mjs --outline [directory]`: every collection and deck, and each note's
+stage, type, first line and file, for the folder or one collection or deck directory of it.
+
 Every path in this guide is relative to this folder, which may be one folder of a larger
 repository. The validator checks the folder that holds it, wherever it is run from, and names files
 by their path from there: from the root of such a repository, run
@@ -280,7 +284,38 @@ where it is; `both` makes the two. A mask asked to be found needs a `label` (a `
 will do) and the note a second hidden mask.
 
 Beside `type`, a note may say `stage: warmUp` or `stage: mastery`, which is where it sits in its
-deck: a deck brings in its new cards stage by stage. Leave `stage` out for an ordinary note.
+deck (see Learning paths). Leave `stage` out for an ordinary note.
+
+### Learning paths
+
+A deck can require other decks: a learner gets its new cards once they have passed the decks it
+requires. In `deck.yaml`:
+
+```yaml
+name: Kinematics
+config:
+  # How many new cards a day the deck introduces.
+  maxNewPerDay: 10
+  # The percentage of the deck's cards a learner has to have learned to pass it; 80 if left out.
+  passThreshold: 70
+prerequisites:
+  - 0b4e7c1a-2d3f-4a5b-8c6d-7e8f9a0b1c2d # Vectors
+  - 1c5f8d2b-3e4a-4b6c-9d7e-8f9a0b1c2d3e # Algebra
+```
+
+`prerequisites` lists decks by their `id`, which must exist: a deck of this folder, or of the
+workspace the folder is imported into. Give a deck you have just added its id with
+`--assign-ids` before naming it here. Write the deck's name in a comment after each id, as the
+export does; the check warns where the comment and the id name different decks.
+
+Within a deck, a note's `stage` decides when its new cards come:
+
+- `warmUp`: first. Familiarity that the rest builds on.
+- `core`, every note's unless it says otherwise: once the deck's Warm-up is passed.
+- `mastery`: once Core is passed. Mastery is the deck's exam: a deck with Mastery notes is passed
+  on those alone, so make them the questions that show the concept is understood.
+
+Reviews are never held back, only new cards.
 
 ### Text
 
