@@ -1,0 +1,40 @@
+id: 8ba7cb5b-790a-4af2-88d1-7995b4225ca1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A layer $W\mathbf{x} + \mathbf{b}$ turns vectors of 768 numbers into vectors of 3,072 numbers,
+    as the first half of GPT-2's feed-forward block does. How many parameters (weights and biases)
+    does it have?
+  choices:
+    - text: '2,362,368'
+      isCorrect: true
+    - text: '2,359,296'
+      isCorrect: false
+    - text: '2,360,064'
+      isCorrect: false
+    - text: '3,840'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** one weight for every (output, input) pair, plus one bias per output.
+
+    **Step by step:**
+
+    1. $W$ has one row per output and one column per input: $3072 \times 768$.
+    2. Weights: $3072 \cdot 768 = 2{,}359{,}296$.
+    3. $\mathbf{b}$ has one entry per output: $3{,}072$.
+    4. Total: $2{,}359{,}296 + 3{,}072 = 2{,}362{,}368$.
+
+    **Why the others are tempting:**
+
+    - 2,359,296 counts the weights and forgets the bias.
+    - 2,360,064 adds a bias per *input* (768) instead of per output.
+    - 3,840 is $768 + 3072$: adding the sizes instead of multiplying them, as if each input had one
+      weight.
+
+    **Where you'll meet it again:** counting $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$
+    layer by layer is how you add up an LLM's parameter count. Weight matrices like this one hold
+    most of them.
+
+    > 🔙 **Refresher:** $W\mathbf{x}$ needs as many columns in $W$ as entries in $\mathbf{x}$, and
+    > gives one output per row.

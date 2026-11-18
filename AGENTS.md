@@ -56,13 +56,19 @@ bold label so the eye can jump; use the labels below and no others, so the decks
    with real small numbers. Never chain steps with arrows (`→`) on one line: write each step as a
    sentence or a row that says what happens. Show the arithmetic.
 4. **Reading the formula**: when there is a formula, name every symbol in it, one per bullet.
-5. **Why it exists**: the problem it solves, or what broke before it.
+5. **Why it exists**: the problem it solves, or what broke before it. **Why it matters** instead,
+   when the point is a consequence rather than an origin.
 6. **Where you'll meet it again**: one or two sentences tying it to a later deck, ideally to LLMs.
 7. **Watch out**: a common misconception or trap, when there is a real one.
 8. **🔙 Refresher**: a quote block (`> 🔙 **Refresher:** …`) restating a prerequisite in a line or
    two, wherever the note leans on an earlier deck.
 
-Aim for 80 to 220 words. Longer means the note asks for more than one thing: split it.
+Two more labels, for their own situations: **Where the analogy breaks**, right after an analogy, and
+**Why the others are tempting**, which ends every quiz's explanation and takes the wrong options one
+by one: the mistake that makes each look right, and why it is wrong.
+
+Aim for about 150 words of prose (formulas and tables not counted), 220 at most. Longer means the
+note asks for more than one thing: split it.
 
 ### The kinds of notes
 
@@ -99,7 +105,19 @@ Every deck uses all three stages, and its new cards come in that order:
 - Every symbol is defined in the note that uses it, and follows `PATH.md`'s notation.
 - Numbers in examples are small and come out exactly, or are rounded to two decimals and say so.
 - Emoji only as the 🔙 refresher marker, and at most one elsewhere in a note when it helps memory.
-- Never invent facts, citations, dates or numbers. If you are not sure, leave it out.
+- Never invent facts, citations, dates or numbers. If you are not sure, leave it out. Compute every
+  number you write (`python3 -c …`), and hedge a claim that is a widely held view rather than a fact
+  ("researchers have argued …").
+- Name a KL divergence's direction in words every time: $D_{\mathrm{KL}}(p \,\|\, q)$ is "the KL
+  divergence of q from p", the first argument being the true distribution that provides the weights.
+
+### Markdown traps
+
+- Never let an inline formula `$…$` wrap across a line break in the YAML: it stops being a formula.
+- A wrapped prose line that starts with `- `, `1. ` or `0.` becomes a list item. Reflow the line.
+- In a cloze, a gap ends at the first `}}`. When a formula inside a gap ends in a brace, put a space
+  before the gap closes (`{{c1::$\mathbf{b} $}}`), or put the gap around the whole formula with its
+  dollars.
 - A question makes sense without the deck's name beside it: "In a neural network, what is a
   *weight*?", not "What is a weight?".
 

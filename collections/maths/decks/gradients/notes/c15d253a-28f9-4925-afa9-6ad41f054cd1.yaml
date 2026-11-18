@@ -1,0 +1,46 @@
+id: c15d253a-28f9-4925-afa9-6ad41f054cd1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch
+    x = torch.tensor(3.0, requires_grad=True)
+    y = x**2 + 2*x
+    y.backward()
+    print(x.grad)
+    ```
+  choices:
+    - text: '`tensor(8.)`'
+      isCorrect: true
+    - text: '`tensor(15.)`'
+      isCorrect: false
+    - text: '`tensor(6.)`'
+      isCorrect: false
+    - text: '`None`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `requires_grad=True` tells PyTorch to record every operation on `x` in a
+    computation graph. `y.backward()` walks that graph backwards with the chain rule and stores
+    $\frac{dy}{dx}$ in `x.grad`.
+
+    **Say it:** `y.backward()` is "y dot backward", "backprop from y".
+
+    **Step by step:**
+
+    1. Forward: $y = 3^2 + 2 \cdot 3 = 15$.
+    2. By hand: $\frac{dy}{dx} = 2x + 2$.
+    3. At $x = 3$: $2 \cdot 3 + 2 = 8$. PyTorch prints `tensor(8.)`.
+
+    **Where you'll meet it again:** every training loop calls `loss.backward()`, then lets the
+    optimiser use each parameter's `.grad`. PyTorch *adds* new gradients into `.grad`, which is why
+    loops call `optimizer.zero_grad()` before each backward pass.
+
+    **Watch out:**
+
+    - `tensor(15.)` is the value of `y`, not its derivative.
+    - `tensor(6.)` is $2x$ alone: it forgets the derivative of $2x$, which is $2$.
+    - `None` is what `x.grad` holds *before* `backward()` runs, or for a tensor created without
+      `requires_grad=True`.

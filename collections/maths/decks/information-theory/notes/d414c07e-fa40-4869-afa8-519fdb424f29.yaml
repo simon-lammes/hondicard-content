@@ -1,0 +1,37 @@
+id: d414c07e-fa40-4869-afa8-519fdb424f29
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Training changes the model $q$, while the data distribution $p$ stays fixed. Minimising the
+    cross-entropy $H(p, q)$ is therefore the same as minimising which quantity?
+  choices:
+    - text: '$D_{\mathrm{KL}}(p \,\|\, q)$'
+      isCorrect: true
+    - text: '$D_{\mathrm{KL}}(q \,\|\, p)$'
+      isCorrect: false
+    - text: 'The entropy of the data, $H(p)$'
+      isCorrect: false
+    - text: 'The entropy of the model, $H(q)$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** cross-entropy is unavoidable surprise plus the model's extra surprise. The
+    unavoidable part belongs to the data, so training can only shrink the extra.
+
+    **Say it:** $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$ is "H of p and q equals H of p plus KL
+    of p and q".
+
+    **Step by step:**
+
+    1. By definition, $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$.
+    2. Rearranged: $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$.
+    3. $H(p)$ does not involve $q$, so it is a constant during training.
+    4. Lowering $H(p, q)$ by some amount lowers $D_{\mathrm{KL}}(p \,\|\, q)$ by exactly that amount.
+
+    **Why the others are tempting:**
+
+    - $D_{\mathrm{KL}}(q \,\|\, p)$ looks the same, but KL is not symmetric. It is a different
+      objective, and it would need probabilities from the true $p$, which we do not have.
+    - $H(p)$ is fixed by the data; no model can change it.
+    - $H(q)$: a model can be very sure of itself (low entropy) and still be wrong, which
+      cross-entropy punishes.

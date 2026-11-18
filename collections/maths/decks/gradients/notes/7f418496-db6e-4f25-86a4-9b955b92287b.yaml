@@ -1,0 +1,38 @@
+id: 7f418496-db6e-4f25-86a4-9b955b92287b
+type: flashcard
+stage: mastery
+content:
+  front: 'For $L = (\mathbf{w} \cdot \mathbf{x} - y)^2$ with $\mathbf{w} = (1, 2)$, $\mathbf{x} = (3, 1)$ and $y = 4$, what is $\nabla_{\mathbf{w}} L$?'
+  back: '$(6,\ 2)$'
+  explanation: |-
+    **In plain words:** a prediction $\mathbf{w} \cdot \mathbf{x}$, a target $y$, and the squared
+    miss as the loss. The chain rule splits it in two: how the loss reacts to the prediction, times
+    how the prediction reacts to the weights.
+
+    **Say it:** "L equals w dot x minus y, squared". $\nabla_{\mathbf{w}} L$ is "grad of L with
+    respect to w".
+
+    **Step by step:**
+
+    1. Prediction: $\hat{y} = \mathbf{w} \cdot \mathbf{x} = 1 \cdot 3 + 2 \cdot 1 = 5$.
+    2. Error: $\hat{y} - y = 5 - 4 = 1$, so $L = 1$.
+    3. Outer link, $L = (\text{error})^2$: $\frac{\partial L}{\partial \hat{y}} = 2 \cdot \text{error} = 2$.
+    4. Inner link, $\hat{y} = \mathbf{w} \cdot \mathbf{x}$: $\nabla_{\mathbf{w}}\, \hat{y} = \mathbf{x} = (3, 1)$.
+    5. Multiply: $2 \cdot (3, 1) = (6, 2)$.
+
+    In general $\nabla_{\mathbf{w}} L = 2(\mathbf{w} \cdot \mathbf{x} - y)\,\mathbf{x}$.
+
+    The gradient is the input scaled by the error. Here the prediction is too high, so the step
+    $-\nabla L$ lowers both weights, most where the input was largest. Zero error would give zero
+    gradient: nothing to fix.
+
+    **Reading the formula:**
+
+    - $\hat{y}$ ("y hat"): the prediction.
+    - $y$: the target.
+    - $\mathbf{w} \cdot \mathbf{x} - y$: the error, positive when the prediction is too high.
+
+    **Where you'll meet it again:** linear regression trains with exactly this gradient, summed over
+    the examples.
+
+    > 🔙 **Refresher:** $\nabla_{\mathbf{w}} (\mathbf{w} \cdot \mathbf{x}) = \mathbf{x}$.

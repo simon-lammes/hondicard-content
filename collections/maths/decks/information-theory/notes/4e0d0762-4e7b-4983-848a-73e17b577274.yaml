@@ -1,0 +1,30 @@
+id: 4e0d0762-4e7b-4983-848a-73e17b577274
+type: flashcard
+content:
+  front: 'A coin is fair, $p = (0.5, 0.5)$, but your model says $q = (0.8, 0.2)$. What is the cross-entropy $H(p, q)$, in nats?'
+  back: '$\approx 0.92$ nats'
+  explanation: |-
+    **In plain words:** weight your surprise at each side by how often that side *really* comes up.
+
+    **Say it:** $H(p, q)$ is "the cross-entropy of p and q". $q = (0.8, 0.2)$ is "q is zero point
+    eight, zero point two".
+
+    **Step by step**, rounded to three decimals:
+
+    | Side | $p(x)$ | $q(x)$ | Surprise $-\ln q(x)$ |
+    | --- | --- | --- | --- |
+    | heads | $0.5$ | $0.8$ | $0.223$ |
+    | tails | $0.5$ | $0.2$ | $1.609$ |
+
+    Weighted by $p$: $0.5 \cdot 0.223 + 0.5 \cdot 1.609 = 0.5 \cdot 1.832 = 0.916$.
+
+    Compare with the entropy of the fair coin itself: $H(p) = \ln 2 \approx 0.693$ nats. The model
+    pays $0.916 - 0.693 \approx 0.22$ nats extra per flip for its wrong beliefs. That extra is the
+    KL divergence.
+
+    **Watch out:** compared with the honest $0.5$, the confident $0.8$ saves $0.47$ nats on heads
+    ($0.693 - 0.223$) but costs $0.92$ extra on tails ($1.609 - 0.693$). Overconfidence is
+    expensive under cross-entropy.
+
+    > 🔙 **Refresher:** $H(p, q) = -\sum_x p(x) \ln q(x)$: the weights come from the world $p$, the
+    > surprise from the model $q$.

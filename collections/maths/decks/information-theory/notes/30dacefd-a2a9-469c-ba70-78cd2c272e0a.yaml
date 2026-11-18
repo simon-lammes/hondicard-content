@@ -1,0 +1,36 @@
+id: 30dacefd-a2a9-469c-ba70-78cd2c272e0a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Text from some source has a true distribution $p$ with entropy $H(p)$. Measured on fresh text
+    from that source, can a model $q$ reach an average loss $H(p, q)$ below $H(p)$?
+  choices:
+    - text: 'No: $H(p, q) \ge H(p)$ for every model $q$'
+      isCorrect: true
+    - text: Yes, a big enough model can bring the loss to 0
+      isCorrect: false
+    - text: Yes, if the model is more confident than the data
+      isCorrect: false
+    - text: Only when the loss is measured in bits instead of nats
+      isCorrect: false
+  explanation: |-
+    **In plain words:** some of any text is genuinely unpredictable: which name comes next, which of
+    several good words a writer picked. Even a perfect model is surprised by that part.
+
+    **Say it:** $H(p, q) \ge H(p)$ is "the cross-entropy of p and q is at least the entropy of p".
+
+    **Step by step:**
+
+    1. $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$.
+    2. $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$, and it is $0$ only when $q = p$.
+    3. So $H(p, q) \ge H(p)$, with equality only for the perfect model $q = p$.
+
+    **Why the others are tempting:**
+
+    - "Loss 0" happens on text a model has *memorised*, never on fresh text with real randomness.
+    - Overconfidence raises cross-entropy: each time the less expected thing happens, it costs a lot.
+    - Bits and nats differ by a constant factor ($\ln 2$), which scales both sides equally.
+
+    **Where you'll meet it again:** LLM loss curves flatten out as they approach this floor.
+    Scaling-law fits include a constant term for the part of the loss no model size can remove.

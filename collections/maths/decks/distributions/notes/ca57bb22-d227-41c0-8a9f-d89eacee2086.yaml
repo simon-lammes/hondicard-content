@@ -1,0 +1,31 @@
+id: ca57bb22-d227-41c0-8a9f-d89eacee2086
+type: flashcard
+content:
+  front: |-
+    What does this line return?
+
+    ```python
+    np.random.choice(["blue", "grey", "green"], p=[0.6, 0.3, 0.1])
+    ```
+  back: 'One random word: "blue" 60 % of the time, "grey" 30 %, "green" 10 %'
+  explanation: |-
+    **In plain words:** *sampling* means drawing one outcome at random so that each comes up as often
+    as its probability says. Run the line many times and about 60 % of the results are "blue".
+
+    **Step by step**, what happens inside, roughly:
+
+    1. Stack the probabilities end to end from 0 to 1: blue covers 0 to 0.6, grey 0.6 to 0.9, green
+       0.9 to 1.
+    2. Draw a uniform random number $u$ between 0 and 1, say $u = 0.73$.
+    3. $u$ falls in grey's stretch, so the result is `"grey"`.
+
+    Each word wins as often as its stretch is wide: its probability.
+
+    The first argument lists the options (a number `n` instead means the options `0` to `n - 1`).
+    `p=` gives their probabilities, which must add up to 1; without it every option is equally
+    likely. Adding `size=1000` returns 1,000 independent draws at once.
+
+    **Why it exists:** to *use* a distribution, not just describe it: to simulate, or to generate.
+
+    **Where you'll meet it again:** generating text by sampling is this line, run once per token,
+    with the model's next-token probabilities as `p`. Every run can give a different text.

@@ -1,0 +1,39 @@
+id: b9607e7b-833e-484d-b6ee-ccab63618be8
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model spreads its probability evenly over a vocabulary of $|V| = 50{,}000$ tokens. What is
+    its cross-entropy loss per token, in nats?
+  choices:
+    - text: 'About 10.8'
+      isCorrect: true
+    - text: 'About 15.6'
+      isCorrect: false
+    - text: 'About 4.7'
+      isCorrect: false
+    - text: '0.00002'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** whatever token comes next, the model gave it $\frac{1}{50{,}000}$, so
+    every token costs the same surprise.
+
+    **Say it:** $\ln |V|$ is "log of the vocabulary size" or "log of V".
+
+    **Step by step:**
+
+    1. Probability of the correct token: $q(y) = \frac{1}{50{,}000} = 0.00002$.
+    2. Loss: $-\ln \frac{1}{50{,}000} = \ln 50{,}000 \approx 10.82$ nats.
+
+    **Why the others are tempting:**
+
+    - $15.6$ is $\log_2 50{,}000$: the right idea, but in bits.
+    - $4.7$ is $\log_{10} 50{,}000$: the wrong base.
+    - $0.00002$ is the probability, not the loss.
+
+    **Where you'll meet it again:** a freshly initialised LLM gives nearly equal probabilities to
+    all tokens, so its first losses sit near $\ln |V|$. A starting loss far above that is often a
+    sign of a bug. Every nat below it is something the model has learned.
+
+    > 🔙 **Refresher:** $-\ln \frac{1}{n} = \ln n$, and the uniform distribution over $n$ outcomes
+    > has the maximum entropy $\ln n$.

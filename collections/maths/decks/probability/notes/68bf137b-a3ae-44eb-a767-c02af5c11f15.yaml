@@ -1,0 +1,44 @@
+id: 68bf137b-a3ae-44eb-a767-c02af5c11f15
+type: quiz
+stage: mastery
+content:
+  question: |-
+    `p` holds a model's probability for each token of a three-token text, each given the tokens
+    before it. What do the two lines print?
+
+    ```python
+    import numpy as np
+    p = np.array([0.25, 0.5, 0.08])   # P(x1), P(x2 | x1), P(x3 | x1, x2)
+    print(np.prod(p))                 # line 1
+    print(np.sum(np.log(p)))          # line 2
+    ```
+  choices:
+    - text: Line 1 prints `0.01`, line 2 prints about `-4.61`
+      isCorrect: true
+    - text: Line 1 prints `0.01`, line 2 prints `-2.0`
+      isCorrect: false
+    - text: Line 1 prints `0.83`, line 2 prints about `-4.61`
+      isCorrect: false
+    - text: Line 1 prints `0.01`, line 2 prints about `-1.54`
+      isCorrect: false
+  explanation: |-
+    **In plain words:** by the chain rule, the text's probability is the product of the per-token
+    conditionals. Its log is the sum of their logs.
+
+    **Step by step:**
+
+    1. Line 1: $0.25 \cdot 0.5 = 0.125$, and $0.125 \cdot 0.08 = 0.01$.
+    2. Line 2: `np.log` is the natural log $\ln$.
+       $\ln 0.25 + \ln 0.5 + \ln 0.08 \approx -1.386 - 0.693 - 2.526 = -4.605$.
+    3. Check: $\ln 0.01 \approx -4.605$. Same number, as it must be.
+
+    **Why the others are tempting:**
+
+    - `-2.0` is $\log_{10} 0.01$. In NumPy, `np.log` is base $e$; base 10 is `np.log10`.
+    - `0.83` is `np.sum(p)`. Adding probabilities answers "this token *or* that one", not "this
+      text".
+    - `-1.54` is the *mean* of the logs, `np.mean(np.log(p))`: the average log-probability per
+      token. Useful, and closely related to the training loss, but not what line 2 computes.
+
+    **Where you'll meet it again:** for real texts the product underflows to `0.0`, so models only
+    ever use the sum of logs.

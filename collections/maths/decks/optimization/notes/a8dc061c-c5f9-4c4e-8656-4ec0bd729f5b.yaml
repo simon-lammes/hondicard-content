@@ -1,0 +1,36 @@
+id: a8dc061c-c5f9-4c4e-8656-4ec0bd729f5b
+type: quiz
+stage: mastery
+content:
+  question: Why is a large model trained with mini-batches rather than with the gradient over the full dataset? Pick all that apply.
+  choices:
+    - text: Each step costs only a small fraction of a full pass over the data
+      isCorrect: true
+    - text: A GPU computes the examples of a batch in parallel, so a batch costs much less time than the same examples one by one
+      isCorrect: true
+    - text: The noise in the batch gradient can help move training off saddle points and flat stretches
+      isCorrect: true
+    - text: A mini-batch gradient is exactly the full-data gradient, just cheaper
+      isCorrect: false
+    - text: Mini-batches guarantee reaching the global minimum
+      isCorrect: false
+  explanation: |-
+    **In plain words:** many cheap, slightly noisy steps beat a few perfect, very expensive ones.
+
+    **Say it:** $\frac{1}{B} \sum_{i=1}^{B} \nabla \ell_i$ is "one over B times the sum of the
+    gradients of the B example losses", the mini-batch gradient.
+
+    **Step by step**, why each correct option holds:
+
+    1. Cost: with $N$ examples and batch size $B$, a step costs $\frac{B}{N}$ of a full pass. For
+       $N = 10^9$ and $B = 10^3$ that is one millionth.
+    2. Hardware: GPUs run many identical computations at once, so they do best on batches, not
+       single examples.
+    3. Noise: the batch gradient wobbles around the true one, which can nudge training out of
+       places where the true gradient is nearly zero.
+
+    **Why the others are tempting:**
+
+    - The batch gradient only *estimates* the full one: right on average, off in any single
+      batch.
+    - No variant of gradient descent guarantees the global minimum of a neural network's loss.

@@ -1,0 +1,41 @@
+id: 5a15cb22-47d2-4b3a-b62f-7b7b8c3a42b0
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Training starts well, but then the loss jumps up, keeps growing and finally shows `nan` (not a
+    number). Which change is most likely to fix it?
+  choices:
+    - text: Lower the learning rate
+      isCorrect: true
+    - text: Raise the learning rate, to get past the bad region faster
+      isCorrect: false
+    - text: Train for more steps
+      isCorrect: false
+    - text: Use a bigger model
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a loss that grows step after step is the classic sign of steps that are too
+    big. Each update overshoots the valley and lands higher up the opposite wall, where the
+    gradient is even bigger, so the next step overshoots further, until the numbers overflow.
+
+    **Step by step**, the same thing on $L(\theta) = \theta^2$ ("L of theta equals theta squared")
+    with learning rate $\eta = 1.1$ ("eta"), from $\theta = 1$:
+
+    | Step | $\theta$ | Loss $\theta^2$ |
+    | --- | --- | --- |
+    | 0 | $1$ | $1$ |
+    | 1 | $-1.2$ | $1.44$ |
+    | 2 | $1.44$ | $2.07$ |
+    | 3 | $-1.73$ | $2.99$ |
+
+    (Rounded to two decimals.) With $\eta = 0.1$ the same start converges.
+
+    **Why the others are tempting:**
+
+    - Raising the learning rate makes every overshoot bigger.
+    - More steps continue the explosion.
+    - A bigger model does not change the step size; it often needs a *smaller* learning rate.
+
+    **Watch out:** the opposite failure, a learning rate too small, looks different: a loss that
+    falls smoothly but painfully slowly.

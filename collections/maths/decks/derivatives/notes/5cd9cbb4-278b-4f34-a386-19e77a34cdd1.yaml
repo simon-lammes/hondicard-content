@@ -1,0 +1,37 @@
+id: 5cd9cbb4-278b-4f34-a386-19e77a34cdd1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model's loss on one prediction is $L = -\ln p$, where $p$ is the probability it gave the right
+    answer. At which $p$ does raising $p$ by a small amount lower the loss the most?
+  choices:
+    - text: $p = 0.1$
+      isCorrect: true
+    - text: $p = 0.9$
+      isCorrect: false
+    - text: $p = 0.5$
+      isCorrect: false
+    - text: The same at every $p$
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the derivative of $-\ln p$ is $-\frac{1}{p}$. It is steepest where $p$ is
+    small: a confidently wrong model has the most to gain.
+
+    **Say it:** $\frac{dL}{dp} = -\frac{1}{p}$ is "d L d p equals minus one over p".
+
+    **Step by step**, raising $p$ by $0.01$:
+
+    | $p$ | Slope $-\frac{1}{p}$ | $L$ before | $L$ after | Drop |
+    | --- | --- | --- | --- | --- |
+    | $0.1$ | $-10$ | $\approx 2.303$ | $\approx 2.207$ ($p = 0.11$) | $\approx 0.095$ |
+    | $0.9$ | $\approx -1.11$ | $\approx 0.105$ | $\approx 0.094$ ($p = 0.91$) | $\approx 0.011$ |
+
+    Each drop is close to slope times step: $10 \cdot 0.01 = 0.1$ and $1.11 \cdot 0.01 \approx 0.011$.
+
+    **Where you'll meet it again:** cross-entropy, the LLM training loss, is $-\ln p$ of the right
+    token, so training pushes hardest on the tokens the model got most wrong.
+
+    **Watch out:** $p = 0.9$ feels like where the model is "good", but there the
+    loss is already nearly flat. "The same everywhere" is true for *halving* $p$ (the loss always
+    rises by $\ln 2$), but not for adding a fixed amount.

@@ -1,0 +1,36 @@
+id: 40ca0fd6-54ab-453b-ad7e-ab27606aa008
+type: quiz
+stage: mastery
+content:
+  question: Which of these equal $P(\text{I}, \text{love}, \text{tea})$ for **every** distribution over three-word texts? Pick all that apply.
+  choices:
+    - text: '$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{I}, \text{love})$'
+      isCorrect: true
+    - text: '$P(\text{tea})\,P(\text{love} \mid \text{tea})\,P(\text{I} \mid \text{love}, \text{tea})$'
+      isCorrect: true
+    - text: '$P(\text{I})\,P(\text{love})\,P(\text{tea})$'
+      isCorrect: false
+    - text: '$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{love})$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the chain rule works in any order, as long as every factor is conditioned on
+    *everything* that came before it in that order. Drop part of a condition and you have made an
+    assumption.
+
+    **Step by step:**
+
+    1. Left to right: $P(\text{I})$, then *love* given *I*, then *tea* given *I love*. This is the
+       chain rule, and it is how a language model reads.
+    2. Right to left: *tea*, then *love* given *tea*, then *I* given both. Also the chain rule, just
+       in another order. Just as true, though language models usually read left to right.
+
+    **Why the others are tempting:**
+
+    - $P(\text{I})\,P(\text{love})\,P(\text{tea})$ assumes the words are independent. Then
+      "tea love I" would score exactly as high as "I love tea".
+    - The last one lets *tea* see only the word right before it. That is the *bigram* assumption: a
+      handy approximation, but it forgets *I*, so it is not equal in general.
+
+    **Where you'll meet it again:** older *n-gram* models cut the condition short on purpose to make
+    counting possible. Transformers keep the whole condition $x_{<t}$, which is a big part of why
+    they work so well.

@@ -1,0 +1,41 @@
+id: fcb63f9a-ff3b-4906-b0b3-1479c2a36074
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A query vector $\mathbf{q} = (1, 0, 2)$ is scored against three key vectors with the dot
+    product: $\mathbf{k}_1 = (2, 1, 0)$, $\mathbf{k}_2 = (0, 1, 2)$, $\mathbf{k}_3 = (1, 0, -1)$.
+    Which key gets the highest score?
+  choices:
+    - text: $\mathbf{k}_2$
+      isCorrect: true
+    - text: $\mathbf{k}_1$
+      isCorrect: false
+    - text: $\mathbf{k}_3$
+      isCorrect: false
+    - text: They all tie, since every key has entries that add up to the same total
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the score rewards a key for being large where the query is large. The query's
+    biggest entry is its third, so the key that is big in the third entry wins.
+
+    **Say it:** $\mathbf{q} \cdot \mathbf{k}_2$ is "q dot k two".
+
+    **Step by step:**
+
+    | Key | Products | Score |
+    | --- | --- | --- |
+    | $\mathbf{k}_1 = (2, 1, 0)$ | $1 \cdot 2 + 0 \cdot 1 + 2 \cdot 0$ | $2$ |
+    | $\mathbf{k}_2 = (0, 1, 2)$ | $1 \cdot 0 + 0 \cdot 1 + 2 \cdot 2$ | $4$ |
+    | $\mathbf{k}_3 = (1, 0, -1)$ | $1 \cdot 1 + 0 \cdot 0 + 2 \cdot (-1)$ | $-1$ |
+
+    **Why the others are tempting:**
+
+    - $\mathbf{k}_1$ is biggest where $\mathbf{q}$ starts, but the score adds all three products,
+      and $\mathbf{q}$'s weight sits in the third entry.
+    - $\mathbf{k}_1$ and $\mathbf{k}_2$ do add up to the same total (3), but the dot product pairs
+      entries; it does not compare totals.
+
+    **Where you'll meet it again:** this is the first step of attention. Each token's *query* is
+    dotted with the *key* of every token up to it; the highest scores get the most attention after a
+    softmax (taught in a later deck) turns scores into weights.

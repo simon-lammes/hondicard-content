@@ -1,0 +1,38 @@
+id: 149d4328-e507-4f8f-8ff9-325a8263c339
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Full-batch gradient descent, without momentum, lands *exactly* on a saddle point of
+    $L(x, y) = x^2 - y^2$, at $(0, 0)$. What does it do next?
+  choices:
+    - text: It stays there, because every step is zero
+      isCorrect: true
+    - text: It slides off downhill along $y$, where the surface curves down
+      isCorrect: false
+    - text: It moves towards the global minimum
+      isCorrect: false
+    - text: It jumps back to where it started
+      isCorrect: false
+  explanation: |-
+    **In plain words:** gradient descent only ever looks at the gradient right where it stands.
+    At a saddle point that gradient is exactly zero, so the update is zero, forever.
+
+    **Say it:** $\nabla L(0, 0) = (0, 0)$ is "grad L at zero, zero is the zero vector".
+
+    **Step by step:**
+
+    1. The partial derivatives are $2x$ and $-2y$, both $0$ at $(0, 0)$.
+    2. The update is $\theta - \eta \cdot (0, 0) = \theta$.
+    3. Nothing changes, at any learning rate.
+
+    **Why the others are tempting:**
+
+    - Sliding off along $y$ is what *would* happen from a point slightly off the saddle, such as
+      $(0, 0.01)$: there the gradient is $(0, -0.02)$ and the steps push $y$ away from 0. Exactly at
+      the saddle, the method cannot see the downhill direction.
+    - Here there is no global minimum at all: $-y^2$ falls without limit.
+
+    **Why it matters in practice:** landing exactly on a saddle is unlikely. But *near* one the
+    gradient is tiny, so plain gradient descent lingers. Mini-batch noise and momentum help it
+    escape.

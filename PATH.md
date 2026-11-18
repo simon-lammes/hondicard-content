@@ -52,6 +52,8 @@ Use these everywhere, and define each symbol again in the note that uses it.
 | Matrix | uppercase | $W$, $X$, $Q$, $K$, $V$ |
 | Entry of a vector / matrix | subscript | $x_i$, $W_{ij}$ |
 | Dot product | centre dot | $\mathbf{a} \cdot \mathbf{b}$ |
+| Length (norm) of a vector | double bars | $\lVert \mathbf{v} \rVert$ |
+| Unit vector | hat | $\hat{\mathbf{v}}$ |
 | Transpose | superscript $\top$ | $K^\top$ |
 | Natural logarithm | $\ln$ in maths decks, $\log$ (= natural log) from deck 2 on, said so once per note | $\ln x$ |
 | Exponential | $e^x$ or $\exp(x)$ | $\exp(z_i)$ |
@@ -140,7 +142,7 @@ names what the deck's exam should test.
 - Mastery: compute expectations, reason about what sampling vs argmax does, mean and spread of sums.
 
 **Surprise, entropy and cross-entropy** (`information-theory`)
-- Surprise $-\log p$; why rare events carry more information; bits vs nats.
+- Surprise $-\ln p$; why rare events carry more information; bits vs nats.
 - Entropy as average surprise; uniform vs peaked distributions.
 - Cross-entropy: average surprise when you expect $q$ but the world is $p$.
 - KL divergence as the extra surprise; it is not symmetric; it is zero only when $p = q$.
@@ -185,7 +187,7 @@ Mastery: backprop through a two-node graph by hand, explain vanishing gradients 
 sigmoids.
 
 **Training deep networks** (`training-deep-networks`): initialisation scale; vanishing and
-exploding gradients; normalisation (batch norm, layer norm); residual connections as a gradient
+exploding gradients and gradient clipping; normalisation (batch norm, layer norm); residual connections as a gradient
 highway; regularisation (weight decay, dropout); batch size; learning-rate warm-up and decay; the
 training loop in code. Mastery: predict the effect of removing residuals or warm-up, read a loss
 curve.

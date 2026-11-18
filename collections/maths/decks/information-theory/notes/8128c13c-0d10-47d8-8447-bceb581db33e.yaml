@@ -1,0 +1,32 @@
+id: 8128c13c-0d10-47d8-8447-bceb581db33e
+type: cloze
+content:
+  text: 'An LLM''s training loss on a text $x_1, \dots, x_T$ is its average surprise per token: $L =$ {{c1::$-\dfrac{1}{T} \sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$}}.'
+  explanation: |-
+    **In plain words:** walk through the text. At each position, ask the model how likely the
+    token that really came was, given everything before it. Take the surprise, and average over
+    all positions.
+
+    **Say it:** "L equals minus one over T times the sum from t equals one to T of log p theta of x
+    t given x before t". $x_{<t}$ is "x before t" or "x less than t".
+
+    **Reading the formula:**
+
+    - $T$: the number of tokens; $t$: the position.
+    - $x_t$: the token at position $t$; $x_{<t}$: all tokens before it.
+    - $p_\theta$: the model, with parameters $\theta$ ("theta").
+    - $\ln p_\theta(\ldots)$: the log-probability the model gave the right token. Minus it is the
+      one-hot cross-entropy at that position.
+
+    **Step by step**, a 3-token text whose tokens got probabilities $0.5$, $0.25$ and $0.8$:
+
+    | $t$ | $p_\theta(x_t \mid x_{<t})$ | Surprise |
+    | --- | --- | --- |
+    | 1 | $0.5$ | $0.69$ |
+    | 2 | $0.25$ | $1.39$ |
+    | 3 | $0.8$ | $0.22$ |
+
+    Sum $2.30$, divided by $T = 3$: $L \approx 0.77$ nats per token.
+
+    > 🔙 **Refresher:** the chain rule of probability, $P(a, b, c) = P(a) P(b \mid a) P(c \mid a, b)$,
+    > makes the sum of these logs the log-probability of the whole text.

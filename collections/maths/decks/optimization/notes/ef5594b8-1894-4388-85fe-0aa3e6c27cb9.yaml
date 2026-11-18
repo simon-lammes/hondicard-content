@@ -1,0 +1,33 @@
+id: ef5594b8-1894-4388-85fe-0aa3e6c27cb9
+type: cloze
+content:
+  text: |-
+    **Adam**, at step $t$ with gradient $g_t$, for each parameter separately:
+
+    - Average gradient: $m_t =$ {{c1::$\beta_1 m_{t-1} + (1 - \beta_1)\, g_t$}}
+    - Average squared gradient: $v_t =$ {{c2::$\beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2$}}
+    - Bias correction: $\hat{m}_t =$ {{c3::$\dfrac{m_t}{1 - \beta_1^t}$}}, and likewise $\hat{v}_t = \dfrac{v_t}{1 - \beta_2^t}$
+    - Update: $\theta_t =$ {{c4::$\theta_{t-1} - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$}}
+  explanation: |-
+    **In plain words:** Adam keeps two running averages per parameter: of the gradient (momentum)
+    and of the squared gradient (its typical size). It steps along the first, divided by the
+    square root of the second.
+
+    **Say it:** $m_t$ "m t", $\hat{m}_t$ "m hat t", $\beta_1^t$ "beta one to the t". The update is
+    "theta t equals theta t minus one minus eta times m hat t over root v hat t plus epsilon".
+
+    **Reading the formula:**
+
+    - $g_t$: this parameter's gradient at step $t$; $g_t^2$ its square.
+    - $m_0 = v_0 = 0$: both averages start at zero.
+    - $\beta_1$, $\beta_2$ ("beta one", "beta two"): how slowly the averages forget; defaults $0.9$
+      and $0.999$.
+    - $1 - \beta^t$: the bias correction, which undoes the pull towards the zero start. It
+      approaches 1 as $t$ grows.
+    - $\epsilon$ ("epsilon"): a tiny number, by default $10^{-8}$, against dividing by zero.
+    - $\eta$: the learning rate, by default $0.001$ in PyTorch.
+
+    **Why it exists:** dividing by $\sqrt{\hat{v}_t}$, the typical gradient size, gives every
+    parameter a step of about $\eta$, whatever the scale of its gradients.
+
+    **Watch out:** $t$ in $\beta_1^t$ is a power, not an index.

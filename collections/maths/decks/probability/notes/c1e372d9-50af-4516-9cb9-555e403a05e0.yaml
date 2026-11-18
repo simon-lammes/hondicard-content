@@ -1,0 +1,34 @@
+id: c1e372d9-50af-4516-9cb9-555e403a05e0
+type: flashcard
+content:
+  front: |-
+    A language model gives $P(\text{the}) = 0.1$, $P(\text{cat} \mid \text{the}) = 0.05$ and
+    $P(\text{sat} \mid \text{the cat}) = 0.2$. What probability does it give the text *the cat
+    sat*?
+  back: '$0.001$'
+  explanation: |-
+    **In plain words:** a model scores a text one word at a time, each word *given* the words before
+    it, and multiplies the chances together. That is the chain rule of probability.
+
+    **Say it:** $P(\text{cat} \mid \text{the})$ is "the probability of cat given the".
+
+    **Step by step:**
+
+    | Word | Its probability, given the words before | Running product |
+    | --- | --- | --- |
+    | the | $0.1$ | $0.1$ |
+    | cat | $0.05$ | $0.1 \cdot 0.05 = 0.005$ |
+    | sat | $0.2$ | $0.005 \cdot 0.2 = 0.001$ |
+
+    In logs, the same computation is a sum, which is how models actually do it:
+    $\ln 0.1 + \ln 0.05 + \ln 0.2 \approx -2.30 - 3.00 - 1.61 = -6.91$, and $\ln 0.001 \approx -6.91$
+    (rounded to two decimals).
+
+    **Why it exists:** nobody can count how often a whole sentence appears; most sentences are new.
+    But "how likely is this word after these words?" is a question a model can learn to answer.
+
+    **Where you'll meet it again:** minus that sum of log-probabilities, averaged over the tokens,
+    is the training loss of a language model.
+
+    > 🔙 **Refresher:** $\ln(ab) = \ln a + \ln b$, so the log of a product is the sum of the logs.
+    > Logs of numbers below 1 are negative.

@@ -1,0 +1,28 @@
+id: f22ec50e-bc39-44b0-a9c8-e644f4f89d14
+type: flashcard
+stage: warmUp
+content:
+  front: Why does a GPU push 32 inputs through a layer as one matrix, rather than one input at a time?
+  back: 'One big matrix product is much faster than 32 small ones'
+  explanation: |-
+    **In plain words:** a GPU is built to do a huge number of multiply-adds side by side. One small
+    vector at a time leaves most of it idle, and each pass has to fetch the layer's weights from
+    memory again. Stack the inputs into one matrix, and a single product handles all 32 while the
+    weights are fetched once.
+
+    **Step by step**, for a layer from 3 numbers to 2:
+
+    | | One input | A batch of 32 |
+    | --- | --- | --- |
+    | Input | a vector of 3 numbers | a $32 \times 3$ matrix, one input per row |
+    | Output | a vector of 2 numbers | a $32 \times 2$ matrix, one output per row |
+    | Products for all 32 inputs | 32 matrix–vector products | 1 matrix–matrix product |
+
+    The arithmetic is the same either way; only the packaging changes. Row 5 of the output is
+    exactly what input 5 alone would have given.
+
+    **Why it exists:** training an LLM takes an enormous number of multiplications; doing them in
+    big batches is what makes it feasible.
+
+    **Where you'll meet it again:** tensor shapes in LLM code start with a batch axis, as in
+    `(batch, seq, d_model)`.

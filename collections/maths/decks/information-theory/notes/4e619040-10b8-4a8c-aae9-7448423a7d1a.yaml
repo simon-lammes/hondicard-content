@@ -1,0 +1,49 @@
+id: 4e619040-10b8-4a8c-aae9-7448423a7d1a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print, roughly?
+
+    ```python
+    import torch
+    import torch.nn.functional as F
+
+    logits = torch.tensor([[2.0, 1.0, 0.1]])  # shape (batch, classes) = (1, 3)
+    target = torch.tensor([0])                # the correct class is 0
+    print(F.cross_entropy(logits, target))
+    ```
+  choices:
+    - text: About `0.42`
+      isCorrect: true
+    - text: About `0.66`
+      isCorrect: false
+    - text: About `-0.69`
+      isCorrect: false
+    - text: About `2.42`
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `F.cross_entropy` takes raw scores (*logits*), turns them into probabilities
+    with softmax, and returns minus the log of the correct class's probability, averaged over the
+    batch.
+
+    **Step by step**, rounded to two decimals:
+
+    1. Exponentiate: $e^{2.0} = 7.39$, $e^{1.0} = 2.72$, $e^{0.1} = 1.11$. Sum: $11.21$.
+    2. Softmax probability of class 0: $\frac{7.39}{11.21} \approx 0.66$.
+    3. Loss: $-\ln 0.66 \approx 0.42$. It prints `tensor(0.4170)`.
+
+    **Why the others are tempting:**
+
+    - $0.66$ is the probability itself, not its surprise.
+    - $-0.69$ is $-\ln 2.0$: treating the logit as if it were a probability.
+    - $2.42$ is $\ln 11.21$: forgetting to subtract the correct logit, since
+      $-\ln \frac{e^{2.0}}{11.21} = \ln 11.21 - 2.0$.
+
+    **Watch out:** never apply softmax yourself before `F.cross_entropy`. It would run silently,
+    softmax the probabilities a second time, and here report about $0.80$: a wrong loss with weaker
+    gradients.
+
+    **Say it:** $\frac{e^{z_i}}{\sum_j e^{z_j}}$ is "e to the z i over the sum over j of e to the z j".
+
+    > 🔙 **Refresher:** softmax turns scores $z_i$ into probabilities $\frac{e^{z_i}}{\sum_j e^{z_j}}$.

@@ -1,0 +1,34 @@
+id: 84469f04-9f9b-41ab-8337-8fb20c4962ca
+type: flashcard
+stage: mastery
+content:
+  front: If $\mathbf{a}$ and $\mathbf{b}$ both have length 1, what does their dot product $\mathbf{a} \cdot \mathbf{b}$ equal?
+  back: 'Their cosine similarity'
+  explanation: |-
+    **In plain words:** cosine similarity is the dot product divided by both lengths. When both
+    lengths are 1, the division does nothing.
+
+    **Step by step:**
+
+    1. Cosine similarity: $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$.
+    2. With $\lVert \mathbf{a} \rVert = \lVert \mathbf{b} \rVert = 1$, the bottom is $1 \cdot 1 = 1$.
+    3. So it is just $\mathbf{a} \cdot \mathbf{b}$.
+
+    Check with $(3, 4)$ and $(4, 3)$: their cosine similarity is $\frac{24}{25} = 0.96$.
+    Normalised, they are $(0.6, 0.8)$ and $(0.8, 0.6)$, and
+    $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.48 + 0.48 = 0.96$.
+
+    **Why it matters:** normalise once, then compare cheaply forever. A search system can store
+    millions of normalised embeddings and score a question against all of them with one
+    multiply-and-add each:
+
+    ```python
+    import numpy as np
+    # docs: one embedding per row; q: the embedding of the question
+    docs = docs / np.linalg.norm(docs, axis=1, keepdims=True)   # each row now has length 1
+    q = q / np.linalg.norm(q)
+    scores = docs @ q   # one cosine similarity per document
+    ```
+
+    > 🔙 **Refresher:** normalising divides a vector by its length, which keeps its direction and
+    > makes its length 1.

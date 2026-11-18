@@ -1,0 +1,39 @@
+id: 0989ff85-ada2-4878-a8eb-aa8bc2694fdf
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A query vector $\mathbf{q}$ has 4 entries. Five key vectors, also with 4 entries each, are
+    stored as the rows of a matrix $K$ ($5 \times 4$). Which single product gives all five dot
+    products $\mathbf{q} \cdot \mathbf{k}_1, \ldots, \mathbf{q} \cdot \mathbf{k}_5$?
+  choices:
+    - text: $K\mathbf{q}$
+      isCorrect: true
+    - text: $K^\top \mathbf{q}$
+      isCorrect: false
+    - text: $KK^\top$
+      isCorrect: false
+    - text: None; it needs five separate products
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a matrix times a vector dots every row with the vector. Put the keys in the
+    rows, and you get one score per key.
+
+    **Step by step:**
+
+    1. $K$ is $5 \times 4$, $\mathbf{q}$ has 4 entries: the inner sizes match.
+    2. $K\mathbf{q}$ has 5 entries, one per row.
+    3. Entry $i$ is row $i$ of $K$ dotted with $\mathbf{q}$: $\mathbf{k}_i \cdot \mathbf{q}$, the
+       score of key $i$.
+
+    **Why the others are tempting:**
+
+    - $K^\top \mathbf{q}$: the transpose reflex from $QK^\top$. But $K^\top$ is $4 \times 5$ and
+      cannot multiply 4 entries.
+    - $KK^\top$ is a valid $5 \times 5$ product, but it scores the keys against each other; the
+      query never appears.
+    - "Five products" is how you would do it by hand, and exactly what a matrix product saves you.
+
+    **Where you'll meet it again:** stack all queries as the rows of $Q$ too and you get
+    $QK^\top$, every query against every key in one go. (Written with $\mathbf{q}$ as a row,
+    $\mathbf{q}K^\top$ gives the same five numbers lying down.)

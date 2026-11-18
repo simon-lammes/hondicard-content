@@ -1,0 +1,31 @@
+id: 36b02ec4-8d4d-4171-8ef2-254f248a09fa
+type: cloze
+content:
+  text: 'The chain rule of probability: $P(a, b, c) =$ {{c1::$P(a)\,P(b \mid a)\,P(c \mid a, b)$}}.'
+  explanation: |-
+    **In plain words:** the chance of a whole sequence is the chance of the first item, times the
+    chance of the second *given the first*, times the chance of the third *given the first two*,
+    and so on.
+
+    **Say it:** "P of a, b, c equals P of a, times P of b given a, times P of c given a and b".
+
+    **Step by step**, it is the product rule $P(X, Y) = P(X)\,P(Y \mid X)$ used twice:
+
+    1. Treat "$a, b$" as one event: $P(a, b, c) = P(a, b)\,P(c \mid a, b)$.
+    2. Split $P(a, b)$ again: $P(a, b) = P(a)\,P(b \mid a)$.
+    3. Put them together: $P(a, b, c) = P(a)\,P(b \mid a)\,P(c \mid a, b)$.
+
+    For a sequence of any length $T$:
+    $P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$.
+
+    **Reading the formula:**
+
+    - $x_t$: the item at position $t$, for a text the $t$-th token.
+    - $x_{<t}$: "x before t", every item before position $t$ (nothing at all for $t = 1$).
+    - $\prod_{t=1}^{T}$: multiply the factors for $t = 1$ to $T$.
+
+    **Why it exists:** it is always true, with no assumption of independence, and it turns one
+    impossible-looking probability into many small ones.
+
+    **Where you'll meet it again:** this *is* how a language model scores a sentence: one
+    next-token probability per position, multiplied together (in practice: their logs added).

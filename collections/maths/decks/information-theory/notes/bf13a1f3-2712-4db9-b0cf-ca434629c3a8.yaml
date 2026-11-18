@@ -1,0 +1,30 @@
+id: bf13a1f3-2712-4db9-b0cf-ca434629c3a8
+type: flashcard
+content:
+  front: 'The target $p$ is one-hot: all probability on the correct token $y$. What does the cross-entropy $H(p, q)$ reduce to?'
+  back: '$-\ln q(y)$'
+  explanation: |-
+    **In plain words:** in the sum, every wrong token has weight 0 and drops out. Only the
+    surprise at the correct token is left.
+
+    **Say it:** $-\ln q(y)$ is "minus log q of y": minus the log of the probability the model
+    gave the correct token.
+
+    **Step by step**, with three tokens and "dog" correct, rounded to two decimals:
+
+    | Token | Target $p$ | Model $q$ | $p \cdot (-\ln q)$ |
+    | --- | --- | --- | --- |
+    | cat | $0$ | $0.2$ | $0$ |
+    | dog | $1$ | $0.7$ | $1 \cdot 0.36 = 0.36$ |
+    | fish | $0$ | $0.1$ | $0$ |
+
+    So $H(p, q) = -\ln 0.7 \approx 0.36$.
+
+    **Why it exists:** training data does not say "the next token is 70 % *dog*". It shows the one
+    token that came. Writing that as a one-hot distribution lets the general cross-entropy formula
+    apply.
+
+    **Where you'll meet it again:** this is the loss of every LLM, one term per token position. A
+    one-hot target has entropy 0, so here cross-entropy and KL divergence are the same number.
+
+    > 🔙 **Refresher:** $H(p, q) = -\sum_x p(x) \ln q(x)$, with $p$ the target and $q$ the model.

@@ -1,5 +1,27 @@
 # Hondicard content
 
+A learning path from school maths to large language models, written as Hondicard notes: 4
+collections, 32 decks, wired into a path so each deck opens once the decks it builds on are learned.
+`PATH.md` is the map and syllabus, `AGENTS.md` the house style every note follows.
+
+## Studying it
+
+On iPhone or Android, without an account: open Hondicard, choose **Add Content**, and enter this
+repository's GitHub address (`github.com/<owner>/hondicard-content`; it must be public). The app
+downloads the repository, and **Check for Updates** on the library brings later commits in while
+keeping your progress. A zip of this folder from the Files app works too.
+
+On the web, import the folder or its zip on a workspace's import page (see below).
+
+## Writing more
+
+Ask a coding agent such as Claude Code to work here: it reads `AGENTS.md`, which holds the house
+style, the format and the workflow. In short: read `PATH.md` and the deck, add one YAML file per
+note in the deck's `notes/` directory, then run `node .hondicard/validate.mjs --assign-ids` and fix
+what it reports.
+
+---
+
 This folder is a Hondicard archive: collections of the workspace "Hondicard content", each with its
 decks and notes, and the media those notes reference, as a plain directory tree.
 

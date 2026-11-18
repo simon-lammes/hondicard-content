@@ -1,0 +1,45 @@
+id: 517e5f4c-720e-4885-8748-360ff4c86ff5
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What do these two lines do?
+
+    ```python
+    import numpy as np
+    X = np.ones((32, 768))     # 32 inputs, 768 numbers each
+    W = np.ones((3072, 768))   # a layer's weights, one row per output
+    print((X @ W.T).shape)     # line 1
+    print((X @ W).shape)       # line 2
+    ```
+  choices:
+    - text: Line 1 prints `(32, 3072)`, line 2 raises an error
+      isCorrect: true
+    - text: Both print `(32, 3072)`
+      isCorrect: false
+    - text: Line 1 prints `(3072, 32)`, line 2 raises an error
+      isCorrect: false
+    - text: Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `@` is matrix multiplication, and it obeys the shape rule: inner sizes must
+    match, outer sizes give the result. `.T` is the transpose.
+
+    **Step by step:**
+
+    | Line | Shapes | Inner sizes | Result |
+    | --- | --- | --- | --- |
+    | 1 | `(32, 768) @ (768, 3072)` | $768 = 768$ | `(32, 3072)` |
+    | 2 | `(32, 768) @ (3072, 768)` | $768 \neq 3072$ | `ValueError` |
+
+    **Why the others are tempting:**
+
+    - "Both work" assumes NumPy will turn $W$ around for you. It does not: shapes must line up
+      exactly as written.
+    - `(3072, 32)` is the shape of `W @ X.T`, the same numbers arranged with outputs as rows.
+    - `(32, 768)` would mean the layer kept the input size; this layer turns 768 numbers into 3,072.
+
+    **Where you'll meet it again:** a shape error like line 2 is one of the most common bugs when you
+    build a model. Writing every shape in a comment, as above, is the cure.
+
+    > 🔙 **Refresher:** $(m \times n)(n \times p) = (m \times p)$.

@@ -1,0 +1,30 @@
+id: aa66a03a-56ac-477b-8275-cffcc22cdc8a
+type: flashcard
+content:
+  front: 'When is the KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$ equal to zero?'
+  back: 'Only when $q = p$'
+  explanation: |-
+    **In plain words:** KL divergence is the extra average surprise caused by believing $q$ when the
+    truth is $p$. It is never negative, because no wrong belief beats the truth on average, and
+    any mismatch at all costs something.
+
+    **Say it:** $D_{\mathrm{KL}}(p \,\|\, q)$ is "KL of p and q", "the KL divergence from q to p".
+    $D_{\mathrm{KL}} \ge 0$ is "KL is at least zero".
+
+    **Step by step**, with $p = (0.5, 0.5)$ and $D_{\mathrm{KL}} = \sum_x p(x) \ln \frac{p(x)}{q(x)}$,
+    in nats rounded to two decimals:
+
+    | Model $q$ | $D_{\mathrm{KL}}(p \,\|\, q)$ |
+    | --- | --- |
+    | $(0.5, 0.5)$ | $0$: every ratio is 1, and $\ln 1 = 0$ |
+    | $(0.6, 0.4)$ | $0.02$ |
+    | $(0.8, 0.2)$ | $0.22$ |
+    | $(0.99, 0.01)$ | $1.61$ |
+
+    The further $q$ drifts from $p$, the larger the divergence.
+
+    **Watch out:** single terms of the sum can be negative ($0.5 \ln \frac{0.5}{0.8} \approx -0.24$).
+    Only the total is guaranteed to be $\ge 0$. This guarantee is called *Gibbs' inequality*.
+
+    **Where you'll meet it again:** a model that fits its data perfectly has zero KL divergence to
+    it. Training pushes towards that, and never gets below it.

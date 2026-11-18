@@ -1,0 +1,45 @@
+id: f775cbc5-cd8e-490c-95a4-3385040962e0
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Roughly what does this print?
+
+    ```python
+    import numpy as np
+    rng = np.random.default_rng()
+    a = rng.standard_normal(768)   # 768 random numbers, centred on 0
+    b = rng.standard_normal(768)
+    print(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+    ```
+  choices:
+    - text: A number close to 0, almost always within about $0.1$ of it
+      isCorrect: true
+    - text: A number close to 1, since both vectors come from the same generator
+      isCorrect: false
+    - text: Any number from $-1$ to $1$, all about equally likely
+      isCorrect: false
+    - text: Exactly 0
+      isCorrect: false
+  explanation: |-
+    **In plain words:** it prints the cosine similarity of two random 768-dimensional vectors, and
+    in high dimensions random directions are almost always nearly perpendicular.
+
+    **Step by step:**
+
+    1. `a @ b` is the dot product: 768 products $a_i b_i$, each randomly positive or negative.
+    2. Added up, they mostly cancel. The sum typically ends up around $\sqrt{768} \approx 28$ in
+       size, while the two lengths multiply to about $768$.
+    3. So the cosine is typically about $\frac{28}{768} \approx 0.04$, in either direction.
+
+    **Why the others are tempting:**
+
+    - Same generator does not mean same direction: the two draws are independent.
+    - "All equally likely" is the 2D intuition. Two random arrows on paper are often far from
+      perpendicular (their cosine averages about $0.64$ in size). That is exactly what high
+      dimensions change.
+    - Exactly 0 would need perfect cancellation, which random numbers practically never give.
+
+    **Where you'll meet it again:** this is one reason attention divides its dot products by
+    $\sqrt{d_k}$, where $d_k$ is the number of entries in each query and key: dot products of random
+    vectors grow like the square root of their dimension.

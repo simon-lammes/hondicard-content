@@ -1,0 +1,45 @@
+id: 1ad77266-321d-4473-a136-a15507b28bc4
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print, approximately?
+
+    ```python
+    def f(x):
+        return x**3
+
+    h = 1e-5
+    print((f(2 + h) - f(2 - h)) / (2 * h))
+    ```
+  choices:
+    - text: About `12.0`
+      isCorrect: true
+    - text: About `8.0`
+      isCorrect: false
+    - text: About `6.0`
+      isCorrect: false
+    - text: '`0.0`, because `h` is so small'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** it measures the slope of $x^3$ at $x = 2$ numerically: rise over run between
+    two points very close on either side of 2. The power rule says that slope is $3 \cdot 2^2 = 12$.
+
+    **Say it:** $\frac{f(x+h) - f(x-h)}{2h}$ is "f of x plus h minus f of x minus h, over two h".
+
+    **Step by step:**
+
+    1. The two points are $h$ left and $h$ right of $2$, so the run is $2h$.
+    2. The rise is $f(2 + h) - f(2 - h)$.
+    3. Their ratio prints as about `12.0000000002`: a *central difference*, more accurate than a
+       one-sided nudge.
+
+    **Why it exists:** this is how you test a derivative you worked out by hand, or one that a
+    library computed: a *gradient check*.
+
+    **Watch out:** `8.0` is $f(2) = 2^3$, the height, not the slope. `6.0` comes
+    from $n \cdot x = 3 \cdot 2$, a slip in the power rule. And although the rise and run are both
+    tiny, their *ratio* is not.
+
+    Also, making `h` far smaller, like `1e-15`, makes it worse: the two values of `f` become
+    so close that rounding errors in the computer's numbers dominate the difference.

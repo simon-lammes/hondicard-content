@@ -1,0 +1,44 @@
+id: eac0a495-8ceb-4a9f-acc3-50674d4bd2d1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    At Adam's very first step ($t = 1$, with $m_0 = v_0 = 0$, $\beta_1 = 0.9$, $\beta_2 = 0.999$),
+    a parameter's gradient is $g_1 = 2$. Ignoring the tiny $\epsilon$, how big is its update?
+  choices:
+    - text: 'About $1 \cdot \eta$'
+      isCorrect: true
+    - text: 'About $2\eta$'
+      isCorrect: false
+    - text: 'About $3.16\,\eta$'
+      isCorrect: false
+    - text: 'About $0.2\,\eta$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** both averages start at 0, so after one step they hold only a sliver of the
+    gradient. Bias correction scales them back up, and then the ratio is simply the gradient over
+    its own size.
+
+    **Step by step:**
+
+    | Quantity | Computation | Value |
+    | --- | --- | --- |
+    | $m_1$ | $0.9 \cdot 0 + 0.1 \cdot 2$ | $0.2$ |
+    | $v_1$ | $0.999 \cdot 0 + 0.001 \cdot 2^2$ | $0.004$ |
+    | $\hat{m}_1$ | $\frac{0.2}{1 - 0.9^1}$ | $2$ |
+    | $\hat{v}_1$ | $\frac{0.004}{1 - 0.999^1}$ | $4$ |
+    | Update | $\eta \cdot \frac{2}{\sqrt{4}}$ | $1 \cdot \eta$ |
+
+    Any gradient gives the same: at step 1, Adam moves each parameter by about $\eta$, against the
+    gradient's sign.
+
+    **Say it:** $\hat{m}_1$ is "m hat one".
+
+    **Why the others are tempting:**
+
+    - $2\eta$ is plain gradient descent, $\eta \cdot g$.
+    - $3.16\,\eta$ is what you get *without* bias correction: $\frac{0.2}{\sqrt{0.004}} = \sqrt{10}$.
+      $m$ and $v$ are pulled towards 0 by different amounts, so their ratio comes out too big.
+    - $0.2\,\eta$ uses the uncorrected $m_1$ and forgets to divide by $\sqrt{v}$.
+
+    > 🔙 **Refresher:** Adam's update is $\theta \leftarrow \theta - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$.

@@ -1,0 +1,38 @@
+id: 90f9464e-b4a5-4eee-b885-3fe77d3ad440
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Asked a question, a model gives *yes* the probability $0.55$ and *no* $0.45$. You generate
+    1,000 answers greedily (always the argmax) and 1,000 by sampling. Roughly how many *no*s do you
+    get each way?
+  choices:
+    - text: Greedy 0, sampling about 450
+      isCorrect: true
+    - text: Greedy about 450, sampling about 450
+      isCorrect: false
+    - text: Greedy 0, sampling 0
+      isCorrect: false
+    - text: Greedy 0, sampling about 500
+      isCorrect: false
+  explanation: |-
+    **In plain words:** greedy decoding is deterministic: same distribution, same answer, every
+    time. Sampling reproduces the distribution: each answer appears about as often as its
+    probability.
+
+    **Step by step:**
+
+    1. Greedy: $\arg\max$ is *yes* ($0.55 > 0.45$), so all 1,000 answers are *yes*: 0 *no*s.
+    2. Sampling: each draw is *no* with probability $0.45$, so about $0.45 \cdot 1000 = 450$. The
+       expected count is 450, and a typical run lands within about 16 of it.
+
+    **Why the others are tempting:**
+
+    - "Greedy about 450" imagines greedy decoding as random. It is not: a nearly tied 55 to 45
+      becomes a unanimous 100 to 0.
+    - "Sampling 0" applies the argmax thinking to sampling too.
+    - "Sampling about 500" rounds a near-tie to a coin flip, but sampling keeps the 45.
+
+    **Where you'll meet it again:** this is why an LLM with sampling gives different answers to the
+    same prompt, and greedy gives one answer that hides how unsure the model was. Temperature, top-k
+    and top-p (inference deck) are ways to sit between the two.

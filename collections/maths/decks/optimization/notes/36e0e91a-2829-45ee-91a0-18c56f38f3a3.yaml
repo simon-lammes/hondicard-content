@@ -1,0 +1,29 @@
+id: 36e0e91a-2829-45ee-91a0-18c56f38f3a3
+type: flashcard
+content:
+  front: What does the **Adam** optimizer adapt separately for every single parameter?
+  back: 'Its step size'
+  explanation: |-
+    **In plain words:** plain gradient descent uses one learning rate for all parameters, so a
+    parameter with huge gradients takes huge steps and one with tiny gradients barely moves. Adam
+    divides each parameter's (averaged) gradient by the typical size of its recent gradients, so
+    every parameter takes steps of roughly the learning rate's size.
+
+    **Step by step**, two parameters whose gradients stay steady at $100$ and $0.01$, with
+    learning rate $\eta = 0.001$:
+
+    | Parameter | Gradient | Gradient-descent step $\eta \cdot g$ | Adam step, roughly |
+    | --- | --- | --- | --- |
+    | $a$ | $100$ | $0.1$ | $0.001$ |
+    | $b$ | $0.01$ | $0.00001$ | $0.001$ |
+
+    Adam's step is about $\eta \cdot \frac{g}{\lvert g \rvert}$ here: the sign of the gradient,
+    scaled by $\eta$.
+
+    **Say it:** $\frac{g}{\lvert g \rvert}$ is "g over the absolute value of g", which is $+1$ or $-1$.
+
+    **Why it exists:** in a deep network, gradients for different parameters can differ by many
+    orders of magnitude. One learning rate cannot suit them all.
+
+    **Where you'll meet it again:** Adam ("adaptive moment estimation") and its variant AdamW are
+    what LLMs are actually trained with. It also includes momentum.

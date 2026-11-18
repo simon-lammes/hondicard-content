@@ -1,0 +1,39 @@
+id: 433d2916-27ea-4046-aca2-6978b38355a5
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A training step raises a model's probability for the correct next token by $0.09$. Starting
+    from which probability does that token's loss $-\ln p$ fall the most?
+  choices:
+    - text: 'From $0.01$ to $0.1$'
+      isCorrect: true
+    - text: 'From $0.5$ to $0.59$'
+      isCorrect: false
+    - text: 'From $0.9$ to $0.99$'
+      isCorrect: false
+    - text: All three equally, since each adds $0.09$
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the log cares about *ratios*, not differences. Going from $0.01$ to $0.1$
+    makes the probability ten times larger; going from $0.9$ to $0.99$ barely changes it.
+
+    **Say it:** $-\ln p$ is "minus log p". $\ln \frac{0.1}{0.01}$ is "log of zero point one over
+    zero point zero one".
+
+    **Step by step:** the loss falls by $-\ln p_{\text{old}} - (-\ln p_{\text{new}}) = \ln \frac{p_{\text{new}}}{p_{\text{old}}}$.
+
+    | Change | Ratio | Loss falls by |
+    | --- | --- | --- |
+    | $0.01$ to $0.1$ | $10$ | $\ln 10 \approx 2.30$ |
+    | $0.5$ to $0.59$ | $1.18$ | $\approx 0.17$ |
+    | $0.9$ to $0.99$ | $1.1$ | $\approx 0.10$ |
+
+    **Why the others are tempting:** "$0.9$ to $0.99$" ends at the highest probability, but it was
+    already nearly right. "All equally" would hold if the loss were $1 - p$, a straight line; the
+    log is steepest near 0.
+
+    **Why it matters:** cross-entropy loss is dominated by the tokens the model got badly wrong, so
+    training effort flows to them first.
+
+    > 🔙 **Refresher:** $\ln a - \ln b = \ln \frac{a}{b}$.

@@ -1,0 +1,36 @@
+id: 1f4628e6-38c0-482e-9635-8ff25131dc5c
+type: flashcard
+content:
+  front: 'A language model computes $p_\theta(x_t \mid x_{<t})$. What does it condition on?'
+  back: 'All the tokens before position $t$'
+  explanation: |-
+    **In plain words:** at every position the model asks "given everything written so far, how
+    likely is each possible next token?". The text so far is the condition.
+
+    **Say it:** $p_\theta(x_t \mid x_{<t})$ is "p theta of x t, given x before t".
+
+    **Reading the formula:**
+
+    - $x_t$: the token at position $t$, the one being predicted.
+    - $x_{<t}$: all tokens before position $t$, from the first up to $x_{t-1}$.
+    - $\mid$: "given".
+    - $\theta$ ("theta"): the model's parameters, the numbers learned in training. The subscript
+      says that this distribution comes from the model, not from the world.
+
+    **Step by step**, with the text *The cat sat on the mat*, one token per word:
+
+    | $t$ | Condition $x_{<t}$ | Token to predict $x_t$ |
+    | --- | --- | --- |
+    | 1 | (nothing) | The |
+    | 2 | The | cat |
+    | 3 | The cat | sat |
+    | 6 | The cat sat on the | mat |
+
+    Every row is a different conditional distribution, but one and the same model produces all of
+    them.
+
+    **Where you'll meet it again:** multiplying these conditionals along the text is the chain rule
+    of probability, and it gives the probability of the whole text.
+
+    > 🔙 **Refresher:** $P(A \mid B)$ is the probability of $A$ in the world where $B$ is known to
+    > have happened.

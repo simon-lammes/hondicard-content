@@ -1,0 +1,33 @@
+id: c5a96dee-2a63-406f-a769-e4491b06cff6
+type: flashcard
+content:
+  front: |-
+    32 inputs of 3 numbers each are stacked as the rows of a matrix $X$. A layer's weight matrix
+    $W$ has shape $2 \times 3$. What is the shape of $XW^\top$?
+  back: '$32 \times 2$'
+  explanation: |-
+    **In plain words:** with inputs as rows, the layer is applied to all of them with one product.
+    Each row of the result is the layer's output for one input.
+
+    **Say it:** $XW^\top$ is "X W transpose".
+
+    **Step by step:**
+
+    | Matrix | Shape | Meaning |
+    | --- | --- | --- |
+    | $X$ | $32 \times 3$ | one input per row |
+    | $W^\top$ | $3 \times 2$ | one column per output |
+    | $XW^\top$ | $32 \times 2$ | one output per row |
+
+    Inner sizes $3 = 3$ match, the outer ones give $32 \times 2$. Entry $(i, k)$ is row $i$ of $X$
+    (input $i$) dotted with column $k$ of $W^\top$, which is row $k$ of $W$: exactly output $k$
+    of $W\mathbf{x}$ for that one input.
+
+    **Why the transpose:** maths writes one input as a column, $W\mathbf{x}$; code stacks inputs as
+    rows. Flipping $W$ makes the shapes line up. The bias $\mathbf{b}$ is then added to every row.
+
+    **Where you'll meet it again:** this is what PyTorch's `nn.Linear` computes:
+
+    ```python
+    Y = X @ W.T + b   # X: (32, 3), W: (2, 3), b: (2,), Y: (32, 2)
+    ```

@@ -1,0 +1,28 @@
+id: 5a8eeaf1-3089-4d08-ab5a-072bc319ac19
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A training set has a billion examples. Why not compute the loss over all of them before every
+    single gradient-descent step?
+  back: 'Each step would take far too long'
+  explanation: |-
+    **In plain words:** to see roughly which way is downhill, you do not need every example. A
+    small random sample, a **mini-batch**, gives a good enough direction at a tiny fraction of the
+    cost, so you can take many more steps.
+
+    **Step by step**, with a billion examples:
+
+    | Strategy | Examples per step | Steps for the cost of one full pass |
+    | --- | --- | --- |
+    | Full data | $1{,}000{,}000{,}000$ | $1$ |
+    | Mini-batch of 1,000 | $1{,}000$ | $1{,}000{,}000$ |
+
+    A million slightly wobbly steps get much further downhill than one perfect step.
+
+    **An analogy:** an opinion poll asks about a thousand people to estimate what a whole country
+    thinks. It is never exactly right, but it is close and cheap. Where it breaks: a poll is taken
+    once, while training takes a fresh sample at every step, so the errors tend to average out.
+
+    **Where you'll meet it again:** this is *stochastic* (random) gradient descent. LLMs are trained
+    on batches of many sequences at a time, never on the whole dataset per step.

@@ -1,0 +1,36 @@
+id: 56f6e43b-9b8c-49f8-85f4-ebdf76e7fbc3
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    Why does minimising an LLM's cross-entropy loss on its training text mean maximising the
+    probability (the *likelihood*) the model gives that text?
+  back: 'The loss is minus the log of the likelihood, divided by the number of tokens'
+  explanation: |-
+    **In plain words:** the loss and the likelihood are the same number seen through a decreasing
+    function. Push one down and the other goes up.
+
+    **Say it:** $\prod_t p_\theta(x_t \mid x_{<t})$ is "the product over t of p theta of x t given
+    x before t".
+
+    **Step by step:**
+
+    1. By the chain rule of probability, the likelihood of a text is
+       $\prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})$.
+    2. Its log is a sum: $\sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$.
+    3. Multiply by $-\frac{1}{T}$ and you have the loss $L$.
+    4. $\ln$ always rises with its input, so $-\frac{1}{T} \ln(\ldots)$ always falls. The lowest
+       loss is the highest likelihood.
+
+    With numbers, a 2-token text:
+
+    | Model | Probabilities | Likelihood | Loss |
+    | --- | --- | --- | --- |
+    | A | $0.5$, $0.5$ | $0.25$ | $0.69$ |
+    | B | $0.8$, $0.5$ | $0.40$ | $0.46$ |
+
+    **Why it exists:** choosing parameters that make the observed data as probable as possible is
+    called *maximum likelihood estimation*. The log turns its product into a sum that does not
+    underflow and is easy to differentiate.
+
+    > 🔙 **Refresher:** $\ln \prod_t p_t = \sum_t \ln p_t$.

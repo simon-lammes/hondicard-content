@@ -1,0 +1,27 @@
+id: bf01c605-c07b-412e-bb27-fc0479fb8a10
+type: flashcard
+content:
+  front: 'Is $D_{\mathrm{KL}}(p \,\|\, q)$ the same number as $D_{\mathrm{KL}}(q \,\|\, p)$?'
+  back: 'Not in general'
+  explanation: |-
+    **In plain words:** the first distribution decides which outcomes count, because its
+    probabilities are the weights. Swap the two and different outcomes count, so the number changes.
+
+    **Say it:** $D_{\mathrm{KL}}(q \,\|\, p)$ is "KL of q and p", "the KL divergence from p to q".
+
+    **Step by step**, with $p = (0.5, 0.5)$ and $q = (0.9, 0.1)$, rounded to two decimals:
+
+    1. $D_{\mathrm{KL}}(p \,\|\, q) = 0.5 \ln \frac{0.5}{0.9} + 0.5 \ln \frac{0.5}{0.1} \approx 0.5 \cdot (-0.59) + 0.5 \cdot 1.61 = 0.51$.
+    2. $D_{\mathrm{KL}}(q \,\|\, p) = 0.9 \ln \frac{0.9}{0.5} + 0.1 \ln \frac{0.1}{0.5} \approx 0.9 \cdot 0.59 + 0.1 \cdot (-1.61) = 0.37$.
+
+    The first is larger because $p$ puts half its weight on the second outcome, which $q$ treats
+    as rare, and that is punished hard.
+
+    **Why it matters:** KL divergence is a *divergence*, not a distance. A true distance is the
+    same both ways.
+
+    **Watch out:** books disagree on how to word the direction ("from q to p", "of p from q"). The
+    formula is the safe reference: the first argument provides the weights.
+
+    **Where you'll meet it again:** LLM training minimises $D_{\mathrm{KL}}(p \,\|\, q)$ with the
+    data as $p$. RLHF, later, adds a KL penalty that keeps a tuned model near its starting point.

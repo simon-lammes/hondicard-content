@@ -1,0 +1,48 @@
+id: 1d3bfda4-e9bf-46c2-96c0-c91f9b04e25a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch
+    w = torch.tensor([1., 2., 3.], requires_grad=True)
+    x = torch.tensor([4., 5., 6.])
+    f = w @ x          # dot product
+    f.backward()
+    print(w.grad)
+    ```
+  choices:
+    - text: '`tensor([4., 5., 6.])`'
+      isCorrect: true
+    - text: '`tensor(32.)`'
+      isCorrect: false
+    - text: '`tensor([1., 2., 3.])`'
+      isCorrect: false
+    - text: '`tensor(15.)`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the gradient of $\mathbf{w} \cdot \mathbf{x}$ with respect to $\mathbf{w}$ is
+    $\mathbf{x}$. And `w.grad` always has the same shape as `w`: one partial derivative per entry.
+
+    **Say it:** `w @ x` is "w at x", Python's operator for matrix and dot products. `w.grad` is "w
+    dot grad".
+
+    **Step by step:**
+
+    1. Forward: $f = 1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 32$.
+    2. $\frac{\partial f}{\partial w_1} = x_1 = 4$, $\frac{\partial f}{\partial w_2} = 5$,
+       $\frac{\partial f}{\partial w_3} = 6$.
+    3. So `w.grad` is `tensor([4., 5., 6.])`, shape `(3,)` like `w`.
+
+    **Where you'll meet it again:** a linear layer computes many such dot products at once, and the
+    gradient for each weight is the input it multiplied.
+
+    **Watch out:**
+
+    - `tensor(32.)` is the value of `f`, a single number, but `w` has three entries.
+    - `tensor([1., 2., 3.])` is `w` itself. It would be `x.grad`, if `x` had `requires_grad=True`.
+    - `tensor(15.)` is the sum of `x`: right numbers, collapsed into one.
+
+    > 🔙 **Refresher:** $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + w_3 x_3$.

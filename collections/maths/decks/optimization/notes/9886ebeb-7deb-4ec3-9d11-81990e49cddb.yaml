@@ -1,0 +1,30 @@
+id: 9886ebeb-7deb-4ec3-9d11-81990e49cddb
+type: flashcard
+content:
+  front: 'Gradient descent on $L(\theta) = \theta^2$ with learning rate $\eta$: by what factor does each step multiply $\theta$?'
+  back: '$1 - 2\eta$'
+  explanation: |-
+    **In plain words:** this one formula shows every learning-rate regime: too slow, fast,
+    bouncing, and exploding.
+
+    **Say it:** $1 - 2\eta$ is "one minus two eta".
+
+    **Step by step**, why: the derivative is $2\theta$, so $\theta - \eta \cdot 2\theta = (1 - 2\eta)\,\theta$.
+
+    Starting at $\theta = 1$, the minimum is at $0$:
+
+    | $\eta$ | Factor | First three steps | What happens |
+    | --- | --- | --- | --- |
+    | $0.01$ | $0.98$ | $0.98$, $0.96$, $0.94$ | crawls: too small |
+    | $0.1$ | $0.8$ | $0.8$, $0.64$, $0.51$ | steady progress |
+    | $0.5$ | $0$ | $0$, $0$, $0$ | lands on the minimum in one step |
+    | $0.9$ | $-0.8$ | $-0.8$, $0.64$, $-0.51$ | overshoots, bounces, still shrinks |
+    | $1.1$ | $-1.2$ | $-1.2$, $1.44$, $-1.73$ | overshoots more each time: diverges |
+
+    (Rounded to two decimals.)
+
+    **Why it matters:** below a certain learning rate, training converges; above it, it blows up.
+    Here the limit is $\eta = 1$. In real networks the limit is unknown and changes during
+    training, so the learning rate is tuned by experiment.
+
+    **Watch out:** "bigger is faster" holds only up to that limit.

@@ -1,0 +1,38 @@
+id: 0f7b3dcf-291a-40a1-aa5b-d699bc8af1cb
+type: quiz
+stage: mastery
+content:
+  question: |-
+    In attention, the queries $Q$ have shape $10 \times 64$ (10 tokens, 64 numbers each), and so do
+    the keys $K$. What is the shape of $QK^\top$?
+  choices:
+    - text: $10 \times 10$
+      isCorrect: true
+    - text: $64 \times 64$
+      isCorrect: false
+    - text: $10 \times 64$
+      isCorrect: false
+    - text: It is not defined, because the shapes do not match
+      isCorrect: false
+  explanation: |-
+    **In plain words:** one score for every pair (query token, key token): 10 queries times 10 keys.
+
+    **Say it:** $QK^\top$ is "Q K transpose".
+
+    **Step by step:**
+
+    1. $K^\top$ flips $10 \times 64$ to $64 \times 10$.
+    2. $(10 \times 64)(64 \times 10)$: the inner sizes, $64$ and $64$, match.
+    3. The outer sizes give $10 \times 10$.
+    4. Entry $(i, j)$ is row $i$ of $Q$ dotted with column $j$ of $K^\top$, which is row $j$ of $K$:
+       query $i$ against key $j$.
+
+    **Why the others are tempting:**
+
+    - $64 \times 64$ is the shape of $Q^\top K$, the transpose on the wrong matrix.
+    - $10 \times 64$ assumes the result keeps the input's shape; a product takes the outer sizes.
+    - "Not defined" is true of $QK$ without the transpose: $(10 \times 64)(10 \times 64)$ has inner
+      sizes 64 and 10. The transpose is there to fix exactly that.
+
+    **Where you'll meet it again:** the table of scores has one row and one column per token, so it
+    grows with the *square* of the text length. That is one reason long contexts are expensive.

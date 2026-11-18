@@ -1,0 +1,48 @@
+id: 0d1d3a12-a56f-4857-9b9e-2f2aeb47b5c1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What goes wrong in this PyTorch training loop?
+
+    ```python
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    for x, y in batches:
+        loss = loss_fn(model(x), y)
+        loss.backward()      # compute gradients
+        optimizer.step()     # update parameters
+    ```
+  choices:
+    - text: Each step uses the sum of the gradients of all batches so far, not just this batch's
+      isCorrect: true
+    - text: Nothing, PyTorch clears the gradients automatically after each step
+      isCorrect: false
+    - text: '`loss.backward()` raises an error on the second batch'
+      isCorrect: false
+    - text: The parameters are reset to zero before every step
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `loss.backward()` *adds* each new gradient to whatever is already stored
+    in the parameters' `.grad`. Without `optimizer.zero_grad()`, nothing ever clears it, so the
+    stored gradient piles up from every batch since the start.
+
+    **Step by step**, one parameter whose batch gradients are $2$, $3$, $1$:
+
+    | Batch | Its own gradient | Stored `.grad` without `zero_grad()` |
+    | --- | --- | --- |
+    | 1 | $2$ | $2$ |
+    | 2 | $3$ | $5$ |
+    | 3 | $1$ | $6$ |
+
+    The fix: call `optimizer.zero_grad()` at the start of each iteration, before
+    `loss.backward()`.
+
+    **Why the others are tempting:**
+
+    - PyTorch adds gradients up on purpose: it lets you sum gradients over several small batches
+      to simulate a larger one, so it never clears them for you.
+    - `backward()` fails only when called twice on the *same* graph; each batch builds a new one.
+    - "zero grad" zeroes the gradients, never the parameters.
+
+    **Where you'll meet it again:** `zero_grad`, `backward`, `step` is the heartbeat of every
+    PyTorch training loop, LLMs included.

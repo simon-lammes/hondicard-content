@@ -1,0 +1,34 @@
+id: 049e2e6a-7a40-424f-a6f6-1311e0dd3235
+type: cloze
+content:
+  text: 'The **law of large numbers**: as the number $n$ of independent draws of $X$ grows, their average $\frac{1}{n}\sum_{i=1}^{n} x_i$ gets closer and closer to {{c1::the expected value $\mathbb{E}[X]$}}.'
+  explanation: |-
+    **In plain words:** the expected value is a long-run average, and this law says the long run
+    really delivers it. Average enough draws and luck cancels out.
+
+    **Say it:** $\frac{1}{n}\sum_{i=1}^{n} x_i$ is "one over n times the sum of x i, for i from one
+    to n": the plain average of the draws, often written $\bar{x}$, "x bar".
+
+    **Step by step**, simulate a fair die, whose $\mathbb{E}[X] = 3.5$:
+
+    ```python
+    import numpy as np
+    for n in [10, 1000, 100_000]:
+        rolls = np.random.randint(1, 7, size=n)   # n rolls, each 1 to 6
+        print(n, rolls.mean())
+    ```
+
+    1. With 10 rolls the average can easily be 3 or 4.
+    2. With 1,000 it is usually within about 0.1 of 3.5.
+    3. With 100,000, within about 0.01.
+
+    **Reading the formula:**
+
+    - $x_i$: the $i$-th draw, an actual number you got.
+    - $n$: how many draws.
+
+    **Why it exists:** it is the bridge from theory to data. An expected value is defined with
+    probabilities you usually do not know; an average of samples is something you can compute.
+
+    **Where you'll meet it again:** a model's training loss is an average over a batch of examples,
+    standing in for the expected loss over all the text in the world.

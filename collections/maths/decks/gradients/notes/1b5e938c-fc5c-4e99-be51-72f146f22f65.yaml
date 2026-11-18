@@ -1,0 +1,31 @@
+id: 1b5e938c-fc5c-4e99-be51-72f146f22f65
+type: flashcard
+content:
+  front: In a *computation graph*, what do the nodes and the edges stand for?
+  back: 'Nodes are operations; edges carry the values between them'
+  explanation: |-
+    **In plain words:** a computation graph is a formula drawn as a flowchart. Inputs flow in, each
+    node does one small operation, and the result flows on to the next node.
+
+    **Say it:** $f = (a + b) \cdot c$ is "f equals a plus b, times c".
+
+    **Step by step**, with $f = (a + b) \cdot c$ at $a = 1$, $b = 2$, $c = 4$. The *forward pass*
+    computes the nodes in order:
+
+    | Node | Operation | Inputs | Value |
+    | --- | --- | --- | --- |
+    | $s$ | add | $a = 1$, $b = 2$ | $3$ |
+    | $f$ | multiply | $s = 3$, $c = 4$ | $12$ |
+
+    Drawn: $a$ and $b$ have edges into the "add" node, whose output $s$ and the input $c$ have edges
+    into the "multiply" node, which gives $f$.
+
+    **Why it exists:** every node is simple, so its *local* derivatives are simple too: an add node
+    passes changes through unchanged, a multiply node scales them by the other input. The chain rule
+    then combines these local pieces, walking the graph backwards from the output.
+
+    **Where you'll meet it again:** PyTorch records a computation graph while your model runs. Calling
+    `loss.backward()` walks it backwards to get every gradient. That walk is *backpropagation*.
+
+    **Watch out:** the graph is about the order of operations, not about a network's neurons. Even one
+    neuron is a graph of several nodes (multiply, add, activation).

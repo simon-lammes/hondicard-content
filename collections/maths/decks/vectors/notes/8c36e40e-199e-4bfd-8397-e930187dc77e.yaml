@@ -1,0 +1,27 @@
+id: 8c36e40e-199e-4bfd-8397-e930187dc77e
+type: flashcard
+content:
+  front: Why compare embeddings with *cosine similarity* instead of the plain dot product?
+  back: 'To ignore their lengths and compare only their directions'
+  explanation: |-
+    **In plain words:** the dot product grows with the lengths of the vectors. A long vector gets a
+    big score with almost anything that points roughly its way, even when another vector points
+    much more exactly in the same direction.
+
+    **Step by step**, compare $\mathbf{a} = (1, 0)$ with two candidates:
+
+    | Candidate | Direction | $\mathbf{a} \cdot$ candidate | Cosine similarity |
+    | --- | --- | --- | --- |
+    | $(2, 0)$ | exactly like $\mathbf{a}$ | $2$ | $1$ |
+    | $(5, 5)$ | $45°$ off | $5$ | $\approx 0.71$ |
+
+    The dot product prefers $(5, 5)$ just because it is long. Cosine similarity, which divides by
+    both lengths, correctly says $(2, 0)$ points the same way. For $(5, 5)$: $\frac{5}{1 \cdot \sqrt{50}} \approx 0.71$.
+
+    **Why it exists:** an embedding's length can depend on things other than meaning. When you ask
+    "do these mean similar things?", you want direction alone.
+
+    **Watch out:** attention does *not* use cosine similarity. It uses (scaled) dot products, so the
+    lengths of queries and keys matter there, and the model learns to use them.
+
+    **Where you'll meet it again:** embedding search and retrieval rank results by cosine similarity.

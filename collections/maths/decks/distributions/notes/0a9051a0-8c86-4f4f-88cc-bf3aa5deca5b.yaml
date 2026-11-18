@@ -1,0 +1,31 @@
+id: 0a9051a0-8c86-4f4f-88cc-bf3aa5deca5b
+type: flashcard
+content:
+  front: What kind of distribution is a language model's prediction for the next token?
+  back: 'A categorical distribution over the vocabulary'
+  explanation: |-
+    **In plain words:** the vocabulary is a fixed list of tokens, and the model gives every one of
+    them a probability. That is exactly a categorical distribution: a loaded die with one face per
+    token.
+
+    **Say it:** $|V|$ is "the size of V", the number of tokens in the vocabulary $V$.
+    $p_\theta(x_t \mid x_{<t})$ is "p theta of x t given x before t".
+
+    **Step by step**, what happens at each position:
+
+    1. The model reads the text so far, $x_{<t}$ ("x before t").
+    2. It outputs one score per token: $|V|$ numbers.
+    3. A function called *softmax* (a later deck) turns them into $|V|$ probabilities that are
+       positive and add up to 1.
+    4. Those $|V|$ numbers are the categorical distribution $p_\theta(x_t \mid x_{<t})$, with
+       $\theta$ ("theta") standing for the model's learned parameters.
+
+    In code, it is one vector of shape `(|V|,)` per position. GPT-2's vocabulary has 50,257 tokens,
+    so that is a die with 50,257 faces.
+
+    **Why it matters:** everything the model "decides" while writing is a draw from, or a choice
+    based on, this distribution. Generating text is rolling this die again and again, each time with
+    a new loading that depends on the text so far.
+
+    > 🔙 **Refresher:** a conditional probability $P(A \mid B)$ is the chance of $A$ once $B$ is
+    > known.

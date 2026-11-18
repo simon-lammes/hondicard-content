@@ -1,0 +1,29 @@
+id: 6b4ec9af-d16c-4ab1-aee7-fa7abf3b0ccb
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    An LLM reads a text it has never seen and reports a **low loss** on it. In plain words, what
+    does that mean?
+  back: 'It was rarely surprised by the tokens that actually came next'
+  explanation: |-
+    **In plain words:** before each token, the model gives a probability to every possible next
+    token. Its loss at that position is its surprise at the token that really came. A low average
+    loss means it usually gave the real next token a high probability.
+
+    **Step by step**, with surprise written as $-\ln p$ ("minus log p"), where $p$ is the
+    probability the model gave the real next token:
+
+    | Text so far | Real next token | $p$ | Loss $-\ln p$ |
+    | --- | --- | --- | --- |
+    | "The cat sat on the" | "mat" | $0.9$ | $0.11$ |
+    | "My favourite number is" | "47" | $0.01$ | $4.61$ |
+
+    (Probabilities made up; losses rounded to two decimals.)
+
+    **Why it exists:** a model that is rarely surprised by real text must have picked up how text
+    works: grammar, facts, style. So "be less surprised" is a single number that pushes towards
+    all of that.
+
+    **Watch out:** this only means something on text the model has *not* trained on. Text it has
+    memorised can look unsurprising without any understanding.
