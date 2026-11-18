@@ -1,0 +1,31 @@
+id: a585c40b-3646-4ca9-9d23-08aa45c6309c
+type: flashcard
+content:
+  front: |-
+    A BPE tokenizer was trained mostly on English text. It now tokenizes a sentence in a language
+    it saw little of. What usually happens to the number of tokens per word?
+  back: 'It rises: words get split into many small pieces'
+  explanation: |-
+    **In plain words:** BPE merges whatever was frequent in *its* training text. English words got
+    merged into whole tokens; words of a rarely seen language did not, so they fall apart into
+    short pieces, at worst single bytes.
+
+    **Step by step**, why scripts matter too, counting UTF-8 bytes:
+
+    | Word | Language | Characters | Bytes |
+    | --- | --- | --- | --- |
+    | `hello` | English | 5 | 5 |
+    | `кошка` ("cat") | Russian | 5 | 10 |
+    | `नमस्ते` ("hello") | Hindi | 6 | 18 |
+
+    1. A byte-level tokenizer can always fall back to bytes.
+    2. With few merges for a language, a word costs close to one token per byte or two.
+    3. A Hindi word of 18 bytes can then cost many times as many tokens as an English word of 5.
+
+    **Why it matters:** the same content costs more tokens in such languages: higher prices per
+    request, less text in the context window, slower answers, and possibly lower quality.
+    Researchers have measured that the same text can need several times as many tokens in some
+    languages as in English.
+
+    **Where you'll meet it again:** tokenizers for multilingual models are trained on more balanced
+    text, often with larger vocabularies, partly to narrow this gap.

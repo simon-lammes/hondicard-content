@@ -1,0 +1,36 @@
+id: cb425cb2-91af-4cc6-ae73-b2b92fabecd0
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    Training minimises the average loss over the training examples. Which quantity does it really
+    want to make small?
+  back: 'The expected loss on new examples from the same distribution'
+  explanation: |-
+    **In plain words:** the training examples are a sample. What counts is the average loss over
+    *all* examples the world could produce, weighted by how often they occur. The training loss is
+    an estimate of that, and training leans on the estimate.
+
+    **Say it:** $\mathbb{E}_{(x, y) \sim P}\big[\ell(f_\theta(x), y)\big]$ is "the expected loss of
+    f theta of x against y, for x and y drawn from P".
+
+    **Reading the formula:**
+
+    - $P$: the distribution real examples come from.
+    - $(x, y) \sim P$: an input and its right answer, drawn from $P$.
+    - $f_\theta$: the model with parameters $\theta$; $\ell$: the loss on one example.
+    - $\mathbb{E}$: the probability-weighted average.
+
+    **Step by step**, why the estimate turns rosy:
+
+    1. For a *fixed* $\theta$, the average loss over $N$ random examples is a fair estimate, and by
+       the law of large numbers it gets closer as $N$ grows.
+    2. But training picks $\theta$ *by looking at* those same $N$ examples, favouring parameters
+       that happen to suit them.
+    3. So for the chosen $\theta$, the training loss tends to come out lower than the expected loss.
+       Examples not used for choosing, the validation set, give a fair estimate again.
+
+    **Why it matters:** that tilt is the generalisation gap.
+
+    > 🔙 **Refresher:** $\mathbb{E}[X] = \sum_x x \, P(X = x)$: each value times its probability,
+    > added up.

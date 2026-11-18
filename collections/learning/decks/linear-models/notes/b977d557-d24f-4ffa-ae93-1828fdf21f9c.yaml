@@ -1,0 +1,33 @@
+id: b977d557-d24f-4ffa-ae93-1828fdf21f9c
+type: cloze
+content:
+  text: 'Softmax turns logits $z_1, \dots, z_K$ into probabilities: $\mathrm{softmax}(\mathbf{z})_i =$ {{c1::$\dfrac{e^{z_i} }{\sum_{j=1}^{K} e^{z_j} }$}}.'
+  explanation: |-
+    **In plain words:** make every score positive with $e^{z}$, then give each class its share of
+    the total. The shares are the probabilities.
+
+    **Say it:** "softmax of z, entry i, equals e to the z i over the sum from j equals one to K of e
+    to the z j".
+
+    **Reading the formula:**
+
+    - $\mathbf{z} = (z_1, \dots, z_K)$: the logits, one per class; $K$ is the number of classes.
+    - $i$: the class whose probability we want.
+    - $e^{z_i}$: its score, made positive. Order is kept: a bigger score gives a bigger value.
+    - $\sum_{j=1}^{K} e^{z_j}$: the same for every class, added up. $j$ runs over all classes,
+      $i$ included.
+    - The fraction: class $i$'s share of that total. All shares add up to 1.
+
+    **Step by step**, with the logits $(1, 0)$:
+
+    1. $e^{1} \approx 2.72$ and $e^{0} = 1$.
+    2. Total: $2.72 + 1 = 3.72$.
+    3. Shares: $\frac{2.72}{3.72} \approx 0.73$ and $\frac{1}{3.72} \approx 0.27$.
+
+    **Why it exists:** it is the standard way to turn any list of scores into a probability
+    distribution, smoothly enough for gradient descent.
+
+    **Where you'll meet it again:** in an LLM's last layer, with $K = |V|$ classes, one per
+    vocabulary token, and inside attention, over the scores of the positions a token may look at.
+
+    > 🔙 **Refresher:** $e^{x}$ is positive for every $x$, and $e^{a - b} = \frac{e^{a}}{e^{b}}$.

@@ -1,0 +1,39 @@
+id: afe810f9-90d5-47ea-b334-33213bf312f1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A transformer trains well with a learning-rate warm-up over its first 2,000 steps. You remove
+    the warm-up and start straight at the peak learning rate. What is the most likely result?
+  choices:
+    - text: The loss spikes or diverges early in training, and the run may never recover
+      isCorrect: true
+    - text: Training reaches the same loss sooner, since the warm-up steps were wasted
+      isCorrect: false
+    - text: Nothing changes, because Adam already adapts every parameter's step size
+      isCorrect: false
+    - text: The final loss ends up lower, because the model learns more in its first steps
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the warm-up exists because the first steps are the most fragile. Random
+    weights give large, erratic gradients, and Adam's estimate of each parameter's typical
+    gradient size rests on only a few samples. Full-size steps at that moment can push the weights
+    into a region where the loss shoots up, sometimes to `nan`.
+
+    **Step by step**, what to expect in the loss curve:
+
+    1. With the warm-up: the loss falls smoothly from the start.
+    2. Without it: the loss can spike or blow up within the first few hundred steps.
+    3. The usual fallback, a lower peak rate, avoids that but makes the whole run slower.
+
+    **Watch out:** how much a model needs a warm-up depends on its design and its learning rate.
+    Researchers have argued that transformers with layer norm before each sublayer (*pre-norm*)
+    tolerate a missing warm-up better than the original design, which normalised after. A warm-up
+    remains standard practice either way.
+
+    **Why the others are tempting:**
+
+    - The warm-up steps do look wasted on the schedule, but they buy stability.
+    - Adam does adapt step sizes, but early on its running averages are unreliable, which is one
+      of the reasons it benefits from a warm-up.
+    - Big early steps would help only if the early gradients could be trusted.

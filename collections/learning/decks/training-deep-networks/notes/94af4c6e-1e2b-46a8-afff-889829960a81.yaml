@@ -1,0 +1,39 @@
+id: 94af4c6e-1e2b-46a8-afff-889829960a81
+type: cloze
+content:
+  text: |-
+    A neuron adds up $n$ independent inputs, each with mean 0 and variance 1, each times a random weight with mean 0 and standard deviation $\sigma$. The sum $z$ has variance {{c1::$n \sigma^2$}}.
+
+    To keep that variance at 1, layer after layer, the weights need $\sigma =$ {{c2::$\dfrac{1}{\sqrt{n} }$}}.
+  explanation: |-
+    **In plain words:** a sum of many random terms spreads out more than each term does. Weights
+    that are too large widen the spread at every layer until the signal explodes; weights that are
+    too small shrink it until it fades. The right size depends on how many inputs get added.
+
+    **Say it:** $n \sigma^2$ is "n sigma squared". $\dfrac{1}{\sqrt{n}}$ is "one over the square
+    root of n".
+
+    **Step by step**, a neuron with $n = 100$ inputs (no activation function, to keep it simple):
+
+    | Weight std $\sigma$ | Variance of $z$, $n\sigma^2$ | Std of $z$ |
+    | --- | --- | --- |
+    | $1$ | $100$ | $10$ |
+    | $0.1$ | $1$ | $1$ |
+    | $0.01$ | $0.01$ | $0.1$ |
+
+    Only $\sigma = 1/\sqrt{100} = 0.1$ keeps the spread. With $\sigma = 1$, ten such layers in a row
+    would multiply the spread by $10^{10}$.
+
+    **Reading the formula:**
+
+    - $n$: the number of inputs of the neuron, its *fan-in*.
+    - $\sigma$ ("sigma"): the standard deviation of the random starting weights.
+    - Each product $w_i x_i$ has variance $\sigma^2 \cdot 1$, and $n$ independent ones add up to
+      $n \sigma^2$.
+
+    **Why it exists:** this reasoning is behind standard initialisations such as LeCun
+    initialisation; Xavier (Glorot) initialisation uses the same idea, averaging over inputs and
+    outputs.
+
+    > 🔙 **Refresher:** the variance of a sum of independent random numbers is the sum of their
+    > variances.

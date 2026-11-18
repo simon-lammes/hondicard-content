@@ -1,0 +1,41 @@
+id: 6952cb5a-a9cd-4da8-aa85-49c138950f3b
+type: quiz
+stage: mastery
+content:
+  question: |-
+    The training loss has hovered around $2.0$ for thousands of steps. At step 60,000 the schedule
+    divides the learning rate by 10, and within a few hundred steps the loss falls to about $1.8$,
+    then flattens again. Why did cutting the learning rate lower the loss?
+  choices:
+    - text: The large steps kept the parameters bouncing around a low region; smaller steps let them settle deeper into it
+      isCorrect: true
+    - text: A smaller learning rate computes each gradient more precisely
+      isCorrect: false
+    - text: The model started to overfit, which always lowers the training loss
+      isCorrect: false
+    - text: The model had stopped learning; the drop is a measurement artefact
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a flat loss curve does not always mean the model has found the bottom. With
+    noisy mini-batch gradients and a fixed step size, the parameters can jitter around a valley
+    floor at a height set by the step size. Smaller steps lower that jitter, and the loss drops to a
+    new, lower plateau.
+
+    **Step by step**, reading the curve:
+
+    1. Plateau at $2.0$: here the step size, not the model, set the limit.
+    2. Learning rate divided by 10: every step, noise included, is 10 times smaller.
+    3. Quick drop to $1.8$: the parameters sink deeper into the valley they were circling.
+    4. New plateau: a new balance between step size and noise.
+
+    Cutting the rate in steps gives the classic "staircase" loss curve; a cosine decay spreads the
+    same effect over the whole run.
+
+    > 🔙 **Refresher:** a mini-batch gradient is an estimate: right on average, but noisy, and the
+    > learning rate scales that noise along with everything else.
+
+    **Why the others are tempting:**
+
+    - The learning rate only scales the step; the gradient is computed the same way at any rate.
+    - Overfitting is read from the *validation* loss rising, not from the training loss falling.
+    - The drop follows the cut at exactly the same step, which a glitch would not.

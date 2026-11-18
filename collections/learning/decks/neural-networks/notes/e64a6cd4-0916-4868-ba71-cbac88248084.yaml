@@ -1,0 +1,47 @@
+id: e64a6cd4-0916-4868-ba71-cbac88248084
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What do the two lines print?
+
+    ```python
+    import torch
+    import torch.nn as nn
+    model = nn.Sequential(nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10))
+    x = torch.randn(32, 784)          # a batch of 32 inputs
+    print(model[0].weight.shape)      # line 1
+    print(model(x).shape)             # line 2
+    ```
+  choices:
+    - text: '`torch.Size([128, 784])`, then `torch.Size([32, 10])`'
+      isCorrect: true
+    - text: '`torch.Size([784, 128])`, then `torch.Size([32, 10])`'
+      isCorrect: false
+    - text: '`torch.Size([128, 784])`, then `torch.Size([10])`'
+      isCorrect: false
+    - text: '`torch.Size([128, 784])`, then a shape error'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `nn.Linear` stores its weight as (outputs, inputs) and computes $XW^\top + \mathbf{b}$, so a batch keeps its first axis and only the last axis changes from layer to layer.
+
+    **Say it:** `model[0]` is "model zero", the first layer. $XW^\top$ is "X W transpose".
+
+    **Step by step**, following the shapes:
+
+    | Step | Shape |
+    | --- | --- |
+    | `x` | `(32, 784)` |
+    | first layer: `(32, 784)` times $W_1^\top$ `(784, 128)` | `(32, 128)` |
+    | ReLU, entry by entry | `(32, 128)` |
+    | second layer: `(32, 128)` times $W_2^\top$ `(128, 10)` | `(32, 10)` |
+
+    One row of 10 class scores per example.
+
+    **Where you'll meet it again:** in a GPT, tensors have shape `(batch, seq, d_model)`, and its MLP likewise changes only the last axis, applied to every position at once.
+
+    **Why the others are tempting:**
+
+    - `[784, 128]` is $W^\top$, the "inputs by outputs" layout some textbooks use. PyTorch stores $W$ as (outputs, inputs).
+    - `[10]` forgets the batch: each of the 32 examples gets its own 10 scores.
+    - A shape error would happen if PyTorch multiplied by $W$ as stored, `(32, 784)` times `(128, 784)`. It multiplies by the transpose.

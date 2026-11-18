@@ -1,0 +1,33 @@
+id: c43cdd36-8610-43b2-95e4-098d0d7df257
+type: flashcard
+content:
+  front: |-
+    You raise the batch size from 32 to 128. By what factor does the random error of the
+    mini-batch gradient, its standard deviation, shrink?
+  back: 'By a factor of 2'
+  explanation: |-
+    **In plain words:** a mini-batch gradient is an average over $B$ examples. Averages get more
+    precise as $B$ grows, but only with the square root of $B$: four times the examples buys half
+    the noise.
+
+    **Say it:** $\dfrac{\sigma}{\sqrt{B}}$ is "sigma over the square root of B".
+
+    **Step by step**, with $\sigma$ the spread of a single example's gradient (rounded):
+
+    | Batch size $B$ | $\sqrt{B}$ | Noise $\sigma / \sqrt{B}$ |
+    | --- | --- | --- |
+    | $32$ | $5.66$ | $0.177\,\sigma$ |
+    | $128$ | $11.31$ | $0.088\,\sigma$ |
+
+    The ratio is $\sqrt{128 / 32} = \sqrt{4} = 2$.
+
+    **Why it matters:** each step now costs 4 times the compute, but its direction is only twice as
+    precise, so very large batches bring diminishing returns. They do use the hardware well, and a
+    common rule of thumb raises the learning rate along with the batch size.
+
+    **Where you'll meet it again:** when a big batch does not fit into memory, *gradient
+    accumulation* adds up the gradients of several small batches before one `optimizer.step()`.
+    That is exactly the summing that `optimizer.zero_grad()` normally prevents.
+
+    > 🔙 **Refresher:** the average of $B$ independent draws, each with standard deviation
+    > $\sigma$, has standard deviation $\sigma / \sqrt{B}$.

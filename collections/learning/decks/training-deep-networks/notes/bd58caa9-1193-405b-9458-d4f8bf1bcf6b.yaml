@@ -1,0 +1,29 @@
+id: bd58caa9-1193-405b-9458-d4f8bf1bcf6b
+type: flashcard
+content:
+  front: |-
+    Before residual connections, very deep plain networks often ended training with a *higher
+    training loss* than shallower ones. What was wrong with them?
+  back: 'They were harder to optimise, not less capable'
+  explanation: |-
+    **In plain words:** a deeper network can, in principle, do everything a shallower one can. So
+    if its training loss ends up higher, the fault lies with the training, which failed to find
+    good weights, not with what the network could represent.
+
+    **Step by step**, the argument:
+
+    1. Take a trained 20-layer network.
+    2. Add 36 more layers that each output exactly their input, the *identity*.
+    3. This 56-layer network has exactly the same training loss as the 20-layer one.
+    4. Yet plain 56-layer networks trained from scratch did worse: gradient descent could not
+       even find that solution.
+
+    **Why it exists:** He and colleagues reported this with 20 and 56 layers in the 2015 paper that
+    introduced residual networks (ResNets). In a residual block, the identity is the easy default:
+    a block whose layer outputs 0 passes its input straight through.
+
+    **Watch out:** this is not overfitting. Overfitting means a *low* training loss and a high
+    validation loss; here the training loss itself was worse.
+
+    **Where you'll meet it again:** transformers inherited residual connections, and they are what
+    lets GPT-style models stack dozens of blocks.

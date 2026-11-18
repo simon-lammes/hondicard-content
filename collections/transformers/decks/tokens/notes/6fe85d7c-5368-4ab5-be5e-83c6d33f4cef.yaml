@@ -1,0 +1,41 @@
+id: 6fe85d7c-5368-4ab5-be5e-83c6d33f4cef
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model miscounts the letters *r* in a long word. Told to first write the word out with a space
+    between every two letters and then count, it gets the count right. What is the most likely
+    main reason?
+  choices:
+    - text: Written out, each letter becomes a token of its own, so the letters are now in the text the model reads
+      isCorrect: true
+    - text: The extra text gives the model more time to think, and any extra text would help as much
+      isCorrect: false
+    - text: Spaces make the word look like one the model saw more often during training
+      isCorrect: false
+    - text: Writing it out lets the model look the word up in a dictionary
+      isCorrect: false
+  explanation: |-
+    **In plain words:** as one word, the letters are hidden inside a few tokens whose ids say
+    nothing about their spelling. Written as `s t r a w …`, most letters become separate tokens, so
+    counting r's turns into counting tokens it can actually see, one by one.
+
+    **Step by step**, with a made-up tokenizer:
+
+    | Text the model reads | Tokens |
+    | --- | --- |
+    | `strawberry` | `str`, `aw`, `berry`: 3 tokens, letters hidden |
+    | `s t r a w b e r r y` | `s`, ` t`, ` r`, ` a`, …: one letter each |
+
+    To write the spaced-out version at all, the model must recall each token's spelling, which it
+    usually manages better than counting. Once written, the letters sit in its own context.
+
+    **Watch out:** tokenization is one cause among others. The step-by-step version also spreads
+    the counting over many tokens, and that extra computation helps too.
+
+    **Why the others are tempting:**
+
+    - Extra tokens do give the model more computation, which is why "think step by step" helps.
+      But unrelated filler would not reveal the letters.
+    - The spaced-out word is *less* common in training text, not more.
+    - An LLM has no dictionary to consult; everything comes from its weights and its context.

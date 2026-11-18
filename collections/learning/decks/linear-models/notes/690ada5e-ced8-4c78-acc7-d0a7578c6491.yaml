@@ -1,0 +1,37 @@
+id: 690ada5e-ced8-4c78-acc7-d0a7578c6491
+type: flashcard
+content:
+  front: |-
+    A classifier with 3 classes reads inputs of 2 numbers and computes its logits as
+    $\mathbf{z} = W\mathbf{x} + \mathbf{b}$. What shape is $W$?
+  back: '$3 \times 2$'
+  explanation: |-
+    **In plain words:** each class gets its own row of weights, which scores how well the input
+    matches that class. Three classes, three rows; two input numbers, two columns.
+
+    **Say it:** $W\mathbf{x} + \mathbf{b}$ is "W x plus b"; $3 \times 2$ is "three by two".
+
+    **Reading the formula:**
+
+    - $\mathbf{x}$: the input, 2 numbers.
+    - $W$: the weights, one row per class.
+    - $\mathbf{b}$: one bias per class.
+    - $\mathbf{z}$: the logits, one per class.
+
+    **Step by step**, with $W = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ -1 & 1 \end{pmatrix}$,
+    $\mathbf{b} = (0, 0, 1)$ and $\mathbf{x} = (2, 1)$:
+
+    | Class | Row of $W$ | Row $\cdot\ \mathbf{x}$ | $+\,b$ | Logit |
+    | --- | --- | --- | --- | --- |
+    | cat | $(1, 0)$ | $1 \cdot 2 + 0 \cdot 1 = 2$ | $+\,0$ | $2$ |
+    | dog | $(0, 1)$ | $0 \cdot 2 + 1 \cdot 1 = 1$ | $+\,0$ | $1$ |
+    | fish | $(-1, 1)$ | $-1 \cdot 2 + 1 \cdot 1 = -1$ | $+\,1$ | $0$ |
+
+    **Why it exists:** one matrix product scores every class at once, and each row can be learned
+    on its own terms.
+
+    **Where you'll meet it again:** an LLM's last layer is exactly this, with one row per
+    vocabulary token: tens of thousands of rows.
+
+    > 🔙 **Refresher:** an $(m \times n)$ matrix times a vector of $n$ numbers gives $m$ numbers,
+    > one dot product per row.

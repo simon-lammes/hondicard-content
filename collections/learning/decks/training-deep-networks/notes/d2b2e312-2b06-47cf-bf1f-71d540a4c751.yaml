@@ -1,0 +1,31 @@
+id: d2b2e312-2b06-47cf-bf1f-71d540a4c751
+type: flashcard
+content:
+  front: |-
+    With dropout rate $p = 0.2$, each activation is set to 0 with probability 0.2 during training.
+    By what factor are the surviving activations multiplied?
+  back: '$1.25$'
+  explanation: |-
+    **In plain words:** dropping activations makes a layer's output smaller on average. Scaling the
+    survivors up keeps the average where it was, so the next layer sees signals of the same size in
+    training (with dropout) and at test time (without it).
+
+    **Say it:** $\dfrac{1}{1 - p}$ is "one over one minus p".
+
+    **Step by step**, five activations that are all $1$, where one happens to be dropped:
+
+    1. Without scaling: $1, 1, 0, 1, 1$, sum $4$ instead of $5$.
+    2. Survivors times $\frac{1}{1 - 0.2} = \frac{1}{0.8} = 1.25$: $1.25, 1.25, 0, 1.25, 1.25$.
+    3. Sum: $4 \cdot 1.25 = 5$, as without dropout.
+
+    In general an activation $a$ survives with probability $1 - p$ and then becomes
+    $\frac{a}{1 - p}$, so its expected value is $(1 - p) \cdot \frac{a}{1 - p} = a$.
+
+    **Why it exists:** without the factor, every layer would see larger inputs at test time than in
+    training, and its learned weights would no longer fit them.
+
+    **Watch out:** this is why `model.train()` and `model.eval()` matter in PyTorch. `nn.Dropout`
+    drops and scales only in training mode; in evaluation mode it passes values through untouched.
+
+    > 🔙 **Refresher:** an expected value is a probability-weighted average of the possible
+    > outcomes.

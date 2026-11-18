@@ -1,0 +1,27 @@
+id: c01d6a4c-bb42-4000-896e-f541830cedd4
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    You want to turn the scores $(2, 1, -1)$ into probabilities. Why not simply divide each score
+    by the sum of all three?
+  back: 'The negative score would get a negative probability'
+  explanation: |-
+    **In plain words:** dividing by the total does make values add up to 1, but only gives
+    probabilities if every value was positive to begin with. Scores can be negative.
+
+    **Step by step:**
+
+    1. Sum of the scores: $2 + 1 + (-1) = 2$.
+    2. Divide each by it: $\frac{2}{2} = 1$, $\frac{1}{2} = 0.5$, $\frac{-1}{2} = -0.5$.
+    3. They add up to 1, but $-0.5$ is no probability, and the first class gets probability 1,
+       certainty, while the second still gets $0.5$.
+
+    It gets worse with scores like $(1, -1)$: their sum is 0, and dividing by 0 is impossible.
+
+    **Why it matters:** the fix is to make every score positive *first*, without changing which is
+    biggest, and only then divide by the total. $e^x$ does exactly that: it is positive for every
+    $x$ and grows with $x$. That recipe is **softmax**.
+
+    > 🔙 **Refresher:** $e^x$ ("e to the x"), with $e \approx 2.718$, is never zero or negative:
+    > $e^{-1} \approx 0.37$, $e^0 = 1$, $e^2 \approx 7.39$.

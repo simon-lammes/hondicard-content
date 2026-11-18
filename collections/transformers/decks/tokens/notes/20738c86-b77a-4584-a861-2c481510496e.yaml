@@ -1,0 +1,40 @@
+id: 20738c86-b77a-4584-a861-2c481510496e
+type: flashcard
+content:
+  front: |-
+    What does this print?
+
+    ```python
+    vocab = {"b": 0, "g": 1, "h": 2, "n": 3, "s": 4, "u": 5,
+             "ug": 6, "hug": 7, "bug": 8, "hugs": 9}
+    tokens = ["bug", "s"]              # the word "bugs", split by BPE
+    ids = [vocab[t] for t in tokens]
+    print(ids)
+    ```
+  back: '`[8, 4]`'
+  explanation: |-
+    **In plain words:** a *vocabulary* is a numbered list of every token the model knows. A token's
+    *id* is simply its number in that list. Encoding text means looking up each token's id;
+    decoding means looking the ids up the other way and gluing the pieces together.
+
+    **Step by step:**
+
+    1. `vocab["bug"]` is `8`.
+    2. `vocab["s"]` is `4`.
+    3. So `ids` is the list `[8, 4]`: plain whole numbers, one per token.
+
+    Decoding goes back:
+
+    ```python
+    id_to_token = {i: t for t, i in vocab.items()}
+    print("".join(id_to_token[i] for i in [8, 4]))   # bugs
+    ```
+
+    **Say it:** $|V|$ is "the size of V", the number of entries in the vocabulary.
+
+    **Watch out:** ids start at 0. This vocabulary has $|V| = 10$ entries, so every valid id lies
+    between $0$ and $|V| - 1 = 9$. Real vocabularies have tens of thousands of
+    entries; GPT-2's has $50{,}257$.
+
+    **Where you'll meet it again:** the model's input is exactly such a list of ints, and its output
+    layer gives one score per vocabulary entry: $|V|$ scores for every next-token prediction.

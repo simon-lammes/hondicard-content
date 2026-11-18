@@ -1,0 +1,43 @@
+id: 0cbe72ee-e6d7-437f-8ac8-1af6872dfeea
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    On its way back from the loss to the first layer, a gradient is multiplied by roughly the same
+    factor at each of 20 layers. What happens to it if that factor is $0.5$, and if it is $1.5$?
+  choices:
+    - text: 'With $0.5$ it shrinks to about a millionth; with $1.5$ it grows more than 3,000-fold'
+      isCorrect: true
+    - text: Both stay roughly the same size, since $0.5$ and $1.5$ are both close to 1
+      isCorrect: false
+    - text: With $0.5$ it ends up at half its size; with $1.5$ at one and a half times
+      isCorrect: false
+    - text: With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger
+      isCorrect: false
+  explanation: |-
+    **In plain words:** backpropagation multiplies one local derivative per layer. Multiplying by
+    the same factor again and again is exponential: below 1 the gradient melts away, above 1 it
+    explodes. These are the *vanishing* and *exploding gradient* problems.
+
+    **Step by step**, rounded:
+
+    | Layers passed | Factor $0.5$ each | Factor $1.5$ each |
+    | --- | --- | --- |
+    | 1 | $0.5$ | $1.5$ |
+    | 5 | $0.031$ | $7.59$ |
+    | 10 | $0.00098$ | $57.7$ |
+    | 20 | $0.00000095$ | $3325$ |
+
+    **Why it matters:** with a vanishing gradient the first layers barely learn; with an exploding
+    one, a single step throws the weights far off. Much of this deck (careful initialisation,
+    normalisation, residual connections, gradient clipping) exists to keep that factor near 1.
+
+    > 🔙 **Refresher:** the chain rule multiplies local derivatives along a path. A sigmoid's
+    > derivative is at most $0.25$, which is why gradients fade through many sigmoid layers.
+
+    **Why the others are tempting:**
+
+    - $0.5$ and $1.5$ look close to 1, but only for one multiplication. Repeated 20 times, the
+      difference compounds.
+    - "Half its size" applies the factor once instead of 20 times.
+    - $20 \cdot 0.5 = 10$ adds the factors up, but the chain rule multiplies them.

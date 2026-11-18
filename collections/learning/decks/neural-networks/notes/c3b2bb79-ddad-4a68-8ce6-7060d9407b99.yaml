@@ -1,0 +1,28 @@
+id: c3b2bb79-ddad-4a68-8ce6-7060d9407b99
+type: flashcard
+content:
+  front: What is the GELU activation, used in GPT-2 and many other transformers?
+  back: '$\mathrm{GELU}(x) = x \cdot \Phi(x)$'
+  explanation: |-
+    **In plain words:** GELU multiplies the input by a smooth "how much to let through" factor between $0$ and $1$. Large positive inputs pass almost whole, large negative inputs are almost blocked, and in between the curve bends smoothly instead of having ReLU's sharp corner.
+
+    **Say it:** $\mathrm{GELU}(x) = x \cdot \Phi(x)$ is "gelu of x equals x times capital phi of x". GELU stands for *Gaussian error linear unit*.
+
+    **Reading the formula:**
+
+    - $x$: the neuron's pre-activation.
+    - $\Phi(x)$: the probability that a value drawn from the standard normal distribution (mean $0$, standard deviation $1$) is below $x$. It rises smoothly from $0$ to $1$.
+
+    **Step by step** (rounded to two decimals):
+
+    | $x$ | $\Phi(x)$ | $\mathrm{GELU}(x)$ | $\mathrm{ReLU}(x)$ |
+    | --- | --- | --- | --- |
+    | $-2$ | $0.02$ | $-0.05$ | $0$ |
+    | $-1$ | $0.16$ | $-0.16$ | $0$ |
+    | $0$ | $0.5$ | $0$ | $0$ |
+    | $1$ | $0.84$ | $0.84$ | $1$ |
+    | $2$ | $0.98$ | $1.95$ | $2$ |
+
+    **Why it exists:** it behaves like ReLU far from zero but is smooth everywhere, and it lets slightly negative inputs through as small negative outputs (its lowest value is about $-0.17$, near $x = -0.75$). Transformers such as BERT and GPT-2 adopted it; GPT-2's code uses a fast approximation built from tanh.
+
+    > 🔙 **Refresher:** in a normal distribution about 68 % of values lie within one standard deviation of the mean, so $\Phi(1) \approx 0.5 + 0.34 = 0.84$.

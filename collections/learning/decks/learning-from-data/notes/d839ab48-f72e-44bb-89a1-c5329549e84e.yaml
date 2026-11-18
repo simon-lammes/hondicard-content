@@ -1,0 +1,51 @@
+id: d839ab48-f72e-44bb-89a1-c5329549e84e
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What goes wrong with this split?
+
+    ```python
+    emails = load_emails()  # 10,000 emails: 6,000 normal ones first, then 4,000 spam
+    train = emails[:8000]   # the first 8,000
+    test = emails[8000:]    # the last 2,000
+    ```
+  choices:
+    - text: The test set holds only spam, so its score says nothing about normal emails
+      isCorrect: true
+    - text: Nothing, an 80/20 split is standard
+      isCorrect: false
+    - text: The training set contains no spam
+      isCorrect: false
+    - text: The test set is too small to be useful
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a test set must look like the data the model will meet, which here is a
+    mix of normal mail and spam. Cutting a *sorted* list puts all of one kind at the end.
+
+    **Step by step:**
+
+    | Part | Normal emails | Spam |
+    | --- | --- | --- |
+    | `train`, the first 8,000 | 6,000 | 2,000 |
+    | `test`, the last 2,000 | 0 | 2,000 |
+
+    A broken model that calls *every* email spam scores 100 % on this test set.
+
+    The fix is to shuffle before cutting:
+
+    ```python
+    import random
+    random.seed(0)          # the same shuffle every run
+    random.shuffle(emails)  # mix the order in place
+    train, test = emails[:8000], emails[8000:]
+    ```
+
+    **Watch out:** for data ordered in time, such as prices, a random shuffle can leak the future
+    into training. There the test set should be the most recent data.
+
+    **Why the others are tempting:**
+
+    - "80/20 is standard": the proportions are fine; *which* emails land where is not.
+    - "No spam in training": it has 2,000. The problem is the test side.
+    - "Too small": 2,000 examples is plenty, if they are representative.

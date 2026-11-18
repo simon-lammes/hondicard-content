@@ -1,0 +1,30 @@
+id: 6f2f0fc6-ba57-460d-b8ae-52853886686e
+type: flashcard
+content:
+  front: |-
+    A bigger vocabulary makes texts shorter in tokens. Name the main costs of raising the
+    vocabulary size $|V|$.
+  back: 'A bigger embedding table and output layer, and rarer tokens'
+  explanation: |-
+    **In plain words:** every token in the vocabulary needs its own vector of learned numbers at
+    the input, and its own score at the output. More tokens mean more of both. And the extra tokens
+    are the rarer ones, each seen less often in training.
+
+    **Say it:** $|V|$ is "the size of V", the number of tokens in the vocabulary.
+    $d_{\text{model}}$ is "d model", the length of each token's vector.
+
+    **Step by step**, the input table of GPT-2's smallest model, $|V| = 50{,}257$ and
+    $d_{\text{model}} = 768$:
+
+    1. One row of 768 numbers per token.
+    2. $50{,}257 \cdot 768 = 38{,}597{,}376$ numbers, about 38.6 million, in that one table.
+    3. Double $|V|$ and that doubles; the output layer, also $|V| \times d_{\text{model}}$ unless it
+       shares the input table, grows the same way, and computing scores for every token at every
+       step gets slower.
+
+    **Why it matters:** the gains shrink as $|V|$ grows: the first merges catch very common words,
+    later ones catch rarer and rarer pieces. Each designer picks a balance; modern LLMs use
+    vocabularies from around 32,000 to a few hundred thousand tokens.
+
+    **Watch out:** a token seen only a few times in training gets a poorly trained vector, so a huge
+    vocabulary can hurt rare words rather than help them.

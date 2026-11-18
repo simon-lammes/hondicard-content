@@ -1,0 +1,45 @@
+id: 2574604c-2e70-4f03-97c9-9e8fb2369e79
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Where in this loop must `torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)` go?
+
+    ```python
+    for x, y in batches:
+        optimizer.zero_grad()
+        loss = loss_fn(model(x), y)
+        loss.backward()
+        optimizer.step()
+    ```
+  choices:
+    - text: Between `loss.backward()` and `optimizer.step()`
+      isCorrect: true
+    - text: Before `optimizer.zero_grad()`
+      isCorrect: false
+    - text: Between `optimizer.zero_grad()` and `loss.backward()`
+      isCorrect: false
+    - text: After `optimizer.step()`
+      isCorrect: false
+  explanation: |-
+    **In plain words:** clipping rescales the gradients stored in each parameter's `.grad`. It
+    must run after they are computed and before they are used. (The trailing `_` in the name marks
+    a PyTorch function that changes its input in place.)
+
+    **Step by step:**
+
+    1. `zero_grad()` empties every `.grad`.
+    2. `backward()` fills them with this batch's gradients.
+    3. `clip_grad_norm_` measures the length of all gradients together, as one long vector, and if
+       it is above $1.0$, scales them all down to length $1.0$.
+    4. `step()` updates the parameters with the clipped gradients.
+
+    `clip_grad_norm_` also returns the length it measured before clipping. Logging it is useful:
+    a jump in the gradient length often comes just before a spike in the loss.
+
+    **Why the others are tempting:**
+
+    - Before `zero_grad()`, it would clip the previous step's gradients, which are about to be
+      erased anyway.
+    - Between `zero_grad()` and `backward()`, there is nothing to clip yet.
+    - After `step()`, the update has already used the unclipped gradient.

@@ -1,0 +1,24 @@
+id: cabb9fb6-a82b-495e-b351-a8eeba127a34
+type: flashcard
+stage: warmUp
+content:
+  front: Why must the forward pass run before the backward pass?
+  back: 'The local derivatives need the values the forward pass computed'
+  explanation: |-
+    **In plain words:** how sensitive a node is depends on where it currently stands. A slope is always "the slope *at* this value", and the forward pass is what produces the values.
+
+    **Say it:** $\sigma'(z)$ is "sigma prime of z", the slope of the sigmoid at $z$.
+
+    **Step by step**, what three common nodes need from the forward pass:
+
+    | Node | Local derivative | Needs |
+    | --- | --- | --- |
+    | multiply, $z = w \cdot x$ | $\frac{\partial z}{\partial w} = x$ | the input $x$ |
+    | ReLU, $h = \mathrm{ReLU}(z)$ | $1$ if $z > 0$, else $0$ | the sign of $z$ |
+    | sigmoid, $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ | the output $a$ |
+
+    For example, a multiply node that saw $x = 3$ in the forward pass passes back $3$ times the incoming gradient to $w$. With $x = 0$ it would pass back nothing.
+
+    **Why it matters:** the forward pass doesn't just compute the loss; it also has to *keep* these values until the backward pass uses them. That is the main reason training needs far more memory than running a model.
+
+    > 🔙 **Refresher:** for $f = w \cdot x$, the partial derivative with respect to $w$ is $x$: the *other* input.

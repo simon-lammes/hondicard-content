@@ -1,0 +1,31 @@
+id: 554da87f-5a45-49db-87b3-ec5889b89387
+type: cloze
+content:
+  text: |-
+    The sigmoid's slope can be computed from its own output: $\sigma'(z) =$ {{c1::$\sigma(z)\,\big(1 - \sigma(z)\big)$}}.
+
+    It is largest at $z = 0$, where it equals {{c2::$0.25$}}.
+  explanation: |-
+    **In plain words:** once the forward pass has the sigmoid's output $a = \sigma(z)$, its slope is just $a(1 - a)$: no new exponentials needed. And since $a$ lies between $0$ and $1$, that product is never more than $\frac{1}{2} \cdot \frac{1}{2}$.
+
+    **Say it:** $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ is "sigma prime of z equals sigma of z times one minus sigma of z".
+
+    **Step by step** (rounded to three decimals):
+
+    | $z$ | $a = \sigma(z)$ | $1 - a$ | $\sigma'(z) = a(1 - a)$ |
+    | --- | --- | --- | --- |
+    | $0$ | $0.5$ | $0.5$ | $0.25$ |
+    | $2$ | $0.881$ | $0.119$ | $0.105$ |
+    | $-2$ | $0.119$ | $0.881$ | $0.105$ |
+    | $5$ | $0.993$ | $0.007$ | $0.007$ |
+
+    **Reading the formula:**
+
+    - $\sigma(z) = \frac{1}{1 + e^{-z}}$: the sigmoid, between $0$ and $1$.
+    - $1 - \sigma(z)$: how far the output still is from $1$.
+
+    **Why it matters:** in the backward pass, every sigmoid multiplies the gradient by this slope, so by at most $0.25$. Stack many sigmoids and the gradient shrinks fast.
+
+    **Where you'll meet it again:** the Mastery cards of this deck, on vanishing gradients.
+
+    > 🔙 **Refresher:** $\frac{d}{dz} e^{-z} = -e^{-z}$, by the chain rule. Differentiating $\frac{1}{1 + e^{-z}}$ with it and simplifying gives $\sigma(z)(1 - \sigma(z))$.

@@ -1,0 +1,42 @@
+id: 432758a5-b198-4fd8-834c-437a8fcd4ca0
+type: quiz
+stage: mastery
+content:
+  question: You multiply every logit by 2 before softmax. What happens to the probabilities?
+  choices:
+    - text: The top probability grows and the others shrink, so the distribution gets sharper
+      isCorrect: true
+    - text: Nothing, just as when you add a constant
+      isCorrect: false
+    - text: Every probability doubles
+      isCorrect: false
+    - text: The distribution gets flatter
+      isCorrect: false
+  explanation: |-
+    **In plain words:** softmax depends on the *gaps* between logits. Adding a constant leaves the
+    gaps alone; multiplying by 2 doubles every gap, so the leader pulls further ahead.
+
+    **Say it:** $e^{2}$ is "e squared" or "e to the two".
+
+    **Step by step**, the logits $(2, 1, 0)$ and their doubles $(4, 2, 0)$, rounded to three
+    decimals:
+
+    | Class | Logits $(2, 1, 0)$ | Logits $(4, 2, 0)$ |
+    | --- | --- | --- |
+    | first | $0.665$ | $0.867$ |
+    | second | $0.245$ | $0.117$ |
+    | third | $0.090$ | $0.016$ |
+
+    1. The gap between the first two logits goes from $1$ to $2$.
+    2. So their probability ratio goes from $e^{1} \approx 2.72$ to $e^{2} \approx 7.39$: squared.
+
+    This is exactly softmax with temperature $T = 0.5$, since dividing by $0.5$ is multiplying by 2.
+
+    **Where you'll meet it again:** attention divides its scores by $\sqrt{d_k}$, a scaling by less
+    than 1, so that its softmax does not become too sharp.
+
+    **Why the others are tempting:**
+
+    - "Nothing" mixes up scaling with shifting. Shifting keeps the gaps; scaling changes them.
+    - "Doubles": probabilities must still add up to 1, so they cannot all double.
+    - "Flatter" is what multiplying by a number *between 0 and 1* does, a temperature above 1.

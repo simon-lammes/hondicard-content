@@ -1,0 +1,40 @@
+id: fd13971a-c9eb-4d4d-9d66-f7e19437b76f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A deep network uses sigmoid activations in all of its 10 hidden layers. Early in training, the weights of which layers change the slowest?
+  choices:
+    - text: The first layers, closest to the input
+      isCorrect: true
+    - text: The last layers, closest to the loss
+      isCorrect: false
+    - text: All layers equally, since they share one loss
+      isCorrect: false
+    - text: The middle layers
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the gradient starts at the loss and travels backwards. Every sigmoid it passes multiplies it by its slope, which is at most $0.25$. The first layer's gradient has passed through the most sigmoids, so it is the smallest: it has *vanished*.
+
+    **Say it:** $\sigma'(z) \le 0.25$ is "sigma prime of z is at most zero point two five". $0.25^9$ is "zero point two five to the ninth".
+
+    **Step by step**, the shrinking from the sigmoids alone, in the best case where each slope is $0.25$:
+
+    | Sigmoids passed on the way back | Factor |
+    | --- | --- |
+    | 1 | $0.25$ |
+    | 3 | $\approx 0.016$ |
+    | 5 | $\approx 0.001$ |
+    | 9 | $\approx 0.000004$ |
+
+    The weight matrices between the layers multiply the gradient too, and could in principle make up for it. But with typical small weights they usually don't, and saturated sigmoids (slope near $0$) make it worse.
+
+    **Why it matters:** the early layers, which should learn the basic features everything else builds on, barely learn. This *vanishing gradient* problem long made deep networks hard to train. ReLU activations, careful initialisation, normalisation and residual connections are the usual fixes, the topic of the Training deep networks deck.
+
+    > 🔙 **Refresher:** $\sigma'(z) = \sigma(z)(1 - \sigma(z))$, largest at $z = 0$ with value $0.5 \cdot 0.5 = 0.25$.
+
+    **Why the others are tempting:**
+
+    - The last layers get the *largest* gradients: nothing has shrunk theirs yet.
+    - Sharing one loss does not mean sharing one gradient size; each layer's gradient is a different product of local derivatives.
+    - The middle layers do shrink, but less than the first ones; the shrinking only grows towards the input.

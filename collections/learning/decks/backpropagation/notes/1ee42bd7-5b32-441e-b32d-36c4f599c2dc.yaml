@@ -1,0 +1,29 @@
+id: 1ee42bd7-5b32-441e-b32d-36c4f599c2dc
+type: flashcard
+content:
+  front: |-
+    A hidden value $h$ feeds two output neurons, with weights $v_1 = 3$ and $v_2 = -1$. The upstream gradients at those outputs are $\frac{\partial L}{\partial o_1} = 0.5$ and $\frac{\partial L}{\partial o_2} = 2$. What is $\frac{\partial L}{\partial h}$?
+  back: '$-0.5$'
+  explanation: |-
+    **In plain words:** $h$ influences the loss along two paths, one through each output. A nudge to $h$ moves both outputs at once, and their effects on the loss add up. So backprop computes one contribution per path and **sums** them.
+
+    **Say it:** $\frac{\partial L}{\partial h} = \frac{\partial L}{\partial o_1} v_1 + \frac{\partial L}{\partial o_2} v_2$ is "del L by del h equals del L by del o one times v one, plus del L by del o two times v two".
+
+    **Step by step**, with $o_1 = v_1 h + \dots$ and $o_2 = v_2 h + \dots$, so the local derivatives are $v_1$ and $v_2$:
+
+    | Path | Upstream | Local derivative | Contribution |
+    | --- | --- | --- | --- |
+    | through $o_1$ | $0.5$ | $v_1 = 3$ | $1.5$ |
+    | through $o_2$ | $2$ | $v_2 = -1$ | $-2$ |
+    | **sum** | | | **$-0.5$** |
+
+    The two paths pull in opposite directions, and the second one wins.
+
+    **Reading the formula:**
+
+    - $o_1$, $o_2$: the two output neurons that use $h$.
+    - $v_1$, $v_2$: the weights connecting $h$ to them.
+
+    **Why it matters:** in a real network every hidden value feeds many neurons of the next layer, so this sum is what each hidden gradient is. In matrix form it becomes $W^\top$ times the upstream gradient vector.
+
+    > 🔙 **Refresher:** when $x$ reaches $f$ along several paths, $\frac{df}{dx}$ is the sum over the paths of the product of the local derivatives along each.

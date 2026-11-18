@@ -1,0 +1,39 @@
+id: 77f800e4-4709-4a9b-8ba3-5b66ff5ec01f
+type: flashcard
+content:
+  front: |-
+    After *I like*, a model scores three possible next words: *tea* $2$, *cake* $1$, *rain* $0$.
+    What probability does softmax give *tea*?
+  back: '$\approx 0.67$'
+  explanation: |-
+    **In plain words:** softmax first makes every score positive, then hands out the probability
+    in proportion: each word gets its share of the total.
+
+    **Say it:** $e^{z}$ is "e to the z", where $z$ is a word's score.
+
+    **Step by step**, one row per word, rounded to two decimals:
+
+    | Word | Score $z$ | $e^{z}$ | Share of the total |
+    | --- | --- | --- | --- |
+    | *tea* | $2$ | $7.39$ | $7.39 \div 11.11 = 0.67$ |
+    | *cake* | $1$ | $2.72$ | $2.72 \div 11.11 = 0.24$ |
+    | *rain* | $0$ | $1.00$ | $1.00 \div 11.11 = 0.09$ |
+    | total | | $11.11$ | $1.00$ |
+
+    What each column did:
+
+    - *Score*: the model's raw opinion. Any number works, negative ones too.
+    - $e^{z}$: makes every score positive and keeps their order. Each extra point of score
+      multiplies by $e \approx 2.72$: *tea* is one point above *cake*, so it gets $2.72$ times as
+      much.
+    - *Share of the total*: first add up the $e^{z}$ column, $7.39 + 2.72 + 1.00 = 11.11$. Then
+      divide each row by that total. The shares now add up to 1, so they are probabilities.
+
+    **Why it exists:** a model's scores can be any numbers, but probabilities must be positive and
+    add up to 1.
+
+    **Watch out:** probabilities follow score *differences*, not score ratios. *tea*'s score is
+    twice *cake*'s, but its probability is $2.72$ times as big. And a score of 0 is no veto:
+    *rain* still gets $0.09$.
+
+    > 🔙 **Refresher:** $e \approx 2.718$; $e^{0} = 1$; $e^{2} = e \cdot e \approx 7.39$.

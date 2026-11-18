@@ -1,0 +1,22 @@
+id: 2b056db1-6019-4d9d-99b1-a35600aaad7e
+type: flashcard
+content:
+  front: Why does training a network need far more memory than only running it?
+  back: 'The forward pass must keep its intermediate values for the backward pass'
+  explanation: |-
+    **In plain words:** when you only run a network, each layer's output can be thrown away as soon as the next layer has used it. When you train, the backward pass later needs those values (to multiply by inputs, to know which ReLUs were on), so every layer's outputs, the *activations*, must stay in memory until it is done.
+
+    **Step by step**, what each mode keeps for a network with many layers:
+
+    | Mode | Kept in memory |
+    | --- | --- |
+    | running | the parameters, plus the current layer's values |
+    | training | the parameters, **every layer's activations** for the whole batch, one gradient per parameter, and the optimiser's own numbers |
+
+    In the deck's tiny network, the backward pass reused $x$, $z$, $h$ and $\hat{y}$ from the forward pass. A large model stores such values for every layer, every example of the batch and, in an LLM, every token position.
+
+    **Why it matters:** activation memory grows with batch size, sequence length and depth, and it is often what limits how big a batch fits on a GPU. A common trick, *activation checkpointing*, stores only some layers' activations and recomputes the rest during the backward pass, trading extra computation for memory.
+
+    **Where you'll meet it again:** the Adam optimiser, from the optimisation deck, keeps two running averages per parameter, so the optimiser alone needs twice the memory of the weights.
+
+    > 🔙 **Refresher:** a multiply node's local derivative is its other input, so that input must still be known in the backward pass.

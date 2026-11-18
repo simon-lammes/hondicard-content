@@ -1,0 +1,42 @@
+id: 6addd0b5-d00f-48e8-993e-98e7f3fbf4d4
+type: flashcard
+content:
+  front: |-
+    BPE runs 4 merges on a tiny text made of these words, starting from single letters:
+
+    | Word | Times in the text |
+    | --- | --- |
+    | `hug` | 6 |
+    | `hugs` | 3 |
+    | `bug` | 4 |
+    | `bugs` | 1 |
+    | `bun` | 2 |
+
+    Which 4 new tokens does it create, in order?
+  back: '`ug`, `hug`, `bug`, `hugs`'
+  explanation: |-
+    **In plain words:** each round, count the neighbouring pairs in the words as they are *now*,
+    merge the winner, rewrite the words, and count again. Earlier merges create the pieces that
+    later merges glue together.
+
+    **Step by step**, one merge per row; the last column shows how each word is split afterwards:
+
+    | Merge | Winning pair | Count | New token | Words afterwards |
+    | --- | --- | --- | --- | --- |
+    | 1 | `u` + `g` | 14 | `ug` | `h ug`, `h ug s`, `b ug`, `b ug s`, `b u n` |
+    | 2 | `h` + `ug` | $6 + 3 = 9$ | `hug` | `hug`, `hug s`, `b ug`, `b ug s`, `b u n` |
+    | 3 | `b` + `ug` | $4 + 1 = 5$ | `bug` | `hug`, `hug s`, `bug`, `bug s`, `b u n` |
+    | 4 | `hug` + `s` | $3$ | `hugs` | `hug`, `hugs`, `bug`, `bug s`, `b u n` |
+
+    In round 4, `hug` + `s` (3 times) beats `b` + `u` and `u` + `n` (2 each) and `bug` + `s`
+    (once).
+
+    The vocabulary is now the 6 letters `b`, `g`, `h`, `n`, `s`, `u` plus the 4 new tokens: 10 in
+    all. The whole text shrank from 52 letters to 21 tokens.
+
+    **Why it matters:** frequent words (`hug`, `hugs`, `bug`) became single tokens; the rarer
+    `bugs` is two pieces, and `bun` is still three letters. That is the subword compromise,
+    produced by nothing but counting.
+
+    **Watch out:** a fifth merge would face a tie between `b` + `u` and `u` + `n`. Real
+    implementations break ties by a fixed rule, so the result stays reproducible.

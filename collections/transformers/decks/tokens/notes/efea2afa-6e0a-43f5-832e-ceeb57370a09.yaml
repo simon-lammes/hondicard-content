@@ -1,0 +1,47 @@
+id: efea2afa-6e0a-43f5-832e-ceeb57370a09
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Four texts are tokenized, and each is padded to 6 tokens with the padding id 0:
+
+    ```python
+    ids = torch.tensor([[ 5, 17,  2,  9,  0,  0],
+                        [ 3,  3, 11,  0,  0,  0],
+                        [ 8,  1, 14,  6,  2, 19],
+                        [12,  4,  0,  0,  0,  0]])
+    ```
+
+    The vocabulary has $|V| = 20$ tokens. What is `ids.shape`?
+  choices:
+    - text: '`(4, 6)`, whole-number ids, one per position'
+      isCorrect: true
+    - text: '`(4, 6, 20)`, a one-hot vector over the vocabulary for each position'
+      isCorrect: false
+    - text: '`(24,)`, since the tokens of all texts form one list'
+      isCorrect: false
+    - text: '`(4, 6, d_model)`, a vector for each token'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** before the model touches them, tokens are nothing but ids: one whole number
+    per position. A batch of texts is a table of ids with shape `(batch, seq)`.
+
+    **Say it:** $|V|$ is "the size of V", the number of tokens in the vocabulary.
+
+    **Step by step:**
+
+    1. 4 rows, one per text: `batch = 4`.
+    2. 6 columns, one per position after padding: `seq = 6`.
+    3. Every entry is an id between $0$ and $|V| - 1 = 19$, stored as integers (`torch.int64`).
+
+    The padding positions are marked so the model's loss ignores them.
+
+    **Where you'll meet it again:** the first layer of the model, the embedding, turns this
+    `(4, 6)` table of ids into a `(4, 6, d_model)` tensor by looking up one learned vector per id.
+
+    **Why the others are tempting:**
+
+    - One-hot vectors of length $|V|$ describe the same information, but nobody stores them: an id
+      says the same thing in one number.
+    - Flattening to `(24,)` would lose where one text ends and the next begins.
+    - `(4, 6, d_model)` is the shape one step later, after the embedding lookup.

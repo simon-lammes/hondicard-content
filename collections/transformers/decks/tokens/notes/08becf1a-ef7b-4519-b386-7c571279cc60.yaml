@@ -1,0 +1,43 @@
+id: 08becf1a-ef7b-4519-b386-7c571279cc60
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Tokenizer A splits every number into single digits. Tokenizer B gives frequent numbers such as
+    `2024` a token of their own and cuts other numbers into chunks of varying length. With which
+    one is it easier for a model to learn to add long numbers?
+  choices:
+    - text: A, because every digit is its own token, so digits of the same place value can be lined up the same way every time
+      isCorrect: true
+    - text: B, because numbers take fewer tokens, so there is less to process
+      isCorrect: false
+    - text: Both are the same, because the model sees the same digits either way
+      isCorrect: false
+    - text: B, because the model can memorise the sums of frequent numbers
+      isCorrect: false
+  explanation: |-
+    **In plain words:** addition is a column-by-column procedure. With single digits, the procedure
+    looks the same for every pair of numbers. With varying chunks, it looks different for almost
+    every pair, and the model has to learn many patterns instead of one.
+
+    **Step by step**, $4821 + 179$, with a made-up chunking for B:
+
+    | Tokenizer | Tokens of $4821$ | Tokens of $179$ |
+    | --- | --- | --- |
+    | A | `4`, `8`, `2`, `1` | `1`, `7`, `9` |
+    | B | `482`, `1` | `179` |
+
+    1. With A, the ones digits are always the last token of each number: `1` and `9`.
+    2. With B, the `9` sits inside `179`, and the model has to know where.
+    3. Then carry: with A, it moves one token to the left; with B, it moves inside or between
+       chunks.
+
+    The original LLaMA models used digit splitting; it is one of several fixes researchers have
+    tried.
+
+    **Why the others are tempting:**
+
+    - Fewer tokens is usually good, but here it hides the structure the task needs.
+    - The ids, not the digits, are what the model sees; `179` arrives as one number unrelated to
+      `1`, `7` and `9`.
+    - Memorised sums cover only frequent numbers; long numbers are almost never frequent.

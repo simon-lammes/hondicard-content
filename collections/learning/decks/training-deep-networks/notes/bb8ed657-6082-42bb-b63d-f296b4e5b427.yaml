@@ -1,0 +1,32 @@
+id: bb8ed657-6082-42bb-b63d-f296b4e5b427
+type: cloze
+content:
+  text: |-
+    **Gradient clipping** with threshold $c$: whenever the gradient $\mathbf{g}$ is longer than $c$, it is replaced by {{c1::$c \, \dfrac{\mathbf{g} }{\lVert \mathbf{g} \rVert}$}}.
+  explanation: |-
+    **In plain words:** keep the direction, cap the length. Dividing $\mathbf{g}$ by its own length
+    gives an arrow of length 1 pointing the same way; multiplying by $c$ makes it exactly $c$ long.
+
+    **Say it:** "c times g over the norm of g". $\lVert \mathbf{g} \rVert$ is "the norm of g", its
+    length.
+
+    **Step by step**, with $\mathbf{g} = (6, 8)$ and $c = 5$:
+
+    1. Length: $\sqrt{6^2 + 8^2} = \sqrt{100} = 10$. That is more than $5$, so clip.
+    2. Arrow of length 1: $\mathbf{g} / 10 = (0.6, 0.8)$.
+    3. Times $c$: $(3, 4)$, whose length is $5$.
+
+    Both entries shrank by the same factor, $\frac{5}{10}$, so the direction is unchanged.
+
+    **Reading the formula:**
+
+    - $\mathbf{g}$: the gradient, every parameter's partial derivative in one long vector.
+    - $\lVert \mathbf{g} \rVert$: its length.
+    - $c$: the threshold; $1.0$ is a common choice for LLMs.
+
+    **Watch out:** clipping each entry on its own to the range $-c$ to $c$ (*clipping by value*)
+    also exists, but it can change the direction: $(6, 8)$ clipped by value at $5$ becomes
+    $(5, 5)$, which points elsewhere.
+
+    > 🔙 **Refresher:** a vector's length is the square root of the sum of its squared entries,
+    > Pythagoras in any number of dimensions.

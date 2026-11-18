@@ -1,0 +1,26 @@
+id: ee54a4c4-e168-44ab-a55c-789b5a40cb82
+type: flashcard
+content:
+  front: Why did ReLU largely replace the sigmoid as the activation of hidden layers?
+  back: 'Its slope is $1$ for all positive inputs, so gradients don''t shrink'
+  explanation: |-
+    **In plain words:** training sends a correction signal backwards through every layer, and at each activation the signal is multiplied by that activation's slope. The sigmoid's slope is never more than $0.25$, so the signal shrinks layer after layer. ReLU's slope is $1$ wherever the neuron is active, so the signal arrives intact.
+
+    **Say it:** $\sigma'(z)$ is "sigma prime of z", the slope of the sigmoid at $z$.
+
+    **Step by step**, slopes at a few inputs (sigmoid rounded to three decimals):
+
+    | $z$ | sigmoid slope $\sigma'(z)$ | ReLU slope |
+    | --- | --- | --- |
+    | $-2$ | $0.105$ | $0$ |
+    | $0$ | $0.25$ | undefined at the corner; code uses $0$ |
+    | $2$ | $0.105$ | $1$ |
+    | $5$ | $0.007$ | $1$ |
+
+    Through 5 sigmoid layers, even at their steepest, the signal is multiplied by $0.25^5 \approx 0.001$. Through 5 active ReLUs, by $1$.
+
+    **Why it exists:** deep stacks of sigmoids were very hard to train. The slope argument above is the usual explanation, and deep ReLU networks did prove much easier to train in practice. ReLU is also very cheap: a comparison with zero instead of an exponential.
+
+    **Watch out:** ReLU's slope is $0$ for negative inputs. A neuron whose input is negative for every example never gets a correction and stops learning: a *dead* ReLU.
+
+    > 🔙 **Refresher:** the chain rule multiplies the local slopes along a chain of functions.

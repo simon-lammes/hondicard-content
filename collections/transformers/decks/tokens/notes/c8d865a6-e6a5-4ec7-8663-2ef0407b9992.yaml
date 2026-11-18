@@ -1,0 +1,29 @@
+id: c8d865a6-e6a5-4ec7-8663-2ef0407b9992
+type: flashcard
+content:
+  front: |-
+    In a tokenizer's vocabulary, *hug* has id 7 and *bug* has id 8. Does being neighbours in the
+    list make the two tokens similar in meaning for the model?
+  back: 'No: an id is only a position in a list'
+  explanation: |-
+    **In plain words:** ids are like cloakroom ticket numbers. Ticket 7 and ticket 8 belong to
+    coats that happen to have been handed in one after the other; the numbers say nothing about
+    the coats. Token ids come from the order in which the tokenizer added its tokens, which in BPE
+    is the order of the merges.
+
+    **Where the analogy breaks:** cloakroom numbers are reused every evening. Token ids are fixed
+    for good: a trained model only understands the ids of its own tokenizer.
+
+    **Step by step**, in a vocabulary built by BPE:
+
+    1. `hug` got id 7 because it was the second merge.
+    2. `bug` got id 8 because it was the third.
+    3. Their ids differ by 1 only because of that order. `hugs`, id 9, is far closer in meaning to
+       `hug` than `bug` is, and the ids do not show that either.
+
+    **Why it matters:** an id is never treated as a quantity, as if id 8 were "a bit more" than
+    id 7. Each id only *selects* something.
+
+    **Where you'll meet it again:** in the next deck, each id selects one row of a learned table,
+    its *embedding*. Those vectors are learned during training, and there, similar meanings do end
+    up close together.

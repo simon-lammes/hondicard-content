@@ -1,0 +1,39 @@
+id: d3c18b5c-e183-4b5b-a4d3-8ebec0da2eac
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    A model's vocabulary holds every word of its training text as one whole token, and nothing
+    smaller. A user types *unfriendliest*, which never appeared in training. What can the model do
+    with it?
+  choices:
+    - text: 'Nothing useful: the word has no id, so it becomes a single catch-all "unknown" token'
+      isCorrect: true
+    - text: It splits the word into known parts such as *un*, *friend* and *liest*
+      isCorrect: false
+    - text: It looks up the known word with the closest spelling
+      isCorrect: false
+    - text: It adds the new word to its vocabulary on the spot
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a whole-word vocabulary is a fixed list. A word that is not on it has no
+    number, so it cannot enter the model at all. Word-level systems therefore map every missing
+    word to one shared token, often written `<unk>`, and everything that made the word special is
+    lost.
+
+    **Step by step:**
+
+    1. The tokenizer looks up `unfriendliest` in its list.
+    2. It is not there.
+    3. The model receives the id of `<unk>`, the same id it gets for typos, new names and foreign
+       words.
+
+    **Why it matters:** language never stops producing new words, names and spellings. That is one
+    of the main reasons LLMs moved to *subword* tokens, built from pieces that can spell anything.
+
+    **Why the others are tempting:**
+
+    - Splitting into known parts is exactly what a *subword* tokenizer does; a whole-word one has no
+      parts to split into.
+    - Finding the closest spelling would need extra machinery that the plain lookup does not have.
+    - The vocabulary is fixed before training: a new token would have no trained numbers behind it.

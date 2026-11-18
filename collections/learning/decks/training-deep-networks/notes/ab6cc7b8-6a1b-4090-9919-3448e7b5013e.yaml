@@ -1,0 +1,35 @@
+id: ab6cc7b8-6a1b-4090-9919-3448e7b5013e
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Many training runs start with a tiny learning rate and raise it gradually over the first few
+    hundred or thousand steps, a *warm-up*. Why not start at the full rate?
+  back: 'Early gradients are erratic, and big steps on them can derail training'
+  explanation: |-
+    **In plain words:** at step 0 the weights are random, and the first gradients are large and
+    point in unreliable directions. The optimizer's own running averages have seen only a handful
+    of gradients. Full-size steps at that moment can throw the network into a bad region it never
+    recovers from. A warm-up lets things settle before the big steps start.
+
+    **Say it:** $\eta_{\max}$ is "eta max", the peak learning rate.
+
+    **Step by step**, a linear warm-up to $\eta_{\max} = 0.001$ over 1,000 steps: the rate at step
+    $t$ is $\eta_{\max} \cdot \frac{t}{1000}$.
+
+    | Step $t$ | Learning rate |
+    | --- | --- |
+    | 0 | $0$ |
+    | 250 | $0.00025$ |
+    | 500 | $0.0005$ |
+    | 1,000 and later | $0.001$ |
+
+    **Why it exists:** the original transformer paper (2017) already used a warm-up, and LLM
+    training has kept it. Why exactly it helps is still studied; one argument is that Adam's
+    estimate of each parameter's typical gradient size is poor during the first steps.
+
+    **Where you'll meet it again:** after the warm-up, the learning rate is usually lowered slowly
+    again until the end of training, the *decay*.
+
+    > 🔙 **Refresher:** Adam divides each parameter's step by the typical size of its recent
+    > gradients, which it tracks as a running average.

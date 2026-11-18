@@ -1,0 +1,29 @@
+id: c89bf08d-b342-4f99-81c4-abbd1029ec3d
+type: flashcard
+content:
+  front: Why don't LLMs use exactly one token per whole word?
+  back: 'The vocabulary would be enormous and still miss words'
+  explanation: |-
+    **In plain words:** there is no complete list of words. Names, typos, new slang, compound
+    words and other languages keep adding more. A whole-word vocabulary has to stop somewhere, and
+    everything beyond that point becomes "unknown".
+
+    **Step by step**, what a word-level model faces:
+
+    1. Size: a list covering the words of a large multilingual text collection, with names and
+       typos, runs into the millions.
+    2. Every entry needs its own row of learned numbers. With $1{,}000{,}000$ words and $768$
+       numbers per row, that one table holds $768{,}000{,}000$ numbers.
+    3. Rare words appear in only a handful of training sentences, too few to learn good numbers
+       for them.
+    4. *run*, *runs* and *running* get three unrelated entries; nothing tells the model they share
+       a stem.
+
+    **Why it exists:** subword tokens fix all four problems at once: a list of tens of thousands of
+    pieces, shared pieces for related words, and nothing left unknown.
+
+    **Where you'll meet it again:** the table of "one row of learned numbers per token" is the
+    embedding table of the next deck; its size is the vocabulary size times the vector length.
+
+    > 🔙 **Refresher:** a vocabulary is the fixed list of tokens a model knows, each with its own
+    > number.

@@ -1,0 +1,38 @@
+id: 65f38b31-b4b8-47fd-8d99-1653d68abbf4
+type: flashcard
+content:
+  front: |-
+    In one step of a PyTorch training loop, in which order do these four calls come?
+
+    `loss.backward()`, `optimizer.step()`, `optimizer.zero_grad()`, `scheduler.step()`
+  back: '`optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`, `scheduler.step()`'
+  explanation: |-
+    **In plain words:** clear the old gradients, compute new ones, use them to update the
+    parameters, then move the learning rate on for the next step.
+
+    **Step by step**, the whole loop:
+
+    ```python
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.1)
+    warm_up = lambda step: min(1.0, (step + 1) / 1000)   # factor on lr
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warm_up)
+
+    model.train()
+    for x, y in batches:
+        optimizer.zero_grad()          # forget last step's gradients
+        loss = loss_fn(model(x), y)    # forward pass and loss
+        loss.backward()                # backprop: fill every p.grad
+        optimizer.step()               # update the parameters
+        scheduler.step()               # set the next learning rate
+    ```
+
+    1. `zero_grad()` comes first, because `backward()` *adds* to whatever gradients are stored.
+    2. The forward pass records the computation graph that `backward()` then walks back through.
+    3. `backward()` must come before `optimizer.step()`, which reads the gradients.
+    4. `scheduler.step()` comes after `optimizer.step()`; PyTorch warns if you swap them.
+
+    **Where you'll meet it again:** the GPT deck trains a small GPT with exactly this loop; only the
+    model and the data change.
+
+    > 🔙 **Refresher:** `loss.backward()` runs backpropagation: one backward pass through the
+    > graph gives every parameter its partial derivative of the loss.

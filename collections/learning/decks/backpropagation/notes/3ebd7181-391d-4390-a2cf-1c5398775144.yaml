@@ -1,0 +1,26 @@
+id: 3ebd7181-391d-4390-a2cf-1c5398775144
+type: flashcard
+content:
+  front: For a network with a million weights, how many backward passes does backprop need to get the gradient of the loss for all of them?
+  back: 'One'
+  explanation: |-
+    **In plain words:** the backward pass visits every node once, and at each node it computes the gradients for that node's inputs, weights included. When it reaches the start of the network, every weight has its gradient.
+
+    **Say it:** $\frac{\partial L}{\partial h}$ is "del L by del h": how the loss reacts to a hidden value $h$.
+
+    **Step by step**, compare the two ways for $n$ weights:
+
+    | Method | Passes | For $n = 1{,}000{,}000$ |
+    | --- | --- | --- |
+    | nudge each weight | $1 + n$ forward | $1{,}000{,}001$ forward passes |
+    | backprop | $1$ forward $+ 1$ backward | $2$ passes |
+
+    A backward pass costs more than a forward one: a common rule of thumb puts it at about twice as much, so a full gradient costs roughly three forward passes, whatever $n$ is.
+
+    **Why it exists:** the work is shared. The gradient at a hidden value, such as $\frac{\partial L}{\partial h}$, is computed once and then reused by every weight below it, instead of being recomputed for each weight separately.
+
+    **Where you'll meet it again:** the Pretraining deck estimates training compute as about $6ND$ ("six N D") operations for $N$ parameters and $D$ tokens: roughly 2 per parameter and token for the forward pass and 4 for the backward pass.
+
+    **Watch out:** "one backward pass" is per batch. Training repeats forward and backward passes for every batch, often hundreds of thousands of times.
+
+    > 🔙 **Refresher:** the chain rule multiplies local derivatives along each path from the loss back to a weight.

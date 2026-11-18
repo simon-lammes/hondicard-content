@@ -1,0 +1,25 @@
+id: b809f33a-231a-441e-98ff-82b2b41e8526
+type: flashcard
+content:
+  front: |-
+    A network has hidden neurons $h_1 = \mathrm{ReLU}(x_1 + x_2)$ and $h_2 = \mathrm{ReLU}(x_1 + x_2 - 1)$, and output $\hat{y} = h_1 - 2h_2$. What does it output for the inputs $(0, 0)$, $(0, 1)$, $(1, 0)$ and $(1, 1)$?
+  back: '$0, 1, 1, 0$'
+  explanation: |-
+    **In plain words:** $h_1$ counts how many inputs are on. $h_2$ only wakes up when both are on. Subtracting $2h_2$ cancels the case "both on", which leaves exactly XOR: $1$ when one input is on, $0$ otherwise.
+
+    **Say it:** $h_1 = \mathrm{ReLU}(x_1 + x_2)$ is "h one equals relu of x one plus x two". $\hat{y}$ is "y hat", the network's prediction.
+
+    **Step by step:**
+
+    | $(x_1, x_2)$ | $h_1$ | $h_2$ | $\hat{y} = h_1 - 2h_2$ |
+    | --- | --- | --- | --- |
+    | $(0, 0)$ | $\mathrm{ReLU}(0) = 0$ | $\mathrm{ReLU}(-1) = 0$ | $0$ |
+    | $(0, 1)$ | $\mathrm{ReLU}(1) = 1$ | $\mathrm{ReLU}(0) = 0$ | $1$ |
+    | $(1, 0)$ | $\mathrm{ReLU}(1) = 1$ | $\mathrm{ReLU}(0) = 0$ | $1$ |
+    | $(1, 1)$ | $\mathrm{ReLU}(2) = 2$ | $\mathrm{ReLU}(1) = 1$ | $2 - 2 = 0$ |
+
+    **Why it matters:** no straight line separates XOR, so no linear model can learn it. The hidden layer builds two new features, and in terms of those features the answer is a simple weighted sum. Here the weights were picked by hand; training finds such weights by itself.
+
+    **Watch out:** the ReLU in $h_2$ does the real work. Without it, $h_2 = x_1 + x_2 - 1$ and $\hat{y} = -(x_1 + x_2) + 2$, a flat, tilted plane that gives $2$, $1$, $1$, $0$.
+
+    > 🔙 **Refresher:** XOR puts $(0, 0)$ and $(1, 1)$ in one class and $(0, 1)$, $(1, 0)$ in the other; no single straight line separates them.

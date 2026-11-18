@@ -1,0 +1,24 @@
+id: 36a0d0ef-decb-4e34-9529-cd38e8e201da
+type: flashcard
+content:
+  front: 'In backprop, what gradient does an add node $s = a + b$ pass to each of its inputs?'
+  back: 'The upstream gradient, unchanged, to both'
+  explanation: |-
+    **In plain words:** nudge $a$ by $0.01$ and $s$ moves by exactly $0.01$; the same for $b$. Both local derivatives are $1$, so whatever gradient arrives at $s$ is copied to each input.
+
+    **Say it:** $\frac{\partial s}{\partial a} = 1$ is "del s by del a equals one".
+
+    **Step by step**, with upstream gradient $\frac{\partial L}{\partial s} = 4$:
+
+    | Input | Local derivative | × upstream | Gradient |
+    | --- | --- | --- | --- |
+    | $a$ | $\frac{\partial s}{\partial a} = 1$ | $4$ | $4$ |
+    | $b$ | $\frac{\partial s}{\partial b} = 1$ | $4$ | $4$ |
+
+    The values of $a$ and $b$ don't matter: a sum reacts the same way to every input.
+
+    **Why it matters:** a neuron adds its bias, $z = \mathbf{w} \cdot \mathbf{x} + b$, so the bias's gradient is simply the upstream gradient $\frac{\partial L}{\partial z}$. And adding a layer's input back to its output, as transformers do, gives the gradient a path through which it passes undiminished.
+
+    **Where you'll meet it again:** *residual connections*, in the Training deep networks deck, are add nodes put in on purpose for this reason.
+
+    **Watch out:** "copied to both" is not "split between them". Each input gets the full $4$, not $2$.

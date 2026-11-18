@@ -1,0 +1,27 @@
+id: f76e92ed-5315-403d-abc1-4aa58dd56645
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Asked how many times the letter *r* appears in a word, an LLM sometimes gets it wrong. What
+    about the way it reads text makes this harder than it looks?
+  back: 'It receives token ids, not individual letters'
+  explanation: |-
+    **In plain words:** you see the letters. The model sees a few numbers, one per token, and no
+    number says which letters its token is made of. Whatever it knows about spelling, it had to
+    pick up indirectly during training, for example from texts that spell words out.
+
+    **Step by step**, with a made-up split of *strawberry* (a real tokenizer may cut it
+    differently):
+
+    1. The tokenizer cuts it into three pieces: `str`, `aw`, `berry`.
+    2. The model receives three ids, say $[302, 675, 1977]$.
+    3. To count the r's, it would have to know that piece 302 contains one r, piece 675 none and
+       piece 1977 two, and then add them up. Nothing in the numbers shows that.
+
+    **Why it matters:** tasks about letters, such as counting them, spelling a word backwards or
+    finding rhymes, are harder for an LLM than their difficulty for people suggests.
+
+    **Watch out:** tokenization is one cause among others. Counting also needs careful step-by-step
+    bookkeeping, and models can learn a lot of spelling from their training data. Asking a model to
+    write the word out letter by letter first often helps.

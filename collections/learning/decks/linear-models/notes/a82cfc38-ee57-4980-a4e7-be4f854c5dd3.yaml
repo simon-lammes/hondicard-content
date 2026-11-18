@@ -1,0 +1,36 @@
+id: a82cfc38-ee57-4980-a4e7-be4f854c5dd3
+type: flashcard
+content:
+  front: |-
+    Softmax turns logits $z_i$ into probabilities $p_i$, and the loss $L$ is cross-entropy against
+    a one-hot target $\mathbf{y}$. What is $\dfrac{\partial L}{\partial z_i}$?
+  back: '$p_i - y_i$'
+  explanation: |-
+    **In plain words:** the gradient on each logit is simply "what the model predicted minus what
+    it should have predicted". Gradient descent subtracts it, so the right class's logit goes up
+    and every other logit goes down, in proportion to the probability it wrongly took.
+
+    **Say it:** "partial L by partial z i equals p i minus y i". $\log$ below is the natural log.
+
+    **Step by step**, why, with $c$ the correct class:
+
+    1. $L = -\log p_c = \log \sum_j e^{z_j} - z_c$.
+    2. The first part changes with $z_i$ at the rate $\frac{e^{z_i}}{\sum_j e^{z_j}} = p_i$, by the
+       chain rule.
+    3. The part $-z_c$ changes at rate $-1$ if $i$ is the correct class and $0$ otherwise: that is
+       $-y_i$.
+
+    With logits *tea* $2$, *cake* $1$, *rain* $0$ and *cake* correct, rounded to two decimals:
+
+    | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ |
+    | --- | --- | --- | --- |
+    | *tea* | $0.67$ | $0$ | $0.67$ |
+    | *cake* | $0.24$ | $1$ | $-0.76$ |
+    | *rain* | $0.09$ | $0$ | $0.09$ |
+
+    *tea*, which grabbed the most probability, is pushed down hardest.
+
+    **Why it matters:** this tiny formula is where all the learning signal of an LLM starts, at
+    every position, before backpropagation carries it into the layers below.
+
+    > 🔙 **Refresher:** the derivative of $\log u$ is $\frac{1}{u}$, and of $e^{z}$ is $e^{z}$.

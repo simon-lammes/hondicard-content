@@ -1,0 +1,42 @@
+id: fbb72f92-57bd-41f8-a953-c6c10e469bc7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A team tries 500 hyperparameter settings and keeps the one with the best validation accuracy,
+    91 %. On the test set, used for the first time, that model scores 86 %. What best explains the
+    drop?
+  choices:
+    - text: With 500 tries, the winner was partly picked for its luck on the validation set
+      isCorrect: true
+    - text: The model overfitted its training data
+      isCorrect: false
+    - text: The test set must contain labelling errors
+      isCorrect: false
+    - text: Test sets are always harder than validation sets
+      isCorrect: false
+  explanation: |-
+    **In plain words:** choosing is a kind of fitting. Every score contains some luck, and picking
+    the best of many scores also picks the luckiest one. The test set, untouched by the choice,
+    shows the score without that luck.
+
+    **Step by step**, a thought experiment:
+
+    1. Take 100 models that are all equally good: on new data, each is right 80 % of the time.
+    2. Score each on the same 200 validation examples. Chance alone spreads their scores out; a
+       quick simulation gives roughly 73 % to 87 %.
+    3. Pick the best: about 87 %.
+    4. On fresh test data it scores about 80 %. The 7 points were luck, selected for.
+
+    With 500 tries the effect is even larger.
+
+    **Watch out:** the same thing happens slowly when a research field tunes on one popular
+    benchmark for years.
+
+    **Why the others are tempting:**
+
+    - "Overfitted its training data": that would already pull down the *validation* score, which
+      is 91 %. The drop happens between validation and test.
+    - "Labelling errors": possible, but nothing points to them, and the drop is exactly what
+      selection predicts.
+    - "Always harder": both sets come from the same distribution, so neither is harder on average.

@@ -1,0 +1,39 @@
+id: f242390e-7d4e-46db-99b4-dde1c2a94a6c
+type: quiz
+stage: warmUp
+content:
+  question: A chatbot's *temperature* setting is turned down from 1 to 0.5. What do you expect from its answers?
+  choices:
+    - text: More predictable, sticking more to its most likely words
+      isCorrect: true
+    - text: More creative and varied
+      isCorrect: false
+    - text: Shorter
+      isCorrect: false
+    - text: No change, since the model itself is the same
+      isCorrect: false
+  explanation: |-
+    **In plain words:** temperature reshapes the model's probabilities before a word is drawn.
+    Low temperature sharpens them: the favourite gets even more, the long shots almost nothing. High
+    temperature flattens them, so unlikely words get drawn more often.
+
+    **Step by step**, three candidate words scored $2$, $1$, $0$, rounded to three decimals:
+
+    | Word | Temperature 1 | Temperature 0.5 |
+    | --- | --- | --- |
+    | favourite | $0.665$ | $0.867$ |
+    | second | $0.245$ | $0.117$ |
+    | long shot | $0.090$ | $0.016$ |
+
+    The name is borrowed from physics, where a cold system settles into its most likely state.
+
+    **Where you'll meet it again:** the deck *Inference and sampling* combines temperature with
+    other ways of trimming the long shots before a token is drawn.
+
+    **Why the others are tempting:**
+
+    - "More creative" is what *raising* the temperature does.
+    - "Shorter": length is not set by temperature directly, though sharper choices can change
+      what gets written.
+    - "No change": the model and its scores are the same, but temperature acts *after* the model,
+      on how scores become probabilities.

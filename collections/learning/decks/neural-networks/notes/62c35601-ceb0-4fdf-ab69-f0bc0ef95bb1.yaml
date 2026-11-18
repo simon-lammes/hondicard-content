@@ -1,0 +1,27 @@
+id: 62c35601-ceb0-4fdf-ab69-f0bc0ef95bb1
+type: flashcard
+content:
+  front: How many parameters (weights and biases) does an MLP with layer sizes $2 \to 3 \to 1$ have?
+  back: '$13$'
+  explanation: |-
+    **In plain words:** count layer by layer. Each layer has one weight for every (input, output) pair and one bias per output. Activation functions have no parameters.
+
+    **Say it:** $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ is "d in times d out, plus d out".
+
+    **Step by step:**
+
+    | Layer | Weights $d_{\text{in}} \cdot d_{\text{out}}$ | Biases $d_{\text{out}}$ | Parameters |
+    | --- | --- | --- | --- |
+    | $2 \to 3$ | $2 \cdot 3 = 6$ | $3$ | $9$ |
+    | ReLU | | | $0$ |
+    | $3 \to 1$ | $3 \cdot 1 = 3$ | $1$ | $4$ |
+    | **total** | | | **$13$** |
+
+    **Reading the formula:**
+
+    - $d_{\text{in}}$: how many numbers go into the layer.
+    - $d_{\text{out}}$: how many neurons it has, so how many numbers come out.
+
+    **Why it matters:** "a 7-billion-parameter model" means exactly this count, done over every layer. The weights grow with the product of the sizes, the biases only with the output size, so the weights dominate in big layers.
+
+    > 🔙 **Refresher:** a layer's weight matrix $W$ has one row per output and one column per input, so $d_{\text{out}} \times d_{\text{in}}$ entries.

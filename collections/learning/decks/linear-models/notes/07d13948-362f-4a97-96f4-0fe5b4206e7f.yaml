@@ -1,0 +1,34 @@
+id: 07d13948-362f-4a97-96f4-0fe5b4206e7f
+type: cloze
+content:
+  text: 'Softmax with temperature $T$ divides every logit by $T$ first: $p_i =$ {{c1::$\dfrac{e^{z_i / T} }{\sum_j e^{z_j / T} }$}}.'
+  explanation: |-
+    **In plain words:** dividing by $T$ stretches or squeezes the gaps between the scores before
+    softmax sees them. $T$ below 1 stretches them: the distribution gets sharper. $T$ above 1
+    squeezes them: it gets flatter. $T = 1$ is plain softmax.
+
+    **Say it:** "p i equals e to the z i over T, over the sum over j of e to the z j over T".
+
+    **Step by step**, the logits $(2, 1, 0)$ at $T = 2$, rounded to two decimals:
+
+    1. Divide by 2: $(1, 0.5, 0)$.
+    2. Exponentiate: $e^{1} = 2.72$, $e^{0.5} = 1.65$, $e^{0} = 1.00$. Total: $5.37$.
+    3. Shares: $\frac{2.72}{5.37} = 0.51$, $\frac{1.65}{5.37} = 0.31$, $\frac{1.00}{5.37} = 0.19$.
+
+    The same logits at three temperatures, rounded to three decimals:
+
+    | Word | $T = 0.5$ | $T = 1$ | $T = 2$ |
+    | --- | --- | --- | --- |
+    | *tea* | $0.867$ | $0.665$ | $0.506$ |
+    | *cake* | $0.117$ | $0.245$ | $0.307$ |
+    | *rain* | $0.016$ | $0.090$ | $0.186$ |
+
+    **Reading the formula:**
+
+    - $z_i$: the logit of class $i$; $p_i$: its probability.
+    - $T$: the temperature, a positive number you choose.
+
+    **Why it exists:** it lets you dial an LLM's sampling between safe and adventurous without
+    retraining anything.
+
+    **Watch out:** the order never changes: *tea* stays the favourite at every temperature.

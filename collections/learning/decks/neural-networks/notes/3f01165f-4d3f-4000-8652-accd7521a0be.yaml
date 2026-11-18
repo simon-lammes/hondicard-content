@@ -1,0 +1,35 @@
+id: 3f01165f-4d3f-4000-8652-accd7521a0be
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A network has one input $x$, one hidden layer of **3** ReLU neurons, and an output that is a weighted sum of them plus a bias. At most how many corners can its output have, plotted against $x$?
+  choices:
+    - text: '3'
+      isCorrect: true
+    - text: '1'
+      isCorrect: false
+    - text: '6'
+      isCorrect: false
+    - text: As many as training needs, since the network is non-linear
+      isCorrect: false
+  explanation: |-
+    **In plain words:** each hidden neuron computes $\mathrm{ReLU}(wx + b)$, a straight line with exactly one corner, where $wx + b = 0$. The output adds three such shapes, and a sum of straight lines only bends where one of its parts bends.
+
+    **Say it:** $\mathrm{ReLU}(wx + b)$ is "relu of w x plus b". $x = -\frac{b}{w}$ is "x equals minus b over w".
+
+    **Step by step:**
+
+    1. Neuron $i$ has its corner at $x = -\frac{b_i}{w_i}$ (when $w_i \neq 0$). For example $\mathrm{ReLU}(2x - 1)$ bends at $x = 0.5$.
+    2. Between corners, every neuron is a straight line, so their weighted sum is a straight line too.
+    3. Three neurons give at most three corners. Fewer if two neurons share a corner, or if an output weight is $0$.
+
+    **Why it matters:** the number of neurons limits how detailed a curve the network can trace. That is why universal approximation needs "wide enough" layers.
+
+    **Where you'll meet it again:** stacking a second ReLU layer can multiply the number of corners, one reason depth is efficient.
+
+    **Why the others are tempting:**
+
+    - "1" pictures the whole layer as one ReLU. Each neuron brings its own corner.
+    - "6" counts two corners per neuron, but $\mathrm{ReLU}$ has only one: flat, then straight.
+    - "Non-linear" here means "bent at a few corners", not "any shape". The number of corners is fixed by the architecture.

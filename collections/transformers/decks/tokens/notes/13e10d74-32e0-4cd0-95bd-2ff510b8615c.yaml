@@ -1,0 +1,31 @@
+id: 13e10d74-32e0-4cd0-95bd-2ff510b8615c
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Subword tokenizers keep common words whole but split rare words into pieces. Why is that a
+    good compromise between characters and whole words?
+  back: 'Common text stays short, and any word can still be written'
+  explanation: |-
+    **In plain words:** whole words give short sequences but a huge, never-complete list.
+    Characters give a tiny list but very long sequences. Subwords spend their tokens where they pay
+    off: frequent words get a token of their own, and the leftover pieces can spell everything else.
+
+    **Step by step**, the three options side by side:
+
+    | Unit | Size of the list | Tokens per text | Unknown words? |
+    | --- | --- | --- | --- |
+    | Characters | small: letters, digits, punctuation | many, one per character | none |
+    | Whole words | huge, and still incomplete | few | many |
+    | Subwords | tens of thousands, chosen in advance | in between | none, if the pieces include single characters or bytes |
+
+    1. Frequent words such as *the* cost one token, as with whole words.
+    2. A rare word such as *unfriendliest* costs a few pieces instead of becoming "unknown".
+    3. Related words can share pieces, such as *friend* in *friendly* and *unfriendliest*.
+
+    **Watch out:** it is tempting to think the pieces are meaningful parts like
+    prefixes and stems. Often they are, but the splits come from counting frequencies, not from
+    grammar, so some pieces cut right through a meaningful part.
+
+    **Where you'll meet it again:** byte-pair encoding, next in this deck, is the most common way to
+    choose the subwords.

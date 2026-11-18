@@ -1,0 +1,31 @@
+id: 6864b1d9-2c35-4673-a37d-eb07d6bf8d87
+type: flashcard
+content:
+  front: |-
+    For layers followed by ReLU, *He initialisation* draws the weights with standard deviation
+    $\sqrt{2/n}$ instead of $\sqrt{1/n}$, where $n$ is the number of inputs. What does the extra
+    factor 2 make up for?
+  back: 'ReLU setting about half of the values to 0'
+  explanation: |-
+    **In plain words:** with weights centred on 0, about half of a layer's sums come out negative,
+    and ReLU turns those into 0. That throws away about half of the signal's strength (its mean
+    square). Doubling the weights' variance puts it back.
+
+    **Say it:** $\sqrt{2/n}$ is "the square root of two over n". ReLU is said "rel-you".
+
+    **Step by step**, sums $z$ of $-2, -1, 1, 2$:
+
+    1. Their mean square: $(4 + 1 + 1 + 4)/4 = 2.5$.
+    2. After ReLU: $0, 0, 1, 2$.
+    3. Mean square now: $(0 + 0 + 1 + 4)/4 = 1.25$, exactly half.
+    4. The next layer's variance is $n\sigma^2$ times that mean square, so keeping it unchanged
+       needs $n\sigma^2 = 2$, which is $\sigma = \sqrt{2/n}$.
+
+    With $n = 512$ inputs: $\sigma = \sqrt{2/512} = \sqrt{1/256} = 0.0625$.
+
+    **Why it matters:** with $\sqrt{1/n}$, every ReLU layer halves the variance. After 20 layers it
+    is $2^{-20}$ of where it started, and the spread, its square root, is $2^{-10}$, about a
+    thousandth. He and colleagues proposed the fix in 2015 for very deep ReLU networks, and it is
+    still a standard default.
+
+    > 🔙 **Refresher:** ReLU is $\max(0, z)$: positive numbers pass, negative ones become 0.

@@ -1,0 +1,37 @@
+id: ab590fdd-b1b2-4332-b400-d9032bc75407
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    ```python
+    x = torch.randn(2, 10, 512)    # (batch, seq, d_model)
+    ln = nn.LayerNorm(512)
+    y = ln(x)
+    ```
+
+    How many learnable parameters does `ln` have, and how many separate vectors does it normalise?
+  back: '1,024 parameters; 20 vectors'
+  explanation: |-
+    **In plain words:** layer norm treats each token's vector of $d_{\text{model}} = 512$ numbers on
+    its own. The batch holds $2 \cdot 10 = 20$ token vectors, so there are 20 means and 20
+    variances, each taken over the last axis. The learned scale $\boldsymbol{\gamma}$ and shift
+    $\boldsymbol{\beta}$ have one entry per feature, shared by all tokens.
+
+    **Say it:** $d_{\text{model}}$ is "d model", the length of each token's vector.
+
+    **Step by step:**
+
+    1. `nn.LayerNorm(512)` normalises over the last axis, which must have size 512.
+    2. Vectors normalised: batch times seq, $2 \cdot 10 = 20$.
+    3. Parameters: $\boldsymbol{\gamma}$ (`ln.weight`, 512 numbers, starting at 1) plus
+       $\boldsymbol{\beta}$ (`ln.bias`, 512 numbers, starting at 0): $1{,}024$.
+    4. `y.shape` is `(2, 10, 512)`: normalising never changes the shape.
+
+    **Why it matters:** the parameter count depends only on $d_{\text{model}}$, not on the batch
+    size or the text length, so one layer handles any batch and any length.
+
+    **Where you'll meet it again:** a GPT block has two of these, one before attention and one
+    before the MLP, and a final one sits before the output layer.
+
+    **Watch out:** batch norm would instead average over the batch (and here the sequence) axis,
+    separately for each of the 512 features.

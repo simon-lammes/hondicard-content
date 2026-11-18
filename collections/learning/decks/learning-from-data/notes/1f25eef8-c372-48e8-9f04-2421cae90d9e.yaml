@@ -1,0 +1,39 @@
+id: 1f25eef8-c372-48e8-9f04-2421cae90d9e
+type: quiz
+stage: mastery
+content:
+  question: |-
+    During pretraining, an LLM reads most of its training text only once. Its training loss and
+    its loss on held-out text stay close throughout. Why?
+  choices:
+    - text: Each batch's loss is measured on text the model has not trained on yet
+      isCorrect: true
+    - text: Models this large cannot overfit
+      isCorrect: false
+    - text: Cross-entropy loss cannot overfit
+      isCorrect: false
+    - text: The held-out text must have leaked into the training data
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the training loss of a batch is computed *before* the gradient step on
+    that batch. If the model has never seen that text, the batch is, at that moment, unseen data,
+    and its loss measures generalisation just as a validation loss would.
+
+    **Step by step**, one training step:
+
+    1. Take the next batch of text, new to the model.
+    2. Compute the loss on it. This is the "training loss" that gets logged.
+    3. Compute the gradient and update the parameters.
+    4. Move on; this batch will not come back.
+
+    Step 2 happens before the model has learned anything from this batch, so the logged number
+    behaves like a held-out loss. Memorising needs repetition, and here there is little.
+
+    **Why the others are tempting:**
+
+    - "Too large to overfit": size gives *more* room to memorise. Researchers have shown that LLMs
+      can reproduce passages that appear many times in their training data.
+    - "Cross-entropy cannot overfit": any loss can be overfitted. A model that memorised its
+      training texts would get a low cross-entropy on them and a higher one on new text.
+    - "Leaked": leakage would also close the gap, but the one-pass setup explains it with no
+      accident needed.

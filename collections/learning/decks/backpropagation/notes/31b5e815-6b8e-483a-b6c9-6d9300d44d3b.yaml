@@ -1,0 +1,24 @@
+id: 31b5e815-6b8e-483a-b6c9-6d9300d44d3b
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    Backprop computes derivatives starting from the loss and working back to the weights. Why is that cheaper than carrying derivatives forward from the weights to the loss?
+  back: 'There is one loss but many weights, so one backward sweep serves them all'
+  explanation: |-
+    **In plain words:** going forward, you would carry "how does each value change when *this one weight* is nudged", which takes a separate sweep per weight. Going backward, you carry "how does *the loss* change when this value is nudged", and since there is only one loss, a single sweep answers it for every value at once.
+
+    **Say it:** $\frac{\partial z}{\partial w_j}$ is "del z by del w j"; $\frac{\partial L}{\partial z}$ is "del L by del z".
+
+    **Step by step**, a network with $n$ weights and one loss:
+
+    | Order | What is carried along | Sweeps needed |
+    | --- | --- | --- |
+    | forward | $\frac{\partial (\text{value})}{\partial w_j}$, for one chosen weight $w_j$ | $n$, one per weight |
+    | backward | $\frac{\partial L}{\partial (\text{value})}$, for the one loss | $1$ |
+
+    Both orders multiply the same local derivatives, just grouped differently. In the tiny network, $\frac{\partial L}{\partial z} = -4$ was computed once and served both $w_1$ and $b_1$.
+
+    **Why it matters:** this is called *reverse-mode automatic differentiation*; backprop is reverse mode applied to networks. It pays off whenever many inputs lead to few outputs, which is exactly training: billions of parameters, one loss.
+
+    **Where you'll meet it again:** it is why the loss is always reduced to a single number before calling `loss.backward()`. On a tensor with several entries, PyTorch refuses unless you pass an extra argument saying how to combine them.

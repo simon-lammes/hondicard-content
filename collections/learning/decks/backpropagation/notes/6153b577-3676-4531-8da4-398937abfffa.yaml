@@ -1,0 +1,29 @@
+id: 6153b577-3676-4531-8da4-398937abfffa
+type: flashcard
+content:
+  front: |-
+    Backprop gave $\frac{\partial L}{\partial w_1} = -8$, $\frac{\partial L}{\partial b_1} = -4$ and $\frac{\partial L}{\partial w_2} = -1$ at $w_1 = 0.5$, $b_1 = -0.5$, $w_2 = 2$. After one gradient descent step with learning rate $\eta = 0.01$, what is $w_1$?
+  back: '$0.58$'
+  explanation: |-
+    **In plain words:** backprop tells each parameter which way is uphill and how steep. Gradient descent then moves every parameter a small step the other way, all at the same time.
+
+    **Say it:** $w \leftarrow w - \eta \frac{\partial L}{\partial w}$ is "w becomes w minus eta times del L by del w". $\eta$ is the Greek letter *eta*.
+
+    **Step by step**, every parameter at once:
+
+    | Parameter | Old value | Gradient | $-\eta \cdot$ gradient | New value |
+    | --- | --- | --- | --- | --- |
+    | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
+    | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
+    | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
+
+    Forward again with $x = 2$, $y = 2$: $z = 0.58 \cdot 2 - 0.46 = 0.7$, $h = 0.7$, $\hat{y} = 2.01 \cdot 0.7 = 1.407$, and $L = (1.407 - 2)^2 \approx 0.35$. The loss fell from $1$ to about $0.35$ (rounded to two decimals).
+
+    **Reading the formula:**
+
+    - $\eta$: the learning rate, the step size.
+    - The minus sign: step against the gradient, downhill.
+
+    **Why it matters:** this is one complete training step: forward, backward, update. Training an LLM is this loop, repeated with billions of parameters and an optimiser such as Adam in place of the plain rule.
+
+    > 🔙 **Refresher:** these gradients come from the deck's tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$.

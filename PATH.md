@@ -53,7 +53,7 @@ Use these everywhere, and define each symbol again in the note that uses it.
 | Entry of a vector / matrix | subscript | $x_i$, $W_{ij}$ |
 | Dot product | centre dot | $\mathbf{a} \cdot \mathbf{b}$ |
 | Length (norm) of a vector | double bars | $\lVert \mathbf{v} \rVert$ |
-| Unit vector | hat | $\hat{\mathbf{v}}$ |
+| Unit vector | hat, in the Vectors deck only; elsewhere say what a hat means | $\hat{\mathbf{v}}$ |
 | Transpose | superscript $\top$ | $K^\top$ |
 | Natural logarithm | $\ln$ in maths decks, $\log$ (= natural log) from deck 2 on, said so once per note | $\ln x$ |
 | Exponential | $e^x$ or $\exp(x)$ | $\exp(z_i)$ |
@@ -64,8 +64,22 @@ Use these everywhere, and define each symbol again in the note that uses it.
 | Parameters | $\theta$ | |
 | Loss | $L$ | |
 | Expectation | $\mathbb{E}[X]$ | |
+| Pre-activation, activation function | $z$, $\phi$ | $\mathbf{h} = \phi(W\mathbf{x} + \mathbf{b})$ |
+| Temperature | $T$ | $\mathrm{softmax}(\mathbf{z} / T)$ |
+| Number of tokens in a text | $n$ (some maths notes use $T$; never both in one note) | $\sum_{t=1}^{n}$ |
 | Tensor shapes | code font, named axes | `(batch, seq, d_model)` |
-| Model sizes | $d_{\text{model}}$, $d_k$, $n_{\text{heads}}$, $n_{\text{layers}}$, $|V|$ for vocabulary size | |
+| Model sizes | $d_{\text{model}}$, $d_k$, $n_{\text{heads}}$, $n_{\text{layers}}$, $\lvert V \rvert$ for vocabulary size | |
+
+## Shared topics
+
+Some ideas recur on purpose; each deck takes its own angle and refers back to the others:
+
+- **Vanishing gradients.** *Gradients* shows why a product of many factors below 1 shrinks;
+  *Backpropagation* shows it happening through stacked sigmoids; *Training deep networks* owns the
+  fixes (initialisation, ReLU-family activations, residual connections, normalisation, clipping).
+- **Softmax and cross-entropy.** *Surprise, entropy and cross-entropy* owns the loss;
+  *Linear models and softmax* owns softmax, temperature and the classifier view; the LLM decks
+  only refer back.
 
 ## What each deck covers
 
@@ -189,8 +203,8 @@ sigmoids.
 **Training deep networks** (`training-deep-networks`): initialisation scale; vanishing and
 exploding gradients and gradient clipping; normalisation (batch norm, layer norm); residual connections as a gradient
 highway; regularisation (weight decay, dropout); batch size; learning-rate warm-up and decay; the
-training loop in code. Mastery: predict the effect of removing residuals or warm-up, read a loss
-curve.
+training loop in code. Mastery: predict the effect of removing residuals or warm-up, read
+training-dynamics curves (a loss stuck on a plateau, a drop after a learning-rate cut).
 
 ### 3 · From text to transformers
 

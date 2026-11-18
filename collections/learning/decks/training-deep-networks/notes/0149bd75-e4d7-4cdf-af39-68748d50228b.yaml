@@ -1,0 +1,28 @@
+id: 0149bd75-e4d7-4cdf-af39-68748d50228b
+type: flashcard
+stage: warmUp
+content:
+  front: Near the end of training, why is the learning rate usually lowered?
+  back: 'So the steps become small enough to settle near the bottom of the valley'
+  explanation: |-
+    **In plain words:** with mini-batches, every gradient is a little noisy. With a fixed step size,
+    that noise keeps the parameters jittering around the minimum instead of settling into it.
+    Smaller steps let the noise average out, like slowing down to park instead of braking at full
+    speed.
+
+    **Where the analogy breaks:** a parked car stands still, but the parameters keep moving a
+    little as long as the learning rate is above 0.
+
+    **Step by step**, one parameter $\theta$ ("theta") already near the bottom of the valley:
+
+    1. There the true gradient is almost 0, but each batch's estimate is not: say it comes out
+       $+1$ or $-1$ at random.
+    2. With learning rate $\eta = 0.1$ ("eta"), every step jumps $\theta$ by $0.1$ one way or the other.
+    3. With $\eta = 0.001$, every jump is $0.001$, a hundred times smaller.
+
+    **Why it matters:** early on, big steps cover ground quickly; late in training, small steps
+    refine. Schedules such as *cosine decay* do both automatically, and the final low-rate stretch
+    often brings a last visible drop in the loss.
+
+    > 🔙 **Refresher:** a mini-batch gradient is estimated from a random handful of examples: right
+    > on average, but wobbling from batch to batch.

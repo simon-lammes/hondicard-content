@@ -1,0 +1,48 @@
+id: 3611ba07-aa4e-4fb9-aa13-dc276bb2ef88
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch
+    x, y = torch.tensor(2.0), torch.tensor(2.0)
+    w1 = torch.tensor(0.5, requires_grad=True)
+    b1 = torch.tensor(-0.5, requires_grad=True)
+    w2 = torch.tensor(2.0, requires_grad=True)
+
+    h = torch.relu(w1 * x + b1)
+    loss = (w2 * h - y) ** 2
+    loss.backward()
+    print(w1.grad, b1.grad, w2.grad)
+    ```
+  choices:
+    - text: '`tensor(-8.) tensor(-4.) tensor(-1.)`'
+      isCorrect: true
+    - text: '`tensor(8.) tensor(4.) tensor(1.)`'
+      isCorrect: false
+    - text: '`tensor(0.5800) tensor(-0.4600) tensor(2.0100)`'
+      isCorrect: false
+    - text: '`None None None`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** this is the deck's tiny network in PyTorch. The forward lines build the computation graph; `loss.backward()` runs exactly the backward table you can do by hand and stores each $\frac{\partial L}{\partial \theta}$ in `.grad`.
+
+    **Say it:** `w1.grad` is "w one dot grad". $\frac{\partial L}{\partial \theta}$ is "del L by del theta", for any parameter $\theta$.
+
+    **Step by step:**
+
+    1. Forward: $z = 0.5 \cdot 2 - 0.5 = 0.5$, $h = 0.5$, $\hat{y} = 1$, $L = (1 - 2)^2 = 1$.
+    2. $\frac{\partial L}{\partial \hat{y}} = 2(1 - 2) = -2$.
+    3. $\frac{\partial L}{\partial w_2} = -2 \cdot h = -1$; $\frac{\partial L}{\partial h} = -2 \cdot w_2 = -4$.
+    4. ReLU is on ($z > 0$): $\frac{\partial L}{\partial z} = -4$.
+    5. $\frac{\partial L}{\partial w_1} = -4 \cdot x = -8$; $\frac{\partial L}{\partial b_1} = -4$.
+
+    `x` and `y` were created without `requires_grad`, so PyTorch computes nothing for them: `x.grad` stays `None`.
+
+    **Why the others are tempting:**
+
+    - The positive numbers are the step *direction*, minus the gradient. `.grad` stores the gradient itself; the optimiser subtracts it.
+    - $0.58$, $-0.46$, $2.01$ are the weights after a gradient descent step with learning rate $0.01$. `backward()` takes no step.
+    - `None` is what `.grad` holds *before* any backward pass, or for tensors without `requires_grad=True`.

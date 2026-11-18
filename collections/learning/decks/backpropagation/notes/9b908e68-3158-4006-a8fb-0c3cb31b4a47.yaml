@@ -1,0 +1,37 @@
+id: 9b908e68-3158-4006-a8fb-0c3cb31b4a47
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A transformer layer computes $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$: its input plus a correction from a sub-layer $F$ (a *residual connection*). Suppose the gradient flowing back through $F$ has shrunk to almost $0$. Roughly what gradient reaches $\mathbf{x}$?
+  choices:
+    - text: About the upstream gradient $\frac{\partial L}{\partial \mathbf{y} }$ itself
+      isCorrect: true
+    - text: Almost $0$, because the gradient through $F$ vanished
+      isCorrect: false
+    - text: About twice $\frac{\partial L}{\partial \mathbf{y} }$, because the add node copies it to both inputs
+      isCorrect: false
+    - text: Exactly $0$, since $F$ blocks it
+      isCorrect: false
+  explanation: |-
+    **In plain words:** $\mathbf{x}$ reaches $\mathbf{y}$ along two paths: straight through the add node, and through $F$. Backprop sums the two paths. The direct path passes the upstream gradient through unchanged, so even if the path through $F$ gives almost nothing, $\mathbf{x}$ still gets the full upstream gradient.
+
+    **Say it:** $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ is "y equals x plus F of x".
+
+    **Step by step**, with single numbers: upstream gradient $\frac{\partial L}{\partial y} = 2$, and $F$'s local slope $0.001$:
+
+    | Path from $y$ back to $x$ | Local derivative | Contribution |
+    | --- | --- | --- |
+    | direct, through the add node | $1$ | $2 \cdot 1 = 2$ |
+    | through $F$ | $0.001$ | $2 \cdot 0.001 = 0.002$ |
+    | **sum** | | **$2.002$** |
+
+    **Why it matters:** in a stack of residual layers, each one adds such a direct path, so the gradient from the loss can reach the earliest layers without being multiplied by many small slopes. That is why residual connections are often called a *gradient highway*, and a key reason very deep transformers can be trained.
+
+    **Where you'll meet it again:** the Training deep networks and Transformer block decks build on this.
+
+    **Why the others are tempting:**
+
+    - "Almost $0$" forgets the direct path; it would be right without the residual connection.
+    - The add node does copy its upstream gradient to both inputs, but those inputs are $\mathbf{x}$ and $F(\mathbf{x})$. Only one copy goes to $\mathbf{x}$ directly; the other first passes through $F$ and comes back tiny.
+    - "Exactly $0$" treats $F$ as the only path.

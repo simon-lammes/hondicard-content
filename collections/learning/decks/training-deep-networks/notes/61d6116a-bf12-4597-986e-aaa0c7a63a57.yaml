@@ -1,0 +1,32 @@
+id: 61d6116a-bf12-4597-986e-aaa0c7a63a57
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Between two layers of a network, the numbers can drift to huge or tiny values as training
+    changes the weights. What does a *normalisation layer* do to them?
+  back: 'Shifts and rescales them to mean 0 and standard deviation 1'
+  explanation: |-
+    **In plain words:** a layer works best when its inputs arrive at a predictable scale. A
+    normalisation layer subtracts the mean and divides by the standard deviation, so whatever comes
+    in, what goes out is centred on 0 with a spread of 1.
+
+    **Step by step**, with the numbers $48, 50, 52$ (rounded to two decimals):
+
+    1. Mean: $(48 + 50 + 52)/3 = 50$.
+    2. Subtract it: $-2, 0, 2$.
+    3. Variance: $(4 + 0 + 4)/3 \approx 2.67$, so the standard deviation is $\sqrt{2.67} \approx 1.63$.
+    4. Divide: $-1.22, 0, 1.22$.
+
+    The same numbers a hundred times smaller, $0.48, 0.50, 0.52$, give exactly the same output.
+
+    **Why it exists:** if a layer's input scale keeps shifting, the layer must keep re-adapting,
+    and values can drift into ranges where gradients vanish or explode. Normalising usually makes
+    training steadier and tolerates larger learning rates.
+
+    **Where you'll meet it again:** *batch norm* and *layer norm*, later in this deck, differ in
+    which numbers they average over. Both then apply a learned scale and shift, so the network can
+    move the values back where it wants them.
+
+    > 🔙 **Refresher:** the variance is the average squared distance from the mean, and the
+    > standard deviation is its square root.

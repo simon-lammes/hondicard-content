@@ -1,0 +1,33 @@
+id: 971f66c1-ffcc-4db2-9640-6e139984c39b
+type: flashcard
+content:
+  front: |-
+    *Batch norm* normalises each feature over the examples of a mini-batch. One feature takes the
+    values $2, 2, 6, 6$ across a batch of 4 examples. What does batch norm turn them into, before
+    its learned scale and shift?
+  back: '$-1, -1, 1, 1$'
+  explanation: |-
+    **In plain words:** batch norm looks at one feature at a time, across all examples in the
+    batch, and standardises it: subtract the batch's mean, divide by the batch's standard
+    deviation.
+
+    **Step by step:**
+
+    1. Mean: $(2 + 2 + 6 + 6)/4 = 4$.
+    2. Distances from it: $-2, -2, 2, 2$.
+    3. Variance: $(4 + 4 + 4 + 4)/4 = 4$, so the standard deviation is $2$.
+    4. Divide: $-1, -1, 1, 1$.
+
+    Then each value is multiplied by a learned scale $\gamma$ ("gamma") and shifted by a learned
+    $\beta$ ("beta"), so the network can undo the normalisation where that helps.
+
+    **Why it exists:** batch norm, introduced in 2015, made deep image networks train faster and
+    more reliably, with larger learning rates. *Why* it helps so much is still debated.
+
+    **Watch out:** each example's result depends on which other examples share its batch. At test
+    time there may be only one example, so batch norm switches to running averages of mean and
+    variance collected during training. That difference between training and testing is a classic
+    source of bugs.
+
+    **Where you'll meet it again:** transformers use *layer norm* instead, which normalises each
+    example on its own.

@@ -1,0 +1,42 @@
+id: d17f9f80-7910-4e58-8b0e-de50564a692c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch
+    w = torch.tensor(3.0, requires_grad=True)
+    for _ in range(2):
+        loss = (2 * w - 4) ** 2
+        loss.backward()
+    print(w.grad)
+    ```
+  choices:
+    - text: '`tensor(16.)`'
+      isCorrect: true
+    - text: '`tensor(8.)`'
+      isCorrect: false
+    - text: '`tensor(64.)`'
+      isCorrect: false
+    - text: An error, because `backward()` runs twice
+      isCorrect: false
+  explanation: |-
+    **In plain words:** PyTorch *adds* each new gradient into `.grad` instead of overwriting it. Two backward passes with the same gradient leave twice that gradient. That is why training loops call `optimizer.zero_grad()` before each `backward()`.
+
+    **Say it:** `w.grad` is "w dot grad". $\frac{\partial L}{\partial w} = 4(2w - 4)$ is "del L by del w equals four times two w minus four".
+
+    **Step by step:**
+
+    1. One gradient: with $u = 2w - 4 = 2$, $\frac{\partial L}{\partial w} = 2u \cdot 2 = 4u = 8$.
+    2. First `backward()`: `w.grad` goes from `None` to $8$.
+    3. Second `backward()`: adds another $8$, so `w.grad` is $16$.
+
+    **Why it matters:** accumulation is deliberate: to train with a batch too large for memory, you can run `backward()` on several smaller pieces and let the gradients add up before one optimiser step (*gradient accumulation*). Forgetting `zero_grad()` does the same by accident.
+
+    **Why the others are tempting:**
+
+    - `8` assumes `.grad` is overwritten, as a fresh variable would be.
+    - `64` multiplies the two gradients. Accumulation adds them.
+    - Calling `backward()` twice on the *same* graph raises an error by default, because PyTorch frees the graph after the first pass. Here each loop iteration builds a new graph by recomputing `loss`, so both calls work.

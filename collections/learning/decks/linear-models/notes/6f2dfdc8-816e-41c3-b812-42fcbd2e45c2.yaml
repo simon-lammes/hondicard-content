@@ -1,0 +1,33 @@
+id: 6f2dfdc8-816e-41c3-b812-42fcbd2e45c2
+type: flashcard
+content:
+  front: If a logistic regression outputs $p = \sigma(z)$, what is the score $z$ in terms of $p$?
+  back: '$z = \log \dfrac{p}{1 - p}$'
+  explanation: |-
+    **In plain words:** the score is the log of the *odds*, "how many times likelier yes is than
+    no". The *logit* function is this log of odds, and it lends its name to all raw scores.
+
+    **Say it:** "z equals log of p over one minus p". $\log$ here is the natural log, $\ln$.
+
+    **Step by step**, undoing the sigmoid:
+
+    1. $p = \frac{1}{1 + e^{-z}}$, so $1 + e^{-z} = \frac{1}{p}$, and $e^{-z} = \frac{1 - p}{p}$.
+    2. Flip both sides: $e^{z} = \frac{p}{1 - p}$.
+    3. Take the log: $z = \log \frac{p}{1 - p}$.
+
+    With numbers, rounded to two decimals:
+
+    | $p$ | Odds $\frac{p}{1 - p}$ | Logit $z$ |
+    | --- | --- | --- |
+    | $0.5$ | $1$ | $0$ |
+    | $0.8$ | $4$ | $1.39$ |
+    | $0.2$ | $0.25$ | $-1.39$ |
+
+    **Why it matters:** a score is not a probability, but it has a meaning: every $+1$ multiplies
+    the odds by $e \approx 2.7$. Equal and opposite odds, 4 to 1 and 1 to 4, get equal and opposite
+    logits.
+
+    **Where you'll meet it again:** with many classes, the gap between two logits is the log of
+    how many times likelier one class is than the other.
+
+    > 🔙 **Refresher:** $\log$ and $e^x$ undo each other, and $\log \frac{1}{a} = -\log a$.

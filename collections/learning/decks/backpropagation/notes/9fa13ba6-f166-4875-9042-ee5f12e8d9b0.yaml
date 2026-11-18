@@ -1,0 +1,26 @@
+id: 9fa13ba6-f166-4875-9042-ee5f12e8d9b0
+type: flashcard
+content:
+  front: |-
+    A ReLU node received the inputs $z = (2, -1, 0.5)$ in the forward pass. The upstream gradient is $(1, 3, -2)$. What gradient does it pass back to $z$?
+  back: '$(1, 0, -2)$'
+  explanation: |-
+    **In plain words:** ReLU acts like a gate. Where its input was positive, it passed the value through unchanged (slope $1$), so it passes the gradient through unchanged too. Where its input was negative, it output a flat $0$ (slope $0$), so it blocks the gradient.
+
+    **Say it:** $\mathrm{ReLU}(z) = \max(0, z)$ is "relu of z equals the max of zero and z".
+
+    **Step by step**, entry by entry:
+
+    | Entry | $z$ | Local slope | Upstream | Gradient to $z$ |
+    | --- | --- | --- | --- | --- |
+    | 1 | $2$ | $1$ | $1$ | $1$ |
+    | 2 | $-1$ | $0$ | $3$ | $0$ |
+    | 3 | $0.5$ | $1$ | $-2$ | $-2$ |
+
+    Entry 2 had a large upstream gradient, but its neuron was off, so nothing gets through.
+
+    **Why it matters:** the weights feeding an inactive neuron get no gradient from this example. If a neuron is off for *every* example, its weights never change again: a "dead ReLU".
+
+    **Watch out:** the gate depends on the forward input $z$, not on the sign of the upstream gradient. Entry 3 passes $-2$ because $z = 0.5$ was positive.
+
+    > 🔙 **Refresher:** ReLU outputs $z$ when $z > 0$ and $0$ otherwise. At exactly $0$ its slope is undefined; libraries use $0$.

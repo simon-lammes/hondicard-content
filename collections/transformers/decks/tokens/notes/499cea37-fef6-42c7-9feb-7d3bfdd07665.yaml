@@ -1,0 +1,25 @@
+id: 499cea37-fef6-42c7-9feb-7d3bfdd07665
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    You write "machine learning" so often in your notes that you start writing "ML" instead. Which
+    method of building a tokenizer's vocabulary works on this idea, repeatedly gluing the most
+    frequent pair of neighbouring symbols into a new one?
+  back: '*Byte-pair encoding* (BPE)'
+  explanation: |-
+    **In plain words:** BPE starts with single characters and keeps asking "which two symbols
+    stand next to each other most often?". It glues that pair into one new symbol, adds it to the
+    vocabulary, and asks again. Frequent words end up as single tokens; rare words stay in pieces.
+
+    **Step by step**, on the text `abcab` read as single letters:
+
+    1. Neighbouring pairs: `ab` occurs twice, `bc` once, `ca` once.
+    2. Glue the most frequent, `ab`, into one new symbol $Z$. The text is now $Z$, `c`, $Z$.
+    3. The vocabulary now holds `a`, `b`, `c` and $Z$, and the text takes 3 symbols instead of 5.
+
+    **Why it exists:** BPE began as a data-compression trick in the 1990s and was adapted to
+    choose subword units for translation models in 2016. GPT models use a version of it.
+
+    **Where the analogy breaks:** "ML" is a choice you make once. BPE decides only by counting,
+    pair after pair, and stops when the vocabulary reaches the size chosen in advance.

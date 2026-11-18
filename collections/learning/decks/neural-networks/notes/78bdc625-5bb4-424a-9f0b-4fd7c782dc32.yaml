@@ -1,0 +1,38 @@
+id: 78bdc625-5bb4-424a-9f0b-4fd7c782dc32
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Each transformer block of GPT-2 small contains an MLP: `nn.Linear(768, 3072)`, then GELU, then `nn.Linear(3072, 768)`. How many parameters does this MLP have?
+  choices:
+    - text: '4,722,432'
+      isCorrect: true
+    - text: '4,718,592'
+      isCorrect: false
+    - text: '2,362,368'
+      isCorrect: false
+    - text: '4,724,736'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** it is an ordinary one-hidden-layer MLP: widen each token's vector from $768$ to $3{,}072$ numbers, bend with GELU, and narrow back to $768$. Count both layers.
+
+    **Say it:** $d_{\text{model}} = 768$ is "d model equals seven hundred sixty-eight", the length of each token's vector.
+
+    **Step by step:**
+
+    | Part | Weights | Biases | Parameters |
+    | --- | --- | --- | --- |
+    | $768 \to 3072$ | $768 \cdot 3072 = 2{,}359{,}296$ | $3{,}072$ | $2{,}362{,}368$ |
+    | GELU | | | $0$ |
+    | $3072 \to 768$ | $3072 \cdot 768 = 2{,}359{,}296$ | $768$ | $2{,}360{,}064$ |
+    | **total** | | | **$4{,}722{,}432$** |
+
+    **Why it matters:** with 12 blocks, the MLPs hold about $12 \cdot 4.72 \approx 56.7$ million parameters, close to half of GPT-2 small's roughly 124 million. The MLP is where much of a transformer's capacity sits; attention mixes information between positions, the MLP then processes each position on its own.
+
+    **Where you'll meet it again:** the Transformer block deck counts a whole block's parameters, attention included.
+
+    **Why the others are tempting:**
+
+    - 4,718,592 counts the two weight matrices and forgets the biases.
+    - 2,362,368 is only the first layer: the way back down to 768 has just as many weights.
+    - 4,724,736 gives both layers $3{,}072$ biases. The second layer has one bias per *output*, $768$.

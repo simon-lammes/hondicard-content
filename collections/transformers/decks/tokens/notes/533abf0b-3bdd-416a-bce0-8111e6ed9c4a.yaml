@@ -1,0 +1,41 @@
+id: 533abf0b-3bdd-416a-bce0-8111e6ed9c4a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model with $d_{\text{model}} = 4{,}096$ switches from a vocabulary of $|V| = 32{,}000$ tokens
+    to one of $64{,}000$, trained on the same text. What happens?
+  choices:
+    - text: Its embedding table doubles to about 262 million numbers, and the same text needs somewhat fewer tokens
+      isCorrect: true
+    - text: Its embedding table doubles, and the same text needs half as many tokens
+      isCorrect: false
+    - text: The embedding table keeps its size; only the tokenizer changes
+      isCorrect: false
+    - text: The same text needs more tokens, because each token is now shorter
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the embedding table has one row per token, so its size grows in step with
+    $|V|$. The sequences shrink much less: the extra 32,000 tokens come from later merges, which
+    capture rarer and rarer pieces.
+
+    **Say it:** $|V|$ is "the size of V", the vocabulary size. $d_{\text{model}}$ is "d model", the
+    length of each token's vector.
+
+    **Step by step:**
+
+    | Vocabulary size | Table size, vocabulary size times $4{,}096$ |
+    | --- | --- |
+    | $32{,}000$ | $131{,}072{,}000$ |
+    | $64{,}000$ | $262{,}144{,}000$ |
+
+    1. The table exactly doubles.
+    2. Every text gets at most as many tokens as before, since BPE still has all its old merges.
+    3. But the new merges glue pieces that are less frequent, so the saving is modest.
+
+    **Why the others are tempting:**
+
+    - "Half as many tokens" assumes every merge saves as much as the first ones; frequency drops
+      with every merge.
+    - The table holds one row per vocabulary entry, so it cannot keep its size.
+    - More merges glue pieces together; they make tokens longer on average, not shorter.

@@ -1,0 +1,32 @@
+id: d5bf9d79-4bd6-41e4-8509-0292a4ce0358
+type: cloze
+content:
+  text: |-
+    With **weight decay** $\lambda$, a gradient-descent step also pulls every weight towards 0: $w \leftarrow$ {{c1::$w - \eta \dfrac{\partial L}{\partial w} - \eta \lambda w$}}.
+  explanation: |-
+    **In plain words:** besides the usual gradient step, every weight loses a small fixed fraction
+    of itself, $\eta\lambda$, at every step. Weights the loss has no use for slowly shrink towards
+    0; weights the loss needs are held up by their gradients.
+
+    **Say it:** "w becomes w minus eta times partial L by partial w, minus eta lambda w".
+    $\lambda$ is "lambda", $\eta$ is "eta", the learning rate.
+
+    **Step by step**, with $w = 2$, $\eta = 0.1$, $\lambda = 0.5$, and a weight whose gradient is 0:
+
+    1. The pull: $\eta \lambda w = 0.1 \cdot 0.5 \cdot 2 = 0.1$.
+    2. New weight: $2 - 0.1 = 1.9$, which is $2 \cdot 0.95$.
+    3. Every step multiplies it by $1 - \eta\lambda = 0.95$, so after 10 steps it is
+       $2 \cdot 0.95^{10} \approx 1.20$ (rounded).
+
+    Real settings are much smaller, such as $\lambda = 0.1$ with $\eta = 0.0003$, so the shrinking
+    is slow.
+
+    **Reading the formula:** the extra term $\eta \lambda w$ is the gradient step for an added
+    penalty $\frac{\lambda}{2} w^2$ in the loss, which punishes large weights.
+
+    **Why it exists:** it is a *regulariser*. Networks with smaller weights tend to compute
+    smoother functions that fit noise less, and often generalise better.
+
+    **Watch out:** in Adam, adding $\lambda w$ to the gradient lets Adam's per-parameter scaling
+    distort the decay. **AdamW** applies the shrink directly instead ("decoupled" weight decay),
+    and it is the usual optimizer for LLMs.

@@ -1,0 +1,24 @@
+id: 64ea0c37-d7a7-4e97-919b-6d201eaddf73
+type: flashcard
+stage: warmUp
+content:
+  front: In backpropagation, in which direction does the gradient travel through the network?
+  back: 'Backwards: from the loss towards the inputs'
+  explanation: |-
+    **In plain words:** the forward pass runs from the input to the loss. The backward pass retraces the same path in reverse, starting where "how wrong" is known, the loss, and handing each layer the information it needs to work out its share of the blame.
+
+    **Say it:** $\frac{\partial L}{\partial \mathbf{h}}$ is "del L by del h": how the loss changes when the layer output $\mathbf{h}$ is nudged.
+
+    **Step by step**, for a network with two layers:
+
+    1. Forward: the input $\mathbf{x}$ gives the hidden layer $\mathbf{h}$.
+    2. Forward: $\mathbf{h}$ gives the output $\hat{\mathbf{y}}$, and the output gives the loss $L$.
+    3. Backward: start with $\frac{\partial L}{\partial \hat{\mathbf{y}}}$, how the loss reacts to the output.
+    4. Backward: from it, get $\frac{\partial L}{\partial \mathbf{h}}$ and the second layer's weight gradients.
+    5. Backward: from $\frac{\partial L}{\partial \mathbf{h}}$, get the first layer's weight gradients.
+
+    **Why it exists:** each step needs the result of the step after it in the network: you cannot know how a hidden value affects the loss before you know how the layers above it do. So the computation has to start at the loss.
+
+    **Where you'll meet it again:** every training step of every LLM runs one forward and one backward pass. The name says it: *back-propagation*, the error signal propagated backwards.
+
+    > 🔙 **Refresher:** the chain rule multiplies local rates along a chain, link by link.

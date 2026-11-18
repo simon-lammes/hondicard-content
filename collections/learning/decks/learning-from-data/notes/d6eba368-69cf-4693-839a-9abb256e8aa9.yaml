@@ -1,0 +1,31 @@
+id: d6eba368-69cf-4693-839a-9abb256e8aa9
+type: flashcard
+content:
+  front: In training, what is *early stopping*?
+  back: 'Keeping the parameters from the point where the validation loss was lowest'
+  explanation: |-
+    **In plain words:** during training, a model often learns the broad pattern first and only
+    later starts fitting quirks of its training data. The validation loss shows when that second
+    phase begins, so you keep the parameters from just before it.
+
+    **Step by step**, both losses measured after every *epoch* (one full pass over the training
+    data):
+
+    | Epoch | Training loss | Validation loss |
+    | --- | --- | --- |
+    | 1 | $1.20$ | $1.25$ |
+    | 2 | $0.80$ | $0.90$ |
+    | 3 | $0.55$ | $0.78$ |
+    | 4 | $0.40$ | $0.80$ |
+    | 5 | $0.30$ | $0.86$ |
+
+    1. The validation loss is lowest after epoch 3, at $0.78$.
+    2. From epoch 4 on, training still improves but validation gets worse: overfitting has begun.
+    3. So you keep the parameters saved after epoch 3. In practice you wait a few epochs (the
+       *patience*) to be sure the validation loss is not just wobbling, then stop.
+
+    **Why it exists:** it needs no change to the model and costs nothing but the validation set you
+    have anyway.
+
+    **Watch out:** the stopping point was chosen on the validation set, so the validation loss at
+    that point is slightly flattering. Report the test loss.

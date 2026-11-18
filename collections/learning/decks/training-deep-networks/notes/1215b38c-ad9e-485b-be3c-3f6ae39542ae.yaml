@@ -1,0 +1,32 @@
+id: 1215b38c-ad9e-485b-be3c-3f6ae39542ae
+type: flashcard
+content:
+  front: |-
+    Why does a network start from random weights rather than giving every weight the same value,
+    such as 0?
+  back: 'Equal weights keep all neurons of a layer identical forever'
+  explanation: |-
+    **In plain words:** neurons in one layer see the same inputs. If they also have the same weights
+    (in and out), they compute the same output, receive the same gradient and get the same update,
+    so they stay twins at every step. The layer behaves like one neuron copied many times. Random
+    starting weights break this *symmetry*.
+
+    **Step by step**, two neurons A and B, both with weights $(0.5, 0.5)$, input $(1, 3)$:
+
+    | | Neuron A | Neuron B |
+    | --- | --- | --- |
+    | Output $0.5 \cdot 1 + 0.5 \cdot 3$ | $2$ | $2$ |
+    | Gradient for each weight | same as B's | same as A's |
+    | Weights after the update | equal again | equal again |
+
+    Nothing ever tells them apart.
+
+    **Why it matters:** a layer of 1,000 identical neurons has the power of a single one. All
+    zeros is worse still: in a ReLU network, every hidden output and every gradient flowing into a
+    hidden layer is then 0, so only the biases of the last layer ever move.
+
+    **Watch out:** biases usually do start at 0. That is fine, because the random weights already
+    make the neurons differ.
+
+    > 🔙 **Refresher:** a neuron computes a weighted sum of its inputs plus a bias, then applies an
+    > activation function such as ReLU.

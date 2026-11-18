@@ -1,0 +1,31 @@
+id: 9e008928-90ea-49b4-9c42-b8d17baacd05
+type: cloze
+content:
+  text: |-
+    For one example, the loss $L = (wx + b - y)^2$ has the derivatives
+
+    $\dfrac{\partial L}{\partial w} =$ {{c1::$2(wx + b - y)\,x$}} and $\dfrac{\partial L}{\partial b} =$ {{c2::$2(wx + b - y)$}}.
+  explanation: |-
+    **In plain words:** both derivatives are "twice the error", and the weight's is additionally
+    multiplied by its input. A weight whose input was large had a large hand in the error, so it
+    gets a large share of the blame.
+
+    **Say it:** $\frac{\partial L}{\partial w}$ is "partial L by partial w". $2(wx + b - y)\,x$ is
+    "two times w x plus b minus y, times x".
+
+    **Step by step**, with $x = 2$, $y = 7$, starting at $w = 1$, $b = 1$:
+
+    1. Prediction: $wx + b = 1 \cdot 2 + 1 = 3$. Error: $3 - 7 = -4$. Loss: $(-4)^2 = 16$.
+    2. $\frac{\partial L}{\partial w} = 2 \cdot (-4) \cdot 2 = -16$.
+    3. $\frac{\partial L}{\partial b} = 2 \cdot (-4) = -8$.
+    4. A gradient step with $\eta = 0.05$ ("eta", the learning rate):
+       $w \leftarrow 1 - 0.05 \cdot (-16) = 1.8$ and $b \leftarrow 1 - 0.05 \cdot (-8) = 1.4$.
+    5. Check: the prediction is now $1.8 \cdot 2 + 1.4 = 5$, and the loss $(5 - 7)^2 = 4$.
+
+    **Reading the formula:** the chain rule. The outer square gives $2(\ldots)$; the inner
+    $wx + b - y$ changes by $x$ per unit of $w$, and by $1$ per unit of $b$.
+
+    **Where you'll meet it again:** "error times input" is the pattern backpropagation repeats in
+    every layer of a network.
+
+    > 🔙 **Refresher:** chain rule: $\frac{d}{dw} f(g(w)) = f'(g(w)) \cdot g'(w)$.

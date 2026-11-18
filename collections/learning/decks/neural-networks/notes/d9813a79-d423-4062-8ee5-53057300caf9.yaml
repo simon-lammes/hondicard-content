@@ -1,0 +1,25 @@
+id: d9813a79-d423-4062-8ee5-53057300caf9
+type: flashcard
+content:
+  front: A network uses only ReLU activations and has a single input $x$. What does its output look like, plotted against $x$?
+  back: 'Straight pieces joined at corners'
+  explanation: |-
+    **In plain words:** each ReLU neuron is a straight line with one corner, where its input crosses zero. Weighted sums of such shapes stay straight between the corners, so the whole output is a chain of straight segments, bending only at the corners. Mathematicians call this *piecewise linear*.
+
+    **Say it:** $f(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1)$ is "f of x equals relu of x, minus two relu of x minus one".
+
+    **Step by step**, two hidden neurons with corners at $x = 0$ and $x = 1$:
+
+    | $x$ | $\mathrm{ReLU}(x)$ | $-2\,\mathrm{ReLU}(x - 1)$ | $f(x)$ |
+    | --- | --- | --- | --- |
+    | $-1$ | $0$ | $0$ | $0$ |
+    | $0$ | $0$ | $0$ | $0$ |
+    | $1$ | $1$ | $0$ | $1$ |
+    | $2$ | $2$ | $-2$ | $0$ |
+    | $3$ | $3$ | $-4$ | $-1$ |
+
+    Flat up to $0$, rising with slope $1$ up to $1$, then falling with slope $-1$: three straight pieces, two corners.
+
+    **Why it matters:** the more neurons, the more corners, and the more closely the chain of segments can follow a curved target, like a polygon with many sides approximating a circle.
+
+    **Watch out:** "straight pieces" does not mean "linear". A single straight line is the special case with no corners, and that is all a network *without* activations can produce.

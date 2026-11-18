@@ -1,0 +1,42 @@
+id: 5365fcc2-f852-42fa-9c63-3da60595286d
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A freshly initialised language model with a vocabulary of $|V| = 50{,}257$ tokens gives every
+    possible next token roughly the same probability. About what cross-entropy loss does it start
+    with?
+  choices:
+    - text: About $10.8$
+      isCorrect: true
+    - text: About $2.30$
+      isCorrect: false
+    - text: About $50{,}257$
+      isCorrect: false
+    - text: About $1$
+      isCorrect: false
+  explanation: |-
+    **In plain words:** predicting the next token is a classification with one class per vocabulary
+    entry. A model that has learned nothing spreads its probability evenly, so the right token gets
+    $\frac{1}{|V|}$, and the loss is the log of the vocabulary size.
+
+    **Say it:** $-\log \frac{1}{|V|} = \log |V|$ is "minus log of one over the size of V equals log
+    of the size of V". Here $\log$ is the natural logarithm, $\ln$.
+
+    **Step by step:**
+
+    1. Probability of the correct token: $\frac{1}{50{,}257} \approx 0.0000199$.
+    2. Loss: $-\log \frac{1}{50{,}257} = \log 50{,}257 \approx 10.82$.
+
+    **Why it matters:** this is a quick sanity check. If a new training run starts far above
+    $\log |V|$, the model is confidently wrong about everything, which usually means a bug or a
+    bad initialisation. Training then pushes the loss far below this value.
+
+    > 🔙 **Refresher:** the cross-entropy loss for one prediction is $-\log p$, where $p$ is the
+    > probability the model gave the correct token.
+
+    **Why the others are tempting:**
+
+    - $2.30 = \log 10$ is the starting loss of a 10-class classifier, not of a 50,257-class one.
+    - $50{,}257$ is $\frac{1}{p}$, forgetting the log.
+    - A loss of 1 has no special meaning here; the uniform guess gives $\log |V|$.

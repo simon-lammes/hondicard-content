@@ -1,0 +1,30 @@
+id: dd597917-8ee2-4a92-b12a-81d8ba6e6f1b
+type: flashcard
+content:
+  front: |-
+    A sigmoid neuron's input is $z = 6$, so its output is $\sigma(6) \approx 0.9975$. Roughly what fraction of the upstream gradient gets through it to $z$?
+  back: 'About $0.0025$, a quarter of a percent'
+  explanation: |-
+    **In plain words:** at $z = 6$ the sigmoid is on its flat top. Nudging $z$ barely moves the output, so backprop reports that $z$, and the weights that produced it, barely affect the loss. The neuron is *saturated*.
+
+    **Say it:** $\sigma'(6) = \sigma(6)\big(1 - \sigma(6)\big)$ is "sigma prime of six equals sigma of six times one minus sigma of six".
+
+    **Step by step:**
+
+    1. $a = \sigma(6) \approx 0.9975$.
+    2. $1 - a \approx 0.0025$.
+    3. $\sigma'(6) = a(1 - a) \approx 0.9975 \cdot 0.0025 \approx 0.0025$.
+
+    Compared with other inputs (rounded):
+
+    | $z$ | $\sigma'(z)$ | Share of gradient passed |
+    | --- | --- | --- |
+    | $0$ | $0.25$ | $25\,\%$ |
+    | $2$ | $0.105$ | $10.5\,\%$ |
+    | $6$ | $0.0025$ | $0.25\,\%$ |
+
+    **Why it matters:** a saturated neuron learns very slowly, even when its output is badly wrong, because almost no correction reaches its weights. Large weights or large inputs push sigmoid neurons into saturation, which is one reason the scale of the initial weights matters.
+
+    **Watch out:** saturation is about the *slope*, not the output being wrong. The upstream gradient can be large; it just gets multiplied by a tiny number.
+
+    > 🔙 **Refresher:** $\sigma(z) = \frac{1}{1 + e^{-z}}$ flattens towards $1$ for large $z$ and towards $0$ for very negative $z$.

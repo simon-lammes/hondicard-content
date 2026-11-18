@@ -1,0 +1,45 @@
+id: 19a813ea-b5d4-433c-b694-128af7c1fedd
+type: quiz
+stage: mastery
+content:
+  question: |-
+    On a task where good models reach a validation loss of about $0.9$, your model's losses are:
+
+    | Epoch | 1 | 5 | 10 | 20 |
+    | --- | --- | --- | --- | --- |
+    | Training | 2.40 | 2.12 | 2.10 | 2.10 |
+    | Validation | 2.42 | 2.15 | 2.14 | 2.13 |
+
+    Which change is most likely to help?
+  choices:
+    - text: A larger, more flexible model
+      isCorrect: true
+    - text: A smaller model, to avoid overfitting
+      isCorrect: false
+    - text: Stopping training earlier
+      isCorrect: false
+    - text: Training the same model for another 100 epochs
+      isCorrect: false
+  explanation: |-
+    **In plain words:** both losses are high, they sit almost on top of each other, and they have
+    stopped moving. The model cannot fit even its training data. That is underfitting, and the cure
+    is more capacity, not less.
+
+    **Step by step:**
+
+    1. The gap is tiny: $2.13 - 2.10 = 0.03$. So this is not overfitting.
+    2. The level is high: $2.10$ against an achievable $0.9$ or so. The model is missing most of
+       the pattern.
+    3. The curves are flat from epoch 10 on, so the model is stuck at its best, not slow.
+    4. A more flexible model can follow more of the pattern.
+
+    **Watch out:** before blaming the model, check the input features carry the needed
+    information, and that a badly chosen learning rate is not what holds the loss up.
+
+    **Why the others are tempting:**
+
+    - "A smaller model" is the cure for overfitting, which needs a large gap. Here it would make
+      the model even more rigid.
+    - "Stopping earlier" also fights overfitting. Earlier epochs are worse here.
+    - "Another 100 epochs" helps when the loss is still falling, but it has been flat for ten
+      epochs already.

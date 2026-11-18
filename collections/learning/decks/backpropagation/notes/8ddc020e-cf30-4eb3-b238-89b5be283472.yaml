@@ -1,0 +1,24 @@
+id: 8ddc020e-cf30-4eb3-b238-89b5be283472
+type: flashcard
+stage: warmUp
+content:
+  front: In backpropagation, which two things does each node need in order to pass the gradient on to its inputs?
+  back: 'The gradient arriving from above, and its own local derivatives'
+  explanation: |-
+    **In plain words:** no node needs to understand the whole network. It receives one number (or vector) from the node after it, multiplies by how sensitive its output is to each of its inputs, and hands the results back to the nodes before it. Like a bucket brigade, each one only deals with its neighbours.
+
+    **Where the analogy breaks:** in a bucket brigade each person passes one bucket on; a node with several inputs may send a different gradient to each, as a multiply node does.
+
+    **Say it:** $\frac{\partial L}{\partial s}$ is "del L by del s", the upstream gradient; $\frac{\partial s}{\partial a}$ is "del s by del a", a local derivative.
+
+    **Step by step**, an add node $s = a + b$ in the middle of a big network, with upstream gradient $\frac{\partial L}{\partial s} = 5$:
+
+    1. It receives $5$ from above.
+    2. Its local derivatives: $\frac{\partial s}{\partial a} = 1$ and $\frac{\partial s}{\partial b} = 1$.
+    3. It sends $5 \cdot 1 = 5$ to $a$ and $5 \cdot 1 = 5$ to $b$.
+
+    It never needed to know what came before or after it.
+
+    **Why it exists:** this locality is what makes backprop automatic. A library only has to know the local derivative rule of each basic operation (add, multiply, exp, ReLU, matrix product, …). Any network built from them can then be differentiated by walking its graph backwards.
+
+    **Where you'll meet it again:** in PyTorch, each operation records a small "backward function" holding exactly its local rule. `loss.backward()` calls them in reverse order.

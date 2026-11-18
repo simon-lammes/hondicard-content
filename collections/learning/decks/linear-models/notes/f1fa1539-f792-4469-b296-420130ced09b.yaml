@@ -1,0 +1,28 @@
+id: f1fa1539-f792-4469-b296-420130ced09b
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    For one photo, a classifier computes the raw scores *cat* $3.1$, *dog* $-0.4$, *fish* $0.2$,
+    before turning them into probabilities. What are such raw scores called?
+  back: '*Logits*'
+  explanation: |-
+    **In plain words:** a classifier first gives every class a score, any number at all, where
+    higher means "more likely". Only then does a separate step turn the scores into probabilities.
+    The scores are the logits.
+
+    **Step by step**, why logits are not yet probabilities:
+
+    | | Logits here | Probabilities need |
+    | --- | --- | --- |
+    | range | $-0.4$ is negative, $3.1$ is above 1 | every value between 0 and 1 |
+    | total | $3.1 - 0.4 + 0.2 = 2.9$ | a total of exactly 1 |
+    | order | *cat* highest | the same order is fine |
+
+    **Why it exists:** the weighted sums a model computes can come out as any number. Letting the
+    model work freely with such scores, and converting once at the very end, keeps every earlier
+    step simple.
+
+    **Where you'll meet it again:** an LLM's last layer produces one logit for every token in its
+    vocabulary. The name comes from the *logit* function of logistic regression; a later note in
+    this deck shows that it is a log of odds.

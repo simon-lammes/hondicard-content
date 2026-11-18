@@ -1,0 +1,32 @@
+id: cec536ed-24a8-4db4-bef1-586defffd168
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    In one training step, the gradient comes out 100 times longer than usual. What does *gradient
+    clipping* do with it?
+  back: 'Shrinks it to a set maximum length, keeping its direction'
+  explanation: |-
+    **In plain words:** the gradient says which way is downhill, and its length sets how far the
+    step goes. An unlucky batch or a steep cliff in the loss landscape can produce a giant
+    gradient, and a step 100 times too long can throw the weights somewhere useless. Clipping is a
+    speed limit: the direction is trusted, the length is capped.
+
+    **Where the analogy breaks:** a speed limit caps each car on its own, but clipping usually
+    measures one length across all parameters together, then shrinks all their gradients by the
+    same factor.
+
+    **Step by step**, with a cap of $1.0$ and learning rate $\eta = 0.1$ ("eta"):
+
+    | | Usual step | Giant gradient, unclipped | Giant gradient, clipped |
+    | --- | --- | --- | --- |
+    | Gradient length | $0.5$ | $50$ | $1.0$ |
+    | Step length, $\eta$ times that | $0.05$ | $5$ | $0.1$ |
+
+    Gradients shorter than the cap are left alone.
+
+    **Why it exists:** deep networks have regions where the loss rises like a cliff, and there the
+    gradient explodes. One clipped step costs little; one unclipped step can undo hours of
+    training or turn the loss into `nan` ("not a number").
+
+    **Where you'll meet it again:** LLM training runs commonly clip at a gradient length of $1.0$.

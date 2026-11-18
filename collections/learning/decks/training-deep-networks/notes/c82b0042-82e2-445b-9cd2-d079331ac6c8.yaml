@@ -1,0 +1,30 @@
+id: c82b0042-82e2-445b-9cd2-d079331ac6c8
+type: flashcard
+content:
+  front: Why do transformers normalise with *layer norm* rather than *batch norm*?
+  back: 'Layer norm does not depend on the other examples in the batch'
+  explanation: |-
+    **In plain words:** batch norm computes its mean and variance across the examples of a batch,
+    so each example's output depends on who else is in the batch. Layer norm computes them across
+    the features of one vector, so a token is normalised the same way whatever else is processed
+    alongside it.
+
+    **Step by step**, two tokens with three features each:
+
+    | | Feature 1 | Feature 2 | Feature 3 |
+    | --- | --- | --- | --- |
+    | Token A | $1$ | $2$ | $3$ |
+    | Token B | $5$ | $6$ | $7$ |
+
+    - Batch norm averages down a **column**: feature 1 has mean $(1 + 5)/2 = 3$.
+    - Layer norm averages along a **row**: token A has mean $(1 + 2 + 3)/3 = 2$.
+
+    **Why it exists:** the usual reasons given for language models:
+
+    1. When generating text, a model may process one sequence at a time; statistics over a batch
+       of one are meaningless.
+    2. Sequences differ in length and get padded, and padding would distort batch statistics.
+    3. Batch norm behaves differently in training and at test time; layer norm behaves the same.
+
+    **Where you'll meet it again:** many recent LLMs use *RMSNorm*, a simpler cousin that only
+    rescales and skips subtracting the mean.

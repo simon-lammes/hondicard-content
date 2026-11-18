@@ -1,0 +1,32 @@
+id: 33a94951-daec-4a20-a122-659ffe5f693b
+type: flashcard
+content:
+  front: |-
+    Model $\hat{y} = w x$, one training example $x = 2$, $y = 6$, loss $L = (y - \hat{y})^2$.
+    Starting at $w = 1$ with learning rate $\eta = 0.05$, what is $w$ after one step of gradient
+    descent?
+  back: '$1.8$'
+  explanation: |-
+    **In plain words:** one step of training is: predict, measure the loss, ask the derivative
+    which way lowers it, move a little that way. Then repeat.
+
+    **Say it:** $\frac{\partial L}{\partial w}$ is "partial L by partial w", or "d L d w": how fast
+    the loss changes as $w$ moves. $\eta$ is "eta".
+
+    **Step by step:**
+
+    1. Predict: $\hat{y} = 1 \cdot 2 = 2$.
+    2. Loss: $(6 - 2)^2 = 16$.
+    3. Derivative: $L = (6 - 2w)^2$, and by the chain rule
+       $\frac{\partial L}{\partial w} = 2 (6 - 2w) \cdot (-2)$. At $w = 1$ that is
+       $2 \cdot 4 \cdot (-2) = -16$.
+    4. Step: $w \leftarrow 1 - 0.05 \cdot (-16) = 1 + 0.8 = 1.8$.
+    5. Check: now $\hat{y} = 1.8 \cdot 2 = 3.6$, and the loss is $(6 - 3.6)^2 = 5.76$, down from 16.
+
+    The derivative is negative, which says "the loss falls as $w$ grows", so the step raises $w$.
+
+    **Why it matters:** this loop, run on millions of parameters at once with a gradient in place
+    of one derivative, is how every neural network is trained, LLMs included.
+
+    > 🔙 **Refresher:** the chain rule: the derivative of $f(g(w))$ is $f'(g(w)) \cdot g'(w)$.
+    > Here the outer function squares, the inner one is $6 - 2w$, whose derivative is $-2$.

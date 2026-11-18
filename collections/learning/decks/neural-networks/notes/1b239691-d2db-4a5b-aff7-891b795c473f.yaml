@@ -1,0 +1,26 @@
+id: 1b239691-d2db-4a5b-aff7-891b795c473f
+type: flashcard
+content:
+  front: What does the *universal approximation theorem* say about neural networks?
+  back: 'One wide enough hidden layer can approximate any continuous function on a bounded range'
+  explanation: |-
+    **In plain words:** whatever continuous input-to-output rule you have in mind, some network with a single hidden layer gets within any tolerance you pick, provided it may have as many hidden neurons as it needs.
+
+    **Say it:** $\mathrm{ReLU}(x - 1)$ is "relu of x minus one". *Continuous*: drawable without lifting the pen. *Bounded range*: inputs within fixed limits, such as $0$ to $10$.
+
+    **Step by step**, why it is plausible, with ReLU:
+
+    1. Three ReLU neurons make a tent: $\mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$ is $0$, rises to $1$ at $x = 1$, and falls back to $0$ at $x = 2$.
+    2. Shift and scale tents so that each sits on one stretch of the target curve, at its height there.
+    3. Add the tents up: the sum joins the chosen points with straight segments.
+    4. Narrower tents, so more neurons, make the segments hug the curve ever more closely.
+
+    **Why it matters:** it says an MLP is not limited in principle in what it can represent. It holds for most common activations, including ReLU and the sigmoid, though not for linear ones.
+
+    **Watch out:** it promises less than it seems to.
+
+    - It says suitable weights *exist*, not that training will find them.
+    - It says nothing about how many neurons are needed, which can be enormous.
+    - It says nothing about how well the network does on inputs it was not trained on.
+
+    In practice, deep networks are preferred: they are widely found to need far fewer neurons.

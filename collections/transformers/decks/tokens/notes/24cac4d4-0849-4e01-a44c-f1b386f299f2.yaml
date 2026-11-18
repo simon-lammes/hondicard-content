@@ -1,0 +1,32 @@
+id: 24cac4d4-0849-4e01-a44c-f1b386f299f2
+type: flashcard
+stage: warmUp
+content:
+  front: In a language model, what is a *token*?
+  back: 'One piece of text from a fixed list, often a whole word or part of a word'
+  explanation: |-
+    **In plain words:** an LLM does not read letters, nor exactly words. It reads pieces from a
+    list fixed before training: common words are usually one piece, rarer words are built from
+    several, and punctuation, digits and spaces get pieces too.
+
+    **Step by step**, how a subword tokenizer *might* cut a sentence (the exact pieces depend on
+    the tokenizer):
+
+    | Text | Possible tokens | Count |
+    | --- | --- | --- |
+    | `The cat` | `The`, ` cat` | 2 |
+    | `unbelievable` | `un`, `believ`, `able` | 3 |
+    | `42!` | `42`, `!` | 2 |
+
+    1. Frequent words, such as *the* and *cat*, have their own token.
+    2. A rarer word is assembled from pieces that do have tokens.
+    3. Numbers and punctuation are pieces like any other.
+
+    **Why it matters:** context windows, prices and speed of LLMs are all counted in tokens, not
+    words or characters.
+
+    **Watch out:** "token" is also used for one *position* in the model's input: "a context of
+    4,096 tokens" means 4,096 pieces in a row, not 4,096 different ones.
+
+    **Where you'll meet it again:** an LLM generates text one token at a time, so a "next-token
+    prediction" is a choice among all the pieces in its list.

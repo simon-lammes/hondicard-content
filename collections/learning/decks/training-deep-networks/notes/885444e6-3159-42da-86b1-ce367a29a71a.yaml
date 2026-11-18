@@ -1,0 +1,30 @@
+id: 885444e6-3159-42da-86b1-ce367a29a71a
+type: cloze
+content:
+  text: |-
+    A residual block computes $y = x + f(x)$. Its derivative is $\dfrac{dy}{dx} =$ {{c1::$1 + f'(x)$}}.
+
+    Through 10 such blocks, each with $f'(x) = 0.01$, the gradient is multiplied by about {{c2::$1.10$}}, instead of $10^{-20}$ without the shortcuts.
+  explanation: |-
+    **In plain words:** the shortcut passes $x$ straight through, and the derivative of $x$ is 1.
+    So whatever the layer $f$ does, the gradient flowing back gets "1 plus something", not just
+    "something". Even when $f'$ is tiny, the 1 survives.
+
+    **Say it:** "dy by dx equals one plus f prime of x".
+
+    **Step by step**, 10 blocks in a row (one number instead of a vector, to keep it simple):
+
+    | | Factor per block | After 10 blocks |
+    | --- | --- | --- |
+    | Plain, $y = f(x)$ | $0.01$ | $0.01^{10} = 10^{-20}$ |
+    | Residual, $y = x + f(x)$ | $1 + 0.01 = 1.01$ | $1.01^{10} \approx 1.10$ |
+
+    **Why it matters:** this is why residual connections are called a *gradient highway*: the first
+    layers still receive a usable gradient, however deep the network is.
+
+    **Watch out:** with vectors, the "1" becomes the identity matrix, and real blocks do not all
+    have the same derivative, so this is a simplification. What carries over is the key point:
+    there is always a path along which the gradient passes back unchanged.
+
+    > 🔙 **Refresher:** by the chain rule, the derivative through a chain of functions is the
+    > product of their local derivatives. $f'(x)$, "f prime of x", is the derivative of $f$.

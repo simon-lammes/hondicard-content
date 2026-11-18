@@ -1,0 +1,37 @@
+id: a0caae35-bdfb-43df-b68b-1d1208dba75b
+type: quiz
+stage: mastery
+content:
+  question: |-
+    The tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$ has $x = 2$, $y = 2$, $w_1 = 0.5$, $w_2 = 2$, but now $b_1 = -2$. The loss is $4$. What does backprop give for $\frac{\partial L}{\partial w_1}$ and $\frac{\partial L}{\partial w_2}$?
+  choices:
+    - text: Both are $0$
+      isCorrect: true
+    - text: '$\frac{\partial L}{\partial w_1} = 0$ and $\frac{\partial L}{\partial w_2} = -4$'
+      isCorrect: false
+    - text: '$\frac{\partial L}{\partial w_1} = -16$ and $\frac{\partial L}{\partial w_2} = 0$'
+      isCorrect: false
+    - text: Both are large, because the loss is large
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the hidden neuron is switched off: $z$ is negative, so $h = 0$. A tiny nudge to $w_1$ leaves $z$ negative and $h$ at $0$, and a nudge to $w_2$ multiplies $h = 0$. Neither moves the loss, so both gradients are $0$, even though the prediction is badly wrong.
+
+    **Say it:** $\frac{\partial L}{\partial w_1}$ is "del L by del w one".
+
+    **Step by step**, forward: $z = 0.5 \cdot 2 - 2 = -1$, $h = \mathrm{ReLU}(-1) = 0$, $\hat{y} = 2 \cdot 0 = 0$, $L = (0 - 2)^2 = 4$. Backward:
+
+    | Gradient | Local derivative | Upstream | Result |
+    | --- | --- | --- | --- |
+    | $\frac{\partial L}{\partial \hat{y}}$ | $2(0 - 2) = -4$ | $1$ | $-4$ |
+    | $\frac{\partial L}{\partial w_2}$ | $h = 0$ | $-4$ | $0$ |
+    | $\frac{\partial L}{\partial h}$ | $w_2 = 2$ | $-4$ | $-8$ |
+    | $\frac{\partial L}{\partial z}$ | ReLU slope at $z = -1$: $0$ | $-8$ | $0$ |
+    | $\frac{\partial L}{\partial w_1}$ | $x = 2$ | $0$ | $0$ |
+
+    **Why it matters:** gradient descent is stuck here: a loss of 4 and no direction to move. If a neuron is off for every training example, it never recovers: a *dead ReLU*. Smaller learning rates, careful initialisation and leaky variants of ReLU are common remedies.
+
+    **Why the others are tempting:**
+
+    - $-4$ for $w_2$ is the upstream gradient, but it must still be multiplied by the local derivative $h$, which is $0$.
+    - $-16$ for $w_1$ lets $-8$ through the ReLU as if its slope were $1$. The slope is $0$ for a negative input.
+    - A large loss suggests large gradients, but the gradient measures *sensitivity*, not error. Here nothing nearby changes the loss.

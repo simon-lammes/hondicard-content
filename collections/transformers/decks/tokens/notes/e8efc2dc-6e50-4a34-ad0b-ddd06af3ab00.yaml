@@ -1,0 +1,45 @@
+id: e8efc2dc-6e50-4a34-ad0b-ddd06af3ab00
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A BPE tokenizer whose starting vocabulary holds every letter learned these merge rules, in this
+    order:
+
+    1. `u` + `g` becomes `ug`
+    2. `h` + `ug` becomes `hug`
+    3. `b` + `ug` becomes `bug`
+    4. `hug` + `s` becomes `hugs`
+
+    How does it tokenize *chugs*?
+  choices:
+    - text: '`c`, `hugs`'
+      isCorrect: true
+    - text: '`c`, `hug`, `s`'
+      isCorrect: false
+    - text: '`chug`, `s`'
+      isCorrect: false
+    - text: '`c`, `h`, `ug`, `s`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** start from letters and apply **every** rule, in the order it was learned,
+    wherever its pair occurs. Each rule sees the word as the earlier rules left it.
+
+    **Step by step:**
+
+    | Rule | Applies? | Word afterwards |
+    | --- | --- | --- |
+    | start | | `c h u g s` |
+    | 1: `u` + `g` | yes | `c h ug s` |
+    | 2: `h` + `ug` | yes | `c hug s` |
+    | 3: `b` + `ug` | no `b` | `c hug s` |
+    | 4: `hug` + `s` | yes | `c hugs` |
+
+    Two tokens: `c` and `hugs`. No rule glues `c` to anything, so it stays a single letter.
+
+    **Why the others are tempting:**
+
+    - `c`, `hug`, `s` stops after rule 2 and forgets that rule 4 still applies.
+    - `chug` looks like a natural word piece, but no rule ever merged `c` with `hug`: a token only
+      exists if a merge created it.
+    - `c`, `h`, `ug`, `s` applies only the first rule; rule 2 then finds `h` right in front of `ug`.

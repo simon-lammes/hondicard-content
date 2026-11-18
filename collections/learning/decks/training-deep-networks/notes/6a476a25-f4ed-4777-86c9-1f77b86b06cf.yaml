@@ -1,0 +1,29 @@
+id: 6a476a25-f4ed-4777-86c9-1f77b86b06cf
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    During training, *dropout* sets a random half of a layer's neurons to zero at every step, a
+    different half each time. Why can that make the network better on new data?
+  back: 'No neuron can rely on any particular other neuron being there'
+  explanation: |-
+    **In plain words:** without dropout, neurons can form fragile partnerships: one corrects
+    another's mistakes on the training examples, and together they memorise quirks of exactly those
+    examples. With dropout any partner may vanish at any step, so each neuron has to learn
+    something useful on its own, and what the network knows gets spread over many neurons.
+
+    Picture a team in which a random half of the members is off sick every day. Nobody can be the
+    only one who knows how the printer works, so the knowledge ends up shared.
+
+    **Where the analogy breaks:** at test time dropout is switched off and every neuron works.
+    The team never has a day where everyone shows up; the network does, every time it is used.
+
+    **Why it exists:** dropout is a *regulariser*, something that makes memorising the training
+    data harder so that the model generalises better to data it has not seen.
+
+    **Where you'll meet it again:** the original GPT (2018) used dropout. Many large LLMs trained on
+    huge datasets use little or none: they see most of their text only once, so there is little to
+    memorise.
+
+    **Watch out:** the rate need not be a half. Rates such as $0.1$ are common, and the right one
+    is found by trying.

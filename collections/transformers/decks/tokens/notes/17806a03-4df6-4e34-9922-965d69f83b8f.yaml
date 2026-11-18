@@ -1,0 +1,29 @@
+id: 17806a03-4df6-4e34-9922-965d69f83b8f
+type: flashcard
+content:
+  front: |-
+    GPT-style tokenizers keep the space in front of a word as part of the word's token. How many
+    different tokens can the word *dog* turn into in `dog`, ` dog`, `Dog` and ` Dog`?
+  back: 'Four different tokens'
+  explanation: |-
+    **In plain words:** to the tokenizer, a token is just a sequence of bytes. A space byte in
+    front, or a capital letter instead of a small one, makes a different sequence, so it gets a
+    different entry in the vocabulary, as long as the vocabulary has an entry for it at all.
+
+    **Step by step**, where each form shows up:
+
+    | Form | Typical place in a text |
+    | --- | --- |
+    | ` dog` | inside a sentence: *the dog* |
+    | `Dog` | at the very start of a text or a line |
+    | ` Dog` | at the start of a sentence after a full stop |
+    | `dog` | after a character that is not a space: *hot-dog*, *(dog)* |
+
+    Each form has its own id, and the model must learn from data that all four mean the same
+    animal. Rarer forms may not be one token at all and get split into pieces.
+
+    **Why it matters:** small surface changes, such as an extra space or unusual capitals in a
+    prompt, change the tokens the model sees and can change its answer. A prompt ending in a space
+    can be awkward too: in ordinary text the space usually belongs to the *next* word's token.
+
+    **Watch out:** which forms get their own token depends on the tokenizer and its training text.

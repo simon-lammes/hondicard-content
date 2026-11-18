@@ -1,0 +1,31 @@
+id: 61640073-dac8-4514-a1c9-f8477358e9fd
+type: flashcard
+content:
+  front: Which loss is the usual choice when a model predicts a *number*, and which when it predicts a *category*?
+  back: 'Number: squared error. Category: cross-entropy'
+  explanation: |-
+    **In plain words:** the loss has to fit what the model outputs. A number can be "off by 50",
+    so you measure the distance. A category is right or wrong, so the model gives every category a
+    probability, and you measure how surprised it was by the right one.
+
+    **Say it:** $(950 - 900)^2$ is "nine fifty minus nine hundred, squared". $-\log 0.4$ is "minus
+    log zero point four". Here and in this whole collection, $\log$ is the natural log, $\ln$.
+
+    **Step by step**, one example of each:
+
+    | Task | Model says | Truth | Loss |
+    | --- | --- | --- | --- |
+    | rent of a flat | 900 € | 950 € | $(950 - 900)^2 = 2500$ |
+    | next word after *I drink* | *tea* 0.5, *coffee* 0.4, *milk* 0.1 | *coffee* | $-\log 0.4 \approx 0.92$ |
+
+    **Why it matters:** the model, the data and gradient descent can stay the same. Swapping the
+    loss changes what the model is trained to do.
+
+    **Where you'll meet it again:** an LLM predicts a category, the next token out of its
+    vocabulary, so it is trained with cross-entropy.
+
+    **Watch out:** squared error is in squared units (€²), so 2,500 does not mean "2,500 € off".
+    Its square root, 50 €, does.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log q(y)$: minus the log of the
+    > probability $q(y)$ the model gave the right answer $y$.

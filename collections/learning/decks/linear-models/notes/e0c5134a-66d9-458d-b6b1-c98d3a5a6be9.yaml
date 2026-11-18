@@ -1,0 +1,33 @@
+id: e0c5134a-66d9-458d-b6b1-c98d3a5a6be9
+type: flashcard
+content:
+  front: You add the same number, say $100$, to every logit before softmax. What happens to the probabilities?
+  back: 'Nothing: they stay exactly the same'
+  explanation: |-
+    **In plain words:** softmax only cares how far apart the scores are, not where they sit.
+    Moving all of them up or down together leaves every gap, and so every probability, unchanged.
+
+    **Say it:** $e^{z_i + c} = e^{z_i} \cdot e^{c}$ is "e to the z i plus c equals e to the z i
+    times e to the c".
+
+    **Step by step**, the logits $(2, 1, 0)$ shifted *down* by 3 to $(-1, -2, -3)$, which keeps the
+    numbers small (adding 100 works the same way), rounded to three decimals:
+
+    | Word | Score | $e^{z}$ | Share | Shifted score | $e^{z}$ | Share |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | *tea* | $2$ | $7.389$ | $0.665$ | $-1$ | $0.368$ | $0.665$ |
+    | *cake* | $1$ | $2.718$ | $0.245$ | $-2$ | $0.135$ | $0.245$ |
+    | *rain* | $0$ | $1.000$ | $0.090$ | $-3$ | $0.050$ | $0.090$ |
+    | total | | $11.107$ | | | $0.553$ | |
+
+    The $e^{z}$ column shrank, every entry by the same factor, and so did the total. The shares did
+    not move. Why, for a shift by any number $c$:
+
+    1. $e^{z_i + c} = e^{z_i} \cdot e^{c}$: every entry is multiplied by the same $e^{c}$.
+    2. So the total is multiplied by $e^{c}$ too.
+    3. In each share, $e^{c}$ sits on top and at the bottom, and cancels.
+
+    **Why it matters:** code uses it to keep softmax from overflowing: subtract the largest logit
+    first. And it means a single logit has no meaning on its own, only its distance to the others.
+
+    > 🔙 **Refresher:** $e^{a + b} = e^{a} \cdot e^{b}$.

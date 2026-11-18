@@ -1,0 +1,31 @@
+id: f59caf44-3e82-4ce6-8c8a-57787ca4e12a
+type: flashcard
+stage: warmUp
+content:
+  front: In PyTorch, what does `loss.backward()` compute, and where does it put the result?
+  back: 'The gradient of the loss for every parameter, stored in each parameter''s `.grad`'
+  explanation: |-
+    **In plain words:** while your code computes the loss, PyTorch quietly records every operation in a computation graph. `loss.backward()` walks that graph from the loss back to every tensor created with `requires_grad=True`, and leaves $\frac{\partial L}{\partial w}$ in `w.grad`.
+
+    **Say it:** `loss.backward()` is "loss dot backward". `w.grad` is "w dot grad". $\frac{\partial L}{\partial w}$ is "del L by del w".
+
+    **Step by step:**
+
+    ```python
+    import torch
+    w = torch.tensor(3.0, requires_grad=True)
+    loss = (2 * w - 4) ** 2     # forward: (6 - 4)^2 = 4
+    loss.backward()             # backward
+    print(w.grad)               # tensor(8.)
+    ```
+
+    By hand, with $u = 2w - 4 = 2$:
+
+    | Node | Local derivative | Upstream | Gradient |
+    | --- | --- | --- | --- |
+    | $L = u^2$ | $\frac{\partial L}{\partial u} = 2u = 4$ | $1$ | $4$ |
+    | $u = 2w - 4$ | $\frac{\partial u}{\partial w} = 2$ | $4$ | $8$ |
+
+    **Why it exists:** you write only the forward computation; PyTorch derives the backward pass for you. This is called *automatic differentiation* (autograd).
+
+    **Watch out:** `backward()` only computes gradients. It does not change `w`; an optimiser does that afterwards.

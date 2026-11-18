@@ -1,0 +1,46 @@
+id: 7ed4df35-d5f4-41d9-992c-8461160cd463
+type: quiz
+stage: mastery
+content:
+  question: |-
+    You delete every residual connection from a 48-block transformer and train it with the same
+    settings as before. What happens?
+  choices:
+    - text: Training stalls or turns unstable, because the gradient reaching the early blocks fades or explodes
+      isCorrect: true
+    - text: Little changes, because attention already connects every position to every other
+      isCorrect: false
+    - text: Training gets faster, because each block saves an addition
+      isCorrect: false
+    - text: The model overfits more, because removing the shortcuts adds parameters
+      isCorrect: false
+  explanation: |-
+    **In plain words:** residual connections are the gradient highway. Without them, the gradient
+    reaching block 1 is a product of 48 blocks' local derivatives, and a product of that many
+    factors drifts towards 0 or towards huge values.
+
+    **Say it:** $1 + f'(x)$ is "one plus f prime of x".
+
+    **Step by step**, one number per block for the factor it applies (rounded):
+
+    | Factor per block | After 48 blocks |
+    | --- | --- |
+    | $0.9$, plain | $0.0064$ |
+    | $1.1$, plain | $97$ |
+    | $1 + 0.01$, with residual | $1.61$ |
+
+    Even factors close to 1 compound over 48 blocks. With residuals, each block contributes "1 plus
+    a little", and the 1 carries the gradient straight through.
+
+    **Watch out:** the model could still represent good solutions in principle; it is the
+    optimisation that fails, as with very deep plain networks before ResNets.
+
+    > 🔙 **Refresher:** a residual block computes $\mathbf{x} + f(\mathbf{x})$, whose derivative
+    > (in one dimension) is $1 + f'(x)$.
+
+    **Why the others are tempting:**
+
+    - Attention connects *positions* within a block; the gradient has to cross *blocks*, which is
+      what residuals connect.
+    - The addition costs almost nothing; stalled training costs a lot.
+    - A residual connection has no parameters, so removing it changes no parameter count.

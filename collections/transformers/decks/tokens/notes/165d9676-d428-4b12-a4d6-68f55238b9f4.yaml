@@ -1,0 +1,48 @@
+id: 165d9676-d428-4b12-a4d6-68f55238b9f4
+type: quiz
+stage: mastery
+content:
+  question: |-
+    BPE is trained on a text in which these words occur, each split into letters:
+
+    | Word | Times in the text |
+    | --- | --- |
+    | `cat` | 5 |
+    | `cats` | 2 |
+    | `hat` | 4 |
+    | `that` | 3 |
+
+    Which pair does it merge first?
+  choices:
+    - text: '`a` + `t`'
+      isCorrect: true
+    - text: '`c` + `a`, because `cat` is the most frequent word'
+      isCorrect: false
+    - text: '`t` + `h`, because it is the first pair of `that`'
+      isCorrect: false
+    - text: '`c` + `a` + `t` at once, the whole most frequent word'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** BPE does not look at words, it looks at pairs, and a pair scores once for
+    every time it occurs inside any word. A pair shared by many words beats a pair that belongs to
+    one frequent word.
+
+    **Step by step**, every pair, counted inside every word as often as the word occurs:
+
+    | Pair | Found in | Count |
+    | --- | --- | --- |
+    | `c` `a` | `cat` 5, `cats` 2 | $5 + 2 = 7$ |
+    | `a` `t` | `cat` 5, `cats` 2, `hat` 4, `that` 3 | $5 + 2 + 4 + 3 = 14$ |
+    | `t` `s` | `cats` 2 | $2$ |
+    | `h` `a` | `hat` 4, `that` 3 | $4 + 3 = 7$ |
+    | `t` `h` | `that` 3 | $3$ |
+
+    `a` `t` wins with 14 and becomes the token `at`. The words are now `c at`, `c at s`, `h at`,
+    `t h at`.
+
+    **Why the others are tempting:**
+
+    - `cat` is indeed the most frequent word, but `c` `a` only occurs in `cat` and `cats`: 7.
+    - `t` `h` opens `that`, but position in a word does not matter, and `that` is the rarest word.
+    - BPE only ever glues **two** symbols per merge. `cat` becomes one token only after two
+      merges: first `at`, then `c` + `at`.

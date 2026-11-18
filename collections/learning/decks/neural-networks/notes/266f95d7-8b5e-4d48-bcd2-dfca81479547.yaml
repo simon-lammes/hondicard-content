@@ -1,0 +1,50 @@
+id: 266f95d7-8b5e-4d48-bcd2-dfca81479547
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch.nn as nn
+    model = nn.Sequential(
+        nn.Linear(784, 128),   # e.g. a 28x28 image, flattened
+        nn.ReLU(),
+        nn.Linear(128, 10),    # 10 class scores
+    )
+    print(sum(p.numel() for p in model.parameters()))
+    ```
+  choices:
+    - text: '`101770`'
+      isCorrect: true
+    - text: '`101632`'
+      isCorrect: false
+    - text: '`101898`'
+      isCorrect: false
+    - text: '`922`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `model.parameters()` yields every weight matrix and bias vector; `p.numel()` counts the numbers in each; the sum is the model's parameter count.
+
+    **Say it:** `nn.Sequential` is "n n sequential": it runs its layers one after the other. `p.numel()` is "p dot num-el", the number of elements.
+
+    **Step by step:**
+
+    | Parameter | Shape | Count |
+    | --- | --- | --- |
+    | layer 1 weight | `(128, 784)` | $128 \cdot 784 = 100{,}352$ |
+    | layer 1 bias | `(128,)` | $128$ |
+    | ReLU | none | $0$ |
+    | layer 2 weight | `(10, 128)` | $1{,}280$ |
+    | layer 2 bias | `(10,)` | $10$ |
+    | **total** | | **$101{,}770$** |
+
+    **Where you'll meet it again:** the same sum, over about 150 tensors, gives GPT-2 small's roughly 124 million parameters.
+
+    > 🔙 **Refresher:** a layer from $d_{\text{in}}$ to $d_{\text{out}}$ ("d in to d out") has $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters.
+
+    **Why the others are tempting:**
+
+    - `101632` counts only the weights, $100{,}352 + 1{,}280$, and forgets the biases.
+    - `101898` adds $128$ for the ReLU, as if it had a learned number per neuron. It has no parameters at all.
+    - `922` is $784 + 128 + 10$, the neuron counts: adding sizes instead of multiplying them.

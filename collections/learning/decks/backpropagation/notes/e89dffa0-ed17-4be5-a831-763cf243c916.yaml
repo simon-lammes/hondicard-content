@@ -1,0 +1,33 @@
+id: e89dffa0-ed17-4be5-a831-763cf243c916
+type: quiz
+stage: warmUp
+content:
+  question: Right after `loss.backward()` finishes in a PyTorch training loop, what has changed in the model?
+  choices:
+    - text: Each parameter's `.grad` holds a gradient; the weights themselves are unchanged
+      isCorrect: true
+    - text: Every weight has moved one step downhill
+      isCorrect: false
+    - text: The loss has become smaller
+      isCorrect: false
+    - text: Nothing yet; gradients are only computed when the optimiser runs
+      isCorrect: false
+  explanation: |-
+    **In plain words:** backpropagation *measures*; the optimiser *moves*. `loss.backward()` fills in the gradients. `optimizer.step()` then reads them and updates the weights.
+
+    **Say it:** $w \leftarrow w - \eta \frac{\partial L}{\partial w}$ is "w becomes w minus eta times del L by del w"; $\eta$ (*eta*) is the learning rate.
+
+    **Step by step**, one training step:
+
+    1. `loss = ...`: the forward pass computes the loss.
+    2. `loss.backward()`: the backward pass stores $\frac{\partial L}{\partial w}$ in `w.grad` for every parameter.
+    3. `optimizer.step()`: each weight becomes $w - \eta \cdot$ `w.grad` (for plain gradient descent).
+    4. `optimizer.zero_grad()`: the gradients are cleared for the next step.
+
+    **Why it matters:** keeping the two apart means the same gradients can feed any update rule, plain gradient descent, momentum or Adam, without touching the backward pass.
+
+    **Why the others are tempting:**
+
+    - "Moved downhill" merges two steps into one; the move is `optimizer.step()`.
+    - "The loss is smaller" would need the weights to change *and* a new forward pass. The stored loss is still the old number.
+    - "Only when the optimiser runs" gets the order backwards: the optimiser needs the gradients to exist already, and `backward()` is what computes them.

@@ -1,0 +1,31 @@
+id: c1b43ca9-6d6e-4297-b1a4-49ebd45a3a38
+type: flashcard
+stage: warmUp
+content:
+  front: The name *softmax* says it is a "soft" version of which operation?
+  back: '*argmax*: picking the position of the largest score'
+  explanation: |-
+    **In plain words:** argmax answers "which one is biggest?" and puts everything on that one.
+    Softmax puts *most* on the biggest, but keeps some for the others, in proportion to how close
+    they came.
+
+    **Say it:** $\arg\max$ is "arg max", short for "the argument (position) of the maximum".
+
+    **Step by step**, scores *tea* $2$, *cake* $1$, *rain* $0$, rounded to two decimals:
+
+    | Word | Score | argmax | softmax |
+    | --- | --- | --- | --- |
+    | *tea* | $2$ | $1$ | $0.67$ |
+    | *cake* | $1$ | $0$ | $0.24$ |
+    | *rain* | $0$ | $0$ | $0.09$ |
+
+    How softmax gets these numbers is the subject of a later note in this deck.
+
+    **Why it exists:** argmax jumps. Nudge *cake*'s score from $1$ to $1.9$ and its argmax column
+    stays $0$; at $2.1$ it suddenly flips to $1$. Softmax changes smoothly with every nudge, so it
+    has useful derivatives, and gradient descent needs those to learn.
+
+    **Watch out:** "soft max" would really be a smooth *maximum value*. Softmax is a smooth
+    *arg*max: it says *where* the maximum is, as probabilities.
+
+    > 🔙 **Refresher:** $\arg\max_x f(x)$ is the $x$ at which $f$ is largest, not that largest value.

@@ -1,0 +1,27 @@
+id: 946a4926-8243-467c-96da-8a12a63d85a1
+type: flashcard
+content:
+  front: What is a *multilayer perceptron* (MLP)?
+  back: 'A stack of fully connected layers, with an activation after every layer but the last'
+  explanation: |-
+    **In plain words:** the plainest kind of neural network. Each layer takes every output of the layer before, computes weighted sums (one per neuron), and bends them with an activation. The last layer leaves its sums unbent, because they are the answer.
+
+    **Say it:** $\mathbf{h} = \phi(W_1\mathbf{x} + \mathbf{b}_1)$ is "h equals phi of W one x plus b one". $\hat{\mathbf{y}} = W_2\mathbf{h} + \mathbf{b}_2$ is "y hat equals W two h plus b two".
+
+    **Reading the formula**, an MLP with one hidden layer:
+
+    - $\mathbf{x}$: the input vector.
+    - $W_1$, $\mathbf{b}_1$: the hidden layer's weights and biases.
+    - $\phi$: the activation, applied to each entry.
+    - $\mathbf{h}$: the hidden layer's output.
+    - $W_2$, $\mathbf{b}_2$: the output layer's weights and biases.
+    - $\hat{\mathbf{y}}$: the output, for example one score per class.
+
+    **Step by step**, one input through a $2 \to 2 \to 1$ MLP with ReLU:
+
+    1. Hidden layer with $W_1 = \begin{pmatrix} 1 & -1 \\ 2 & 1 \end{pmatrix}$ and $\mathbf{b}_1 = (0.5, -1)$: for $\mathbf{x} = (1, 2)$, $W_1\mathbf{x} + \mathbf{b}_1 = (-1 + 0.5,\ 4 - 1) = (-0.5, 3)$, and ReLU gives $\mathbf{h} = (0, 3)$.
+    2. Output layer with weights $(1, -1)$ and bias $1$: $\hat{y} = 1 \cdot 0 + (-1) \cdot 3 + 1 = -2$.
+
+    *Fully connected* means every neuron sees every output of the previous layer. MLPs are also called *feed-forward networks*. The name comes from the *perceptron*, an early single-neuron classifier.
+
+    **Where you'll meet it again:** every transformer block contains an MLP, applied to each token's vector separately.

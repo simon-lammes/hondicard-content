@@ -1,0 +1,37 @@
+id: 25466969-ee17-4395-a4b3-2e6ed4f02213
+type: flashcard
+content:
+  front: |-
+    A model's logits for the next word are *tea* $2$, *cake* $1$, *rain* $0$, and the word that
+    really came next is *cake*. What is the cross-entropy loss?
+  back: '$\approx 1.41$'
+  explanation: |-
+    **In plain words:** turn the logits into probabilities with softmax, look up the probability
+    of the word that really came, and take minus its log: the model's surprise.
+
+    **Say it:** $-\log 0.245$ is "minus log zero point two four five". $\log$ is the natural log,
+    $\ln$.
+
+    **Step by step**, rounded to three decimals:
+
+    | Word | Logit | $e^{z}$ | Probability |
+    | --- | --- | --- | --- |
+    | *tea* | $2$ | $7.389$ | $0.665$ |
+    | *cake* | $1$ | $2.718$ | $0.245$ |
+    | *rain* | $0$ | $1.000$ | $0.090$ |
+    | total | | $11.107$ | $1.000$ |
+
+    1. The correct word is *cake*, with probability $0.245$.
+    2. Loss: $-\log 0.245 \approx 1.41$.
+
+    A shortcut skips the division: the loss is $\log(\text{total}) - z_{\text{correct}}$, here
+    $\log 11.107 - 1 \approx 2.41 - 1 = 1.41$. Libraries compute it this way.
+
+    **Why it exists:** softmax gives probabilities, and cross-entropy scores probabilities, so the
+    two belong together. Had the answer been *tea*, the loss would be only $-\log 0.665 \approx 0.41$.
+
+    **Where you'll meet it again:** this is an LLM's loss at a single position. Its training loss is
+    the average of it over every position of every text.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log q(y)$: the surprise at the
+    > right answer $y$.

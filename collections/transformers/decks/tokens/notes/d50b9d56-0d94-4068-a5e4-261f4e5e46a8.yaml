@@ -1,0 +1,35 @@
+id: d50b9d56-0d94-4068-a5e4-261f4e5e46a8
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A neural network can only add and multiply numbers. What has to happen to a piece of text
+    before a language model can read it?
+  back: 'It is cut into tokens, and each token is replaced by its number, its id'
+  explanation: |-
+    **In plain words:** "cat" means nothing to a network; it needs numbers. So a *tokenizer* first
+    cuts the text into pieces from a fixed list, its *vocabulary*, and then replaces every piece by
+    its position in that list.
+
+    **Step by step**, with a made-up vocabulary of five entries:
+
+    | Id | Token |
+    | --- | --- |
+    | 0 | `the` |
+    | 1 | ` cat` |
+    | 2 | ` sat` |
+    | 3 | `.` |
+    | 4 | ` dog` |
+
+    1. The text: `the cat sat.`
+    2. Cut into tokens: `the`, ` cat`, ` sat`, `.` (here the space belongs to the word after it).
+    3. Replace each by its id: $0, 1, 2, 3$.
+
+    The model only ever receives the list $[0, 1, 2, 3]$, and it answers with an id too, which the
+    tokenizer turns back into text.
+
+    **Why it exists:** text has to become numbers somehow. Ids are the simplest form: every
+    possible piece gets exactly one whole number.
+
+    **Where you'll meet it again:** in the next deck, *Embeddings*, each id picks out a learned
+    vector of numbers, and those vectors are what the network actually computes with.

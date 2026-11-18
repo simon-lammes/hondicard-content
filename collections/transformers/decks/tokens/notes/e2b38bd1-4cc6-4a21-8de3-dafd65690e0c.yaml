@@ -1,0 +1,32 @@
+id: e2b38bd1-4cc6-4a21-8de3-dafd65690e0c
+type: flashcard
+content:
+  front: |-
+    A tokenizer turns some numbers into one token and cuts others into chunks of varying size. Why
+    does that make column-by-column arithmetic harder for an LLM?
+  back: 'The chunks do not line up with place value: ones, tens, hundreds'
+  explanation: |-
+    **In plain words:** written addition works column by column: ones with ones, tens with tens,
+    carrying to the left. But if numbers arrive as arbitrary chunks, the digit in the ones column
+    sits in a different place in each number's tokens, and the model must first work out which
+    digits belong together.
+
+    **Step by step**, with a made-up split (real tokenizers differ):
+
+    | Number | Possible tokens | Where its ones digit sits |
+    | --- | --- | --- |
+    | $4821$ | `482`, `1` | alone in the 2nd token |
+    | $179$ | `179` | 3rd digit of the 1st token |
+    | $5000$ | `5000` | inside a single token |
+
+    1. To add $4821 + 179$, the model must match the `1` in `1` with the `9` inside `179`.
+    2. Then carry into the tens, whose digits sit in `482` and `179`.
+    3. None of this is visible in the ids; it has to be learned for every chunking pattern.
+
+    **Why it matters:** this is one reason LLMs make arithmetic slips that no calculator would.
+    Some tokenizers, such as the original LLaMA's, split every number into single digits for that
+    reason.
+
+    **Watch out:** tokenization is one cause among others. Exact multi-step carrying is hard for a
+    model that produces each token in one pass, and models trained on enough arithmetic, or allowed
+    to work step by step, do much better.

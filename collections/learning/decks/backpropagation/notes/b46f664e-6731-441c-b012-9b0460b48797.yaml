@@ -1,0 +1,25 @@
+id: b46f664e-6731-441c-b012-9b0460b48797
+type: flashcard
+content:
+  front: |-
+    A multiply node computes $z = w \cdot x$ with $w = 3$ and $x = -2$. It receives the upstream gradient $\frac{\partial L}{\partial z} = 0.5$. What are $\frac{\partial L}{\partial w}$ and $\frac{\partial L}{\partial x}$?
+  back: '$-1$ and $1.5$'
+  explanation: |-
+    **In plain words:** in a product, each input's local derivative is the *other* input. So the node hands $w$ the upstream gradient times $x$, and hands $x$ the upstream gradient times $w$: it swaps.
+
+    **Say it:** $\frac{\partial z}{\partial w} = x$ is "del z by del w equals x".
+
+    **Step by step:**
+
+    | Input | Local derivative | Upstream | Gradient |
+    | --- | --- | --- | --- |
+    | $w$ | $\frac{\partial z}{\partial w} = x = -2$ | $0.5$ | $0.5 \cdot (-2) = -1$ |
+    | $x$ | $\frac{\partial z}{\partial x} = w = 3$ | $0.5$ | $0.5 \cdot 3 = 1.5$ |
+
+    Check: nudge $w$ from $3$ to $3.01$. Then $z$ goes from $-6$ to $-6.02$, a change of $-0.02$, and the loss changes by about $0.5 \cdot (-0.02) = -0.01$: $-1$ per unit of nudge.
+
+    **Why it matters:** this is why a weight's gradient is proportional to the input it multiplied. A weight attached to an input of $0$ gets no gradient at all for that example: it had no effect, so it gets no blame.
+
+    **Where you'll meet it again:** a whole layer is many multiply and add nodes. Its weight gradient collects "upstream gradient times input" for every weight at once, as a matrix product.
+
+    > 🔙 **Refresher:** for $f = xy$, $\frac{\partial f}{\partial x} = y$ and $\frac{\partial f}{\partial y} = x$.

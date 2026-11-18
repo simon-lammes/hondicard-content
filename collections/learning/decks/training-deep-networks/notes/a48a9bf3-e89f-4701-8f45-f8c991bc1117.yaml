@@ -1,0 +1,32 @@
+id: a48a9bf3-e89f-4701-8f45-f8c991bc1117
+type: cloze
+content:
+  text: |-
+    **Layer norm** standardises a vector $\mathbf{x}$ of $d$ numbers, then scales and shifts it: $\mathrm{LN}(\mathbf{x}) = \boldsymbol{\gamma} \odot$ {{c1::$\dfrac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon} }$}} $+ \boldsymbol{\beta}$.
+
+    The mean $\mu$ and the variance $\sigma^2$ are taken {{c2::over the $d$ entries of that one vector}}.
+  explanation: |-
+    **In plain words:** take each token's vector on its own, centre it on 0, scale it to a spread
+    of 1, then let two learned vectors stretch and shift every entry to whatever suits the next
+    layer.
+
+    **Say it:** "LN of x equals gamma times x minus mu over the square root of sigma squared plus
+    epsilon, plus beta". $\odot$ is "times, entry by entry".
+
+    **Step by step**, $\mathbf{x} = (1, 1, 5, 5)$, with $\boldsymbol{\gamma}$ all ones and
+    $\boldsymbol{\beta}$ all zeros, as at the start of training:
+
+    1. $\mu = (1 + 1 + 5 + 5)/4 = 3$.
+    2. $\mathbf{x} - \mu = (-2, -2, 2, 2)$: $\mu$ is subtracted from every entry.
+    3. $\sigma^2 = (4 + 4 + 4 + 4)/4 = 4$, so $\sqrt{\sigma^2} = 2$.
+    4. Result: $(-1, -1, 1, 1)$. The tiny $\epsilon$ changes it only far behind the decimal point.
+
+    **Reading the formula:**
+
+    - $\mu$ ("mu"), $\sigma^2$ ("sigma squared"): the mean and variance of the entries of $\mathbf{x}$.
+    - $\epsilon$ ("epsilon"): a tiny number such as $10^{-5}$, so a vector whose entries are all
+      equal does not divide by 0.
+    - $\boldsymbol{\gamma}$, $\boldsymbol{\beta}$: learned vectors of length $d$.
+
+    **Where you'll meet it again:** GPT-style transformer blocks apply layer norm to each token's
+    vector before attention and before the MLP. This is called *pre-norm*.

@@ -1,0 +1,39 @@
+id: eda785ca-db8a-4148-9c57-db502aa10f6e
+type: quiz
+stage: mastery
+content:
+  question: What probability does softmax give the first class, for the logits $(3, 1, 1)$?
+  choices:
+    - text: About $0.79$
+      isCorrect: true
+    - text: Exactly $0.6$
+      isCorrect: false
+    - text: About $0.88$
+      isCorrect: false
+    - text: Exactly $1$
+      isCorrect: false
+  explanation: |-
+    **In plain words:** make every logit positive with $e^{z}$, add those up, and take the first
+    class's share of the total.
+
+    **Say it:** $e^{3}$ is "e to the three", or "e cubed".
+
+    **Step by step**, rounded to two decimals:
+
+    | Class | Logit $z$ | $e^{z}$ | Share of the total |
+    | --- | --- | --- | --- |
+    | 1 | $3$ | $20.09$ | $20.09 \div 25.52 = 0.79$ |
+    | 2 | $1$ | $2.72$ | $2.72 \div 25.52 = 0.11$ |
+    | 3 | $1$ | $2.72$ | $2.72 \div 25.52 = 0.11$ |
+    | total | | $25.52$ | $1.00$ (up to rounding) |
+
+    A quick check: the first logit is 2 above each of the others, so it must get
+    $e^{2} \approx 7.39$ times as much as each: $20.09 \div 2.72 \approx 7.39$.
+
+    **Why the others are tempting:**
+
+    - $0.6$ is $\frac{3}{3 + 1 + 1}$: dividing the logits by their sum without exponentiating.
+      That breaks as soon as a logit is negative.
+    - $0.88$ is softmax of $(3, 1)$ alone: one of the two classes with logit 1 was forgotten in
+      the total.
+    - $1$ is the argmax. Softmax always leaves some probability for every class.

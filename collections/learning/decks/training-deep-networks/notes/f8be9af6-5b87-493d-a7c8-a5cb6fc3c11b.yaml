@@ -1,0 +1,32 @@
+id: f8be9af6-5b87-493d-a7c8-a5cb6fc3c11b
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A *residual connection* wraps a layer $f$ so that the block outputs $\mathbf{x} + f(\mathbf{x})$
+    instead of $f(\mathbf{x})$. What does the layer $f$ now have to learn?
+  back: 'Only a correction to its input'
+  explanation: |-
+    **In plain words:** without the shortcut, every layer must rebuild the whole signal from
+    scratch. With it, the input passes through untouched and the layer only adds what should
+    change, like editing a draft instead of rewriting it.
+
+    **Where the analogy breaks:** a draft usually gets one editor. In a deep network, dozens of
+    blocks each add their own correction to the same running vector, one after another.
+
+    **Say it:** $\mathbf{x} + f(\mathbf{x})$ is "x plus f of x". $\mathbf{x}$ is bold because it is
+    a vector, a list of numbers.
+
+    **Step by step**, with the input $\mathbf{x} = (2, 5)$ and the wanted output $(2, 6)$:
+
+    1. A plain layer must produce all of $(2, 6)$ itself.
+    2. A residual block only needs $f(\mathbf{x}) = (0, 1)$, because $(2, 5) + (0, 1) = (2, 6)$.
+    3. If nothing should change, $f$ outputs $(0, 0)$, which weights near zero give almost for
+       free. A plain layer would have to learn to copy its input exactly, which is surprisingly
+       hard to find from random weights.
+
+    **Why it exists:** before residual connections, stacking more plain layers often made training
+    worse. With them, networks of a hundred layers and more became trainable.
+
+    **Where you'll meet it again:** every transformer block has two residual connections. The
+    running sum they carry from block to block is called the *residual stream*.

@@ -1,0 +1,28 @@
+id: 18f09a9d-ac9c-47c2-90bc-310a8ba3bfb1
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    You may only add up "hinges", shapes that are flat and then rise in a straight line, like $\mathrm{ReLU}(x - c)$, each scaled up, down or flipped. With enough hinges, which curves can you draw?
+  back: 'Approximately any continuous curve, over a limited range'
+  explanation: |-
+    **In plain words:** three hinges make a little tent. Tents of different heights, placed side by side, trace a curve like a connect-the-dots drawing, and more dots make a closer fit.
+
+    **Say it:** $\mathrm{ReLU}(x - c)$ is "relu of x minus c": zero up to $x = c$, then rising at slope $1$. A *continuous* curve is one you can draw without lifting the pen.
+
+    **Step by step**, the tent $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$:
+
+    | $x$ | $\mathrm{ReLU}(x)$ | $-2\,\mathrm{ReLU}(x - 1)$ | $\mathrm{ReLU}(x - 2)$ | $t(x)$ |
+    | --- | --- | --- | --- | --- |
+    | $-1$ | $0$ | $0$ | $0$ | $0$ |
+    | $0.5$ | $0.5$ | $0$ | $0$ | $0.5$ |
+    | $1$ | $1$ | $0$ | $0$ | $1$ |
+    | $1.5$ | $1.5$ | $-1$ | $0$ | $0.5$ |
+    | $2$ | $2$ | $-2$ | $0$ | $0$ |
+    | $3$ | $3$ | $-4$ | $1$ | $0$ |
+
+    It rises from $0$ to $1$ and falls back: a tent between $0$ and $2$, flat everywhere else.
+
+    **Why it matters:** each hinge is one ReLU neuron, so this is a network with one hidden layer. It is the intuition behind the *universal approximation theorem*, a Core card of this deck.
+
+    **Watch out:** "can draw" is not "will learn". Nothing here says training finds the right hinges, and a wiggly curve may need a great many of them.

@@ -1,0 +1,34 @@
+id: d97919eb-e603-49e0-a17d-5ad26f1ca69a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A 10-layer network with **no activation functions at all** is trained to classify the XOR points: $(0, 0)$ and $(1, 1)$ red, $(0, 1)$ and $(1, 0)$ blue. Its last layer's output is turned into a class by a threshold. How well can it do?
+  choices:
+    - text: No better than a single straight line, so at least one point stays wrong
+      isCorrect: true
+    - text: Perfectly, because 10 layers give it enough depth
+      isCorrect: false
+    - text: Perfectly, as long as every layer is wide enough
+      isCorrect: false
+    - text: Perfectly, if it is trained for long enough
+      isCorrect: false
+  explanation: |-
+    **In plain words:** without activations, the 10 layers multiply out into one layer $W\mathbf{x} + \mathbf{b}$. A threshold on such a score splits the plane along a straight line, and no straight line separates XOR.
+
+    **Say it:** $W\mathbf{x} + \mathbf{b}$ is "W x plus b".
+
+    **Step by step:**
+
+    1. Two layers without activation: $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = (W_2 W_1)\mathbf{x} + (W_2\mathbf{b}_1 + \mathbf{b}_2)$, one layer.
+    2. Repeat for layers 3 to 10: still one matrix $W$ and one bias $\mathbf{b}$.
+    3. The decision "score above the threshold" is then a straight-line boundary in the plane.
+    4. Any straight line puts a blue point on the red side or a red point on the blue side, so at best 3 of the 4 points are right.
+
+    **Why it matters:** this is the cleanest argument for activation functions: the network's *kind* of function, not its size, is what limits it.
+
+    **Why the others are tempting:**
+
+    - Depth sounds like power, and with activations it is. Without them, every layer folds into the one before.
+    - Width only adds more weighted sums. They still collapse into one matrix.
+    - Training longer moves the line around but cannot bend it. No line gets more than 3 of the 4 points right, however long the search.

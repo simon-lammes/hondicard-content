@@ -1,0 +1,36 @@
+id: 668a76c8-49ff-4e37-a1e1-0bf35acc9212
+type: flashcard
+content:
+  front: |-
+    A BPE tokenizer learned these merge rules, in this order:
+
+    1. `u` + `g` becomes `ug`
+    2. `h` + `ug` becomes `hug`
+    3. `b` + `ug` becomes `bug`
+    4. `hug` + `s` becomes `hugs`
+
+    How does it tokenize the word *snug*, which never appeared in its training text?
+  back: '`s`, `n`, `ug`'
+  explanation: |-
+    **In plain words:** to tokenize, split the word into letters, then go through the merge rules in
+    the order they were learned, and apply each one wherever its pair occurs. Whatever is left
+    at the end are the tokens.
+
+    **Step by step:**
+
+    | Rule | Applies? | Word afterwards |
+    | --- | --- | --- |
+    | start | | `s n u g` |
+    | 1: `u` + `g` | yes | `s n ug` |
+    | 2: `h` + `ug` | no `h` in front of `ug` | `s n ug` |
+    | 3: `b` + `ug` | no `b` in front of `ug` | `s n ug` |
+    | 4: `hug` + `s` | no `hug` | `s n ug` |
+
+    Three tokens: `s`, `n`, `ug`.
+
+    **Why it matters:** a word the tokenizer has never seen still gets tokens, built from smaller
+    pieces it does know. Nothing is "unknown".
+
+    **Watch out:** that only works because `s` and `n` are in the starting vocabulary. A word with
+    a letter that never occurred in training, such as *pug*, would be stuck on the `p`. That is why
+    real tokenizers start from all 256 possible bytes, from which any text can be built.

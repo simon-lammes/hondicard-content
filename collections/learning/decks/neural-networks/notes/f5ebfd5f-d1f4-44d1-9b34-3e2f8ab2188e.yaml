@@ -1,0 +1,29 @@
+id: f5ebfd5f-d1f4-44d1-9b34-3e2f8ab2188e
+type: flashcard
+content:
+  front: |-
+    A layer of 2 ReLU neurons has weights $W = \begin{pmatrix} 1 & -1 \\ 2 & 1 \end{pmatrix}$ and biases $\mathbf{b} = (0.5, -1)$. What does it output for the input $\mathbf{x} = (1, 2)$?
+  back: '$(0, 3)$'
+  explanation: |-
+    **In plain words:** each row of $W$ holds one neuron's weights. The matrix product computes every neuron's weighted sum at once; then each neuron adds its bias and applies ReLU to its own number.
+
+    **Say it:** $\mathbf{h} = \mathrm{ReLU}(W\mathbf{x} + \mathbf{b})$ is "h equals relu of W x plus b". ReLU acts on each entry separately ("element-wise").
+
+    **Step by step:**
+
+    | Neuron | Row of $W$ dotted with $(1, 2)$ | Plus bias: $z$ | $\mathrm{ReLU}(z)$ |
+    | --- | --- | --- | --- |
+    | 1 | $1 \cdot 1 + (-1) \cdot 2 = -1$ | $-1 + 0.5 = -0.5$ | $0$ |
+    | 2 | $2 \cdot 1 + 1 \cdot 2 = 4$ | $4 + (-1) = 3$ | $3$ |
+
+    So $\mathbf{h} = (0, 3)$: neuron 1 is silent for this input, neuron 2 is active.
+
+    **Reading the formula:**
+
+    - $W$: one row per neuron, one column per input, here $2 \times 2$.
+    - $\mathbf{b}$: one bias per neuron.
+    - $\mathbf{h}$: the layer's output, one number per neuron, passed to the next layer.
+
+    **Why it exists:** writing a layer as one matrix product lets a GPU compute thousands of neurons in a single operation, instead of one neuron at a time.
+
+    > 🔙 **Refresher:** entry $i$ of $W\mathbf{x}$ is the dot product of row $i$ of $W$ with $\mathbf{x}$.

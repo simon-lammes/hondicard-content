@@ -1,0 +1,28 @@
+id: 4d8cfe08-e89e-4dfc-a0b2-a064d8f85c3c
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    The loss rises by $2$ per unit increase of the output $\hat{y}$, and $\hat{y}$ rises by $3$ per unit increase of a hidden value $h$. How fast does the loss rise per unit increase of $h$?
+  back: '$6$'
+  explanation: |-
+    **In plain words:** nudge $h$ up by a tiny amount. The output moves 3 times as much, and the loss moves 2 times as much as the output. So the loss moves $3 \cdot 2 = 6$ times the nudge.
+
+    **Say it:** $\frac{\partial L}{\partial h} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial h}$ is "del L by del h equals del L by del y hat, times del y hat by del h".
+
+    **Step by step**, with a nudge of $0.01$ to $h$:
+
+    1. $\hat{y}$ changes by $3 \cdot 0.01 = 0.03$.
+    2. $L$ changes by $2 \cdot 0.03 = 0.06$.
+    3. Per unit of nudge: $0.06 / 0.01 = 6$.
+
+    **Reading the formula:** backprop has names for the two factors.
+
+    - $\frac{\partial L}{\partial \hat{y}} = 2$: the *upstream* gradient, arriving from nearer the loss.
+    - $\frac{\partial \hat{y}}{\partial h} = 3$: the *local* derivative of the node that turns $h$ into $\hat{y}$.
+    - Their product, $6$, becomes the upstream gradient for whatever produced $h$.
+
+    **Why it exists:** this one multiplication, repeated node by node from the loss back to the weights, is the whole of backpropagation.
+
+    > 🔙 **Refresher:** the chain rule multiplies rates along a chain: if gear A turns 3 times per turn of
+    > gear B, and B turns 2 times per turn of C, then A turns $3 \cdot 2 = 6$ times per turn of C.

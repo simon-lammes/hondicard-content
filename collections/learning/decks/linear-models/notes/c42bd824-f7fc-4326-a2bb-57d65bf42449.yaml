@@ -1,0 +1,31 @@
+id: c42bd824-f7fc-4326-a2bb-57d65bf42449
+type: flashcard
+content:
+  front: |-
+    Linear regression scores each miss as $(y - \hat{y})^2$. Why square the misses instead of
+    just adding up $y - \hat{y}$?
+  back: 'Positive and negative misses would cancel out'
+  explanation: |-
+    **In plain words:** a prediction 3 too high and one 3 too low are both bad. Plain differences
+    have opposite signs and add up to zero, as if the model were perfect. Squaring makes every miss
+    count as a positive amount.
+
+    **Say it:** $(y - \hat{y})^2$ is "y minus y hat, squared".
+
+    **Step by step**, two misses of $+3$ and $-3$:
+
+    | | Miss 1 | Miss 2 | Total |
+    | --- | --- | --- | --- |
+    | plain $y - \hat{y}$ | $+3$ | $-3$ | $0$ |
+    | squared | $9$ | $9$ | $18$ |
+
+    **Why it exists:** besides fixing the signs, squaring has two more effects. Big misses count
+    much more than small ones: one miss of 10 costs 100, ten misses of 1 cost 10. And the square
+    is smooth, with a simple derivative, so gradient descent can follow it.
+
+    **Where you'll meet it again:** squared error is the classic loss for predicting numbers;
+    predicting categories, as an LLM does, uses cross-entropy instead.
+
+    **Watch out:** that weight on big misses cuts both ways. A single wild outlier in the data can
+    drag the whole fitted line towards it. The absolute miss $|y - \hat{y}|$ also fixes the signs
+    and is less sensitive to outliers, but its derivative jumps at zero.

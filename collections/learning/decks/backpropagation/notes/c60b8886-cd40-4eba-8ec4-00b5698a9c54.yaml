@@ -1,0 +1,27 @@
+id: c60b8886-cd40-4eba-8ec4-00b5698a9c54
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A network has 1 million weights. You find each weight's effect on the loss by nudging it a little and running the network again. About how many forward passes does one full gradient cost?
+  back: 'About a million'
+  explanation: |-
+    **In plain words:** one run tells you the loss as it is. Each nudged weight needs its own extra run to see how the loss moved. So the cost grows with the number of weights, one run each.
+
+    **Say it:** $\frac{L(w + h) - L(w)}{h}$ is "L of w plus h, minus L of w, all over h": the change in loss per unit of nudge.
+
+    **Step by step:**
+
+    | Weights | Runs needed |
+    | --- | --- |
+    | $1$ | $1$ baseline $+ 1$ nudged $= 2$ |
+    | $1{,}000$ | $1 + 1{,}000 = 1{,}001$ |
+    | $1{,}000{,}000$ | $1 + 1{,}000{,}000 = 1{,}000{,}001$ |
+
+    And this must be repeated at every training step. Worse, the nudge only gives an *estimate* of the slope, slightly off for any finite $h$.
+
+    **Why it exists:** this is the problem backpropagation solves. It gets the exact gradient for **all** weights from one forward pass plus one backward pass, at a cost of roughly a few forward passes in total, however many weights there are.
+
+    **Where you'll meet it again:** nudging is still useful as a *gradient check*: comparing a few backprop gradients with nudged estimates is a standard test that a hand-written backward pass is correct.
+
+    > 🔙 **Refresher:** a derivative is the change in output per tiny nudge of the input.

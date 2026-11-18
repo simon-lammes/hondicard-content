@@ -1,0 +1,51 @@
+id: 581ef913-962b-48d0-b119-ea241d41ec1f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What is the shape of `probs`, and which of its numbers add up to 1?
+
+    ```python
+    import torch
+
+    h = torch.randn(4, 768)       # final hidden vectors, (batch, d_model)
+    W = torch.randn(768, 50257)   # unembedding matrix, (d_model, vocab)
+    logits = h @ W
+    probs = torch.softmax(logits, dim=-1)
+    ```
+  choices:
+    - text: '`(4, 50257)`; each row, over the 50,257 tokens'
+      isCorrect: true
+    - text: '`(4, 50257)`; each column, over the 4 examples of the batch'
+      isCorrect: false
+    - text: '`(768, 50257)`; each row, over the 50,257 tokens'
+      isCorrect: false
+    - text: '`(4, 768)`; each row, over the 768 numbers'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** each of the 4 hidden vectors is scored against all 50,257 tokens, which
+    gives one row of logits per example. Softmax then runs along each row, so every row becomes
+    one next-token distribution.
+
+    **Say it:** $(4 \times 768)$ is "four by seven hundred sixty-eight". `dim=-1` is "dim minus
+    one", the last axis.
+
+    **Step by step:**
+
+    1. `h @ W` is a matrix product: $(4 \times 768)(768 \times 50257) = (4 \times 50257)$. The
+       inner 768s must match and disappear.
+    2. `dim=-1` means the last axis, here the vocabulary axis.
+    3. So each row of `probs` holds 50,257 probabilities that add up to 1.
+
+    The matrix `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ numbers, about 38.6 million.
+    (768 and 50,257 are the hidden size and vocabulary size of the smallest GPT-2.)
+
+    **Where you'll meet it again:** in a real LLM, `h` has shape `(batch, seq, d_model)` and the
+    logits `(batch, seq, vocab)`: one distribution for every position.
+
+    **Why the others are tempting:**
+
+    - "Each column": softmax over the batch would compare different examples with each other,
+      which means nothing. `dim=0` would do that.
+    - `(768, 50257)` is the shape of `W`, not of the result.
+    - `(4, 768)` is the shape of `h`, before the vocabulary comes in.

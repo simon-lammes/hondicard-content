@@ -1,0 +1,42 @@
+id: c0f83aff-7849-4634-a222-13d13dd46d5c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model's losses after each epoch:
+
+    | Epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | Training | 1.10 | 0.70 | 0.50 | 0.38 | 0.29 | 0.22 | 0.16 | 0.11 |
+    | Validation | 1.15 | 0.80 | 0.66 | 0.62 | 0.65 | 0.71 | 0.79 | 0.88 |
+
+    What is happening, and which parameters should you keep?
+  choices:
+    - text: Overfitting from epoch 5 on; keep the parameters from epoch 4
+      isCorrect: true
+    - text: Underfitting, since the training loss is still falling; train for more epochs
+      isCorrect: false
+    - text: Overfitting from epoch 1 on, since the validation loss is above the training loss from the start
+      isCorrect: false
+    - text: All is well; keep epoch 8, which has the lowest loss
+      isCorrect: false
+  explanation: |-
+    **In plain words:** read the two curves together. While both fall, the model is learning the
+    pattern. Once the training loss keeps falling but the validation loss turns upwards, the model
+    is learning things that only hold for its training data.
+
+    **Step by step:**
+
+    1. Epochs 1 to 4: both losses fall. Good learning.
+    2. Epoch 4: the validation loss reaches its lowest point, $0.62$.
+    3. Epochs 5 to 8: the training loss keeps falling, to $0.11$, while the validation loss climbs
+       back to $0.88$. The gap grows from $0.24$ to $0.77$.
+    4. So keep the parameters saved after epoch 4: early stopping.
+
+    **Why the others are tempting:**
+
+    - "Underfitting": a still-falling training loss looks like unfinished work, but underfitting
+      means *both* losses stay high. Training longer here only widens the gap.
+    - "Overfitting from epoch 1": validation loss is almost always a little above training loss.
+      The warning sign is the validation loss *rising*, not a small gap.
+    - "Keep epoch 8": its *training* loss is lowest, but only the loss on unseen data counts.

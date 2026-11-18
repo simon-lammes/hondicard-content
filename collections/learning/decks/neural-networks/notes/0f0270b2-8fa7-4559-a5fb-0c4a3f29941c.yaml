@@ -1,0 +1,39 @@
+id: 0f0270b2-8fa7-4559-a5fb-0c4a3f29941c
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    Four points on a grid: $(0, 0)$ and $(1, 1)$ are **red**, $(0, 1)$ and $(1, 0)$ are **blue**. Can a single straight line put both red points on one side and both blue points on the other?
+  choices:
+    - text: No, no straight line can
+      isCorrect: true
+    - text: Yes, the diagonal through $(0, 0)$ and $(1, 1)$
+      isCorrect: false
+    - text: Yes, the vertical line $x = 0.5$
+      isCorrect: false
+    - text: Yes, if the line may pass through some of the points
+      isCorrect: false
+  explanation: |-
+    **In plain words:** red sits on one diagonal and blue on the other, crossed like an X. A straight line cuts the plane into two halves, and whichever half holds both red corners also holds a blue one. This pattern is called **XOR** ("exclusive or"): blue when exactly one coordinate is $1$.
+
+    **Say it:** $x = 0.5$ is "x equals zero point five"; $x + y = 1.5$ is "x plus y equals one point five".
+
+    **Step by step**, try some lines:
+
+    | Line | One side | Other side |
+    | --- | --- | --- |
+    | $x = 0.5$ | $(0, 0)$ red, $(0, 1)$ blue | $(1, 0)$ blue, $(1, 1)$ red |
+    | $y = 0.5$ | $(0, 0)$ red, $(1, 0)$ blue | $(0, 1)$ blue, $(1, 1)$ red |
+    | $x + y = 1.5$ | $(0, 0)$ red, $(0, 1)$ and $(1, 0)$ blue | $(1, 1)$ red |
+
+    Every line mixes the colours.
+
+    **Why it matters:** a linear classifier, such as logistic regression, separates classes with one straight boundary, so it cannot learn XOR. A network with a hidden layer can bend its boundary. That is a first reason for hidden layers.
+
+    > 🔙 **Refresher:** logistic regression scores $\mathbf{w} \cdot \mathbf{x} + b$ and says "class 1" when the score is positive; the boundary, where the score is $0$, is a straight line.
+
+    **Why the others are tempting:**
+
+    - The diagonal through $(0, 0)$ and $(1, 1)$ runs *through* the red points instead of separating them from the blue ones.
+    - $x = 0.5$ sits nicely in the middle, but each side gets one red and one blue point (first row).
+    - A point lying on the line is on neither side, and the points that remain still mix: the line through both blue points leaves one red point on each side.

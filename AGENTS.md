@@ -56,12 +56,17 @@ bold label so the eye can jump; use the labels below and no others, so the decks
    with real small numbers. Never chain steps with arrows (`→`) on one line: write each step as a
    sentence or a row that says what happens. Show the arithmetic.
 4. **Reading the formula**: when there is a formula, name every symbol in it, one per bullet.
+   **Reading the code** does the same for a code snippet, line by line.
 5. **Why it exists**: the problem it solves, or what broke before it. **Why it matters** instead,
    when the point is a consequence rather than an origin.
 6. **Where you'll meet it again**: one or two sentences tying it to a later deck, ideally to LLMs.
 7. **Watch out**: a common misconception or trap, when there is a real one.
 8. **🔙 Refresher**: a quote block (`> 🔙 **Refresher:** …`) restating a prerequisite in a line or
    two, wherever the note leans on an earlier deck.
+
+The order bends where a note reads better: **Reading the formula** may come before **Step by
+step** when the example uses the formula. A 🔙 Refresher always comes last, after **Why the others
+are tempting** too.
 
 Two more labels, for their own situations: **Where the analogy breaks**, right after an analogy, and
 **Why the others are tempting**, which ends every quiz's explanation and takes the wrong options one
@@ -115,9 +120,11 @@ Every deck uses all three stages, and its new cards come in that order:
 
 - Never let an inline formula `$…$` wrap across a line break in the YAML: it stops being a formula.
 - A wrapped prose line that starts with `- `, `1. ` or `0.` becomes a list item. Reflow the line.
-- In a cloze, a gap ends at the first `}}`. When a formula inside a gap ends in a brace, put a space
-  before the gap closes (`{{c1::$\mathbf{b} $}}`), or put the gap around the whole formula with its
-  dollars.
+- In a cloze, a gap ends at the first `}}`, wherever it is: `\sqrt{n}}` or `\mathbf{g}}` inside a
+  gap closes it early. Put a space between two closing braces inside a gap (`\mathbf{b} }`), and
+  prefer a gap around the whole formula with its dollars.
+- A `|` inside a table row splits the cell, also inside `$…$`. In tables write $\lvert V \rvert$
+  (`\lvert V \rvert`), not `|V|`.
 - A question makes sense without the deck's name beside it: "In a neural network, what is a
   *weight*?", not "What is a weight?".
 

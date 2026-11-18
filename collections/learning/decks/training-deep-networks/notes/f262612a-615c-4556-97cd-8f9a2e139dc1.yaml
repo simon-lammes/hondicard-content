@@ -1,0 +1,39 @@
+id: f262612a-615c-4556-97cd-8f9a2e139dc1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model contains `nn.Dropout(p=0.1)` layers. After training, you compute its validation loss
+    inside `with torch.no_grad():`, but never call `model.eval()`. What do you see?
+  choices:
+    - text: A validation loss somewhat worse than it should be, which changes from run to run on the same data
+      isCorrect: true
+    - text: No difference, because dropout only acts during the backward pass
+      isCorrect: false
+    - text: An error, because dropout cannot run inside `torch.no_grad()`
+      isCorrect: false
+    - text: A better validation loss, because dropout regularises
+      isCorrect: false
+  explanation: |-
+    **In plain words:** `nn.Dropout` checks whether the model is in training mode. Training mode is
+    the default and stays on until `model.eval()`, so dropout keeps zeroing random activations
+    while you evaluate. Every evaluation scores a different, randomly weakened network.
+
+    **Step by step**, the two modes of `nn.Dropout(p=0.1)`:
+
+    | Mode | Switched on by | What dropout does |
+    | --- | --- | --- |
+    | training | `model.train()`, the default | zeroes 10 % at random, scales the rest by $\frac{1}{0.9}$ |
+    | evaluation | `model.eval()` | nothing: values pass through |
+
+    Batch norm switches modes the same way, from batch statistics to running averages.
+
+    **Watch out:** `torch.no_grad()` and `model.eval()` do different jobs. The first stops recording
+    the computation graph for gradients; the second switches layers like dropout to their test
+    behaviour. Evaluation wants both, and training needs `model.train()` again afterwards.
+
+    **Why the others are tempting:**
+
+    - Dropout acts in the forward pass: it changes the activations themselves.
+    - `no_grad` only turns off gradient tracking; dropout runs fine inside it.
+    - Dropout helps by changing what the model *learns*; during evaluation it only adds noise.

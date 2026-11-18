@@ -1,0 +1,33 @@
+id: 7537b0c6-f2d9-4f30-8fcb-93b5c8f0fc6a
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    Softmax over just two logits, $(z, 0)$: what probability does it give the first class, written
+    with a function from this deck?
+  back: '$\sigma(z)$'
+  explanation: |-
+    **In plain words:** the sigmoid is not a separate idea. It is softmax with two classes, where
+    the second class's logit is pinned at 0. So logistic regression is softmax regression with
+    two classes.
+
+    **Say it:** $\sigma(z)$ is "sigma of z", the sigmoid.
+
+    **Step by step:**
+
+    1. Softmax: $\frac{e^{z}}{e^{z} + e^{0}} = \frac{e^{z}}{e^{z} + 1}$.
+    2. Divide top and bottom by $e^{z}$: $\frac{1}{1 + e^{-z}}$.
+    3. That is $\sigma(z)$.
+
+    Check with $z = 2$: softmax gives $\frac{7.39}{7.39 + 1} \approx 0.88$, and
+    $\sigma(2) = \frac{1}{1 + 0.14} \approx 0.88$.
+
+    **Why it matters:** with shift invariance, *any* two logits $(a, b)$ give the first class
+    $\sigma(a - b)$: only their gap counts. And binary cross-entropy is just cross-entropy with two
+    classes. Two-class and many-class classifiers are one model.
+
+    **Where you'll meet it again:** reward models used to fine-tune LLMs on human preferences
+    commonly score "answer A beats answer B" as $\sigma(r_A - r_B)$, a two-class softmax over two
+    scores.
+
+    > 🔙 **Refresher:** $\frac{e^{z}}{e^{z}} = 1$ and $\frac{1}{e^{z}} = e^{-z}$.

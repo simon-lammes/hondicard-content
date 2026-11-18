@@ -1,0 +1,27 @@
+id: 5c26402e-9b8c-462d-9182-6f34cad5604b
+type: flashcard
+content:
+  front: Why don't LLMs simply read text one character at a time?
+  back: 'The sequences would become several times longer'
+  explanation: |-
+    **In plain words:** characters are tempting: the list is tiny and no word is ever unknown. But
+    every word then costs several positions, the model has to rebuild words from letters before it
+    can work with their meaning, and its cost grows with the number of positions.
+
+    **Step by step**, the sentence `the cat sat on the mat`:
+
+    | Unit | Pieces | Count |
+    | --- | --- | --- |
+    | Characters, spaces included | `t`, `h`, `e`, ` `, `c`, … | 22 |
+    | Words, or subwords of common words | `the`, ` cat`, ` sat`, ` on`, ` the`, ` mat` | 6 |
+
+    1. 22 positions instead of 6: about $3.7$ times as many.
+    2. Attention, the core of a transformer, compares every position with every other, so its
+       work grows with the square of the length: $22^2 = 484$ comparisons against $6^2 = 36$.
+    3. A context window of fixed size holds that many times less text.
+
+    **Why it exists:** subword tokens keep the "never unknown" advantage of characters for rare
+    words while paying only one token for common ones.
+
+    **Watch out:** character- and byte-level models do exist, and research on them continues. They
+    are not impossible, just more expensive at the same text length.

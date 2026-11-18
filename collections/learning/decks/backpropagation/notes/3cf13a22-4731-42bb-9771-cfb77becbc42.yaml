@@ -1,0 +1,34 @@
+id: 3cf13a22-4731-42bb-9771-cfb77becbc42
+type: flashcard
+stage: mastery
+content:
+  front: |-
+    A neuron computes $z = wx + b$ and $a = \sigma(z)$, with loss $L = -\log a$ (the right class is 1). For $x = 2$, $w = 0.5$ and $b = -1$, what is $\frac{\partial L}{\partial w}$?
+  back: '$-1$'
+  explanation: |-
+    **In plain words:** two nodes after the weighted sum: the sigmoid, then the loss. Run forward, then walk back multiplying upstream gradient by local derivative. Here $\log$ is the natural log, $\ln$.
+
+    **Say it:** $L = -\log a$ is "L equals minus log a". $\sigma'(z) = a(1 - a)$ is "sigma prime of z equals a times one minus a".
+
+    **Step by step**, forward:
+
+    | Node | Computation | Value |
+    | --- | --- | --- |
+    | $z = wx + b$ | $0.5 \cdot 2 - 1$ | $0$ |
+    | $a = \sigma(z)$ | $\sigma(0)$ | $0.5$ |
+    | $L = -\log a$ | $-\log 0.5$ | $\approx 0.69$ |
+
+    Backward:
+
+    | Gradient | Local derivative | Upstream | Result |
+    | --- | --- | --- | --- |
+    | $\frac{\partial L}{\partial a}$ | $-\frac{1}{a} = -2$ | $1$ (start) | $-2$ |
+    | $\frac{\partial L}{\partial z}$ | $a(1 - a) = 0.25$ | $-2$ | $-0.5$ |
+    | $\frac{\partial L}{\partial w}$ | $\frac{\partial z}{\partial w} = x = 2$ | $-0.5$ | $-1$ |
+    | $\frac{\partial L}{\partial b}$ | $\frac{\partial z}{\partial b} = 1$ | $-0.5$ | $-0.5$ |
+
+    Check: $w = 0.51$ gives $L \approx 0.6832$ instead of $0.6931$, a fall of about $0.0099$ for a nudge of $0.01$.
+
+    **Why it matters:** row two always simplifies to $\frac{\partial L}{\partial z} = a - 1$: here $0.5 - 1 = -0.5$. Sigmoid and log-loss together give this clean "prediction minus target" gradient, which is why they are paired.
+
+    > 🔙 **Refresher:** logistic regression is exactly this neuron; its cross-entropy loss is $-\log$ of the probability given to the right class.

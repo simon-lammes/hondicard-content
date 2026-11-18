@@ -1,0 +1,30 @@
+id: c3fc7cef-3a8b-4df9-a322-6cd7d7cc3665
+type: flashcard
+content:
+  front: |-
+    A tiny network computes $z = w_1 x + b_1$, then $h = \mathrm{ReLU}(z)$, then $\hat{y} = w_2 h$, with loss $L = (\hat{y} - y)^2$. For $x = 2$, target $y = 2$, $w_1 = 0.5$, $b_1 = -0.5$ and $w_2 = 2$, what is $L$?
+  back: '$1$'
+  explanation: |-
+    **In plain words:** the forward pass evaluates the nodes in order, from the input to the loss, and **keeps** every intermediate value, because the backward pass will need them. This network is the running example of this deck.
+
+    **Say it:** $z = w_1 x + b_1$ is "z equals w one x plus b one". $\hat{y} = w_2 h$ is "y hat equals w two h". $L = (\hat{y} - y)^2$ is "L equals y hat minus y, squared".
+
+    **Step by step:**
+
+    | Step | Node | Computation | Value kept |
+    | --- | --- | --- | --- |
+    | 1 | $z = w_1 x + b_1$ | $0.5 \cdot 2 + (-0.5)$ | $z = 0.5$ |
+    | 2 | $h = \mathrm{ReLU}(z)$ | $\max(0, 0.5)$ | $h = 0.5$ |
+    | 3 | $\hat{y} = w_2 h$ | $2 \cdot 0.5$ | $\hat{y} = 1$ |
+    | 4 | $L = (\hat{y} - y)^2$ | $(1 - 2)^2$ | $L = 1$ |
+
+    **Reading the formula:**
+
+    - $x$: the input; $y$: the target the output should hit.
+    - $w_1$, $b_1$: the hidden neuron's weight and bias.
+    - $w_2$: the output neuron's weight (no bias, to keep it small).
+    - $\hat{y}$: the prediction. Here it is too low by $1$.
+
+    As a computation graph: $w_1$ and $x$ go into a multiply node, its result and $b_1$ into an add node, then a ReLU node, then a multiply node with $w_2$, then the squared-error node.
+
+    **Why it matters:** the loss alone says only "wrong by this much". The backward pass, next, turns it into one gradient per parameter.

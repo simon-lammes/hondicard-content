@@ -1,0 +1,24 @@
+id: d324dbf1-66f0-4ec3-aea5-3f3eb216d8bb
+type: flashcard
+content:
+  front: Why does the last layer of a classification MLP usually have no ReLU after it?
+  back: 'Its outputs are logits, which must be free to be negative'
+  explanation: |-
+    **In plain words:** the last layer's outputs are scores (*logits*) that softmax turns into probabilities. A very negative logit says "very unlikely". ReLU would flatten every negative logit to $0$, and the network could no longer say that one class is much less likely than another.
+
+    **Say it:** $\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$ is "softmax of z, entry i, equals e to the z i over the sum over j of e to the z j".
+
+    **Step by step**, logits $(2, -1, -3)$ for three classes (rounded to two decimals):
+
+    | | Logits | Softmax probabilities |
+    | --- | --- | --- |
+    | as computed | $(2, -1, -3)$ | $(0.95, 0.05, 0.01)$ |
+    | after a ReLU | $(2, 0, 0)$ | $(0.79, 0.11, 0.11)$ |
+
+    With the ReLU, classes 2 and 3 become indistinguishable, and their logits can never go below $0$. The only way left to make them less likely is to push the first logit higher and higher.
+
+    **Why it matters:** activations make the *hidden* layers useful. The output layer has a different job, to produce numbers in the form the loss expects, so it is left linear.
+
+    **Where you'll meet it again:** an LLM's final layer produces one logit per token of its vocabulary, with no activation, and softmax turns them into next-token probabilities.
+
+    > 🔙 **Refresher:** softmax exponentiates each logit and divides by the sum, giving positive numbers that add up to $1$.

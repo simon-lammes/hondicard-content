@@ -1,0 +1,42 @@
+id: aa2d21d6-136f-4612-982a-bb925915007a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A classifier for 10 classes has a cross-entropy loss of $2.30$ at step 0, and the loss is still
+    $2.30$ after 1,000 steps. What does that tell you?
+  choices:
+    - text: 'It still gives every class a probability of about $\frac{1}{10}$: training is not changing the model'
+      isCorrect: true
+    - text: It classifies about 23 % of the examples correctly
+      isCorrect: false
+    - text: It has reached the lowest loss possible with 10 classes
+      isCorrect: false
+    - text: It is overfitting the training data
+      isCorrect: false
+  explanation: |-
+    **In plain words:** $2.30$ is not a random number: it is the loss of a model that spreads its
+    probability evenly over the 10 classes. A freshly initialised classifier starts near there.
+    A loss stuck at that value means nothing has been learned.
+
+    **Say it:** $-\log \frac{1}{10}$ is "minus log of one tenth". Here $\log$ is the natural
+    logarithm, $\ln$.
+
+    **Step by step:**
+
+    1. With a one-hot target, the cross-entropy loss is $-\log p$, where $p$ is the probability
+       given to the correct class.
+    2. A uniform guess gives every class $p = \frac{1}{10}$.
+    3. $-\log 0.1 = \log 10 \approx 2.30$.
+
+    What to check: is `optimizer.step()` called at all? Is the learning rate 0, or far too small?
+    Do the gradients reach the weights, or are they all 0? Do the labels still match the inputs?
+
+    **Why it matters:** knowing the starting loss, $\log(\text{number of classes})$, is a quick
+    sanity check for any training run, LLMs included, where the "classes" are the vocabulary.
+
+    **Why the others are tempting:**
+
+    - Loss and accuracy are different measures; $2.30$ is not a percentage.
+    - The lowest possible cross-entropy is 0, for a model that is certain and right.
+    - Overfitting needs the training loss to fall first, and it has not moved.

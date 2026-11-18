@@ -1,0 +1,30 @@
+id: af19ee0b-bbc5-4228-86e5-bc0990c4774a
+type: flashcard
+content:
+  front: How does *byte-pair encoding* (BPE) build its vocabulary from a training text?
+  back: 'Start from single characters, then repeatedly merge the most frequent neighbouring pair into a new token'
+  explanation: |-
+    **In plain words:** BPE learns its vocabulary by counting. Whatever sticks together most often
+    in the training text becomes a token of its own, and the process repeats until the
+    vocabulary has the size chosen in advance.
+
+    **Step by step**, the training loop:
+
+    1. Split the training text into words, and every word into single characters. These
+       characters are the starting vocabulary.
+    2. Count every pair of neighbouring symbols inside the words, weighted by how often each word
+       occurs.
+    3. Take the most frequent pair, add it to the vocabulary as one new token, and write the
+       *merge rule* down: "`u` followed by `g` becomes `ug`".
+    4. Replace that pair everywhere in the words.
+    5. Repeat from step 2 until the vocabulary is big enough.
+
+    The output is the vocabulary plus the merge rules **in the order they were learned**. To
+    tokenize new text later, the tokenizer applies the same rules in the same order.
+
+    **Why it exists:** it finds a good set of subwords automatically, from data, with no
+    knowledge of grammar.
+
+    **Watch out:** merges never cross the boundary between two words, because words are split
+    apart first. In GPT-style tokenizers, the space in front of a word is kept as part of that
+    word, which is why ` cat` and `cat` are different tokens.

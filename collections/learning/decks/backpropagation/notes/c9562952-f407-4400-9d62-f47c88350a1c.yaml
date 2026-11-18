@@ -1,0 +1,25 @@
+id: c9562952-f407-4400-9d62-f47c88350a1c
+type: flashcard
+content:
+  front: 'A neuron computes $z = \mathbf{w} \cdot \mathbf{x} + b$, and backprop has reached $z$ with $\frac{\partial L}{\partial z} = -4$. What is $\frac{\partial L}{\partial b}$?'
+  back: '$-4$'
+  explanation: |-
+    **In plain words:** the bias is simply added to the weighted sum, and an add node passes the upstream gradient through unchanged. The weights, by contrast, are multiplied by inputs, so each weight's gradient gets scaled by its input.
+
+    **Say it:** $\frac{\partial z}{\partial b} = 1$ is "del z by del b equals one"; $\frac{\partial z}{\partial w_i} = x_i$ is "del z by del w i equals x i".
+
+    **Step by step**, with $\mathbf{x} = (2, -1)$:
+
+    | Parameter | Local derivative | Upstream | Gradient |
+    | --- | --- | --- | --- |
+    | $b$ | $1$ | $-4$ | $-4$ |
+    | $w_1$ | $x_1 = 2$ | $-4$ | $-8$ |
+    | $w_2$ | $x_2 = -1$ | $-4$ | $4$ |
+
+    **Reading the formula:** for one neuron, $\frac{\partial L}{\partial b} = \frac{\partial L}{\partial z}$ and $\frac{\partial L}{\partial w_i} = \frac{\partial L}{\partial z} \cdot x_i$.
+
+    **Why it matters:** the bias gradient tells the neuron "shift your whole output up or down", independent of the inputs. Over a batch, each example contributes its own $\frac{\partial L}{\partial z}$, and the bias gradient adds them up.
+
+    **Watch out:** when every input is $0$, the weights get no gradient from that example but the bias still does. It is the one part of the neuron that can still adjust.
+
+    > 🔙 **Refresher:** an add node copies the upstream gradient to each input; a multiply node gives each input the upstream gradient times the other input.

@@ -1,0 +1,27 @@
+id: d1c9b583-c331-4efa-ac2e-feb5e66a254c
+type: cloze
+content:
+  text: |-
+    At a node $y = f(x)$, backprop turns the upstream gradient into the gradient for the node's input: $\dfrac{\partial L}{\partial x} =$ {{c1::$\dfrac{\partial L}{\partial y} \cdot \dfrac{\partial y}{\partial x}$}}.
+  explanation: |-
+    **In plain words:** "how the loss reacts to my input" equals "how the loss reacts to my output" times "how my output reacts to my input". It is the chain rule, applied at one node.
+
+    **Say it:** "del L by del x equals del L by del y, times del y by del x".
+
+    **Reading the formula:**
+
+    - $L$: the loss, a single number at the end of the graph.
+    - $y = f(x)$: what this node computes from its input $x$.
+    - $\frac{\partial L}{\partial y}$: the *upstream* gradient, handed down from the nodes after this one.
+    - $\frac{\partial y}{\partial x}$: the node's *local* derivative, known from its own formula and the forward values.
+    - $\frac{\partial L}{\partial x}$: the result, which becomes the upstream gradient for the node that produced $x$.
+
+    **Step by step**, a node $y = x^2$ that saw $x = 3$, with upstream gradient $\frac{\partial L}{\partial y} = -0.5$:
+
+    1. Local derivative: $\frac{\partial y}{\partial x} = 2x = 6$.
+    2. Multiply: $\frac{\partial L}{\partial x} = -0.5 \cdot 6 = -3$.
+    3. Pass $-3$ on to whatever computed $x$.
+
+    **Why it exists:** each node only multiplies two numbers it already has, so the gradient for every value in the graph comes out of one sweep from the loss backwards.
+
+    > 🔙 **Refresher:** the chain rule for a composition: $\frac{d}{dx} f(g(x)) = f'(g(x)) \cdot g'(x)$.
