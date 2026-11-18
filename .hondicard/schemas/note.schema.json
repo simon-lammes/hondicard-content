@@ -1,0 +1,944 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hondicard.com/schemas/archive/v1/note.schema.json",
+  "title": "Hondicard archive: note",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Identifies the note; its file name does not. Leave it as it is; in a new file, leave it out and the import assigns one.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "flashcard",
+        "quiz",
+        "imageOcclusion",
+        "cloze",
+        "matching",
+        "sequence"
+      ],
+      "description": "The note type, which decides what `content` holds."
+    },
+    "stage": {
+      "description": "Where the note sits in its deck: warmUp, core or mastery. A deck brings in its new cards stage by stage. Left out for core, every note's stage unless an author marks it.",
+      "type": "string",
+      "enum": [
+        "warmUp",
+        "core",
+        "mastery"
+      ]
+    },
+    "createdAt": {
+      "description": "When this was created, in UTC. Written by Hondicard.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updatedAt": {
+      "description": "When the note last changed in Hondicard, in UTC. Not read back.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "revision": {
+      "description": "The revision of the note this file was exported from. Leave it as it is, also when editing `content`: the import compares it with the note history to tell edits made here from edits made in Hondicard. Leave it out in a new note.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "baseFingerprint": {
+      "description": "A digest of what that revision said. Leave it as it is, also when editing `content`; leave it out in a new note.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "baseDeck": {
+      "description": "The id of the deck this note was exported from. Leave it as it is, also when moving the file to another deck: the import compares it with the deck the file sits in to tell a move made here from one made in Hondicard. Leave it out in a new note.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "deleted": {
+      "description": "Set to `true` to delete the note: the import moves it to the trash in Hondicard, where it can be restored for 30 days, and the next export no longer writes this file. Removing the file deletes nothing.",
+      "type": "boolean"
+    },
+    "content": {
+      "description": "The note itself. Markdown fields use LF line endings and a trailing `\\` for a hard break."
+    }
+  },
+  "required": [
+    "type",
+    "content"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "flashcard"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "front": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Markdown: the question. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar."
+              },
+              "back": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Markdown: the answer. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar."
+              },
+              "reverse": {
+                "description": "Also ask the other way round: the back as the question, as a second card.",
+                "type": "boolean"
+              },
+              "forwardPrompt": {
+                "description": "Plain text cue shown with the front while it is the question.",
+                "type": "string",
+                "maxLength": 120
+              },
+              "reversePrompt": {
+                "description": "Plain text cue shown with the back while it is the question; only with `reverse`.",
+                "type": "string",
+                "maxLength": 120
+              },
+              "explanation": {
+                "description": "Markdown shown below the answer once either card is revealed; never part of a question.",
+                "type": "string",
+                "maxLength": 20000
+              },
+              "imageWidths": {
+                "description": "Image sizes chosen in the editor, per side.",
+                "type": "object",
+                "properties": {
+                  "front": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 20,
+                      "maximum": 100
+                    },
+                    "description": "Display width in percent, by the media asset id of each image on this side."
+                  },
+                  "back": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 20,
+                      "maximum": 100
+                    },
+                    "description": "Display width in percent, by the media asset id of each image on this side."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "front",
+              "back"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "quiz"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Markdown: the question. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar."
+              },
+              "choices": {
+                "minItems": 2,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Identifies the option within the quiz. Leave it as it is; leave it out in a new option.",
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                      "errorMessage": "must be a UUID; omit it to have one generated"
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000,
+                      "description": "Markdown: the answer option."
+                    },
+                    "isCorrect": {
+                      "type": "boolean",
+                      "description": "Whether this option is a right answer."
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "isCorrect"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The answer options: at least 2, at least one with `isCorrect: true`, no two the same, at most 20000 characters together.",
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "isCorrect": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "isCorrect"
+                      ]
+                    },
+                    "errorMessage": "at least one answer option must be marked isCorrect"
+                  },
+                  {
+                    "x-maxTotalTextLength": 20000,
+                    "errorMessage": "the answer options may be at most 20000 characters long together"
+                  },
+                  {
+                    "x-distinctTexts": true,
+                    "errorMessage": "no two answer options may say the same"
+                  },
+                  {
+                    "x-distinctIds": true,
+                    "errorMessage": "no two answer options may have the same id; omit it in a copied option"
+                  }
+                ]
+              },
+              "explanation": {
+                "description": "Markdown shown once the quiz is answered.",
+                "type": "string",
+                "maxLength": 20000
+              }
+            },
+            "required": [
+              "question",
+              "choices"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "imageOcclusion"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "asset"
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "The id of the image, as in its `media/*.yaml` sidecar."
+                  }
+                },
+                "required": [
+                  "type",
+                  "assetId"
+                ],
+                "additionalProperties": false,
+                "description": "The image the masks cover."
+              },
+              "masks": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Identifies the mask, and its card, within the note; masks sharing one are asked together. Leave it as it is.",
+                      "type": "string",
+                      "pattern": "^(?:mask_[A-Za-z0-9_-]{10}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+                      "errorMessage": "must be a mask_… identifier or a UUID; omit it to have one generated"
+                    },
+                    "label": {
+                      "description": "The answer of a `point` mask, and the name a find card asks any mask by; else empty.",
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "kind": {
+                      "description": "`area` hides a region; `point` marks a spot whose label is the answer.",
+                      "type": "string",
+                      "enum": [
+                        "point",
+                        "area"
+                      ]
+                    },
+                    "shape": {
+                      "type": "string",
+                      "enum": [
+                        "rectangle",
+                        "ellipse",
+                        "polygon",
+                        "text"
+                      ]
+                    },
+                    "x": {
+                      "type": "number",
+                      "description": "Left edge, as a percentage of the image width."
+                    },
+                    "y": {
+                      "type": "number",
+                      "description": "Top edge, as a percentage of the image height."
+                    },
+                    "width": {
+                      "type": "number",
+                      "description": "As a percentage of the image width."
+                    },
+                    "height": {
+                      "type": "number",
+                      "description": "As a percentage of the image height."
+                    },
+                    "points": {
+                      "description": "The corners of a `polygon`, in image percentages.",
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "text": {
+                      "description": "What a `text` shape writes on the image.",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "fontScale": {
+                      "description": "Font size of a `text` shape, as a percentage of the image height.",
+                      "type": "number"
+                    },
+                    "alwaysVisible": {
+                      "description": "Shown on every card instead of being asked, like a text annotation.",
+                      "type": "boolean"
+                    },
+                    "cards": {
+                      "description": "Which cards the mask makes. Left out, the card that marks it and asks what is there; `find`, the card that names it by its `label` and asks where it is; `both`, the two. Finding needs a label (or the text of a `text` shape) and a second hidden mask.",
+                      "type": "string",
+                      "enum": [
+                        "find",
+                        "both"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "shape",
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "shape": {
+                            "const": "polygon"
+                          }
+                        },
+                        "required": [
+                          "shape"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "points"
+                        ],
+                        "properties": {
+                          "points": {
+                            "minItems": 3,
+                            "errorMessage": "a polygon needs at least 3 points"
+                          }
+                        },
+                        "errorMessage": "a polygon needs at least 3 points"
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "shape": {
+                            "enum": [
+                              "rectangle",
+                              "ellipse"
+                            ]
+                          },
+                          "kind": {
+                            "not": {
+                              "const": "point"
+                            }
+                          }
+                        },
+                        "required": [
+                          "shape"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "width": {
+                            "minimum": 1,
+                            "errorMessage": "a rectangle or ellipse must be at least 1% of the image wide and high"
+                          },
+                          "height": {
+                            "minimum": 1,
+                            "errorMessage": "a rectangle or ellipse must be at least 1% of the image wide and high"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "description": "The masks; every one that is not `alwaysVisible` becomes a card, so at least one must be hidden.",
+                "allOf": [
+                  {
+                    "contains": {
+                      "not": {
+                        "properties": {
+                          "alwaysVisible": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "alwaysVisible"
+                        ]
+                      }
+                    },
+                    "errorMessage": "at least one mask must be hidden; a note whose masks are all alwaysVisible asks nothing"
+                  }
+                ]
+              },
+              "altText": {
+                "description": "No longer written; the description lives on the media sidecar.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "image",
+              "masks"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "cloze"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Markdown with each gap marked as `{{c1::answer}}`; gaps sharing a number are asked together on one card. Needs at least one gap and at most 24 different numbers, from 1 to 999.",
+                "allOf": [
+                  {
+                    "pattern": "\\{\\{c(\\d{1,3})::([^\\n]+?)\\}\\}",
+                    "errorMessage": "the text must mark at least one gap as {{c1::…}}"
+                  },
+                  {
+                    "not": {
+                      "pattern": "\\{\\{c0{1,3}::[^\\n]+?\\}\\}"
+                    },
+                    "errorMessage": "gaps are numbered from 1 to 999"
+                  },
+                  {
+                    "x-maxClozeGaps": {
+                      "pattern": "\\{\\{c(\\d{1,3})::([^\\n]+?)\\}\\}",
+                      "max": 24
+                    },
+                    "errorMessage": "the text may mark at most 24 different gaps"
+                  }
+                ]
+              },
+              "gaps": {
+                "description": "Settings for the gaps that have a hint or choices; other gaps need no entry.",
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999,
+                      "description": "The gap these settings belong to: the N of `{{cN::…}}`."
+                    },
+                    "hint": {
+                      "description": "Cue shown at the blank while the gap is asked.",
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "choices": {
+                      "description": "Wrong alternatives offered next to the answer; none means plain recall.",
+                      "maxItems": 100,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    }
+                  },
+                  "required": [
+                    "number"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "explanation": {
+                "description": "Markdown shown once the gaps are revealed.",
+                "type": "string",
+                "maxLength": 20000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "matching"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "sources": {
+                "minItems": 1,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^src_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must be a src_… identifier; relations name the source by it",
+                      "description": "Identifies the source within the note; `relations` name it by this. Keep it as it is."
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every source and target needs a label"
+                        }
+                      ],
+                      "description": "Plain text, not Markdown: the source's label, at most 200 characters."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "What the note asks about, 1 to 12. Each source is a card, answered by picking the targets it relates to. No two may have the same label; case counts, so \"CO\" and \"Co\" are two.",
+                "allOf": [
+                  {
+                    "x-distinctExactIds": true,
+                    "errorMessage": "no two items may have the same id; give a copied one an id of its own"
+                  },
+                  {
+                    "x-distinctLabels": true,
+                    "errorMessage": "no two sources may have the same label"
+                  }
+                ]
+              },
+              "targets": {
+                "minItems": 2,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^tgt_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must be a tgt_… identifier; relations name the target by it",
+                      "description": "Identifies the target within the note; `relations` name it by this. Keep it as it is."
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every source and target needs a label"
+                        }
+                      ],
+                      "description": "Plain text, not Markdown: the target's label, at most 200 characters."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "What the sources relate to, 2 to 12. A target no relation names is a distractor. No two may have the same label; case counts.",
+                "allOf": [
+                  {
+                    "x-distinctExactIds": true,
+                    "errorMessage": "no two items may have the same id; give a copied one an id of its own"
+                  },
+                  {
+                    "x-distinctLabels": true,
+                    "errorMessage": "no two targets may have the same label"
+                  }
+                ]
+              },
+              "relations": {
+                "minItems": 1,
+                "maxItems": 144,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^src_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must be a src_… identifier; relations name the source by it",
+                      "description": "The id of a source of this note."
+                    },
+                    "targetId": {
+                      "type": "string",
+                      "pattern": "^tgt_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must be a tgt_… identifier; relations name the target by it",
+                      "description": "The id of a target of this note."
+                    }
+                  },
+                  "required": [
+                    "sourceId",
+                    "targetId"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Which source relates to which target, each pair once; every source needs at least one. A source may relate to several targets, and a target to several sources.",
+                "allOf": [
+                  {
+                    "uniqueItems": true,
+                    "errorMessage": "no two relations may pair the same source and target"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "sources",
+              "targets",
+              "relations"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "x-relationsNameItems": {
+                  "relations": "relations",
+                  "ends": {
+                    "sourceId": "sources",
+                    "targetId": "targets"
+                  }
+                },
+                "errorMessage": "a relation must name a source and a target of this note, by their ids"
+              },
+              {
+                "x-everyItemRelated": {
+                  "items": "sources",
+                  "relations": "relations",
+                  "end": "sourceId"
+                },
+                "errorMessage": "every source needs at least one relation to a target"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "sequence"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "maxLength": 200,
+                "allOf": [
+                  {
+                    "pattern": "\\S",
+                    "errorMessage": "the prompt needs text: what the steps are the order of"
+                  }
+                ],
+                "description": "Plain text, not Markdown: what the steps are the order of (\"The phases of mitosis\"), shown on every card. At most 200 characters."
+              },
+              "steps": {
+                "minItems": 2,
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^stp_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must be a stp_… identifier; jumps name the step by it",
+                      "description": "Identifies the step within the note; jumps and cases name it by this, and its \"what comes next?\" card hangs on it. Keep it as it is."
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every step needs text"
+                        }
+                      ],
+                      "description": "Plain text, not Markdown: the step, at most 200 characters."
+                    },
+                    "goTo": {
+                      "description": "The id of the step this one leads to instead of the next row. The last step naming the first makes a cycle.",
+                      "type": "string",
+                      "pattern": "^stp_[A-Za-z0-9_-]{10}$",
+                      "errorMessage": "must name a step of this note by its stp_… id"
+                    },
+                    "end": {
+                      "description": "Ends the sequence here although more rows follow. Leave it out otherwise.",
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "branches": {
+                      "minItems": 2,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "when": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every case needs a condition (when)"
+                              }
+                            ],
+                            "description": "Plain text: the condition of this case, at most 100 characters."
+                          },
+                          "goTo": {
+                            "type": "string",
+                            "pattern": "^stp_[A-Za-z0-9_-]{10}$",
+                            "errorMessage": "must name a step of this note by its stp_… id",
+                            "description": "The id of the step this case leads to."
+                          }
+                        },
+                        "required": [
+                          "when",
+                          "goTo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Makes the step a decision of 2 to 4 cases, each a condition and the step it leads to; the cases lead to at least two different steps.",
+                      "allOf": [
+                        {
+                          "x-distinctWhens": true,
+                          "errorMessage": "no two cases of a step may have the same condition"
+                        },
+                        {
+                          "x-decisionLeadsApart": true,
+                          "errorMessage": "the cases of a decision must lead to at least two different steps, or it decides nothing"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "goTo",
+                              "end"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "goTo",
+                              "branches"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "end",
+                              "branches"
+                            ]
+                          }
+                        ]
+                      },
+                      "errorMessage": "a step may jump (goTo), end or branch, but only one of them"
+                    }
+                  ]
+                },
+                "description": "The steps, 2 to 24, no two the same. Each leads to the step in the next row unless it says otherwise, and the last row ends the sequence unless it says otherwise; every step must be reached from the first.",
+                "allOf": [
+                  {
+                    "x-distinctExactIds": true,
+                    "errorMessage": "no two steps may have the same id; give a copied one an id of its own"
+                  },
+                  {
+                    "x-distinctLabels": true,
+                    "errorMessage": "no two steps may say the same"
+                  },
+                  {
+                    "x-stepLinksNameSteps": true,
+                    "errorMessage": "goTo must name another step of this note by its id; only a case may lead back to its own step"
+                  },
+                  {
+                    "x-everyStepReachable": true,
+                    "errorMessage": "nothing leads to this step from the first one; link it in or remove it"
+                  }
+                ]
+              },
+              "stepCards": {
+                "description": "Study every step that leads somewhere with a \"what comes next?\" card. Defaults to true.",
+                "type": "boolean"
+              },
+              "orderCard": {
+                "description": "Also study the whole note with a \"put in order\" card, while it is a list of 3 to 12 steps or a cycle of 4 to 12. Defaults to false.",
+                "type": "boolean"
+              },
+              "pickNextStep": {
+                "description": "Answer \"what comes next?\" by picking from the note's steps rather than recalling, from 3 steps up. Defaults to false.",
+                "type": "boolean"
+              },
+              "explanation": {
+                "description": "Markdown shown once any card of the note is answered. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "type": "string",
+                "maxLength": 20000
+              }
+            },
+            "required": [
+              "prompt",
+              "steps"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "x-sequenceHasCard": {
+                  "listMin": 3,
+                  "cycleMin": 4,
+                  "max": 12
+                },
+                "errorMessage": "the note needs a card: leave stepCards on, or turn orderCard on for a list of 3 to 12 steps or a cycle of 4 to 12"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

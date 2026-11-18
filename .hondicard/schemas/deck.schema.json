@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hondicard.com/schemas/archive/v1/deck.schema.json",
+  "title": "Hondicard archive: deck.yaml",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Identifies the deck; its directory name does not. Leave it as it is; in a new file, leave it out and the import assigns one.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "baseCollection": {
+      "description": "The id of the collection this deck was exported from. Leave it as it is, also when moving the directory into another collection: the import compares it with the collection the directory sits in to tell a move made here from one made in Hondicard. Leave it out in a new deck.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "The deck name."
+    },
+    "slug": {
+      "description": "The deck in URLs. Kept on import where it is free, and never changed by a rename.",
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{1,100}$"
+    },
+    "description": {
+      "description": "Markdown shown on the deck page. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 10000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "color": {
+      "description": "The deck colour, as `#rgb` or `#rrggbb`. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "language": {
+      "description": "The language the deck's cards are written in, as a BCP 47 tag (`de`, `zh-Hant`), in which printed study sheets hyphenate them; left out where it is not set. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ar",
+            "bg",
+            "ca",
+            "cs",
+            "da",
+            "de",
+            "el",
+            "en",
+            "eo",
+            "es",
+            "et",
+            "fa",
+            "fi",
+            "fr",
+            "ga",
+            "he",
+            "hi",
+            "hr",
+            "hu",
+            "id",
+            "is",
+            "it",
+            "ja",
+            "ko",
+            "la",
+            "lt",
+            "lv",
+            "nb",
+            "nl",
+            "pl",
+            "pt",
+            "ro",
+            "ru",
+            "sk",
+            "sl",
+            "sr",
+            "sv",
+            "sw",
+            "th",
+            "tr",
+            "uk",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "config": {
+      "description": "Study limits and the pass threshold, merged key by key: a key left out keeps what Hondicard has, `null` clears it.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "maxNewPerDay": {
+              "description": "How many new cards a day the deck introduces. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxReviewsPerDay": {
+              "description": "How many reviews a day the deck asks for at most. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "passThreshold": {
+              "description": "A whole percentage from 1 to 100 that decides when a learner has passed this deck, which opens up the decks requiring it; 80 when unset. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prerequisites": {
+      "description": "The ids of the decks this deck requires on the learning path: decks of this folder, or of the workspace it is imported into. Leave it out to keep what Hondicard has on a merge; `[]` or `null` clears it.",
+      "anyOf": [
+        {
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "allOf": [
+            {
+              "uniqueItems": true,
+              "errorMessage": "no deck may be listed twice"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "description": "When this was created, in UTC. Written by Hondicard.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updatedAt": {
+      "description": "When its settings last changed in Hondicard, in UTC. On a merge, the settings here win unless Hondicard changed them after this time; without it, Hondicard keeps its own.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false
+}

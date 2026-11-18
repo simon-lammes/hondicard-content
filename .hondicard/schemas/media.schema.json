@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hondicard.com/schemas/archive/v1/media.schema.json",
+  "title": "Hondicard archive: media sidecar",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "Identifies the asset; notes refer to it as `hondicard-asset:<id>`. The file names do not matter, as long as this sidecar is called `<file>.yaml`."
+    },
+    "fileName": {
+      "description": "The name the file was uploaded under.",
+      "type": "string",
+      "maxLength": 255
+    },
+    "contentType": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "The media type of the file beside this sidecar, e.g. `image/png`."
+    },
+    "sizeBytes": {
+      "description": "Checked against the file on import.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sha256": {
+      "description": "Checked against the file on import.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "description": {
+      "description": "Alternative text, shared by every note that shows the asset.",
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "id",
+    "contentType"
+  ],
+  "additionalProperties": false
+}

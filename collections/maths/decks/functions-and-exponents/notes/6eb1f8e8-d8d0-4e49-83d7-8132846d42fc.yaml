@@ -1,0 +1,24 @@
+id: 6eb1f8e8-d8d0-4e49-83d7-8132846d42fc
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A model gives each of 1,000 words a probability of about $0.01$. You multiply all 1,000
+    probabilities on a computer. What do you get?
+  back: '$0$'
+  explanation: |-
+    **In plain words:** multiplying many numbers below 1 makes the result shrink extremely fast,
+    until it is smaller than anything a computer number can hold, and it silently becomes 0. This
+    is called *underflow*.
+
+    **Step by step:**
+
+    1. $0.01 = 10^{-2}$.
+    2. Multiplying 1,000 of them adds the exponents: $10^{-2} \cdot 10^{-2} \cdots = 10^{-2 \cdot 1000} = 10^{-2000}$.
+    3. A standard computer number (a 64-bit float) cannot go much below about $10^{-308}$.
+    4. So the result is stored as exactly $0$, and every probability, however different, looks the
+       same.
+
+    **Why it matters:** the probability of a text is a product of one probability per word. The fix
+    is to add **logarithms** of the probabilities instead of multiplying the probabilities, which
+    later notes in this deck show.

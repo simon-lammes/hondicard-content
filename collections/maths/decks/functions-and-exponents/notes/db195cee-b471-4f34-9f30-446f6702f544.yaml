@@ -1,0 +1,34 @@
+id: db195cee-b471-4f34-9f30-446f6702f544
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What do these two lines print?
+
+    ```python
+    import numpy as np
+    p = np.full(1000, 0.01)        # 1,000 probabilities of 0.01
+    print(np.prod(p))              # line 1
+    print(np.sum(np.log(p)))       # line 2
+    ```
+  choices:
+    - text: Line 1 prints `0.0`, line 2 prints about `-4605.17`
+      isCorrect: true
+    - text: Line 1 prints `1e-2000`, line 2 prints about `-4605.17`
+      isCorrect: false
+    - text: Both print `0.0`
+      isCorrect: false
+    - text: Line 1 prints `0.0`, line 2 prints `-inf`
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the product underflows, the sum of logs does not.
+
+    **Step by step:**
+
+    1. The true product is $0.01^{1000} = 10^{-2000}$, far below the smallest float (about
+       $10^{-308}$), so NumPy stores `0.0`. It can never print `1e-2000`.
+    2. `np.log` is the natural log: $\ln 0.01 \approx -4.60517$.
+    3. Adding 1,000 of those gives $\approx -4605.17$, an ordinary number.
+
+    `-inf` would only appear if you took the log *after* the product: `np.log(np.prod(p))` is
+    $\ln 0 = -\infty$. Take logs first, then add.

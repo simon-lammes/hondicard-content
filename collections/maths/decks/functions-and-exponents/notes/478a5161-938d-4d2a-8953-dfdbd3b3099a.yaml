@@ -1,0 +1,23 @@
+id: 478a5161-938d-4d2a-8953-dfdbd3b3099a
+type: cloze
+content:
+  text: 'The log of a product of probabilities is a sum of log-probabilities: $\ln \prod_{t} p_t =$ {{c1::$\sum_{t} \ln p_t$}}.'
+  explanation: |-
+    **In plain words:** this is the rule $\ln(ab) = \ln a + \ln b$, applied to as many factors as you
+    like.
+
+    **Say it:** $\prod_t p_t$ is "the product of p sub t over t". $\sum_t \ln p_t$ is "the sum over t of log p sub t".
+
+    **Step by step**, with three probabilities $0.5$, $0.25$ and $0.5$:
+
+    1. Product: $0.5 \cdot 0.25 \cdot 0.5 = 0.0625$, and $\ln 0.0625 \approx -2.77$.
+    2. Sum of logs: $\ln 0.5 + \ln 0.25 + \ln 0.5 \approx -0.69 - 1.39 - 0.69 = -2.77$.
+
+    Same number, but the second way never multiplies tiny numbers together.
+
+    **Why it exists:** a language model scores a text as the product of one probability per token.
+    For a long text that product underflows to 0. Summing log-probabilities instead stays well
+    within what a computer can store, and that sum (with a minus sign) is the training loss.
+
+    > 🔙 **Refresher:** $\prod_t p_t$ means $p_1 \cdot p_2 \cdot p_3 \cdots$, and $\sum_t$ means the
+    > same with $+$.
