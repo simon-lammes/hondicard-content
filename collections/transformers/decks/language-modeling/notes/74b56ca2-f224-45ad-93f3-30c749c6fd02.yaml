@@ -1,0 +1,26 @@
+id: 74b56ca2-f224-45ad-93f3-30c749c6fd02
+type: flashcard
+content:
+  front: |-
+    In training, a language model predicts each token from the *true* tokens before it, never from tokens it generated itself. What is this called?
+  back: '*Teacher forcing*'
+  explanation: |-
+    **In plain words:** during training the model never has to live with its own mistakes. At every position it is handed the real text so far, like a pupil who, after each answer, is shown the correct one before the next question.
+
+    **Where the analogy breaks:** the pupil gets the questions one after another. The model gets every position of a text at once, because all the contexts are known in advance.
+
+    **Step by step**, training on *the cat sat*:
+
+    | Position | Context given | Target | Model's top guess |
+    | --- | --- | --- | --- |
+    | 1 | the | cat | dog |
+    | 2 | the cat | sat | sat |
+
+    1. At position 1 the model's favourite is *dog*: wrong, and it costs loss.
+    2. At position 2 it is still given *the cat*, the true text, not *the dog*.
+
+    **Why it exists:** since every context comes from the training text, all positions can be computed in parallel, and an early mistake cannot derail the rest of the example.
+
+    **Watch out:** when generating, the model *does* consume its own outputs, so it may meet contexts unlike any in training. Researchers call this mismatch *exposure bias* and debate how much it matters for large models.
+
+    **Where you'll meet it again:** the deck *GPT end to end* shows how a causal mask lets one forward pass train every position of a text at once.

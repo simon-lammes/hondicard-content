@@ -1,0 +1,30 @@
+id: ff98d08a-0ada-440b-9be2-d3cada615862
+type: cloze
+content:
+  text: |-
+    A GPT's training loss on a batch averages the cross-entropy over all $n$ positions of all its texts: {{c1::$L = -\dfrac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_{t+1} \mid x_{\le t})$}}
+  explanation: |-
+    **In plain words:** every position makes a prediction. Each prediction gets a penalty, the surprise $-\log p$ of the token that really came next, and the loss is the average penalty. One number, built from batch times seq predictions. Here $\log$ is the natural log.
+
+    **Say it:** "L equals minus one over n, times the sum over t from one to n of log p theta of x t plus one given x up to t".
+
+    **Reading the formula:**
+
+    - $n$: the number of predictions, batch times seq.
+    - $t$: one position; $x_{\le t}$ is its text up to and including position $t$.
+    - $x_{t+1}$: the token that actually came next.
+    - $p_\theta(x_{t+1} \mid x_{\le t})$: the probability the model, with parameters $\theta$, gave that token.
+
+    **Step by step**, 4 positions (rounded to two decimals):
+
+    | Position | $p$ of the true next token | $-\log p$ |
+    | --- | --- | --- |
+    | 1 | $0.5$ | $0.69$ |
+    | 2 | $0.25$ | $1.39$ |
+    | 3 | $0.1$ | $2.30$ |
+    | 4 | $0.8$ | $0.22$ |
+    | **mean** | | **$4.61 / 4 \approx 1.15$** |
+
+    **Where you'll meet it again:** *Pretraining* minimises exactly this over trillions of tokens; $e^{L}$ is the perplexity from *Language modeling*.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy reduces to $-\log p$ of the right answer.

@@ -1,0 +1,36 @@
+id: 5a9f8022-4c61-438a-8e6a-d48792577b8a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model generates text one token at a time. At each step it reuses the keys and values it already computed for the earlier tokens, instead of recomputing them. Why is that allowed?
+  choices:
+    - text: 'The causal mask means earlier tokens never attend to later ones, so adding a token cannot change their keys and values'
+      isCorrect: true
+    - text: 'Keys and values are fixed parts of the trained model, like the weights'
+      isCorrect: false
+    - text: 'Old tokens get so little weight that small errors in their keys and values do not matter'
+      isCorrect: false
+    - text: 'Attention only looks at the most recent tokens, so old keys and values are rarely used'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** under a causal mask, a token's vector in every layer depends only on itself and on tokens before it. A new token arriving later changes nothing about them, so their keys and values come out the same every time and can be stored: the *KV cache*.
+
+    **Say it:** $1 \times 101$ is "one by a hundred and one": one row of scores, 101 columns.
+
+    **Step by step**, generating token 101, per layer and head:
+
+    | | Without a cache | With a cache |
+    | --- | --- | --- |
+    | keys and values computed | 101 of each | 1 of each, for the new token |
+    | scores computed | $101 \times 101$ | $1 \times 101$: one new query against all keys |
+
+    **Why it matters:** the cache turns each generation step from redoing the whole text into one new row of attention. Its price is memory that grows with every token, unlike an RNN's fixed-size state.
+
+    **Why the others are tempting:**
+
+    - Fixed like the weights: only $W_K$ and $W_V$ are fixed. Keys and values are computed from the text, so every text has its own.
+    - Small weights: the reuse is exact, not an approximation, and old tokens can receive large weights.
+    - Only recent tokens: full attention looks at every earlier position at every step; that is why the cache must hold all of them.
+
+    **Where you'll meet it again:** *Inference and sampling* covers the KV cache and why memory, not arithmetic, often limits generation.

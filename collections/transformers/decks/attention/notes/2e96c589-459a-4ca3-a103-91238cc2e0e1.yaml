@@ -1,0 +1,29 @@
+id: 2e96c589-459a-4ca3-a103-91238cc2e0e1
+type: flashcard
+content:
+  front: To hide a future position, why does a causal mask set its score to $-\infty$ rather than to $0$?
+  back: 'A score of 0 still gets weight after the softmax; only $-\infty$ gets exactly 0'
+  explanation: |-
+    **In plain words:** softmax works with $e^{\text{score}}$, and $e^0 = 1$ is a perfectly ordinary positive number. A score of 0 is no veto, merely an average score. Only $e^{-\infty} = 0$ removes a position completely.
+
+    **Say it:** $e^{-\infty}$ is "e to the minus infinity".
+
+    **Step by step**, *cat*'s scaled scores $(0, 1.41, 0.71)$ for *the*, *cat*, *sat*, hiding *sat* two ways (rounded to two decimals):
+
+    | *sat*'s score set to | $e^{\text{score}}$ for *sat* | Weights for *the*, *cat*, *sat* |
+    | --- | --- | --- |
+    | $0$ | $1$ | $(0.16, 0.67, 0.16)$ |
+    | $-\infty$ | $0$ | $(0.20, 0.80, 0)$ |
+
+    With 0, *cat* still takes about 16 % of its information from *sat*: the future leaks in.
+
+    In PyTorch the mask is applied as:
+
+    ```python
+    scores = scores.masked_fill(mask, float('-inf'))   # mask: True where j > i
+    weights = torch.softmax(scores, dim=-1)
+    ```
+
+    `masked_fill` writes $-\infty$ wherever `mask` is `True` and leaves the rest alone. Some code uses a huge negative number such as `-1e9` instead, which gives a weight that is 0 for all practical purposes.
+
+    **Watch out:** setting the *weights* to 0 after the softmax would leave rows that no longer add up to 1. The mask belongs before the softmax.

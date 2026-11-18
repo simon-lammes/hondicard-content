@@ -1,0 +1,26 @@
+id: 1219f6de-03de-4181-a416-11cd086e7c90
+type: cloze
+content:
+  text: |-
+    Multi-head attention with $n_{\text{heads} }$ heads gives each head queries and keys of size $d_k =$ {{c1::$d_{\text{model} } / n_{\text{heads} }$}}. It runs the heads side by side, then {{c2::concatenates their outputs and multiplies by $W_O$}}.
+  explanation: |-
+    **In plain words:** instead of one big head, the model runs several smaller ones, each with its own $W_Q$, $W_K$, $W_V$. Their outputs are glued back together into one vector per token, and a final matrix $W_O$ mixes what the heads found.
+
+    **Say it:** "d k equals d model over n heads". $W_O$ is "W O", the output matrix.
+
+    **Step by step**, GPT-2's smallest model: $d_{\text{model}} = 768$ and 12 heads, so $d_k = 768 / 12 = 64$. For one text of $n$ tokens:
+
+    | Step | Shape |
+    | --- | --- |
+    | input $X$ | $n \times 768$ |
+    | per head: $Q$, $K$, $V$ | $n \times 64$ each |
+    | per head: scores and weights | $n \times n$ |
+    | per head: output | $n \times 64$ |
+    | 12 head outputs side by side | $n \times 768$ |
+    | times $W_O$, which is $768 \times 768$ | $n \times 768$ |
+
+    **Why it exists:** several smaller heads can attend to different things, for about the same cost as one big head. $W_O$ then lets every output number draw on all heads.
+
+    **Where you'll meet it again:** the original transformer used $d_{\text{model}} = 512$ with 8 heads, also $d_k = 64$. In the transformer block, the result is added back onto each token's vector.
+
+    > 🔙 **Refresher:** concatenating vectors puts them end to end: $(1, 2)$ and $(3, 4)$ give $(1, 2, 3, 4)$.

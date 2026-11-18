@@ -1,0 +1,20 @@
+id: 7018fc06-982b-491e-966a-7f74f5593460
+type: flashcard
+content:
+  front: |-
+    Does the token ` bank` get the same vector from the embedding table in "the river bank" and in "my bank account"?
+  back: 'Yes: the same row, whatever the context'
+  explanation: |-
+    **In plain words:** the lookup sees only the id. ` bank` has one id, so it gets one row: a single vector that has to serve every meaning of the word. Telling the river bank from the money bank is left to the layers after the lookup, which can take in the neighbouring tokens.
+
+    **Step by step:**
+
+    1. "the river bank": ` bank` looks up its row.
+    2. "my bank account": ` bank` has the same id, so it looks up the same row.
+    3. Only later layers, which mix in information from ` river` or ` account`, make the two vectors differ.
+
+    **Why it matters:** the table's vectors are *static*, one per token. The vectors deeper inside the model are *contextual*, one per token in this particular text. A word with several senses gets a single compromise vector in the table.
+
+    **Where you'll meet it again:** *attention*, a few decks on, is the mechanism that lets each position take in information from the others, turning static vectors into contextual ones.
+
+    **Watch out:** the space counts. At the very start of a text, `bank` without a space is a different token with its own row.

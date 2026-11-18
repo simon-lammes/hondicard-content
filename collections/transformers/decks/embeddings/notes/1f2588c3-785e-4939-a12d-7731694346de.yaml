@@ -1,0 +1,27 @@
+id: 1f2588c3-785e-4939-a12d-7731694346de
+type: flashcard
+content:
+  front: |-
+    In GPT-2's smallest model, each token's embedding has 768 numbers. Is that number learned in training or chosen before it?
+  back: 'Chosen before training: it is a hyperparameter'
+  explanation: |-
+    **In plain words:** training changes the *values* in the table, never its *shape*. How many numbers each token gets, the embedding dimension $d_{\text{model}}$, is decided before the first step, like the number of layers.
+
+    **Say it:** $d_{\text{model}}$ is "d model", the width of the model.
+
+    **Step by step**, some published sizes:
+
+    | Model | $d_{\text{model}}$ |
+    | --- | --- |
+    | GPT-2, smallest | 768 |
+    | GPT-2, largest | 1,600 |
+    | GPT-3, largest (175 billion parameters) | 12,288 |
+
+    1. A larger $d_{\text{model}}$ gives every token more room for features.
+    2. It also costs: the table holds $\lvert V \rvert \cdot d_{\text{model}}$ numbers ($\lvert V \rvert$ is "the size of V", the number of tokens), and every later layer grows with it.
+
+    **Why it matters:** in a transformer, $d_{\text{model}}$ is not only the size of the embeddings. Every position carries a vector of exactly this length through all the layers, so choosing it chooses the width of the whole model.
+
+    **Watch out:** the 768 numbers are not 768 named features. Which directions come to mean what is up to training.
+
+    > 🔙 **Refresher:** a hyperparameter is a setting people choose before training, such as the learning rate; the parameters are what training learns.

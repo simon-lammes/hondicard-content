@@ -1,0 +1,28 @@
+id: 540edc40-7ebb-490e-90f7-c9fffb023be8
+type: cloze
+content:
+  text: |-
+    An LSTM updates its cell state by keeping part of the old one and adding part of a new candidate: $\mathbf{c}_t =$ {{c1::$\mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c} }_t$}}.
+
+    Its hidden state then shows part of the cell: $\mathbf{h}_t =$ {{c2::$\mathbf{o}_t \odot \tanh(\mathbf{c}_t)$}}.
+  explanation: |-
+    **In plain words:** the new memory is "what the forget gate keeps of the old memory" plus "what the input gate lets in of the new candidate". Then the output gate decides how much of it to show.
+
+    **Say it:** "c t equals f t times c t minus one, plus i t times c tilde t", where each "times" is element-wise. "h t equals o t times tanh of c t".
+
+    **Reading the formula:**
+
+    - $\mathbf{c}_{t-1}$, $\mathbf{c}_t$: the cell state before and after the step.
+    - $\mathbf{f}_t$, $\mathbf{i}_t$, $\mathbf{o}_t$: the forget, input and output gates, each entry between 0 and 1.
+    - $\tilde{\mathbf{c}}_t$: the candidate, new content computed by a tanh layer from $\mathbf{x}_t$ and $\mathbf{h}_{t-1}$.
+    - $\odot$: the element-wise product.
+
+    **Step by step**, one entry of the cell, with the old value $c_{t-1} = 2$ and the candidate $\tilde{c}_t = -1$:
+
+    | Forget $f_t$ | Input $i_t$ | $f_t c_{t-1} + i_t \tilde{c}_t$ | Effect |
+    | --- | --- | --- | --- |
+    | $1$ | $0$ | $2 + 0 = 2$ | memory kept unchanged |
+    | $0$ | $1$ | $0 + (-1) = -1$ | memory overwritten |
+    | $0.5$ | $0.5$ | $1 + (-0.5) = 0.5$ | a blend |
+
+    **Why it exists:** the cell is updated by *adding*, not by pushing everything through a fresh matrix and tanh. With $f_t = 1$ and $i_t = 0$, a value can pass through hundreds of steps untouched.

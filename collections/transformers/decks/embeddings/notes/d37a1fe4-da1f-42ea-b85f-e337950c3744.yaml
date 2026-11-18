@@ -1,0 +1,23 @@
+id: d37a1fe4-da1f-42ea-b85f-e337950c3744
+type: flashcard
+content:
+  front: |-
+    An embedding lookup gives the same result as a one-hot vector times the table. Why do libraries copy the row instead of multiplying?
+  back: 'It skips the work of multiplying by zeros'
+  explanation: |-
+    **In plain words:** in $\mathbf{x}^\top E$ all but one entry of $\mathbf{x}$ is 0, so almost every multiplication adds nothing. Copying the one row gives an identical answer for a tiny share of the work and memory.
+
+    **Say it:** $\mathbf{x}^\top E$ is "x transpose E", the one-hot vector times the table. $\lvert V \rvert$ is "the size of V", the number of tokens.
+
+    **Step by step**, for one token in GPT-2's smallest model, with $\lvert V \rvert = 50{,}257$ tokens and 768 numbers per token:
+
+    | Method | Work per token |
+    | --- | --- |
+    | One-hot vector times table | $50{,}257 \cdot 768 = 38{,}597{,}376$ multiplications, all but 768 of them by 0 |
+    | Copying the row | 768 numbers copied |
+
+    On top of that, the multiplication needs the one-hot vector itself: $50{,}257$ numbers per token, built only to be thrown away.
+
+    **Why it exists:** the matrix view explains what the layer *is*; the lookup is how it is *run*. Training gives the same gradients either way: only the selected row gets a gradient, because every other row was multiplied by 0.
+
+    **Where you'll meet it again:** the output layer, which scores every token, has a matrix of the same size but no such shortcut: it really needs all $\lvert V \rvert$ scores, one dot product each.

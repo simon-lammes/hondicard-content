@@ -1,0 +1,21 @@
+id: 88416de3-7bd6-4f74-93e6-cd01aff917a6
+type: flashcard
+content:
+  front: |-
+    A trigram model, trained by counting, meets a trigram in a test text that never occurred in its training text. What probability does it give that token, and what is its loss there?
+  back: 'Probability $0$, infinite loss'
+  explanation: |-
+    **In plain words:** an unseen trigram has count 0, so its estimate is 0 divided by something: 0. The surprise $-\log 0$ is infinite, so one unseen trigram makes the average loss over the whole text infinite too.
+
+    **Say it:** $-\log 0$ is "minus log zero"; $\log$ is the natural log. $\frac{0 + 1}{5 + \lvert V \rvert}$ is "zero plus one over five plus the size of V".
+
+    **Step by step:**
+
+    1. In training, the context *my pet* occurred 5 times: 3 times before *cat*, 2 times before *dog*.
+    2. The test text says *my pet iguana*, which never occurred.
+    3. $P(\text{iguana} \mid \text{my pet}) = \frac{0}{5} = 0$.
+    4. The loss at that token is $-\log 0 = \infty$, and so is the perplexity.
+
+    **Why it matters:** language is full of rare combinations, and the longer the n-grams, the more of a new text's n-grams have never been seen. Fixes move a little probability onto unseen continuations: *add-one smoothing* estimates $\frac{0 + 1}{5 + \lvert V \rvert}$, where $\lvert V \rvert$ is the vocabulary size, and *back-off* falls back to shorter contexts.
+
+    **Where you'll meet it again:** neural language models never output an exact 0, because softmax makes every probability positive.

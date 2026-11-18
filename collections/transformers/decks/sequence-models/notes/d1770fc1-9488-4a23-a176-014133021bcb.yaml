@@ -1,0 +1,23 @@
+id: d1770fc1-9488-4a23-a176-014133021bcb
+type: flashcard
+content:
+  front: During training, every token of a text is known in advance. Why does an RNN still have to process the tokens one step at a time?
+  back: 'Each hidden state needs the previous hidden state'
+  explanation: |-
+    **In plain words:** knowing every *input* is not enough. Step 5 needs $\mathbf{h}_4$, which exists only once step 4 has run. The chain runs through the hidden states, not through the tokens.
+
+    **Say it:** $\mathbf{h}_4$ is "h four", the hidden state after token 4.
+
+    **Step by step**, one layer reading a 1,000-token text:
+
+    | | RNN | Transformer |
+    | --- | --- | --- |
+    | positions computed at once | 1 | all 1,000 |
+    | steps that must wait for each other | 1,000 | 1 |
+    | shape of the work | 1,000 small products in a row | one big matrix product |
+
+    **Why it matters:** a GPU is fast only when it gets many independent multiplications at once. A transformer layer handles the whole text as one big matrix product; an RNN layer gets a thousand small ones, each waiting for the last. On the same hardware this let transformers train on far more text, which is widely seen as a key reason they replaced RNNs.
+
+    **Watch out:** *generating* is sequential for both: no model can write token 6 before token 5 exists. The difference lies in training, where all the next tokens are already known.
+
+    > 🔙 **Refresher:** in training, a language model predicts the next token at every position of a known text (*teacher forcing*).

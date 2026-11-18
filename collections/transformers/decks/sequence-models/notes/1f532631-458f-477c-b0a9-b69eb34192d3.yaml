@@ -1,0 +1,22 @@
+id: 1f532631-458f-477c-b0a9-b69eb34192d3
+type: flashcard
+stage: warmUp
+content:
+  front: An MLP is built to take exactly 10 numbers as input. Why is that a problem for reading sentences?
+  back: 'Sentences come in different lengths'
+  explanation: |-
+    **In plain words:** an MLP's first weight matrix has one column per input number, so the input size is fixed when the network is built. A sentence of 2 words and one of 40 words need different numbers of inputs.
+
+    **Step by step**, pretending each word is a single number (really each is a vector):
+
+    | Text | Words | Into 10 inputs |
+    | --- | --- | --- |
+    | *Hi there* | 2 | 8 inputs padded with zeros |
+    | *the cat sat on the mat* | 6 | 4 inputs padded |
+    | a 40-word paragraph | 40 | 30 words cut off |
+
+    Padding wastes work, cutting loses text. And a second problem hides here: *cat* in input slot 2 and *cat* in slot 7 meet completely different weights. Whatever the network learns about *cat* in one position it has to learn again for every other position.
+
+    **Why it matters:** both problems disappear if the network reads one token at a time and uses the same weights at every step. That is the recurrent network of this deck.
+
+    > 🔙 **Refresher:** an MLP (multilayer perceptron) is a stack of layers $\phi(W\mathbf{x} + \mathbf{b})$, "phi of W x plus b". $W$ needs exactly as many columns as $\mathbf{x}$ has entries.

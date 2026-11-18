@@ -1,0 +1,29 @@
+id: 7234ecf5-8c4e-4731-87b6-e3e600fb8520
+type: flashcard
+content:
+  front: |-
+    Two vectors each hold $d_k$ random numbers, every number drawn with mean 0 and standard deviation 1. How large is their dot product typically, for $d_k = 64$?
+  back: 'About $8$, in either direction'
+  explanation: |-
+    **In plain words:** a dot product adds up $d_k$ products. Each one is randomly positive or negative, so they partly cancel, but the total still spreads wider the more terms there are: its standard deviation is $\sqrt{d_k}$.
+
+    **Say it:** $\sqrt{d_k}$ is "the square root of d k". $\sqrt{64} = 8$ is "the square root of sixty-four is eight".
+
+    **Step by step**, why $\sqrt{d_k}$:
+
+    1. Each product $a_i b_i$ of two independent numbers with mean 0 and variance 1 also has mean 0 and variance 1.
+    2. For independent terms, variances add: the sum of $d_k$ products has variance $d_k$.
+    3. The standard deviation is the square root of the variance: $\sqrt{d_k}$.
+
+    Measured in one simulation of 20,000 random pairs per row, rounded:
+
+    | $d_k$ | $\sqrt{d_k}$ | Measured standard deviation |
+    | --- | --- | --- |
+    | $2$ | $1.41$ | $1.42$ |
+    | $16$ | $4$ | $4.01$ |
+    | $64$ | $8$ | $8.06$ |
+    | $512$ | $22.63$ | $22.54$ |
+
+    **Why it matters:** this is the argument the original transformer paper gives for dividing scores by $\sqrt{d_k}$: it brings the spread back to about 1, whatever $d_k$ is. The next note shows what spreads of 8 would do to a softmax.
+
+    > 🔙 **Refresher:** the standard deviation is the square root of the variance, a typical distance from the mean. About 68 % of a normal distribution lies within one standard deviation of its mean.

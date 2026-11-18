@@ -1,0 +1,28 @@
+id: b653c4ff-1e96-4996-834a-cf5a8459c90f
+type: cloze
+content:
+  text: |-
+    A language model scores a text $x_1, \dots, x_n$ one token at a time, each given all the tokens before it: $p_\theta(x_1, \dots, x_n) =$ {{c1::$\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$}}.
+  explanation: |-
+    **In plain words:** the probability of the whole text is the probability of the first token, times the second given the first, times the third given the first two, and so on. The chain rule of probability makes this exact, with no assumption at all; the model only has to supply each next-token probability.
+
+    **Say it:** "p theta of x one to x n equals the product, for t from one to n, of p theta of x t given x before t".
+
+    **Reading the formula:**
+
+    - $x_t$: the token at position $t$; $n$: the number of tokens in the text.
+    - $x_{<t}$: all tokens before position $t$, nothing at all for $t = 1$.
+    - $p_\theta$: the model's distribution; $\theta$ ("theta") stands for its parameters.
+    - $\prod_{t=1}^{n}$: multiply the factors for $t = 1$ up to $n$.
+
+    **Step by step**, the text *I like tea*:
+
+    | $t$ | Factor |
+    | --- | --- |
+    | 1 | $p_\theta(\text{I})$ |
+    | 2 | $p_\theta(\text{like} \mid \text{I})$ |
+    | 3 | $p_\theta(\text{tea} \mid \text{I like})$ |
+
+    **Why it exists:** this *autoregressive factorisation* turns one impossibly large distribution over whole texts into many small ones over the next token. "Autoregressive": the text is predicted from its own earlier part.
+
+    **Watch out:** in code the product becomes a sum of logs, because the product of hundreds of probabilities underflows to 0.

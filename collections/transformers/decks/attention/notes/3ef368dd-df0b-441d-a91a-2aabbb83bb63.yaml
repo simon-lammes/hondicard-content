@@ -1,0 +1,44 @@
+id: 3ef368dd-df0b-441d-a91a-2aabbb83bb63
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Roughly what does this print?
+
+    ```python
+    import torch
+
+    scores = torch.tensor([[1.0, 2.0],
+                           [3.0, 4.0]])                                # (seq, seq) = (2, 2)
+    mask = torch.triu(torch.ones(2, 2, dtype=torch.bool), diagonal=1)  # True above the diagonal
+    weights = torch.softmax(scores.masked_fill(mask, float('-inf')), dim=-1)  # (2, 2)
+    print(weights)
+    ```
+  choices:
+    - text: 'Rows of about `[1.00, 0.00]` and `[0.27, 0.73]`'
+      isCorrect: true
+    - text: 'Rows of about `[0.27, 0.73]` and `[0.27, 0.73]`'
+      isCorrect: false
+    - text: 'Rows of about `[0.73, 0.27]` and `[0.27, 0.73]`'
+      isCorrect: false
+    - text: 'Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the mask hides only the entry above the diagonal, row 0's score for position 1. Row 0 then has a single visible score and puts all its weight on it. Row 1 sees both positions and gets an ordinary softmax.
+
+    **Say it:** `masked_fill(mask, float('-inf'))` is "masked fill with minus infinity where the mask is true". `dim=-1` is "along the last axis", along each row.
+
+    **Step by step:**
+
+    | Row | After `masked_fill` | Softmax |
+    | --- | --- | --- |
+    | 0 | $(1, -\infty)$ | $(1, 0)$ |
+    | 1 | $(3, 4)$ | $\left(\frac{e^3}{e^3 + e^4}, \frac{e^4}{e^3 + e^4}\right) \approx (0.27, 0.73)$ |
+
+    Row 1 only depends on the gap of 1 between its scores: $\frac{1}{1 + e} \approx 0.27$. PyTorch prints the numbers to four decimals: $0.2689$ and $0.7311$.
+
+    **Why the others are tempting:**
+
+    - Two rows of $(0.27, 0.73)$ is the unmasked result: row 0 also has a gap of 1.
+    - $(0.73, 0.27)$ in row 0 is what you get by setting the hidden score to 0 instead of $-\infty$: softmax of $(1, 0)$.
+    - $(0, 1)$ in row 1 treats the mask as "only the diagonal", or softmax as an argmax.

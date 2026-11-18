@@ -1,0 +1,25 @@
+id: 91a58539-1f65-422f-b4c4-c50b9b9d4b33
+type: flashcard
+content:
+  front: The MLP in a transformer block is applied *position-wise*. What does that mean?
+  back: 'The same MLP, with the same weights, runs on each position''s vector separately'
+  explanation: |-
+    **In plain words:** for a text of 1,024 tokens, the block applies one MLP 1,024 times, all at once, with no exchange between positions. The MLP never sees a neighbour. Whatever it knows about the context arrived earlier, through attention, inside the position's own vector.
+
+    **Say it:** $\mathrm{MLP}(\mathbf{x}) = W_2\,\mathrm{GELU}(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$ is "M L P of x equals W two times GELU of W one x plus b one, plus b two".
+
+    **Step by step**, a toy MLP on one number per position, $\mathrm{MLP}(x) = 2\,\mathrm{ReLU}(x - 1)$:
+
+    | Position | Input | $\mathrm{ReLU}(x - 1)$ | Output |
+    | --- | --- | --- | --- |
+    | 1 | $3$ | $2$ | $4$ |
+    | 2 | $0$ | $0$ | $0$ |
+    | 3 | $2$ | $1$ | $2$ |
+
+    Swap the inputs of positions 1 and 3, and their outputs swap with them: each output depends only on its own input.
+
+    **Reading the formula:** $W_1$, $\mathbf{b}_1$ widen the vector from $d_{\text{model}}$ to $4 d_{\text{model}}$ numbers; GELU bends each entry; $W_2$, $\mathbf{b}_2$ narrow it back. In GPT-2 small: 768, then 3,072, then 768.
+
+    **Why it matters:** the MLP's parameters do not depend on the text's length, and all positions are computed in one big matrix product. In PyTorch, `nn.Linear` acts on the last axis only, so `(batch, seq, 768)` simply becomes `(batch, seq, 3072)`.
+
+    > 🔙 **Refresher:** GELU is a smooth cousin of ReLU, $\mathrm{GELU}(x) = x \cdot \Phi(x)$, used in GPT-2.

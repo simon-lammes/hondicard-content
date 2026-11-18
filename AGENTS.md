@@ -56,7 +56,8 @@ bold label so the eye can jump; use the labels below and no others, so the decks
    with real small numbers. Never chain steps with arrows (`→`) on one line: write each step as a
    sentence or a row that says what happens. Show the arithmetic.
 4. **Reading the formula**: when there is a formula, name every symbol in it, one per bullet.
-   **Reading the code** does the same for a code snippet, line by line.
+   **Reading the code** does the same for a code snippet, line by line, with the shape of every
+   tensor as a comment or in the text. Shapes need no **Say it**; formulas do.
 5. **Why it exists**: the problem it solves, or what broke before it. **Why it matters** instead,
    when the point is a consequence rather than an origin.
 6. **Where you'll meet it again**: one or two sentences tying it to a later deck, ideally to LLMs.

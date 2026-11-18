@@ -1,0 +1,24 @@
+id: 07d009f0-d092-45e1-9e51-f76f279e07f4
+type: flashcard
+stage: warmUp
+content:
+  front: An RNN hands on everything it has read as one fixed-size vector. What does attention give each position instead?
+  back: 'Direct access to every earlier position, mixed by relevance'
+  explanation: |-
+    **In plain words:** instead of one summary that is rewritten after every token, attention keeps a vector for every position and lets each position read from all of them, taking more from the relevant ones.
+
+    **Step by step**, what token 100 can work with:
+
+    | | RNN | Attention |
+    | --- | --- | --- |
+    | what it can read | one summary $\mathbf{h}_{99}$ | all 99 earlier positions, and itself |
+    | steps between token 1 and token 100 | 99 rewrites | 1 direct look |
+    | room for the past | fixed | grows with the text |
+
+    **Say it:** $\mathbf{h}_{99}$ is "h ninety-nine", the RNN's hidden state after token 99.
+
+    **Why it exists:** it removes both weaknesses of recurrent networks at once. There is no single bottleneck vector, and no long chain along which information and gradients fade. And because no position waits for another, a whole text can be processed at once.
+
+    **Where you'll meet it again:** the price is that every position looks at every other one, so the work grows with the *square* of the text length, as a later note in this deck shows.
+
+    > 🔙 **Refresher:** an RNN's hidden state $\mathbf{h}_t$ has a fixed size and is rebuilt after each token from the previous state and the new token.

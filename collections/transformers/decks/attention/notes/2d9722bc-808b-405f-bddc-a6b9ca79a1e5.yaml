@@ -1,0 +1,35 @@
+id: 2d9722bc-808b-405f-bddc-a6b9ca79a1e5
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Someone implements attention with heads of $d_k = 256$ and forgets to divide the scores by $\sqrt{d_k}$. At the start of training, queries and keys behave like random vectors. What do you expect?
+  choices:
+    - text: 'Most rows of weights are nearly one-hot, and the gradients through the softmax are tiny, so learning is slow or unstable'
+      isCorrect: true
+    - text: 'Nothing changes, because softmax ignores constants'
+      isCorrect: false
+    - text: 'The weights become nearly uniform, so every token averages all positions'
+      isCorrect: false
+    - text: 'The code stops with an error, because the shapes no longer match'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** with $d_k = 256$, raw scores spread by about $\sqrt{256} = 16$. A gap of 16 between two scores makes one weight about $e^{16} \approx 9$ million times the other: softmax all but picks one position, and it barely reacts when the scores are nudged.
+
+    **Say it:** $e^{16}$ is "e to the sixteen".
+
+    **Step by step:**
+
+    | | Without scaling | With scaling |
+    | --- | --- | --- |
+    | typical spread of the scores | $\sqrt{256} = 16$ | $16 / 16 = 1$ |
+    | weight ratio for a gap of one spread | $e^{16} \approx 8{,}900{,}000$ | $e^{1} \approx 2.7$ |
+    | rows of weights | nearly one-hot | real blends |
+
+    **Why the others are tempting:**
+
+    - "Softmax ignores constants" is true for *adding* a constant. Dividing by one is scaling, which changes every gap, exactly like a temperature.
+    - Nearly uniform weights is what a *very large* divisor would do, the opposite mistake.
+    - Dividing by a number changes no shape, so nothing crashes. The bug is silent, which makes it nasty.
+
+    > 🔙 **Refresher:** the dot product of two random vectors with $d_k$ entries of variance 1 has standard deviation $\sqrt{d_k}$.

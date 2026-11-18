@@ -1,0 +1,36 @@
+id: 3c464498-ef06-4c2f-a84d-c7976695f4b1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    GPT-2 small runs a training batch of 8 texts of 1,024 tokens. How many numbers does its logits tensor hold, and about how much memory does that take as 32-bit floats, 4 bytes each?
+  choices:
+    - text: About 412 million numbers, about 1.6 GB
+      isCorrect: true
+    - text: 50,257 numbers, about 0.2 MB
+      isCorrect: false
+    - text: About 6.3 million numbers, about 25 MB
+      isCorrect: false
+    - text: About 412 million numbers, about 412 MB
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the logits hold one score for every vocabulary token, at every position, of every text. Three big numbers multiplied together make a very big one.
+
+    **Say it:** `(8, 1024, 50257)` is "eight by one thousand twenty-four by fifty thousand two hundred fifty-seven".
+
+    **Step by step:**
+
+    1. Shape: `(batch, seq, vocab)` = `(8, 1024, 50257)`.
+    2. Numbers: $8 \cdot 1{,}024 \cdot 50{,}257 = 411{,}705{,}344$, about 412 million.
+    3. Bytes: $411{,}705{,}344 \cdot 4 = 1{,}646{,}821{,}376$, about 1.6 GB.
+    4. For comparison, the residual stream `(8, 1024, 768)` holds $6{,}291{,}456$ numbers: the logits are about 65 times larger, $50{,}257 / 768 \approx 65$.
+
+    **Why it matters:** the output layer produces one of the largest tensors in a GPT's training step, and the backward pass needs a gradient of the same size. That is why some implementations compute logits only for the last position when generating, where the others are not needed.
+
+    **Why the others are tempting:**
+
+    - $50{,}257$ is a single distribution; the batch has 8,192 positions, each with its own.
+    - $6.3$ million is the size of the stream, $d_{\text{model}}$ wide, before the unembedding.
+    - $412$ MB counts one byte per number; a 32-bit float takes 4.
+
+    > 🔙 **Refresher:** a GPT outputs one row of $\lvert V \rvert$ logits for every position of every text in the batch.

@@ -1,0 +1,35 @@
+id: e6ede070-7704-458c-96c8-cb3a3eb40cd2
+type: flashcard
+content:
+  front: |-
+    A vocabulary has 3 tokens: ` cat` (id 0), ` dog` (id 1) and ` tea` (id 2). Its embedding table is
+
+    $$
+    E = \begin{pmatrix} 0.9 & 0.2 \\ 0.8 & 0.3 \\ 0.1 & 0.9 \end{pmatrix}
+    $$
+
+    What is $\mathbf{x}^\top E$, where $\mathbf{x} = (0, 1, 0)$ is the one-hot vector of ` dog`?
+  back: '$(0.8, 0.3)$'
+  explanation: |-
+    **In plain words:** multiplying a one-hot vector into a matrix picks out one row. The 0s wipe out every other row, and the single 1 copies its row through unchanged. So an embedding lookup *is* a matrix multiplication.
+
+    **Say it:** $\mathbf{x}^\top E$ is "x transpose E": the one-hot vector, laid on its side as a row, times the matrix.
+
+    **Step by step**, each entry of the result is $\mathbf{x}$ dotted with one column of $E$:
+
+    | Entry | Computation | Result |
+    | --- | --- | --- |
+    | 1st | $0 \cdot 0.9 + 1 \cdot 0.8 + 0 \cdot 0.1$ | $0.8$ |
+    | 2nd | $0 \cdot 0.2 + 1 \cdot 0.3 + 0 \cdot 0.9$ | $0.3$ |
+
+    The result $(0.8, 0.3)$ is exactly the second row of $E$, the row of id 1, ` dog`.
+
+    **Reading the formula:**
+
+    - $\mathbf{x}$: the one-hot vector, with one entry per token, here 3.
+    - $E$: the embedding table, one row per token, shape $3 \times 2$.
+    - $\mathbf{x}^\top E$: shapes $(1 \times 3)(3 \times 2) = 1 \times 2$, one embedding.
+
+    **Why it matters:** the embedding layer is an ordinary linear layer without bias, fed one-hot vectors. Everything about training linear layers applies to it.
+
+    > 🔙 **Refresher:** in a vector–matrix product, entry $j$ of the result is the row vector dotted with column $j$ of the matrix, and shapes $(m \times n)(n \times p)$ give $m \times p$.

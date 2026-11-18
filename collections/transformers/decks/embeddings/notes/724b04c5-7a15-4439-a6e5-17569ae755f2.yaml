@@ -1,0 +1,36 @@
+id: 724b04c5-7a15-4439-a6e5-17569ae755f2
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Where does a GPT-style language model take dot products between vectors that represent tokens? Pick all that apply.
+  choices:
+    - text: In attention, scoring how well one position's *query* vector matches another position's *key* vector
+      isCorrect: true
+    - text: In the output layer, scoring every vocabulary token by the final vector dotted with that token's output vector
+      isCorrect: true
+    - text: In the embedding lookup, comparing the id with every row to find the closest one
+      isCorrect: false
+    - text: Between every pair of vocabulary tokens, once per training step
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the dot product is the network's basic way to score "how well do these two vectors match". It is used wherever the model has to compare, but not where it simply fetches.
+
+    **Say it:** $\mathbf{q} \cdot \mathbf{k}$ is "q dot k".
+
+    **Step by step:**
+
+    | Where | What is compared | What comes out |
+    | --- | --- | --- |
+    | Attention (a later deck) | query $\mathbf{q}$ of one position with key $\mathbf{k}$ of another, $\mathbf{q} \cdot \mathbf{k}$ | how much to look at that position |
+    | Output layer | final vector with each token's output vector | one logit per token |
+    | Lookup | nothing: the id selects a row directly | the embedding |
+
+    **Where you'll meet it again:** GPT-2 uses its embedding table as the output vectors too (*weight tying*), so the logit of a token is the final vector dotted with that token's own embedding.
+
+    **Why the others are tempting:**
+
+    - "Find the row" sounds like a search, but it is direct indexing: the row number *is* the id.
+    - All pairs of a 50,257-token vocabulary would be $50{,}257^2 \approx 2.5$ billion dot products per step, and nothing in the model asks for them.
+
+    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i$ is large when the vectors point the same way and are long.

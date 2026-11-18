@@ -1,0 +1,38 @@
+id: d521dd10-8ca2-47f0-a294-f0399b5a8df9
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    To learn from a word 20 steps back, a recurrent network's learning signal is multiplied by about $0.5$ once per step on its way back to that word. Roughly how much of the signal is left after 20 steps?
+  choices:
+    - text: 'About one millionth'
+      isCorrect: true
+    - text: 'About $\frac{1}{40}$'
+      isCorrect: false
+    - text: 'About half'
+      isCorrect: false
+    - text: 'All of it, because the same weights are used at every step'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the signal is not cut once but at every step, so the factors multiply. Halving twenty times in a row leaves almost nothing, like a whisper passed along a line of twenty people who each repeat it half as loud.
+
+    **Say it:** $0.5^{20}$ is "zero point five to the twentieth" or "a half to the power of twenty".
+
+    **Step by step:**
+
+    | Steps back | What is left |
+    | --- | --- |
+    | 1 | $0.5$ |
+    | 2 | $0.25$ |
+    | 10 | $0.5^{10} \approx 0.001$ |
+    | 20 | $0.5^{20} \approx 0.00000095$, about one millionth |
+
+    **Why it matters:** the learning signal is the gradient. A gradient of one millionth barely moves the weights, so the network can hardly learn that a word 20 steps back mattered. This is the *vanishing gradient* problem, and the core of this deck comes back to it.
+
+    **Why the others are tempting:**
+
+    - $\frac{1}{40} = \frac{1}{2 \cdot 20}$ treats the twenty halvings as if they added up; they multiply.
+    - "About half" applies the factor once, as if the 20 steps were a single one.
+    - Sharing the weights is exactly why a similar factor comes back at every step, rather than a cure for it.
+
+    > 🔙 **Refresher:** the gradient says how much the loss changes per small nudge of a weight. Backpropagation computes it by multiplying the local rates along the path from the loss back to the weight.

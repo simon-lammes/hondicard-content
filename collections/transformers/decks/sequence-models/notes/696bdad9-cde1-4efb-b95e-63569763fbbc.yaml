@@ -1,0 +1,25 @@
+id: 696bdad9-cde1-4efb-b95e-63569763fbbc
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Before translating, a model must squeeze the whole source sentence into one vector of 512 numbers, the same size for 5 words as for 50. What tends to suffer as sentences get longer?
+  back: 'The details: less and less of each word fits'
+  explanation: |-
+    **In plain words:** a vector of fixed size can only hold so much. Five words share 512 numbers comfortably; fifty words must share the same 512, so each gets less room, and the details the translation needs get blurred. This squeeze is called the *bottleneck*.
+
+    **Step by step**, a back-of-the-envelope picture (a network does not split its numbers evenly between words, but the pressure is the same):
+
+    | Sentence length | Numbers per word, if shared evenly |
+    | --- | --- |
+    | 5 words | $512 / 5 \approx 102$ |
+    | 50 words | $512 / 50 \approx 10$ |
+    | 500 words | $512 / 500 \approx 1$ |
+
+    Picture summarising a whole book in one short text message, then translating the book from that message alone.
+
+    **Say it:** $512 / 50$ is "five hundred twelve divided by fifty".
+
+    **Why it matters:** early neural translators built this way were reported to get clearly worse on long sentences. Letting the translator look back at every source word, instead of at one summary, was the fix: *attention*.
+
+    **Where you'll meet it again:** the encoder–decoder notes of this deck, and the whole Attention deck.

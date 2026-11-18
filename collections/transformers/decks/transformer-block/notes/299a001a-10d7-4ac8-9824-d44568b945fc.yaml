@@ -1,0 +1,25 @@
+id: 299a001a-10d7-4ac8-9824-d44568b945fc
+type: flashcard
+stage: warmUp
+content:
+  front: GPT-2 adds a *position vector* to each token's embedding before the first block. What does that vector depend on?
+  back: 'Only on the position, not on the token'
+  explanation: |-
+    **In plain words:** the first position always gets the same vector, the second another one, and so on, whatever token sits there. Added to the token's embedding, it stamps "I am at place $t$" onto the token. The same word at two places now enters the model as two different vectors.
+
+    **Say it:** $\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$ is "x t equals e plus p t": the token's embedding $\mathbf{e}$ plus the vector $\mathbf{p}_t$ of position $t$.
+
+    **Step by step**, with a made-up embedding of *the*, $\mathbf{e} = (1, 2)$, and position vectors $\mathbf{p}_0 = (0, 0.5)$ and $\mathbf{p}_3 = (0.5, -0.5)$ (code counts positions from 0):
+
+    | Where *the* sits | $\mathbf{e}$ | $\mathbf{p}_t$ | $\mathbf{x}_t$ |
+    | --- | --- | --- | --- |
+    | position 0 | $(1, 2)$ | $(0, 0.5)$ | $(1, 2.5)$ |
+    | position 3 | $(1, 2)$ | $(0.5, -0.5)$ | $(1.5, 1.5)$ |
+
+    Any other token at position 3 gets the same $(0.5, -0.5)$ added.
+
+    **Why it exists:** attention by itself cannot tell which token came first. After the addition, queries and keys differ by position too, so attention can learn patterns such as "look at the token just before me".
+
+    **Where you'll meet it again:** GPT-2 learns its position vectors; the original transformer computed them from sine waves; many newer models use RoPE, which rotates queries and keys instead. This deck covers all three.
+
+    > 🔙 **Refresher:** a token's embedding is a learned vector, one row of the embedding table, picked by the token's id.

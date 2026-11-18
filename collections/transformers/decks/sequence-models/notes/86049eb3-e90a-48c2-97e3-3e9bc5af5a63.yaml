@@ -1,0 +1,26 @@
+id: 86049eb3-e90a-48c2-97e3-3e9bc5af5a63
+type: flashcard
+content:
+  front: |-
+    The tiny RNN $h_t = \tanh(0.5\,h_{t-1} + x_t)$ produced $h_1 \approx 0.76$, $h_2 \approx 0.36$, $h_3 \approx 0.18$. About how much does $h_3$ change per small nudge of $h_1$?
+  back: '$\approx 0.21$ times the nudge'
+  explanation: |-
+    **In plain words:** a nudge to $h_1$ reaches $h_3$ only by passing through step 2 and then step 3. Each step scales it by its local rate, and the chain rule multiplies those rates.
+
+    **Say it:** $\frac{\partial h_3}{\partial h_1}$ is "partial h three by partial h one". $1 - h_t^2$ is "one minus h t squared", the slope of tanh at that step.
+
+    **Step by step**, rounded to two decimals (computed unrounded):
+
+    | Step | Local rate $0.5 \cdot (1 - h_t^2)$ | Value |
+    | --- | --- | --- |
+    | 2 | $0.5 \cdot (1 - 0.36^2)$ | $\approx 0.43$ |
+    | 3 | $0.5 \cdot (1 - 0.18^2)$ | $\approx 0.48$ |
+    | product | $0.43 \cdot 0.48$ | $\approx 0.21$ |
+
+    Each local rate has two parts: the inside of the tanh moves by $0.5$ per unit of $h_{t-1}$, and tanh's slope there is $1 - \tanh(z)^2 = 1 - h_t^2$.
+
+    **Why it matters:** tanh's slope is never above 1, so with a weight of $0.5$ every factor is at most $0.5$. Over 50 steps the product is at most $0.5^{50} \approx 9 \cdot 10^{-16}$. Gradients that must travel far *vanish*, and the network cannot learn long-range connections.
+
+    **Where you'll meet it again:** with vectors, each factor becomes a matrix, and the same shrinking (or blowing up) happens whenever those matrices shrink (or stretch) the gradient.
+
+    > 🔙 **Refresher:** the chain rule: along a path of steps, the local rates multiply.

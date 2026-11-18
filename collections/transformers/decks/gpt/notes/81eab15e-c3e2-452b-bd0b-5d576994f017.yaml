@@ -1,0 +1,34 @@
+id: 81eab15e-c3e2-452b-bd0b-5d576994f017
+type: flashcard
+content:
+  front: The causal mask lets each of the 4 positions of an input attend to itself and to every earlier position. How many (query, key) pairs does it allow?
+  back: '$10$'
+  explanation: |-
+    **In plain words:** position 1 may see 1 position, position 2 may see 2, and so on. The allowed pairs fill the lower-left triangle of the table of all pairs, diagonal included.
+
+    **Say it:** $\frac{n(n+1)}{2}$ is "n times n plus one, over two". $-\infty$ is "minus infinity".
+
+    **Step by step**, rows are queries, columns keys; "no" marks a masked pair:
+
+    | Query | Key 1 | Key 2 | Key 3 | Key 4 | Allowed |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | yes | no | no | no | 1 |
+    | 2 | yes | yes | no | no | 2 |
+    | 3 | yes | yes | yes | no | 3 |
+    | 4 | yes | yes | yes | yes | 4 |
+
+    In all $1 + 2 + 3 + 4 = 10 = \frac{4 \cdot 5}{2}$ of the 16 pairs.
+
+    How the mask acts on row 2, with raw scores $(2, 1, 5, 3)$ (rounded to two decimals):
+
+    1. Masked scores: $(2, 1, -\infty, -\infty)$.
+    2. Exponentials: $(7.39, 2.72, 0, 0)$.
+    3. Weights, divided by their sum $10.11$: $(0.73, 0.27, 0, 0)$.
+
+    The high score 5 of key 3 never counts: it is in the future.
+
+    **Why it matters:** each position's output depends only on its prefix, which makes every position of a training text an honest prediction.
+
+    **Watch out:** the mask has no parameters. It is the same fixed triangle in every head of every block.
+
+    > 🔙 **Refresher:** softmax gives weights $e^{s_j} / \sum_k e^{s_k}$, and $e^{-\infty} = 0$.

@@ -1,0 +1,40 @@
+id: 3b06cd77-9377-4611-9077-a68b5c5f48e7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model uses RoPE. The same query vector meets the same key vector (both taken before rotation) in two places: the query at position 7 with the key at position 3, and the query at position 104 with the key at position 100. How do the two attention scores compare?
+  choices:
+    - text: They are equal
+      isCorrect: true
+    - text: The second is smaller, because the tokens sit further into the text
+      isCorrect: false
+    - text: The second is larger, because larger positions mean larger rotations
+      isCorrect: false
+    - text: They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3
+      isCorrect: false
+  explanation: |-
+    This card stays at the level of intuition.
+
+    **In plain words:** RoPE turns the query by its position times an angle $\theta$, and the key by its own. The dot product depends only on the angle between the two arrows, and the turning adds (difference of positions) $\cdot\ \theta$ to it. Both pairs are 4 apart, so both get the same extra angle.
+
+    **Say it:** $\cos(4\theta)$ is "cos of four theta".
+
+    **Step by step**, $\theta = 30^\circ$ and both vectors $(1, 0)$ before turning (rounded to two decimals):
+
+    | Pair | Query turned by | Key turned by | Angle between | Score |
+    | --- | --- | --- | --- | --- |
+    | 7 and 3 | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
+    | 104 and 100 | $3{,}120^\circ$, which is $240^\circ$ | $3{,}000^\circ$, which is $120^\circ$ | $120^\circ$ | $-0.5$ |
+
+    Full turns of $360^\circ$ change nothing, and $\cos 120^\circ = -0.5$ in both cases.
+
+    **Why it matters:** with RoPE, "the word four back" looks the same to attention everywhere in a text. With learned absolute positions, the model has to learn that pattern separately for every place.
+
+    **Why the others are tempting:**
+
+    - "Further into the text" is how absolute positions think: a learned table gives position 104 its own vector.
+    - The rotations are larger, but only their difference reaches the score.
+    - Each arrow does turn differently, but the angle between them, which is all a dot product sees, is the same.
+
+    > 🔙 **Refresher:** $\mathbf{q} \cdot \mathbf{k} = \lVert \mathbf{q} \rVert \lVert \mathbf{k} \rVert \cos\alpha$, with $\alpha$ the angle between the arrows.

@@ -1,0 +1,34 @@
+id: fa6aa594-3556-4021-a3c6-21401b223be1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    On the same text, model A reports a perplexity of 20 per token with a 50,000-token vocabulary, and model B a perplexity of 3 per token with one token per character. Which model predicts the text better?
+  choices:
+    - text: You cannot tell from these two numbers alone
+      isCorrect: true
+    - text: B, because its perplexity is lower
+      isCorrect: false
+    - text: A, because its vocabulary is larger
+      isCorrect: false
+    - text: Neither, perplexity does not depend on the tokenizer, so they are equally good
+      isCorrect: false
+  explanation: |-
+    **In plain words:** perplexity per token depends on how much text a token covers. Guessing one character is a far easier step than guessing a whole word piece, so per-character perplexities are small without saying anything about the whole text. To compare, put both on the same footing, such as the loss of the entire text.
+
+    **Say it:** $130 \log 20$ is "one hundred thirty times log twenty"; $\log$ is the natural log.
+
+    **Step by step**, for a 100-word text, with made-up lengths: 130 tokens for A, 600 characters for B.
+
+    | Model | Tokens | Loss per token | Loss for the whole text |
+    | --- | --- | --- | --- |
+    | A | 130 | $\log 20 \approx 3.00$ | $130 \log 20 \approx 389$ nats |
+    | B | 600 | $\log 3 \approx 1.10$ | $600 \log 3 \approx 659$ nats |
+
+    With these lengths A is the better model: it is less surprised by the text as a whole. With other lengths the verdict could flip, so the two perplexities alone decide nothing.
+
+    **Why the others are tempting:**
+
+    - "Lower is better" holds only between models that share a tokenizer.
+    - A larger vocabulary makes each single prediction harder, not better.
+    - Perplexity *per token* always depends on the tokenizer; that is the whole trap.

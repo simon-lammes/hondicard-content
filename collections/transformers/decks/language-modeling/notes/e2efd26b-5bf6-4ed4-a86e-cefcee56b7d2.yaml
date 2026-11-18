@@ -1,0 +1,35 @@
+id: e2efd26b-5bf6-4ed4-a86e-cefcee56b7d2
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A training text contains "the cat purrs" many times but never "the kitten purrs". Which model can still give *purrs* a fair probability after "the kitten"?
+  choices:
+    - text: A neural language model, because the embedding of *kitten* lies close to that of *cat*
+      isCorrect: true
+    - text: A bigram model, because it has counted *purrs* many times
+      isCorrect: false
+    - text: Neither, because a pair never seen in training always gets probability 0
+      isCorrect: false
+    - text: Both equally, because both use the chain rule of probability
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a count-based model knows a context only by its exact tokens, and *kitten purrs* never occurred. A neural model computes its prediction from vectors, and related tokens have nearby vectors, so what it learned after *cat* carries over to *kitten*.
+
+    **Say it:** $P(\text{purrs} \mid \text{kitten})$ is "P of purrs given kitten".
+
+    **Step by step:**
+
+    1. Bigram model: the count of *kitten purrs* is 0, so $P(\text{purrs} \mid \text{kitten}) = 0$, unless smoothing adds a little.
+    2. Neural model: *kitten* has an embedding close to *cat*'s, learned from other contexts both share, such as *the … sleeps*.
+    3. Nearly the same input vectors give nearly the same output, so *purrs* gets a probability close to the one it gets after *cat*.
+
+    **Why it matters:** sharing what is learned between similar words was a central argument for neural language models, made by Bengio and colleagues in 2003, and it is a big part of why neural models beat n-grams.
+
+    **Why the others are tempting:**
+
+    - The bigram's counts of *purrs* all sit in the row of *cat*; the row of *kitten* has none.
+    - Unseen pairs get 0 only from unsmoothed counting; a neural model's softmax never gives exactly 0.
+    - Both use the chain rule, but it says nothing about how each factor is estimated.
+
+    > 🔙 **Refresher:** tokens used in similar contexts tend to get nearby embeddings.

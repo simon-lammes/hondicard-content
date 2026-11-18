@@ -1,0 +1,33 @@
+id: c9970f65-f875-4474-a558-5cdcf1ff3fc2
+type: quiz
+stage: mastery
+content:
+  question: An RNN fails to learn that a word 50 steps back matters, because the gradient vanishes on the way. Which change helps most?
+  choices:
+    - text: 'Replace the RNN cell with an LSTM'
+      isCorrect: true
+    - text: 'Clip the gradient to a maximum length'
+      isCorrect: false
+    - text: 'Raise the learning rate tenfold'
+      isCorrect: false
+    - text: 'Double the hidden size'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the gradient vanishes because it is multiplied by small factors at each of 50 steps. Only changing *what it is multiplied by* helps, and an LSTM's cell path multiplies by forget gates the network can hold near 1.
+
+    **Say it:** $0.99^{50}$ is "zero point nine nine to the fiftieth".
+
+    **Step by step**, what is left of the gradient after 50 steps:
+
+    | Factor per step | Left after 50 steps |
+    | --- | --- |
+    | $0.5$, a plain RNN step | $\approx 9 \cdot 10^{-16}$ |
+    | $0.99$, an LSTM forget gate | $\approx 0.61$ |
+
+    **Why the others are tempting:**
+
+    - Clipping is the famous fix for gradient trouble, but only for gradients that are too *large*. It never makes a gradient bigger.
+    - A tenfold learning rate scales every gradient, the near ones too: the updates from nearby words become ten times too big, while the signal from 50 steps back, about $9 \cdot 10^{-15}$ even after scaling, stays negligible.
+    - A bigger hidden state gives more room to store things, but the gradient still crosses 50 matrix-and-tanh steps.
+
+    > 🔙 **Refresher:** an LSTM updates its cell as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, so along the cell the gradient is multiplied only by the forget gate $\mathbf{f}_t$.

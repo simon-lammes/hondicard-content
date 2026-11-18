@@ -1,0 +1,21 @@
+id: 30ec0a7c-4318-44b9-ba48-4dfb14398e01
+type: flashcard
+stage: warmUp
+content:
+  front: In a transformer block, which sublayer moves information *between* positions, and which works on each position on its own?
+  back: 'Attention moves it between positions; the MLP works on each position alone'
+  explanation: |-
+    **In plain words:** a block does two jobs in turn. First every token gathers what it needs from other tokens: attention. Then every token works through what it gathered, on its own: the MLP. Think of a meeting followed by desk work: in the meeting everybody exchanges notes, at the desk each person works alone.
+
+    **Where the analogy breaks:** in a GPT a token only hears the tokens *before* it. And meeting and desk work repeat in every block, 12 times in GPT-2 small.
+
+    **Say it:** $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$ is "softmax of Q K transpose over the square root of d k, times V".
+
+    **Step by step**, the text *the cat sat*, at the position of *sat*:
+
+    1. Attention: *sat* scores *the*, *cat* and itself, and takes in a weighted mix of their information, say "the one sitting is a cat".
+    2. MLP: the vector at *sat*, now holding that mix, goes through a small two-layer network, the same one every position goes through, with no view of the others.
+
+    **Why it matters:** attention alone only blends what is there; the MLP alone never sees the context. Block after block, the model does both.
+
+    > 🔙 **Refresher:** attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$: each position scores the positions it may see by query–key dot products and takes a weighted average of their values.

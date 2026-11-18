@@ -1,0 +1,43 @@
+id: 57f1951a-e5a9-4fd3-8986-c9510480dcc6
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A GPT generates 100 new tokens after a prompt of 1,000 tokens; its context window is large enough for all of them. Counting one unit for each token position run through the blocks, how much work does it do without a KV cache, and with one?
+  choices:
+    - text: 104,950 positions without, 1,099 with
+      isCorrect: true
+    - text: 100,000 positions without, 1,100 with
+      isCorrect: false
+    - text: 1,100 positions either way
+      isCorrect: false
+    - text: 104,950 positions without, 100 with
+      isCorrect: false
+  explanation: |-
+    **In plain words:** without a cache, every step reruns the whole text, and the text grows by one each step. With a cache, the first step runs the prompt once and stores its keys and values; after that, each step runs only the newest token.
+
+    **Say it:** $\sum_{k=0}^{99} (1000 + k)$ is "the sum over k from zero to ninety-nine of one thousand plus k".
+
+    **Step by step:**
+
+    | Step | Without cache | With cache |
+    | --- | --- | --- |
+    | 1 | $1{,}000$ | $1{,}000$, filling the cache |
+    | 2 | $1{,}001$ | $1$ |
+    | 3 | $1{,}002$ | $1$ |
+    | … | … | … |
+    | 100 | $1{,}099$ | $1$ |
+    | **total** | **$104{,}950$** | **$1{,}099$** |
+
+    1. Without: $100 \cdot 1{,}000 + (0 + 1 + \dots + 99) = 100{,}000 + 4{,}950 = 104{,}950$.
+    2. With: $1{,}000 + 99 = 1{,}099$. The 100th new token is never fed back in, since nothing follows it.
+
+    **Watch out:** "positions run" is not the whole cost. With a cache, each new token's attention still reads all the stored keys and values, so later tokens cost a little more, and the cache takes memory.
+
+    **Why the others are tempting:**
+
+    - $100{,}000$ forgets that the input grows by one token per step.
+    - "Either way" assumes the work cannot be saved; the causal mask is exactly what makes saving it possible.
+    - $100$ forgets the prompt: its 1,000 positions must be run once, the *prefill*.
+
+    > 🔙 **Refresher:** a KV cache stores every earlier position's keys and values in each layer; thanks to the causal mask, they never change.

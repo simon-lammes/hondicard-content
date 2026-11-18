@@ -1,0 +1,27 @@
+id: 52b92ee6-4bf5-4766-bf7e-8262ed392550
+type: cloze
+content:
+  text: |-
+    For one token $i$, attention turns its scores into weights, $a_{ij} =$ {{c1::$\dfrac{\exp(\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k})}{\sum_{m} \exp(\mathbf{q}_i \cdot \mathbf{k}_m / \sqrt{d_k})}$}}, and outputs $\mathbf{o}_i =$ {{c2::$\sum_{j} a_{ij}\, \mathbf{v}_j$}}.
+  explanation: |-
+    **In plain words:** the matrix formula, one row at a time. Token $i$ scores every key with its query, softmax turns the scores into weights, and the weights average the values.
+
+    **Say it:** "a i j equals e to the q i dot k j over root d k, divided by the sum over m of the same thing for every key m". "o i equals the sum over j of a i j times v j".
+
+    **Reading the formula:**
+
+    - $\mathbf{q}_i$: the query of token $i$, the one doing the looking.
+    - $\mathbf{k}_j$, $\mathbf{v}_j$: the key and value of token $j$.
+    - $a_{ij}$: the weight token $i$ gives token $j$; for each $i$ they add up to 1.
+    - $m$: runs over every position token $i$ may look at; with a causal mask, $m \leq i$.
+    - $\exp(x)$: the same as $e^x$.
+    - $\mathbf{o}_i$: the output of token $i$.
+
+    **Step by step**, token *sat* in the three-token example with keys $(1, 0)$, $(0, 2)$, $(1, 1)$ and $\mathbf{q} = (1, 2)$:
+
+    1. Dot products: $1$, $4$, $3$.
+    2. Divided by $\sqrt{2}$: $0.71$, $2.83$, $2.12$.
+    3. Softmax: $a = (0.07, 0.62, 0.31)$.
+    4. Weighted values: $\mathbf{o} = (0.38, 0.93)$ (all rounded).
+
+    **Why it matters:** when a model generates, only the newest token needs a fresh output, and this one-row form is exactly what it computes.

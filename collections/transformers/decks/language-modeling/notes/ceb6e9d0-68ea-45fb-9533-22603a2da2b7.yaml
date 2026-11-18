@@ -1,0 +1,29 @@
+id: ceb6e9d0-68ea-45fb-9533-22603a2da2b7
+type: cloze
+content:
+  text: |-
+    An $n$-gram model keeps only the last $n - 1$ tokens of the context. A bigram model assumes $P(x_t \mid x_{<t}) \approx$ {{c1::$P(x_t \mid x_{t-1})$}}, a trigram model $P(x_t \mid x_{<t}) \approx$ {{c2::$P(x_t \mid x_{t-2}, x_{t-1})$}}.
+  explanation: |-
+    **In plain words:** the true next-token probability depends on all of the text so far. An n-gram model pretends that it depends only on the last few tokens. This simplification, the *Markov assumption*, is what makes counting possible.
+
+    **Say it:** $P(x_t \mid x_{t-1})$ is "P of x t given x t minus one". $P(x_t \mid x_{t-2}, x_{t-1})$ is "P of x t given x t minus two and x t minus one".
+
+    **Reading the formula:**
+
+    - $x_t$: the token at position $t$; $x_{<t}$: every token before it.
+    - $x_{t-1}$: only the previous token; $x_{t-2}$: the one before that.
+    - $\approx$: "is approximately". This is an assumption, not a rule of probability.
+
+    **Step by step**, predicting the last word of *I grew up in France, so I speak …*:
+
+    | Model | Context it uses |
+    | --- | --- |
+    | full context | I grew up in France, so I speak |
+    | trigram | I speak |
+    | bigram | speak |
+
+    Only the full context still contains *France*, the clue for *French*.
+
+    **Why it matters:** the chain rule itself is exact. An n-gram model goes wrong only at this step, by throwing context away.
+
+    > 🔙 **Refresher:** the chain rule of probability: a text's probability is the product of $P(x_t \mid x_{<t})$ over all positions $t$.

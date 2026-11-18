@@ -1,0 +1,25 @@
+id: ea065330-a47c-4934-b68a-bd009a040d99
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    German puts the verb of *Ich habe den Hund gesehen* ("I have seen the dog") at the very end. Why did neural translators read the whole source sentence before writing a single word?
+  back: 'A word of the translation can depend on a source word that comes later'
+  explanation: |-
+    **In plain words:** languages order their words differently. To write the third English word, *seen*, a translator needs the last German word, *gesehen*. So the model first reads the entire sentence, and only then writes.
+
+    **Step by step:**
+
+    | Position | German | English |
+    | --- | --- | --- |
+    | 1 | *Ich* | *I* |
+    | 2 | *habe* | *have* |
+    | 3 | *den* | *seen* |
+    | 4 | *Hund* | *the* |
+    | 5 | *gesehen* | *dog* |
+
+    Translating word by word in order would give *I have the dog seen*.
+
+    **Why it exists:** this is why translation networks of the mid-2010s came in two halves: an *encoder* that reads the source sentence, and a *decoder* that then writes the translation. The design is called *encoder–decoder* or *sequence-to-sequence*.
+
+    **Where you'll meet it again:** the way the encoder hands the sentence over to the decoder turned out to be the weak spot, and fixing it gave birth to attention.

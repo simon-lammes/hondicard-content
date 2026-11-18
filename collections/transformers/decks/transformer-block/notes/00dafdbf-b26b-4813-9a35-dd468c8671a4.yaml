@@ -1,0 +1,38 @@
+id: 00dafdbf-b26b-4813-9a35-dd468c8671a4
+type: quiz
+stage: mastery
+content:
+  question: |-
+    You double $d_{\text{model}}$ of a GPT-2-style block from 768 to 1,536, with the MLP still 4 times as wide. About how many times as many parameters does the block have?
+  choices:
+    - text: About 4 times as many
+      isCorrect: true
+    - text: About 2 times as many
+      isCorrect: false
+    - text: About 8 times as many
+      isCorrect: false
+    - text: The same, if the number of heads stays the same
+      isCorrect: false
+  explanation: |-
+    **In plain words:** nearly all of a block's parameters sit in weight matrices whose two sides both grow with $d_{\text{model}}$: $d \times d$ in attention, $d \times 4d$ in the MLP. Double both sides of a rectangle and its area quadruples.
+
+    **Say it:** $12 d_{\text{model}}^2 + 13 d_{\text{model}}$ is "twelve d model squared plus thirteen d model".
+
+    **Step by step:**
+
+    | $d_{\text{model}}$ | $12 d_{\text{model}}^2$ | $13 d_{\text{model}}$ | Block |
+    | --- | --- | --- | --- |
+    | $768$ | $7{,}077{,}888$ | $9{,}984$ | $7{,}087{,}872$ |
+    | $1{,}536$ | $28{,}311{,}552$ | $19{,}968$ | $28{,}331{,}520$ |
+
+    $28{,}331{,}520 / 7{,}087{,}872 \approx 3.997$: the squared term dominates, so the factor is about 4.
+
+    **Why it matters:** width is expensive. $12 \, n_{\text{layers}} \, d_{\text{model}}^2$ is a handy estimate for all the blocks of a GPT: for GPT-2 small, $12 \cdot 12 \cdot 768^2 \approx 84.9$ million, against the exact $85.1$ million.
+
+    **Why the others are tempting:**
+
+    - "2 times" thinks of the vector's length; only the biases and layer norms grow that way, and they are tiny.
+    - "8 times" cubes instead of squares: each matrix has two sides, not three.
+    - The number of heads does not enter the count at all; they only split the same matrices into slices.
+
+    > 🔙 **Refresher:** a $d_{\text{in}} \times d_{\text{out}}$ weight matrix has $d_{\text{in}} \cdot d_{\text{out}}$ entries.

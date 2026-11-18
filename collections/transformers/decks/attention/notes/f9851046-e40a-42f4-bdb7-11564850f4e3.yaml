@@ -1,0 +1,37 @@
+id: f9851046-e40a-42f4-bdb7-11564850f4e3
+type: flashcard
+content:
+  front: |-
+    The tokens *the*, *cat*, *sat* have the scaled scores $\begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$ (rounded). With a causal mask, what attention weights does *cat*, the second row, get?
+  back: '$(0.20,\ 0.80,\ 0)$'
+  explanation: |-
+    **In plain words:** a causal mask lets each token see only itself and earlier tokens. The scores of later tokens are replaced by $-\infty$ before the softmax, and $e^{-\infty} = 0$, so they get a weight of exactly 0. The remaining weights share out the whole 1 among themselves.
+
+    **Say it:** $-\infty$ is "minus infinity"; $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+
+    **Step by step**, the masked scores:
+
+    $$
+    \begin{pmatrix} 0.71 & -\infty & -\infty \\ 0 & 1.41 & -\infty \\ 0.71 & 2.83 & 2.12 \end{pmatrix}
+    $$
+
+    Row *cat*, computed unrounded, then rounded to two decimals:
+
+    | Looked at | Masked score | $e^{\text{score}}$ | Weight |
+    | --- | --- | --- | --- |
+    | *the* | $0$ | $1.00$ | $1.00 / 5.11 = 0.20$ |
+    | *cat* | $1.41$ | $4.11$ | $4.11 / 5.11 = 0.80$ |
+    | *sat* | $-\infty$ | $0$ | $0$ |
+    | total | | $5.11$ | $1.00$ |
+
+    All three rows, unmasked and masked:
+
+    | Row | Without mask | With causal mask |
+    | --- | --- | --- |
+    | *the* | $(0.40, 0.20, 0.40)$ | $(1, 0, 0)$ |
+    | *cat* | $(0.14, 0.58, 0.28)$ | $(0.20, 0.80, 0)$ |
+    | *sat* | $(0.07, 0.62, 0.31)$ | $(0.07, 0.62, 0.31)$ |
+
+    *sat*'s row does not change: it is the last token, so nothing comes after it to hide.
+
+    **Why it exists:** in training, each position predicts the next token. Seeing later tokens would mean seeing the answer.

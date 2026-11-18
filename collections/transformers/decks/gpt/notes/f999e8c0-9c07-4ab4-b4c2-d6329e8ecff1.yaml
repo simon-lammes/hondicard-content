@@ -1,0 +1,28 @@
+id: f999e8c0-9c07-4ab4-b4c2-d6329e8ecff1
+type: flashcard
+stage: warmUp
+content:
+  front: In which order does a GPT turn token ids into next-token probabilities?
+  back: 'Token embeddings, plus position vectors, the blocks, a final layer norm, the unembedding to logits, softmax'
+  explanation: |-
+    **In plain words:** six stations. Look up a vector for each token; stamp its position on it; let the stack of blocks process it; normalise it once more; score it against every token of the vocabulary; turn the scores into probabilities.
+
+    **Say it:** $\lvert V \rvert$ is "the size of V", the number of tokens in the vocabulary: 50,257 for GPT-2.
+
+    **Step by step**, the token *cat* at one position in GPT-2 small:
+
+    | Station | What happens | Numbers at this position |
+    | --- | --- | --- |
+    | token id | the tokenizer's number for *cat* | 1 |
+    | token embedding | the row of *cat* in the embedding table | 768 |
+    | plus position | the position's vector is added | 768 |
+    | 12 blocks | attention and MLP add to the stream | 768 |
+    | final layer norm | the vector is standardised | 768 |
+    | unembedding | a dot product with every token's vector: the logits | 50,257 |
+    | softmax | logits become probabilities that sum to 1 | 50,257 |
+
+    **Why it matters:** the rest of this deck zooms into these stations one at a time, with their shapes, their parameters and their code.
+
+    **Where you'll meet it again:** in *Inference and sampling*, a decoding rule picks the next token from that last row of 50,257 probabilities.
+
+    > 🔙 **Refresher:** a block reads the residual stream through layer norms and adds the outputs of attention and an MLP to it.

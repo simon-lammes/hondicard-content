@@ -1,0 +1,22 @@
+id: 55f1164b-7e64-4a3b-8a21-9e05bbb28aa9
+type: flashcard
+content:
+  front: GPT-2 has layer norms inside every block, yet adds one more, `ln_f`, after the last block. Why?
+  back: 'In pre-norm the stream itself is never normalised, so it is normalised once before the unembedding'
+  explanation: |-
+    **In plain words:** a pre-norm block only normalises the copies it feeds to attention and the MLP. The stream itself collects 24 additions in GPT-2 small, and its scale drifts. The unembedding takes dot products with it, so a stream twice as long would make every logit twice as big and the softmax sharper, for no reason of meaning. The final norm fixes the scale; its learned $\boldsymbol{\gamma}$ then sets the size the output layer wants.
+
+    **Say it:** $\mathrm{LN}(\mathbf{h})$ is "L N of h", the layer norm of $\mathbf{h}$.
+
+    **Step by step**, token vectors *a* $= (1, 0)$ and *b* $= (0, 1)$, two streams pointing the same way (rounded):
+
+    | Stream $\mathbf{h}$ | Logits | Probability of *a* | After layer norm, scale 1 and shift 0 |
+    | --- | --- | --- | --- |
+    | $(1, -1)$ | $(1, -1)$ | $0.88$ | $(1, -1)$ |
+    | $(3, -3)$ | $(3, -3)$ | $0.998$ | $(1, -1)$ |
+
+    Same direction, very different confidence, until the norm makes them equal.
+
+    **Why it exists:** the GPT-2 paper added it together with the move to pre-norm. Post-norm models had no need for it: their stream was normalised after every sublayer.
+
+    > 🔙 **Refresher:** layer norm standardises a vector to mean 0 and standard deviation 1, then applies a learned scale and shift.

@@ -1,0 +1,24 @@
+id: bc180e50-3524-418f-a996-4912db74bb3f
+type: flashcard
+content:
+  front: In an encoder–decoder translator *with attention*, what does the decoder use at each output step instead of the single context vector?
+  back: 'A weighted average of all the encoder hidden states, with fresh weights at every step'
+  explanation: |-
+    **In plain words:** keep every encoder hidden state, one per source word, not just the last. Before writing each word, the decoder scores how relevant each source state is right now, turns the scores into weights that add up to 1, and takes the weighted average.
+
+    **Say it:** $\sum_j a_j \mathbf{h}_j$ is "the sum over j of a j times h j": weight $a_j$ times encoder state $\mathbf{h}_j$, added up.
+
+    **Step by step**, writing *dog* while translating *Ich sehe den Hund* (made-up weights):
+
+    | Source word | Weight $a_j$ |
+    | --- | --- |
+    | *Ich* | $0.05$ |
+    | *sehe* | $0.05$ |
+    | *den* | $0.10$ |
+    | *Hund* | $0.80$ |
+
+    The decoder now reads mostly the state for *Hund*. For *see*, the weights would move onto *sehe*.
+
+    **Why it exists:** the bottleneck disappears, since nothing has to squeeze the whole sentence into one vector, and long sentences suffer far less. The idea comes from *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho and Bengio, 2014): this is where attention began.
+
+    **Where you'll meet it again:** the Attention deck computes these scores as dot products of *queries* and *keys*. The 2017 paper *Attention Is All You Need* then dropped the RNNs entirely and kept only attention.

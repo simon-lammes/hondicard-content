@@ -1,0 +1,25 @@
+id: fd7ed836-68a6-4661-8e15-5d85264f7015
+type: flashcard
+content:
+  front: |-
+    At initialisation, each of $N$ sublayers adds to the residual stream an independent random vector whose entries have variance 1. The stream starts with variance 1. What is its variance after all $N$ additions?
+  back: '$1 + N$'
+  explanation: |-
+    **In plain words:** the variances of independent random numbers add up. Every sublayer piles its random output on top, so the deeper the model, the wider the stream spreads before training has even started.
+
+    **Say it:** $1 + N$ is "one plus N". $\frac{1}{\sqrt{N}}$ is "one over the square root of N".
+
+    **Step by step**, GPT-2 small: 12 blocks with 2 sublayers each, so $N = 24$:
+
+    | Outputs | Variance of each addition | Stream variance after 24 | Standard deviation |
+    | --- | --- | --- | --- |
+    | as they are | $1$ | $1 + 24 = 25$ | $5$ |
+    | scaled by $\frac{1}{\sqrt{24}}$ | $\frac{1}{24}$ | $1 + 24 \cdot \frac{1}{24} = 2$ | $\approx 1.41$ |
+
+    Scaling a random number by $c$ scales its variance by $c^2$, so $\frac{1}{\sqrt{N}}$ turns variance 1 into $\frac{1}{N}$.
+
+    **Why it exists:** the GPT-2 paper scales the initial weights of the residual layers, the ones that write into the stream, by $\frac{1}{\sqrt{N}}$, with $N$ the number of residual layers. However deep the model, the stream then starts out at about the same scale.
+
+    **Watch out:** this is the idealised reason. Real sublayer outputs at initialisation are neither exactly independent nor of variance exactly 1, but the growth with depth is real.
+
+    > 🔙 **Refresher:** for independent random numbers, $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$, and $\mathrm{Var}(cX) = c^2\,\mathrm{Var}(X)$.

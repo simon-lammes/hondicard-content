@@ -1,0 +1,26 @@
+id: c26b06b8-e8e3-4e08-a212-d6ecc88bc2e0
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    In a vocabulary of 4 tokens, what is the *one-hot vector* of the token with id 2?
+  back: '$(0, 0, 1, 0)$'
+  explanation: |-
+    **In plain words:** a one-hot vector has one entry per vocabulary token. Every entry is 0 except a single 1, at the position of the token's id. It says "this token and no other" without suggesting any order or size.
+
+    **Say it:** $(0, 0, 1, 0)$ is "the vector zero, zero, one, zero". "One-hot" because exactly one entry is "hot", switched on.
+
+    **Step by step**, with the vocabulary `the` (id 0), ` cat` (1), ` sat` (2), `.` (3):
+
+    | Token | Id | One-hot vector |
+    | --- | --- | --- |
+    | `the` | 0 | $(1, 0, 0, 0)$ |
+    | ` cat` | 1 | $(0, 1, 0, 0)$ |
+    | ` sat` | 2 | $(0, 0, 1, 0)$ |
+    | `.` | 3 | $(0, 0, 0, 1)$ |
+
+    Ids count from 0, so id 2 is the *third* entry.
+
+    **Why it exists:** it fixes the problem with feeding a bare id. No token is "bigger" than another, and each token gets an input slot of its own, so a network can learn separate weights for it.
+
+    **Watch out:** the vector is as long as the vocabulary: $\lvert V \rvert$ entries ("the size of V"), which is $50{,}257$ for GPT-2. Almost all of them are 0.

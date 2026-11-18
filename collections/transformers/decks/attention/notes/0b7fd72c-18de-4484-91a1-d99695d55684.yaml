@@ -1,0 +1,37 @@
+id: 0b7fd72c-18de-4484-91a1-d99695d55684
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A batch of 2 texts of 10 tokens each enters multi-head attention with $d_{\text{model}} = 768$ and 12 heads, arranged as `(batch, n_heads, seq, …)`. What are the shapes of the attention weights and of the output after the heads are put back together?
+  choices:
+    - text: 'Weights `(2, 12, 10, 10)`, output `(2, 10, 768)`'
+      isCorrect: true
+    - text: 'Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`'
+      isCorrect: false
+    - text: 'Weights `(2, 10, 10)`, output `(2, 10, 64)`'
+      isCorrect: false
+    - text: 'Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** every head of every text has its own table of weights, one row and one column per token. After attention, the 12 head outputs of 64 numbers are put side by side again, giving 768 per token.
+
+    **Say it:** `(2, 12, 10, 10)` is "two by twelve by ten by ten": batch, heads, query position, key position.
+
+    **Step by step**, every tensor, with $d_k = 768 / 12 = 64$:
+
+    | Tensor | Shape |
+    | --- | --- |
+    | input `x` | `(2, 10, 768)` |
+    | `q`, `k`, `v` after the projections | `(2, 10, 768)` each |
+    | split into heads: `q.view(2, 10, 12, 64).transpose(1, 2)` | `(2, 12, 10, 64)` |
+    | scores `q @ k.transpose(-2, -1)`, then weights | `(2, 12, 10, 10)` |
+    | `weights @ v` | `(2, 12, 10, 64)` |
+    | heads put back side by side | `(2, 10, 768)` |
+    | after $W_O$ | `(2, 10, 768)` |
+
+    **Why the others are tempting:**
+
+    - `(2, 12, 10, 64)` is the shape of `q` or of `weights @ v`, not of the weights, which pair positions with positions.
+    - `(2, 10, 10)` and `(2, 10, 64)` describe a single head; the 12 heads are missing.
+    - `(2, 12, 64, 64)` comes from $Q^\top K$, the transpose on the wrong side, and the last output forgets to merge the heads.

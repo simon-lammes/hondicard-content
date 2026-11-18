@@ -1,0 +1,29 @@
+id: b021a187-1709-4b32-b8b2-ae5dd572d0b2
+type: flashcard
+stage: mastery
+content:
+  front: Why can one forward pass over a text of 1,024 tokens train a GPT on 1,024 next-token predictions at once, without any of them cheating?
+  back: 'The causal mask makes each position''s output depend only on the tokens up to it'
+  explanation: |-
+    **In plain words:** with the mask, the output at position $t$ is exactly what the model would compute if the text ended at $t$. So one pass holds 1,024 honest predictions side by side, one for every prefix of the text, computed together in big matrix products instead of in 1,024 separate runs.
+
+    **Say it:** $\frac{n(n+1)}{2}$ is "n times n plus one, over two".
+
+    **Step by step**, the separate runs that one pass over *the cat sat on* replaces:
+
+    | Separate run | Its input | Same as position |
+    | --- | --- | --- |
+    | 1 | *the* | 1 |
+    | 2 | *the cat* | 2 |
+    | 3 | *the cat sat* | 3 |
+    | 4 | *the cat sat on* | 4 |
+
+    1. Separate runs would process $1 + 2 + 3 + 4 = 10$ positions; the one pass processes 4.
+    2. For 1,024 tokens: $\frac{1024 \cdot 1025}{2} = 524{,}800$ positions against $1{,}024$.
+    3. Every part of the model respects the prefix: layer norms and MLPs work per position, and attention is masked.
+
+    **Why it matters:** this, and having no step-by-step recurrence, is why transformers train far more efficiently on GPUs than recurrent networks, which must walk through a text one position after another.
+
+    **Watch out:** a single leak, such as a broken mask, lets positions see their answers. The loss then looks wonderful and the model is useless.
+
+    > 🔙 **Refresher:** the causal mask lets each position attend only to itself and to earlier positions.

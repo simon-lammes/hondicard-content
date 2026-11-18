@@ -1,0 +1,26 @@
+id: 5e1f08e8-d4e5-4ef1-8bf6-18ac4f13dd0d
+type: flashcard
+content:
+  front: How does a recurrent language model turn its hidden state $\mathbf{h}_t$ into a prediction for the next token?
+  back: '$\mathrm{softmax}(W_{\text{out}}\,\mathbf{h}_t + \mathbf{b}_{\text{out}})$'
+  explanation: |-
+    **In plain words:** after each token, a linear layer gives every vocabulary token a score computed from the hidden state, and softmax turns the scores into probabilities. The prediction sees nothing but $\mathbf{h}_t$, so everything the model needs about the text so far has to be in it.
+
+    **Say it:** "softmax of W out times h t, plus b out". $p_\theta(x_{t+1} \mid x_{\le t})$ is "p theta of x t plus one, given x up to t".
+
+    **Step by step**, a model reading *I like*:
+
+    1. It reads *I* and computes $\mathbf{h}_1$, from which it predicts token 2.
+    2. It reads *like* and computes $\mathbf{h}_2$, from which it predicts token 3.
+    3. $W_{\text{out}}\mathbf{h}_2 + \mathbf{b}_{\text{out}}$ gives one logit per vocabulary token, say *tea* $2$, *cake* $1$, *rain* $0$.
+    4. Softmax turns them into about $0.67$, $0.24$ and $0.09$ (rounded).
+
+    **Reading the formula:**
+
+    - $\mathbf{h}_t$: the hidden state after token $t$, $d_h$ numbers.
+    - $W_{\text{out}}$: one row per vocabulary token, shape $\lvert V \rvert \times d_h$.
+    - $\mathbf{b}_{\text{out}}$: one bias per vocabulary token.
+
+    **Why it matters:** this is next-token prediction, $p_\theta(x_{t+1} \mid x_{\le t})$, trained with cross-entropy exactly as a GPT is. Only the machinery that builds the summary differs.
+
+    > 🔙 **Refresher:** softmax turns logits $z_i$ into probabilities $\frac{e^{z_i}}{\sum_j e^{z_j}}$. $\lvert V \rvert$ is the vocabulary size.

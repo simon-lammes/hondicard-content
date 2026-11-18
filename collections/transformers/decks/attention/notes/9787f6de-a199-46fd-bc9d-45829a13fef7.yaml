@@ -1,0 +1,38 @@
+id: 9787f6de-a199-46fd-bc9d-45829a13fef7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Token 1 of a text should influence the prediction at token 100. Through how many steps must the information, and the gradient on its way back, pass in an RNN, and in one attention layer?
+  choices:
+    - text: 'RNN: 99 hidden-state updates; attention: 1 direct step'
+      isCorrect: true
+    - text: 'Both: 99 steps'
+      isCorrect: false
+    - text: 'RNN: 1 step; attention: 99 steps'
+      isCorrect: false
+    - text: 'RNN: 99 steps; attention: $100 \times 100$ steps'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** an RNN passes information along a chain, one hidden state to the next. Attention connects position 100 to position 1 directly: the weight $a_{100,1}$ multiplies $\mathbf{v}_1$ once.
+
+    **Say it:** $a_{100,1}$ is "a one hundred, one", the weight token 100 gives token 1.
+
+    **Step by step**, if each RNN step scaled the gradient by $0.9$ (rounded):
+
+    | | Steps | Gradient factor |
+    | --- | --- | --- |
+    | RNN | 99 | $0.9^{99} \approx 0.00003$ |
+    | one attention layer | 1 | $a_{100,1}$, set by learned scores |
+
+    **Why it matters:** short paths make long-range patterns learnable. This, together with processing all positions at once, is a main reason attention replaced recurrence.
+
+    **Watch out:** a short path is an opportunity, not a guarantee. Whether token 100 really looks at token 1 depends on what the scores learn.
+
+    **Why the others are tempting:**
+
+    - "Both 99": the position numbers suggest a distance, but attention has no chain to walk.
+    - The reversed option swaps the two designs.
+    - $100 \times 100$ counts all the scores of the layer, not the path between two tokens.
+
+    > 🔙 **Refresher:** an RNN's gradient back through $k$ steps is a product of $k$ local factors, and it vanishes when they are below 1.

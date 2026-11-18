@@ -1,0 +1,24 @@
+id: 3b8548b5-993c-4b05-820d-e8041c1e6abe
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A keyboard app suggests the next word using only the one word you typed last, based on how often each word followed it in a large text. What kind of language model is that?
+  back: 'A *bigram* model'
+  explanation: |-
+    **In plain words:** a bigram model predicts each word from the single word before it, by counting: after *good*, how often did *morning*, *night* or *idea* come next? An *n-gram* model looks at the last $n - 1$ words; a bigram model is the case $n = 2$, a trigram model $n = 3$.
+
+    **Say it:** "bigram" is "bye-gram", a pair of words. $n - 1$ is "n minus one".
+
+    **Step by step**, with made-up counts after *good*:
+
+    | Next word | Times after *good* | Estimated probability |
+    | --- | --- | --- |
+    | morning | 50 | $\frac{50}{100} = 0.5$ |
+    | night | 30 | $\frac{30}{100} = 0.3$ |
+    | idea | 20 | $\frac{20}{100} = 0.2$ |
+    | **total** | **100** | **1** |
+
+    **Why it exists:** counting is cheap, and it needs no training beyond the counting. N-gram models were the standard language models for decades, before neural networks took over.
+
+    **Watch out:** "only the last word" is the weakness. After *I'm off to bed, good* it suggests *morning* just as readily as *night*, because it has already forgotten *bed*.

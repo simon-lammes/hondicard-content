@@ -1,0 +1,42 @@
+id: c27b66d0-3a44-4477-96e2-ea3c6e09ea51
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A transformer block with **no causal mask** gets token vectors with **no positional information**. You feed it the vectors of the tokens A, B, C in that order, and then in the order C, A, B. How do the two outputs relate?
+  choices:
+    - text: The same three output vectors, reordered the same way; A's output is unchanged wherever A sits
+      isCorrect: true
+    - text: All three outputs change, because every token now has different neighbours
+      isCorrect: false
+    - text: Only C's output changes, because C moved the furthest
+      isCorrect: false
+    - text: The outputs are identical row by row, whatever order the tokens come in
+      isCorrect: false
+  explanation: |-
+    **In plain words:** every step of such a block treats the positions as an unordered set. Layer norm, the MLP and the additions work on each position alone; attention takes a weighted sum over all positions, and a sum ignores order. Shuffle the inputs, and the outputs shuffle the same way.
+
+    **Say it:** $\sum_j w_j \mathbf{v}_j$ is "the sum over j of w j times v j".
+
+    **Step by step:**
+
+    | Order fed in | Row 1 | Row 2 | Row 3 |
+    | --- | --- | --- | --- |
+    | A, B, C | out(A) | out(B) | out(C) |
+    | C, A, B | out(C) | out(A) | out(B) |
+
+    1. A's vector is the same in both inputs.
+    2. Its query meets the same three keys, so its weights and weighted sum are the same.
+    3. Its MLP and additions see the same numbers: out(A) is unchanged, only in another row.
+
+    **Why it matters:** this is what breaks without positions: *dog bites man* and *man bites dog* look the same, and stacking blocks cannot help, since each block behaves this way.
+
+    **Watch out:** a causal mask partly breaks the symmetry: A in row 1 sees only itself, in row 2 it sees C too.
+
+    **Why the others are tempting:**
+
+    - Without positions there is no "next to": every token sees all the others either way.
+    - How far a token moved cannot matter when nothing records where it is.
+    - Each row's output follows the token in it, not the row number.
+
+    > 🔙 **Refresher:** attention's output at a position is $\sum_j w_j \mathbf{v}_j$, a weighted sum over the positions it sees.

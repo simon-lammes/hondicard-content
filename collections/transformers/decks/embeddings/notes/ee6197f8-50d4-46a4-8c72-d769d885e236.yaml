@@ -1,0 +1,24 @@
+id: ee6197f8-50d4-46a4-8c72-d769d885e236
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Where do the numbers in a language model's embedding table come from?
+  back: 'They start random and are learned in training, like every other weight'
+  explanation: |-
+    **In plain words:** nobody writes embeddings by hand. The table starts filled with random numbers, and gradient descent adjusts its rows, step after step, in whatever direction lowers the loss.
+
+    **Step by step**, one training step on the text *the cat sat*:
+
+    1. The ids look up their rows, and the rest of the network predicts each next token from them.
+    2. The loss measures how badly those predictions missed.
+    3. Backpropagation works out how each number in the rows that were used should move to lower the loss.
+    4. Gradient descent nudges those rows a little.
+
+    After many steps, the rows of tokens that are used in similar ways have drifted to similar values.
+
+    **Why it exists:** hand-made features ("is it an animal?", "is it plural?") would never cover everything a model needs, and nobody knows the right list. Learning them from data finds whatever helps prediction.
+
+    **Watch out:** the embedding table *is* a layer of weights, not a separate preparation step. In PyTorch it is `nn.Embedding`, whose numbers sit in `emb.weight` and receive gradients like any other parameter.
+
+    > 🔙 **Refresher:** gradient descent moves every parameter a small step in the direction that lowers the loss, and backpropagation computes that direction for all parameters at once.

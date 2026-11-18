@@ -1,0 +1,27 @@
+id: 7c351444-26f0-4254-82d9-d1b8546ba88a
+type: flashcard
+stage: warmUp
+content:
+  front: A GPT is trained to predict the next token. Where do its training labels come from?
+  back: 'From the text itself, shifted by one token'
+  explanation: |-
+    **In plain words:** nobody labels anything. The token that actually comes next in the text *is* the label for the position before it. Learning from data that labels itself like this is called *self-supervised* learning.
+
+    **Step by step**, a text with the token ids $5, 9, 2, 7, 3$:
+
+    | Position | Input token | Label: the next token |
+    | --- | --- | --- |
+    | 1 | $5$ | $9$ |
+    | 2 | $9$ | $2$ |
+    | 3 | $2$ | $7$ |
+    | 4 | $7$ | $3$ |
+
+    1. The input is every token but the last: $5, 9, 2, 7$.
+    2. The labels are every token but the first: $9, 2, 7, 3$.
+    3. Five tokens of text give four input–label pairs.
+
+    **Why it matters:** any text is training data: books, websites, code. No human has to write labels, which is what makes training on trillions of tokens possible.
+
+    **Where you'll meet it again:** *Pretraining* is exactly this, on web-scale text. *Instruction tuning and alignment* later adds data that people did write on purpose.
+
+    > 🔙 **Refresher:** next-token prediction is a classification: the classes are the tokens of the vocabulary, and the right class is the token that came next.

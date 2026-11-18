@@ -1,0 +1,26 @@
+id: 1ab54f53-4377-4d19-a347-671db1fc79f2
+type: flashcard
+stage: warmUp
+content:
+  front: A GPT reads a text of 5 tokens in one forward pass. How many next-token distributions does it output?
+  back: '5, one per position'
+  explanation: |-
+    **In plain words:** every position predicts the token that follows it. Position 1 predicts token 2, position 2 predicts token 3, and position 5 predicts a sixth token that the text does not have yet.
+
+    **Say it:** $p_\theta(x_{t+1} \mid x_{\le t})$ is "p theta of x t plus one given x up to t": the model's probability for the next token, given everything so far.
+
+    **Step by step**, the text *the cat sat on the*:
+
+    | Position | Has seen | Predicts |
+    | --- | --- | --- |
+    | 1 | *the* | the 2nd token |
+    | 2 | *the cat* | the 3rd token |
+    | 3 | *the cat sat* | the 4th token |
+    | 4 | *the cat sat on* | the 5th token |
+    | 5 | *the cat sat on the* | the 6th token |
+
+    In training, the text is one token longer than the input, so all five guesses can be checked against the real next token. In generation, only the last one matters: it proposes the token to append.
+
+    **Why it matters:** one forward pass yields as many training examples as there are positions. That is a big part of why GPTs train so efficiently.
+
+    > 🔙 **Refresher:** a language model scores a text token by token with the chain rule of probability: $P(x_1, x_2, x_3) = P(x_1)\,P(x_2 \mid x_1)\,P(x_3 \mid x_1, x_2)$.

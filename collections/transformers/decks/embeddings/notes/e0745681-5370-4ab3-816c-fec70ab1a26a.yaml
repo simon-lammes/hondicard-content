@@ -1,0 +1,24 @@
+id: e0745681-5370-4ab3-816c-fec70ab1a26a
+type: flashcard
+content:
+  front: |-
+    Made-up embeddings: *king* $= (0.9, 0.7)$, *man* $= (0.1, 0.8)$, *woman* $= (0.1, -0.7)$, *queen* $= (0.8, -0.8)$. Compute *king* − *man* + *woman*. Which of the four words is it closest to?
+  back: '$(0.9, -0.8)$, closest to *queen*'
+  explanation: |-
+    **In plain words:** in some trained embeddings, the *difference* between two vectors acts like a direction with a meaning. The step from *man* to *woman* is roughly the same as the step from *king* to *queen*. So starting at *king*, taking away *man* and adding *woman* lands near *queen*.
+
+    **Say it:** $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}}$ is "v king minus v man plus v woman", where $\mathbf{v}_{\text{king}}$ is the vector of *king*.
+
+    **Step by step**, entry by entry:
+
+    | Step | 1st entry | 2nd entry |
+    | --- | --- | --- |
+    | start at king | $0.9$ | $0.7$ |
+    | minus man | $0.9 - 0.1 = 0.8$ | $0.7 - 0.8 = -0.1$ |
+    | plus woman | $0.8 + 0.1 = 0.9$ | $-0.1 - 0.7 = -0.8$ |
+
+    Distances from $(0.9, -0.8)$, rounded to two decimals: *queen* $0.10$, *woman* $0.81$, *king* $1.50$, *man* $1.79$.
+
+    **Why it matters:** with the word2vec embeddings of 2013, this kind of arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
+
+    **Watch out:** these toy numbers were chosen to work. In real embeddings the result is only *near* *queen*, the search usually skips *king*, *man* and *woman* themselves (otherwise *king* often comes out on top), and many relations work far less reliably.

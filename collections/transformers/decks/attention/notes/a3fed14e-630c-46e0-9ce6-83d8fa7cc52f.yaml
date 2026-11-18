@@ -1,0 +1,32 @@
+id: a3fed14e-630c-46e0-9ce6-83d8fa7cc52f
+type: flashcard
+content:
+  front: For a text of 4 tokens, which entries of the $4 \times 4$ score matrix does a causal mask hide?
+  back: 'Every entry above the diagonal, where $j > i$'
+  explanation: |-
+    **In plain words:** row $i$ belongs to the token doing the looking, column $j$ to the token looked at. A token may look at itself and at everything before it, so it is the later columns, those to the right of the diagonal, that are hidden.
+
+    **Say it:** $j > i$ is "j greater than i": the key's position comes after the query's.
+
+    **Step by step:**
+
+    | Query $i$ | Key 1 | Key 2 | Key 3 | Key 4 |
+    | --- | --- | --- | --- | --- |
+    | 1 | seen | hidden | hidden | hidden |
+    | 2 | seen | seen | hidden | hidden |
+    | 3 | seen | seen | seen | hidden |
+    | 4 | seen | seen | seen | seen |
+
+    6 of the 16 entries are hidden and 10 are seen: in general $\frac{n(n+1)}{2}$ are seen, "n times n plus one, over two".
+
+    In PyTorch:
+
+    ```python
+    mask = torch.triu(torch.ones(4, 4, dtype=torch.bool), diagonal=1)  # (4, 4), True above the diagonal
+    ```
+
+    `triu` keeps the *upper triangle*; `diagonal=1` starts it one step right of the diagonal, so the diagonal itself stays visible.
+
+    **Where you'll meet it again:** in *GPT end to end*, this pattern is why a single forward pass trains on every position of a text.
+
+    **Watch out:** the diagonal itself is not hidden. At position $i$ the model predicts token $i + 1$, so seeing token $i$ gives nothing away.

@@ -1,0 +1,24 @@
+id: e6b426ef-6d25-4256-9eb1-8e5d6019277a
+type: flashcard
+content:
+  front: An RNN reads a 10-token text, then a 1,000-token text. How many hidden-to-hidden weight matrices $W_h$ does it use for each?
+  back: 'One, the same for both'
+  explanation: |-
+    **In plain words:** an RNN applies the same step at every position, with the same weights. A longer text means running that step more often, not adding weights.
+
+    **Say it:** $W_h$ is "W h", the matrix that mixes the old hidden state.
+
+    **Step by step**, all the parameters of an RNN with input size $d_{\text{in}} = 3$ and hidden size $d_h = 4$:
+
+    | Part | Shape | Numbers |
+    | --- | --- | --- |
+    | $W_h$ | $4 \times 4$ | $16$ |
+    | $W_x$ | $4 \times 3$ | $12$ |
+    | $\mathbf{b}$ | $4$ | $4$ |
+    | **total** | | **32**, for any text length |
+
+    **Why it exists:** sharing buys three things at once. The network can read texts of any length. What it learns about *cat* at position 2 applies at position 700 too. And the parameter count does not grow with the text.
+
+    **Watch out:** shared weights do not mean the same output for the same token. The hidden state differs at every step, so *bank* after *river* and *bank* after *money* are processed differently.
+
+    **Where you'll meet it again:** a transformer shares its weights across positions as well: every token passes through the same weight matrices in each layer.

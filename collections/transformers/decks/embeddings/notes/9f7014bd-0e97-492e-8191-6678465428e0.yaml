@@ -1,0 +1,35 @@
+id: 9f7014bd-0e97-492e-8191-6678465428e0
+type: cloze
+content:
+  text: |-
+    The embedding table $E$ has shape {{c1::$\lvert V \rvert \times d_{\text{model} }$}}: one row per vocabulary token.
+
+    For the one-hot vector $\mathbf{x}$ of a token, its embedding is $\mathbf{e} =$ {{c2::$\mathbf{x}^\top E$}}.
+  gaps:
+    - number: 1
+      hint: rows × columns
+  explanation: |-
+    **In plain words:** rows count tokens, columns count the numbers per token. A one-hot vector holds a single 1, so multiplying it into $E$ selects exactly one row.
+
+    **Say it:** $\lvert V \rvert \times d_{\text{model}}$ is "the size of V by d model". $\mathbf{x}^\top E$ is "x transpose E".
+
+    **Reading the formula:**
+
+    - $\lvert V \rvert$: the vocabulary size, the number of tokens.
+    - $d_{\text{model}}$: the embedding dimension, the length of each token's vector.
+    - $\mathbf{x}$: the one-hot column vector, with $\lvert V \rvert$ entries; $^\top$ turns it into a row.
+    - $\mathbf{e}$: the embedding, $d_{\text{model}}$ numbers.
+
+    **Step by step**, the shapes in GPT-2's smallest model:
+
+    | Thing | Shape |
+    | --- | --- |
+    | $\mathbf{x}^\top$ | $1 \times 50{,}257$ |
+    | $E$ | $50{,}257 \times 768$ |
+    | $\mathbf{e} = \mathbf{x}^\top E$ | $1 \times 768$ |
+
+    The two inner $50{,}257$s match and disappear.
+
+    **Watch out:** some texts store the table the other way round, $d_{\text{model}} \times \lvert V \rvert$, and pick a *column* with $E\mathbf{x}$. Same idea; check the shape before multiplying.
+
+    **Where you'll meet it again:** for a whole text, the one-hot vectors stack as the rows of a matrix $X$, and $XE$ embeds every token at once.

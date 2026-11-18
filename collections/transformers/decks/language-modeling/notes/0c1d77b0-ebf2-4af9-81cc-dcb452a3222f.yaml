@@ -1,0 +1,39 @@
+id: 0c1d77b0-ebf2-4af9-81cc-dcb452a3222f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model's losses on the 3 tokens of a text are $0.5$, $1.0$ and $1.5$ nats. What probability does it give the whole text?
+  choices:
+    - text: '$e^{-3} \approx 0.05$'
+      isCorrect: true
+    - text: '$0.5 \cdot 1.0 \cdot 1.5 = 0.75$'
+      isCorrect: false
+    - text: '$e^{-1} \approx 0.37$'
+      isCorrect: false
+    - text: '$e^{3} \approx 20$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** each loss is a surprise, $-\log p$. Surprises add up over a text just as probabilities multiply. So add the losses, then undo the minus log.
+
+    **Say it:** $e^{-3}$ is "e to the minus three".
+
+    **Step by step**, with $\log$ the natural log and probabilities rounded to three decimals:
+
+    | Token | Loss $-\log p$ | Probability $p = e^{-\text{loss}}$ |
+    | --- | --- | --- |
+    | 1 | $0.5$ | $0.607$ |
+    | 2 | $1.0$ | $0.368$ |
+    | 3 | $1.5$ | $0.223$ |
+
+    1. Total surprise: $0.5 + 1.0 + 1.5 = 3.0$.
+    2. Probability of the text: $e^{-3.0} \approx 0.0498$.
+    3. Check with the chain rule: $0.607 \cdot 0.368 \cdot 0.223 \approx 0.0498$.
+
+    **Why the others are tempting:**
+
+    - $0.75$ multiplies the losses. Probabilities multiply; their logs, and so the losses, add.
+    - $e^{-1}$ uses the *average* loss, $1.0$. That gives the typical probability per token, not the probability of all three together.
+    - $e^{3}$ drops the minus sign, and no probability can exceed 1.
+
+    > 🔙 **Refresher:** by the chain rule, a text's probability is the product of its next-token probabilities, and the log of a product is the sum of the logs.

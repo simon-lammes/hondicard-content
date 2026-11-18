@@ -1,0 +1,35 @@
+id: 6fce9fe3-8078-4fa9-82f8-f842c48f6cc3
+type: quiz
+stage: mastery
+content:
+  question: |-
+    You build a GPT whose blocks keep their MLPs, layer norms and residual connections but have **no attention**, and train it to predict the next token. What can its prediction at a position depend on?
+  choices:
+    - text: Only the token at that position, and the position itself
+      isCorrect: true
+    - text: The whole text before it, carried along by the residual stream
+      isCorrect: false
+    - text: Nothing at all; it predicts the same distribution at every position
+      isCorrect: false
+    - text: The whole text, because each MLP sees the full sequence
+      isCorrect: false
+  explanation: |-
+    **In plain words:** every remaining part works on each position alone, so the output at a position depends only on what entered there: its token's embedding plus its position vector. The model can only learn "after this token, at this place, what usually follows?": essentially a *bigram* model.
+
+    **Say it:** $p_\theta(x_{t+1} \mid x_t)$ is "p theta of x t plus one given x t": a prediction from the current token alone.
+
+    **Step by step**, two texts, *I like green* and *We ate green*:
+
+    1. At *green*, both inputs are the same token at the same position, 2 (counting from 0).
+    2. Layer norms, MLPs and additions see identical numbers in both.
+    3. So both get the same next-token distribution, although *tea* fits one text and *beans* the other.
+
+    **Why it matters:** attention is the only part of a transformer that moves information between positions. Without it, a deep network has the memory of an n-gram model from *Language modeling*.
+
+    **Why the others are tempting:**
+
+    - The residual stream runs *up* through the blocks at one position, never sideways to other positions.
+    - The predictions do differ: different tokens give different inputs, and so different outputs.
+    - The MLP runs on each position separately.
+
+    > 🔙 **Refresher:** a bigram model predicts the next token from the previous one alone; an n-gram model from the previous $n - 1$.

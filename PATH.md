@@ -67,8 +67,11 @@ Use these everywhere, and define each symbol again in the note that uses it.
 | Pre-activation, activation function | $z$, $\phi$ | $\mathbf{h} = \phi(W\mathbf{x} + \mathbf{b})$ |
 | Temperature | $T$ | $\mathrm{softmax}(\mathbf{z} / T)$ |
 | Number of tokens in a text | $n$ (some maths notes use $T$; never both in one note) | $\sum_{t=1}^{n}$ |
+| Embedding table | $E$, shape $\lvert V \rvert \times d_{\text{model}}$; a lookup is one row, $\mathbf{x}^\top E$ for a one-hot $\mathbf{x}$ | |
+| Recurrent network | hidden state $\mathbf{h}_t$, weights $W_h$, $W_x$, size $d_h$, elementwise product $\odot$ | $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t)$ |
+| Attention | weights $a_{ij}$ (row $i$ looks at column $j$), output projection $W_O$, value size $d_v$ | |
 | Tensor shapes | code font, named axes | `(batch, seq, d_model)` |
-| Model sizes | $d_{\text{model}}$, $d_k$, $n_{\text{heads}}$, $n_{\text{layers}}$, $\lvert V \rvert$ for vocabulary size | |
+| Model sizes | $d_{\text{model}}$, $d_k$, $n_{\text{heads}}$, $n_{\text{layers}}$, $\lvert V \rvert$ for vocabulary size (always with bars, so it never reads as the value matrix $V$) | |
 
 ## Shared topics
 
@@ -77,6 +80,8 @@ Some ideas recur on purpose; each deck takes its own angle and refers back to th
 - **Vanishing gradients.** *Gradients* shows why a product of many factors below 1 shrinks;
   *Backpropagation* shows it happening through stacked sigmoids; *Training deep networks* owns the
   fixes (initialisation, ReLU-family activations, residual connections, normalisation, clipping).
+- **Perplexity.** *Language modeling* owns it (exponentiated average loss); *Evaluating LLMs* refers
+  back and adds what it cannot tell you.
 - **Softmax and cross-entropy.** *Surprise, entropy and cross-entropy* owns the loss;
   *Linear models and softmax* owns softmax, temperature and the classifier view; the LLM decks
   only refer back.

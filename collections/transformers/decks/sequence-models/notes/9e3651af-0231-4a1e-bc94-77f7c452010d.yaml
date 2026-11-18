@@ -1,0 +1,35 @@
+id: 9e3651af-0231-4a1e-bc94-77f7c452010d
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An RNN and a transformer of similar size are trained on the same GPU with texts of 2,000 tokens. The RNN takes far longer per text. What is the main reason?
+  choices:
+    - text: 'Its 2,000 steps must run one after another, so the GPU gets many small products instead of a few big ones'
+      isCorrect: true
+    - text: 'It has far more parameters, because it needs weights for each of the 2,000 positions'
+      isCorrect: false
+    - text: 'Backpropagation does not work through a loop, so an RNN must be trained by trial and error'
+      isCorrect: false
+    - text: 'Its tanh is much slower to compute than the softmax of attention'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the cost is not in how much arithmetic there is but in how it is scheduled. Each RNN step needs the previous hidden state, so a GPU built for thousands of simultaneous multiplications spends most of its time waiting for the chain.
+
+    **Step by step**, one layer and one text:
+
+    | | RNN | Transformer |
+    | --- | --- | --- |
+    | matrix products | 2,000 small ones | a few big ones |
+    | must they wait for each other? | yes, each for the last | no |
+    | positions handled at once | 1 | 2,000 |
+
+    **Why it matters:** "can train on more data in the same time" turned out to matter enormously as models grew, which is widely seen as a main reason transformers took over.
+
+    **Why the others are tempting:**
+
+    - Parameters: an RNN shares one set of weights across all steps, so its parameter count does not depend on the length.
+    - Backpropagation: unrolled over time, an RNN is an ordinary deep network, and *backpropagation through time* trains it.
+    - tanh versus softmax: both are cheap entry-by-entry operations. The time goes into matrix products and into waiting.
+
+    > 🔙 **Refresher:** an RNN computes $\mathbf{h}_t$ from $\mathbf{h}_{t-1}$, so step $t$ cannot start before step $t - 1$ ends.

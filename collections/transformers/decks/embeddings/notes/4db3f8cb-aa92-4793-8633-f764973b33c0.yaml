@@ -1,0 +1,27 @@
+id: 4db3f8cb-aa92-4793-8633-f764973b33c0
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A network could take a token's id, say 7, as a single input number. What goes wrong?
+  back: 'It treats ids as amounts, as if id 8 were "a bit more" than id 7'
+  explanation: |-
+    **In plain words:** a network computes with amounts: it multiplies and adds. Fed a bare id, it would read token 8 as slightly more than token 7 and token 4,012 as far more, although ids are only positions in a list. And one number has no room to describe the many ways tokens differ.
+
+    **Say it:** $0.1 \cdot \text{id}$ is "zero point one times the id".
+
+    **Step by step**, a neuron with weight $0.1$ reading made-up ids directly:
+
+    | Token | Id | What the neuron computes, $0.1 \cdot \text{id}$ |
+    | --- | --- | --- |
+    | ` cat` | 7 | $0.7$ |
+    | ` hug` | 8 | $0.8$ |
+    | ` kitten` | 4,012 | $401.2$ |
+
+    1. ` cat` and ` hug` look almost alike, only because their ids are neighbours.
+    2. ` kitten`, close in meaning to ` cat`, looks wildly different.
+    3. No choice of weight fixes this, because the order of the ids means nothing.
+
+    **Why it matters:** the input has to say *which* token without pretending that ids are sizes. One-hot vectors do that, and embeddings do it compactly; both come next in this deck.
+
+    > 🔙 **Refresher:** a token's id is its position in the tokenizer's vocabulary, and that position comes from the order in which the tokens were added, not from their meaning.

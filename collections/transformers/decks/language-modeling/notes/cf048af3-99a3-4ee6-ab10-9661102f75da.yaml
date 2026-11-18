@@ -1,0 +1,32 @@
+id: cf048af3-99a3-4ee6-ab10-9661102f75da
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Training lowers a model's loss from $3.00$ to $2.31$ nats per token. What happens to its perplexity?
+  choices:
+    - text: It roughly halves, from about 20 to about 10
+      isCorrect: true
+    - text: It falls by $0.69$, from about $20.09$ to about $19.40$
+      isCorrect: false
+    - text: It falls by about 23 %, the same share as the loss
+      isCorrect: false
+  explanation: |-
+    **In plain words:** perplexity is $e$ to the loss, so *subtracting* from the loss *divides* the perplexity. A drop of $\log 2 \approx 0.69$ nats halves it, wherever you start.
+
+    **Say it:** $e^{a - b} = \dfrac{e^{a}}{e^{b}}$ is "e to the a minus b equals e to the a over e to the b".
+
+    **Step by step**, with $\log$ the natural log:
+
+    1. Before: $e^{3.00} \approx 20.09$.
+    2. After: $e^{2.31} \approx 10.07$.
+    3. Ratio: $e^{3.00 - 2.31} = e^{0.69} \approx 2$, because $0.69 \approx \log 2$.
+
+    **Why it matters:** halving the perplexity is a big step: on average the model now hesitates between half as many tokens. Equal drops in loss always mean equal *factors* in perplexity.
+
+    **Why the others are tempting:**
+
+    - Subtracting $0.69$ from the perplexity treats it like the loss, but it lives on the exponentiated scale.
+    - 23 % is the relative drop of the loss, $\frac{0.69}{3.00}$. Percentages do not carry through $e^{x}$.
+
+    > 🔙 **Refresher:** perplexity is $e^{L}$, where $L$ is the average loss per token in nats.

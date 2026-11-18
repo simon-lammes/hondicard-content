@@ -1,0 +1,32 @@
+id: 66492a94-aa3b-42cc-ab70-35956d399d13
+type: quiz
+stage: mastery
+content:
+  question: In a causal self-attention head, what is the output at the first position of a text?
+  choices:
+    - text: 'Exactly the first token''s own value vector'
+      isCorrect: true
+    - text: 'A zero vector, since there is nothing earlier to look at'
+      isCorrect: false
+    - text: 'The average of all the value vectors'
+      isCorrect: false
+    - text: 'It depends on how well the first query matches the other keys'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the first token may look only at itself. A softmax over a single score gives that one score a weight of exactly 1, so the output is the first token's value, whatever its query and key are.
+
+    **Say it:** $\mathbf{o}_1 = \mathbf{v}_1$ is "o one equals v one".
+
+    **Step by step:**
+
+    1. Row 1 of the scores is $(s_{11}, -\infty, -\infty, \ldots)$, where $s_{11}$ is the first token's score with itself.
+    2. Softmax: $e^{s_{11}} / e^{s_{11}} = 1$ for position 1, and $e^{-\infty} = 0$ for every other position.
+    3. Output: $1 \cdot \mathbf{v}_1 = \mathbf{v}_1$. In this deck's three-token example, *the* got exactly $(1, 0)$, its own value.
+
+    **Why it matters:** it is the simplest case of a general rule: under a causal mask, no output depends on any later token. That rule is what makes the KV cache possible.
+
+    **Why the others are tempting:**
+
+    - Zero vector: the diagonal is not masked. A token always sees itself.
+    - Average of all values: that would need equal weights *and* no mask.
+    - "Depends on the other keys" is true without a mask; with it, those keys get weight 0.

@@ -1,0 +1,25 @@
+id: ac0a38a6-319d-4507-a396-f2a069713296
+type: flashcard
+content:
+  front: GPT-2 small is generating, and its input has reached 1,024 tokens. Before predicting the next token, what must the loop do with the input?
+  back: 'Keep only the last 1,024 tokens'
+  explanation: |-
+    **In plain words:** GPT-2 learned one position vector for each of the positions 0 to 1,023, and no more. An input of 1,025 tokens would need a vector for position 1,024, and there is none. So the loop drops the oldest tokens and slides along the text, always reading the last 1,024.
+
+    **Say it:** `idx[:, -1024:]` is "idx, all texts, the last one thousand twenty-four tokens".
+
+    **Step by step:**
+
+    | Input length | Positions needed | All in the table? |
+    | --- | --- | --- |
+    | 1,024 | 0 to 1,023 | yes |
+    | 1,025 | 0 to 1,024 | no: row 1,024 does not exist |
+    | 1,025, cropped to the last 1,024 | 0 to 1,023 | yes |
+
+    Without the crop, `pos_emb(torch.arange(1025))` stops with an index error.
+
+    **Why it matters:** the context window is a hard limit. Whatever falls off the front no longer exists for the model: it cannot attend to it, however important it was.
+
+    **Watch out:** after a crop, every remaining token moves one position forward and gets a new position vector, so nothing computed earlier can be reused.
+
+    > 🔙 **Refresher:** GPT-2's learned position table has shape `(1024, 768)`, one row per position.

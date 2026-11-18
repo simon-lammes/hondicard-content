@@ -1,0 +1,45 @@
+id: 7c7592c4-85eb-4dca-aa8c-f8df1590164c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What does this print?
+
+    ```python
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    emb = nn.Embedding(3, 2)
+    ids = torch.tensor([2, 0])
+    x = F.one_hot(ids, num_classes=3).float()   # one-hot rows
+    print(torch.allclose(x @ emb.weight, emb(ids)))
+    ```
+  choices:
+    - text: '`True`: each one-hot row times the table picks out that token''s row'
+      isCorrect: true
+    - text: '`False`: the lookup uses learned numbers, the matrix product does not'
+      isCorrect: false
+    - text: 'An error: `emb.weight` has shape `(2, 3)`, which does not fit `x`'
+      isCorrect: false
+    - text: '`True`, but only because the table is still untrained'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the lookup and the one-hot product are two ways of computing the same thing. Multiplying a one-hot row into the table keeps one row of it and multiplies all the others by 0.
+
+    **Say it:** `x @ emb.weight` is "x matrix-multiplied by emb dot weight".
+
+    **Step by step:**
+
+    1. `x` holds the one-hot rows $(0, 0, 1)$ and $(1, 0, 0)$: shape `(2, 3)`.
+    2. `emb.weight` is the table, `(vocab, d_model)` = `(3, 2)`.
+    3. `x @ emb.weight`: $(2 \times 3)(3 \times 2) = (2 \times 2)$. Its first row is row 2 of the table, its second row is row 0.
+    4. `emb(ids)` looks up rows 2 and 0 directly: also `(2, 2)`, with the same numbers.
+
+    **Reading the code:** `F.one_hot(ids, num_classes=3)` builds the one-hot rows as whole numbers; `.float()` turns them into floats so they can be multiplied with the table. `torch.allclose` checks that two tensors agree up to rounding.
+
+    **Why the others are tempting:**
+
+    - The product uses the very same learned matrix, `emb.weight`, so both sides change together in training.
+    - `nn.Linear` stores its weight as `(out, in)`, but `nn.Embedding` stores `(vocab, d_model)`, which is exactly what `x @` needs.
+    - The equality holds for any numbers in the table, random or trained.

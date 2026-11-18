@@ -1,0 +1,44 @@
+id: 16e995f6-7115-4fc1-b374-fcbf4ea3612c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    GPT-2 small: vocabulary $\lvert V \rvert = 50{,}257$, context 1,024, $d_{\text{model}} = 768$, 12 blocks with an MLP 3,072 wide, biases in every linear layer except the output layer, which is tied to the token embedding table. How many parameters does it have in all?
+  choices:
+    - text: '124,439,808'
+      isCorrect: true
+    - text: '163,037,184'
+      isCorrect: false
+    - text: '85,054,464'
+      isCorrect: false
+    - text: '123,653,376'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** count station by station: two lookup tables, twelve identical-looking blocks, one final layer norm, and an output layer that costs nothing because it reuses the token table.
+
+    **Say it:** $12 \cdot 7{,}087{,}872$ is "twelve times the parameters of one block".
+
+    **Step by step:**
+
+    | Part | Calculation | Parameters |
+    | --- | --- | --- |
+    | token embeddings | $50{,}257 \cdot 768$ | $38{,}597{,}376$ |
+    | position vectors | $1{,}024 \cdot 768$ | $786{,}432$ |
+    | one block: 2 layer norms | $2 \cdot 2 \cdot 768$ | $3{,}072$ |
+    | one block: attention | $768 \cdot 2{,}304 + 2{,}304 + 768 \cdot 768 + 768$ | $2{,}362{,}368$ |
+    | one block: MLP | $768 \cdot 3{,}072 + 3{,}072 + 3{,}072 \cdot 768 + 768$ | $4{,}722{,}432$ |
+    | one block, total | | $7{,}087{,}872$ |
+    | 12 blocks | $12 \cdot 7{,}087{,}872$ | $85{,}054{,}464$ |
+    | final layer norm | $2 \cdot 768$ | $1{,}536$ |
+    | output layer | tied | $0$ |
+    | **total** | | **$124{,}439{,}808$** |
+
+    That is the "124M" in GPT-2 small's usual description. The 12 heads never appear: they split the attention matrices without adding any.
+
+    **Why the others are tempting:**
+
+    - $163{,}037{,}184$ gives the output layer its own $38{,}597{,}376$ weights, forgetting the tying.
+    - $85{,}054{,}464$ counts only the blocks, as if the embedding tables were not parameters.
+    - $123{,}653{,}376$ forgets the position table, which GPT-2 learns.
+
+    > 🔙 **Refresher:** a linear layer from $d_{\text{in}}$ to $d_{\text{out}}$ has $d_{\text{in}} d_{\text{out}} + d_{\text{out}}$ parameters; a layer norm over $d$ numbers has $2d$.

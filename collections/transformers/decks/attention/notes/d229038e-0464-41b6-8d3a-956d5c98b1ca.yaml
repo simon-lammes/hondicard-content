@@ -1,0 +1,23 @@
+id: d229038e-0464-41b6-8d3a-956d5c98b1ca
+type: flashcard
+content:
+  front: In attention, what is the job of a token's *key*, and what is the job of its *value*?
+  back: 'The key decides how much attention the token gets; the value is what it passes on'
+  explanation: |-
+    **In plain words:** keys are only ever compared with queries, to set the weights. Values are only ever averaged, using those weights. A key is the label on a box, the value is what is inside.
+
+    **Say it:** $\mathbf{q} \cdot \mathbf{k}_j$ is "q dot k j", the score of token $j$.
+
+    **Step by step**, one query $\mathbf{q} = (1, 0)$ and two tokens, without the scaling step for simplicity (rounded to two decimals):
+
+    | Change | Scores | Weights | Output |
+    | --- | --- | --- | --- |
+    | keys $(2, 0)$ and $(0, 2)$, values $(1, 0)$ and $(0, 1)$ | $2$, $0$ | $0.88$, $0.12$ | $(0.88, 0.12)$ |
+    | swap only the values | $2$, $0$ | $0.88$, $0.12$ | $(0.12, 0.88)$ |
+    | swap only the keys | $0$, $2$ | $0.12$, $0.88$ | $(0.12, 0.88)$ |
+
+    Swapping values leaves the weights alone and changes what is delivered. Swapping keys moves the weights.
+
+    **Why it exists:** if one vector did both jobs, a token would have to be *found* by the same numbers it *hands over*. Separate keys let a token advertise "I am the subject" while passing on rich information about what the subject is.
+
+    > 🔙 **Refresher:** softmax of the scores $(2, 0)$ is $\frac{e^2}{e^2 + 1} \approx 0.88$ and $\frac{1}{e^2 + 1} \approx 0.12$.

@@ -1,0 +1,27 @@
+id: d950e1a7-d08e-4f1a-b14e-f11f79f04b35
+type: flashcard
+content:
+  front: What do you get when you *unroll* a recurrent network over a 5-token text?
+  back: 'A 5-layer deep network whose layers all share the same weights'
+  explanation: |-
+    **In plain words:** draw one copy of the RNN step per token, each passing its hidden state on to the next. The loop becomes a chain, and the chain is a deep network with one layer per token.
+
+    **Step by step:**
+
+    | Copy | Takes in | Passes on |
+    | --- | --- | --- |
+    | 1 | $\mathbf{x}_1$ and $\mathbf{h}_0$ | $\mathbf{h}_1$ |
+    | 2 | $\mathbf{x}_2$ and $\mathbf{h}_1$ | $\mathbf{h}_2$ |
+    | 3 | $\mathbf{x}_3$ and $\mathbf{h}_2$ | $\mathbf{h}_3$ |
+    | 4 | $\mathbf{x}_4$ and $\mathbf{h}_3$ | $\mathbf{h}_4$ |
+    | 5 | $\mathbf{x}_5$ and $\mathbf{h}_4$ | $\mathbf{h}_5$ |
+
+    Every copy uses the same $W_h$, $W_x$ and $\mathbf{b}$.
+
+    **Say it:** $\mathbf{x}_1$ is "x one", the first token; $\mathbf{h}_0$ is "h zero", the empty starting state.
+
+    **Why it matters:** once unrolled, training is ordinary backpropagation through this deep network, called *backpropagation through time* (BPTT). Each shared weight receives the sum of the gradients from all its copies. And a 1,000-token text becomes a network 1,000 layers deep, with every problem such depth brings.
+
+    **Where you'll meet it again:** the next notes show the main one: gradients that shrink or blow up on their long way back.
+
+    > 🔙 **Refresher:** backpropagation sends the gradient of the loss backwards, layer by layer, multiplying local derivatives by the chain rule.

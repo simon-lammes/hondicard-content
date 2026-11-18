@@ -1,0 +1,21 @@
+id: de7b1127-f2c1-4e70-8c8a-cb359b46bc50
+type: flashcard
+content:
+  front: GPT-2 small runs 12 transformer blocks in a row. Do the 12 blocks share one set of weights?
+  back: 'No: each block has its own parameters'
+  explanation: |-
+    **In plain words:** the 12 blocks are built from the same blueprint, but each has its own numbers, and training turns each into something different. The same blueprint, 12 separately trained copies.
+
+    **Say it:** $12 \cdot 7{,}087{,}872$ is "twelve times seven million eighty-seven thousand eight hundred seventy-two".
+
+    **Step by step:**
+
+    1. One GPT-2 small block holds $7{,}087{,}872$ parameters.
+    2. Twelve separate blocks hold $12 \cdot 7{,}087{,}872 = 85{,}054{,}464$, about 68 % of the model's 124 million.
+    3. Shared weights would mean $7{,}087{,}872$ parameters, applied 12 times over.
+
+    **Why it matters:** separate weights let blocks specialise. Researchers studying trained models report that early blocks tend to handle more local, surface-level patterns and later blocks more abstract ones.
+
+    **Watch out:** sharing does happen in a transformer, but along the other axis. *Within* a block, every position uses the same weights: one MLP for all positions, one $W_Q$ for all queries. Across blocks, GPT-style models share nothing. Sharing across layers has been tried, for example in the ALBERT model, but it is not the usual design.
+
+    > 🔙 **Refresher:** a parameter is a number the model learns: a weight or a bias. $n_{\text{layers}}$ counts the blocks, 12 in GPT-2 small.

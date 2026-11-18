@@ -1,0 +1,24 @@
+id: 8eda07c3-0dab-4212-87ad-a3d3ba27e5cf
+type: flashcard
+content:
+  front: |-
+    GPT-2 small's attention sublayer has four $768 \times 768$ weight matrices, $W_Q$, $W_K$, $W_V$ and $W_O$, each with a bias vector of 768. How many parameters is that?
+  back: '$2{,}362{,}368$'
+  explanation: |-
+    **In plain words:** count four matrices and four bias vectors. The 12 heads change nothing in the count: they split the same 768 columns into 12 slices of 64 rather than adding matrices.
+
+    **Say it:** $4 d_{\text{model}}^2 + 4 d_{\text{model}}$ is "four d model squared plus four d model".
+
+    **Step by step** (GPT-2's code computes queries, keys and values with one combined $768 \times 2{,}304$ matrix):
+
+    | Part | Weights | Biases | Parameters |
+    | --- | --- | --- | --- |
+    | $W_Q$, $W_K$, $W_V$ together | $768 \cdot 2{,}304 = 1{,}769{,}472$ | $2{,}304$ | $1{,}771{,}776$ |
+    | $W_O$ | $768 \cdot 768 = 589{,}824$ | $768$ | $590{,}592$ |
+    | **total** | | | **$2{,}362{,}368$** |
+
+    **Why it matters:** that is exactly as many as the MLP's first layer ($768 \to 3{,}072$), and half of the MLP's $4{,}722{,}432$. So in each block the MLP holds about two thirds of the parameters, attention about one third.
+
+    **Watch out:** the scores, the softmax and the causal mask have no parameters at all. Only the four projections are learned.
+
+    > 🔙 **Refresher:** a layer from $d_{\text{in}}$ to $d_{\text{out}}$ numbers has $d_{\text{in}} \cdot d_{\text{out}}$ weights and $d_{\text{out}}$ biases.

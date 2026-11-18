@@ -1,0 +1,33 @@
+id: 8a0c82f3-23d6-4a77-8c78-a556adc52dc7
+type: flashcard
+content:
+  front: |-
+    In GPT-2 small, `tok_emb = nn.Embedding(50257, 768)` and `pos_emb = nn.Embedding(1024, 768)`:
+
+    ```python
+    tok = tok_emb(idx)                  # idx: token ids, shape (2, 4)
+    pos = pos_emb(torch.arange(4))      # positions 0, 1, 2, 3
+    x = tok + pos
+    ```
+
+    What shapes do `tok`, `pos` and `x` have?
+  back: '`(2, 4, 768)`, `(4, 768)` and `(2, 4, 768)`'
+  explanation: |-
+    **In plain words:** the token lookup gives one vector for every token of every text. The position lookup gives one vector per position, shared by all texts in the batch. PyTorch *broadcasts* the addition: it adds the same `(4, 768)` block to each of the 2 texts.
+
+    **Say it:** `torch.arange(4)` is "torch a-range four", the tensor `[0, 1, 2, 3]`.
+
+    **Step by step:**
+
+    1. Each of the $2 \cdot 4 = 8$ ids picks its row of the token table: `(2, 4, 768)`.
+    2. The ids 0 to 3 pick the first 4 rows of the position table: `(4, 768)`.
+    3. Broadcasting lines the shapes up from the right. `(4, 768)` matches the last two axes of `(2, 4, 768)`, and the missing batch axis is repeated.
+    4. So `x` is `(2, 4, 768)`, and the third token of both texts gets the same position vector, row 2.
+
+    **Reading the code:** `nn.Embedding(n, d)` is a learned table of $n$ rows of $d$ numbers; calling it with integer ids returns those rows.
+
+    **Why it matters:** position vectors depend on the position only, never on the text, so one set of rows serves the whole batch.
+
+    **Watch out:** code counts positions from 0. Position 1,023 is the last one GPT-2 small has a vector for.
+
+    > 🔙 **Refresher:** looking up row $i$ of an embedding table equals multiplying a one-hot vector for $i$ by the table.

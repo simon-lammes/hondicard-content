@@ -1,0 +1,25 @@
+id: d273fd59-51fb-4bd3-b2e5-397d46a3373f
+type: flashcard
+stage: warmUp
+content:
+  front: The attention weights that one token gives to all the positions it looks at add up to what?
+  back: '$1$'
+  explanation: |-
+    **In plain words:** attention turns a token's scores into weights with a softmax, and softmax always gives positive numbers that add up to 1. So the token's output is a *weighted average* of the values it looks at.
+
+    **Say it:** $\mathrm{softmax}(2, 1, 0)$ is "softmax of two, one, zero".
+
+    **Step by step**, one token with scores $2$, $1$, $0$ for three positions, rounded to two decimals:
+
+    | Position | Score | $e^{\text{score}}$ | Weight |
+    | --- | --- | --- | --- |
+    | 1 | $2$ | $7.39$ | $7.39 / 11.11 = 0.67$ |
+    | 2 | $1$ | $2.72$ | $2.72 / 11.11 = 0.24$ |
+    | 3 | $0$ | $1.00$ | $1.00 / 11.11 = 0.09$ |
+    | total | | $11.11$ | $1.00$ |
+
+    **Why it matters:** because the weights are positive and add up to 1, the output always lies between the smallest and the largest value in each entry. Attention *mixes* what it finds; it cannot amplify it.
+
+    **Watch out:** the weights a token *gives* add up to 1. The weights a token *receives* from all the others can add up to anything: a popular token may get a lot of attention, an ignored one almost none.
+
+    > 🔙 **Refresher:** softmax turns scores $z_i$ into $\frac{e^{z_i}}{\sum_j e^{z_j}}$: make each positive, then take its share of the total.

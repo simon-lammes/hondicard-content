@@ -1,0 +1,33 @@
+id: 6e4f577c-6349-4560-9c51-c52607cfd9bc
+type: cloze
+content:
+  text: |-
+    Scaled dot-product attention: $\mathrm{Attention}(Q, K, V) =$ {{c1::$\mathrm{softmax}\!\left(\dfrac{QK^\top}{\sqrt{d_k} }\right) V$}}.
+
+    For $n$ tokens, the matrix inside the softmax has shape {{c2::$n \times n$}}.
+  explanation: |-
+    **In plain words:** score every query against every key, scale the scores, turn each row into weights, and use them to average the values. Four steps, one line.
+
+    **Say it:** "attention of Q, K, V equals softmax of Q K transpose over the square root of d k, times V".
+
+    **Reading the formula:**
+
+    - $Q$: the queries, one row per token, $n \times d_k$.
+    - $K$: the keys, $n \times d_k$; $K^\top$ is $d_k \times n$.
+    - $QK^\top$: the scores, $n \times n$, entry $(i, j)$ being query $i$ dotted with key $j$.
+    - $\sqrt{d_k}$: the square root of the size of each query and key.
+    - $\mathrm{softmax}$: applied to each row separately, so each row of weights adds up to 1.
+    - $V$: the values, $n \times d_v$; usually $d_v = d_k$.
+
+    **Step by step**, the shapes:
+
+    | Step | Computes | Shape |
+    | --- | --- | --- |
+    | 1 | $QK^\top$ | $n \times n$ |
+    | 2 | divide by $\sqrt{d_k}$ | $n \times n$ |
+    | 3 | mask, if causal, then softmax per row | $n \times n$ |
+    | 4 | times $V$ | $n \times d_v$ |
+
+    **Why it exists:** every piece is a cheap, well-understood operation (matrix products and a softmax), so a GPU can do it for all tokens at once. The name and the formula come from *Attention Is All You Need* (2017).
+
+    **Watch out:** the mask goes in *before* the softmax, as $-\infty$ scores. It is not written in the formula, but a GPT always uses it.

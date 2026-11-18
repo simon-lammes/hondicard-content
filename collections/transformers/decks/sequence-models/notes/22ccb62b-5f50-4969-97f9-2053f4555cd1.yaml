@@ -1,0 +1,24 @@
+id: 22ccb62b-5f50-4969-97f9-2053f4555cd1
+type: flashcard
+stage: warmUp
+content:
+  front: In a recurrent network, what is the *hidden state* $\mathbf{h}_t$?
+  back: 'A vector summarising the tokens read up to step $t$'
+  explanation: |-
+    **In plain words:** the hidden state is the network's memory. It has the same size at every step, however many tokens came before, and each step replaces it with a new version built from the old one and the new token. It is called *hidden* because it is neither an input nor an output: it lives only inside the network.
+
+    **Say it:** $\mathbf{h}_t$ is "h t" or "h at time t", the state after step $t$. $\mathbf{h}_{t-1}$ is "h at t minus one", the state before it. $\mathbf{x}_t$, "x t", is the token read at step $t$, as a vector.
+
+    **Step by step**, reading *I like tea*:
+
+    | Step $t$ | Token $\mathbf{x}_t$ | New state $\mathbf{h}_t$ built from |
+    | --- | --- | --- |
+    | 1 | *I* | $\mathbf{h}_0$ (all zeros) and *I* |
+    | 2 | *like* | $\mathbf{h}_1$ and *like* |
+    | 3 | *tea* | $\mathbf{h}_2$ and *tea* |
+
+    $\mathbf{h}_3$ is all the network knows about the sentence. *I* reaches it only indirectly, through $\mathbf{h}_1$ and $\mathbf{h}_2$.
+
+    **Where you'll meet it again:** a GPT also keeps a vector for each position, but it keeps one for *every* token instead of a single one that is overwritten.
+
+    > 🔙 **Refresher:** a token enters a network as a vector of numbers, its *embedding*.

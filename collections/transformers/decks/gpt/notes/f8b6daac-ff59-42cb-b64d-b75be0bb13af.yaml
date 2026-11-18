@@ -1,0 +1,40 @@
+id: f8b6daac-ff59-42cb-b64d-b75be0bb13af
+type: flashcard
+content:
+  front: |-
+    ```python
+    @torch.no_grad()
+    def generate(model, idx, n_new):                # idx: (batch, seq) token ids
+        for _ in range(n_new):
+            logits = model(idx[:, -1024:])          # (batch, seq, vocab)
+            logits = logits[:, -1, :]               # (batch, vocab)
+            probs = torch.softmax(logits, dim=-1)   # (batch, vocab)
+            nxt = torch.multinomial(probs, num_samples=1)  # (batch, 1)
+            idx = torch.cat([idx, nxt], dim=1)      # (batch, seq + 1)
+        return idx
+    ```
+
+    Why does the loop keep only `logits[:, -1, :]`?
+  back: 'Only the last position predicts the token that comes next'
+  explanation: |-
+    **In plain words:** the model returns a distribution at every position, but the earlier ones predict tokens that are already in the text. Only the last position looks past the end, so only its distribution proposes a new token.
+
+    **Say it:** `logits[:, -1, :]` is "logits, all texts, last position, all tokens".
+
+    **Reading the code:**
+
+    - `@torch.no_grad()`: no gradients are needed to generate, which saves memory.
+    - `idx[:, -1024:]`: at most the last 1,024 tokens, GPT-2's context length.
+    - `model(...)`: one full forward pass, one row of logits per position.
+    - `logits[:, -1, :]`: the last position of each text.
+    - `torch.softmax(..., dim=-1)`: probabilities over the vocabulary.
+    - `torch.multinomial(probs, 1)`: draws one token id at random, each with its probability.
+    - `torch.cat(..., dim=1)`: appends it, so the next pass reads one more token.
+
+    **Step by step**, with the text *Once upon* (2 tokens): the model returns 2 rows of logits; the row of *upon* gives, say, *a*; the input becomes *Once upon a*, and the loop runs again.
+
+    **Watch out:** every pass recomputes all earlier positions, though their results have not changed. The *KV cache* avoids that.
+
+    **Where you'll meet it again:** *Inference and sampling* replaces the plain draw with greedy decoding, temperature, top-k and top-p.
+
+    > 🔙 **Refresher:** `dim=-1` means the last axis, here the vocabulary.

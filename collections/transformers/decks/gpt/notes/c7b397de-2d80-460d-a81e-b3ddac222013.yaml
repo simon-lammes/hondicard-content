@@ -1,0 +1,27 @@
+id: c7b397de-2d80-460d-a81e-b3ddac222013
+type: flashcard
+content:
+  front: While generating, a plain GPT loop reruns the whole text at every step. Which results of earlier positions can a *KV cache* keep, so they need not be recomputed?
+  back: 'Their keys and values, in every layer'
+  explanation: |-
+    **In plain words:** thanks to the causal mask, an earlier position never sees the tokens appended after it. So everything computed at that position, including its key and value in every block, comes out the same at every step. Keep them. The new token then computes only its own query, key and value, and attends to the stored keys and values of all earlier positions.
+
+    **Say it:** "KV" is "key-value"; $K$ and $V$ are the keys and values of attention.
+
+    **Step by step**, appending token 6 to a text of 5 tokens:
+
+    | | Without cache | With cache |
+    | --- | --- | --- |
+    | positions run through the blocks | 1 to 6 | only 6 |
+    | keys and values of positions 1 to 5 | computed again | read from the cache |
+    | what position 6 attends to | positions 1 to 6 | positions 1 to 6 |
+
+    The result is exactly the same; only the repeated work is gone.
+
+    **Why it matters:** generation gets much faster, because each new token costs about one position's worth of work in the blocks.
+
+    **Watch out:** queries are not cached: only the newest position's query is ever needed. And the cache only works because of the causal mask; with attention in both directions, old positions would change.
+
+    **Where you'll meet it again:** *Inference and sampling* covers what the cache costs in memory, and the split into *prefill* and *decode*.
+
+    > 🔙 **Refresher:** attention compares each position's query with the keys of the positions it may see, and averages their values.

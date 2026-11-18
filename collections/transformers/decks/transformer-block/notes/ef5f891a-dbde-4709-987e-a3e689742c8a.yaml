@@ -1,0 +1,34 @@
+id: ef5f891a-dbde-4709-987e-a3e689742c8a
+type: flashcard
+content:
+  front: |-
+    Inside GPT-2 small's attention sublayer, each position's query of 768 numbers is split among the 12 heads:
+
+    ```python
+    q = q.view(batch, seq, 12, 64).transpose(1, 2)
+    ```
+
+    What shape does `q` have afterwards?
+  back: '`(batch, 12, seq, 64)`'
+  explanation: |-
+    **In plain words:** the 768 numbers are cut into 12 slices of 64, one slice per head. Moving the head axis forward lets every head compute its own attention pattern in one batched matrix product, as if the heads were extra examples in the batch.
+
+    **Say it:** $d_k = d_{\text{model}} / n_{\text{heads}}$ is "d k equals d model over n heads": $768 / 12 = 64$.
+
+    **Step by step**, the shapes through the sublayer (keys and values are split the same way):
+
+    | Step | Shape |
+    | --- | --- |
+    | `q` from $W_Q$ | `(batch, seq, 768)` |
+    | `view`: cut 768 into 12 slices of 64 | `(batch, seq, 12, 64)` |
+    | `transpose(1, 2)`: swap the seq and head axes | `(batch, 12, seq, 64)` |
+    | scores, `q @ k.transpose(-2, -1)` | `(batch, 12, seq, seq)` |
+    | weights times `v` | `(batch, 12, seq, 64)` |
+    | swap back and join the heads | `(batch, seq, 768)` |
+    | output projection $W_O$ | `(batch, seq, 768)`, added to the stream |
+
+    **Why it matters:** the split costs no parameters. The same $768 \times 768$ matrices give 12 views, and each head can attend to different things: one to the previous token, another to the subject of the sentence.
+
+    **Watch out:** `k.transpose(-2, -1)` swaps the *last two* axes, which is $K^\top$ for every head at once.
+
+    > 🔙 **Refresher:** multi-head attention runs several smaller attention computations side by side and joins their outputs.

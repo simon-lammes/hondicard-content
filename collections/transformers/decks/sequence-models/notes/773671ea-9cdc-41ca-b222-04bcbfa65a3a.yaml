@@ -1,0 +1,23 @@
+id: 773671ea-9cdc-41ca-b222-04bcbfa65a3a
+type: flashcard
+content:
+  front: Gradients flowing back through an RNN get multiplied by about $1.5$ per step instead of $0.5$. What happens over 20 steps, and what is the usual fix?
+  back: 'They grow about 3,000-fold; gradient clipping'
+  explanation: |-
+    **In plain words:** factors above 1 compound just as relentlessly as factors below 1, only upwards. A gradient thousands of times too big throws the weights far off in a single update and can wreck training.
+
+    **Say it:** $1.5^{20}$ is "one point five to the twentieth".
+
+    **Step by step**, what a gradient of 1 becomes:
+
+    | Steps back | Factor $0.5$ per step | Factor $1.5$ per step |
+    | --- | --- | --- |
+    | 1 | $0.5$ | $1.5$ |
+    | 10 | $\approx 0.001$ | $\approx 58$ |
+    | 20 | $\approx 0.000001$ | $\approx 3{,}325$ |
+
+    **Why it exists:** gradient clipping is the cheap fix for this. If the gradient's length is above a chosen threshold, scale the whole gradient down to that length before the update. The direction stays; only the size of the step is capped.
+
+    **Watch out:** clipping fixes exploding gradients only. A gradient that has vanished stays vanished: scaling down cannot restore a signal that is no longer there. Vanishing gradients need a change to the network itself, such as the LSTM.
+
+    > 🔙 **Refresher:** the length of a vector is $\lVert \mathbf{g} \rVert = \sqrt{g_1^2 + \cdots + g_n^2}$, "the norm of g".

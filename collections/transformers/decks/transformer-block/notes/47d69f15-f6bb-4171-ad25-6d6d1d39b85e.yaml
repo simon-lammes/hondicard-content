@@ -1,0 +1,60 @@
+id: 47d69f15-f6bb-4171-ad25-6d6d1d39b85e
+type: quiz
+stage: mastery
+content:
+  question: |-
+    ```python
+    class Block(nn.Module):
+        def __init__(self, d_model, n_heads):
+            super().__init__()
+            self.ln1 = nn.LayerNorm(d_model)
+            self.attn = CausalSelfAttention(d_model, n_heads)  # from the Attention deck
+            self.ln2 = nn.LayerNorm(d_model)
+            self.mlp = nn.Sequential(
+                nn.Linear(d_model, 4 * d_model),
+                nn.GELU(),
+                nn.Linear(4 * d_model, d_model),
+            )
+    ```
+
+    Which two lines, as the body of `forward(self, x)` before `return x`, make this a GPT-2-style pre-norm block?
+  choices:
+    - text: '`x = x + self.attn(self.ln1(x))`, then `x = x + self.mlp(self.ln2(x))`'
+      isCorrect: true
+    - text: '`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`'
+      isCorrect: false
+    - text: '`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`'
+      isCorrect: false
+    - text: '`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** pre-norm means "normalise the copy going in, add the result to the untouched stream". So the layer norm sits innermost, around `x`, and the `x +` sits outermost.
+
+    **Say it:** `x + self.attn(self.ln1(x))` is "x plus attention of layer norm one of x"; $4 d_{\text{model}}$ is "four d model".
+
+    **Step by step**, the full method with every shape:
+
+    ```python
+        def forward(self, x):              # x: (batch, seq, d_model)
+            a = self.attn(self.ln1(x))     # (batch, seq, d_model), mixes positions
+            x = x + a                      # (batch, seq, d_model), residual add
+            m = self.mlp(self.ln2(x))      # (batch, seq, 4*d_model) inside, (batch, seq, d_model) out
+            x = x + m                      # (batch, seq, d_model), residual add
+            return x                       # same shape as the input
+    ```
+
+    **Reading the code:**
+
+    - `self.ln1(x)`: a normalised copy; `x` itself is unchanged.
+    - `self.attn(...)`: causal multi-head attention, including its output projection.
+    - `x = x + a`: the first residual connection.
+    - `self.mlp(self.ln2(x))`: widen to $4 d_{\text{model}}$, GELU, narrow back, at every position.
+    - `x = x + m`: the second residual connection.
+
+    **Why the others are tempting:**
+
+    - The second option is *post-norm*, the original 2017 design: it normalises the stream itself after each addition.
+    - The third drops both residual connections, so every sublayer must rebuild the whole stream, and deep stacks become hard to train.
+    - The fourth normalises the sublayer's *output*, so attention and the MLP read the raw stream, whose scale grows with depth.
+
+    > 🔙 **Refresher:** `nn.LayerNorm(d_model)` normalises the last axis of each position's vector; `nn.Linear` changes only the last axis.

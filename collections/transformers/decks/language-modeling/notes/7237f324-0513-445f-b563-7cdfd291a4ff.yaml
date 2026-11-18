@@ -1,0 +1,23 @@
+id: 7237f324-0513-445f-b563-7cdfd291a4ff
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A language model only ever predicts the *next* token. How does it write a whole paragraph?
+  back: 'It loops: pick a next token, append it to the text, predict again'
+  explanation: |-
+    **In plain words:** the model's output is a probability for every possible next token. Pick one, add it to the end of the text, and feed the longer text back in. Each new token becomes part of the context for the next prediction.
+
+    **Step by step**, with made-up probabilities, starting from *The cat*:
+
+    | Step | Text so far | Most likely next tokens | Picked |
+    | --- | --- | --- | --- |
+    | 1 | The cat | *sat* 0.3, *is* 0.2, … | *sat* |
+    | 2 | The cat sat | *on* 0.6, *down* 0.2, … | *on* |
+    | 3 | The cat sat on | *the* 0.7, *a* 0.2, … | *the* |
+
+    The loop stops when the model produces a special end-of-text token, or at a length limit.
+
+    **Why it matters:** this is why such models are called *autoregressive*: each output is fed back in as input. It is also why generating is slow: one full run of the model for every new token.
+
+    **Where you'll meet it again:** *how* to pick, always the most likely token or a random draw shaped by a temperature, is the topic of the deck *Inference and sampling*.

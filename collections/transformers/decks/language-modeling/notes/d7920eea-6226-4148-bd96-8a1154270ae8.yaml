@@ -1,0 +1,22 @@
+id: d7920eea-6226-4148-bd96-8a1154270ae8
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A language model should give a probability to every possible text of 10 tokens, from a vocabulary of 50,000 tokens. Why can't it simply store one number per text?
+  back: 'There are about $10^{47}$ such texts'
+  explanation: |-
+    **In plain words:** the number of possible texts explodes with their length. No table could hold them all, and almost none of them were ever seen. So a language model splits the problem: it only ever predicts the next token given the ones before, a list of just 50,000 numbers.
+
+    **Say it:** $50{,}000^{10}$ is "fifty thousand to the tenth". $10^{47}$ is "ten to the forty-seven".
+
+    **Step by step:**
+
+    1. Each of the 10 positions has 50,000 options.
+    2. All combinations: $50{,}000^{10} \approx 9.8 \cdot 10^{46}$, about $10^{47}$ texts.
+    3. Even trillions of training tokens, around $10^{12}$ to $10^{13}$, cover a vanishing share of them.
+    4. A single next-token prediction needs just 50,000 numbers.
+
+    **Why it exists:** the chain rule of probability makes the split exact. The probability of a whole text equals the probability of its first token, times the second given the first, times the third given the first two, and so on.
+
+    **Where you'll meet it again:** this split, the *autoregressive factorisation*, is the formula at the heart of this deck.

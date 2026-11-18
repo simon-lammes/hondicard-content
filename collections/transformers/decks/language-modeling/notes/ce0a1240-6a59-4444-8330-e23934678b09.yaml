@@ -1,0 +1,26 @@
+id: ce0a1240-6a59-4444-8330-e23934678b09
+type: flashcard
+content:
+  front: |-
+    With a vocabulary of 50,000 tokens, how many different contexts can a 5-gram model, which looks at the last 4 tokens, run into?
+  back: '$50{,}000^4 \approx 6.25 \cdot 10^{18}$'
+  explanation: |-
+    **In plain words:** every extra token of context multiplies the number of possible contexts by the vocabulary size. Long contexts quickly become too many to store, and far too many to have seen even once.
+
+    **Say it:** $50{,}000^4$ is "fifty thousand to the fourth". $6.25 \cdot 10^{18}$ is "six point two five times ten to the eighteen".
+
+    **Step by step:**
+
+    | Model | Tokens of context | Possible contexts |
+    | --- | --- | --- |
+    | bigram | 1 | $50{,}000$ |
+    | trigram | 2 | $50{,}000^2 = 2.5 \cdot 10^{9}$ |
+    | 5-gram | 4 | $50{,}000^4 = 6.25 \cdot 10^{18}$ |
+
+    1. A model needs counts for each context it has seen, and has nothing for the others.
+    2. A training text of $10^{12}$ tokens holds at most $10^{12}$ contexts of 4 tokens: less than a millionth of $6.25 \cdot 10^{18}$.
+    3. So most 4-token contexts in a new text were never seen in training.
+
+    **Why it matters:** n-gram models are stuck. Short contexts miss clues further back; long contexts are mostly unseen. Neural models escape by computing probabilities from learned vectors instead of looking up exact contexts, so similar contexts can share what was learned.
+
+    **Watch out:** most of those contexts are nonsense strings that never occur. The trouble is that even among sensible ones, too many are new.

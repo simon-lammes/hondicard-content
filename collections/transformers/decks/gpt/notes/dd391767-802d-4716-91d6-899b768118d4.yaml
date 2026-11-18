@@ -1,0 +1,30 @@
+id: dd391767-802d-4716-91d6-899b768118d4
+type: flashcard
+content:
+  front: A batch of 2 texts of 4 tokens each goes through GPT-2 small. What shape does the tensor have after the embeddings, after the 12 blocks, and after the unembedding?
+  back: '`(2, 4, 768)`, `(2, 4, 768)` and `(2, 4, 50257)`'
+  explanation: |-
+    **In plain words:** the batch axis and the position axis ride along unchanged from start to finish. Only the last axis changes: one id becomes 768 numbers, stays 768 through every block, and becomes 50,257 scores at the end.
+
+    **Say it:** `(2, 4, 768)` is "two by four by seven sixty-eight": texts, positions, numbers per position.
+
+    **Step by step**, one row per step:
+
+    | Step | What happens | Shape |
+    | --- | --- | --- |
+    | token ids | the input | `(2, 4)` |
+    | token embeddings | each id picks a row of the `(50257, 768)` table | `(2, 4, 768)` |
+    | position vectors | rows 0 to 3 of the `(1024, 768)` table | `(4, 768)` |
+    | plus positions | added; both texts get the same 4 rows | `(2, 4, 768)` |
+    | blocks 1 to 12 | attention and MLP add to the stream | `(2, 4, 768)` |
+    | final layer norm | each position's vector standardised | `(2, 4, 768)` |
+    | unembedding | dot product with all 50,257 token vectors | `(2, 4, 50257)` |
+    | softmax | over the last axis | `(2, 4, 50257)` |
+
+    The result holds $2 \cdot 4 = 8$ rows of 50,257 numbers: one next-token distribution per position of each text.
+
+    **Why it matters:** when you write a GPT yourself, shape errors are the most common bug, and this table is the checklist.
+
+    **Watch out:** softmax does not change the shape, only the numbers: afterwards each row of 50,257 adds up to 1.
+
+    > 🔙 **Refresher:** GPT-2 small has $d_{\text{model}} = 768$, a context of 1,024 tokens and a vocabulary of $\lvert V \rvert = 50{,}257$ tokens.

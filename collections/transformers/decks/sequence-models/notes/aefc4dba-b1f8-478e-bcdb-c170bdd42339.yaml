@@ -1,0 +1,20 @@
+id: aefc4dba-b1f8-478e-bcdb-c170bdd42339
+type: flashcard
+content:
+  front: In an RNN encoder–decoder translator without attention, what does the encoder pass to the decoder?
+  back: 'Its final hidden state, one fixed-size vector'
+  explanation: |-
+    **In plain words:** two RNNs work in turn. The *encoder* reads the source sentence token by token. Its last hidden state, often called the *context vector*, is handed to the *decoder*, which starts from it and writes the translation one token at a time, like a language model.
+
+    **Step by step**, translating *Ich sehe den Hund* into *I see the dog*:
+
+    1. The encoder reads *Ich*, *sehe*, *den*, *Hund*, updating its hidden state after each word.
+    2. Its final state, $\mathbf{h}_4$ ("h four"), is the context vector.
+    3. The decoder starts from it and predicts *I*.
+    4. It feeds *I* back in and predicts *see*, then *the*, then *dog*, then an end-of-sentence token.
+
+    **Why it exists:** it copes with different lengths and word orders on both sides, because the source is read completely before anything is written. A well-known version is described in *Sequence to Sequence Learning with Neural Networks* (Sutskever, Vinyals and Le, 2014).
+
+    **Watch out:** everything the decoder ever learns about the source has to pass through that one vector. That is the bottleneck, and attention removes it.
+
+    **Where you'll meet it again:** the decoder writing token after token, each time feeding its own last word back in, is exactly how a GPT generates text.

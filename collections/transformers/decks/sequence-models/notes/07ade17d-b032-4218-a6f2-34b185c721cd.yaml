@@ -1,0 +1,33 @@
+id: 07ade17d-b032-4218-a6f2-34b185c721cd
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A plain RNN language model reads *The keys to the old wooden cabinet* and must choose between *are* and *is* next. RNNs often get such choices wrong when many words separate the subject from its verb. Which explanation fits best?
+  choices:
+    - text: 'The subject must survive many rewrites of a fixed-size state, and the gradient that would teach the network to keep it shrinks with every step back'
+      isCorrect: true
+    - text: 'An RNN only sees the last few words, so *keys* is out of its view'
+      isCorrect: false
+    - text: 'The weights used at late positions get less training than those at early positions'
+      isCorrect: false
+    - text: 'Its vocabulary cannot hold both *are* and *is*'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** two causes work together. Going forward, the fact "plural subject" has to ride along in the hidden state while every later word writes over it. Going backward in training, the signal that would teach the network to carry it fades with each step.
+
+    **Step by step:**
+
+    1. *keys* enters at step 2; the prediction is made from $\mathbf{h}_7$, after *cabinet*. Five rewrites lie in between, each $\mathbf{h}_t = \tanh(W_h\mathbf{h}_{t-1} + W_x\mathbf{x}_t + \mathbf{b})$.
+    2. Backward, five local rates of about $0.5$ multiply to $0.5^5 \approx 0.03$.
+    3. With thirty words in between, it would be $0.5^{30} \approx 10^{-9}$: the network barely learns that *keys* should decide the verb.
+
+    **Say it:** $0.5^{5}$ is "zero point five to the fifth".
+
+    **Why the others are tempting:**
+
+    - "Only the last few words" describes an n-gram model. An RNN's state can in principle carry anything from any earlier step; the trouble is that in practice it rarely does.
+    - "Late positions get less training": there are no position-specific weights. The same weights serve every step.
+    - Vocabulary: both words are common. The model picks the wrong one; it does not lack it.
+
+    > 🔙 **Refresher:** the gradient back through $k$ steps is a product of $k$ local rates, one per step.

@@ -1,0 +1,25 @@
+id: 203be8cc-f106-492c-a180-bacb4dc776cc
+type: flashcard
+stage: warmUp
+content:
+  front: In *Anna lent Tom her bike, and he returned it*, which earlier word must a model look back at to understand *it*?
+  back: '*bike*'
+  explanation: |-
+    **In plain words:** what a word means often lives in another word, sometimes far back. *Attention* lets every token look back at every earlier position directly and pull in information from the ones that matter: here *it* pulls from *bike*.
+
+    **Step by step**, how a trained model might spread the attention of *it* over the earlier words (made-up weights that add up to 1):
+
+    | Earlier word | Weight |
+    | --- | --- |
+    | *bike* | $0.70$ |
+    | *Tom* | $0.10$ |
+    | *returned* | $0.10$ |
+    | all the others together | $0.10$ |
+
+    The same mechanism lets *he* look back at *Tom*.
+
+    **Why it exists:** a recurrent network would have to carry *bike* forward in its fixed-size hidden state across four more words and hope it survives the rewrites. Attention skips the carrying: *it* reaches straight back to *bike*, however far away it is.
+
+    **Where you'll meet it again:** these weights are computed, not looked up. The rest of this deck builds them from dot products and a softmax, step by step.
+
+    > 🔙 **Refresher:** a recurrent network (RNN) reads one token at a time and keeps only a fixed-size summary of the past, its hidden state.

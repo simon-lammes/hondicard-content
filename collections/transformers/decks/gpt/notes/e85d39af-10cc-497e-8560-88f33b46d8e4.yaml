@@ -1,0 +1,37 @@
+id: e85d39af-10cc-497e-8560-88f33b46d8e4
+type: flashcard
+content:
+  front: |-
+    ```python
+    logits = model(x)                       # x: (8, 1024) token ids
+    loss = F.cross_entropy(
+        logits.view(-1, logits.size(-1)),   # first argument
+        y.view(-1),                         # y: (8, 1024) next-token ids
+    )
+    ```
+
+    For GPT-2 small, what shapes do the two arguments of `F.cross_entropy` have?
+  back: '`(8192, 50257)` and `(8192,)`'
+  explanation: |-
+    **In plain words:** `F.cross_entropy` wants a list of predictions, one row of class scores each, and a list of right answers, one class id each. So the text axis and the position axis are merged into one: 8 texts times 1,024 positions are 8,192 predictions.
+
+    **Say it:** `view(-1, 50257)` is "view minus one by fifty thousand two hundred fifty-seven"; the `-1` means "work this size out yourself".
+
+    **Step by step:**
+
+    | Tensor | Shape |
+    | --- | --- |
+    | `x` | `(8, 1024)` |
+    | `logits` | `(8, 1024, 50257)` |
+    | `logits.view(-1, 50257)` | `(8192, 50257)` |
+    | `y` | `(8, 1024)` |
+    | `y.view(-1)` | `(8192,)` |
+    | `loss` | `()`, one number: the mean over 8,192 predictions |
+
+    `y` is `x` shifted by one token: both are cut from the same stretch of text, `y` starting one token later.
+
+    **Why it matters:** a reshape, not a loop: all 8,192 predictions are scored in one call.
+
+    **Watch out:** if `y` were `x` itself, each position would have to "predict" its own token, which the causal mask lets it see. The model would learn to copy, with a loss near 0.
+
+    > 🔙 **Refresher:** `F.cross_entropy` takes raw logits and the index of the right class, and returns the average of $-\log p$, with $\log$ the natural log.

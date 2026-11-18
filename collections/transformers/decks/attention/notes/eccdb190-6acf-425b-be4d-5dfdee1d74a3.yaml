@@ -1,0 +1,36 @@
+id: eccdb190-6acf-425b-be4d-5dfdee1d74a3
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    A token's attention weights over three positions are $0.5$, $0.5$ and $0$. The values at those positions are the single numbers $2$, $4$ and $10$. What does attention output for this token?
+  choices:
+    - text: '$3$'
+      isCorrect: true
+    - text: '$\frac{16}{3} \approx 5.33$'
+      isCorrect: false
+    - text: '$6$'
+      isCorrect: false
+    - text: '$16$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** attention's output is the weighted average of the values: each value counts as much as its weight says. A weight of 0 means that value is ignored entirely.
+
+    **Say it:** $\sum_j a_j v_j$ is "the sum over j of a j times v j".
+
+    **Step by step:**
+
+    | Position | Weight $a_j$ | Value $v_j$ | $a_j v_j$ |
+    | --- | --- | --- | --- |
+    | 1 | $0.5$ | $2$ | $1$ |
+    | 2 | $0.5$ | $4$ | $2$ |
+    | 3 | $0$ | $10$ | $0$ |
+    | **sum** | $1$ | | **3** |
+
+    Real values are vectors; every entry is averaged this same way.
+
+    **Why the others are tempting:**
+
+    - $\frac{16}{3}$ is the plain average, which gives every position the same weight and lets the ignored $10$ back in.
+    - $6$ adds the two values that were looked at, $2 + 4$, but forgets to multiply them by their weights of $0.5$.
+    - $16$ adds all three values, as if every weight were 1.

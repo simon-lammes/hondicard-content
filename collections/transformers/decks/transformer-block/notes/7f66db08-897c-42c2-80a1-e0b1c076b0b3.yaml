@@ -1,0 +1,25 @@
+id: 7f66db08-897c-42c2-80a1-e0b1c076b0b3
+type: flashcard
+content:
+  front: The MLP of a GPT-2 block widens each vector to 3,072 numbers. Why must its output, like attention's, still have exactly $d_{\text{model}} = 768$ numbers?
+  back: 'It is added to the residual stream, which has $d_{\text{model}}$ entries'
+  explanation: |-
+    **In plain words:** vectors can only be added when they have the same length. So every sublayer may compute in whatever width it likes inside, but what it hands back must match the stream. The MLP widens to have room to compute, then its second layer projects back down. Attention's 12 heads each produce 64 numbers, and an output projection $W_O$ maps their 768 numbers into the stream.
+
+    **Say it:** $4 d_{\text{model}}$ is "four d model". $W_O$ is "W O", the output projection.
+
+    **Step by step**, one position in GPT-2 small:
+
+    | Piece | Numbers out |
+    | --- | --- |
+    | the stream | 768 |
+    | MLP first layer, then GELU | 3,072 |
+    | MLP second layer, added to the stream | 768 |
+    | 12 heads of 64 numbers, side by side | 768 |
+    | output projection $W_O$, added to the stream | 768 |
+
+    **Why it matters:** $d_{\text{model}}$ is the width of the bus that every block reads from and writes to. Change it and every block changes with it.
+
+    **Watch out:** the heads together already give 768 numbers, but $W_O$ is not redundant: it mixes the heads' results before they are added, so one head's finding can land in any direction of the stream.
+
+    > 🔙 **Refresher:** multi-head attention runs several attention computations side by side on slices of $d_k = d_{\text{model}} / n_{\text{heads}}$ numbers and joins their results.

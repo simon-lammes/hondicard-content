@@ -1,0 +1,25 @@
+id: 77737520-db3e-405c-9119-609977892cee
+type: flashcard
+content:
+  front: How many parameters do GPT-2 small's token embedding table and position table hold together?
+  back: '$39{,}383{,}808$'
+  explanation: |-
+    **In plain words:** each table is rows times columns. The token table has a row per vocabulary entry, the position table a row per position, and both have $d_{\text{model}} = 768$ columns.
+
+    **Say it:** $\lvert V \rvert \cdot d_{\text{model}}$ is "size of V times d model".
+
+    **Step by step:**
+
+    | Table | Shape | Parameters |
+    | --- | --- | --- |
+    | token embeddings | $50{,}257 \times 768$ | $38{,}597{,}376$ |
+    | position vectors | $1{,}024 \times 768$ | $786{,}432$ |
+    | **total** | | **$39{,}383{,}808$** |
+
+    The token table is about 49 times the position table, because the vocabulary is about 49 times the context length.
+
+    **Why it matters:** the two tables are about 32 % of GPT-2 small's 124 million parameters. In larger models the share falls: the blocks grow with $d_{\text{model}}^2$, the tables only with $d_{\text{model}}$.
+
+    **Watch out:** with weight tying, the output layer reuses the token table and adds nothing. Untied, it would add another $38{,}597{,}376$.
+
+    > 🔙 **Refresher:** an embedding table holds one learned vector per row; a token id or a position picks the row.

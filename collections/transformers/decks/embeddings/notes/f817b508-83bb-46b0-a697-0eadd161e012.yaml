@@ -1,0 +1,21 @@
+id: f817b508-83bb-46b0-a697-0eadd161e012
+type: flashcard
+content:
+  front: |-
+    An LLM's embedding table is not trained on its own. Which objective shapes its numbers?
+  back: 'The model''s next-token prediction loss'
+  explanation: |-
+    **In plain words:** the table is the first layer of the network and is trained together with all the others, end to end, by the one loss the whole model has: how surprised it is by the token that really comes next. The rows end up holding whatever information about a token helps the later layers predict.
+
+    **Say it:** $-\log p$ is "minus log p".
+
+    **Step by step**, the path of one training signal:
+
+    1. The ids look up rows of the table.
+    2. The rest of the network turns those rows into next-token probabilities.
+    3. The loss at each position is $-\log p$, where $p$ is the probability given to the true next token and $\log$ is the natural log.
+    4. Backpropagation carries the gradient from the loss all the way back to the rows that were used.
+
+    **Why it matters:** earlier systems such as word2vec trained word vectors first, with an objective of their own, and handed them to other models afterwards. In an LLM the table and the network are learned together, so the vectors fit exactly what this network needs.
+
+    **Where you'll meet it again:** the next deck, *Language modeling*, builds this loss from the chain rule of probability.

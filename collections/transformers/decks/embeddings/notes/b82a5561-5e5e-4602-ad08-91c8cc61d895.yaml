@@ -1,0 +1,44 @@
+id: b82a5561-5e5e-4602-ad08-91c8cc61d895
+type: quiz
+stage: mastery
+content:
+  question: |-
+    What are the shapes of `x` and `v`?
+
+    ```python
+    emb = nn.Embedding(5000, 32)
+    ids = torch.randint(0, 5000, (4, 10))   # (batch, seq)
+    x = emb(ids)
+    v = x.mean(dim=1)
+    ```
+  choices:
+    - text: '`x` is `(4, 10, 32)`, `v` is `(4, 32)`'
+      isCorrect: true
+    - text: '`x` is `(4, 10, 5000)`, `v` is `(4, 5000)`'
+      isCorrect: false
+    - text: '`x` is `(4, 10, 32)`, `v` is `(4, 10)`'
+      isCorrect: false
+    - text: '`x` is `(5000, 32)`, `v` is `(32,)`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the lookup adds an axis of length 32 to the `(batch, seq)` grid of ids. `mean(dim=1)` then averages over axis 1, the sequence, leaving one 32-number vector per text.
+
+    **Say it:** `dim=1` is "dim one", the second axis, since axes count from 0.
+
+    **Step by step:**
+
+    | Step | Shape | Axes |
+    | --- | --- | --- |
+    | `ids` | `(4, 10)` | batch, seq |
+    | `x = emb(ids)` | `(4, 10, 32)` | batch, seq, d_model |
+    | `v = x.mean(dim=1)` | `(4, 32)` | batch, d_model |
+
+    Averaging token vectors like this is a crude but real way to get one vector per text.
+
+    **Watch out:** the average throws away word order. "dog bites man" and "man bites dog" contain the same tokens, so they get exactly the same `v`. The transformer-block deck shows how models put positions back in.
+
+    **Why the others are tempting:**
+
+    - 5000 is the number of rows to choose from; it never appears in the output.
+    - `(4, 10)` would average over `dim=2`, the 32 numbers inside each vector, leaving one number per token.
+    - `(5000, 32)` is `emb.weight`, the table itself, not the result of looking things up in it.

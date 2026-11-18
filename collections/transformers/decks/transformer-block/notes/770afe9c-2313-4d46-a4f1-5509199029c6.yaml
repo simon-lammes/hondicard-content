@@ -1,0 +1,29 @@
+id: 770afe9c-2313-4d46-a4f1-5509199029c6
+type: flashcard
+content:
+  front: Instead of adding a position vector to the input, *RoPE* (rotary position embedding) brings in position how?
+  back: 'It rotates each query and key by an angle proportional to its position'
+  explanation: |-
+    This card stays at the level of intuition.
+
+    **In plain words:** picture a query and a key as arrows. RoPE turns the arrow at position $p$ by $p$ times a fixed angle $\theta$. A dot product only cares about the angle *between* two arrows, and after the turning that angle changes by the difference of the two positions. So the score depends on how far apart two tokens are, not on where they sit.
+
+    **Say it:** RoPE is said "rope". $\theta$ is "theta"; $p\,\theta$ is "p theta".
+
+    **Step by step**, $\theta = 30^\circ$, and a query and key that are both $(1, 0)$ before turning (rounded to two decimals):
+
+    | Query at | Key at | Query turned | Key turned | Dot product |
+    | --- | --- | --- | --- | --- |
+    | 2 | 1 | $(0.5, 0.87)$ | $(0.87, 0.5)$ | $0.87$ |
+    | 5 | 4 | $(-0.87, 0.5)$ | $(-0.5, 0.87)$ | $0.87$ |
+    | 5 | 0 | $(-0.87, 0.5)$ | $(1, 0)$ | $-0.87$ |
+
+    One apart gives the same score wherever the pair sits; five apart gives another.
+
+    Real RoPE cuts each query and key into pairs of entries and turns every pair at its own speed, like the sine waves of the original transformer.
+
+    **Why it exists:** what usually matters in language is relative distance, "two words back", not the absolute place. RoPE was proposed in 2021 and is used by many recent open models, LLaMA among them.
+
+    **Watch out:** RoPE acts only on queries and keys, inside attention. No position vector is ever added to the residual stream.
+
+    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\alpha$, where $\alpha$ is the angle between the arrows.

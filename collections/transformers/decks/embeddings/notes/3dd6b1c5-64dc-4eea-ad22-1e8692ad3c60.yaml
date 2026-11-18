@@ -1,0 +1,23 @@
+id: 3dd6b1c5-64dc-4eea-ad22-1e8692ad3c60
+type: flashcard
+content:
+  front: |-
+    Nobody tells a language model that *cat* and *dog* are similar. Why do their embeddings still end up close together?
+  back: 'They occur in similar contexts, so similar predictions must follow from both'
+  explanation: |-
+    **In plain words:** training rewards only good predictions of the next token. After *the cat* and after *the dog*, the likely next words largely overlap: *sat*, *ran*, *was hungry*. Whatever the network does with the two rows, it has to reach similar predictions from them, and the simplest way is for the rows themselves to become similar.
+
+    **Step by step**, one way to picture it:
+
+    1. At the start, the rows of *cat* and *dog* are random and unrelated.
+    2. In a sentence like "the … chased the ball", the loss pushes the row that was used towards whatever helps predict *chased*.
+    3. Both rows receive many such pushes, from the same kinds of contexts.
+    4. Pushed the same way often enough, they drift towards each other.
+
+    A word with very different contexts, such as *invoice*, is pushed elsewhere.
+
+    **Why it matters:** this is how similarity in embedding space comes for free from raw text, and why it reflects how words are *used*.
+
+    **Watch out:** it is a tendency, not a guarantee. Opposites such as *hot* and *cold* share many contexts and often end up close too.
+
+    > 🔙 **Refresher:** gradient descent moves every weight that took part in a prediction, including each row of the table that was looked up, a small step in the direction that lowers the loss.

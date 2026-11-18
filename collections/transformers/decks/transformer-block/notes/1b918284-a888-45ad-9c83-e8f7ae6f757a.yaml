@@ -1,0 +1,29 @@
+id: 1b918284-a888-45ad-9c83-e8f7ae6f757a
+type: flashcard
+content:
+  front: |-
+    The original transformer (2017) used *post-norm*: $\mathbf{x} \leftarrow \mathrm{LN}(\mathbf{x} + f(\mathbf{x}))$, where $f$ is a sublayer. How does *pre-norm*, used from GPT-2 on, write the same step?
+  back: '$\mathbf{x} \leftarrow \mathbf{x} + f(\mathrm{LN}(\mathbf{x}))$'
+  explanation: |-
+    **In plain words:** post-norm adds first and normalises the sum, so the stream itself goes through a layer norm after every sublayer. Pre-norm normalises only the copy that goes *into* the sublayer, and leaves the stream alone apart from the addition.
+
+    **Say it:** post-norm is "x becomes L N of x plus f of x"; pre-norm is "x becomes x plus f of L N of x". The arrow $\leftarrow$ is read "becomes".
+
+    **Step by step**, what the stream passes through on its way through GPT-2 small's 12 blocks, which have 2 sublayers each:
+
+    | Design | On the stream, per sublayer | Over all 24 sublayers |
+    | --- | --- | --- |
+    | post-norm | an addition, then a layer norm | 24 additions and 24 layer norms |
+    | pre-norm | an addition only | 24 additions, no layer norm |
+
+    **Reading the formula:**
+
+    - $\mathbf{x}$: the residual stream at one position.
+    - $f$: the sublayer, attention or the MLP.
+    - $\mathrm{LN}$: layer norm.
+
+    **Why it exists:** the GPT-2 paper (2019) moved the layer norm to the input of each sublayer and added one more layer norm after the last block. Most later LLMs kept this pre-norm design.
+
+    **Watch out:** "pre" and "post" are relative to the *sublayer*. Both designs normalise in every block; they differ in whether the stream itself gets normalised.
+
+    > 🔙 **Refresher:** a residual connection computes $\mathbf{x} + f(\mathbf{x})$; layer norm standardises one vector at a time.

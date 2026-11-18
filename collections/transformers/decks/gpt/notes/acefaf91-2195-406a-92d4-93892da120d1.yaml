@@ -1,0 +1,37 @@
+id: acefaf91-2195-406a-92d4-93892da120d1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    By mistake, a GPT is trained with its causal mask switched off. Its training loss quickly falls close to 0. What happens when you use it to generate text?
+  choices:
+    - text: It writes poor text, because it learned to read each answer from the next position, which is empty during generation
+      isCorrect: true
+    - text: It writes excellent text, since its loss is so low
+      isCorrect: false
+    - text: It stops with an error, because generation needs the mask
+      isCorrect: false
+    - text: It writes the same text as a correctly trained model
+      isCorrect: false
+  explanation: |-
+    **In plain words:** without the mask, position $t$ can attend to position $t + 1$, which holds the very token it must predict. The easiest way to a low loss is then to copy it. The model learns to copy, not to predict, and the loss falls near 0 because the task became trivial. In generation the next token does not exist yet, so there is nothing to copy, and the model never learned anything else.
+
+    **Say it:** $t + 1$ is "t plus one", the next position; $-\infty$ is "minus infinity".
+
+    **Step by step**, the training text *the cat sat*:
+
+    | | Training without the mask | Generation |
+    | --- | --- | --- |
+    | Position 1 sees | *the*, *cat*, *sat* | *the* only |
+    | Its job | predict *cat* | predict the next token |
+    | What works | copy *cat* from position 2 | nothing to copy |
+
+    **Why it matters:** a loss that is suspiciously low, far below what similar models reach, is a classic sign that the answers leak into the input. Check the mask, and check that the targets are shifted by one.
+
+    **Why the others are tempting:**
+
+    - A low loss is usually good news, but only when the task is the one you meant.
+    - The mask has no parameters and changes no shapes, so the model runs fine without it, in training and in generation.
+    - The weights it learned are different: tuned for copying, not for predicting.
+
+    > 🔙 **Refresher:** the causal mask sets the scores of all later positions to $-\infty$, so softmax gives them weight 0.

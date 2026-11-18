@@ -1,0 +1,32 @@
+id: 01bc9f5a-4c99-450f-96c3-7eb50444bf15
+type: cloze
+content:
+  text: |-
+    A simple recurrent network builds its new hidden state from the old one and the current token: $\mathbf{h}_t =$ {{c1::$\tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$}}.
+
+    The same $W_h$, $W_x$ and $\mathbf{b}$ are used at {{c2::every step}}.
+  explanation: |-
+    **In plain words:** mix the memory so far with the new token, each through its own weight matrix, add a bias, and squash the result with tanh so that every entry stays between $-1$ and $1$.
+
+    **Say it:** "h t equals tanh of W h times h t minus one, plus W x times x t, plus b".
+
+    **Reading the formula:**
+
+    - $\mathbf{h}_{t-1}$: the previous hidden state, the memory so far; $\mathbf{h}_0$ is all zeros.
+    - $\mathbf{x}_t$: the vector of the token read at step $t$.
+    - $W_h$: weights that mix the old memory, shape $d_h \times d_h$, where $d_h$ ("d h") is the hidden size.
+    - $W_x$: weights that bring in the new token, shape $d_h \times d_{\text{in}}$.
+    - $\mathbf{b}$: a bias vector of $d_h$ numbers.
+    - $\tanh$: the activation, applied to every entry.
+
+    **Step by step**, the sizes for $d_{\text{in}} = 3$ and $d_h = 4$:
+
+    | Term | Shapes | Result |
+    | --- | --- | --- |
+    | $W_h \mathbf{h}_{t-1}$ | $(4 \times 4)$ times 4 numbers | 4 numbers |
+    | $W_x \mathbf{x}_t$ | $(4 \times 3)$ times 3 numbers | 4 numbers |
+    | add both and $\mathbf{b}$, then $\tanh$ | | 4 numbers: the new $\mathbf{h}_t$ |
+
+    **Why it exists:** it is an ordinary layer, $\phi(W\mathbf{x} + \mathbf{b})$, with one twist: part of its input is its own previous output. That loop is what makes it *recurrent*, and the shared weights let it read texts of any length.
+
+    > 🔙 **Refresher:** $\tanh(z)$, "tanh of z", is an S-shaped activation whose outputs lie between $-1$ and $1$, with $\tanh(0) = 0$.

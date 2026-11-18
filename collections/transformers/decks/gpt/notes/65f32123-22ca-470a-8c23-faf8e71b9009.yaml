@@ -1,0 +1,27 @@
+id: 65f32123-22ca-470a-8c23-faf8e71b9009
+type: flashcard
+stage: warmUp
+content:
+  front: A GPT trains on *the cat sat on*, predicting the next token at every position. Why must position 2 (*cat*) be kept from attending to position 3 (*sat*)?
+  back: '*sat* is the very token that position 2 has to predict'
+  explanation: |-
+    **In plain words:** if the answer were in view, the model would learn to copy it instead of predicting it. And in real use the future is never there to copy. The *causal mask* lets every position attend only to itself and to earlier positions.
+
+    **Say it:** $-\infty$ is "minus infinity"; $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+
+    **Step by step**, what position 2 may look at:
+
+    | Position | Token | Visible to position 2? |
+    | --- | --- | --- |
+    | 1 | *the* | yes |
+    | 2 | *cat* | yes, itself |
+    | 3 | *sat* | no |
+    | 4 | *on* | no |
+
+    1. Attention computes a score for every pair of positions.
+    2. The mask sets the scores of positions 3 and 4 to $-\infty$.
+    3. Softmax turns $-\infty$ into a weight of $e^{-\infty} = 0$, so *sat* and *on* contribute nothing.
+
+    **Why it matters:** with the mask, position 2's output is what the model would compute if the text ended at *cat*. That makes it an honest prediction of token 3, and the same holds at every position.
+
+    > 🔙 **Refresher:** attention turns scores into weights with softmax, $w_j = e^{s_j} / \sum_k e^{s_k}$, and takes the weighted sum of the values.

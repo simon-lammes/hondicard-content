@@ -1,0 +1,38 @@
+id: e352633c-9d4d-4f97-bdd8-8ed20199c140
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A multi-head attention layer with $d_{\text{model}} = 768$ has the weight matrices $W_Q$, $W_K$, $W_V$ and $W_O$. You switch from 1 head with $d_k = 768$ to 12 heads with $d_k = 64$. How does the number of weights change, ignoring biases?
+  choices:
+    - text: 'It stays at $4 \cdot 768^2 = 2{,}359{,}296$'
+      isCorrect: true
+    - text: 'It grows 12-fold'
+      isCorrect: false
+    - text: 'It shrinks 12-fold, to $196{,}608$'
+      isCorrect: false
+    - text: 'It shrinks to $4 \cdot 64^2 = 16{,}384$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** splitting into heads cuts the same matrices into slices; it does not add or remove any numbers. Each head's $W_Q$ is $768 \times 64$, and 12 of them side by side make exactly one $768 \times 768$ matrix.
+
+    **Say it:** $4 \cdot 768^2$ is "four times seven hundred sixty-eight squared".
+
+    **Step by step:**
+
+    | Matrix | 1 head | 12 heads |
+    | --- | --- | --- |
+    | $W_Q$ | $768 \times 768$ | $12 \times (768 \times 64) = 589{,}824$ |
+    | $W_K$, $W_V$ | the same | the same |
+    | $W_O$ | $768 \times 768$ | $768 \times 768$ |
+    | total | $2{,}359{,}296$ | $2{,}359{,}296$ |
+
+    $768 \cdot 768 = 589{,}824$, and four of those make $2{,}359{,}296$.
+
+    **Why it matters:** more heads buy more *ways of looking* for free in parameters. What does grow is the number of $n \times n$ weight tables, 12 instead of 1.
+
+    **Why the others are tempting:**
+
+    - "12-fold" pictures 12 full-size copies, but each head is 12 times narrower.
+    - "Shrinks 12-fold" counts the matrices of a single head and forgets the other 11.
+    - $4 \cdot 64^2$ uses $64 \times 64$ matrices, but each head still reads all 768 input numbers.

@@ -1,0 +1,30 @@
+id: 69537ee8-b44d-4432-bf30-1abb97e35a87
+type: flashcard
+content:
+  front: |-
+    A toy GPT with weight tying has three tokens, with embeddings *a* $= (1, 0)$, *b* $= (0, 1)$ and *c* $= (1, 1)$. Its final vector at some position is $\mathbf{h} = (2, 1)$. What are the logits of *a*, *b* and *c*?
+  back: '$(2, 1, 3)$'
+  explanation: |-
+    **In plain words:** with weight tying, the output layer scores each token by the dot product of the final vector with that token's own embedding. The token whose embedding points most like $\mathbf{h}$ wins.
+
+    **Say it:** $\mathbf{z} = E\mathbf{h}$ is "z equals E h". $\mathbf{h} \cdot \mathbf{e}_c$ is "h dot e c".
+
+    **Reading the formula:**
+
+    - $E$: the embedding table, one row per token, $\lvert V \rvert \times d_{\text{model}}$.
+    - $\mathbf{h}$: the final vector at a position, after the final layer norm.
+    - $\mathbf{z}$: the logits, one per token; row $i$ of $E$ times $\mathbf{h}$ is the logit of token $i$.
+
+    **Step by step** (rounded to two decimals):
+
+    | Token | Embedding | $\mathbf{h} \cdot \mathbf{e}$ | Logit | $e^{\text{logit}}$ | Probability |
+    | --- | --- | --- | --- | --- | --- |
+    | *a* | $(1, 0)$ | $2 \cdot 1 + 1 \cdot 0$ | $2$ | $7.39$ | $0.24$ |
+    | *b* | $(0, 1)$ | $2 \cdot 0 + 1 \cdot 1$ | $1$ | $2.72$ | $0.09$ |
+    | *c* | $(1, 1)$ | $2 \cdot 1 + 1 \cdot 1$ | $3$ | $20.09$ | $0.67$ |
+
+    The probabilities divide each $e^{\text{logit}}$ by their sum, $\approx 30.19$.
+
+    **Why it matters:** this is the whole output layer of GPT-2: one matrix product with the embedding table, no bias, then softmax.
+
+    > 🔙 **Refresher:** softmax turns logits into probabilities, $p_i = e^{z_i} / \sum_j e^{z_j}$.

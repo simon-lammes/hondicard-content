@@ -1,0 +1,35 @@
+id: 9e979ca9-8d56-42ad-a8fc-8b1411aac065
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A language model's average loss on held-out text is $2.0$ nats per token. What is its perplexity?
+  choices:
+    - text: About $7.39$
+      isCorrect: true
+    - text: '$4$'
+      isCorrect: false
+    - text: About $0.135$
+      isCorrect: false
+    - text: '$100$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** perplexity undoes the natural log inside the loss: raise $e$ to the loss.
+
+    **Say it:** $e^{2.0}$ is "e to the two", or "e squared".
+
+    **Step by step:**
+
+    1. A loss in nats was computed with $\log$, the natural log.
+    2. $\mathrm{PPL} = e^{2.0} \approx 7.39$.
+    3. Check backwards: if every true token had probability $\frac{1}{7.39} \approx 0.135$, the loss would be $-\log 0.135 \approx 2.0$.
+
+    So the model is, on average, as unsure as when choosing among about 7.4 equally likely tokens.
+
+    **Why the others are tempting:**
+
+    - $4 = 2^{2}$ is the right move for a loss in *bits*; this one is in nats.
+    - $0.135 = e^{-2}$ forgets that the loss is a *minus* log. It is the average probability of the true token (a geometric mean), one over the perplexity.
+    - $100 = 10^{2}$ undoes a base-10 log that the loss never used.
+
+    > 🔙 **Refresher:** the loss is the average of $-\log p$ over the tokens, and $e^{\log x} = x$ undoes a natural log.

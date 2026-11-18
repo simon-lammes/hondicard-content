@@ -1,0 +1,36 @@
+id: a6e405e9-540e-4842-b08a-d56575ccc603
+type: flashcard
+content:
+  front: |-
+    ```python
+    emb = nn.Embedding(1000, 64)
+    ids = torch.randint(0, 1000, (8, 32))   # 8 texts, 32 tokens each
+    out = emb(ids)
+    ```
+
+    What is `out.shape`?
+  back: '`(8, 32, 64)`'
+  explanation: |-
+    **In plain words:** every id in the grid of ids is replaced by its row, a vector of 64 numbers. The `(batch, seq)` grid keeps its shape and gains one more axis at the end for the vector.
+
+    **Say it:** `(batch, seq, d_model)` is "batch by seq by d model".
+
+    **Step by step:**
+
+    | Tensor | Shape | What it holds |
+    | --- | --- | --- |
+    | `emb.weight` | `(1000, 64)` | one row per token |
+    | `ids` | `(8, 32)` | whole-number ids, `(batch, seq)` |
+    | `out` | `(8, 32, 64)` | one 64-number vector per position, `(batch, seq, d_model)` |
+
+    1. `out[0, 5]` is the vector of the sixth token of the first text.
+    2. It equals `emb.weight[ids[0, 5]]`: a plain row of the table.
+
+    **Reading the code:**
+
+    - `torch.randint(0, 1000, (8, 32))`: random ids from 0 to 999, standing in for tokenized text.
+    - `emb(ids)`: one lookup per id, $8 \cdot 32 = 256$ lookups.
+
+    **Why it matters:** `(batch, seq, d_model)` is the shape that flows through every layer of a transformer, from here to the output layer.
+
+    **Watch out:** the vocabulary size, 1000, does not appear in `out`. It only decides how many rows there are to choose from.

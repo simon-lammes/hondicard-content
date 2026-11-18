@@ -1,0 +1,23 @@
+id: d3009c82-a8a8-4ed8-97db-fb57f4e30a10
+type: flashcard
+content:
+  front: In an LSTM, a *gate* $(1, 0.5, 0)$ is multiplied entry by entry with the vector $(4, 4, 4)$. What comes out?
+  back: '$(4, 2, 0)$'
+  explanation: |-
+    **In plain words:** a gate is a vector of numbers between 0 and 1 that decides, entry by entry, how much of another vector gets through: 1 lets everything pass, 0 blocks it, 0.5 lets half through.
+
+    **Say it:** $\mathbf{g} \odot \mathbf{v}$ is "g times v, element-wise", or "the element-wise product of g and v".
+
+    **Step by step:**
+
+    | Entry | Gate | Value | Product |
+    | --- | --- | --- | --- |
+    | 1 | $1$ | $4$ | $4$ |
+    | 2 | $0.5$ | $4$ | $2$ |
+    | 3 | $0$ | $4$ | $0$ |
+
+    **Why it exists:** a gate's numbers are computed afresh at every step, by a sigmoid layer that reads the current token and the previous hidden state: $\mathbf{g} = \sigma(W_x\mathbf{x}_t + W_h\mathbf{h}_{t-1} + \mathbf{b})$, "g equals sigma of W x times x t, plus W h times h t minus one, plus b", with the gate's own weights and bias. So the network decides token by token what to keep, what to let in and what to show. The sigmoid is used because its outputs always lie between 0 and 1.
+
+    **Watch out:** $\odot$ is not the dot product. The dot product would add the three products into one number, $6$; the element-wise product keeps them as a vector.
+
+    > 🔙 **Refresher:** the sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$, "sigma of z", squashes any number into the range 0 to 1.

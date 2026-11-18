@@ -1,0 +1,30 @@
+id: e0dc50b9-f29c-45ce-90d9-2463f7d8fc6e
+type: cloze
+content:
+  text: |-
+    Self-attention turns its input $X$, one row per token, into queries with a learned matrix: $Q =$ {{c1::$XW_Q$}}, and likewise $K = XW_K$ and $V = XW_V$.
+
+    If $X$ is $n \times d_{\text{model} }$ and $W_Q$ is $d_{\text{model} } \times d_k$, then $Q$ is {{c2::$n \times d_k$}}.
+  explanation: |-
+    **In plain words:** each token's vector is multiplied by three different matrices, giving three different views of the same token: what it looks for, what it offers to be found by, and what it hands over.
+
+    **Say it:** $Q = XW_Q$ is "Q equals X W Q". $d_{\text{model}}$ is "d model", $d_k$ is "d k".
+
+    **Reading the formula:**
+
+    - $X$: the input, one row per token, $n$ tokens of $d_{\text{model}}$ numbers each.
+    - $W_Q$, $W_K$, $W_V$: learned weight matrices, each $d_{\text{model}} \times d_k$.
+    - $Q$, $K$, $V$: one query, key and value per token, each $n \times d_k$.
+
+    **Step by step**, one token $\mathbf{x} = (1, 0, 2)$ and $W_Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$:
+
+    | Query entry | Column of $W_Q$ | $\mathbf{x}$ dotted with it |
+    | --- | --- | --- |
+    | 1 | $(1, 0, 1)$ | $1 + 0 + 2 = 3$ |
+    | 2 | $(0, 1, 1)$ | $0 + 0 + 2 = 2$ |
+
+    So this token's query is $(3, 2)$: 3 numbers in, 2 out. In GPT-2's smallest model each head maps 768 numbers to 64.
+
+    **Why it exists:** without separate matrices one vector would have to play all three roles; with them, "what I look for" can differ from "what I offer".
+
+    **Watch out:** here $V$ means the values. The vocabulary size is written $\lvert V \rvert$.

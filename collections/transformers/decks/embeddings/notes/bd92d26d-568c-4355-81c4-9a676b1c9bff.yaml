@@ -1,0 +1,29 @@
+id: bd92d26d-568c-4355-81c4-9a676b1c9bff
+type: flashcard
+content:
+  front: |-
+    ```python
+    import torch.nn as nn
+
+    emb = nn.Embedding(50257, 768)
+    ```
+
+    What is the shape of `emb.weight`?
+  back: '`(50257, 768)`'
+  explanation: |-
+    **In plain words:** `nn.Embedding(num_embeddings, embedding_dim)` creates the table: one row per token, each row `embedding_dim` numbers long. The first argument is the vocabulary size $\lvert V \rvert$, the second the embedding dimension $d_{\text{model}}$.
+
+    **Say it:** `(vocab, d_model)` is "vocab by d model".
+
+    **Reading the code:**
+
+    - `nn.Embedding(50257, 768)`: a table for 50,257 tokens with 768 numbers each, the sizes of GPT-2's smallest model.
+    - `emb.weight`: the table itself, a learnable parameter of shape `(vocab, d_model)`, here `(50257, 768)`.
+    - `emb.weight[1]`: row 1, the 768 numbers of the token with id 1.
+
+    **Step by step**, what it holds:
+
+    1. $50{,}257 \cdot 768 = 38{,}597{,}376$ numbers, about 38.6 million.
+    2. PyTorch fills them with random draws from a standard normal distribution; training then changes them.
+
+    **Watch out:** `nn.Linear(768, 50257)`, a layer that turns a 768-number vector into 50,257 scores, has a weight of shape `(50257, 768)` too, because linear layers store `(out_features, in_features)`. That coincidence of shapes is what lets GPT-2 share one matrix between its first and last layer, *weight tying*, which the GPT deck covers.

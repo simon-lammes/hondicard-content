@@ -1,0 +1,38 @@
+id: d5f7f6d5-0c13-4b22-97d5-bf1ca6886653
+type: quiz
+stage: mastery
+content:
+  question: Rank three parts of GPT-2 small by their number of parameters, from most to fewest. The 12 MLPs together, the 12 attention sublayers together, and the token embedding table.
+  choices:
+    - text: MLPs, then the token embedding table, then attention
+      isCorrect: true
+    - text: Attention, then MLPs, then the token embedding table
+      isCorrect: false
+    - text: The token embedding table, then MLPs, then attention
+      isCorrect: false
+    - text: MLPs, then attention, then the token embedding table
+      isCorrect: false
+  explanation: |-
+    **In plain words:** each MLP is twice the size of its block's attention, and twelve MLPs outweigh even the big token table. The table, at 50,257 rows, still beats all twelve attention sublayers.
+
+    **Say it:** $12 \cdot 4{,}722{,}432$ is "twelve times four million seven hundred twenty-two thousand four hundred thirty-two".
+
+    **Step by step** (shares rounded to one decimal):
+
+    | Part | Calculation | Parameters | Share of 124,439,808 |
+    | --- | --- | --- | --- |
+    | 12 MLPs | $12 \cdot 4{,}722{,}432$ | $56{,}669{,}184$ | $45.5\,\%$ |
+    | token embedding table | $50{,}257 \cdot 768$ | $38{,}597{,}376$ | $31.0\,\%$ |
+    | 12 attention sublayers | $12 \cdot 2{,}362{,}368$ | $28{,}348{,}416$ | $22.8\,\%$ |
+    | position table | $1{,}024 \cdot 768$ | $786{,}432$ | $0.6\,\%$ |
+    | 25 layer norms | $25 \cdot 1{,}536$ | $38{,}400$ | $0.03\,\%$ |
+
+    **Why it matters:** in bigger models the order shifts further towards the blocks, which grow with $d_{\text{model}}^2$. GPT-3, with 175 billion parameters and $d_{\text{model}} = 12{,}288$, has a token table of about 0.6 billion, well under 1 %.
+
+    **Why the others are tempting:**
+
+    - Attention is the transformer's famous part, but its four $d \times d$ matrices are half the MLP's two $d \times 4d$ ones.
+    - A vocabulary of 50,257 sounds huge, and the table is big, but twelve MLPs are bigger.
+    - MLPs do come first, but one table of 38.6 million beats twelve attention sublayers' 28.3 million.
+
+    > 🔙 **Refresher:** a GPT-2 small block holds $2{,}362{,}368$ parameters in attention and $4{,}722{,}432$ in its MLP.

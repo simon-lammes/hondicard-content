@@ -1,0 +1,31 @@
+id: a8d976f6-4c3a-498f-a79c-68fda1f1a4e6
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Two RNN encoder–decoder translators are tested on short and on long sentences. One hands the decoder only the encoder's final hidden state; the other adds attention over all encoder states. What do you predict?
+  choices:
+    - text: 'Without attention, quality drops clearly as sentences get longer; with attention it holds up much better'
+      isCorrect: true
+    - text: 'Both improve on long sentences, because long sentences give more context'
+      isCorrect: false
+    - text: 'Both drop equally, because both are built from RNNs'
+      isCorrect: false
+    - text: 'Without attention, quality drops for *short* sentences, which leave the context vector half empty'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** without attention, every source sentence must fit into one vector of the same size, and long ones do not fit well. With attention, the decoder reads back whichever source states it needs, so nothing has to be squeezed. Early studies of neural translation reported exactly this pattern.
+
+    **Step by step:**
+
+    1. Without attention, a 10-word and a 60-word sentence both become one vector of, say, 1,000 numbers.
+    2. With attention, the 60-word sentence leaves 60 encoder states for the decoder to consult, one per word.
+    3. So the information available to the decoder grows with the sentence, instead of staying fixed.
+
+    **Why the others are tempting:**
+
+    - More context does help a model that can *use* it, but without attention all of it must pass through the same fixed vector.
+    - Both use RNNs, but the difference lies in how the decoder reaches the source, not in the encoder itself.
+    - A short sentence does not need to fill the vector; room to spare costs nothing.
+
+    > 🔙 **Refresher:** with attention, the decoder takes a weighted average of all encoder hidden states, with fresh weights for every word it writes.

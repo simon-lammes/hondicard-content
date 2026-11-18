@@ -1,0 +1,34 @@
+id: 2b8dcc73-86b4-4ace-9bb7-42e5c83e2e25
+type: flashcard
+content:
+  front: |-
+    ```python
+    logits = model(inputs)   # (batch, seq, vocab) = (2, 3, 10)
+    loss = F.cross_entropy(logits.view(-1, 10), targets.view(-1))
+    ```
+
+    What shapes do `logits.view(-1, 10)` and `targets.view(-1)` have?
+  back: '`(6, 10)` and `(6,)`'
+  explanation: |-
+    **In plain words:** `F.cross_entropy` expects a list of examples, each a row of class scores, plus one class id per example. Every pair of (text, position) is one example, so the batch and sequence axes are merged: $2 \cdot 3 = 6$ examples of 10 scores each.
+
+    **Say it:** `view(-1, 10)` is "view as minus one by ten", where minus one means "whatever length makes it fit".
+
+    **Step by step:**
+
+    | Tensor | Before | After `view` |
+    | --- | --- | --- |
+    | `logits` | `(2, 3, 10)` | `(6, 10)` |
+    | `targets` | `(2, 3)` | `(6,)` |
+
+    1. Row $k$ of the flattened logits and entry $k$ of the flattened targets come from the same text and position.
+    2. The loss is the average of 6 surprises $-\log p$, one per position, with $\log$ the natural log.
+
+    **Reading the code:**
+
+    - `targets`: the token ids shifted by one, shape `(batch, seq)`.
+    - `F.cross_entropy`: applies softmax to each row itself, takes $-\log$ of the target's probability, and averages.
+
+    **Watch out:** PyTorch reads the *second* axis as the classes. Passing the unflattened `(batch, seq, vocab)` logits does not do what you want: flatten first, or move the vocabulary axis to second place.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy is minus the log of the probability given to the correct class.

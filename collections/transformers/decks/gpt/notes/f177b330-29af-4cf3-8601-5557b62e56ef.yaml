@@ -1,0 +1,23 @@
+id: f177b330-29af-4cf3-8601-5557b62e56ef
+type: flashcard
+stage: warmUp
+content:
+  front: GPT is a *decoder-only* transformer. What does it leave out of the original 2017 transformer?
+  back: 'The encoder, and the cross-attention that read from it'
+  explanation: |-
+    **In plain words:** the 2017 transformer was built for translation. An *encoder* read the source sentence, every word seeing every other; a *decoder* wrote the translation token by token, attending causally to what it had written so far and, through *cross-attention*, to the encoder's output. A GPT has no source sentence: it simply continues a text. So it keeps only a stack of decoder blocks with causal self-attention.
+
+    **Step by step:**
+
+    | | Original transformer | GPT |
+    | --- | --- | --- |
+    | Task | translate a sentence | continue a text |
+    | Encoder | yes, attending in all directions | none |
+    | Decoder self-attention | causal | causal |
+    | Cross-attention to the encoder | yes | none |
+
+    **Why it matters:** one stack and one objective, predicting the next token, which works on any text at all, with no pairs of sentences needed. That simplicity is a large part of why the design scaled so well. GPT stands for *Generative Pre-trained Transformer*.
+
+    **Where you'll meet it again:** *encoder-only* models such as BERT keep the other half: attention in all directions, used to understand text rather than to generate it. Some embedding models in *Retrieval, tools and agents* are built that way.
+
+    > 🔙 **Refresher:** a causal mask lets each position attend only to itself and earlier positions.

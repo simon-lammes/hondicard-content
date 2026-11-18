@@ -1,0 +1,22 @@
+id: dfc9f5f0-6d0d-4b4e-8ff1-935c60459403
+type: flashcard
+stage: warmUp
+content:
+  front: A recurrent network reads a 100-token text. What must already be computed before it can compute the hidden state $\mathbf{h}_{100}$?
+  back: '$\mathbf{h}_1$ to $\mathbf{h}_{99}$, one after another'
+  explanation: |-
+    **In plain words:** each hidden state is built from the one before, so the steps form a chain. Step 100 waits for step 99, which waits for step 98, and so on back to the start. No amount of extra hardware lets you skip ahead.
+
+    **Say it:** $\mathbf{h}_{100}$ is "h one hundred", the hidden state after token 100.
+
+    **Step by step:**
+
+    1. $\mathbf{h}_1$ needs $\mathbf{h}_0$ and token 1.
+    2. $\mathbf{h}_2$ needs $\mathbf{h}_1$, so it can only start once step 1 is done.
+    3. The same holds all the way up: $\mathbf{h}_{100}$ needs $\mathbf{h}_{99}$, so the text takes 100 steps strictly in a row.
+
+    Picture a bucket chain of 100 people. A thousand extra helpers standing around do not make the bucket arrive any sooner.
+
+    **Why it matters:** a GPU is fast because it does thousands of multiplications at the same moment. An RNN can still process a batch of texts side by side, but the steps within a text must wait in line, so training on long texts is slow.
+
+    **Where you'll meet it again:** attention computes every position of a text at the same time, a large part of why transformers replaced RNNs.

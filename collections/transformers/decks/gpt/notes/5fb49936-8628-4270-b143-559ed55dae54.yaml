@@ -1,0 +1,25 @@
+id: 5fb49936-8628-4270-b143-559ed55dae54
+type: flashcard
+content:
+  front: GPT-2 uses one matrix both as its token embedding table and as its output layer, the *unembedding*. Why tie the two?
+  back: 'It saves a whole $\lvert V \rvert \times d_{\text{model}}$ matrix and trains each token''s vector from both ends'
+  explanation: |-
+    **In plain words:** the input asks "which vector stands for this token?", the output asks "how well does this vector fit each token?". Tokens that mean similar things should get similar vectors *and* similar scores, so one table can serve both. Every training step then updates it from both ends.
+
+    **Say it:** $\lvert V \rvert \times d_{\text{model}}$ is "size of V by d model".
+
+    **Step by step**, GPT-2 small:
+
+    | | Token table | Output layer | Parameters for both |
+    | --- | --- | --- | --- |
+    | untied | $50{,}257 \times 768$ | its own $50{,}257 \times 768$ | $77{,}194{,}752$ |
+    | tied | $50{,}257 \times 768$ | the same matrix | $38{,}597{,}376$ |
+
+    1. The saving, $38{,}597{,}376$ parameters, is about a quarter of what an untied GPT-2 small would have, 163 million.
+    2. A rare token seldom appears as an input, but its output score gets a gradient at *every* position, pushed down whenever it is not the next token. With tying, its one vector learns from all those steps.
+
+    **Why it exists:** researchers proposed tying for language models around 2016 and reported lower perplexity with fewer parameters.
+
+    **Watch out:** it is not universal. Many recent large models keep the two matrices separate; at their size, the table is a small fraction of all parameters.
+
+    > 🔙 **Refresher:** with softmax and cross-entropy, the gradient on token $i$'s logit is $p_i - y_i$: nonzero for every token the model gives any probability.

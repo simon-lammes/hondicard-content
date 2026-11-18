@@ -1,0 +1,23 @@
+id: 97669618-d6dd-4ab3-9ff9-b5e39678f2af
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    Predicting the next token is a multiple-choice question. How many options does the model have at each step?
+  back: 'One per vocabulary token: $\lvert V \rvert$'
+  explanation: |-
+    **In plain words:** the model can only output tokens from its fixed vocabulary, so every next-token prediction is a choice among all of them, and its answer is a probability for each one. GPT-2, with its vocabulary of $50{,}257$ tokens, faces 50,257 options at every step.
+
+    **Say it:** $\lvert V \rvert$ is "the size of V", the number of tokens in the vocabulary.
+
+    **Step by step**, what the model produces at one position:
+
+    1. A list of $\lvert V \rvert$ scores, one per token.
+    2. Softmax turns them into $\lvert V \rvert$ probabilities that add up to 1.
+    3. Training looks at one entry only: the probability of the token that really came next.
+
+    **Why it matters:** this makes language modeling a *classification* problem, the kind earlier decks solved with softmax and cross-entropy, only with very many classes.
+
+    **Watch out:** the options are tokens, not words: pieces of words, punctuation, and words with their leading space all count as separate options.
+
+    > 🔙 **Refresher:** softmax turns any list of scores into positive numbers that add up to 1, keeping the order of the scores.

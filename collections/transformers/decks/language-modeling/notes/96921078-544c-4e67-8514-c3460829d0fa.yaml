@@ -1,0 +1,27 @@
+id: 96921078-544c-4e67-8514-c3460829d0fa
+type: cloze
+content:
+  text: |-
+    Perplexity is the exponentiated loss: for an average loss $L$ in nats per token, $\mathrm{PPL} =$ {{c1::$e^{L}$}}.
+
+    Written with the probabilities of the $n$ tokens instead: $\mathrm{PPL} =$ {{c2::$\left(\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})\right)^{-1/n}$}}.
+  explanation: |-
+    **In plain words:** the loss averages surprises on the log scale. Raising $e$ to it undoes the log and turns the average back into "how many equally likely options".
+
+    **Say it:** $\mathrm{PPL} = e^{L}$ is "perplexity equals e to the L". The second form is "the product of the token probabilities, to the power of minus one over n".
+
+    **Reading the formula:**
+
+    - $L = -\frac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$: the average loss per token, with $\log$ the natural log.
+    - $p_\theta(x_t \mid x_{<t})$: the probability the model gave the true token $x_t$, given the tokens before it.
+    - The power $-\frac{1}{n}$: take the $n$-th root, then one over it.
+
+    **Step by step**, why the two forms agree, writing $p_t$ for $p_\theta(x_t \mid x_{<t})$:
+
+    1. $e^{L} = e^{-\frac{1}{n} \sum_t \log p_t}$.
+    2. $e^{\sum_t \log p_t} = \prod_t p_t$, because $e^{\log a + \log b} = ab$.
+    3. So $e^{L} = \left(\prod_t p_t\right)^{-1/n}$.
+
+    With 4 tokens whose probabilities multiply to $\frac{1}{256}$: $256^{1/4} = 4$.
+
+    **Watch out:** with a loss measured in bits, perplexity is $2^{L}$ instead. The perplexity comes out the same; only the loss's unit differs.

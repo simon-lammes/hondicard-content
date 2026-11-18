@@ -1,0 +1,37 @@
+id: 31c81703-c405-4393-a86a-2de6ace9ccfa
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Two models write equally fluent, grammatical English. On encyclopedia articles that neither saw in training, model A's loss is clearly lower than model B's. What most likely explains the gap?
+  choices:
+    - text: A gives higher probability to the right names, places and dates, so it has picked up more facts
+      isCorrect: true
+    - text: A prefers common words, and common words always lower the loss
+      isCorrect: false
+    - text: Nothing real, because with equal grammar the loss can only differ by chance
+      isCorrect: false
+    - text: A has memorised these articles
+      isCorrect: false
+  explanation: |-
+    **In plain words:** once grammar is equal, what is left to predict is content: which city, which year, which person. Such tokens carry much of the loss, and only a model that has picked up the facts can give them high probability.
+
+    **Say it:** $-\log p$ is "minus log p", the loss at one token; $\log$ is the natural log.
+
+    **Step by step**, the sentence *Marie Curie was born in Warsaw in 1867*, with made-up probabilities and *1867* treated as one token for simplicity:
+
+    | Next token | Needs | A's $p$ | B's $p$ | A's loss | B's loss |
+    | --- | --- | --- | --- | --- | --- |
+    | was | grammar | $0.9$ | $0.9$ | $0.11$ | $0.11$ |
+    | Warsaw | a fact | $0.6$ | $0.05$ | $0.51$ | $3.00$ |
+    | 1867 | a fact | $0.5$ | $0.02$ | $0.69$ | $3.91$ |
+
+    The grammar token costs both the same; the facts make the difference.
+
+    **Why it matters:** it is a widely held view that this pressure is what makes plain next-token prediction yield knowledgeable models. How far it also yields reasoning is debated.
+
+    **Why the others are tempting:**
+
+    - Always preferring common words is punished every time the text uses a rare one; the loss rewards matching the text, not playing safe.
+    - Grammar is equal by assumption, but the content tokens still differ.
+    - Memorising would explain it on training text, but these articles were held out.

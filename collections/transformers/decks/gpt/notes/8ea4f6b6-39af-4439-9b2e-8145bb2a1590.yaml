@@ -1,0 +1,24 @@
+id: 8ea4f6b6-39af-4439-9b2e-8145bb2a1590
+type: flashcard
+content:
+  front: A GPT's forward pass returns logits, and training computes `F.cross_entropy(logits, targets)`. Why not return probabilities and take their log?
+  back: 'Softmax followed by a log can underflow to $\log 0 = -\infty$'
+  explanation: |-
+    **In plain words:** a token the model finds very unlikely can get a probability so small that a 32-bit float rounds it to 0. Its log is then $-\infty$: an infinite loss and broken gradients. The log-softmax formula goes straight from the logits to the log-probability and never forms the tiny number. Here $\log$ is the natural log.
+
+    **Say it:** $\log \mathrm{softmax}(\mathbf{z})_i = z_i - \log \sum_j e^{z_j}$ is "log-softmax of z, entry i, equals z i minus the log of the sum over j of e to the z j".
+
+    **Step by step**, logits $(0, -200)$ when the second token is the right one:
+
+    | Route | Computation | Result |
+    | --- | --- | --- |
+    | softmax, then log | $e^{-200} \approx 1.4 \times 10^{-87}$ is below the smallest 32-bit float, about $1.4 \times 10^{-45}$, so it is stored as $0$; then $\log 0$ | $-\infty$ |
+    | log-softmax | $-200 - \log(1 + e^{-200})$ | $\approx -200$ |
+
+    The loss is minus that: about 200. Huge, but finite, with a gradient that says which way to go.
+
+    **Why it matters:** PyTorch's `F.cross_entropy` expects raw logits for exactly this reason: it applies the log-softmax itself.
+
+    **Watch out:** passing probabilities into `F.cross_entropy` is a silent bug: it applies softmax a second time, and the loss is wrong without any error.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log p$, where $p$ is the probability of the right token.

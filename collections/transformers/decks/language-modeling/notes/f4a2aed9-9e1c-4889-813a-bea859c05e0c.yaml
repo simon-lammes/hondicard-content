@@ -1,0 +1,23 @@
+id: f4a2aed9-9e1c-4889-813a-bea859c05e0c
+type: flashcard
+content:
+  front: |-
+    Besides ordinary tokens, a language model's vocabulary usually holds a special *end-of-text* token. What does predicting it let the model do?
+  back: 'Decide that the text ends here'
+  explanation: |-
+    **In plain words:** where a text ends is something to predict too. With an end-of-text token, "stop now" is one more option at every step, with its own probability, learned from where the training texts actually end.
+
+    **Step by step**, scoring the complete text *Hi!* with made-up probabilities:
+
+    | Context | Next token | Probability |
+    | --- | --- | --- |
+    | (start of text) | Hi | $0.1$ |
+    | Hi | ! | $0.4$ |
+    | Hi! | end-of-text | $0.5$ |
+
+    1. The probability of the *complete* text *Hi!*: $0.1 \cdot 0.4 \cdot 0.5 = 0.02$.
+    2. Without the last factor, $0.1 \cdot 0.4 = 0.04$ is the probability that a text *starts* with *Hi!*, whatever follows.
+
+    **Why it exists:** the factor for "and then it ends" turns "texts that begin like this" into "exactly this text". It also tells a generating model when to stop.
+
+    **Where you'll meet it again:** GPT-2's vocabulary has one such token, written `<|endoftext|>`, the one entry beyond its 256 bytes and 50,000 merges. In training it also separates one document from the next.

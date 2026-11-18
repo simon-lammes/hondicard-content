@@ -1,0 +1,24 @@
+id: e0e1924b-87ad-45ef-ad03-14f395be433d
+type: flashcard
+stage: warmUp
+content:
+  front: A language model learns to predict, at every position of a text, the token that comes next. Why must position 3 not be allowed to attend to position 4?
+  back: 'Position 4 holds the very token that position 3 must predict'
+  explanation: |-
+    **In plain words:** at position 3 the model's job is to guess token 4. If attention could look at token 4, it would simply copy it: a perfect training score, and nothing learned that helps when generating, where token 4 does not exist yet.
+
+    **Step by step**, training on *I like green tea*:
+
+    | Position | May look at | Must predict |
+    | --- | --- | --- |
+    | 1 | *I* | *like* |
+    | 2 | *I like* | *green* |
+    | 3 | *I like green* | *tea* |
+
+    Each position may attend to itself and to earlier positions only. Hiding everything later is called the *causal mask*.
+
+    **Why it exists:** with the mask, one pass over a text trains every position at once, and each of them is an honest next-token prediction.
+
+    **Where you'll meet it again:** the core of this deck shows how the mask is applied: hidden scores become $-\infty$ ("minus infinity") before the softmax, so they get a weight of exactly 0.
+
+    > 🔙 **Refresher:** a language model predicts $p_\theta(x_t \mid x_{<t})$, "p theta of x t given the tokens before t".

@@ -1,0 +1,37 @@
+id: b7938f7f-1361-4606-9868-a98155ccd76f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An embedding layer is a linear layer without bias, applied to one-hot vectors. For a vocabulary of 1000 tokens and 64 numbers per token, what are the weight shapes of `nn.Embedding(1000, 64)` and of the equivalent `nn.Linear(1000, 64, bias=False)`?
+  choices:
+    - text: '`(1000, 64)` and `(64, 1000)`: the same numbers, transposed'
+      isCorrect: true
+    - text: '`(1000, 64)` for both'
+      isCorrect: false
+    - text: '`(64, 1000)` for both'
+      isCorrect: false
+    - text: '`(64, 1000)` and `(1000, 64)`'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** both layers hold the same $1000 \cdot 64 = 64{,}000$ numbers. `nn.Embedding` stores one row per token, ready to be picked out. `nn.Linear` stores `(out_features, in_features)` and computes `x @ weight.T`, so its matrix is the transpose of the table.
+
+    **Say it:** $E^\top$ is "E transpose", the table with rows and columns swapped.
+
+    **Step by step:**
+
+    | Layer | Weight shape | Where token $i$'s vector sits |
+    | --- | --- | --- |
+    | `nn.Embedding(1000, 64)` | `(1000, 64)` | row $i$ |
+    | `nn.Linear(1000, 64, bias=False)` | `(64, 1000)` | column $i$ |
+
+    1. Give the linear layer the transposed table, $E^\top$, as its weight.
+    2. Feed it the one-hot vector of id $i$: it computes $\mathbf{x}^\top E$, row $i$ of the table, the same as the lookup.
+
+    **Where you'll meet it again:** GPT-2's output layer, `nn.Linear(768, 50257)`, stores `(50257, 768)`: the same shape as its embedding table, which is why the two can share one matrix (*weight tying*, in the GPT deck).
+
+    **Why the others are tempting:**
+
+    - "The same for both" assumes every PyTorch layer stores its weights the same way; `nn.Linear` puts the output size first.
+    - `(64, 1000)` for the table would make tokens the columns, but a lookup indexes the first axis by token.
+    - The swapped pair mixes up which layer is which.

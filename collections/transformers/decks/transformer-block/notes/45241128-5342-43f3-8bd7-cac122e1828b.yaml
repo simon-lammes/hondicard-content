@@ -1,0 +1,22 @@
+id: 45241128-5342-43f3-8bd7-cac122e1828b
+type: flashcard
+stage: warmUp
+content:
+  front: Attention already combines information from the whole context. Why does every transformer block also contain an MLP?
+  back: 'Attention only blends vectors; the MLP adds non-linear processing at each position'
+  explanation: |-
+    **In plain words:** attention's output at a position is a weighted average of value vectors. An average blends what is there, but it cannot compute anything genuinely new from it. The MLP, with its activation function, bends each position's vector in non-linear ways, like the hidden layers you met in *Neural networks*.
+
+    **Say it:** $0.75\,\mathbf{v}_1 + 0.25\,\mathbf{v}_2$ is "zero point seven five v one plus zero point two five v two". $\mathrm{ReLU}(z)$ is "relu of z".
+
+    **Step by step**, two value vectors $\mathbf{v}_1 = (1, 0)$ and $\mathbf{v}_2 = (0, 1)$:
+
+    1. With weights $0.75$ and $0.25$, attention gives $(0.75, 0.25)$.
+    2. Whatever the weights, the result lies on the straight line between $(1, 0)$ and $(0, 1)$: a blend of the two, nothing else.
+    3. An MLP neuron such as $\mathrm{ReLU}(x_1 - 0.5)$ turns $(0.75, 0.25)$ into $0.25$, and stays at $0$ for every blend with $x_1 \leq 0.5$: a switch that no blend can make.
+
+    **Why it matters:** about two thirds of each GPT-2 block's parameters sit in its MLP. Researchers have argued that much of what a model has memorised, such as facts, is stored in these MLPs.
+
+    **Watch out:** attention is not entirely linear: softmax makes the weights depend on the scores in a non-linear way. But once the weights are fixed, the output is a plain weighted sum of the values.
+
+    > 🔙 **Refresher:** without activation functions, stacked layers collapse into a single linear layer; the activations are what let an MLP compute new features.

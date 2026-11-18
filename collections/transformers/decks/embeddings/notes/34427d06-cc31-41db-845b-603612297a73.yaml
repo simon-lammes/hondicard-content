@@ -1,0 +1,25 @@
+id: 34427d06-cc31-41db-845b-603612297a73
+type: flashcard
+content:
+  front: |-
+    Does a single entry of a learned embedding, say entry 17, usually stand for one human-readable feature such as "is an animal"?
+  back: 'Usually not: meaning is spread over many entries'
+  explanation: |-
+    **In plain words:** training only cares whether the vectors help prediction, not whether people can read them. Features tend to live in *directions*, combinations of many entries, and the axes themselves rarely line up with anything nameable.
+
+    **Say it:** $R^{-1}$ is "R inverse", the rotation that undoes $R$.
+
+    **Step by step**, why the axes can be arbitrary, for embeddings that go straight into a matrix multiplication by $W$:
+
+    1. Rotate every embedding by the same rotation matrix $R$: $\mathbf{e}$ becomes $R\mathbf{e}$.
+    2. Replace $W$ by $WR^{-1}$.
+    3. The layer computes $WR^{-1}R\mathbf{e} = W\mathbf{e}$: exactly the same output as before.
+    4. Yet every single entry of every embedding now holds a different number.
+
+    Training cannot prefer one of these versions over the other, so nothing forces the axes to be readable.
+
+    **Why it matters:** "king − man + woman" works with directions, not with single entries, for the same reason.
+
+    **Where you'll meet it again:** interpretability research looks for meaningful directions in a model's vectors, and finds signs that models pack more features than they have dimensions, an idea called *superposition*.
+
+    **Watch out:** "usually" matters. Operations that act on each entry separately, later in a network, can make some axes special, so researchers check rather than assume.

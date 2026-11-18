@@ -1,0 +1,41 @@
+id: e9744b0e-446d-46e3-bc8d-a939e35e87f8
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A GPT-2 small block has two layer norms over 768 numbers, attention with $W_Q$, $W_K$, $W_V$, $W_O$ (each $768 \times 768$, with biases) and an MLP $768 \to 3{,}072 \to 768$ (with biases). How many parameters does the block have?
+  choices:
+    - text: '7,087,872'
+      isCorrect: true
+    - text: '7,077,888'
+      isCorrect: false
+    - text: '7,084,800'
+      isCorrect: false
+    - text: '6,497,280'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** go through the block part by part: each layer norm has a scale and a shift per entry, each linear layer has its weights and biases. GELU, softmax, the mask and the additions have no parameters.
+
+    **Say it:** $12 d_{\text{model}}^2 + 13 d_{\text{model}}$ is "twelve d model squared plus thirteen d model", the block's count as a formula.
+
+    **Step by step:**
+
+    | Part | Calculation | Parameters |
+    | --- | --- | --- |
+    | layer norm 1: $\boldsymbol{\gamma}$, $\boldsymbol{\beta}$ | $2 \cdot 768$ | $1{,}536$ |
+    | $W_Q$, $W_K$, $W_V$ and biases | $768 \cdot 2{,}304 + 2{,}304$ | $1{,}771{,}776$ |
+    | $W_O$ and bias | $768 \cdot 768 + 768$ | $590{,}592$ |
+    | layer norm 2 | $2 \cdot 768$ | $1{,}536$ |
+    | MLP layer 1 | $768 \cdot 3{,}072 + 3{,}072$ | $2{,}362{,}368$ |
+    | MLP layer 2 | $3{,}072 \cdot 768 + 768$ | $2{,}360{,}064$ |
+    | **total** | | **$7{,}087{,}872$** |
+
+    The weights are $4 \cdot 768^2$ in attention and $8 \cdot 768^2$ in the MLP, $12 \cdot 768^2$ in all; biases and norms add $13 \cdot 768$.
+
+    **Why the others are tempting:**
+
+    - $7{,}077{,}888 = 12 \cdot 768^2$ counts the weight matrices only, without biases and layer norms.
+    - $7{,}084{,}800$ forgets the two layer norms, easy to miss at $3{,}072$ parameters.
+    - $6{,}497{,}280$ forgets the output projection $W_O$, as if the heads' joined output went straight into the stream.
+
+    > 🔙 **Refresher:** a linear layer from $d_{\text{in}}$ to $d_{\text{out}}$ has $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters; layer norm over $d$ numbers has $2d$.

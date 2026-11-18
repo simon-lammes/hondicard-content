@@ -1,0 +1,21 @@
+id: 63a5c556-5d3e-4d4b-95a4-74a75ed3fb70
+type: flashcard
+content:
+  front: An LSTM has three gates, the *forget*, *input* and *output* gate. What does each one decide?
+  back: 'Forget: what to erase from the cell; input: what to write into it; output: what to show from it'
+  explanation: |-
+    **In plain words:** an LSTM (*long short-term memory*) keeps two vectors. The *cell state* $\mathbf{c}_t$ is its long-term memory; the hidden state $\mathbf{h}_t$ is what it shows to the rest of the network. Three gates, each a vector of numbers between 0 and 1, control the traffic between them.
+
+    **Say it:** $\mathbf{c}_t$ is "c t", the cell state. $\tilde{\mathbf{c}}_t$ is "c tilde t", the candidate: new content proposed at step $t$.
+
+    **Step by step**, in *The cats that sat by the door were hungry*, one way the gates could carry "the subject is plural" to the verb (an illustration; what real gates track is learned and messier):
+
+    | Gate | Symbol | Decides | At work |
+    | --- | --- | --- | --- |
+    | input | $\mathbf{i}_t$ | how much of $\tilde{\mathbf{c}}_t$ to write | writes "plural subject" at *cats* |
+    | forget | $\mathbf{f}_t$ | how much of the old cell to keep | keeps it through *that sat by the door* |
+    | output | $\mathbf{o}_t$ | how much of the cell to reveal in $\mathbf{h}_t$ | reveals it just before *were* |
+
+    **Why it exists:** a plain RNN rewrites its whole memory at every step. Gates let an LSTM leave parts of its memory untouched for many steps, which is how it carries information much further. LSTMs were introduced by Hochreiter and Schmidhuber in 1997 and were the standard sequence model for much of the 2010s.
+
+    > 🔙 **Refresher:** a gate multiplies another vector entry by entry: $(1, 0.5, 0) \odot (4, 4, 4) = (4, 2, 0)$.

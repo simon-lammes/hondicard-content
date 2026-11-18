@@ -1,0 +1,31 @@
+id: bd861f11-1d8a-493b-a005-a93c2ee7ed29
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    A model gives every token an embedding of only 2 numbers. What is the main problem?
+  choices:
+    - text: Two numbers cannot reflect the many different ways in which tokens are alike or differ
+      isCorrect: true
+    - text: Two numbers cannot tell 50,000 tokens apart
+      isCorrect: false
+    - text: Two-number vectors would be too slow to compare
+      isCorrect: false
+    - text: Gradient descent cannot learn vectors that short
+      isCorrect: false
+  explanation: |-
+    **In plain words:** tokens differ in many independent ways at once: topic, grammar, tone, language and countless more. Each number in an embedding is room for one more direction of difference. Two numbers squeeze everything onto a flat sheet, where unrelated tokens are forced close together.
+
+    **Step by step**, a sheet with two axes, say "animal" and "food":
+
+    1. *cat* and *dog* land close together, which is good.
+    2. But *cat* and *cats* (singular or plural), or *dog* and *Hund* (English or German), need further directions to be told apart in a useful way.
+    3. Every new kind of difference wants another direction. Real models use hundreds or thousands of numbers: GPT-2's smallest model has 768 per token, the largest GPT-3 model 12,288.
+
+    **Watch out:** width is not free. Every extra number per token adds $\lvert V \rvert$ ("the size of V", the vocabulary size) parameters to the table, and computation in every later layer.
+
+    **Why the others are tempting:**
+
+    - Two real numbers *can* give 50,000 tokens all different positions. The trouble is that those positions cannot reflect how the tokens relate.
+    - Short vectors are the fast ones to compare, not the slow ones.
+    - Gradient descent works for vectors of any length.

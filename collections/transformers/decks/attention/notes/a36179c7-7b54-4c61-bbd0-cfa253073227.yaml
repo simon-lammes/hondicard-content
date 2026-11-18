@@ -1,0 +1,23 @@
+id: a36179c7-7b54-4c61-bbd0-cfa253073227
+type: flashcard
+content:
+  front: In an encoder–decoder translator with attention, where do the queries come from, and where do the keys and values come from?
+  back: 'Queries from the decoder; keys and values from the encoder'
+  explanation: |-
+    **In plain words:** the decoder, writing the translation, is the one asking; the source sentence holds the answers. So the decoder's vectors give the queries, and the encoder's vectors, one per source word, give the keys and values. This is *cross-attention*. In *self-attention*, all three come from the same sequence.
+
+    **Step by step:**
+
+    | | Self-attention | Cross-attention |
+    | --- | --- | --- |
+    | queries from | the sequence itself | the decoder (the translation so far) |
+    | keys and values from | the same sequence | the encoder (the source sentence) |
+    | score matrix shape | $n \times n$ | $n_{\text{target}} \times n_{\text{source}}$ |
+
+    Translating *Ich sehe den Hund* (4 source tokens) into *I see the dog* plus an end token (5 target tokens) gives a $5 \times 4$ score matrix: one row per word written, one column per word read.
+
+    **Say it:** $n_{\text{target}} \times n_{\text{source}}$ is "n target by n source".
+
+    **Why it matters:** this is the attention invented for RNN translators, now with dot products. The original transformer of 2017 used both kinds: self-attention inside the encoder and the decoder, and cross-attention between them. GPT-style models keep only causal self-attention.
+
+    > 🔙 **Refresher:** in an RNN translator with attention, the decoder takes a weighted average of all encoder hidden states before writing each word.

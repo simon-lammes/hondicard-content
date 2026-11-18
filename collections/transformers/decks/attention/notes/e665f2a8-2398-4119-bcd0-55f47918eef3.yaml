@@ -1,0 +1,22 @@
+id: e665f2a8-2398-4119-bcd0-55f47918eef3
+type: flashcard
+stage: warmUp
+content:
+  front: Why does a transformer layer run several attention *heads* side by side, instead of a single one?
+  back: 'So that each head can look for a different kind of relationship'
+  explanation: |-
+    **In plain words:** one head produces one set of weights per token, so it can follow only one "way of looking" at a time. A word often needs several at once: what it refers to, the word just before it, the subject of its clause. Several heads, each with its own query, key and value matrices, can each follow one.
+
+    **Step by step**, two heads at the token *it* in *Anna lent Tom her bike, and he returned it* (made-up weights):
+
+    | Earlier word | Head 1, "which thing?" | Head 2, "previous word" |
+    | --- | --- | --- |
+    | *bike* | $0.80$ | $0.00$ |
+    | *returned* | $0.05$ | $0.90$ |
+    | all the others | $0.15$ | $0.10$ |
+
+    A single head would have to pick one of these patterns, or blur both into one average.
+
+    **Why it matters:** studies of trained models have found heads that do something recognisable, such as attending to the previous token, though many heads have no tidy description.
+
+    **Where you'll meet it again:** a later note of this deck shows how the heads share out the work, at no extra cost in parameters.

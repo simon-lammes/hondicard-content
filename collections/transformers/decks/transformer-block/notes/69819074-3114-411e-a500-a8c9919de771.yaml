@@ -1,0 +1,37 @@
+id: 69819074-3114-411e-a500-a8c9919de771
+type: quiz
+stage: mastery
+content:
+  question: In a GPT-2-style pre-norm block, in which order does a position's vector go through these steps?
+  choices:
+    - text: Layer norm, attention, add to the stream; then layer norm, MLP, add to the stream
+      isCorrect: true
+    - text: Attention, add to the stream, layer norm; then MLP, add to the stream, layer norm
+      isCorrect: false
+    - text: Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream
+      isCorrect: false
+    - text: Layer norm, attention, MLP, then a single addition to the stream
+      isCorrect: false
+  explanation: |-
+    **In plain words:** two rounds of the same pattern: normalise a copy, run a sublayer on it, add the result back. Attention comes first, so that the MLP can work on what attention gathered.
+
+    **Say it:** $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$ is "h equals x plus attention of L N one of x"; $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$ is "y equals h plus M L P of L N two of h".
+
+    **Step by step**, with shapes for GPT-2 small:
+
+    | Step | What happens | Shape |
+    | --- | --- | --- |
+    | 1 | $\mathrm{LN}_1$ on a copy of $\mathbf{x}$ | `(batch, seq, 768)` |
+    | 2 | causal attention, mixing positions | `(batch, seq, 768)` |
+    | 3 | add to the stream: $\mathbf{h}$ | `(batch, seq, 768)` |
+    | 4 | $\mathrm{LN}_2$ on a copy of $\mathbf{h}$ | `(batch, seq, 768)` |
+    | 5 | MLP, each position alone, 3,072 wide inside | `(batch, seq, 768)` |
+    | 6 | add to the stream: $\mathbf{y}$ | `(batch, seq, 768)` |
+
+    **Why the others are tempting:**
+
+    - Normalising after each addition is *post-norm*, the original 2017 design. GPT-2 moved the norms in front of the sublayers.
+    - With the MLP first, the very first sublayer of the model would process tokens before any of them had seen its context. Stacked, the blocks would still alternate, but this is not GPT-2's block.
+    - One addition per block drops a residual connection. GPT-2 has two per block, one around each sublayer. (Some later models run attention and the MLP side by side on the same normalised input and add both; that is a different design again.)
+
+    > 🔙 **Refresher:** layer norm standardises one position's vector; a residual connection adds a sublayer's output to its input.

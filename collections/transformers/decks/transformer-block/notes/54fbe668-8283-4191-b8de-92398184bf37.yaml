@@ -1,0 +1,31 @@
+id: 54fbe668-8283-4191-b8de-92398184bf37
+type: cloze
+content:
+  text: |-
+    A pre-norm transformer block updates the residual stream $\mathbf{x}$ in two steps.
+
+    Attention first: {{c1::$\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$}}
+
+    Then the MLP: {{c2::$\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$}}
+  explanation: |-
+    **In plain words:** each sublayer works on a normalised *copy* of the stream and adds its result back. The stream itself is never normalised inside the block, only added to.
+
+    **Say it:** "h equals x plus attention of L N one of x", then "y equals h plus M L P of L N two of h".
+
+    **Reading the formula:**
+
+    - $\mathbf{x}$: the stream entering the block, $d_{\text{model}}$ numbers per position.
+    - $\mathrm{LN}_1$, $\mathrm{LN}_2$: two layer norms, each with its own learned scale and shift.
+    - $\mathrm{Attn}$: causal multi-head attention. It reads the normalised vectors of every position it may see.
+    - $\mathrm{MLP}$: $d_{\text{model}}$ to $4 d_{\text{model}}$ to $d_{\text{model}}$ with GELU, at each position on its own.
+    - $\mathbf{h}$: the stream between the two sublayers; $\mathbf{y}$: the stream leaving the block.
+
+    **Step by step**, one position with $d_{\text{model}} = 4$ and made-up sublayer outputs:
+
+    1. The stream arrives: $\mathbf{x} = (2, 0, 1, 1)$.
+    2. Attention returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2.5, -0.5, 1, 1)$.
+    3. The MLP returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, 0.5, 1, 0)$.
+
+    **Why it exists:** the norms give each sublayer inputs at a steady scale, whatever the stream has grown to, and the plain additions keep a clean path for the gradient through every block.
+
+    > 🔙 **Refresher:** layer norm standardises one vector to mean 0 and standard deviation 1, then applies a learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$.

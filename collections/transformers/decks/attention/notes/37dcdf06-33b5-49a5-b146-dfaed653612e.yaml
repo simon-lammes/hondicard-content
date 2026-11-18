@@ -1,0 +1,24 @@
+id: 37dcdf06-33b5-49a5-b146-dfaed653612e
+type: flashcard
+content:
+  front: Why does attention divide its scores by $\sqrt{d_k}$ before the softmax?
+  back: 'So that large dot products do not push the softmax towards one-hot, where its gradients nearly vanish'
+  explanation: |-
+    **In plain words:** with $d_k = 64$, raw scores typically spread by about 8. Softmax of numbers that far apart puts almost all the weight on one position. That hurts twice: the token stops blending information, and the gradients through the softmax become tiny, so learning *where* to look stalls.
+
+    **Say it:** $p(1 - p)$ is "p times one minus p".
+
+    **Step by step**, three scores with a spread typical of $d_k = 64$, before and after dividing by $\sqrt{64} = 8$ (rounded):
+
+    | Scores | Weights | Slope of the top weight, $p(1 - p)$ |
+    | --- | --- | --- |
+    | $(8, 0, -8)$, raw | $(0.9997, 0.0003, 0.0000)$ | $\approx 0.0003$ |
+    | $(1, 0, -1)$, divided by 8 | $(0.67, 0.24, 0.09)$ | $\approx 0.22$ |
+
+    The slope says how much the top weight moves when its own score is nudged. Unscaled, it is more than 600 times smaller.
+
+    **Why it exists:** dividing by $\sqrt{d_k}$, rather than by $d_k$ or not at all, brings the typical spread of the scores back to about 1 for every head size.
+
+    **Where you'll meet it again:** it is a softmax *temperature*, $T = \sqrt{d_k}$, fixed by the architecture instead of chosen for sampling.
+
+    > 🔙 **Refresher:** a softmax output $p$ changes with its own logit at the rate $p(1 - p)$, the same slope formula as the sigmoid's.

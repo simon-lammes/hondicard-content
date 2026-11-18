@@ -1,0 +1,31 @@
+id: e17c3fc8-7d41-4b2b-8832-2998b60c19ce
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    In a language model, what is the *embedding table*?
+  back: 'A learned table with one row of numbers per token, picked out by the token''s id'
+  explanation: |-
+    **In plain words:** the model keeps a table with one row for every token in its vocabulary. Each row is a list of numbers, that token's *embedding*. To bring a token in, the model looks up the row whose number is the token's id, much like finding an entry in a phone book by its name.
+
+    **Where the analogy breaks:** phone-book entries are written by people. The table's numbers start out random, and training adjusts them.
+
+    **Say it:** $(0.8, 0.3)$ is "the vector zero point eight, zero point three".
+
+    **Step by step**, a made-up table with 3 tokens and 2 numbers per token:
+
+    | Id | Token | Its row, the embedding |
+    | --- | --- | --- |
+    | 0 | ` cat` | $(0.9, 0.2)$ |
+    | 1 | ` dog` | $(0.8, 0.3)$ |
+    | 2 | ` tea` | $(0.1, 0.9)$ |
+
+    1. The ids $[1, 2]$ arrive.
+    2. Id 1 picks row 1: $(0.8, 0.3)$.
+    3. Id 2 picks row 2: $(0.1, 0.9)$.
+
+    From here on the network computes with these vectors; the ids are not used again.
+
+    **Why it exists:** a vector of numbers can describe a token in many ways at once, and two vectors can be close or far apart. An id can do neither.
+
+    **Where you'll meet it again:** it is the very first layer of every GPT-style model.

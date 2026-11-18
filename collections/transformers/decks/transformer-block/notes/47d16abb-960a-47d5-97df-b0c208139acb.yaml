@@ -1,0 +1,31 @@
+id: 47d16abb-960a-47d5-97df-b0c208139acb
+type: flashcard
+stage: warmUp
+content:
+  front: A transformer block takes in a tensor of shape `(batch, seq, d_model)`. What shape does it give out?
+  back: 'The same: `(batch, seq, d_model)`'
+  explanation: |-
+    **In plain words:** a block changes the numbers but never the shape: the same texts, the same positions, the same count of numbers per position. That is what lets blocks stack like identical bricks. Block 1's output fits block 2's input exactly, so you can stack 12 of them, or 96.
+
+    **Say it:** `(batch, seq, d_model)` is "batch by seq by d model": how many texts, how many tokens per text, how many numbers per token.
+
+    **Step by step**, GPT-2 small with 2 texts of 5 tokens:
+
+    | Inside the block | Shape |
+    | --- | --- |
+    | input | `(2, 5, 768)` |
+    | layer norm | `(2, 5, 768)` |
+    | attention, after its output projection | `(2, 5, 768)` |
+    | added to the stream | `(2, 5, 768)` |
+    | layer norm | `(2, 5, 768)` |
+    | MLP hidden layer | `(2, 5, 3072)` |
+    | MLP output | `(2, 5, 768)` |
+    | added to the stream | `(2, 5, 768)` |
+
+    Only the MLP's hidden layer is wider, and it narrows back before the addition.
+
+    **Why it exists:** the residual additions demand it. $\mathbf{x} + f(\mathbf{x})$ only works when $f(\mathbf{x})$ has the shape of $\mathbf{x}$.
+
+    **Where you'll meet it again:** *GPT end to end* stacks $n_{\text{layers}}$ such blocks between the embeddings and the output layer.
+
+    > 🔙 **Refresher:** $d_{\text{model}}$ ("d model") is the length of each token's vector, 768 in GPT-2 small.

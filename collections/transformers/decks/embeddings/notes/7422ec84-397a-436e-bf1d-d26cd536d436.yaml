@@ -1,0 +1,37 @@
+id: 7422ec84-397a-436e-bf1d-d26cd536d436
+type: quiz
+stage: mastery
+content:
+  question: |-
+    GPT-2's smallest model has $\lvert V \rvert = 50{,}257$, $d_{\text{model}} = 768$ and 12 blocks. A larger model has $\lvert V \rvert = 32{,}000$, $d_{\text{model}} = 4{,}096$ and 32 blocks. Each transformer block holds roughly $12\, d_{\text{model}}^2$ weights. In which model is the token embedding table the larger share of all parameters?
+  choices:
+    - text: The smaller one, about 31 % against about 2 %
+      isCorrect: true
+    - text: The larger one, because its table holds more than three times as many numbers
+      isCorrect: false
+    - text: About the same in both, because both tables grow with $d_{\text{model}}$
+      isCorrect: false
+    - text: Neither matters, the table is always under 1 %
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the table grows in step with the width, $\lvert V \rvert \cdot d_{\text{model}}$. The blocks grow with the width *squared*. Make a model wider and deeper, and the blocks outgrow the table fast.
+
+    **Say it:** $12\, d_{\text{model}}^2$ is "twelve d model squared". $\lvert V \rvert$ is "the size of V", the vocabulary size.
+
+    **Step by step**, rounded, leaving out small parts such as norms and positions:
+
+    | | Smaller model | Larger model |
+    | --- | --- | --- |
+    | Table, $\lvert V \rvert \cdot d_{\text{model}}$ | $50{,}257 \cdot 768 \approx 38.6$ million | $32{,}000 \cdot 4{,}096 \approx 131$ million |
+    | Blocks, $12 \cdot 12 \cdot 768^2$ and $32 \cdot 12 \cdot 4{,}096^2$ | $\approx 84.9$ million | $\approx 6{,}442$ million |
+    | Table's share | $\frac{38.6}{38.6 + 84.9} \approx 31\,\%$ | $\frac{131}{131 + 6{,}442} \approx 2\,\%$ |
+
+    The $12\, d_{\text{model}}^2$ is derived in the transformer-block deck: about $4\, d_{\text{model}}^2$ for attention and $8\, d_{\text{model}}^2$ for the MLP.
+
+    **Why it matters:** for small models, vocabulary size is a big part of the parameter budget; for large ones it is almost a rounding error.
+
+    **Why the others are tempting:**
+
+    - The larger table *is* bigger in absolute terms, 131 million against 38.6 million, but the question is about its share.
+    - Both tables grow with $d_{\text{model}}$, but the blocks grow with its square.
+    - Under 1 % holds only for very large models; in GPT-2 small the table is almost a third.

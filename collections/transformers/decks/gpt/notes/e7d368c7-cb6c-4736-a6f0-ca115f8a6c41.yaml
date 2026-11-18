@@ -1,0 +1,25 @@
+id: e7d368c7-cb6c-4736-a6f0-ca115f8a6c41
+type: flashcard
+stage: warmUp
+content:
+  front: A GPT only ever predicts the next token. How does it write a whole paragraph?
+  back: 'It appends the token it picked to its input and runs again, token after token'
+  explanation: |-
+    **In plain words:** generation is a loop. Run the model, take the distribution at the last position, pick a token from it, append that token to the text, and run the model again on the longer text. The model is called *autoregressive*: each output becomes part of the next input.
+
+    **Step by step:**
+
+    | Step | Input | Token picked |
+    | --- | --- | --- |
+    | 1 | *Once upon* | *a* |
+    | 2 | *Once upon a* | *time* |
+    | 3 | *Once upon a time* | *,* |
+    | 4 | *Once upon a time,* | *there* |
+
+    The loop stops at a special end-of-text token or at a length limit.
+
+    **Why it matters:** every new token costs a forward pass, so long answers take long. And a token, once picked, is never revised: everything after it is conditioned on it, good choice or not.
+
+    **Where you'll meet it again:** *Inference and sampling* covers how to pick from the distribution (greedy, temperature, top-k, top-p) and the *KV cache*, which avoids recomputing the whole text at every step.
+
+    > 🔙 **Refresher:** at each position, a GPT outputs a probability for every token of its vocabulary.

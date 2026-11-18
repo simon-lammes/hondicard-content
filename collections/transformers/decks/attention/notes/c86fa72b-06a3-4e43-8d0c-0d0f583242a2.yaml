@@ -1,0 +1,28 @@
+id: c86fa72b-06a3-4e43-8d0c-0d0f583242a2
+type: flashcard
+content:
+  front: |-
+    Three tokens *the*, *cat*, *sat* have the scores $QK^\top = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 2 & 1 \\ 1 & 4 & 3 \end{pmatrix}$, from queries and keys of $d_k = 2$ numbers each. What are the scaled scores $QK^\top / \sqrt{d_k}$, to two decimals?
+  back: '$\begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$'
+  explanation: |-
+    **In plain words:** step 2 of 4: divide every score by the square root of the size of the queries and keys. Here that is $\sqrt{2} \approx 1.41$. The order within each row stays the same; the gaps between scores shrink.
+
+    **Say it:** $QK^\top / \sqrt{d_k}$ is "Q K transpose over the square root of d k".
+
+    **Step by step**, each distinct score once:
+
+    | Score | Divided by $\sqrt{2} \approx 1.414$ | Scaled, rounded |
+    | --- | --- | --- |
+    | $0$ | $0 / 1.414$ | $0$ |
+    | $1$ | $1 / 1.414$ | $0.71$ |
+    | $2$ | $2 / 1.414$ | $1.41$ |
+    | $3$ | $3 / 1.414$ | $2.12$ |
+    | $4$ | $4 / 1.414$ | $2.83$ |
+
+    The shape stays $3 \times 3$; scaling changes no shape.
+
+    **Why it exists:** with $d_k = 2$ the effect is mild. Real heads use $d_k = 64$ or more, where dot products of typical queries and keys grow large and would make the softmax almost all-or-nothing. Dividing by $\sqrt{d_k}$ keeps them in a comfortable range; two later notes show why with numbers.
+
+    **Watch out:** the same divisor applies to every score, so the ranking in each row never changes. Only how sharp the coming softmax will be changes.
+
+    > 🔙 **Refresher:** dividing logits by a number $T$ before softmax is softmax with temperature $T$. Here $T = \sqrt{d_k}$.

@@ -1,0 +1,25 @@
+id: eeed888b-fb8e-4bbb-9551-74a5c5e04756
+type: flashcard
+content:
+  front: Along an LSTM's cell state, the gradient is multiplied by the forget gate at each step. With forget gates of $0.99$, how much of it is left after 100 steps?
+  back: '$\approx 0.37$'
+  explanation: |-
+    **In plain words:** the cell's direct path back through time multiplies only by the forget gates, with no weight matrix and no tanh in between. The network can learn to hold its forget gates near 1, and then the gradient survives a long trip.
+
+    **Say it:** $0.99^{100}$ is "zero point nine nine to the hundredth".
+
+    **Step by step**, what is left of a gradient of 1 after $k$ steps (rounded):
+
+    | Steps $k$ | Plain RNN, factor $0.5$ | LSTM cell, forget gate $0.99$ |
+    | --- | --- | --- |
+    | 10 | $0.001$ | $0.90$ |
+    | 50 | $9 \cdot 10^{-16}$ | $0.61$ |
+    | 100 | $8 \cdot 10^{-31}$ | $0.37$ |
+
+    Why only the forget gate: in $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, the rate at which $\mathbf{c}_t$ changes with $\mathbf{c}_{t-1}$ along this direct path is just $\mathbf{f}_t$, entry by entry.
+
+    **Why it matters:** this is why LSTMs learn dependencies over far more steps than plain RNNs, and why they became the usual choice for text before transformers.
+
+    **Watch out:** it helps; it does not cure. Gradients also flow through the gates and the hidden state, where they can still shrink. And an LSTM still reads one token at a time, so it trains just as sequentially.
+
+    > 🔙 **Refresher:** $\odot$ multiplies two vectors entry by entry; $\mathbf{f}_t$ is the forget gate, between 0 and 1 in every entry.

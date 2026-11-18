@@ -1,0 +1,38 @@
+id: 08a55746-4029-4ce0-8e25-0cc12d8adc3b
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    Tokens are written as one-hot vectors over the vocabulary. Which pair has the larger dot product: *cat* and *kitten*, or *cat* and *invoice*?
+  choices:
+    - text: 'Neither: both dot products are 0'
+      isCorrect: true
+    - text: '*cat* and *kitten*, because they mean similar things'
+      isCorrect: false
+    - text: It depends on how close their ids are
+      isCorrect: false
+  explanation: |-
+    **In plain words:** two different one-hot vectors never have their 1 in the same place, so every product of matching entries contains a 0. Every pair of different tokens is exactly as unrelated as every other: one-hot vectors carry identity, but no similarity at all.
+
+    **Say it:** $\mathbf{a} \cdot \mathbf{b}$ is "a dot b".
+
+    **Step by step**, in a 4-token vocabulary with *cat* id 0, *kitten* id 1 and *invoice* id 3:
+
+    | Entry | cat | kitten | invoice | cat times kitten | cat times invoice |
+    | --- | --- | --- | --- | --- | --- |
+    | 0 | 1 | 0 | 0 | 0 | 0 |
+    | 1 | 0 | 1 | 0 | 0 | 0 |
+    | 2 | 0 | 0 | 0 | 0 | 0 |
+    | 3 | 0 | 0 | 1 | 0 | 0 |
+    | **sum** | | | | **0** | **0** |
+
+    Their cosine similarity is 0 too: all one-hot vectors stand at right angles to each other.
+
+    **Why it matters:** whatever a network learns about *cat* then tells it nothing about *kitten*. Embeddings fix this by giving tokens vectors that can be close.
+
+    **Why the others are tempting:**
+
+    - Similar meaning is what we *want* the vectors to show, but one-hot vectors are built without looking at meaning.
+    - Ids do not enter the dot product at all. Only a shared 1 in the same entry could make it non-zero.
+
+    > 🔙 **Refresher:** the dot product multiplies matching entries and adds the products: $(1, 0) \cdot (0, 1) = 1 \cdot 0 + 0 \cdot 1 = 0$. A dot product of 0 means the arrows are perpendicular.

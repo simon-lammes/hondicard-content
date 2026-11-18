@@ -1,0 +1,46 @@
+id: 5d3e4389-8fb2-40ea-a1e9-33cf4ed8c5e3
+type: quiz
+stage: mastery
+content:
+  question: |-
+    In a causal language model, the output at position $t$ is computed from the input tokens at positions $0$ to $t$. Someone forgets to shift the targets:
+
+    ```python
+    logits = model(ids)                          # (batch, seq, vocab)
+    loss = F.cross_entropy(logits.view(-1, V), ids.view(-1))   # V: vocabulary size; targets = the inputs
+    ```
+
+    What will they most likely see?
+  choices:
+    - text: The loss quickly falls close to 0, but the model is useless for generating text
+      isCorrect: true
+    - text: The loss stays near $\log \lvert V \rvert$, because the targets cannot be predicted
+      isCorrect: false
+    - text: An error, because the targets must be one token shorter than the inputs
+      isCorrect: false
+    - text: Normal training, only one position less per text
+      isCorrect: false
+  explanation: |-
+    **In plain words:** without the shift, the answer at position $t$ is the token at position $t$, which the model is allowed to see. It only has to learn to copy its current input, which is easy, so the loss drops towards 0. It never learns to predict anything new.
+
+    **Say it:** $\log \lvert V \rvert$ is "log of the size of V", the natural log of the vocabulary size.
+
+    **Step by step**, with the ids $[5, 9, 2, 7]$:
+
+    | Position | Model sees | Intended target | Buggy target |
+    | --- | --- | --- | --- |
+    | 0 | 5 | 9 | 5 |
+    | 1 | 5, 9 | 2 | 9 |
+    | 2 | 5, 9, 2 | 7 | 2 |
+
+    1. Every buggy target is the newest token the model has seen.
+    2. Copying it earns a probability near 1, so a loss near 0.
+    3. Generating, it would just repeat the last token of the prompt.
+
+    **Watch out:** a training loss that falls suspiciously fast and far is a classic sign that the answer has leaked into the input.
+
+    **Why the others are tempting:**
+
+    - $\log \lvert V \rvert$ is the starting loss of an untrained model; here the answer is in plain sight, not hidden.
+    - Both tensors come from `ids`, so the shapes match and nothing complains. The bug is silent.
+    - "One position less" describes the *correct* shift, which loses only the last target of each text.

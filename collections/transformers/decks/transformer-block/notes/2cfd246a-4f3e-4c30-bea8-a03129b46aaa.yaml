@@ -1,0 +1,23 @@
+id: 2cfd246a-4f3e-4c30-bea8-a03129b46aaa
+type: flashcard
+content:
+  front: GPT-2 small *learns* its position vectors as a table with one row per position. What shape does that table have?
+  back: '`(1024, 768)`'
+  explanation: |-
+    **In plain words:** the table works exactly like the token embedding table, but it is indexed by position instead of by token id. Row 0 holds the vector for the first position, row 1023 the one for the last. The rows start random and are trained by gradient descent along with everything else.
+
+    **Say it:** `(1024, 768)` is "one thousand twenty-four by seven hundred sixty-eight": context length by $d_{\text{model}}$.
+
+    **Step by step:**
+
+    1. One row per position the model can read: its context length, 1,024.
+    2. One column per number of the residual stream: $d_{\text{model}} = 768$.
+    3. Parameters: $1{,}024 \cdot 768 = 786{,}432$, about 0.6 % of GPT-2 small's 124 million.
+
+    **Why it exists:** it is the simplest option: let the data decide what each position's vector should look like, instead of fixing sine waves by hand.
+
+    **Watch out:** there is no row 1,024. A GPT-2 cannot process a 1,025th position at all: its context length is baked into this table. Sine waves can be computed for any position, though a model meets positions beyond its training lengths unprepared either way.
+
+    **Where you'll meet it again:** in *GPT end to end*, the generation loop keeps only the last 1,024 tokens for exactly this reason.
+
+    > 🔙 **Refresher:** an embedding table is a learned lookup: an index selects one row, and that row is the vector.

@@ -1,0 +1,22 @@
+id: 6d215cf4-7b33-4a8f-8685-2e76bc741117
+type: flashcard
+stage: warmUp
+content:
+  front: Why does GPT-2 small stack 12 transformer blocks, one after another, rather than use a single very large block?
+  back: 'Later blocks can build on what earlier blocks worked out'
+  explanation: |-
+    **In plain words:** one block lets every token look around once and think once. In a stack, block 2 reads vectors that already hold block 1's findings and combines them into something new, and so on: processing in steps, each building on the last.
+
+    **Step by step**, a two-block mechanism that researchers studying trained models have described, used to continue a repeated phrase. The text reads *… Harry Potter … Harry*, and the next token should be *Potter*:
+
+    1. An early block writes into the stream, at each position, which token came just before it. At *Potter* it records "after *Harry*".
+    2. A later block, at the second *Harry*, uses attention to look for a position marked "after *Harry*", and finds *Potter*.
+    3. It copies *Potter*'s identity into the stream, and the output predicts *Potter*.
+
+    Step 2 needs the note that step 1 wrote, so it cannot happen inside a single block.
+
+    **Why it matters:** depth buys steps in sequence; width buys more work side by side within a step.
+
+    **Watch out:** most of what blocks do has no tidy description; this *induction head* is one of the clearer cases found.
+
+    > 🔙 **Refresher:** in a network, deeper layers can build features out of the features computed by earlier ones. $n_{\text{layers}}$ ("n layers") counts the blocks.
