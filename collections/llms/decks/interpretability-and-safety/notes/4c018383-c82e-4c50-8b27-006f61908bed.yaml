@@ -1,0 +1,24 @@
+id: 4c018383-c82e-4c50-8b27-006f61908bed
+type: flashcard
+content:
+  front: |-
+    A model is *well calibrated*. Of all the answers it gives with 70 % confidence, about how many are right?
+  back: 'About 70 %'
+  explanation: |-
+    **In plain words:** calibration means confidence can be taken at face value. A weather forecaster is calibrated if it rains on about 70 % of the days they say "70 % chance of rain".
+
+    **Say it:** $-\log 0.01$ is "minus log of zero point zero one".
+
+    **Step by step**, checking calibration with made-up answers grouped by the model's confidence:
+
+    | Confidence | Answers | Right | Share right | Calibrated? |
+    | --- | --- | --- | --- | --- |
+    | 50 % | 100 | 52 | 52 % | yes |
+    | 70 % | 100 | 69 | 69 % | yes |
+    | 90 % | 100 | 64 | 64 % | no: overconfident |
+
+    **Why it matters:** a calibrated model's confidence tells you when to double-check, and could tell the model when to say "I'm not sure". Cross-entropy training rewards honest probabilities, and the GPT-4 technical report (OpenAI, 2023) showed its pretrained model well calibrated on a multiple-choice benchmark, and noticeably less so after post-training.
+
+    **Watch out:** the probabilities behind a single token are not the confidence the model *states* in words. A model may say "I'm certain" while its distribution is flat, or the reverse.
+
+    > 🔙 **Refresher:** cross-entropy punishes overconfidence: putting $0.99$ on an outcome that then fails costs $-\log 0.01 \approx 4.6$ nats ($\log$ is the natural log).

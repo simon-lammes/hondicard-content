@@ -1,0 +1,34 @@
+id: 5c018590-6ed0-46af-9736-d02295d8733d
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A prompt asks for the answer in this order: `Answer: <number>` on the first line, then `Reasoning: <steps>`. Compared with asking for the reasoning first, what do you expect on multi-step arithmetic?
+  choices:
+    - text: Little or none of chain of thought's benefit, because the number is written before any step exists
+      isCorrect: true
+    - text: The same benefit, because the model still writes out all the steps
+      isCorrect: false
+    - text: A larger benefit, because the model commits early and then checks itself
+      isCorrect: false
+    - text: An error, because the model cannot write reasoning after an answer
+      isCorrect: false
+  explanation: |-
+    **In plain words:** text is generated left to right, and each token can only attend to what is already written. The answer token comes first, so it is produced with the same few passes as a direct answer. The reasoning afterwards cannot reach back and change it; at best it explains a number already fixed.
+
+    **Step by step**, what the answer token can read in each order:
+
+    | Order | Tokens written before the answer | Partial results the answer can read |
+    | --- | --- | --- |
+    | answer first | none | none |
+    | reasoning first | the steps, e.g. $17 \cdot 20 = 340$, $17 \cdot 4 = 68$ | $340$ and $68$ |
+
+    **Why it matters:** the benefit of chain of thought comes from tokens *before* the answer. When a format needs the answer at the top, generate the reasoning first and rearrange afterwards in code.
+
+    **Why the others are tempting:**
+
+    - The steps do get written, but the causal mask lets only *later* tokens use them.
+    - Committing early and checking later sounds like good practice, yet nothing lets the model revise a token once it is written. If the reasoning contradicts the answer, the answer stays.
+    - Any order of text is possible; the cost is accuracy, not an error.
+
+    > 🔙 **Refresher:** a causal language model's prediction at position $t$ depends only on positions up to $t$.

@@ -1,0 +1,34 @@
+id: 98533c90-860b-4ef7-966a-4da3c67ee586
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A layer has 512 dimensions. Could it represent 10,000 distinct features, and if so, at what cost?
+  choices:
+    - text: 'Yes, if most features are rarely active at once; the cost is some interference between them'
+      isCorrect: true
+    - text: 'No: 512 dimensions hold at most 512 features'
+      isCorrect: false
+    - text: 'Yes, at no cost, since high-dimensional directions are all perpendicular'
+      isCorrect: false
+    - text: 'Only if every feature gets its own neuron'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** only 512 directions can be *exactly* perpendicular, but many more can be *nearly* perpendicular. Packed that way, features overlap a little. The overlap does little harm while few features are active together, which is what *sparse* means.
+
+    **Say it:** $\frac{1}{\sqrt{512}}$ is "one over the square root of five hundred twelve".
+
+    **Step by step:**
+
+    1. Two random directions in 512 dimensions have a cosine of typically about $\frac{1}{\sqrt{512}} \approx 0.044$: nearly perpendicular.
+    2. Give each of 10,000 features such a direction.
+    3. Reading feature A with a dot product also picks up a small amount of every other *active* feature: interference.
+    4. With 3 active features, that is a little noise; with 3,000 active at once, the noise would swamp the signal.
+
+    **Why the others are tempting:**
+
+    - "At most 512" is true for exactly perpendicular directions, which superposition gives up.
+    - "No cost" overstates it: nearly perpendicular is not perpendicular.
+    - One neuron per feature is the opposite of superposition, and needs 10,000 neurons.
+
+    > 🔙 **Refresher:** a dot product between perpendicular unit vectors is 0; the closer to perpendicular, the closer to 0.

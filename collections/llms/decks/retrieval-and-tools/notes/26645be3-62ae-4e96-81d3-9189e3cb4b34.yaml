@@ -1,0 +1,41 @@
+id: 26645be3-62ae-4e96-81d3-9189e3cb4b34
+type: flashcard
+content:
+  front: |-
+    An application offers the model this tool, in the generic shape most tool-calling interfaces share:
+
+    ```json
+    {
+      "name": "get_weather",
+      "description": "Current weather for a city. Use when the user asks about weather.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string", "description": "City name, e.g. Paris"},
+          "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}
+        },
+        "required": ["city"]
+      }
+    }
+    ```
+
+    Which part does the model rely on to decide *whether* to call the tool?
+  back: 'The `description`'
+  explanation: |-
+    **In plain words:** the definition is text placed into the model's context, and the model reads it like any other text. The description says what the tool does and when to use it; the model compares that with the user's request. The parameters then say how to fill in a call.
+
+    **Reading the code:**
+
+    - `name`: the identifier the model writes when it calls the tool, and the program uses to find the function.
+    - `description`: plain language for the model: what the tool does and when to use it.
+    - `parameters`: a JSON Schema for the arguments, here an object.
+    - `properties`: each argument with its type; `city` is any string, `unit` one of two fixed strings (`enum`).
+    - `required`: `city` must always be given; `unit` may be left out.
+
+    **Why it matters:** a vague description gives vague tool use: called when it should not be, or not called when it should. Writing tool descriptions is prompting.
+
+    **Where you'll meet it again:** another note of this deck follows one call through the program and back.
+
+    **Watch out:** the model may still produce arguments that break the schema, such as `"unit": "kelvin"`. The program must validate every call before running it.
+
+    > 🔙 **Refresher:** a JSON Schema describes which fields a JSON object has and what type each must be.

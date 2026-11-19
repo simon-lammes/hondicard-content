@@ -62,6 +62,7 @@ Use these everywhere, and define each symbol again in the note that uses it.
 | Probability | $P(\cdot)$, conditional $P(A \mid B)$ | $P(\text{rain} \mid \text{clouds})$ |
 | Model's distribution | $p_\theta$ | $p_\theta(x_t \mid x_{<t})$ |
 | Parameters | $\theta$ | |
+| A trained policy and its reference (RLHF) | $p_\theta$, $p_{\text{ref}}$ (papers often write $\pi_\theta$; say so once) | |
 | Loss | $L$ | |
 | Expectation | $\mathbb{E}[X]$ | |
 | Pre-activation, activation function | $z$, $\phi$ | $\mathbf{h} = \phi(W\mathbf{x} + \mathbf{b})$ |
@@ -82,6 +83,15 @@ Some ideas recur on purpose; each deck takes its own angle and refers back to th
   fixes (initialisation, ReLU-family activations, residual connections, normalisation, clipping).
 - **Perplexity.** *Language modeling* owns it (exponentiated average loss); *Evaluating LLMs* refers
   back and adds what it cannot tell you.
+- **Base models.** *Pretraining* owns "a base model continues text"; *Instruction tuning and
+  alignment* refers back when it turns one into an assistant.
+- **Compute.** $6ND$ for training and $2N$ per generated token: *Backpropagation* explains the
+  factor of 3 between forward and backward, *Pretraining* and *Scaling laws* use the training
+  figure, *Inference* the per-token one.
+- **The KV cache.** *Attention* and *GPT end to end* introduce it, *Inference* owns its memory cost,
+  *Making LLMs efficient* shrinks it (grouped-query attention, quantization).
+- **Number formats.** fp32, bf16, fp16, int8, int4 and training memory per parameter live in
+  *Making LLMs efficient*.
 - **Softmax and cross-entropy.** *Surprise, entropy and cross-entropy* owns the loss;
   *Linear models and softmax* owns softmax, temperature and the classifier view; the LLM decks
   only refer back.

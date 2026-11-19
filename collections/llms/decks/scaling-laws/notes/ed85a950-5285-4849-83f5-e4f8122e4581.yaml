@@ -1,0 +1,24 @@
+id: ed85a950-5285-4849-83f5-e4f8122e4581
+type: flashcard
+content:
+  front: A model with 8 billion parameters was trained on 15 trillion tokens. Over its life it generates 10 trillion tokens for users. Which costs more compute, the training or the serving?
+  back: 'The training: about $7.2 \times 10^{23}$ FLOP against $1.6 \times 10^{23}$'
+  explanation: |-
+    **In plain words:** training costs 6 FLOP per parameter and token, serving only 2, so the two are compared through $6ND$ and $2N$ per generated token.
+
+    **Say it:** $2N \cdot T$ is "two N times T", with $T$ the number of tokens served.
+
+    **Step by step:**
+
+    | Cost | Formula | Calculation | FLOP |
+    | --- | --- | --- | --- |
+    | training | $6ND$ | $6 \cdot 8 \cdot 10^{9} \cdot 15 \cdot 10^{12}$ | $7.2 \cdot 10^{23}$ |
+    | serving, 8B model | $2NT$ | $2 \cdot 8 \cdot 10^{9} \cdot 10^{13}$ | $1.6 \cdot 10^{23}$ |
+    | serving, 70B instead | $2NT$ | $2 \cdot 7 \cdot 10^{10} \cdot 10^{13}$ | $1.4 \cdot 10^{24}$ |
+
+    1. Serving the 8B model costs about 22 % of its training.
+    2. Serving a 70B model instead would cost about twice the 8B model's whole training.
+
+    **Why it matters:** for a widely used model, serving can rival or exceed training. Total cost, training plus serving, is what should be minimised, and it favours smaller models trained longer.
+
+    **Watch out:** $2N$ per token ignores the prompt tokens that must also be processed, and the memory costs of serving. Real serving bills are higher.

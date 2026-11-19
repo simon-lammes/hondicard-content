@@ -1,0 +1,33 @@
+id: 341f9f52-e452-4a41-890a-c99417d6ad14
+type: quiz
+stage: mastery
+content:
+  question: |-
+    RLHF's penalty is $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$, with the tuned model $p_\theta$ in the first place. Why is this direction convenient in practice?
+  choices:
+    - text: 'Its weights come from $p_\theta$, whose samples RL draws anyway, so averaging the log-ratio over them estimates it'
+      isCorrect: true
+    - text: 'KL divergence is symmetric, so the order does not matter'
+      isCorrect: false
+    - text: 'It is the same direction pretraining minimised, so the two losses can be added'
+      isCorrect: false
+    - text: 'It is 0 whenever the two models give the same reward'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a KL divergence is an average, weighted by its first distribution. RL already samples responses from the model it is tuning, so every sample doubles as a sample for the penalty.
+
+    **Say it:** $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}}) = \sum_y p_\theta(y) \log \dfrac{p_\theta(y)}{p_{\text{ref}}(y)}$ is "the KL divergence of p ref from p theta equals the sum over y of p theta of y times log p theta of y over p ref of y". $\log$ is the natural log.
+
+    **Step by step:**
+
+    1. The sum weights each response $y$ by $p_\theta(y)$.
+    2. A weighted average can be estimated by sampling $y$ from the weights, $p_\theta$, and averaging what is inside: the log-ratio.
+    3. Both models can score any given $y$, so the log-ratio is cheap to compute.
+
+    **Why the others are tempting:**
+
+    - KL is *not* symmetric; the two orders give different numbers.
+    - Pretraining minimised $D_{\mathrm{KL}}(p_{\text{data}} \,\|\, p_\theta)$: the data first, the other way round.
+    - Equal rewards say nothing about equal probabilities; the KL compares probabilities, not scores.
+
+    > 🔙 **Refresher:** minimising cross-entropy on training text minimises the KL divergence of the model from the data distribution, $D_{\mathrm{KL}}(p \,\|\, q)$ with the data $p$ first.

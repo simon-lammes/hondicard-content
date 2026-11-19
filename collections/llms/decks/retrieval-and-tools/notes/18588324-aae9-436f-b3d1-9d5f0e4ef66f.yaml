@@ -1,0 +1,29 @@
+id: 18588324-aae9-436f-b3d1-9d5f0e4ef66f
+type: flashcard
+content:
+  front: When a RAG system puts retrieved chunks into the prompt, why does it usually number them and ask the model to cite them, and to say when they do not contain the answer?
+  back: 'So that every claim can be checked against its source, and so that a missing answer is reported instead of invented'
+  explanation: |-
+    **In plain words:** the model will write *something* either way. Numbering the sources and asking for citations turns its answer into claims with addresses that a person or a program can check. Permission to say "not in the sources" gives the model an honest way out when retrieval failed.
+
+    **Step by step**, a typical prompt layout:
+
+    ```text
+    Answer the question using only the sources below.
+    Cite sources like [1]. If they do not contain the answer, say so.
+
+    [1] New employees receive 25 vacation days per year. (handbook, section 4.2)
+    [2] The office is closed on public holidays. (handbook, section 4.5)
+
+    Question: How many days off do new staff get?
+    ```
+
+    1. Instructions first, sources next, the question last, close to where the answer begins.
+    2. Each source carries a label and its origin, so a citation can link back to the document.
+    3. A good answer: *25 vacation days per year [1].*
+
+    **Why it matters:** citations make errors visible: a reader can follow [1] and spot a misreading. Without them, a wrong answer and a right one look the same.
+
+    **Watch out:** models sometimes cite a source that does not support the claim. A citation is a pointer to check, not a proof.
+
+    > 🔙 **Refresher:** the model conditions on the whole prompt; instructions and passages alike shape every next token.

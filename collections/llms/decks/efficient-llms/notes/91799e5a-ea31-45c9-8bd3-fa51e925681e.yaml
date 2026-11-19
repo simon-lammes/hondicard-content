@@ -1,0 +1,32 @@
+id: 91799e5a-ea31-45c9-8bd3-fa51e925681e
+type: flashcard
+content:
+  front: 'LoRA with rank $r$ adapts one $d \times d$ weight matrix. How many trainable parameters does it add, and what is that for $d = 4{,}096$ and $r = 8$?'
+  back: '$2dr$: $65{,}536$'
+  explanation: |-
+    **In plain words:** the adapter is two thin matrices, each with $d \cdot r$ numbers. Together $2dr$, which grows only linearly with $d$, against $d^2$ for the full matrix.
+
+    **Say it:** $2dr$ is "two d r". $d^2$ is "d squared".
+
+    **Step by step:**
+
+    | Part | Shape | Parameters |
+    | --- | --- | --- |
+    | $B$ | $4{,}096 \times 8$ | $32{,}768$ |
+    | $A$ | $8 \times 4{,}096$ | $32{,}768$ |
+    | adapter, total | | $65{,}536$ |
+    | full matrix $W$, for comparison | $4{,}096 \times 4{,}096$ | $16{,}777{,}216$ |
+
+    The adapter is $65{,}536 / 16{,}777{,}216 \approx 0.39\,\%$ of the matrix.
+
+    **Reading the formula:**
+
+    - $d$: the size of the matrix, here $d_{\text{model}}$.
+    - $r$: the rank of the adapter.
+    - $2dr$: $dr$ for $B$ plus $rd$ for $A$.
+
+    **Why it matters:** with adapters on several matrices in every layer, a fine-tune trains well under 1 % of the parameters, so its gradients and optimizer state are tiny, and the saved adapter is megabytes rather than gigabytes.
+
+    **Watch out:** doubling the rank doubles the adapter. It does not square it.
+
+    > 🔙 **Refresher:** a matrix with $m$ rows and $n$ columns holds $m \cdot n$ numbers.

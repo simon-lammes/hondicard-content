@@ -1,0 +1,20 @@
+id: ca131704-6ff9-4fc4-98a3-26a40e6b16ac
+type: flashcard
+content:
+  front: Beyond simple rules, how do many pretraining pipelines decide which web pages are "high quality"?
+  back: 'A classifier trained to tell reference-like text from random web text scores every page'
+  explanation: |-
+    **In plain words:** take text you trust, such as encyclopedia articles or books, as positive examples, and random crawled pages as negative ones. Train a classifier on them. It then gives every crawled page a score for "looks like the trusted text", and pages with low scores are dropped or used less.
+
+    **Step by step:**
+
+    1. Positives: a few million trusted documents.
+    2. Negatives: a similar number of random crawled pages.
+    3. Train a fast classifier on the two sets.
+    4. Score all crawled pages; keep the high scorers, and perhaps a random sample of the rest for variety.
+
+    The GPT-3 paper (Brown et al., 2020) filtered its web crawl this way, with WebText, Wikipedia and books as the positives.
+
+    **Why it exists:** simple rules catch obvious junk, but "is this well-written and informative?" is hard to write down as rules. A classifier learns it from examples.
+
+    **Watch out:** the filter keeps what resembles its positives. Topics, dialects and styles that are rare in the trusted set get filtered out too, whatever their quality.

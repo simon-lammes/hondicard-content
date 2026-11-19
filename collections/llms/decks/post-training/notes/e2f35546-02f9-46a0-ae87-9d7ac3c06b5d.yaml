@@ -1,0 +1,23 @@
+id: e2f35546-02f9-46a0-ae87-9d7ac3c06b5d
+type: flashcard
+content:
+  front: |-
+    What does *direct preference optimization* (DPO) leave out, compared with classic RLHF?
+  back: 'The separate reward model and the reinforcement-learning loop'
+  explanation: |-
+    **In plain words:** DPO trains the chat model directly on the preference pairs, with a loss that looks like the reward model's loss. The model's own probabilities play the part of the reward.
+
+    **Say it:** $\beta \log \frac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ is "beta times the log of p theta of y given x over p ref of y given x"; $\log$ is the natural log.
+
+    **Step by step**, the idea of Rafailov et al. (2023):
+
+    1. The RLHF objective, reward minus a KL penalty to $p_{\text{ref}}$, has a known best solution for any given reward.
+    2. Turned around, that solution says which reward a model "believes in": $\beta \log \frac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$, up to a part that is the same for every response to the prompt.
+    3. Put that implicit reward into the pairwise loss. The unknown part cancels in the difference.
+    4. Train $p_\theta$ on the pairs with ordinary gradient descent.
+
+    **Why it exists:** RLHF with PPO juggles several models at once (the one being tuned, a frozen reference, a reward model and usually a value model), samples during training, and is often reported to be finicky to tune. DPO needs only the model, a frozen reference and the pairs.
+
+    **Watch out:** DPO learns from a fixed set of pairs, while RL also learns from the model's fresh samples. How the two compare in practice is still studied, and many recipes use both.
+
+    > 🔙 **Refresher:** the reward model's loss on a pair is $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$, with $\sigma$ the sigmoid and $\log$ the natural log.

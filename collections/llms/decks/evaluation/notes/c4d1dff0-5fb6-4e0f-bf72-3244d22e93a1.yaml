@@ -1,0 +1,34 @@
+id: c4d1dff0-5fb6-4e0f-bf72-3244d22e93a1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model scores 85 % on a coding benchmark's problems published before its training data was collected, and 52 % on problems of similar difficulty published afterwards. What is the most likely explanation?
+  choices:
+    - text: 'Many of the older problems, or their solutions, were in its training data'
+      isCorrect: true
+    - text: 'The newer problems must be harder, whatever their difficulty rating says'
+      isCorrect: false
+    - text: 'The model has got worse since training, because its knowledge decays'
+      isCorrect: false
+    - text: 'Nothing: a 33-point gap is ordinary noise'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the model is far better on exactly those problems it could have seen. That is the fingerprint of contamination: part of its score on old problems comes from memory.
+
+    **Step by step:**
+
+    1. Problems published before the data was collected could be in the crawl, with solutions posted online.
+    2. Problems published later cannot be.
+    3. With difficulty matched, real ability should give similar scores on both.
+    4. The gap, $85 - 52 = 33$ points, estimates how much memory added on the old ones.
+
+    Splitting a benchmark by date like this is one of the more convincing contamination checks, because it needs no access to the training data.
+
+    **Why the others are tempting:**
+
+    - Newer problems may be a little harder, and that should be checked; but a matched rating makes a 33-point difference hard to explain this way.
+    - A trained model's weights do not change; it cannot decay.
+    - With hundreds of problems, a 33-point gap is far beyond chance.
+
+    > 🔙 **Refresher:** a contaminated benchmark mixes ability with memory: memorised items are answered right whatever the ability.

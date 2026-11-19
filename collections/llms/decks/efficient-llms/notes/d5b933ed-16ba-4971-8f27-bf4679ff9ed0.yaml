@@ -1,0 +1,21 @@
+id: d5b933ed-16ba-4971-8f27-bf4679ff9ed0
+type: flashcard
+stage: warmUp
+content:
+  front: In a *mixture-of-experts* (MoE) layer, what does the *router* do?
+  back: 'It sends each token to a few of many expert MLPs'
+  explanation: |-
+    **In plain words:** instead of one MLP that every token passes through, the layer holds many MLPs, the *experts*. A small router looks at each token's vector and picks a few experts for it, often 2. Only those run for that token.
+
+    **Where the analogy breaks:** it is like a hospital reception sending each patient to two specialists rather than to every doctor. But the experts are not specialists in human topics by design; what each one handles is learned, and often hard to name.
+
+    **Step by step**, one MoE layer with 8 experts and 2 chosen per token:
+
+    1. The token's vector arrives from attention.
+    2. The router scores all 8 experts and keeps the top 2.
+    3. Only those 2 experts process the token.
+    4. Their outputs are mixed with weights from the router and added to the residual stream.
+
+    **Why it exists:** the model can hold many more parameters, and so more knowledge, while each token pays the compute of only a few experts.
+
+    > 🔙 **Refresher:** in a transformer block, the MLP processes each position on its own, which is what lets different tokens go to different experts.

@@ -1,0 +1,25 @@
+id: 816185fe-4551-40d6-962b-5db08a40671c
+type: flashcard
+content:
+  front: |-
+    Which facts is an LLM most likely to hallucinate about: ones repeated thousands of times in its training data, or ones that appeared once or twice?
+  back: 'The rare ones, seen once or twice'
+  explanation: |-
+    **In plain words:** a fact seen thousands of times, such as the capital of France, leaves a strong, consistent pattern. A fact seen once, such as a minor person's birthday, competes with all the other dates the model has seen in similar sentences, and the pattern for that one person is weak or missing.
+
+    **Step by step**, made-up but typical:
+
+    | Fact | Times in training text | Model's top answer has probability |
+    | --- | --- | --- |
+    | capital of France | very many | close to 1 |
+    | birth year of a famous scientist | many | high |
+    | birth year of an obscure scientist | once | low, spread over many years |
+
+    1. With a peaked distribution, sampling almost always gives the right answer.
+    2. With a flat one, sampling gives *some* year, usually a wrong one.
+
+    **Why it matters:** Kalai et al. (2025) argue along these lines that, for arbitrary facts with no pattern to learn from, the share of facts that appear only once in training gives a rough floor on how often a base model will err about such facts.
+
+    **Watch out:** "rare" is about the training data, not about the world. A detail that is famous in one language may be rare in a model trained mostly on another.
+
+    > 🔙 **Refresher:** a peaked distribution has low entropy and a flat one has high entropy; sampling from a flat one rarely repeats the same answer.

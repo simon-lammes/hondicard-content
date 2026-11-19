@@ -1,0 +1,24 @@
+id: 408bbdc5-d228-49a3-9102-5c7326ae6445
+type: flashcard
+content:
+  front: In RAG, why are documents split into *chunks* of a few hundred tokens, rather than embedded whole or sentence by sentence?
+  back: 'A whole document blurs many topics into one vector; a single sentence loses the context needed to understand it'
+  explanation: |-
+    **In plain words:** each chunk gets exactly one vector, and that vector can only point one way. A 50-page document about everything ends up pointing at nothing in particular. A lone sentence like *This rises to 30 days after five years* points clearly, but at what? *This* lost its meaning when it was cut from its neighbours.
+
+    **Step by step**, the trade-off:
+
+    | Chunk size | Vector | Retrieved text |
+    | --- | --- | --- |
+    | whole document | an average of many topics; matches every question weakly | huge, mostly irrelevant |
+    | a few hundred tokens | mostly one topic | about a paragraph or two, mostly on topic |
+    | one sentence | sharp | may lack the context that makes it usable |
+
+    1. Common practice is somewhere in the middle, often split at headings or paragraphs so chunks follow the document's own structure.
+    2. Adding a little context to every chunk, such as the document title and section heading, helps both the vector and the model reading it.
+
+    **Why it matters:** chunking is decided once, before any question is asked, yet it limits every later answer: a fact split across two chunks may never be retrieved together.
+
+    **Watch out:** there is no universally best size. It depends on the documents, the questions and the embedding model, and is worth testing.
+
+    > 🔙 **Refresher:** an embedding model turns a whole text into one vector.

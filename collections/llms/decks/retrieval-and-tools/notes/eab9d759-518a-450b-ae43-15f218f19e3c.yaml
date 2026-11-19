@@ -1,0 +1,26 @@
+id: eab9d759-518a-450b-ae43-15f218f19e3c
+type: flashcard
+content:
+  front: 'A coding agent is asked to *make the failing test pass*. It has three tools: `run_tests`, `read_file` and `edit_file`. Describe the loop it runs.'
+  back: 'Think, act, observe, repeated: reason about what to do, call a tool, read the result, until the task is done'
+  explanation: |-
+    **In plain words:** at each turn the model writes a short thought, then a tool call; the program runs the call and appends the result, the *observation*. The model reads everything so far and starts the next turn. Interleaving reasoning with actions this way was popularised as *ReAct* (Yao et al., 2022).
+
+    **Step by step:**
+
+    | Turn | Think | Act | Observe |
+    | --- | --- | --- | --- |
+    | 1 | First see what fails. | `run_tests()` | `test_total` fails: expected 30, got 3 |
+    | 2 | Look at the function. | `read_file("cart.py")` | `return sum(prices) / 10` |
+    | 3 | The division is a bug. | `edit_file("cart.py", ...)` removes `/ 10` | file saved |
+    | 4 | Check the fix. | `run_tests()` | all tests pass |
+    | 5 | Done. | none: final answer | |
+
+    1. Turn 2 exists only because turn 1's observation pointed at `cart.py`.
+    2. Turn 4 checks the work, instead of trusting it.
+
+    **Why it matters:** observations ground the model in facts it could not know in advance. The loop needs a stop rule: the model's final answer, plus a limit on the number of turns in case it never gets there.
+
+    **Watch out:** every observation enters the context, so long loops fill the context window, and every observation is a door for text the agent did not choose.
+
+    > 🔙 **Refresher:** a tool call is text the model generates; the program executes it and returns the result as more context.

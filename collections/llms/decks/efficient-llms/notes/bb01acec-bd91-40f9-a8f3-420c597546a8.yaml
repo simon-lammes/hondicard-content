@@ -1,0 +1,29 @@
+id: bb01acec-bd91-40f9-a8f3-420c597546a8
+type: flashcard
+content:
+  front: 'Quantize the weights $(0.5, -1.27, 0.03, 1.0)$ to 8-bit integers with one *absmax* scale: scale $= \max \lvert w \rvert / 127$. What integers are stored?'
+  back: '$(50, -127, 3, 100)$, with scale $0.01$'
+  explanation: |-
+    **In plain words:** choose the scale so that the largest weight lands exactly on the largest integer, 127. Every weight is divided by the scale and rounded to the nearest integer between $-127$ and $127$.
+
+    **Say it:** $q_i = \mathrm{round}(w_i / s)$ is "q i equals w i over s, rounded". $\max \lvert w \rvert$ is "the largest absolute value of w".
+
+    **Reading the formula:**
+
+    - $w_i$: an original weight.
+    - $s = \max \lvert w \rvert / 127$: the scale, one number for the whole group.
+    - $q_i$: the stored 8-bit integer; $q_i \cdot s$ gives the weight back, approximately.
+
+    **Step by step:**
+
+    | Weight $w_i$ | $w_i / s$ | Stored $q_i$ | Back: $q_i \cdot s$ |
+    | --- | --- | --- | --- |
+    | $0.5$ | $50$ | $50$ | $0.50$ |
+    | $-1.27$ | $-127$ | $-127$ | $-1.27$ |
+    | $0.03$ | $3$ | $3$ | $0.03$ |
+    | $1.0$ | $100$ | $100$ | $1.00$ |
+
+    1. $\max \lvert w \rvert = 1.27$, so $s = 1.27 / 127 = 0.01$.
+    2. These weights happen to be multiples of $0.01$, so nothing is lost. Usually each one is off by up to half a step, $0.005$.
+
+    **Why it exists:** one scale per group of weights is all the extra storage it needs, and turning integers back into weights is a single multiplication.

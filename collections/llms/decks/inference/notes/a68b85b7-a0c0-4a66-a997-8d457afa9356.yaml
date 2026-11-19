@@ -1,0 +1,31 @@
+id: a68b85b7-a0c0-4a66-a997-8d457afa9356
+type: flashcard
+stage: mastery
+content:
+  front: If the logits are the log-probabilities, $z_i = \log p_i$, what does softmax with temperature $T$ do to each probability $p_i$?
+  back: 'It raises it to the power $1/T$ and renormalises: $p_i^{1/T} / \sum_j p_j^{1/T}$'
+  explanation: |-
+    **In plain words:** dividing a log by $T$ is taking a power: $\frac{\log p}{T} = \log p^{1/T}$. So temperature 0.5 squares every probability, and temperature 2 takes square roots, before everything is rescaled to add up to 1. Here $\log$ is the natural log.
+
+    **Say it:** $p_i^{1/T}$ is "p i to the power one over T".
+
+    **Step by step**, why:
+
+    1. $e^{z_i / T} = e^{(\log p_i) / T} = \left(e^{\log p_i}\right)^{1/T} = p_i^{1/T}$.
+    2. Softmax divides by the sum of these, so the result is $p_i^{1/T} / \sum_j p_j^{1/T}$.
+
+    With $0.50, 0.20, 0.15, 0.10, 0.05$ at $T = 0.5$, rounded to three decimals:
+
+    | Token | $p$ | $p^2$ | Renormalised, divided by $0.325$ |
+    | --- | --- | --- | --- |
+    | *mat* | $0.50$ | $0.25$ | $0.769$ |
+    | *floor* | $0.20$ | $0.04$ | $0.123$ |
+    | *sofa* | $0.15$ | $0.0225$ | $0.069$ |
+    | *roof* | $0.10$ | $0.01$ | $0.031$ |
+    | *moon* | $0.05$ | $0.0025$ | $0.008$ |
+
+    Squaring hurts small numbers most: *moon* drops to a sixth of its share, *mat* gains half again.
+
+    **Why it matters:** any logits work, because softmax ignores a shift, and $z_i$ and $\log p_i$ differ by the same constant for every token. So temperature always acts like a power on the model's own probabilities.
+
+    > 🔙 **Refresher:** $\log(a^n) = n \log a$, and $e^{\log x} = x$.

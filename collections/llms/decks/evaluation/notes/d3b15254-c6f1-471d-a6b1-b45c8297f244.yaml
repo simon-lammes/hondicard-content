@@ -1,0 +1,24 @@
+id: d3b15254-c6f1-471d-a6b1-b45c8297f244
+type: flashcard
+content:
+  front: |-
+    Models A and B answer 100 prompts equally well, but A's answer is the longer one on 80 of them. A judge picks the longer answer 70 % of the time when quality is equal. What win rate does A get?
+  back: '62 %'
+  explanation: |-
+    **In plain words:** the judge rewards length, so the model that writes more wins more, with no better content. This *verbosity bias* has been reported in LLM judges and in people.
+
+    **Step by step:**
+
+    | Prompts | How many | A is | A wins | Wins for A |
+    | --- | --- | --- | --- | --- |
+    | A's answer longer | 80 | longer | 70 % | $0.7 \cdot 80 = 56$ |
+    | B's answer longer | 20 | shorter | 30 % | $0.3 \cdot 20 = 6$ |
+    | **all** | **100** | | | **62** |
+
+    1. A fair judge would give $50\,\%$.
+    2. The biased judge gives $\frac{62}{100} = 62\,\%$.
+    3. The 12 points come from length alone.
+
+    **Why it matters:** a team tuning against such a judge pushes its model towards longer answers, not better ones: Goodhart's law in action. Some leaderboards therefore adjust win rates for length.
+
+    **Watch out:** longer is sometimes better: more complete, more careful. The bias is preferring length *at equal quality*. Telling the two apart is the hard part, which is why the example fixes quality by assumption.

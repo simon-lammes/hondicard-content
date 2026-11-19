@@ -1,0 +1,34 @@
+id: 54112553-55fb-4e35-a8cb-1188ef0c0e12
+type: quiz
+stage: mastery
+content:
+  question: You replace the standard attention of a trained model with FlashAttention. Which statements are true? Pick all that apply.
+  choices:
+    - text: The outputs are the same, up to tiny floating-point rounding differences
+      isCorrect: true
+    - text: The memory for attention grows linearly with the sequence length instead of with its square
+      isCorrect: true
+    - text: The model must be retrained, because the weights were fitted to the old attention
+      isCorrect: false
+    - text: It needs fewer arithmetic operations, because it skips most of the scores
+      isCorrect: false
+  explanation: |-
+    **In plain words:** FlashAttention computes exactly the same function; it only reorders the work so that the $n \times n$ score matrix never sits in the GPU's main memory. The weights do not care how the arithmetic is scheduled.
+
+    **Step by step**, memory for one head's scores at $n$ tokens, 4 bytes each:
+
+    | $n$ | Full score matrix | FlashAttention |
+    | --- | --- | --- |
+    | $4{,}096$ | about 67 MB | small tiles, plus a few numbers per row |
+    | $8{,}192$ | about 268 MB | the same tiles, plus twice as many rows |
+
+    **Why it matters:** this is why it could be adopted across existing models at once: faster, far less memory, same answers.
+
+    **Why the others are tempting:**
+
+    - Retraining would be needed for an approximation of attention; FlashAttention is exact, so the weights fit as before.
+    - Its speed comes from moving fewer bytes, not from fewer operations; every score is still computed, and in the backward pass some are even recomputed.
+
+    **Watch out:** "the same up to rounding" is literal: adding numbers in a different order can change the last bits.
+
+    > 🔙 **Refresher:** a stable softmax can be computed chunk by chunk with a running maximum and a running sum.

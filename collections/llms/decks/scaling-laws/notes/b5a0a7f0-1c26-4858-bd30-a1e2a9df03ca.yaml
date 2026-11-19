@@ -1,0 +1,23 @@
+id: b5a0a7f0-1c26-4858-bd30-a1e2a9df03ca
+type: flashcard
+content:
+  front: For compute-optimal training, about how many training tokens per parameter does the Chinchilla rule of thumb suggest?
+  back: 'About 20'
+  explanation: |-
+    **In plain words:** Hoffmann et al. (2022) trained over 400 models of different sizes on different amounts of data and asked, for each budget, which split gave the lowest loss. The answer: grow parameters and tokens in equal proportion, at roughly 20 tokens per parameter.
+
+    **Step by step**, their showcase comparison:
+
+    | Model | Parameters | Tokens | Tokens per parameter |
+    | --- | --- | --- | --- |
+    | Gopher | 280 billion | 300 billion | about 1 |
+    | Chinchilla | 70 billion | 1.4 trillion | 20 |
+
+    1. Compute $6ND$: Gopher $\approx 5.0 \cdot 10^{23}$ FLOP, Chinchilla $\approx 5.9 \cdot 10^{23}$ FLOP, a similar budget.
+    2. Chinchilla, four times smaller, outperformed Gopher on most of the benchmarks the paper reported.
+
+    **Why it matters:** it showed that many large models of the time were undertrained: too many parameters, too few tokens for their budget.
+
+    **Watch out:** 20 is a rule of thumb from one paper's data and setup. Other datasets and recipes give somewhat different ratios, and it only answers "lowest loss for this training budget", not "cheapest to run".
+
+    > 🔙 **Refresher:** training compute is about $C \approx 6ND$ for $N$ parameters and $D$ tokens.

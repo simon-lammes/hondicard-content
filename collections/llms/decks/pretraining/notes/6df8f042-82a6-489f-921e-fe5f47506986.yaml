@@ -1,0 +1,38 @@
+id: 6df8f042-82a6-489f-921e-fe5f47506986
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A base model, never fine-tuned on instructions, gets this prompt:
+
+    ```text
+    sea otter => loutre de mer
+    cheese =>
+    ```
+
+    What is it most likely to write next?
+  choices:
+    - text: '*fromage*'
+      isCorrect: true
+    - text: Nothing useful, because without instruction tuning it cannot translate
+      isCorrect: false
+    - text: A paragraph explaining what translation is
+      isCorrect: false
+    - text: '*loutre de mer* again, because it copies the last answer it saw'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a base model continues documents. Word lists with translations exist in its training data, so the most likely continuation of this pattern is the French for *cheese*. The prompt does the job an instruction would do for a chat model.
+
+    **Step by step**, why the pattern works:
+
+    1. The first line shows the format: an English word, an arrow, its French translation.
+    2. The second line starts the same format with *cheese*.
+    3. Text that follows this format most often continues with *fromage*, so the model gives it a high probability.
+
+    **Where you'll meet it again:** *Prompting and in-context learning* calls this few-shot prompting; the GPT-3 paper made it famous with this very example.
+
+    **Why the others are tempting:**
+
+    - Translation was never taught as a task, but pretraining text is full of translations, so the ability is there; only the habit of following instructions is missing.
+    - An explanation of translation is what you might get from a vague question; this prompt fixes the format.
+    - Copying is a real failure of small models, but here *loutre de mer* fits the pattern far worse than *fromage*.

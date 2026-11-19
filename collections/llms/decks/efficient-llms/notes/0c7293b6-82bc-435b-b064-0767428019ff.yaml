@@ -1,0 +1,36 @@
+id: 0c7293b6-82bc-435b-b064-0767428019ff
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Mixtral 8x7B was reported with about 46.7 billion parameters in total and about 12.9 billion active per token. Compared with a dense 13-billion-parameter model, what do you expect when generating?
+  choices:
+    - text: Similar compute per token, but about 3.6 times the memory for the weights
+      isCorrect: true
+    - text: Similar compute and similar memory, since only 12.9 billion are used
+      isCorrect: false
+    - text: About 3.6 times the compute and the memory
+      isCorrect: false
+    - text: Less memory, because experts that are not chosen are never loaded
+      isCorrect: false
+  explanation: |-
+    **In plain words:** an MoE model's compute follows the parameters a token passes through; its memory follows all the parameters it might need. The next token may go to any expert, so all of them must be at hand.
+
+    **Step by step:**
+
+    | Cost | Follows | Mixtral 8x7B | Dense 13B |
+    | --- | --- | --- | --- |
+    | FLOP per token, about $2N_{\text{active}}$ | active | $2.6 \cdot 10^{10}$ | $2.6 \cdot 10^{10}$ |
+    | weight memory | total | 46.7 billion | 13 billion |
+
+    Ratio of memory: $46.7 / 12.9 \approx 3.6$.
+
+    **Why it matters:** MoE trades memory for quality at a fixed compute per token. It shines when memory is plentiful and compute is the limit, as on large servers; on a small device, memory is often what runs out.
+
+    **Why the others are tempting:**
+
+    - "Only 12.9 billion are used" is true per token, but different tokens use different experts.
+    - Total parameters do not all run, so compute stays near the active count.
+    - Loading experts on demand from slower storage is possible, but it is far too slow to be the normal case.
+
+    > 🔙 **Refresher:** generating a token costs about $2N$ FLOP for the $N$ parameters it passes through.

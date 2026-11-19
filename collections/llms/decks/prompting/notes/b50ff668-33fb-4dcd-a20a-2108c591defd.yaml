@@ -1,0 +1,27 @@
+id: b50ff668-33fb-4dcd-a20a-2108c591defd
+type: flashcard
+content:
+  front: |-
+    A model is writing `{"stars": ` and the schema requires a digit next. Its logits for four candidate tokens are `"` $2.0$, `3` $1.5$, `}` $1.0$ and `4` $0.5$. Constrained decoding allows only digits. What probability does `3` get?
+  back: '$\approx 0.73$'
+  explanation: |-
+    **In plain words:** before each draw, constrained decoding checks which tokens could still lead to valid output, and sets the logits of all others to $-\infty$. Softmax turns those into probability 0, and the allowed tokens share everything.
+
+    **Say it:** $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+
+    **Step by step**, rounded to two decimals:
+
+    | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
+    | --- | --- | --- | --- | --- |
+    | `"` | no | $-\infty$ | $0$ | $0$ |
+    | `3` | yes | $1.5$ | $4.48$ | $4.48 / 6.13 = 0.73$ |
+    | `}` | no | $-\infty$ | $0$ | $0$ |
+    | `4` | yes | $0.5$ | $1.65$ | $1.65 / 6.13 = 0.27$ |
+
+    Without the mask, `"` would have been the favourite, and the output would have broken the schema.
+
+    **Why it exists:** a single wrong token makes JSON unreadable for a program. Masking guarantees the syntax at every step, whatever the model would have preferred.
+
+    **Where you'll meet it again:** it is the causal mask's trick again ($-\infty$ before a softmax), and it plugs into the decoding step of *Inference and sampling* as one more edit to the logits before the draw.
+
+    > 🔙 **Refresher:** softmax depends only on the logits it is given; masked tokens drop out and the rest are renormalised.

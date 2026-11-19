@@ -1,0 +1,21 @@
+id: 6fbbd520-06c6-4900-b8f7-67ec8d83815c
+type: flashcard
+stage: warmUp
+content:
+  front: Why does an LLM get through the tokens of a long prompt much faster, per token, than it writes the tokens of its answer?
+  back: 'The prompt''s tokens are all known, so they go through in parallel; answer tokens must come one at a time'
+  explanation: |-
+    **In plain words:** the prompt is already written, so every position can be run through the model at once, in one big pass, just like a training text. The answer does not exist yet: token 2 of the answer depends on token 1, which must be picked first. So the answer costs one full pass per token: like taking in a page at a glance, then writing a reply word by word.
+
+    **Where the analogy breaks:** a person slows down on hard words and speeds up on easy ones. The model spends exactly the same work on every pass, whether the token is hard or trivial.
+
+    **Step by step**, a 1,000-token prompt and a 100-token answer:
+
+    | Phase | Tokens | Passes through the model |
+    | --- | --- | --- |
+    | reading the prompt (*prefill*) | 1,000 | 1 |
+    | writing the answer (*decode*) | 100 | 100, one per token |
+
+    **Why it matters:** this explains a familiar experience: a short wait before the first word appears, then words trickling out at a steady pace. The two phases also hit different hardware limits, which the core of this deck works out in numbers.
+
+    > 🔙 **Refresher:** with a causal mask, one forward pass computes every position of a known text at once.

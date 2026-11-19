@@ -1,0 +1,20 @@
+id: 80a1da39-264b-4f41-b9e3-57240b7a6b5c
+type: flashcard
+content:
+  front: A pretraining run uses batches of 512 sequences of 2,048 tokens each. How many tokens does one step see, and about how many steps does it take to train on 20 billion tokens?
+  back: '$1{,}048{,}576$ tokens per step; about $19{,}000$ steps'
+  explanation: |-
+    **In plain words:** LLM batch sizes are usually counted in tokens, because every position is a training example. Divide the total tokens by the tokens per step to get the number of optimizer steps.
+
+    **Say it:** $2^{20}$ is "two to the twenty", about a million.
+
+    **Step by step:**
+
+    1. Tokens per step: $512 \cdot 2{,}048 = 1{,}048{,}576 = 2^{20}$, about a million.
+    2. Steps: $\dfrac{20{,}000{,}000{,}000}{1{,}048{,}576} \approx 19{,}073$.
+
+    **Why it matters:** these batches are huge next to the 32 or 128 examples of small networks. Large batches give a less noisy gradient and keep thousands of accelerators busy in parallel. The number of steps, not the number of tokens, is what a learning-rate schedule is laid out over.
+
+    **Watch out:** more tokens per step is not free progress. Beyond some size, a bigger batch barely improves each step, so the same tokens buy less.
+
+    > 🔙 **Refresher:** a GPT predicts the next token at every position, so a sequence of 2,048 tokens gives 2,048 predictions.

@@ -1,0 +1,33 @@
+id: 7905937f-d28d-43af-b11d-964c346fb144
+type: flashcard
+content:
+  front: |-
+    Pretraining packs documents into fixed-length training sequences:
+
+    ```python
+    eot = 0                                   # id of the end-of-text token
+    docs = [[5, 9, 2], [7, 3], [8, 8, 4, 6]]
+    stream = []
+    for d in docs:
+        stream += d + [eot]
+    chunk = torch.tensor(stream[:8]).view(2, 4)
+    ```
+
+    What is `chunk`?
+  back: '`[[5, 9, 2, 0], [7, 3, 0, 8]]`, shape `(2, 4)`'
+  explanation: |-
+    **In plain words:** documents have every possible length, but a batch needs one fixed length. So the documents are glued into one long stream, each followed by an end-of-text token, and the stream is cut into equal pieces. No padding is wasted.
+
+    **Step by step:**
+
+    1. The stream: `[5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]`, 12 tokens.
+    2. `stream[:8]`: the first 8, `[5, 9, 2, 0, 7, 3, 0, 8]`.
+    3. `.view(2, 4)` cuts them into 2 rows of 4: `[[5, 9, 2, 0], [7, 3, 0, 8]]`.
+
+    **Reading the code:** `d + [eot]` appends the end-of-text id to a document; `+=` extends the stream; `view(2, 4)` reshapes 8 numbers to `(batch, seq)` = `(2, 4)`.
+
+    **Why it matters:** a row may hold parts of two documents, and the third document starts at the end of row 2 and runs on into the next chunk. The end-of-text token teaches the model that what follows has nothing to do with what came before.
+
+    **Watch out:** plain causal attention still lets token 7 attend to 5, 9 and 2 of another document. Some pipelines add a mask that stops attention at document boundaries.
+
+    > 🔙 **Refresher:** the end-of-text token marks where a text ends; in GPT-2 it is `<|endoftext|>`.

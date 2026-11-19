@@ -1,0 +1,36 @@
+id: bf1584c2-8b38-4ef0-a3a3-1aec0f980f28
+type: quiz
+stage: mastery
+content:
+  question: |-
+    You quantize a 70-billion-parameter model to 4 bits, with one 16-bit scale for every group of 64 weights. Will it run on a GPU with 48 GB of memory?
+  choices:
+    - text: Yes, the weights take about 37 GB, leaving about 11 GB for the KV cache and activations
+      isCorrect: true
+    - text: Yes, the weights take exactly 35 GB, since 4 bits are half a byte
+      isCorrect: false
+    - text: No, the weights still take 140 GB
+      isCorrect: false
+    - text: No, the weights take about 70 GB, one byte per parameter
+      isCorrect: false
+  explanation: |-
+    **In plain words:** count the bits per weight, scales included, then multiply by the number of weights.
+
+    **Say it:** $\frac{16}{64}$ is "sixteen over sixty-four", the scale's bits shared by a group.
+
+    **Step by step:**
+
+    1. Each group of 64 weights stores one 16-bit scale: $16 / 64 = 0.25$ extra bits per weight.
+    2. Bits per weight: $4 + 0.25 = 4.25$.
+    3. Bytes: $70 \cdot 10^{9} \cdot 4.25 / 8 \approx 37.2 \cdot 10^{9}$, about 37 GB.
+    4. Left over: $48 - 37.2 \approx 11$ GB for the KV cache, activations and buffers.
+
+    **Why the others are tempting:**
+
+    - 35 GB forgets the scales. Small groups protect accuracy but cost extra bits.
+    - 140 GB is the 16-bit size, as if quantizing had not happened.
+    - 70 GB is the 8-bit size.
+
+    **Watch out:** whether 11 GB is enough depends on context length and batch size, because the KV cache grows with both.
+
+    > 🔙 **Refresher:** a 4-bit weight takes half a byte; a 16-bit number two bytes.

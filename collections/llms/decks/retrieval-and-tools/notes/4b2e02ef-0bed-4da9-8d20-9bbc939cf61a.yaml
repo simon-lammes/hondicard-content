@@ -1,0 +1,21 @@
+id: 4b2e02ef-0bed-4da9-8d20-9bbc939cf61a
+type: flashcard
+stage: warmUp
+content:
+  front: An LLM has never seen your company's internal handbook. What is the simplest way to let it answer questions about it, without any training?
+  back: 'Find the passages relevant to the question and put them into the prompt'
+  explanation: |-
+    **In plain words:** a model's weights hold only what was in its training data, up to its training cutoff. Anything private, newer or very specific is missing. But the model reads its prompt very well. So a program first searches the handbook for the relevant passages, then hands them to the model together with the question. This is *retrieval-augmented generation*, RAG for short (Lewis et al., 2020): an open-book exam instead of a closed-book one.
+
+    **Where the analogy breaks:** in an exam you choose what to look up. Here the model does not; the search does, and if the search brings the wrong pages, the model may still answer confidently.
+
+    **Step by step:**
+
+    1. The user asks: *How many vacation days do new employees get?*
+    2. A search over the handbook finds the passage *New employees receive 25 vacation days per year.*
+    3. The prompt becomes: the passage, then the question.
+    4. The model answers from the passage: *25 days per year.*
+
+    **Why it exists:** retraining a model whenever a document changes would be slow and costly, and would still not reliably store exact facts. Searching is cheap, can be updated at once, and can show its sources.
+
+    > 🔙 **Refresher:** a prompt conditions the model: text in the context shapes every next-token prediction.

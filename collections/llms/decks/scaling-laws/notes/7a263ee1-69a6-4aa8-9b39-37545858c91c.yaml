@@ -1,0 +1,38 @@
+id: 7a263ee1-69a6-4aa8-9b39-37545858c91c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Small runs show that the *reducible* loss (the part above the floor) is $1.0$ at $10^{20}$ FLOP and $0.8$ at $10^{21}$ FLOP, following a power law. What does the law predict at $10^{23}$ FLOP?
+  choices:
+    - text: About $0.51$
+      isCorrect: true
+    - text: About $0.4$
+      isCorrect: false
+    - text: About $0.8$, because the curve has flattened out
+      isCorrect: false
+    - text: Below $0$, so the law must break before then
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a power law multiplies, it does not subtract. One tenfold step multiplied the reducible loss by $0.8$, so every tenfold step does.
+
+    **Say it:** $0.8^3$ is "zero point eight cubed".
+
+    **Step by step:**
+
+    | Compute | Tenfold steps from $10^{20}$ | Reducible loss |
+    | --- | --- | --- |
+    | $10^{20}$ | 0 | $1.0$ |
+    | $10^{21}$ | 1 | $0.8$ |
+    | $10^{22}$ | 2 | $0.64$ |
+    | $10^{23}$ | 3 | $0.512$ |
+
+    **Why the others are tempting:**
+
+    - $0.4$ subtracts $0.2$ per tenfold step: a straight line on a plot with only the compute axis logarithmic.
+    - The curve looks flat on ordinary axes, but on log axes it is a straight line that keeps going.
+    - Below 0 comes from subtracting $0.2$ per *unit* of compute: a linear law, which no loss can follow.
+
+    **Watch out:** extrapolating three orders of magnitude beyond the data is a leap; teams check the fit at intermediate sizes along the way.
+
+    > 🔙 **Refresher:** a power law $L = a\,C^{-\alpha}$ multiplies $L$ by $k^{-\alpha}$ whenever $C$ is multiplied by $k$.

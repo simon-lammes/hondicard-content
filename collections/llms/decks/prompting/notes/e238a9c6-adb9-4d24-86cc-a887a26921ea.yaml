@@ -1,0 +1,23 @@
+id: e238a9c6-adb9-4d24-86cc-a887a26921ea
+type: flashcard
+stage: warmUp
+content:
+  front: A chatbot still "remembers" what you told it ten messages ago. Where is that memory kept?
+  back: 'In the prompt: the application sends the whole conversation again with every new message'
+  explanation: |-
+    **In plain words:** the model itself keeps nothing between requests: its weights are fixed and it has no notepad. The chat application stores the conversation and, for each new reply, sends all of it back in. The model re-reads it every time.
+
+    **Step by step**, the input for each reply, with made-up message lengths of 50 tokens:
+
+    | Reply | What the model reads | Tokens of input |
+    | --- | --- | --- |
+    | 1 | message 1 | 50 |
+    | 2 | message 1, reply 1, message 2 | 150 |
+    | 3 | all of that, reply 2, message 3 | 250 |
+    | 10 | the whole conversation so far | 950 |
+
+    **Why it matters:** it explains three everyday effects. Long chats get slower and costlier, since every reply re-reads more. Very long chats lose their beginning once the context window is full. And a new chat starts from a blank slate. Serving systems often keep the KV cache of a conversation's earlier part to avoid recomputing it, but that is a speed-up, not memory.
+
+    **Watch out:** some products add a "memory" feature. Underneath, it is still text: saved notes that are put back into the prompt.
+
+    > 🔙 **Refresher:** the context window is the most tokens a model can take in one input.

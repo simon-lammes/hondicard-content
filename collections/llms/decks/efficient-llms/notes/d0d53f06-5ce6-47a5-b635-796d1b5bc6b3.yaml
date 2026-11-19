@@ -1,0 +1,24 @@
+id: d0d53f06-5ce6-47a5-b635-796d1b5bc6b3
+type: flashcard
+content:
+  front: |-
+    A mixture-of-experts model has 2 billion parameters shared by every token (embeddings, attention, norms) and 8 experts with 5 billion parameters each (counted over all layers). The router picks 2 experts per token. How many parameters does it have in total, and how many are *active* for one token?
+  back: '42 billion in total, 12 billion active'
+  explanation: |-
+    **In plain words:** the *total* counts everything that must be stored. The *active* count is what one token actually passes through: the shared parts plus its 2 chosen experts.
+
+    **Step by step:**
+
+    | Count | Calculation | Parameters |
+    | --- | --- | --- |
+    | total | $2 + 8 \cdot 5$ | 42 billion |
+    | active per token | $2 + 2 \cdot 5$ | 12 billion |
+
+    1. Memory follows the total: all 42 billion must be loaded, since the next token may need any expert.
+    2. Compute per token follows the active count: about $2 \cdot 12 \cdot 10^{9} = 2.4 \cdot 10^{10}$ FLOP per generated token.
+
+    **Why it matters:** an MoE model aims for the quality of a larger model at the compute of a smaller one. Mistral AI's Mixtral 8x7B, for example, was reported with about 46.7 billion parameters in total and about 12.9 billion active per token.
+
+    **Watch out:** the name "8x7B" suggests 56 billion, but only the expert MLPs are multiplied by 8; attention and embeddings are shared.
+
+    > 🔙 **Refresher:** generating one token costs about $2N$ FLOP for $N$ parameters that the token passes through.

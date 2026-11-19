@@ -1,0 +1,22 @@
+id: ce76649d-f092-4527-8614-58337047fd08
+type: flashcard
+content:
+  front: |-
+    Two teams run the same model on the same benchmark and report different scores. Besides chance, what is the most common reason?
+  back: 'They prompted and scored it differently'
+  explanation: |-
+    **In plain words:** a benchmark is questions plus rules: how the question is put to the model, and how its reply is turned into right or wrong. Change the rules, and the same model gets a different number.
+
+    **Step by step**, one question, *Capital of Australia?*, with the expected answer *Canberra*, and three replies under three scoring rules:
+
+    | Reply | Exact match | Case- and punctuation-insensitive | Contains the answer |
+    | --- | --- | --- | --- |
+    | `Canberra` | right | right | right |
+    | `canberra.` | wrong | right | right |
+    | `It's Canberra, not Sydney.` | wrong | wrong | right |
+
+    The prompt matters too: the number of worked examples shown, the wording, the order of the options, and whether the model reads off a letter or writes a free answer all move scores.
+
+    **Why it matters:** a few points of difference between two models may be nothing more than different settings. Comparisons are fair only when everything but the model is held fixed, which is why labs publish their evaluation settings and shared evaluation tools exist.
+
+    **Watch out:** a looser rule is not automatically fairer. "Contains the answer" would also mark *Sydney or Canberra* as right.

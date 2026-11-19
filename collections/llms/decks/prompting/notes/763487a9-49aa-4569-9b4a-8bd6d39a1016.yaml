@@ -1,0 +1,23 @@
+id: 763487a9-49aa-4569-9b4a-8bd6d39a1016
+type: flashcard
+content:
+  front: Why do applications ask an LLM for output in a fixed structure, such as JSON that follows a given schema?
+  back: 'So that a program can read the answer reliably'
+  explanation: |-
+    **In plain words:** a person can read *Sure! The customer seems unhappy, I'd say about 2 out of 5*. A program cannot. If the answer must feed a database, a dashboard or another tool, it has to arrive in an exact, predictable form.
+
+    **Step by step**, asking for a review's analysis as JSON with two fields:
+
+    ```json
+    {"sentiment": "negative", "stars": 2}
+    ```
+
+    1. The prompt describes the fields and their types, often with an example: `sentiment` is one of two words, `stars` a whole number from 1 to 5.
+    2. The program parses the reply. If it fails, or a field is missing, it can retry or report an error.
+    3. On success, `result["stars"]` is the number 2, ready to use.
+
+    **Why it matters:** structured output turns an LLM from a chat partner into a component of software. Tool calls, in *Retrieval, tools and agents*, are built on exactly this.
+
+    **Watch out:** asking nicely is not a guarantee. Models sometimes add a friendly sentence around the JSON, or leave out a comma. Libraries and APIs offer *constrained decoding*, which makes invalid output impossible; another note of this deck shows how.
+
+    > 🔙 **Refresher:** JSON writes data as text: `{}` for an object of named fields, `""` around strings, plain digits for numbers.

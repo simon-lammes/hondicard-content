@@ -1,0 +1,19 @@
+id: d5e640a8-8f46-4367-8976-3720412f30ad
+type: flashcard
+content:
+  front: A RAG system gives a wrong answer although the correct passage exists in its documents. Name the three main places where the pipeline can have gone wrong.
+  back: 'Retrieval missed the passage, the passage was retrieved but not used, or it was used but misread'
+  explanation: |-
+    **In plain words:** the pipeline has two halves, and each fails in its own way. Finding the right text is a search problem; using it is a reading problem. Fixing the wrong half wastes effort, so diagnose first: look at what was actually retrieved.
+
+    **Step by step**, the questions to ask, in order:
+
+    | Check | If the answer is no | Typical fixes |
+    | --- | --- | --- |
+    | Is the right passage among the retrieved chunks? | a retrieval failure | better chunking, hybrid search, retrieve more, rerank |
+    | Did the model use it? | ignored, often buried among many chunks or overridden by the model's own beliefs | fewer, better chunks; put the best ones first; instruct it to answer from the sources |
+    | Did it read it right? | misread: dropped a condition, mixed two passages | ask for quotes and citations, check them |
+
+    **Why it matters:** researchers found that models answered more accurately when the relevant passage stood at the beginning or end of a long input than in its middle (Liu et al., 2023, "Lost in the Middle", for the models they tested). Order and amount of retrieved text matter, not only whether it is there.
+
+    **Watch out:** a fourth cause sits outside both halves: a stale index. If the handbook changed but its chunks were not re-embedded, retrieval faithfully returns last year's rule.

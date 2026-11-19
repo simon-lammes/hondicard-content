@@ -1,0 +1,24 @@
+id: 646195c4-b08b-448c-9cc6-b3b40f263dc7
+type: flashcard
+content:
+  front: |-
+    An LLM judge compares answers A and B and picks A. You swap their order, and it picks B, the answer now shown first. What should you record, and what does the flip reveal?
+  back: 'A tie; the judge has a position bias'
+  explanation: |-
+    **In plain words:** a fair judge's verdict should not depend on which answer it reads first. When it flips with the order, the order decided, not the content. Zheng et al. (2023) found such position bias in LLM judges.
+
+    **Step by step**, the standard fix: judge every pair in both orders.
+
+    | Order shown | Verdict | Favours |
+    | --- | --- | --- |
+    | A first, B second | first | A |
+    | B first, A second | first | B |
+    | **combined** | | **tie** |
+
+    1. If both orders favour the same answer, count a win for it.
+    2. If they disagree, count a tie: the judge could not separate the two.
+    3. The share of flips is itself a useful number: it tells you how much of the judge's output is noise.
+
+    **Why it matters:** if every comparison put the new model's answer first, a judge that favours the first slot would report an improvement that does not exist.
+
+    **Watch out:** people have position effects too. Randomising the order, for human raters as for model judges, is basic hygiene.

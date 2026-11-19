@@ -1,0 +1,23 @@
+id: cb43d73e-551e-4cc8-8e05-640ea70dc176
+type: flashcard
+content:
+  front: A transformer runs the same fixed number of layers for every token it writes. Why does that make chain of thought useful on multi-step problems?
+  back: 'Writing more tokens buys more forward passes, and each written result can be read back by later tokens'
+  explanation: |-
+    **In plain words:** within one token, the computation is a fixed-depth pipeline: say 32 layers, then the token must be chosen. A problem that needs more sequential steps than fit in that depth can still be solved if the model writes an intermediate result, because the next token starts a fresh pass that can attend to it.
+
+    **Step by step**, a model with 32 layers asked for $17 \cdot 24$:
+
+    | Strategy | Tokens written | Layer passes in total | Partial results stored in the text |
+    | --- | --- | --- | --- |
+    | answer at once | about 2 | about $2 \cdot 32 = 64$ | none |
+    | chain of thought | about 30 | about $30 \cdot 32 = 960$ | $340$, $68$ |
+
+    1. Without steps, all the work happens inside the passes that produce *408*.
+    2. With steps, *340* is computed and written down, then *68*, then the sum reads both.
+
+    **Why it matters:** this explains why the benefit is largest on tasks with several dependent steps, and small on recall questions, where one step suffices.
+
+    **Watch out:** more tokens also cost more time, money and context. And these are plausible mechanisms argued by researchers, not a complete theory of why the reasoning text helps.
+
+    > 🔙 **Refresher:** the KV cache lets each new token attend to everything written before, without recomputing it.

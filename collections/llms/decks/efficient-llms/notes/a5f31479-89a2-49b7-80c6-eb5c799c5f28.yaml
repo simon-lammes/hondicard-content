@@ -1,0 +1,45 @@
+id: a5f31479-89a2-49b7-80c6-eb5c799c5f28
+type: quiz
+stage: mastery
+content:
+  question: |-
+    ```python
+    d, r = 4096, 8
+    W = torch.randn(d, d)                          # frozen
+    A = (torch.randn(r, d) * 0.01).requires_grad_()  # trainable
+    B = torch.zeros(d, r, requires_grad=True)      # trainable
+    x = torch.randn(16, d)                         # 16 token vectors
+    h = x @ A.T
+    y = x @ W.T + h @ B.T
+    ```
+
+    What is the shape of `h`, and how does `y` compare with `x @ W.T` right after this initialisation?
+  choices:
+    - text: '`h` is `(16, 8)`; `y` equals `x @ W.T` exactly'
+      isCorrect: true
+    - text: '`h` is `(16, 8)`; `y` differs from `x @ W.T` by small random amounts'
+      isCorrect: false
+    - text: '`h` is `(16, 4096)`; `y` equals `x @ W.T` exactly'
+      isCorrect: false
+    - text: '`h` is `(8, 4096)`; the code fails with a shape error'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the adapter first squeezes each token's 4,096 numbers down to 8, then expands them back. Because $B$ starts at zero, the expansion adds nothing yet: the fine-tune starts exactly from the pretrained model.
+
+    **Reading the code:**
+
+    - `x`: `(16, 4096)`, one row per token.
+    - `A.T`: `(4096, 8)`, so `h = x @ A.T` is `(16, 8)`.
+    - `B.T`: `(8, 4096)`, so `h @ B.T` is `(16, 4096)`, all zeros at first.
+    - `y`: `(16, 4096)`, equal to `x @ W.T` plus zeros.
+    - Trainable numbers: $8 \cdot 4{,}096 + 4{,}096 \cdot 8 = 65{,}536$.
+
+    **Why it matters:** starting at zero means training begins from the model you trust, not from a randomly disturbed one. $A$ is random so that the gradient for $B$ is not zero, and learning can start.
+
+    **Why the others are tempting:**
+
+    - Small random amounts would appear if $B$ were random too; it is all zeros.
+    - `(16, 4096)` is the width before the squeeze; multiplying by `A.T` reduces it to $r = 8$.
+    - `(8, 4096)` is the shape of `A`, not of the product; the shapes line up, so nothing fails.
+
+    > 🔙 **Refresher:** `x @ M.T` applies a layer with weight matrix `M` of shape `(out, in)` to each row of `x`.

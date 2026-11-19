@@ -1,0 +1,22 @@
+id: 3cd9cae9-da19-431e-9d7e-7cde51ab85b0
+type: flashcard
+content:
+  front: A model with RoPE was trained on contexts of 2,048 tokens. *Position interpolation* lets it read 8,192 tokens. What does it do to the positions?
+  back: 'It divides them by 4, so every position falls inside the range seen in training'
+  explanation: |-
+    **In plain words:** a model handles positions it was trained on well and positions beyond them badly. Instead of asking it to extrapolate to position 8,000, squeeze the long text's positions into the familiar range: position 8,000 is treated as position 2,000. A short fine-tune then lets the model get used to the finer spacing. Chen et al. (2023) proposed this for RoPE models.
+
+    **Step by step**, scale factor $2{,}048 / 8{,}192 = 0.25$:
+
+    | Real position | Position given to RoPE |
+    | --- | --- |
+    | 0 | 0 |
+    | 1 | 0.25 |
+    | 4,000 | 1,000 |
+    | 8,191 | 2,047.75 |
+
+    **Why it exists:** RoPE rotates queries and keys by angles that grow with position. Angles beyond those seen in training produce attention scores the model never learned to handle. Interpolated positions keep every angle in the trained range; RoPE works with fractional positions just as well.
+
+    **Watch out:** a longer window costs more: attention still grows with $n^2$, and the KV cache with $n$, as *Inference and sampling* shows. A model that accepts 8,192 tokens is also not guaranteed to use all of them well.
+
+    > 🔙 **Refresher:** RoPE turns each query and key by an angle proportional to its position, so their dot product depends on the distance between them.

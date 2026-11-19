@@ -1,0 +1,28 @@
+id: e792787d-538b-48b2-ab7f-c2f2803c7c67
+type: flashcard
+stage: warmUp
+content:
+  front: You send the same prompt to the same chatbot twice and get two different answers. Where does the difference come from?
+  back: 'From sampling: each next token is drawn at random from the model''s distribution'
+  explanation: |-
+    **In plain words:** for a given text, the network computes the same next-token probabilities every time, up to tiny rounding differences. The randomness comes afterwards, in the *decoding* step, which draws one token from those probabilities like a weighted die. One different draw early on, and everything after it continues a different text.
+
+    **Step by step**, after *The cat sat on the*, made-up probabilities that this deck keeps coming back to (rounded):
+
+    | Token | Probability |
+    | --- | --- |
+    | *mat* | $0.50$ |
+    | *floor* | $0.20$ |
+    | *sofa* | $0.15$ |
+    | *roof* | $0.10$ |
+    | *moon* | $0.05$ |
+
+    1. Run 1 draws *mat*, the likeliest token.
+    2. Run 2 draws *sofa*, which happens 15 % of the time.
+    3. From here on the two runs condition on different texts, so their next distributions differ too, and the answers drift apart.
+
+    **Why it exists:** always taking the top token makes open-ended text dull and repetitive. Drawing keeps variety.
+
+    **Where you'll meet it again:** the rest of this deck reshapes and trims this distribution before the draw: temperature, top-k and top-p.
+
+    > 🔙 **Refresher:** a GPT generates in a loop: compute the distribution at the last position, pick a token, append it, run again.

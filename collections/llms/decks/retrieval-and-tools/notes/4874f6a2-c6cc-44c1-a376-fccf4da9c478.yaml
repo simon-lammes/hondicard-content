@@ -1,0 +1,35 @@
+id: 4874f6a2-c6cc-44c1-a376-fccf4da9c478
+type: quiz
+stage: mastery
+content:
+  question: Attention inside a transformer and the retrieval step of RAG are both lookups. Which statements about them are true? Pick all that apply.
+  choices:
+    - text: Both score candidates by comparing a query vector with other vectors, using a dot product or cosine similarity
+      isCorrect: true
+    - text: Attention blends every visible value with softmax weights; RAG's search keeps a hard top-k and drops the rest
+      isCorrect: true
+    - text: Exact retrieval costs grow with the square of the number of chunks, like attention with the context length
+      isCorrect: false
+    - text: Both search the same set of items, the tokens in the context window
+      isCorrect: false
+  explanation: |-
+    **In plain words:** both answer "which stored items match what I am looking for?" with a similarity score. Attention does it softly, inside the model, over the tokens in the context. Retrieval does it hard, outside the model, over a collection that can be far larger than any context, and then puts the winners *into* the context, where attention takes over.
+
+    **Step by step:**
+
+    | | Attention | RAG retrieval |
+    | --- | --- | --- |
+    | searches | the tokens in the context | a collection of chunks, possibly millions |
+    | score | $\mathbf{q} \cdot \mathbf{k} / \sqrt{d_k}$ | cosine similarity of question and chunk |
+    | selection | soft: softmax weights, all visible tokens contribute | hard: the top $k$ chunks, the rest ignored |
+    | cost of one search | grows with the context length | grows with the collection size |
+    | learned with | the model's next-token loss | usually its own training, separate from the LLM |
+
+    **Why it matters:** RAG extends attention's reach. The search picks a few chunks from a huge collection, and attention reads them closely.
+
+    **Why the others are tempting:**
+
+    - Attention is quadratic because *every* token queries every token. Retrieval runs *one* query against $N$ chunks, which grows only with $N$.
+    - The collection lives outside the model; only the retrieved chunks enter the context window.
+
+    > 🔙 **Refresher:** attention turns each row of scores into weights with a softmax and averages the values with them.

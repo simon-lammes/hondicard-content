@@ -1,0 +1,29 @@
+id: aa253bfa-1da9-419a-8913-9356d85259d2
+type: cloze
+content:
+  text: |-
+    Given a prompt $c$, a model gives an answer $y_1, \dots, y_m$ the probability {{c1::$p_\theta(y \mid c) = \prod_{t=1}^{m} p_\theta(y_t \mid c, y_{<t})$}}.
+  explanation: |-
+    **In plain words:** an answer is generated token by token, and every token is conditioned on the prompt *and* on the answer tokens already written. The prompt never stops acting: it sits in front of every single prediction.
+
+    **Say it:** "p theta of y given c equals the product over t from one to m of p theta of y t given c and y before t".
+
+    **Reading the formula:**
+
+    - $c$: the context, everything in the prompt.
+    - $y = y_1, \dots, y_m$: the answer, $m$ tokens long.
+    - $y_{<t}$: the answer tokens before position $t$.
+    - $p_\theta(y_t \mid c, y_{<t})$: the model's probability for answer token $t$.
+    - $\prod$: multiply over all positions.
+
+    **Step by step**, the two-token answer `Paris` and `.` to *The capital of France is* (made-up probabilities):
+
+    | $t$ | Conditioned on | Token | Probability |
+    | --- | --- | --- | --- |
+    | 1 | prompt | `Paris` | $0.9$ |
+    | 2 | prompt, `Paris` | `.` | $0.5$ |
+    | | | **answer** | $0.9 \cdot 0.5 = 0.45$ |
+
+    **Why it matters:** prompting is choosing $c$ so that the answers you want get high probability. Decoding (greedy, sampling, top-p) then picks one $y$ from this distribution.
+
+    > 🔙 **Refresher:** the chain rule of probability, $P(a, b) = P(a)\,P(b \mid a)$, is how a language model scores any text.

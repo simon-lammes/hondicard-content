@@ -1,0 +1,30 @@
+id: 3119a98f-f8d0-4fbf-9fcf-5d1b9b05e069
+type: flashcard
+content:
+  front: |-
+    A benchmark gives 1 point for a right answer and 0 for a wrong one or for "I don't know". A model thinks its best guess has a 20 % chance of being right. Which response maximises its expected score?
+  back: 'Guessing'
+  explanation: |-
+    **In plain words:** when a wrong answer costs nothing more than abstaining, a guess can only help. Kalai et al. (2025) argue that most evaluations score this way, so models tuned to do well on them are, in effect, trained to bluff.
+
+    **Step by step:**
+
+    | Response | Chance right | Expected score |
+    | --- | --- | --- |
+    | guess | $0.2$ | $0.2 \cdot 1 + 0.8 \cdot 0 = 0.2$ |
+    | "I don't know" | | $0$ |
+
+    Now change the rule so that a wrong answer costs 1 point:
+
+    | Response | Expected score |
+    | --- | --- |
+    | guess | $0.2 \cdot 1 + 0.8 \cdot (-1) = -0.6$ |
+    | "I don't know" | $0$ |
+
+    Under the new rule, abstaining wins unless the chance of being right is high enough.
+
+    **Why it matters:** the incentive does not come from the model alone, but from how its answers are graded, in training and on leaderboards. The authors propose penalising confident errors in mainstream benchmarks rather than adding separate hallucination tests.
+
+    **Where you'll meet it again:** this is exam scoring, the topic of *Evaluating LLMs*; multiple-choice exams for people sometimes subtract points for wrong answers for the same reason.
+
+    > 🔙 **Refresher:** an expected value weights each outcome's value by its probability and adds them up.

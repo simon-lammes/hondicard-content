@@ -1,0 +1,23 @@
+id: 92f043b6-f640-452b-a2eb-a1e891e8bbea
+type: flashcard
+content:
+  front: Few-shot classification results can change when you merely reorder the examples. Which two biases did researchers find behind this?
+  back: 'A pull towards the label seen most often in the examples, and towards the label of the examples nearest the end'
+  explanation: |-
+    **In plain words:** the model does not only read the task from the examples; it also picks up their statistics. Labels that are frequent among the examples, and labels that appeared just before the question, get extra probability whatever the new input says. Zhao et al. (2021) called these *majority label bias* and *recency bias*.
+
+    **Step by step**, four prompts with the same new review (made-up probabilities for *positive*):
+
+    | Example labels, in order | $P(\text{positive})$ |
+    | --- | --- |
+    | neg, neg, pos, pos | $0.70$ |
+    | pos, pos, neg, neg | $0.45$ |
+    | pos, pos, pos, neg | $0.75$ |
+    | neg, neg, neg, pos | $0.35$ |
+
+    1. Rows 1 and 2 hold the same examples; only the order differs. The labels at the end pull the answer their way.
+    2. Rows 3 and 4 shift the balance, and the answer follows the majority.
+
+    **Why it matters:** an evaluation that tries one ordering may hide a large spread. Balancing labels, shuffling orders and testing on many inputs makes few-shot results trustworthy.
+
+    **Watch out:** how strong these biases are varies between models and tasks, so measure them for yours rather than assume them away. The table's numbers are made up to show the pattern.

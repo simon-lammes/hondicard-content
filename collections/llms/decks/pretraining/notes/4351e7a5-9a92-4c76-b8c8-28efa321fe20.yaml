@@ -1,0 +1,23 @@
+id: 4351e7a5-9a92-4c76-b8c8-28efa321fe20
+type: flashcard
+content:
+  front: During pretraining, about how many times does a model see each token of its data?
+  back: 'About once; a few high-quality sources a few times'
+  explanation: |-
+    **In plain words:** there is so much text that a run usually ends before it has gone through all of it once. One pass over a dataset is an *epoch*, so most data gets less than one epoch. Small, valuable sources are the exception: they are repeated on purpose.
+
+    **Step by step**, GPT-3's 300 billion training tokens, with the paper's rounded shares:
+
+    | Source | Tokens stored | Share | Tokens trained on | Epochs |
+    | --- | --- | --- | --- | --- |
+    | Common Crawl | 410 billion | 60 % | 180 billion | about 0.44 |
+    | Wikipedia | 3 billion | 3 % | 9 billion | about 3 |
+
+    1. Common Crawl: $0.6 \cdot 300 = 180$ billion tokens, out of 410 billion stored: $180 / 410 \approx 0.44$ of an epoch.
+    2. Wikipedia: $0.03 \cdot 300 = 9$ billion tokens, out of 3 billion stored: about 3 passes.
+
+    **Why it matters:** with almost no repetition, overfitting is rarely the issue, and the training loss tracks the loss on held-out text closely.
+
+    **Where you'll meet it again:** *Scaling laws* asks what happens when good data runs short and must be repeated more.
+
+    > 🔙 **Refresher:** a batch's training loss is measured before the step that learns from it, so on unseen text it behaves like a held-out loss.

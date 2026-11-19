@@ -1,0 +1,22 @@
+id: 90b66ac3-d268-4021-8cb5-b2c82cee4c18
+type: flashcard
+content:
+  front: A user asks *What does error E-4012 mean?* Embedding search returns the page for E-4013. What does adding keyword search fix, and why?
+  back: 'It matches the exact string E-4012, which embeddings blur together with similar codes'
+  explanation: |-
+    **In plain words:** an embedding captures what a text is *about*. *Error E-4012* and *Error E-4013* are about the same kind of thing, so their vectors are nearly identical, and the wrong page can easily win. A keyword index only cares about exact tokens, and *E-4012* either appears on a page or it does not.
+
+    **Step by step**, two scores for the two pages (made-up numbers):
+
+    | Page | Embedding similarity | Contains *E-4012*? |
+    | --- | --- | --- |
+    | *E-4012: disk quota exceeded* | $0.91$ | yes |
+    | *E-4013: disk not found* | $0.92$ | no |
+
+    1. Embedding search alone ranks E-4013 first, by a hair.
+    2. Keyword search ranks E-4012 first: only it contains the code.
+    3. *Hybrid search* runs both and merges the two ranked lists, so a page that is strong in either one comes near the top.
+
+    **Why it matters:** product names, error codes, part numbers, people's names and rare jargon are exactly what users search for, and exactly what embeddings handle least reliably. Classic keyword scoring methods such as BM25 remain part of many retrieval systems.
+
+    **Watch out:** keyword search has the opposite weakness, synonyms: it misses *automobile* when asked for *car*. That is why the two are combined rather than swapped.

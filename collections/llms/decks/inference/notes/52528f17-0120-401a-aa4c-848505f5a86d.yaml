@@ -1,0 +1,36 @@
+id: 52528f17-0120-401a-aa4c-848505f5a86d
+type: quiz
+stage: mastery
+content:
+  question: Someone sets top-p sampling to $p = 0.05$, at temperature 1. What does generation become?
+  choices:
+    - text: Greedy decoding, apart from exact ties
+      isCorrect: true
+    - text: Sampling among the most likely 5 % of the vocabulary
+      isCorrect: false
+    - text: An error, because no token is left
+      isCorrect: false
+    - text: Sampling that is a bit more random than with $p = 0.9$
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the most likely token alone almost always holds more than 5 % of the probability. Then the nucleus is just that one token, and sampling from a one-token set is greedy decoding.
+
+    **Say it:** $p = 0.05$ is "p equals zero point oh five".
+
+    **Step by step:**
+
+    1. Sort the tokens: with the running example, *mat* comes first with $0.50$.
+    2. The running sum after one token is $0.50$, already at least $0.05$: stop.
+    3. The nucleus is *mat* alone, renormalised to probability 1. Every step picks the top token.
+
+    Only when the top token has less than 5 % do two or more survive. With tens of thousands of tokens that can happen, but rarely in ordinary text.
+
+    **Why it matters:** a top-p near 0, a top-k of 1 and a temperature near 0 all collapse into the same greedy decoding, with its repetitive loops.
+
+    **Why the others are tempting:**
+
+    - $p$ is a share of *probability*, not of the vocabulary. 5 % of a 50,000-token vocabulary would be 2,500 tokens.
+    - The token that crosses the threshold is always kept, so the nucleus is never empty.
+    - A *smaller* $p$ keeps *fewer* tokens, so output gets less random, not more.
+
+    > 🔙 **Refresher:** greedy decoding always takes the single most likely token.

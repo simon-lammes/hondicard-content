@@ -1,0 +1,35 @@
+id: 1e95c926-c9b9-4e23-84fb-1339cfc4f609
+type: quiz
+stage: mastery
+content:
+  question: Your 7-billion-parameter chat model, stored in 16 bits, must run on a laptop with 8 GB of memory. Which technique solves that problem?
+  choices:
+    - text: Quantizing the weights to 4 bits
+      isCorrect: true
+    - text: Adding LoRA adapters
+      isCorrect: false
+    - text: Turning it into a mixture of experts
+      isCorrect: false
+    - text: Switching to FlashAttention
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the problem is the size of the weights: 14 GB at 16 bits. Only one of these techniques shrinks the weights themselves.
+
+    **Step by step:**
+
+    | Technique | Effect on weight memory | Its real job |
+    | --- | --- | --- |
+    | 4-bit quantization | $14$ GB becomes $3.5$ GB | smaller, faster models |
+    | LoRA | adds a little | cheap fine-tuning |
+    | mixture of experts | grows total parameters | more capacity per FLOP |
+    | FlashAttention | none | attention memory and speed for long inputs |
+
+    At 4 bits, about 4.5 GB remain for the KV cache, activations and the operating system.
+
+    **Why the others are tempting:**
+
+    - LoRA is about efficiency too, but of fine-tuning, not of running.
+    - MoE saves compute per token while *increasing* the memory needed.
+    - FlashAttention saves memory, but in attention's temporary scores, not in the weights.
+
+    > 🔙 **Refresher:** weight memory is parameters times bytes per parameter: $7 \cdot 10^{9} \cdot 0.5$ bytes $= 3.5$ GB at 4 bits.

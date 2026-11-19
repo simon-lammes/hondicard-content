@@ -1,0 +1,36 @@
+id: 6fe91c9f-c7f4-45e9-91c8-8b7358c8179b
+type: flashcard
+content:
+  front: |-
+    A *chat template* takes a conversation (a system message, a user message, the assistant's reply) and turns it into what?
+  back: 'One token stream, with special tokens marking each turn and its role'
+  explanation: |-
+    **In plain words:** a transformer reads one sequence, so a conversation must be flattened into one. The template writes each turn as "start marker, role name, text, end marker", one turn after another.
+
+    **Step by step**, in the *ChatML* style, one widely used template (line breaks are part of the text):
+
+    ```text
+    <|im_start|>system
+    You are a helpful assistant.<|im_end|>
+    <|im_start|>user
+    What is 2 + 2?<|im_end|>
+    <|im_start|>assistant
+    4<|im_end|>
+    ```
+
+    The pieces:
+
+    - `<|im_start|>`: one special token, "a turn begins".
+    - `system`, `user`, `assistant`: ordinary tokens naming the speaker.
+    - The message text: ordinary tokens.
+    - `<|im_end|>`: one special token, "this turn is over".
+
+    What happens with the stream:
+
+    1. In training, the whole stream is one example; the loss is usually counted on the assistant's text and its `<|im_end|>`.
+    2. In use, the app writes the stream up to `<|im_start|>assistant` and a line break, and lets the model continue.
+    3. When the model produces `<|im_end|>`, the app stops and shows the reply.
+
+    **Watch out:** every model family has its own template and special tokens. A model only behaves as trained when it is given the template it was trained with.
+
+    > 🔙 **Refresher:** a special token such as end-of-text is one vocabulary entry with its own id, never produced by tokenizing ordinary text.

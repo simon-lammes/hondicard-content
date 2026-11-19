@@ -1,0 +1,28 @@
+id: 73208ffc-4e85-410b-a9cb-ce3ba611f9f8
+type: cloze
+content:
+  text: |-
+    For code benchmarks, *pass@k* is the chance that at least one of $k$ sampled programs passes the tests. From $n$ samples of which $c$ pass, it is estimated as {{c1::$\text{pass@}k = 1 - \dfrac{\binom{n-c}{k} }{\binom{n}{k} }$}}.
+  explanation: |-
+    **In plain words:** count how many ways you could pick $k$ samples that *all fail*, divide by the number of ways to pick any $k$ samples, and subtract from 1.
+
+    **Say it:** "pass at k equals one minus n minus c choose k over n choose k". $\binom{n}{k}$ is "n choose k", the number of ways to pick $k$ items out of $n$.
+
+    **Reading the formula:**
+
+    - $n$: samples drawn for one problem; $c$: how many of them pass.
+    - $\binom{n-c}{k}$: ways to pick $k$ samples among the $n - c$ failing ones.
+    - The fraction: the chance that $k$ samples picked at random all fail.
+
+    **Step by step**, one problem with $n = 10$ samples, $c = 3$ passing, rounded:
+
+    | $k$ | All-fail picks | All picks | pass@$k$ |
+    | --- | --- | --- | --- |
+    | 1 | $\binom{7}{1} = 7$ | $\binom{10}{1} = 10$ | $1 - 0.7 = 0.30$ |
+    | 5 | $\binom{7}{5} = 21$ | $\binom{10}{5} = 252$ | $1 - 0.08 = 0.92$ |
+
+    The benchmark score averages this over all problems.
+
+    **Why it exists:** introduced with HumanEval (Chen et al., 2021). Sampling more than $k$ and counting gives a steadier estimate than drawing exactly $k$ once.
+
+    **Watch out:** pass@5 rewards a user who can try 5 programs and keep one that works. Compare models only at the same $k$.

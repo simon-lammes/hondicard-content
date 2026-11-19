@@ -1,0 +1,26 @@
+id: 2db8772a-c22b-4c39-acf1-b1ef2e8a7a17
+type: flashcard
+content:
+  front: |-
+    A *linear probe* trained on a model's layer-12 activations predicts whether a sentence is negated with 92 % accuracy, against 50 % for guessing. What does that show?
+  back: 'That negation can be read out linearly from layer 12, not that the model uses it'
+  explanation: |-
+    **In plain words:** a probe is a small classifier, often just logistic regression, trained to predict some property from the activations. Success means the information is *there*, in an easy-to-read form. It does not mean the model relies on it for anything.
+
+    **Step by step**, made-up results for one property at several layers:
+
+    | Layer | Probe accuracy |
+    | --- | --- |
+    | 1 | 61 % |
+    | 6 | 80 % |
+    | 12 | 92 % |
+    | random-weight model, layer 12 | 70 % |
+
+    1. Accuracy rising with depth suggests the model builds the property up layer by layer.
+    2. The random-weight baseline shows how much a probe can find even in an untrained model; only the part above it is credit to training.
+
+    **Why it matters:** probes are cheap and map where information lives. They are a starting point for questions that need stronger tools.
+
+    **Watch out:** to show the model *uses* a feature, you must intervene: remove or change it in the activations and see whether the output changes accordingly.
+
+    > 🔙 **Refresher:** logistic regression scores an input with a dot product plus a bias and turns the score into a probability with the sigmoid.

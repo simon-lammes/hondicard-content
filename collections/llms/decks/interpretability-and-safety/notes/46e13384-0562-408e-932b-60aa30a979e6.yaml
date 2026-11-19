@@ -1,0 +1,40 @@
+id: 46e13384-0562-408e-932b-60aa30a979e6
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An evaluation scores +1 for a right answer, −1 for a wrong one and 0 for "I don't know". Above which chance $p$ of being right should a model answer rather than abstain, to maximise its expected score?
+  choices:
+    - text: '$p > 0.5$'
+      isCorrect: true
+    - text: '$p > 0$: any chance of being right is worth a guess'
+      isCorrect: false
+    - text: '$p > 0.9$'
+      isCorrect: false
+    - text: '$p = 1$ only'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** answering gains 1 point with chance $p$ and loses 1 point with chance $1 - p$. That beats the safe 0 exactly when being right is more likely than being wrong.
+
+    **Say it:** $p - (1 - p) > 0$ is "p minus one minus p is greater than zero".
+
+    **Step by step:**
+
+    1. Expected score of answering: $p \cdot 1 + (1 - p) \cdot (-1) = 2p - 1$.
+    2. Expected score of abstaining: $0$.
+    3. Answer when $2p - 1 > 0$, so when $p > 0.5$.
+
+    | $p$ | Answer | Abstain |
+    | --- | --- | --- |
+    | $0.2$ | $-0.6$ | $0$ |
+    | $0.5$ | $0$ | $0$ |
+    | $0.8$ | $0.6$ | $0$ |
+
+    **Why it matters:** the penalty for a wrong answer sets the threshold. Without one, guessing always pays, which, Kalai et al. (2025) argue, trains models to bluff. A harsher penalty raises the threshold; with $-3$ for wrong it is $p > 0.75$.
+
+    **Why the others are tempting:**
+
+    - $p > 0$ is the right rule when wrong answers cost nothing; here they cost a point.
+    - $0.9$ or certainty feel cautious, but they throw away expected points the rule offers.
+
+    > 🔙 **Refresher:** an expected value adds each outcome's value times its probability.

@@ -1,0 +1,33 @@
+id: 6d31a9b1-5895-4c3c-ab07-798dcb2de153
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A team tries 30 prompt variants and keeps the one that scores best on its 50-case test set: 92 %. On the next 200 real conversations, graded the same way, it passes 81 %. What most likely happened?
+  choices:
+    - text: 'Picking the best of 30 on the same 50 cases fitted the prompt to those cases, so 92 % was an overestimate'
+      isCorrect: true
+    - text: 'Users suddenly started asking harder questions'
+      isCorrect: false
+    - text: 'The model was secretly changed by its provider'
+      isCorrect: false
+    - text: 'The grader is broken, since a good prompt cannot drop 11 points'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** choosing among many options by their test score turns the test set into a training set. The winner is partly the best prompt and partly the prompt that got lucky on those 50 cases. Fresh data removes the luck.
+
+    **Step by step**, why the best of many is biased upwards:
+
+    1. Suppose all 30 prompts were truly about 81 % good.
+    2. On 50 cases, each one's score wobbles by several points by chance.
+    3. The highest of 30 wobbly scores sits well above 81 %, by luck alone.
+    4. On new conversations the luck does not repeat, and the score falls back.
+
+    **Why it matters:** this is overfitting, at the level of design decisions. Keep a split: tune on a *development* set, and report on a *test* set you look at only once, at the end.
+
+    **Why the others are tempting:**
+
+    - Harder questions or a changed model are possible, but neither is needed to explain the gap; check the simple cause first.
+    - The grader may be fine: the drop is what selection on a small set predicts.
+
+    > 🔙 **Refresher:** choosing hyperparameters by their validation score fits them to the validation set, which is why a final, untouched test set is kept.

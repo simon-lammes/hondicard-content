@@ -1,0 +1,25 @@
+id: b8ac6603-fecf-4639-b603-72d1f783d007
+type: flashcard
+stage: warmUp
+content:
+  front: An LLM answers in French once you put *Translate into French:* in front of your sentence. Did the instruction change anything inside the model?
+  back: 'No: it changed the context the model conditions on, and so its next-token probabilities'
+  explanation: |-
+    **In plain words:** the weights are the same before and after. A prompt works only through the text itself: the model predicts what comes next *given everything in front of it*, and different text in front means a different prediction.
+
+    **Say it:** $p_\theta(x_{t+1} \mid x_{\le t})$ is "p theta of x t plus one given x up to t": the probability the model, with parameters $\theta$, gives the next token after the text so far.
+
+    **Step by step**, made-up probabilities for the token after *cheese =*:
+
+    | Context in front | *fromage* | *cheddar* | *delicious* |
+    | --- | --- | --- | --- |
+    | *cheese =* | $0.05$ | $0.20$ | $0.15$ |
+    | *Translate into French: cheese =* | $0.85$ | $0.01$ | $0.01$ |
+
+    Same model, same weights; only the condition changed.
+
+    **Why it matters:** this one idea explains all of prompting. Instructions, examples, a persona, documents to quote from: each is extra context that moves the next-token distribution towards the text you want.
+
+    **Watch out:** it is tempting to picture the prompt as a command the model "obeys". Post-training makes models follow instructions well, but underneath it is still conditioning, which is why wording, order and stray text in the prompt matter.
+
+    > 🔙 **Refresher:** a language model gives a probability to every possible next token, conditioned on the text before it.

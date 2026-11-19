@@ -1,0 +1,24 @@
+id: 70ce8ca5-124d-43f2-a958-ee1923508510
+type: flashcard
+stage: warmUp
+content:
+  front: Why not simply paste a whole 2,000-page handbook into every prompt, instead of searching it first?
+  back: 'It would not fit into the context window, and even where it fits, it is slow, costly and buries the relevant lines'
+  explanation: |-
+    **In plain words:** a long document is a lot of tokens, every one of them processed for every question. Most of them have nothing to do with the question, and they compete for the model's attention with the few lines that matter.
+
+    **Step by step**, assuming roughly 500 tokens per page:
+
+    | Quantity | Value |
+    | --- | --- |
+    | handbook | $2{,}000 \cdot 500 = 1{,}000{,}000$ tokens |
+    | relevant passage for one question | perhaps 100 tokens |
+    | share of the prompt that matters | $100 / 1{,}000{,}000 = 0.01\,\%$ |
+
+    1. Many models' context windows are far smaller than a million tokens.
+    2. Where it fits, every question pays for reading a million tokens: the KV cache alone grows with each one, and attention in the prefill grows faster than linearly.
+    3. Researchers have found that models use information less reliably when it sits deep inside a long input.
+
+    **Why it matters:** retrieval sends the model a few relevant passages instead: a small prompt, a fast answer, and sources you can show.
+
+    **Watch out:** with smaller document sets and long-context models, pasting everything can be the simpler, better choice. It is a trade-off, not a rule.

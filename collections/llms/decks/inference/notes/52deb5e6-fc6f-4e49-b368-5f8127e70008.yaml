@@ -1,0 +1,24 @@
+id: 52deb5e6-fc6f-4e49-b368-5f8127e70008
+type: flashcard
+stage: warmUp
+content:
+  front: Greedy decoding of a long story often gets stuck repeating the same sentence over and over. Why does the loop keep itself going?
+  back: 'Every repetition makes the next one more likely, because the model conditions on its own output'
+  explanation: |-
+    **In plain words:** in the training text, a phrase that has just appeared is a good bet to appear again (lists, refrains, quoted names), so models learn to give repeated material extra probability. Once a sentence has repeated once, the context says "this text repeats", the repeat becomes the top token, and greedy decoding always takes the top token.
+
+    **Step by step**, how the loop builds up (made-up probabilities for starting the sentence again):
+
+    | Copies of the sentence so far | Probability of starting it again |
+    | --- | --- |
+    | 1 | $0.20$ |
+    | 2 | $0.55$ |
+    | 3 | $0.80$ |
+    | 4 | $0.90$ |
+
+    1. With greedy decoding, nothing happens until the repeat is the top token.
+    2. From then on it is chosen every time, and each copy makes the next one likelier still.
+
+    **Why it matters:** researchers described this "degeneration" of greedy and similar decoding (Holtzman et al., 2020) and proposed sampling from a trimmed distribution instead. Sampling can step out of a loop; greedy decoding never does.
+
+    **Where you'll meet it again:** a core note of this deck shows *repetition penalties*, which lower the logits of tokens that already appeared.

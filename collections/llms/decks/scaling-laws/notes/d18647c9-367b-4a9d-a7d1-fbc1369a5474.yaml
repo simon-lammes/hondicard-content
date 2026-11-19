@@ -1,0 +1,35 @@
+id: d18647c9-367b-4a9d-a7d1-fbc1369a5474
+type: quiz
+stage: mastery
+content:
+  question: |-
+    With $C \approx 6ND$ and about 20 tokens per parameter, a budget of $1.2 \times 10^{22}$ FLOP gives a compute-optimal model of 10 billion parameters trained on 200 billion tokens. The budget grows **4 times**. What is the new compute-optimal choice?
+  choices:
+    - text: 20 billion parameters on 400 billion tokens
+      isCorrect: true
+    - text: 40 billion parameters on 200 billion tokens
+      isCorrect: false
+    - text: 40 billion parameters on 800 billion tokens
+      isCorrect: false
+    - text: 10 billion parameters on 800 billion tokens
+      isCorrect: false
+  explanation: |-
+    **In plain words:** with a fixed ratio $D = 20N$, compute grows with $N^2$. So the model grows with the square root of the budget, and the data too: four times the budget doubles both.
+
+    **Say it:** $N = \sqrt{C / 120}$ is "N equals the square root of C over a hundred and twenty".
+
+    **Step by step:**
+
+    1. $C = 6 \cdot N \cdot 20N = 120N^2$, so $N = \sqrt{C / 120}$.
+    2. New budget: $4 \cdot 1.2 \cdot 10^{22} = 4.8 \cdot 10^{22}$.
+    3. $N = \sqrt{4.8 \cdot 10^{22} / 120} = \sqrt{4 \cdot 10^{20}} = 2 \cdot 10^{10}$: 20 billion.
+    4. $D = 20N = 4 \cdot 10^{11}$: 400 billion.
+    5. Check: $6 \cdot 2 \cdot 10^{10} \cdot 4 \cdot 10^{11} = 4.8 \cdot 10^{22}$.
+
+    **Why the others are tempting:**
+
+    - 40 billion on 200 billion puts all the extra into the model, roughly the pre-Chinchilla habit.
+    - 40 billion on 800 billion quadruples both, which would take 16 times the budget.
+    - 10 billion on 800 billion puts all the extra into data: an overtrained model, good for serving, not loss-optimal.
+
+    > 🔙 **Refresher:** the Chinchilla rule of thumb (Hoffmann et al., 2022): about 20 tokens per parameter.

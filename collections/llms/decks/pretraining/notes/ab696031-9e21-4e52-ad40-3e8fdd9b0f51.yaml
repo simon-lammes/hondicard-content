@@ -1,0 +1,34 @@
+id: ab696031-9e21-4e52-ad40-3e8fdd9b0f51
+type: quiz
+stage: mastery
+content:
+  question: |-
+    $C \approx 6ND$ counts only the work in the weight matrices. For which run does it underestimate the true compute the most?
+  choices:
+    - text: A small model trained on very long sequences
+      isCorrect: true
+    - text: A huge model trained on short sequences
+      isCorrect: false
+    - text: A model with a very large vocabulary
+      isCorrect: false
+    - text: It underestimates every run by the same share
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the attention scores, $QK^\top$ and their weighted sum of values, involve no parameters, so $6ND$ ignores them. Their cost per token grows with the context length, while the weight work per token is fixed by $N$. Long contexts on a small model make the ignored part big.
+
+    **Say it:** $2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$ is "two times n layers times n context times d model".
+
+    **Step by step:** Kaplan et al. (2020) counted about $2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$ extra forward FLOP per token for attention, next to $2N$ for the weights. For GPT-2 small ($N \approx 124$ million, 12 layers, $d_{\text{model}} = 768$), rounded:
+
+    | Context $n_{\text{ctx}}$ | Attention extra | $2N$ | Extra share |
+    | --- | --- | --- | --- |
+    | $1{,}024$ | $18.9$ million | $249$ million | about $8\,\%$ |
+    | $32{,}768$ | $604$ million | $249$ million | about $243\,\%$ |
+
+    **Why the others are tempting:**
+
+    - A huge model has a huge $N$, so the attention part is a *smaller* share of its work.
+    - A large vocabulary mostly adds work in the output layer, which is a weight matrix that $6ND$ already counts as part of $N$.
+    - The share depends on context length and model width, so it differs between runs.
+
+    > 🔙 **Refresher:** attention computes a score for every pair of positions, so its work grows with the square of the sequence length.

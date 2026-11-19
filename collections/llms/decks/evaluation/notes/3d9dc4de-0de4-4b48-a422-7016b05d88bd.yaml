@@ -1,0 +1,36 @@
+id: 3d9dc4de-0de4-4b48-a422-7016b05d88bd
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Your app passes 40 of your 50 test cases (80 %). After a prompt change it passes 42 (84 %). What can you conclude?
+  choices:
+    - text: 'Not much yet: with 50 cases, a swing of 2 cases is well within chance'
+      isCorrect: true
+    - text: 'The new prompt is 4 points better'
+      isCorrect: false
+    - text: 'The new prompt is 5 % better, since $42 / 40 = 1.05$'
+      isCorrect: false
+    - text: 'The old prompt is better, because the change was small'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a pass rate measured on 50 cases is itself uncertain. Its typical error is several points, so a 4-point difference could easily be luck: which cases happened to go which way, or the model's own sampling randomness.
+
+    **Say it:** $\sqrt{\dfrac{p(1-p)}{n}}$ is "the square root of p times one minus p, over n", the *standard error* of a pass rate.
+
+    **Step by step**, with $p = 0.8$ and $n = 50$, rounded:
+
+    1. $p(1 - p) = 0.8 \cdot 0.2 = 0.16$.
+    2. $\frac{0.16}{50} = 0.0032$, and $\sqrt{0.0032} \approx 0.057$: about 6 points.
+    3. A rough 95 % range is $\pm 1.96$ standard errors: $\pm 11$ points.
+    4. 84 % lies well inside $80\,\% \pm 11$ points.
+
+    **Why it matters:** with small test sets, run more cases, rerun each case several times, or compare the two versions case by case to see which cases changed.
+
+    **Why the others are tempting:**
+
+    - "4 points" is the observed difference; the question is whether it is real.
+    - $42 / 40$ measures the same difference as a ratio, no more certain.
+    - Nothing suggests the old one is better either: the data cannot tell.
+
+    > 🔙 **Refresher:** a coin flip $X$ that is 1 with probability $p$ has standard deviation $\sqrt{p(1-p)}$; averaging $n$ independent flips divides it by $\sqrt{n}$.

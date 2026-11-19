@@ -1,0 +1,28 @@
+id: 066051ad-770e-42c7-8bfb-1f9b3ca746e4
+type: flashcard
+stage: warmUp
+content:
+  front: In text generation, what does *greedy decoding* do at every step?
+  back: 'It takes the single most likely next token'
+  explanation: |-
+    **In plain words:** no dice at all. At each step the model's distribution is computed, and the token with the highest probability is appended. The same prompt then always gives the same text.
+
+    **Say it:** $\arg\max_x p_\theta(x \mid \text{text})$ is "the arg max over x of p theta of x given the text": the token $x$ to which the model, with parameters $\theta$, gives the highest probability.
+
+    **Step by step**, with the distribution after *The cat sat on the*:
+
+    | Token | Probability | Greedy picks it? |
+    | --- | --- | --- |
+    | *mat* | $0.50$ | yes |
+    | *floor* | $0.20$ | no |
+    | *sofa* | $0.15$ | no |
+    | *roof* | $0.10$ | no |
+    | *moon* | $0.05$ | no |
+
+    *mat* wins whether it has 0.50 or 0.21: only the order counts, not how sure the model is.
+
+    **Why it exists:** it is the simplest rule, and a good one when there is one right answer, such as a short fact or a line of code.
+
+    **Watch out:** taking the best token at each step does not always give the most likely *text*. A later note shows why with numbers.
+
+    > 🔙 **Refresher:** softmax with a temperature close to 0 puts almost all probability on the top token, so sampling becomes greedy decoding.

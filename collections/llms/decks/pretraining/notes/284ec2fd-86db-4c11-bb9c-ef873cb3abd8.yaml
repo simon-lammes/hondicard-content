@@ -1,0 +1,21 @@
+id: 284ec2fd-86db-4c11-bb9c-ef873cb3abd8
+type: flashcard
+content:
+  front: What changes between training the small GPT of *GPT end to end* and pretraining a large LLM?
+  back: 'The scale: data, parameters and compute. The objective and the loop stay the same.'
+  explanation: |-
+    **In plain words:** there is no secret extra ingredient in pretraining. It is the same loop: take a batch of token ids, predict the next token at every position, compute the cross-entropy, backpropagate, update. What grows is everything around it.
+
+    **Step by step**, the same recipe at two scales (the large column gives typical orders of magnitude):
+
+    | | Toy GPT | Large pretraining run |
+    | --- | --- | --- |
+    | objective | next-token cross-entropy | the same |
+    | parameters | about $10^{8}$ | $10^{10}$ to $10^{12}$ |
+    | training tokens | about $10^{9}$ | $10^{12}$ to $10^{13}$ |
+    | hardware | one GPU | thousands of accelerators |
+    | engineering | a short script | splitting the model and data across machines, recovering from failures |
+
+    **Why it matters:** when you understand the toy GPT's training loop, you understand what a large run optimises. The hard parts of a large run are data, engineering and choosing the sizes, which *Scaling laws* is about.
+
+    > 🔙 **Refresher:** a GPT's loss averages $-\log p_\theta(x_{t+1} \mid x_{\le t})$ over every position of every text in the batch, with $\log$ the natural log.

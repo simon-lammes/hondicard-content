@@ -1,0 +1,31 @@
+id: a882c448-fb89-4467-961a-acf1bcc589a5
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A company will serve its model to millions of users for years, generating enormous numbers of tokens. Which training plan fits best?
+  choices:
+    - text: A smaller model trained on far more than 20 tokens per parameter
+      isCorrect: true
+    - text: The compute-optimal model, since it gives the lowest loss for the training budget
+      isCorrect: false
+    - text: The largest model the training budget allows, trained on few tokens
+      isCorrect: false
+    - text: A smaller model trained on fewer tokens, to save on both training and serving
+      isCorrect: false
+  explanation: |-
+    **In plain words:** every generated token costs about $2N$ FLOP, so serving cost grows with the model's size. Training a smaller model longer reaches good quality while keeping that per-token cost low; over billions of tokens served, the extra training pays for itself.
+
+    **Step by step:**
+
+    1. Total compute $\approx 6ND + 2NT$, with $T$ the tokens served over the model's life.
+    2. When $T$ is huge, the $2NT$ term dominates, and a small $N$ matters most.
+    3. To keep quality up with a small $N$, raise $D$: the loss keeps falling with more data, slowly.
+
+    **Why the others are tempting:**
+
+    - Compute-optimal is the best plan only if training is the whole cost; here serving is the bigger bill.
+    - The largest model is both undertrained and the most expensive to serve.
+    - Saving on both sounds thrifty, but a small model trained briefly is simply weak.
+
+    > 🔙 **Refresher:** training costs about $6ND$ FLOP, generating one token about $2N$.

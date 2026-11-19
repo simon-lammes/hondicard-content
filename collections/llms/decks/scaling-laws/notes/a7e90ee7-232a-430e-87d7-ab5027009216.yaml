@@ -1,0 +1,25 @@
+id: a7e90ee7-232a-430e-87d7-ab5027009216
+type: flashcard
+content:
+  front: 'Why can no model''s loss on real text fall below the irreducible term $E$ of a scaling law?'
+  back: 'Text itself is partly unpredictable, and cross-entropy cannot fall below the entropy of the text'
+  explanation: |-
+    **In plain words:** even a perfect model cannot know which of several fitting words a writer chose, or which name comes next in a story it has never read. That leftover uncertainty belongs to the text, not to the model. The loss the model is trained on is a cross-entropy, and cross-entropy is always at least the entropy of the true distribution.
+
+    **Say it:** $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$ is "the cross-entropy of q relative to p equals the entropy of p plus the KL divergence of q from p".
+
+    **Reading the formula:**
+
+    - $p$: the true distribution of the text; $q$: the model's distribution.
+    - $H(p)$: the entropy of the text, its built-in unpredictability.
+    - $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$: the extra surprise from predicting with $q$ instead of $p$; zero only when $q = p$.
+
+    **Step by step:**
+
+    1. Training lowers the cross-entropy $H(p, q)$.
+    2. It can only shrink the KL part; $H(p)$ is fixed by the text.
+    3. So the loss approaches, at best, $H(p)$: that is what $E$ estimates.
+
+    **Watch out:** $E$ is a fitted number, valid for one dataset and tokenizer. It is not a measured entropy of language.
+
+    > 🔙 **Refresher:** cross-entropy is the average surprise when the world follows $p$ but you predict with $q$.

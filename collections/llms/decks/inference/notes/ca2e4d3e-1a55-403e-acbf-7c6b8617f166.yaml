@@ -1,0 +1,24 @@
+id: ca2e4d3e-1a55-403e-acbf-7c6b8617f166
+type: flashcard
+stage: warmUp
+content:
+  front: A KV cache saves an LLM from recomputing earlier positions at every generation step. What does it cost in return?
+  back: 'Memory, which grows with every token of the text'
+  explanation: |-
+    **In plain words:** the cache keeps the key and value vectors of every earlier position, in every layer, so each new token only computes its own. Nothing is ever thrown away while the text grows, so the cache grows by the same amount with each token.
+
+    **Step by step**, GPT-2 small, which has 12 layers and vectors of 768 numbers:
+
+    | Per token, per layer | Numbers |
+    | --- | --- |
+    | one key | 768 |
+    | one value | 768 |
+    | both, times 12 layers | $2 \cdot 768 \cdot 12 = 18{,}432$ |
+
+    A text of 1,024 tokens therefore keeps $18{,}432 \cdot 1{,}024 \approx 18.9$ million numbers in its cache, for one text alone.
+
+    **Why it matters:** the classic trade of memory for speed. For large models and long texts, the cache can grow to gigabytes per conversation, and it is often what limits how many users one GPU can serve at once.
+
+    **Where you'll meet it again:** a core note turns this into a formula in bytes, and *Making LLMs efficient* shows ways to shrink it.
+
+    > 🔙 **Refresher:** thanks to the causal mask, an earlier position's keys and values never change when tokens are appended, so they can be stored and reused.

@@ -1,0 +1,32 @@
+id: 5990e40e-f156-455c-bc5d-b3b1096ee1dc
+type: flashcard
+content:
+  front: |-
+    In supervised fine-tuning on a conversation, the next-token loss is usually counted on which tokens?
+  back: 'Only the tokens of the assistant''s reply'
+  explanation: |-
+    **In plain words:** the goal is a model that writes good replies, not one that writes like its users. So the prompt is fed in as context, but its tokens are not scored. This is called *loss masking*.
+
+    **Say it:** $-\log p$ is "minus log p", the surprise at the token that really came next.
+
+    **Step by step**, a training conversation cut into 6 simplified tokens, with made-up per-token losses $-\log p$ ($\log$ is the natural log):
+
+    | Token | Part | Loss | Counted? |
+    | --- | --- | --- | --- |
+    | `What` | user | $3.1$ | no |
+    | ` is` | user | $0.9$ | no |
+    | ` 2+2?` | user | $2.4$ | no |
+    | `It` | reply | $0.4$ | yes |
+    | `'s` | reply | $1.2$ | yes |
+    | ` 4` | reply | $0.2$ | yes |
+
+    1. Sum of the counted losses: $0.4 + 1.2 + 0.2 = 1.8$.
+    2. Average over the 3 reply tokens: $1.8 / 3 = 0.6$.
+
+    The user tokens still shape every prediction through attention; they just are not targets.
+
+    **Reading the code:** in PyTorch, setting a target id to `-100` makes `F.cross_entropy` skip that position, since `-100` is its default `ignore_index`.
+
+    **Watch out:** "usually". Some recipes train on the prompt tokens too; it is a design choice, not a law.
+
+    > 🔙 **Refresher:** the training loss averages $-\log p_\theta(x_t \mid x_{<t})$ over the positions that have a target.

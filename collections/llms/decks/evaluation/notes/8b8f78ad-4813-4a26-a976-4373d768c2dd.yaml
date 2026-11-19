@@ -1,0 +1,26 @@
+id: 8b8f78ad-4813-4a26-a976-4373d768c2dd
+type: flashcard
+content:
+  front: |-
+    A benchmark has 200 questions. A model truly solves 50 % of questions it has never seen, but 40 of these 200 were in its training data and it has memorised their answers. What score does it report?
+  back: '60 %'
+  explanation: |-
+    **In plain words:** memorised items are answered right regardless of ability, so they lift the score above what the model would get on fresh questions. The benchmark then reports a mixture of skill and memory.
+
+    **Step by step:**
+
+    | Questions | How many | Share right | Right answers |
+    | --- | --- | --- | --- |
+    | memorised | 40 | 100 % | 40 |
+    | unseen | 160 | 50 % | 80 |
+    | **all** | **200** | | **120** |
+
+    1. Score: $\frac{120}{200} = 60\,\%$.
+    2. Real ability on new questions: $50\,\%$.
+    3. The 10-point gap is pure contamination.
+
+    **Why it matters:** two models compared on a contaminated benchmark may differ only in how much of it leaked into their data. A larger crawl, or a later one, can "improve" scores with no change in ability.
+
+    **Watch out:** contamination need not be exact copies. A paraphrase, a translation or a worked solution posted online can help almost as much, and is harder to find.
+
+    > 🔙 **Refresher:** a test set must stay unseen during training, or its score measures memory rather than generalisation.

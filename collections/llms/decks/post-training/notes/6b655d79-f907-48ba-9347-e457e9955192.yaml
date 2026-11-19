@@ -1,0 +1,25 @@
+id: 6b655d79-f907-48ba-9347-e457e9955192
+type: cloze
+content:
+  text: |-
+    For a prompt $x$ with a preferred answer $y_w$ and a rejected answer $y_l$, DPO minimises {{c1::$L = -\log \sigma\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref} }(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref} }(y_l \mid x)}\right)$}}.
+  explanation: |-
+    **In plain words:** it is the reward model's pairwise loss, with each answer's "reward" replaced by how much the tuned model has raised that answer's probability over the reference. Raise the winner, lower the loser.
+
+    **Say it:** "L equals minus log sigma of: beta log p theta of y w over p ref of y w, minus beta log p theta of y l over p ref of y l". $w$ is for "won", $l$ for "lost"; $\log$ is the natural log.
+
+    **Reading the formula:**
+
+    - $p_\theta(y \mid x)$: the probability the model being trained gives the whole answer.
+    - $p_{\text{ref}}$: the frozen starting model.
+    - $\beta$: how far the model may move from $p_{\text{ref}}$, as in RLHF's KL penalty.
+    - $\sigma$: the sigmoid.
+
+    **Step by step**, with $\beta = 0.1$, rounded:
+
+    | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | Loss |
+    | --- | --- | --- | --- | --- |
+    | start, $p_\theta = p_{\text{ref}}$ | $0$ | $0$ | $0$ | $\log 2 \approx 0.69$ |
+    | later | $2.0$ | $-1.0$ | $0.1 \cdot 3.0 = 0.3$ | $-\log 0.57 \approx 0.55$ |
+
+    > 🔙 **Refresher:** the reward model's loss is $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$; the log-probability of a whole answer is the sum of its tokens' log-probabilities.

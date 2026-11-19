@@ -1,0 +1,24 @@
+id: 3d2bb5e8-f9d5-4c94-b6e6-8f67ddad5884
+type: flashcard
+content:
+  front: No one trained the model on few-shot prompts. Why can pretraining on ordinary text still make it good at continuing them?
+  back: 'Text is full of repeated patterns, so predicting the next token rewards working out a pattern from earlier in the same document'
+  explanation: |-
+    **In plain words:** web pages, tables, code and exercise sheets repeat their structure: a list of word–translation pairs, rows of a table, question after question with answers. The best prediction for the next row is often "the same rule as the rows above". Predicting well there means inferring the rule from the context, which is exactly what a few-shot prompt asks.
+
+    **Step by step**, a fragment of a vocabulary list, as might appear in pretraining text:
+
+    | Line | Text | What predicting the next token needs |
+    | --- | --- | --- |
+    | 1 | *dog – Hund* | |
+    | 2 | *cat – Katze* | |
+    | 3 | *house – Haus* | |
+    | 4 | *book –* | the rule from lines 1 to 3: give the German word |
+
+    The model is rewarded every time it gets line 4 right, millions of times over, on lists of every kind.
+
+    **Why it matters:** in-context learning was not designed in; it emerged from next-token prediction on varied text. It also improved strongly with model size in the GPT-3 experiments.
+
+    **Watch out:** this is a widely held explanation, not a full account. Researchers have studied concrete mechanisms behind it, such as *induction heads*, which a mastery note covers.
+
+    > 🔙 **Refresher:** pretraining minimises the next-token loss over a huge collection of ordinary text.

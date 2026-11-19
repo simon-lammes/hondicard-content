@@ -1,0 +1,25 @@
+id: dceb86f3-e699-49cb-803d-e3fdc0cf8ee2
+type: flashcard
+content:
+  front: A RAG index holds 1 million chunks, each embedded as 768 numbers. How many multiply-adds does comparing one question with every chunk take, and how do large systems avoid doing that for every question?
+  back: '768 million; they use an approximate nearest-neighbour index that checks only a small fraction of the chunks'
+  explanation: |-
+    **In plain words:** exact search computes one dot product per chunk. That is simple and works fine for thousands of chunks, but it grows with the size of the collection. Approximate indexes organise the vectors in advance, for example into clusters or a graph of near neighbours, so a search can jump to the right region and skip most of the rest.
+
+    **Say it:** $10^{6} \cdot 768$ is "ten to the six times seven hundred sixty-eight".
+
+    **Step by step:**
+
+    | Quantity | Computation | Result |
+    | --- | --- | --- |
+    | multiply-adds per question, exact | $1{,}000{,}000 \cdot 768$ | $768{,}000{,}000$ |
+    | memory for the vectors, 32-bit | $1{,}000{,}000 \cdot 768 \cdot 4$ bytes | $\approx 3.1$ GB |
+
+    1. Exact search touches all $3.1$ GB for every question.
+    2. An approximate index examines a small share of the vectors and returns *almost* the true top results.
+
+    **Why it matters:** this is what "vector database" products and libraries mostly provide: storage of vectors plus fast approximate search.
+
+    **Watch out:** "approximate" means a true best match is occasionally missed. The share of true top results found, called *recall*, can usually be traded against speed with the index's settings.
+
+    > 🔙 **Refresher:** with vectors normalised to length 1, cosine similarity is just the dot product.

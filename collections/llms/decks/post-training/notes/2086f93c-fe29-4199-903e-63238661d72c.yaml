@@ -1,0 +1,21 @@
+id: 2086f93c-fe29-4199-903e-63238661d72c
+type: flashcard
+stage: warmUp
+content:
+  front: |-
+    A chat model receives the whole conversation as one stream of tokens. How does it tell where the user's message ends and its own reply should begin?
+  back: 'Special tokens mark the start and end of each turn and who is speaking'
+  explanation: |-
+    **In plain words:** a film script writes the speaker's name before every line, so an actor knows when it is their turn. A chat template does the same with *special tokens*: reserved vocabulary entries that ordinary text never produces. They say "a user turn starts", "this turn ends", "the assistant speaks now".
+
+    **Where the analogy breaks:** the model is not handed the script with its part highlighted. It only ever predicts the next token, and it learned from training conversations that after "assistant speaks now" comes a reply, and that a reply ends with the end-of-turn token.
+
+    **Step by step**, what the markers let the model do:
+
+    1. Read where the user's words stop, even if the user wrote something that looks like a reply.
+    2. Start writing at the open assistant marker the app adds at the end.
+    3. Produce the end-of-turn token when its reply is done, which tells the app to stop generating.
+
+    **Why it exists:** without markers, a conversation is just text, and a model may happily continue the user's message or write the user's next turn too.
+
+    > 🔙 **Refresher:** a language model's vocabulary usually holds a special end-of-text token; predicting it is how the model says "the text ends here".

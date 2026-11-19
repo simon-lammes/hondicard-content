@@ -1,0 +1,25 @@
+id: 165484ee-3aa9-4e13-9f77-85a8d209c3d8
+type: flashcard
+content:
+  front: |-
+    An app asks an LLM to return a JSON object with the fields `name` and `date`. Before paying for an LLM judge, what kind of check should grade this?
+  back: 'A plain program: parse the JSON and check the fields'
+  explanation: |-
+    **In plain words:** whatever can be checked by code should be. Code is exact, free, fast and never in a mood. Save judges, human or LLM, for what code cannot decide, such as tone or whether an explanation is clear.
+
+    **Step by step**, sorting checks for a booking assistant:
+
+    | Requirement | Checked by |
+    | --- | --- |
+    | output parses as JSON | code |
+    | `date` is a valid date in the future | code |
+    | reply mentions the booking reference | code: a string search |
+    | reply never reveals another customer's data | code for known patterns, plus review |
+    | reply is polite and clear | LLM judge with a rubric |
+    | advice is correct for an unusual case | a person who knows the domain |
+
+    **Why it matters:** an LLM judge is itself a model that can be wrong, biased or inconsistent. Every requirement moved to code removes that noise from the measurement.
+
+    **Watch out:** a check that passes is only as good as what it checks. Valid JSON with the wrong date is still wrong; a string search for "sorry" is not a test of empathy.
+
+    **Where you'll meet it again:** the verifiable rewards of *Instruction tuning and alignment* use the same idea for training: a program, not a judge, decides.

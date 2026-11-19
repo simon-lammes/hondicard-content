@@ -1,0 +1,26 @@
+id: 427da671-9e56-4c09-a190-be7b47d79015
+type: flashcard
+content:
+  front: |-
+    Classic RLHF, as in InstructGPT, has three stages. In which order do they run?
+  back: 'Supervised fine-tuning, then a reward model, then reinforcement learning against it'
+  explanation: |-
+    **In plain words:** first teach the model to answer at all, by imitation. Then teach a second model to judge answers like people do. Finally let the first model practise, with the judge handing out the scores.
+
+    **Say it:** $r(x, y)$ is "r of x and y", the score of response y to prompt x.
+
+    **Step by step:**
+
+    | Stage | Data | What is learned |
+    | --- | --- | --- |
+    | 1. SFT | prompts with replies written by people | a model that answers in the right style |
+    | 2. Reward model | the SFT model's answers, compared by people | a scorer $r(x, y)$ for prompt $x$ and response $y$ |
+    | 3. RL | fresh prompts; the model's own samples, scored by $r$ | a model whose answers score higher |
+
+    RLHF stands for *reinforcement learning from human feedback*. InstructGPT ran stage 3 with *PPO* (proximal policy optimisation), an RL algorithm that takes cautious steps.
+
+    **Why the order:** each stage needs the one before. Comparing answers is only useful once the answers are reasonable, which stage 1 provides. Stage 3 needs the scorer from stage 2.
+
+    **Watch out:** "from human feedback" does not mean people rate every sample during RL. They rated a fixed set in stage 2; after that the reward model stands in for them.
+
+    > 🔙 **Refresher:** supervised fine-tuning is next-token training on written example conversations.

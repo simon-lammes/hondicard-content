@@ -1,0 +1,38 @@
+id: 04faa4ef-01a9-46b6-aba4-da2ca5d95d20
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A GPU has 80 GB of memory. It holds a 7-billion-parameter model in 16-bit (14 GB of weights) and serves conversations of 4,096 tokens, each needing a KV cache of about 2.1 GB. Ignoring everything else, about how many conversations fit into one batch?
+  choices:
+    - text: About 30
+      isCorrect: true
+    - text: About 5
+      isCorrect: false
+    - text: About 38
+      isCorrect: false
+    - text: As many as you like, since decode speed depends only on reading the weights
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the weights are stored once and shared by every conversation, but each conversation needs a cache of its own. What memory is left after the weights decides how many caches fit.
+
+    **Step by step:**
+
+    | Quantity | Computation | Result |
+    | --- | --- | --- |
+    | weights | $7 \cdot 10^{9} \cdot 2$ bytes | 14 GB |
+    | left for caches | $80 - 14$ | 66 GB |
+    | one cache | $2 \cdot 32 \cdot 4{,}096 \cdot 4{,}096 \cdot 2$ bytes | $\approx 2.15$ GB |
+    | conversations | $66 / 2.15$ | $\approx 30$ |
+
+    The cache figure uses the formula $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$ with 32 layers and $d_{\text{model}} = 4{,}096$.
+
+    **Why it matters:** batching makes decode cheap, and the KV cache is what caps the batch. That is why shrinking the cache, with shared key–value heads or fewer bits per number, lets a server handle more users.
+
+    **Why the others are tempting:**
+
+    - About 5 divides 80 GB by the weights, as if every conversation needed its own copy of the model.
+    - About 38 divides all 80 GB by the cache size and forgets the weights.
+    - Reading weights limits *speed*; it says nothing about whether the caches fit in memory.
+
+    > 🔙 **Refresher:** a 32-layer model with $d_{\text{model}} = 4{,}096$ stores 0.5 MiB of keys and values per token in 16-bit.

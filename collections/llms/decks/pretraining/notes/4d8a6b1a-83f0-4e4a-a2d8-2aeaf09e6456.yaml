@@ -1,0 +1,24 @@
+id: 4d8a6b1a-83f0-4e4a-a2d8-2aeaf09e6456
+type: flashcard
+content:
+  front: In the estimate $C \approx 6ND$, which 6 operations does each parameter cost per token?
+  back: '2 in the forward pass and 4 in the backward pass'
+  explanation: |-
+    **In plain words:** in the forward pass, each weight is used once per token: one multiplication and one addition. The backward pass does that kind of work twice: once to pass the gradient back to the layer's input, once to compute the gradient for the weight itself.
+
+    **Say it:** $\frac{\partial L}{\partial w}$ is "del L by del w".
+
+    **Step by step**, one weight $w$ that multiplies an input $x$ inside a sum $z$, with upstream gradient $g = \frac{\partial L}{\partial z}$:
+
+    | Pass | Computation | Operations |
+    | --- | --- | --- |
+    | forward | multiply $w \cdot x$, add it into $z$ | 2 |
+    | backward, for the input | multiply $w \cdot g$, add it into $\frac{\partial L}{\partial x}$ | 2 |
+    | backward, for the weight | multiply $x \cdot g$, add it into $\frac{\partial L}{\partial w}$ | 2 |
+    | **total** | | **6** |
+
+    **Why it matters:** it explains the familiar rule of thumb that a backward pass costs about twice a forward pass. It also tells you that running a trained model costs about $2N$ operations per token: the forward pass alone.
+
+    **Watch out:** the 6 counts only the work in the weight matrices. It leaves out the attention scores, normalisation and the optimizer's update, which are usually small next to it.
+
+    > 🔙 **Refresher:** backprop multiplies each upstream gradient by the local derivative: for $z = w x$, that is $x$ for the weight and $w$ for the input.

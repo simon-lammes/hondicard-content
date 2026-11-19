@@ -1,0 +1,24 @@
+id: 8b2af3f5-e756-4b5c-af3b-65d4a30652f9
+type: flashcard
+content:
+  front: Prompt A solves a task 70 % of the time, prompt B 80 %. You try each 5 times. How likely is it that A looks at least as good as B?
+  back: 'About 50 %'
+  explanation: |-
+    **In plain words:** each try is a random draw, so a handful of tries is mostly noise. A real difference of 10 percentage points is invisible at 5 tries, and still easy to miss at 20.
+
+    **Step by step**, the chance that A scores at least as many successes as B, from the two binomial distributions:
+
+    | Tries per prompt | $P(\text{A looks at least as good as B})$ |
+    | --- | --- |
+    | 5 | $\approx 0.50$ |
+    | 20 | $\approx 0.29$ |
+    | 100 | $\approx 0.06$ |
+
+    1. With 5 tries, A gets 3.5 successes on average and B 4, but each count spreads by about a whole success either way.
+    2. Only with about 100 tries does the better prompt reliably come out ahead.
+
+    **Why it matters:** prompts are sensitive to small changes in wording, order and examples, and outputs are sampled. The only way to know whether a change helped is to run both versions over a fixed set of test inputs and count.
+
+    **Where you'll meet it again:** *Evaluating LLMs* covers how to build such a test set for your own application.
+
+    > 🔙 **Refresher:** a count of successes in $n$ independent tries with success probability $p$ has mean $np$ and standard deviation $\sqrt{np(1 - p)}$.

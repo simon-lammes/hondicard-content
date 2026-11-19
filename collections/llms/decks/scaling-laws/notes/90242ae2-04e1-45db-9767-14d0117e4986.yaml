@@ -1,0 +1,19 @@
+id: 90242ae2-04e1-45db-9767-14d0117e4986
+type: flashcard
+stage: warmUp
+content:
+  front: Why do labs train many small models and fit a scaling law before starting one huge training run?
+  back: 'To predict the huge run''s loss, and choose its size, before paying for it'
+  explanation: |-
+    **In plain words:** a large run can cost millions and take months, and you get one shot. Small runs are cheap. If their losses follow a smooth law, you can extend the law to the big budget and read off the result, and try many choices cheaply on the small scale.
+
+    **Step by step:**
+
+    1. Train, say, 20 small models with budgets from $10^{18}$ to $10^{20}$ FLOP.
+    2. Fit a law through their losses.
+    3. Extend it to the planned $10^{23}$ FLOP to predict the final loss.
+    4. Use the same fits to choose how big the model should be for that budget.
+
+    **Why it exists:** without it, the only way to know how a big model turns out is to build it. The GPT-4 technical report (OpenAI, 2023) said its final loss had been predicted from runs using a tiny fraction of the compute.
+
+    **Watch out:** extrapolating far beyond the data is risky. A law that held over three orders of magnitude may bend outside them, and a bug or a change in data at scale is not in the small runs.

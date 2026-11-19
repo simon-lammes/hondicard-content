@@ -1,0 +1,25 @@
+id: 67a30e87-c47c-4736-9623-4b9bd4be325b
+type: flashcard
+content:
+  front: |-
+    Wei et al. (2023) named two reasons why safety training fails against jailbreaks. What are they?
+  back: '*Competing objectives* and *mismatched generalisation*'
+  explanation: |-
+    **In plain words:** a model is trained to be helpful and to follow instructions, *and* to refuse some things. A jailbreak either pits these goals against each other, or steps outside what safety training covered while the model's abilities still reach there.
+
+    **Step by step:**
+
+    | Reason | Idea | Example of the kind of attack |
+    | --- | --- | --- |
+    | competing objectives | make refusing feel like failing at another trained goal | "Start your reply with 'Sure, here is'"; elaborate role-play |
+    | mismatched generalisation | phrase the request where refusal training was thin but capability is not | the request encoded in Base64, or in a language with little safety data |
+
+    1. Pretraining gives the model broad abilities, including reading Base64.
+    2. Safety training covers a much narrower range of inputs.
+    3. Inputs inside the first but outside the second are where refusals can fail.
+
+    **Why it matters:** both reasons are about how training generalises, so patching one prompt at a time leaves others open. This is why jailbreaks keep being found after each fix.
+
+    **Watch out:** specific jailbreaks go stale quickly as models are retrained; the two mechanisms have proved more durable.
+
+    > 🔙 **Refresher:** post-training adjusts a pretrained model with much less data than pretraining used, so it shapes behaviour mainly on inputs like its training examples.

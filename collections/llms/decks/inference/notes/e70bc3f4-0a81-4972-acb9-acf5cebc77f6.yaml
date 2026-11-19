@@ -1,0 +1,54 @@
+id: e70bc3f4-0a81-4972-acb9-acf5cebc77f6
+type: quiz
+stage: mastery
+content:
+  question: |-
+    ```python
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+
+    def sample(logits, T=1.0, top_p=0.9):
+        z = logits / T                              # (vocab,)
+        p = np.exp(z - z.max())                     # (vocab,)
+        p = p / p.sum()                             # (vocab,) softmax with temperature
+        order = np.argsort(-p)                      # (vocab,) token ids, most likely first
+        cum = np.cumsum(p[order])                   # (vocab,) running sums
+        n_keep = np.searchsorted(cum, top_p) + 1    # () size of the nucleus
+        keep = order[:n_keep]                       # (n_keep,) ids of the nucleus
+        q = p[keep] / p[keep].sum()                 # (n_keep,) renormalised
+        return rng.choice(keep, p=q)                # one token id
+
+    logits = np.array([1.6, 0.7, 0.4, 0.0, -0.7])  # mat, floor, sofa, roof, moon
+    ```
+
+    Which token ids can `sample(logits, T=1.0, top_p=0.8)` return?
+  choices:
+    - text: '0, 1 and 2'
+      isCorrect: true
+    - text: '0 and 1'
+      isCorrect: false
+    - text: '0, 1, 2 and 3'
+      isCorrect: false
+    - text: 'Any of the five, since `rng.choice` draws at random'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the function is temperature, then top-p, then a draw, in nine lines. With these logits at $T = 1$ the probabilities are $0.50, 0.20, 0.15, 0.10, 0.05$, and the running sums first reach $0.8$ at the third token.
+
+    **Say it:** `np.searchsorted(cum, top_p)` is "search sorted of cum for top p": the first index where `cum` is at least `top_p`.
+
+    **Reading the code:**
+
+    - `z - z.max()`: the shift softmax ignores, to keep `np.exp` from overflowing.
+    - `np.argsort(-p)`: sorting by minus the probability puts the likeliest first.
+    - `cum`: running sums, here about $0.50, 0.70, 0.85, 0.95, 1.00$.
+    - `searchsorted` returns 2, the index of $0.85$; `+ 1` turns an index into a count, 3.
+    - `keep`: ids 0, 1, 2; `q`: about $0.59, 0.24, 0.18$.
+
+    **Why the others are tempting:**
+
+    - 0 and 1 stops *before* the threshold is crossed; top-p keeps the token that crosses it, so at least $0.8$ survives.
+    - 0 to 3 is `top_p = 0.9`, where the sums first reach $0.95$.
+    - `rng.choice` draws only from `keep`, with probabilities `q`; tokens outside the nucleus have no chance.
+
+    > 🔙 **Refresher:** top-p keeps the smallest set of most likely tokens whose probabilities add up to at least $p$.

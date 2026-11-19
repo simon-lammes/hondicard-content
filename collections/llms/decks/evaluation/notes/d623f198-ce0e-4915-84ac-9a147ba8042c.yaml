@@ -1,0 +1,20 @@
+id: d623f198-ce0e-4915-84ac-9a147ba8042c
+type: flashcard
+content:
+  front: |-
+    You are building a support chatbot on top of an LLM. Instead of public benchmarks, what should you evaluate it on first?
+  back: 'A test set of realistic cases from your own task, with pass criteria, rerun after every change'
+  explanation: |-
+    **In plain words:** public benchmarks measure general ability; you need to know whether *your* system does *your* job. So build a small exam out of your own users' questions, decide what a good answer looks like for each, and grade every version of the system on it.
+
+    **Step by step:**
+
+    1. Collect cases: real questions (with personal data removed), plus hard ones written on purpose: ambiguous, off-topic, adversarial.
+    2. Write down for each what counts as a pass: "gives the refund deadline of 30 days", "asks for the order number", "declines to give legal advice".
+    3. Grade automatically where you can, with an LLM judge and a rubric where you must, and by hand on a sample.
+    4. Rerun the whole set whenever the prompt, the model or the retrieval changes, and compare with the previous run. A drop is a *regression*.
+    5. Add every new failure found in use to the set.
+
+    **Why it matters:** changing one prompt to fix one complaint often breaks something else. Without a fixed test set, nobody notices until users do.
+
+    **Watch out:** keep some cases you never look at while tuning. Tune on every case, and your test set turns into a training set.

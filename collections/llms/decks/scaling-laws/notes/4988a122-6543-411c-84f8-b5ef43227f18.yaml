@@ -1,0 +1,36 @@
+id: 4988a122-6543-411c-84f8-b5ef43227f18
+type: quiz
+stage: mastery
+content:
+  question: |-
+    On a benchmark scored by exact match, accuracy jumps from near 0 to 40 % between two model sizes. Over the same sizes, the log-probability the models give the correct answer improves smoothly. What is the most careful conclusion?
+  choices:
+    - text: The jump may come largely from the all-or-nothing metric, not from a sudden change inside the model
+      isCorrect: true
+    - text: A new ability switched on suddenly at the larger size
+      isCorrect: false
+    - text: The smooth log-probability must be a measuring error
+      isCorrect: false
+    - text: Scaling laws are wrong, because they predict smooth curves
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a smooth underlying improvement can look like a sudden jump when every token of an answer has to be right. Exact match multiplies per-token chances, and products of growing numbers stay tiny and then rise fast.
+
+    **Step by step**, a 5-token answer whose per-token accuracy $p$ grows evenly:
+
+    | $p$ | Exact match $p^5$ |
+    | --- | --- |
+    | $0.6$ | $0.08$ |
+    | $0.7$ | $0.17$ |
+    | $0.8$ | $0.33$ |
+    | $0.9$ | $0.59$ |
+
+    **Why it matters:** if a smoother metric reveals steady progress, the ability can be forecast from smaller models after all. Schaeffer et al. (2023) argued this for many reported emergent abilities, against the framing of Wei et al. (2022).
+
+    **Why the others are tempting:**
+
+    - A sudden switch is the natural reading of the plot, but the smooth log-probability says the model was improving all along.
+    - Both measurements can be right; they measure different things.
+    - Scaling laws predict the loss, and the loss here is smooth, just as they say.
+
+    **Watch out:** the debate is not settled. Some abilities may still change sharply even under smooth metrics.

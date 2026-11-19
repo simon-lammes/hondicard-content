@@ -1,0 +1,25 @@
+id: 66bf1124-942c-401e-bfb5-78c6d8e9b592
+type: flashcard
+content:
+  front: |-
+    One attention head gives weight $0.9$ to token 1, whose value is $0.01$, and weight $0.1$ to token 2, whose value is $5$ (one-number values, for simplicity). Which token contributes more to the head's output?
+  back: 'Token 2: $0.5$ against $0.009$'
+  explanation: |-
+    **In plain words:** an attention weight says where a head *reads from*, not how much each source *changes* the result. The output is weights times values, so a heavily attended token with a tiny value adds almost nothing.
+
+    **Say it:** $a_j v_j$ is "a j times v j", the weight times the value.
+
+    **Step by step:**
+
+    | Token | Weight $a_{j}$ | Value $v_j$ | Contribution $a_j v_j$ |
+    | --- | --- | --- | --- |
+    | 1 | $0.9$ | $0.01$ | $0.009$ |
+    | 2 | $0.1$ | $5$ | $0.5$ |
+
+    Output: $0.009 + 0.5 = 0.509$, almost all from token 2, the one an attention map shows as faint.
+
+    **Why it matters:** heat-maps of attention weights look like explanations, and are often shown as such. But one head's map leaves out the values, the output projection, the other heads, the MLPs and every later layer. Jain and Wallace (2019), in "Attention is not Explanation", found cases where quite different attention patterns gave much the same predictions; follow-up work disputed how far that goes.
+
+    **Watch out:** attention patterns are still useful *evidence* about what a head does, especially combined with experiments that change them and watch the output.
+
+    > 🔙 **Refresher:** a head's output for token $i$ is $\sum_j a_{ij} \mathbf{v}_j$, its attention weights times the values.

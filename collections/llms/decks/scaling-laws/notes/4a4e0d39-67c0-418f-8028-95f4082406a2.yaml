@@ -1,0 +1,25 @@
+id: 4a4e0d39-67c0-418f-8028-95f4082406a2
+type: flashcard
+content:
+  front: 'With $L(N, D) = E + \dfrac{A}{N^{\alpha}} + \dfrac{B}{D^{\beta}}$, a model of fixed size $N$ is trained on ever more tokens. What does its loss approach?'
+  back: '$E + \dfrac{A}{N^{\alpha}}$'
+  explanation: |-
+    **In plain words:** more data shrinks only the data term. Once the data term is gone, the model's limited size is what remains on top of the floor. Past that point, more tokens for this model barely help.
+
+    **Say it:** "E plus A over N to the alpha".
+
+    **Step by step**, with made-up values $E = 1.7$ and $\frac{A}{N^{\alpha}} = 0.4$ for this model:
+
+    | Tokens $D$ | Data term $\frac{B}{D^{\beta}}$ | Loss |
+    | --- | --- | --- |
+    | small | $0.60$ | $2.70$ |
+    | larger | $0.20$ | $2.30$ |
+    | huge | $0.02$ | $2.12$ |
+    | unlimited | $0$ | $2.10$ |
+
+    1. As $D$ grows, $D^{\beta}$ grows and $\frac{B}{D^{\beta}}$ shrinks towards 0.
+    2. The loss approaches $1.7 + 0.4 = 2.1$.
+
+    **Why it matters:** the same holds the other way round: a huge model with little data is stuck at $E + \frac{B}{D^{\beta}}$. Whichever resource is scarce limits the loss, which is why the best use of a budget grows both.
+
+    > 🔙 **Refresher:** $\frac{B}{D^{\beta}}$ shrinks towards 0 as $D$ grows, for any positive $B$ and $\beta$.

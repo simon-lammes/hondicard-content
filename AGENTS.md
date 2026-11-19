@@ -122,9 +122,12 @@ Every deck uses all three stages, and its new cards come in that order:
 - Never let an inline formula `$…$` wrap across a line break in the YAML: it stops being a formula.
 - A wrapped prose line that starts with `- `, `1. ` or `0.` becomes a list item. Reflow the line.
 - In a cloze, a gap ends at the first `}}`, wherever it is: `\sqrt{n}}` or `\mathbf{g}}` inside a
-  gap closes it early. Put a space between two closing braces inside a gap (`\mathbf{b} }`), and
+  gap closes it early. Common culprits: `\mathbf{b}}`, `D_{\mathrm{KL}}`, `r_{\text{chosen}}`. Put a space between two
+  closing braces inside a gap (`\mathbf{b} }`), and
   prefer a gap around the whole formula with its dollars.
-- A `|` inside a table row splits the cell, also inside `$…$`. In tables write $\lvert V \rvert$
+- Never point to "the next note" or "the previous note": notes of one stage come in no fixed order.
+  Say "another note of this deck" and make each note stand on its own, restating its inputs.
+- A `|` inside a table row splits the cell, also inside `$…$`, and so does the one in `\|`. In tables write $\lvert V \rvert$
   (`\lvert V \rvert`), not `|V|`.
 - A question makes sense without the deck's name beside it: "In a neural network, what is a
   *weight*?", not "What is a weight?".

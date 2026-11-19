@@ -1,0 +1,25 @@
+id: eaba0ad2-ef22-49f3-8aa6-ad4cf6b15302
+type: flashcard
+content:
+  front: 'FlashAttention computes softmax over a row of scores chunk by chunk. After the chunk $(1, 2)$ it holds the running maximum $m = 2$ and the running sum $s = e^{1-2} + e^{2-2} \approx 1.37$. The next chunk is $(3, 0)$. What are the new $m$ and $s$?'
+  back: '$m = 3$, $s \approx 1.55$'
+  explanation: |-
+    **In plain words:** a stable softmax subtracts the row's maximum before taking $e^x$. When a later chunk brings a bigger maximum, the sum collected so far was computed against the old one, so it is rescaled by $e^{m_{\text{old}} - m_{\text{new}}}$. Then the new chunk's terms are added. No score needs to be kept.
+
+    **Say it:** $s \cdot e^{m_{\text{old}} - m_{\text{new}}}$ is "s times e to the old m minus the new m".
+
+    **Step by step** (rounded to two decimals):
+
+    | Step | Calculation | Result |
+    | --- | --- | --- |
+    | new maximum | $\max(2, 3, 0)$ | $m = 3$ |
+    | rescale the old sum | $1.37 \cdot e^{2-3} = 1.37 \cdot 0.37$ | $0.50$ |
+    | add the new chunk | $e^{3-3} + e^{0-3} = 1 + 0.05$ | $1.05$ |
+    | new sum | $0.50 + 1.05$ | $s \approx 1.55$ |
+    | check, all at once | $e^{-2} + e^{-1} + e^{0} + e^{-3}$ | $\approx 1.55$ |
+
+    The running weighted sum of values is rescaled by the same factor, and at the end divided by $s$.
+
+    **Why it matters:** this trick, the *online softmax*, is what lets FlashAttention process keys and values in tiles without ever holding a full row of scores, and still get the exact result.
+
+    > 🔙 **Refresher:** softmax is unchanged when the same number is subtracted from every score.

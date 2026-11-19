@@ -1,0 +1,23 @@
+id: 015fdbc8-c285-4080-82fe-1f508a85a271
+type: flashcard
+stage: warmUp
+content:
+  front: How many bytes does one number take as a 32-bit float, a 16-bit float, an 8-bit integer and a 4-bit integer?
+  back: '4, 2, 1 and 0.5'
+  explanation: |-
+    **In plain words:** a byte is 8 bits, so the bytes per number are the bits divided by 8. Fewer bits means a coarser number: fewer different values it can take.
+
+    **Say it:** "fp32", "bf16" or "fp16", "int8" and "int4": the format names, read letter by letter with the number of bits.
+
+    **Step by step:**
+
+    | Format | Bits | Bytes | Different values it can hold |
+    | --- | --- | --- | --- |
+    | 32-bit float | 32 | 4 | about 4 billion bit patterns, a huge range |
+    | 16-bit float | 16 | 2 | $2^{16} = 65{,}536$ bit patterns |
+    | 8-bit integer | 8 | 1 | $2^{8} = 256$ |
+    | 4-bit integer | 4 | 0.5 | $2^{4} = 16$ |
+
+    **Why it matters:** an LLM is mostly its weights, billions of them, so the format decides how much memory the model needs and how many bytes must be read for every generated token.
+
+    **Watch out:** there are two common 16-bit floats. *bfloat16* keeps the same range as a 32-bit float but fewer digits of precision; *float16* has more precision but overflows above $65{,}504$. Training mostly uses bfloat16, because activations and gradients can exceed that limit.

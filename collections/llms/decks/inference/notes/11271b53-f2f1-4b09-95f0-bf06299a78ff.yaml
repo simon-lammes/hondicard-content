@@ -1,0 +1,30 @@
+id: 11271b53-f2f1-4b09-95f0-bf06299a78ff
+type: flashcard
+content:
+  front: |-
+    After *The cat sat on the*, a model gives *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With *top-k* sampling and $k = 2$, with which probabilities is the next token drawn?
+  back: '*mat* $\approx 0.71$, *floor* $\approx 0.29$, all others $0$'
+  explanation: |-
+    **In plain words:** top-k keeps only the $k$ most likely tokens, throws the rest away, and rescales the survivors so that they add up to 1 again. Then it draws as usual.
+
+    **Say it:** "top-k" is "top kay"; $\frac{0.50}{0.70}$ is "zero point five over zero point seven".
+
+    **Step by step**, tokens sorted from most to least likely (rounded to two decimals):
+
+    | Rank | Token | Probability | Kept? | Running sum of kept | Renormalised |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | *mat* | $0.50$ | yes | $0.50$ | $0.50 / 0.70 = 0.71$ |
+    | 2 | *floor* | $0.20$ | yes | $0.70$ | $0.20 / 0.70 = 0.29$ |
+    | 3 | *sofa* | $0.15$ | no | | $0$ |
+    | 4 | *roof* | $0.10$ | no | | $0$ |
+    | 5 | *moon* | $0.05$ | no | | $0$ |
+
+    1. Keep the top $k = 2$ tokens.
+    2. Their probabilities add up to $0.70$.
+    3. Divide each kept probability by $0.70$; the dropped ones become $0$.
+
+    **Why it exists:** the long tail of unlikely tokens is drawn surprisingly often over a long answer. Cutting it off removes most nonsense while keeping some variety among the leaders.
+
+    **Watch out:** $k = 1$ is greedy decoding, and $k = \lvert V \rvert$, the whole vocabulary, is plain sampling. Everything in between trades safety against variety, with the same $k$ at every step.
+
+    > 🔙 **Refresher:** a distribution's probabilities must add up to 1, so after dropping some, the rest are divided by their sum.

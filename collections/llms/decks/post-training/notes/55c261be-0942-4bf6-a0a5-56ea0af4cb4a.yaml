@@ -1,0 +1,23 @@
+id: 55c261be-0942-4bf6-a0a5-56ea0af4cb4a
+type: cloze
+content:
+  text: |-
+    A reward model $r$ is trained on pairs where people preferred one answer. It models the chance that the chosen answer wins as $P(\text{chosen wins}) =$ {{c1::$\sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}, and minimises the loss {{c2::$L = -\log \sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}.
+  explanation: |-
+    **In plain words:** turn the score difference into a probability with the sigmoid, then pay the surprise at what people actually chose. A larger gap in favour of the chosen answer means a higher probability and a smaller loss.
+
+    **Say it:** "P of chosen wins equals sigma of r chosen minus r rejected"; "L equals minus log sigma of r chosen minus r rejected". $\log$ is the natural log.
+
+    **Reading the formula:**
+
+    - $r_{\text{chosen}}$, $r_{\text{rejected}}$: the reward model's scores for the two answers to the same prompt.
+    - $\sigma$: the sigmoid, $\sigma(z) = \frac{1}{1 + e^{-z}}$.
+    - $-\log$: the surprise at the observed preference.
+
+    **Step by step**, scores $3$ and $1$: $\sigma(2) \approx 0.88$, so $L = -\log 0.88 \approx 0.13$.
+
+    **Why it exists:** this is the *Bradley–Terry* model of comparisons, much older than LLMs: each item has a strength, and the chance that one beats another depends only on the difference of their strengths. Fitting it is logistic regression on that difference.
+
+    **Where you'll meet it again:** *Evaluating LLMs* ranks whole models from pairwise votes with the same idea.
+
+    > 🔙 **Refresher:** binary cross-entropy for a label that happened with predicted probability $p$ is $-\log p$.

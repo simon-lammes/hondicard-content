@@ -1,0 +1,21 @@
+id: bf99f36d-626f-483b-be20-7a8d4ebe8f07
+type: flashcard
+content:
+  front: |-
+    In classic machine learning you split your own data into train and test sets. Why is keeping test data held out much harder for an LLM?
+  back: 'Its training data is a huge web crawl nobody can fully inspect, and public benchmarks are on the web'
+  explanation: |-
+    **In plain words:** with your own dataset, you decide which rows go where. An LLM's training set is trillions of tokens gathered from everywhere, and the benchmarks it is tested on are public documents too.
+
+    **Step by step**, what labs do about it:
+
+    1. *Overlap search:* look for long word sequences (*n-grams*) that a test item shares with the training data, and report scores with and without the overlapping items.
+    2. *Canary strings:* some benchmarks, such as BIG-bench, include a unique marker string so that crawlers and trainers can find and drop their files.
+    3. *Fresh questions:* compare scores on items published before and after the training data was collected.
+    4. *Private test sets:* keep some questions unpublished, scored only through a server.
+
+    **Why it matters:** each step catches some leaks and misses others: paraphrases slip past overlap search, and not every page copying a benchmark keeps its canary. Contamination is managed, not solved.
+
+    **Watch out:** a model's maker reporting "no contamination found" means none was *found* with their method.
+
+    > 🔙 **Refresher:** held-out data is data the model never trained on, kept back to measure how well it generalises.

@@ -1,0 +1,28 @@
+id: 29a0ad33-f552-4e30-8997-85db37be17a5
+type: flashcard
+content:
+  front: |-
+    A reward model scores the answer people preferred $r_{\text{chosen}} = 2.0$ and the other one $r_{\text{rejected}} = 0.5$. What is its loss $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ on this pair?
+  back: '$\approx 0.20$'
+  explanation: |-
+    **In plain words:** the loss asks "how surprised is the reward model that people picked the answer they picked?". It is small when the chosen answer already scores clearly higher.
+
+    **Say it:** $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ is "minus log sigma of r chosen minus r rejected". $\log$ is the natural log.
+
+    **Step by step**, rounded to two decimals:
+
+    1. Difference: $2.0 - 0.5 = 1.5$.
+    2. Sigmoid: $\sigma(1.5) = \dfrac{1}{1 + e^{-1.5}} \approx 0.82$. This is the model's probability that the chosen answer wins.
+    3. Loss: $-\log 0.82 \approx 0.20$.
+
+    How the loss responds to other scores:
+
+    | $r_{\text{chosen}}$ | $r_{\text{rejected}}$ | Difference | $\sigma$ | Loss |
+    | --- | --- | --- | --- | --- |
+    | $2.0$ | $0.5$ | $1.5$ | $0.82$ | $0.20$ |
+    | $1.0$ | $1.0$ | $0$ | $0.50$ | $0.69$ |
+    | $0.5$ | $2.0$ | $-1.5$ | $0.18$ | $1.70$ |
+
+    **Why it matters:** the gradient of this loss raises $r_{\text{chosen}}$ and lowers $r_{\text{rejected}}$, most strongly on pairs it gets wrong, the bottom row.
+
+    > 🔙 **Refresher:** the sigmoid $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of z") squashes any number into a probability between 0 and 1.

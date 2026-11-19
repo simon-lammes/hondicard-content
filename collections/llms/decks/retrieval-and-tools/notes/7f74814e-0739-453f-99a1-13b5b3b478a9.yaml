@@ -1,0 +1,24 @@
+id: 7f74814e-0739-453f-99a1-13b5b3b478a9
+type: flashcard
+content:
+  front: List the steps of a retrieval-augmented generation (RAG) pipeline, from a pile of documents to an answer.
+  back: 'Chunk the documents, embed the chunks, embed the question, find the closest chunks, put them into the prompt, generate the answer'
+  explanation: |-
+    **In plain words:** two of the steps happen once, ahead of time (preparing the documents); the rest happen for every question.
+
+    **Step by step**, a tiny handbook of three sentences and the question *How many days off do new staff get?*:
+
+    | Step | When | What happens here |
+    | --- | --- | --- |
+    | 1. chunk | once | split the handbook into pieces; here one sentence each |
+    | 2. embed chunks | once | chunk 1 *New employees receive 25 vacation days per year.* becomes $(0.9, 0.1, 0.2)$; the others get vectors too; all are stored in an index |
+    | 3. embed question | per question | the question becomes $(0.8, 0.2, 0.3)$, with the *same* embedding model |
+    | 4. search | per question | cosine similarities $0.98$, $0.79$, $0.39$: chunk 1 wins |
+    | 5. build prompt | per question | *Answer from the sources. [1] New employees receive 25 vacation days per year. Question: How many days off do new staff get?* |
+    | 6. generate | per question | *New staff get 25 vacation days per year [1].* |
+
+    The question and chunk 1 share almost no words (*days off* against *vacation days*, *staff* against *employees*); the vectors still match.
+
+    **Why it exists:** it gives a model fresh, private or exact knowledge without retraining, and every answer can point to its source. The name and a trained version of the idea come from Lewis et al. (2020).
+
+    **Watch out:** each step can fail on its own, and the answer can only be as good as what step 4 found.

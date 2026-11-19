@@ -1,0 +1,39 @@
+id: 5bfc808b-f301-48ad-a1c8-b1f7ecde1bf6
+type: quiz
+stage: mastery
+content:
+  question: |-
+    The logits of *mat*, *floor*, *sofa*, *roof*, *moon* are $1.6$, $0.7$, $0.4$, $0$, $-0.7$. Temperature is applied first, then top-p with $p = 0.8$. How many tokens does the nucleus hold at $T = 0.5$, $T = 1$ and $T = 2$?
+  choices:
+    - text: '2, 3 and 4'
+      isCorrect: true
+    - text: '3 each time, since temperature never changes the order of the tokens'
+      isCorrect: false
+    - text: '4, 3 and 2'
+      isCorrect: false
+    - text: '1, 3 and 5'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** temperature keeps the order but moves probability between the tokens. A low temperature piles it onto the leaders, so fewer tokens are needed to reach $0.8$; a high one spreads it out, so more are needed.
+
+    **Say it:** $\mathrm{softmax}(\mathbf{z} / T)$ is "softmax of z over T".
+
+    **Step by step**, running sums after the temperature, rounded to two decimals:
+
+    | Rank | Token | $T = 0.5$ | $T = 1$ | $T = 2$ |
+    | --- | --- | --- | --- | --- |
+    | 1 | *mat* | $0.77$ | $0.50$ | $0.34$ |
+    | 2 | *floor* | $0.89$, reached | $0.70$ | $0.55$ |
+    | 3 | *sofa* | | $0.85$, reached | $0.74$ |
+    | 4 | *roof* | | | $0.89$, reached |
+    | nucleus | | 2 tokens | 3 tokens | 4 tokens |
+
+    **Why it matters:** the two settings interact. Raising the temperature makes the draw within the nucleus more random *and* lets more tokens into it.
+
+    **Why the others are tempting:**
+
+    - The order does stay the same, but top-p counts probability, and probability is exactly what temperature moves.
+    - "4, 3 and 2" gets the direction backwards: a low temperature concentrates probability.
+    - 1 and 5 are the extremes. Even at $T = 0.5$, *mat* holds only $0.77$, short of $0.8$.
+
+    > 🔙 **Refresher:** dividing logits by $T < 1$ widens their gaps and sharpens the softmax; $T > 1$ narrows them.

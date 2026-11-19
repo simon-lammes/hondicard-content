@@ -1,0 +1,37 @@
+id: e2ae8a52-949f-4ede-bc66-d8e469f00cc8
+type: quiz
+stage: mastery
+content:
+  question: A model's prompts grow from 4,096 to 8,192 tokens. Which statements about one prompt are true? Pick all that apply.
+  choices:
+    - text: Its KV cache doubles
+      isCorrect: true
+    - text: The attention scores computed during prefill grow about 4-fold
+      isCorrect: true
+    - text: The MLP work during prefill doubles
+      isCorrect: true
+    - text: The model's weights take twice the memory
+      isCorrect: false
+  explanation: |-
+    **In plain words:** anything stored or computed *per token* doubles with twice the tokens. Anything computed *per pair of tokens* grows with the square. The weights belong to the model, not to the prompt, and stay as they are.
+
+    **Say it:** $n^2$ is "n squared".
+
+    **Step by step:**
+
+    | Cost | Grows like | 4,096 tokens | 8,192 tokens |
+    | --- | --- | --- | --- |
+    | KV cache, 32 layers, $d_{\text{model}} = 4{,}096$, 16-bit | $n$ | 2 GiB | 4 GiB |
+    | attention scores in prefill, per head and layer | $n^2$ | $\approx 16.8$ million | $\approx 67.1$ million |
+    | MLP work in prefill | $n$ | $\times 1$ | $\times 2$ |
+    | weights | constant | 14 GB | 14 GB |
+
+    In decode, each new token's attention reads the whole cache, so its cost per token also grows linearly with the context.
+
+    **Why it matters:** for short prompts the per-token parts dominate. Past some length, the quadratic attention takes over, which is why long contexts are priced and engineered with care.
+
+    **Why the others are tempting:**
+
+    - The weights feel like "the model getting bigger", but they are fixed numbers, the same for any input length.
+
+    > 🔙 **Refresher:** attention scores every query against every key it may see: $n^2$ pairs, about half of them under a causal mask.

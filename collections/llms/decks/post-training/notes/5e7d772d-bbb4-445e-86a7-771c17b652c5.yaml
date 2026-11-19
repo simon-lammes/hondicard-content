@@ -1,0 +1,37 @@
+id: 5e7d772d-bbb4-445e-86a7-771c17b652c5
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    *Supervised fine-tuning* (SFT) continues training a base model on conversations in which people wrote the assistant's replies. Compared with pretraining, what changes?
+  choices:
+    - text: 'Only the data: the loss is still next-token cross-entropy'
+      isCorrect: true
+    - text: 'A new loss that checks whether each answer is factually correct'
+      isCorrect: false
+    - text: 'The architecture: a module for following instructions is added'
+      isCorrect: false
+    - text: 'Nothing: SFT repeats pretraining on the same web text'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** SFT is pretraining on a small, hand-picked kind of document: conversations where an assistant answers well. The model learns to imitate those replies in exactly the way it learned to imitate web text, one next token at a time.
+
+    **Say it:** $-\log p_\theta$ is "minus log p theta".
+
+    **Step by step:**
+
+    | | Pretraining | SFT |
+    | --- | --- | --- |
+    | data | trillions of tokens of web text | many thousands of written conversations, far fewer tokens |
+    | loss | $-\log p_\theta$ of each next token | the same, usually only on the reply tokens |
+    | model | the transformer | the same transformer, same weights to start |
+
+    Here $\log$ is the natural log, and $p_\theta$ is the model's probability of the token that really came next.
+
+    **Why the others are tempting:**
+
+    - A loss that "checks correctness" sounds like what we want, but nothing in SFT knows the truth; it only rewards matching the written reply.
+    - Behaviour changes so much that new machinery seems needed, yet only the weights move.
+    - The data is what changes, so it cannot be the same web text.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log p$, the surprise at the token that really came next.

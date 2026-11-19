@@ -1,0 +1,34 @@
+id: d88295a0-02ce-4b8f-a8d9-dea24360c791
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Researchers found attention heads, called *induction heads*, that help a model continue patterns it saw earlier in the prompt. In *… Mrs Dursley said … Mrs*, how does such a head help predict the next token?
+  choices:
+    - text: It attends to the token after the earlier *Mrs*, which is *Dursley*, and copies that information to the current position
+      isCorrect: true
+    - text: It attends to the earlier *Mrs* itself, because the query matches the identical token best
+      isCorrect: false
+    - text: It looks up *Dursley* in the weights, where the model stored the name during pretraining
+      isCorrect: false
+    - text: It changes the model's weights so that *Dursley* becomes more likely from now on
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the rule is "find where the current token appeared before, and predict what came next that time": *A B … A* gives *B*. It takes two heads in different layers working together.
+
+    **Step by step:**
+
+    1. A *previous-token head* adds to the vector at *Dursley* the information "my previous token was *Mrs*".
+    2. At the second *Mrs*, the induction head's query asks for "a position whose previous token was *Mrs*".
+    3. That matches the key at *Dursley*, so its value, carrying *Dursley*, is copied to the current position.
+    4. The output layer then gives *Dursley* a high logit.
+
+    **Why it matters:** Olsson et al. (2022) presented evidence that heads like these are an important part of in-context learning: copying and completing patterns from earlier in the context.
+
+    **Why the others are tempting:**
+
+    - Attending to *Mrs* itself would copy *Mrs*, not what follows it.
+    - The mechanism needs no stored knowledge: it works for names never seen in training.
+    - Attention never changes weights; everything happens within one forward pass.
+
+    > 🔙 **Refresher:** in attention, a query is scored against every key, and the weighted values are added to the position doing the looking.

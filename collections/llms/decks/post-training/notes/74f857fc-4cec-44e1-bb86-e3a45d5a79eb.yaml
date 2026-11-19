@@ -1,0 +1,35 @@
+id: 74f857fc-4cec-44e1-bb86-e3a45d5a79eb
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A reward model scores a chosen answer $3.0$ and a rejected one $1.0$. You add $10$ to every score it outputs. What happens to its pairwise loss $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ on this pair?
+  choices:
+    - text: 'Nothing: it stays about $0.13$'
+      isCorrect: true
+    - text: 'It falls to nearly 0, because both scores are now high'
+      isCorrect: false
+    - text: 'It rises, because the rejected answer now scores $11$'
+      isCorrect: false
+    - text: 'It shrinks by the factor $\frac{13}{3}$'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the loss only ever sees the *difference* of the two scores, and adding the same number to both leaves the difference alone. A reward model's scores have no zero point; only gaps mean something.
+
+    **Say it:** $(3 + 10) - (1 + 10) = 3 - 1$ is "thirteen minus eleven equals three minus one". $\log$ is the natural log.
+
+    **Step by step:**
+
+    1. Before: $3.0 - 1.0 = 2.0$.
+    2. After: $13.0 - 11.0 = 2.0$.
+    3. Loss in both cases: $-\log \sigma(2.0) = -\log 0.88 \approx 0.13$.
+
+    **Why the others are tempting:**
+
+    - "Both high" sounds good, but a high score for the *rejected* answer is not good news; the loss compares them.
+    - The rejected score did rise, but so did the chosen one, by exactly as much.
+    - Ratios of scores play no part; the formula subtracts, it never divides.
+
+    **Where you'll meet it again:** softmax is shift-invariant in the same way, and for the same reason.
+
+    > 🔙 **Refresher:** adding the same number to every logit leaves softmax's probabilities unchanged, because only differences between logits matter.

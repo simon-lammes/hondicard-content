@@ -1,0 +1,24 @@
+id: 4829f39a-31c0-4fe6-bbc0-ddf7980ae5f8
+type: flashcard
+content:
+  front: How does *speculative decoding* make a large model generate faster?
+  back: 'A small draft model guesses several tokens, and the large model checks them all in one pass, keeping those it agrees with'
+  explanation: |-
+    **In plain words:** the large model is slow per pass, but checking 4 known tokens costs it about as much as producing 1, because decode waits on memory, not arithmetic. So a cheap draft model writes ahead, and the large model verifies the draft like a short prefill.
+
+    **Step by step**, with greedy decoding for simplicity:
+
+    | Position | Draft proposes | Large model's own choice | Result |
+    | --- | --- | --- | --- |
+    | 1 | `on` | `on` | accept |
+    | 2 | `the` | `the` | accept |
+    | 3 | `mat` | `mat` | accept |
+    | 4 | `and` | `,` | reject: use the large model's `,` and discard the rest of the draft |
+
+    1. The draft model runs 4 cheap passes.
+    2. The large model runs **1** pass over the 4 drafted tokens and computes its own choice at each position.
+    3. Three drafted tokens match, and at the first mismatch the large model's own token is used: 4 tokens for one large pass instead of four.
+
+    **Why it exists:** decode leaves the arithmetic units mostly idle; checking several positions at once puts them to work. Two research groups proposed it independently, in 2022 and 2023.
+
+    **Watch out:** the speed-up depends on how often the draft is right. A draft that is usually wrong costs extra passes and saves nothing, though the text stays the large model's.

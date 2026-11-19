@@ -1,0 +1,33 @@
+id: 8f0f5027-8de8-411a-b778-63135d6d8067
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A team embedded its documents last year with embedding model A. The search service now embeds questions with a newer model B. Both output vectors of 768 numbers. What happens?
+  choices:
+    - text: The code runs, but the rankings are close to meaningless
+      isCorrect: true
+    - text: The search crashes, because the vectors come from different models
+      isCorrect: false
+    - text: Results improve, because model B is newer
+      isCorrect: false
+    - text: Results get slightly worse, since both models capture meaning in a similar way
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a vector's numbers mean something only relative to the model that produced it. Each model arranges its space its own way: which directions stand for what is a by-product of its training. Comparing a vector from A with one from B is like comparing map coordinates from two maps with different origins and orientations.
+
+    **Step by step:**
+
+    1. Chunk vectors live in A's space; question vectors in B's.
+    2. Both have 768 numbers, so the dot products compute without any error.
+    3. But "pointing the same way" across the two spaces has no relation to meaning, so the top results are close to random.
+
+    **Why it matters:** the same embedding model must be used for the documents and the questions. Upgrading the model means re-embedding every chunk, which is why indexes record which model built them.
+
+    **Why the others are tempting:**
+
+    - Only shapes are checked by the code, and the shapes match: the bug is silent.
+    - B may well be better, but only when it embeds both sides.
+    - Each model may place *cat* near *dog*, but in different directions; similar structure inside each space does not line up the two spaces.
+
+    > 🔙 **Refresher:** rotating every vector in a space leaves all similarities within it unchanged, so a model's axes have no fixed meaning.

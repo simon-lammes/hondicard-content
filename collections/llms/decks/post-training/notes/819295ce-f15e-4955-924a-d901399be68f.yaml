@@ -1,0 +1,38 @@
+id: 819295ce-f15e-4955-924a-d901399be68f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    During training, which method has to generate new responses from the very model being trained?
+  choices:
+    - text: 'RLHF with PPO'
+      isCorrect: true
+    - text: 'DPO'
+      isCorrect: false
+    - text: 'Both'
+      isCorrect: false
+    - text: 'Neither: both learn only from human-written text'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** RL learns by trying: the model writes answers, the reward model scores them, and the model is nudged towards its better attempts. DPO, in its basic form, learns from a fixed set of preference pairs collected beforehand, like supervised learning.
+
+    **Say it:** $p_\theta(y \mid x)$ is "p theta of y given x", the probability the model being trained gives answer y to prompt x.
+
+    **Step by step:**
+
+    | | RLHF with PPO | DPO |
+    | --- | --- | --- |
+    | data each step | fresh samples from $p_\theta$ | pairs from a fixed dataset |
+    | scored by | a reward model | the pairs' human labels |
+    | models in memory | tuned, reference, reward, usually a value model | tuned, reference |
+    | called | *online*, *on-policy* | *offline* |
+
+    **Why it matters:** sampling is slow, which is part of DPO's appeal. But learning from your own samples lets RL correct mistakes the fixed pairs never showed. Researchers still debate how much this matters, and *online* variants of DPO, which collect new pairs from the current model, exist too.
+
+    **Why the others are tempting:**
+
+    - DPO's loss mentions $p_\theta(y \mid x)$, but it only *scores* given answers, it does not generate them.
+    - "Both" overlooks that DPO's pairs can be collected once, before training.
+    - Neither learns only from human-written text: PPO learns from its own samples, and preference pairs are typically model answers that people judged.
+
+    > 🔙 **Refresher:** DPO minimises a pairwise loss built from the log-ratios $\log \frac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ of the preferred and the rejected answer.

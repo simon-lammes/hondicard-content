@@ -1,0 +1,37 @@
+id: 0dee4b45-abf1-488d-8baa-88ecaff4d64f
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A small model is trained on a large set of answers that a big model *generated*, with ordinary next-token cross-entropy and no access to the big model's probabilities. How does this relate to distillation?
+  choices:
+    - text: It is a cruder form of distillation, learning one sampled token per position instead of a full distribution
+      isCorrect: true
+    - text: It is not distillation at all, since the student never sees the teacher
+      isCorrect: false
+    - text: It is exactly as informative as training on the teacher's probabilities
+      isCorrect: false
+    - text: It cannot work, because a model can only learn from human-written text
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the generated text carries the teacher's behaviour, so the student does imitate the teacher. But each position shows only the one token the teacher happened to pick, not how much it liked the alternatives. A full-distribution target holds much more per position.
+
+    **Step by step**, after *I drank a cup of*, a teacher with *tea* $0.6$ and *coffee* $0.35$:
+
+    | Training on | Target at this position |
+    | --- | --- |
+    | the teacher's probabilities | *tea* $0.6$, *coffee* $0.35$, … |
+    | one sampled answer | *tea* $1$, everything else $0$ |
+    | many sampled answers | *tea* about 60 % of the time, *coffee* about 35 % |
+
+    Averaged over many samples, the targets approach the teacher's distribution, but it takes many samples to recover what one probability vector says at once.
+
+    **Why it matters:** this is common in practice, because a model's text is often available when its probabilities are not, for instance through an API that returns only text.
+
+    **Why the others are tempting:**
+
+    - The student never sees the teacher's weights, but it does see its outputs; imitating outputs is the heart of distillation.
+    - Sampled tokens lose the probabilities of the alternatives.
+    - Models learn from any text; whether it is human-written does not matter to the loss.
+
+    > 🔙 **Refresher:** with a one-hot target, cross-entropy only scores the probability of the token that came.

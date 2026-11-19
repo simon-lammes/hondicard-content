@@ -1,0 +1,26 @@
+id: 7f307897-190c-4dcd-a32d-2d2eed0ec2dd
+type: flashcard
+content:
+  front: |-
+    *Self-consistency* samples five chains of thought for the same question at a temperature above 0. Their final answers are $408$, $408$, $398$, $408$ and $418$. Which answer does it return?
+  back: '$408$'
+  explanation: |-
+    **In plain words:** one chain of thought can slip at any step. Sample several independent chains, and the slips tend to scatter over different wrong answers, while correct chains agree. So take a majority vote over the final answers (Wang et al., 2022).
+
+    **Step by step:**
+
+    | Final answer | Votes |
+    | --- | --- |
+    | $408$ | 3 |
+    | $398$ | 1 |
+    | $418$ | 1 |
+
+    1. Sample five chains at a temperature such as $0.7$, so they differ.
+    2. Read off each chain's final answer and ignore the reasoning.
+    3. Return the most common answer: $408$, with 3 of 5 votes.
+
+    **Why it exists:** it trades computation for accuracy without any training: five times the tokens for a more reliable answer. It works best when answers can be compared exactly, such as numbers or choices.
+
+    **Watch out:** it needs randomness. At temperature 0, every chain would be the same chain, and the vote would be one answer counted five times. And a model that is wrong in the same way every time will win the vote with its wrong answer.
+
+    > 🔙 **Refresher:** sampling with a temperature above 0 gives different texts from the same prompt.

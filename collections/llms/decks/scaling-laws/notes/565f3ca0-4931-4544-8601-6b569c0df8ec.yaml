@@ -1,0 +1,31 @@
+id: 565f3ca0-4931-4544-8601-6b569c0df8ec
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A team fitted a scaling law to its transformer recipe. A new recipe, with better data filtering and a tweaked architecture, reaches a lower loss at **every** compute budget. What does this mean for the scaling law?
+  choices:
+    - text: Nothing is broken; the law describes one recipe, and the new recipe needs its own fitted constants
+      isCorrect: true
+    - text: Scaling laws have been disproved, since a model beat the predicted loss
+      isCorrect: false
+    - text: The new recipe must have used more compute than reported
+      isCorrect: false
+    - text: The irreducible floor $E$ of the text has been lowered
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a scaling law is a fitted curve for one way of training: one data pipeline, one architecture, one tokenizer. A better recipe shifts the whole curve down, and may change its slope. The *form*, a power law, tends to survive; the constants do not.
+
+    **Say it:** $L(C) = E + a\,C^{-\alpha}$ is "L of C equals E plus a times C to the minus alpha".
+
+    **Step by step:**
+
+    1. Old recipe: fitted $a$ and $\alpha$.
+    2. New recipe: a smaller $a$, perhaps a different $\alpha$, over the same range of $C$.
+    3. Both are still straight lines on a log-log plot of the reducible loss; the new one lies lower.
+
+    **Why the others are tempting:**
+
+    - A law for one recipe makes no promise about another; nothing was disproved.
+    - Better data and architecture are known ways to gain at equal compute; no hidden compute is needed.
+    - $E$ is a property of the text and the tokenizer. Cleaner training data does not make the test text more predictable; the gain comes from the other terms. (A changed test set or tokenizer would change $E$, but then the losses are no longer comparable.)

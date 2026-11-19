@@ -1,0 +1,25 @@
+id: da5608db-3f9c-4e67-a401-1e2984ed7ed0
+type: flashcard
+content:
+  front: What does *QLoRA* combine to fine-tune a large model on a single GPU?
+  back: 'A frozen base model stored in 4 bits, plus LoRA adapters trained in 16 bits'
+  explanation: |-
+    **In plain words:** LoRA already freezes the base weights, so they never need gradients or optimizer state. QLoRA goes one step further and stores those frozen weights in 4 bits. Only the small adapters are trained, in higher precision, and gradients flow through the 4-bit base without changing it.
+
+    **Step by step**, memory for the weights of a 65-billion-parameter model:
+
+    | Setup | Bytes per base weight | Base weights |
+    | --- | --- | --- |
+    | 16-bit | 2 | 130 GB |
+    | 4-bit | 0.5 | 32.5 GB |
+
+    1. $65 \cdot 10^{9} \cdot 0.5 = 32.5 \cdot 10^{9}$ bytes.
+    2. The adapters, with their gradients and Adam's averages, add comparatively little.
+
+    Dettmers et al. (2023) reported fine-tuning a 65-billion-parameter model this way on one 48 GB GPU, with results matching 16-bit fine-tuning on their benchmarks.
+
+    **Why it matters:** fine-tuning large models moved from clusters to a single GPU.
+
+    **Watch out:** QLoRA also used a 4-bit format suited to the bell-shaped spread of weights, called NF4, and other memory tricks; the 4-bit base is the main one.
+
+    > 🔙 **Refresher:** LoRA learns $W + BA$ with $W$ frozen and only the thin matrices $B$ and $A$ trained.

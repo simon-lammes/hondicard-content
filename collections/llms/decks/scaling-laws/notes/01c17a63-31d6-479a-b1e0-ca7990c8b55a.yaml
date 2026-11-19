@@ -1,0 +1,20 @@
+id: 01c17a63-31d6-479a-b1e0-ca7990c8b55a
+type: flashcard
+content:
+  front: Meta reported training its Llama 3 model with 8 billion parameters on over 15 trillion tokens. About how many tokens per parameter is that, and how does it compare with the Chinchilla rule of thumb?
+  back: 'About 1,900 tokens per parameter, over 90 times the rule''s 20'
+  explanation: |-
+    **In plain words:** this model was trained far past the compute-optimal point, on purpose: a small model trained very long, to be cheap to run while performing well.
+
+    **Step by step:**
+
+    1. Tokens per parameter: $\dfrac{15 \cdot 10^{12}}{8 \cdot 10^{9}} = 1{,}875$, at least, since it was *over* 15 trillion.
+    2. Against the rule of thumb: $1{,}875 / 20 \approx 94$ times as many.
+    3. Training compute: $6 \cdot 8 \cdot 10^{9} \cdot 15 \cdot 10^{12} = 7.2 \cdot 10^{23}$ FLOP.
+    4. The Chinchilla rule would spend that budget on $N = \sqrt{7.2 \cdot 10^{23} / 120} \approx 77$ billion parameters.
+
+    **Why it matters:** the scaling laws say the loss keeps falling with more data, slowly, even for a fixed small model. Paying extra training compute for that slow gain is worth it when the model will generate a huge number of tokens.
+
+    **Watch out:** this is a trade-off, not a free lunch. The 8-billion-parameter model is still weaker than a compute-optimal model of the same training budget would be.
+
+    > 🔙 **Refresher:** the Chinchilla rule of thumb, from Hoffmann et al. (2022): about 20 training tokens per parameter.

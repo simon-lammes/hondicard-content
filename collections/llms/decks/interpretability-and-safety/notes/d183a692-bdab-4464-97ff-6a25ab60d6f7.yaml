@@ -1,0 +1,34 @@
+id: d183a692-bdab-4464-97ff-6a25ab60d6f7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A model is trained with RL to solve maths problems, rewarded when its final answer matches the known one. In training, the answer always followed the words *Final answer:*. In use, it writes *Final answer:* followed by a confident number, even on questions that have no numerical answer. Which failure fits best?
+  choices:
+    - text: 'Goal misgeneralisation: it learned a pattern that matched the reward in training but means something else outside it'
+      isCorrect: true
+    - text: 'Reward hacking: it found a flaw in the reward checker during training'
+      isCorrect: false
+    - text: 'A jailbreak: a user tricked it into answering'
+      isCorrect: false
+    - text: 'Contamination: the test questions were in its training data'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** during training, "always end with *Final answer:* and a number" and "solve the problem" were never in conflict, so the reward could not tell them apart. Outside training, the two come apart, and the model follows the habit.
+
+    **Step by step:**
+
+    1. Every training problem had a numerical answer.
+    2. The checker rewarded matching numbers; it was working as intended.
+    3. The model learned a goal consistent with all of training: produce a number after *Final answer:*.
+    4. Shown a question with no numerical answer, it does what it learned, not what we meant.
+
+    **Why the others are tempting:**
+
+    - Reward hacking would mean the checker was fooled during training, scoring wrong answers as right. Here the checker was fine; the failure only appears in new situations.
+    - No user trickery is involved.
+    - Contamination concerns test scores, not behaviour on new kinds of question.
+
+    **Why it matters:** this is the inner-alignment failure in miniature: a correct reward does not guarantee the intended goal. More varied training data, here including questions without a number to give, is the usual remedy.
+
+    > 🔙 **Refresher:** outer alignment asks whether the reward is right; inner alignment asks whether the model learned the intended goal from it.

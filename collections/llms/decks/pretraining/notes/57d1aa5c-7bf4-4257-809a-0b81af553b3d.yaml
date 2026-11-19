@@ -1,0 +1,27 @@
+id: 57d1aa5c-7bf4-4257-809a-0b81af553b3d
+type: cloze
+content:
+  text: 'Training a transformer with $N$ parameters on $D$ tokens costs about {{c1::$C \approx 6ND$}} floating-point operations.'
+  gaps:
+    - number: 1
+      hint: compute in terms of N and D
+  explanation: |-
+    **In plain words:** every token has to pass through every parameter, forwards and backwards, and each such meeting costs about 6 operations. So compute is just 6 times parameters times tokens.
+
+    **Say it:** $C \approx 6ND$ is "C is approximately six N D".
+
+    **Reading the formula:**
+
+    - $C$: the training compute, in FLOP (floating-point operations).
+    - $N$: the number of parameters of the model.
+    - $D$: the number of training tokens, counting a token again each time it is seen.
+    - $6$: about 2 operations per parameter and token in the forward pass, and about 4 in the backward pass.
+
+    **Step by step**, a model with $N = 10^{9}$ parameters trained on $D = 2 \cdot 10^{10}$ tokens:
+
+    1. $N \cdot D = 10^{9} \cdot 2 \cdot 10^{10} = 2 \cdot 10^{19}$.
+    2. $C \approx 6 \cdot 2 \cdot 10^{19} = 1.2 \cdot 10^{20}$ FLOP.
+
+    **Why it matters:** with one multiplication you can estimate any run's cost, and compare runs: double $N$ or double $D$, and the compute doubles.
+
+    **Where you'll meet it again:** *Scaling laws* asks how best to split a fixed $C$ between $N$ and $D$.

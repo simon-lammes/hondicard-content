@@ -1,0 +1,31 @@
+id: cef7cb1c-5601-4f06-b034-bd808d3dc44e
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A lab uses its own model X as the judge to compare X-v2, its new version, against a competitor's model. X-v2 writes longer answers, and the judge prompt always shows X-v2's answer first. Which biases could inflate X-v2's win rate? Pick all that apply.
+  choices:
+    - text: 'Self-preference: a judge may favour answers in its own style'
+      isCorrect: true
+    - text: 'Verbosity bias: a judge may favour longer answers'
+      isCorrect: true
+    - text: 'Position bias: a judge may favour the answer shown first'
+      isCorrect: true
+    - text: 'None: an LLM judge applies its rubric the same way to every answer'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** this setup stacks three known biases in the same direction. Each could add a few points; together they could manufacture a win. Zheng et al. (2023) studied all three in LLM judges.
+
+    **Step by step**, how each one enters:
+
+    | Bias | Here | Fix |
+    | --- | --- | --- |
+    | self-preference | X judges its own successor, which writes like X | use a judge from another family, or several |
+    | verbosity | X-v2 writes longer answers | control for length, or compare at matched length |
+    | position | X-v2 always shown first | judge both orders; count disagreements as ties |
+
+    Then check the judge against people on a sample: if it agrees with them about as often as people agree with each other, its verdicts deserve more trust.
+
+    **Why "none" is tempting:** a rubric looks objective, and the same judge model reads it every time. But consistency is not fairness: a judge can lean the same way, on every pair, for reasons the rubric never mentions.
+
+    > 🔙 **Refresher:** a judge with a position bias changes its verdict when the two answers swap places.

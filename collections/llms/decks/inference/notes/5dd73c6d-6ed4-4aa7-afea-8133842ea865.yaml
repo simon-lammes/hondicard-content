@@ -1,0 +1,28 @@
+id: 5dd73c6d-6ed4-4aa7-afea-8133842ea865
+type: flashcard
+content:
+  front: |-
+    After *I like cats. I like cats. I like*, the logits are *cats* $3$, *dogs* $2$, *tea* $1$. A repetition penalty subtracts $0.5$ from a token's logit for every time the token already appears in the text. What probability does *cats* get after the penalty?
+  back: '$\approx 0.42$'
+  explanation: |-
+    **In plain words:** a repetition penalty edits the logits before sampling, pushing down tokens the text has already used, so the model is nudged out of loops.
+
+    **Say it:** $z_i - \alpha \cdot c_i$ is "z i minus alpha times c i": the logit minus the penalty $\alpha$ times the count $c_i$ of token $i$ so far.
+
+    **Step by step**, rounded to two decimals:
+
+    | Token | Count so far | Logit | After penalty | Probability before | Probability after |
+    | --- | --- | --- | --- | --- | --- |
+    | *cats* | 2 | $3$ | $3 - 2 \cdot 0.5 = 2$ | $0.67$ | $0.42$ |
+    | *dogs* | 0 | $2$ | $2$ | $0.24$ | $0.42$ |
+    | *tea* | 0 | $1$ | $1$ | $0.09$ | $0.16$ |
+
+    1. *cats* appeared twice, so it loses $1$.
+    2. Softmax of $(2, 2, 1)$: $e^2 = 7.39$, $e^2 = 7.39$, $e^1 = 2.72$, total $17.50$.
+    3. *cats* gets $7.39 / 17.50 \approx 0.42$, tied with *dogs*.
+
+    **Why it exists:** models tend to reinforce their own repetitions, and a penalty is a cheap fix that needs no retraining. Variants penalise each used token once, or divide its logit by a factor instead.
+
+    **Watch out:** the penalty is blind to meaning. It also punishes words that *should* repeat, such as *the*, a character's name or a variable in code, so strong penalties make text awkward.
+
+    > 🔙 **Refresher:** softmax depends only on the gaps between logits; shrinking the leader's lead flattens the distribution.

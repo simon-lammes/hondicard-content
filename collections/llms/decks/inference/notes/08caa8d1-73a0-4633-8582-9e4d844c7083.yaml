@@ -1,0 +1,26 @@
+id: 08caa8d1-73a0-4633-8582-9e4d844c7083
+type: flashcard
+content:
+  front: |-
+    After *The cat sat on the*, a model gives *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With *top-p* (nucleus) sampling and $p = 0.8$, which tokens can be drawn, and with which probabilities?
+  back: '*mat* $\approx 0.59$, *floor* $\approx 0.24$, *sofa* $\approx 0.18$'
+  explanation: |-
+    **In plain words:** top-p sorts the tokens from most to least likely and keeps adding them until their probabilities together reach $p$. That smallest set is the *nucleus*. Everything outside it is dropped, and the nucleus is rescaled to add up to 1.
+
+    **Say it:** $\sum_{x \in S} P(x) \geq p$ is "the sum over x in S of P of x is at least p": the kept set $S$ must hold at least $p$ of the probability.
+
+    **Step by step**, rounded to two decimals:
+
+    | Rank | Token | Probability | Running sum | Reached $0.8$? | Renormalised |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | *mat* | $0.50$ | $0.50$ | no, keep going | $0.50 / 0.85 = 0.59$ |
+    | 2 | *floor* | $0.20$ | $0.70$ | no, keep going | $0.20 / 0.85 = 0.24$ |
+    | 3 | *sofa* | $0.15$ | $0.85$ | yes, stop here | $0.15 / 0.85 = 0.18$ |
+    | 4 | *roof* | $0.10$ | | dropped | $0$ |
+    | 5 | *moon* | $0.05$ | | dropped | $0$ |
+
+    The token that crosses the threshold, *sofa*, is kept. The renormalised values add up to 1 before rounding.
+
+    **Why it exists:** a fixed $k$ ignores how sure the model is. A fixed share of probability does not: the nucleus shrinks when the model is confident and grows when it is unsure. It was proposed as *nucleus sampling* by Holtzman et al. (2020).
+
+    **Watch out:** $p$ here is a share of probability, not a share of the vocabulary. $p = 0.8$ keeps 3 tokens here, not 80 % of them.

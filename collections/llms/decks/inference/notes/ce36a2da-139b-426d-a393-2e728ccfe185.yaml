@@ -1,0 +1,26 @@
+id: ce36a2da-139b-426d-a393-2e728ccfe185
+type: flashcard
+content:
+  front: In LLM inference, what are the *prefill* and the *decode* phase?
+  back: 'Prefill runs the whole prompt in one parallel pass and fills the KV cache; decode then adds one token per pass'
+  explanation: |-
+    **In plain words:** prefill is reading, decode is writing. Prefill handles all known tokens at once, like a training step without the backward pass, and stores their keys and values. Decode then loops: one new token in, its keys and values appended to the cache, one distribution out.
+
+    **Step by step**, a 1,000-token prompt and a 100-token answer:
+
+    | | Prefill | Decode |
+    | --- | --- | --- |
+    | passes | 1 | 100 |
+    | tokens per pass | 1,000 | 1 |
+    | big matrix products | many rows at once | a single row |
+    | what limits speed | arithmetic | reading weights and cache from memory |
+    | what the user feels | waiting for the first token | how fast words stream |
+
+    1. Prefill multiplies every weight matrix by 1,000 rows, so each weight that is loaded is used 1,000 times.
+    2. Decode multiplies every weight matrix by a single row, so each weight is loaded for one use only.
+
+    **Why it matters:** the two phases are slow for different reasons and are optimised differently. Serving systems often report them separately, as *time to first token* and *time per output token*.
+
+    **Where you'll meet it again:** another note of this deck works out in numbers why decode waits on memory rather than on arithmetic.
+
+    > 🔙 **Refresher:** the KV cache stores each earlier position's keys and values, so a new token needs only its own.

@@ -1,0 +1,28 @@
+id: fd3a9be8-a001-4795-a022-619edeecab38
+type: flashcard
+content:
+  front: |-
+    A deduplication step cuts texts into overlapping word pairs and compares them by *Jaccard similarity*: shared pairs divided by all distinct pairs. What is it for *the cat sat on the mat today* and *the cat sat on the mat yesterday*?
+  back: '$\dfrac{5}{7} \approx 0.71$'
+  explanation: |-
+    **In plain words:** two texts that share most of their short word sequences are near-copies, even if a few words differ. Jaccard similarity measures that overlap from 0 (nothing shared) to 1 (identical sets).
+
+    **Say it:** $J(A, B) = \dfrac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}$ is "J of A and B is the size of A intersect B over the size of A union B".
+
+    **Step by step:**
+
+    | Word pair | In the first? | In the second? |
+    | --- | --- | --- |
+    | the cat | yes | yes |
+    | cat sat | yes | yes |
+    | sat on | yes | yes |
+    | on the | yes | yes |
+    | the mat | yes | yes |
+    | mat today | yes | no |
+    | mat yesterday | no | yes |
+
+    1. Shared pairs: 5.
+    2. Distinct pairs in either text: 7.
+    3. $J = \frac{5}{7} \approx 0.71$ (rounded). A pipeline marks pairs above a chosen threshold as near-duplicates and keeps one copy.
+
+    **Why it exists:** exact matching misses copies with tiny edits. With billions of documents, comparing every pair is impossible, so methods such as *MinHash* estimate the Jaccard similarity from short fingerprints and only compare documents whose fingerprints collide.

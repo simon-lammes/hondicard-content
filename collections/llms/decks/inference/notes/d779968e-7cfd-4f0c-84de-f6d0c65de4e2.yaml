@@ -1,0 +1,31 @@
+id: d779968e-7cfd-4f0c-84de-f6d0c65de4e2
+type: quiz
+stage: mastery
+content:
+  question: Speculative decoding drafts tokens with a small model and verifies them with a large one, using the method's acceptance rule. How do its outputs compare with sampling from the large model alone?
+  choices:
+    - text: They follow exactly the large model's distribution; only the speed differs
+      isCorrect: true
+    - text: They are a blend of the small and the large model's distributions
+      isCorrect: false
+    - text: They are slightly worse, the price paid for the speed-up
+      isCorrect: false
+    - text: They are the small model's text, merely checked for errors
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the large model has the last word on every token. Under greedy decoding, a drafted token survives only if it *is* the large model's choice. Under sampling, each is accepted at random, with chances chosen so that accepted tokens and replacements together follow exactly the large model's probabilities.
+
+    **Step by step**, why it still saves time:
+
+    1. The draft model proposes 4 tokens in 4 cheap passes.
+    2. The large model scores all 4 positions in **one** pass, about the cost of one ordinary decode step.
+    3. If 3 are accepted and the fourth is rejected, a replacement is drawn from the large model's adjusted probabilities: 4 tokens for one large pass.
+    4. If the first is rejected, the step still yields one large-model token, as without a draft.
+
+    **Why the others are tempting:**
+
+    - A blend is what averaging two models would give; here the small model only proposes.
+    - Many speed-ups do cost quality, so expecting a price is a fair instinct, but this method is exact.
+    - The draft is only a guess; every surviving token is one the large model would produce with the same probability.
+
+    > 🔙 **Refresher:** decode is limited by reading the weights, so checking a few positions at once costs the large model little more than producing one.

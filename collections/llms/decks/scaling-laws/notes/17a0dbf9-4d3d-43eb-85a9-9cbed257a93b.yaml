@@ -1,0 +1,24 @@
+id: 17a0dbf9-4d3d-43eb-85a9-9cbed257a93b
+type: flashcard
+content:
+  front: Roughly how many FLOP does a model with $N$ parameters need to generate one token, and what is that for $N = 8$ billion and for $N = 70$ billion?
+  back: '$2N$: about $1.6 \times 10^{10}$ and $1.4 \times 10^{11}$'
+  explanation: |-
+    **In plain words:** generating a token is one forward pass. In a forward pass each parameter does one multiplication and one addition per token, so 2 FLOP per parameter. Training's $6N$ per token has the backward pass on top.
+
+    **Say it:** $2N$ is "two N"; $1.6 \times 10^{10}$ is "one point six times ten to the ten".
+
+    **Step by step:**
+
+    | Model | $N$ | $2N$ per token |
+    | --- | --- | --- |
+    | 8 billion | $8 \cdot 10^{9}$ | $1.6 \cdot 10^{10}$ |
+    | 70 billion | $7 \cdot 10^{10}$ | $1.4 \cdot 10^{11}$ |
+
+    The larger model costs $70 / 8 \approx 8.75$ times as much for every token it ever generates.
+
+    **Why it matters:** this is the running cost that compute-optimal training ignores, and the reason small, long-trained models are popular.
+
+    **Watch out:** FLOP are not the whole running cost. When generating one token at a time, reading the weights from memory is often the real bottleneck, which *Inference and sampling* explains. That too grows with $N$.
+
+    **Where you'll meet it again:** *Making LLMs efficient* cuts this cost further with quantization and mixtures of experts.

@@ -1,0 +1,34 @@
+id: 18bde1c8-27dd-47e3-8ace-2ccbcf423854
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An agent's model writes `{"name": "get_wether", "arguments": {"city": "Paris"}}`, misspelling the tool's name. What should the program do?
+  choices:
+    - text: Send back an error as the observation, naming the available tools, and let the model try again, up to a limit
+      isCorrect: true
+    - text: Stop the whole task with an exception
+      isCorrect: false
+    - text: Quietly run the tool whose name is most similar
+      isCorrect: false
+    - text: Ignore the call and return the model's text to the user
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a tool call is generated text, so it can contain the same slips as any other text. The loop already has a channel for telling the model what happened: the observation. An error message there is information, and models usually correct a call once they read what was wrong.
+
+    **Step by step:**
+
+    1. The program looks up `get_wether`: no such tool.
+    2. It appends the observation *Error: unknown tool "get_wether". Available tools: get_weather, search.*
+    3. The model reads it and writes `{"name": "get_weather", "arguments": {"city": "Paris"}}`.
+    4. The call succeeds. A limit, say 3 retries, prevents an endless loop if it never does.
+
+    **Why it matters:** this is the "make errors recoverable" principle. Checking every call against the tool list and its schema, and reporting failures to the model, turns many fatal errors into a single extra turn.
+
+    **Why the others are tempting:**
+
+    - Stopping is safe but throws away a task that one retry would have saved.
+    - Guessing seems helpful, but silently running something the model did not ask for, especially a tool with side effects, is how quiet mistakes happen.
+    - Returning the raw call leaves the user with JSON and no answer.
+
+    > 🔙 **Refresher:** in the agent loop, the program runs each call and feeds the result back as an observation.

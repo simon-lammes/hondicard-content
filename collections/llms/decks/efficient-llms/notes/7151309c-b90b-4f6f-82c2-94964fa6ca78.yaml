@@ -1,0 +1,23 @@
+id: 7151309c-b90b-4f6f-82c2-94964fa6ca78
+type: flashcard
+content:
+  front: 'With *sliding-window attention*, each token attends only to the last $w$ positions. For $n = 32{,}768$ tokens and $w = 4{,}096$, how many scores per head and layer does that need, against full attention''s $n^2$?'
+  back: 'About $134$ million against about $1{,}074$ million, 8 times fewer'
+  explanation: |-
+    **In plain words:** full attention scores every pair of positions, $n^2$. A window caps each token's look-back at $w$ positions, so the work is about $n \cdot w$: linear in the length.
+
+    **Say it:** $n \cdot w$ is "n times w"; $n^2$ is "n squared".
+
+    **Step by step** (ignoring the causal mask, which halves both):
+
+    | | Calculation | Scores |
+    | --- | --- | --- |
+    | full | $32{,}768^2$ | $1{,}073{,}741{,}824$ |
+    | window | $32{,}768 \cdot 4{,}096$ | $134{,}217{,}728$ |
+    | ratio | $32{,}768 / 4{,}096$ | $8$ |
+
+    **Why it matters:** long contexts stop being quadratic. And information still travels further than $w$: a token sees $w$ positions back in layer 1, and what those positions saw in turn, so after $L$ layers its reach is up to about $L \cdot w$ positions, here $8 \cdot 4{,}096 = 32{,}768$ after 8 layers.
+
+    **Watch out:** reach is not recall. Information from far back has to be passed along layer by layer and may fade. Some models therefore mix windowed layers with full-attention layers.
+
+    > 🔙 **Refresher:** attention's score matrix has one entry per pair of positions, so it grows with $n^2$.

@@ -1,0 +1,26 @@
+id: f9c3e56d-ffed-4253-997e-614ade7ee20c
+type: flashcard
+content:
+  front: 'A router gives 4 experts the scores $(2.0, 1.0, 0.5, -1.0)$ for one token, and keeps the top 2. With a softmax over the two kept scores, what weights do the chosen experts get?'
+  back: 'Expert 1: about $0.73$; expert 2: about $0.27$'
+  explanation: |-
+    **In plain words:** keep the two highest scores, turn them into weights that add up to 1, and mix the two experts' outputs with those weights. The other experts do not run at all for this token.
+
+    **Say it:** $\frac{e^{2}}{e^{2} + e^{1}}$ is "e squared over e squared plus e".
+
+    **Step by step** (rounded to two decimals):
+
+    | Expert | Score | Kept? | $e^{\text{score}}$ | Weight |
+    | --- | --- | --- | --- | --- |
+    | 1 | $2.0$ | yes | $7.39$ | $7.39 / 10.11 = 0.73$ |
+    | 2 | $1.0$ | yes | $2.72$ | $2.72 / 10.11 = 0.27$ |
+    | 3 | $0.5$ | no | | |
+    | 4 | $-1.0$ | no | | |
+
+    Output: $0.73 \cdot \mathrm{expert}_1(\mathbf{x}) + 0.27 \cdot \mathrm{expert}_2(\mathbf{x})$.
+
+    **Why it matters:** the router is just a small linear layer and a softmax, trained with the rest of the model, since the weights carry gradients back into it.
+
+    **Watch out:** left alone, routers tend to favour a few experts, which then get trained more and favoured even more, while others sit idle. Training therefore adds a *load-balancing* loss that rewards spreading tokens evenly. Designs differ in details, such as softmax before or after picking the top 2.
+
+    > 🔙 **Refresher:** softmax turns scores into positive weights that add up to 1: $p_i = e^{z_i} / \sum_j e^{z_j}$.

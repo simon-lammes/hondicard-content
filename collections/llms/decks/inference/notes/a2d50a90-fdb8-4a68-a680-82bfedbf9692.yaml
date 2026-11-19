@@ -1,0 +1,30 @@
+id: a2d50a90-fdb8-4a68-a680-82bfedbf9692
+type: cloze
+content:
+  text: |-
+    For standard multi-head attention, the KV cache of one text of $n$ tokens takes {{c1::$2 \cdot n_{\text{layers} } \cdot n \cdot d_{\text{model} } \cdot b$}} bytes, where $b$ is the number of bytes per stored number.
+  gaps:
+    - number: 1
+      hint: five factors
+  explanation: |-
+    **In plain words:** every token stores a key and a value, in every layer, and each of those is $d_{\text{model}}$ numbers long (all heads together). Multiply out, then convert numbers to bytes.
+
+    **Say it:** "two times n layers times n times d model times b".
+
+    **Reading the formula:**
+
+    - $2$: one key **and** one value per token and layer. Queries are not stored: only the newest token's query is ever needed.
+    - $n_{\text{layers}}$: the number of transformer blocks; each has its own attention and its own cache.
+    - $n$: the number of tokens in the text so far, prompt plus answer.
+    - $d_{\text{model}}$: the length of one key (or value) vector, summed over all heads, $n_{\text{heads}} \cdot d_k$.
+    - $b$: bytes per number: 4 for 32-bit floats, 2 for 16-bit.
+
+    **Step by step**, GPT-2 small with $n_{\text{layers}} = 12$, $d_{\text{model}} = 768$, a full context of 1,024 tokens:
+
+    1. Numbers: $2 \cdot 12 \cdot 1{,}024 \cdot 768 = 18{,}874{,}368$.
+    2. In 32-bit floats: $18{,}874{,}368 \cdot 4 = 75{,}497{,}472$ bytes, about 75.5 MB.
+    3. In 16-bit: half that, about 37.7 MB.
+
+    **Watch out:** many recent models let several query heads share one key and value head, which divides the cache by the sharing factor. The formula then uses the smaller total width of keys and values instead of $d_{\text{model}}$.
+
+    > 🔙 **Refresher:** in multi-head attention, $d_k = d_{\text{model}} / n_{\text{heads}}$, so all heads' keys together are $d_{\text{model}}$ numbers.

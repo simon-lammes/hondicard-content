@@ -1,0 +1,24 @@
+id: 0dc63b53-f9ce-4bcb-9d6a-7b694c856f4a
+type: flashcard
+content:
+  front: |-
+    In RLHF, what does a *reward model* take as input, and what does it output?
+  back: 'A prompt with a response; one number, its score'
+  explanation: |-
+    **In plain words:** a reward model is a learned stand-in for a human judge: given a prompt and an answer, it predicts how much people would like the answer, as one score.
+
+    **Step by step**, how one is usually built:
+
+    1. Start from a language model, often the fine-tuned chat model itself.
+    2. Remove the unembedding, which mapped the final vector of $d_{\text{model}}$ numbers to $\lvert V \rvert$ logits.
+    3. Put in its place a linear layer from $d_{\text{model}}$ numbers to 1 number.
+    4. Read that number at the last token of prompt plus response: the score $r(x, y)$, for prompt $x$ and response $y$.
+    5. Train it on human comparisons, so that preferred answers get higher scores.
+
+    **Say it:** $r(x, y)$ is "r of x and y", the reward of response y to prompt x.
+
+    **Why it exists:** RL needs a score for a huge number of sampled answers, far more than people could rate during training.
+
+    **Watch out:** the score has no unit and no absolute meaning; only differences between scores mean something. And it is an imitation of the raters, with blind spots that training against it can find.
+
+    > 🔙 **Refresher:** a linear layer turns a vector into scores by dot products with its weight rows; with a single row, it outputs one number.

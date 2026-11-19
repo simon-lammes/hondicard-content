@@ -1,0 +1,27 @@
+id: 11132755-f12b-43bc-89fa-f775021dadf0
+type: flashcard
+content:
+  front: A model has 32 layers and $d_{\text{model}} = 4{,}096$, uses standard multi-head attention and stores its cache in 16-bit numbers. How much memory does the KV cache of one 4,096-token text take?
+  back: '$2$ GiB, about $2.1$ GB'
+  explanation: |-
+    **In plain words:** count the numbers, then the bytes: two vectors (key and value) per token per layer, each 4,096 numbers long, each number 2 bytes.
+
+    **Say it:** "two times thirty-two times four thousand ninety-six times four thousand ninety-six times two". GiB is "gibibyte", $2^{30}$ bytes.
+
+    **Step by step:**
+
+    | Factor | Value | Running product |
+    | --- | --- | --- |
+    | key and value | $2$ | $2$ |
+    | layers | $32$ | $64$ |
+    | numbers per vector, $d_{\text{model}}$ | $4{,}096$ | $262{,}144$ |
+    | bytes per number | $2$ | $524{,}288$ bytes per token, 0.5 MiB |
+    | tokens | $4{,}096$ | $2{,}147{,}483{,}648$ bytes |
+
+    $2{,}147{,}483{,}648 = 2 \cdot 2^{30}$ bytes, exactly 2 GiB.
+
+    **Why it matters:** this shape is typical of a 7-billion-parameter model, whose weights take about 14 GB in 16-bit. Seven such conversations need about as much memory for their caches as the whole model does for its weights.
+
+    **Watch out:** the cache grows linearly. Double the context to 8,192 tokens and it doubles to 4 GiB; serve 10 texts at once and you need 10 caches.
+
+    > 🔙 **Refresher:** the KV cache takes $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$ bytes; the 2 counts keys and values.

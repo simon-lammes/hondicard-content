@@ -1,0 +1,22 @@
+id: 8663f53f-f02f-48fe-973e-03f579d2e235
+type: flashcard
+stage: warmUp
+content:
+  front: In *knowledge distillation*, a small *student* model is trained to imitate a large *teacher*. What does the student learn from?
+  back: 'The teacher''s output probabilities'
+  explanation: |-
+    **In plain words:** normally a model learns from the one token that actually came next. A teacher offers more: its whole distribution over the vocabulary. That says not only what is likely but also what is nearly as good and what is absurd, and the student is trained to match it.
+
+    **Step by step**, after *I drank a cup of*:
+
+    | Next token | Plain training label | Teacher's probabilities |
+    | --- | --- | --- |
+    | tea | 1 | $0.6$ |
+    | coffee | 0 | $0.35$ |
+    | bricks | 0 | $0.0001$ |
+
+    The plain label calls *coffee* exactly as wrong as *bricks*. The teacher's numbers say *coffee* was a fine choice.
+
+    **Why it exists:** a small model is cheap to run but learns less from the same text. Richer targets help it get closer to the big model. Hinton, Vinyals and Dean (2015) popularised the method.
+
+    **Where you'll meet it again:** several labs have reported training their small models partly by distillation from larger ones.

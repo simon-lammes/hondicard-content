@@ -1,0 +1,28 @@
+id: 525ac701-f356-4a59-bc37-05fff11e6577
+type: flashcard
+content:
+  front: |-
+    The logits behind *mat*, *floor*, *sofa*, *roof*, *moon* are $1.6$, $0.7$, $0.4$, $0$ and $-0.7$; at temperature $T = 1$ they give $0.50$, $0.20$, $0.15$, $0.10$, $0.05$. What probability does *mat* get at $T = 0.5$, and at $T = 2$?
+  back: '$\approx 0.77$ at $T = 0.5$; $\approx 0.34$ at $T = 2$'
+  explanation: |-
+    **In plain words:** temperature divides every logit by $T$ before the softmax. Below 1 the gaps between logits grow and the leader pulls ahead; above 1 the gaps shrink and the tail catches up.
+
+    **Say it:** $\mathrm{softmax}(\mathbf{z} / T)$ is "softmax of z over T".
+
+    **Step by step**, each column computed from the logits, rounded to two decimals:
+
+    | Token | Logit $z$ | $T = 0.5$, uses $z / 0.5$ | $T = 1$ | $T = 2$, uses $z / 2$ |
+    | --- | --- | --- | --- | --- |
+    | *mat* | $1.6$ | $0.77$ | $0.50$ | $0.34$ |
+    | *floor* | $0.7$ | $0.13$ | $0.20$ | $0.22$ |
+    | *sofa* | $0.4$ | $0.07$ | $0.15$ | $0.19$ |
+    | *roof* | $0$ | $0.03$ | $0.10$ | $0.15$ |
+    | *moon* | $-0.7$ | $0.01$ | $0.05$ | $0.11$ |
+
+    For $T = 0.5$, *mat*'s logit becomes $3.2$ and *moon*'s $-1.4$: a gap of $4.6$ instead of $2.3$.
+
+    **Why it matters:** temperature is the dial, top-k and top-p are the scissors. In common libraries temperature is applied first, so it also decides how many tokens the scissors keep, as a mastery note shows.
+
+    **Watch out:** the order of the tokens never changes, so greedy decoding gives the same text at every temperature.
+
+    > 🔙 **Refresher:** *Linear models and softmax* introduced temperature: $p_i = e^{z_i / T} / \sum_j e^{z_j / T}$, with $T$ a positive number.

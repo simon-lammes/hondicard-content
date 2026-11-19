@@ -1,0 +1,21 @@
+id: f0835494-ea7d-4030-9fe8-ab12e5f77770
+type: flashcard
+stage: warmUp
+content:
+  front: To fine-tune an LLM, LoRA trains a small add-on next to each chosen weight matrix and leaves the original weights frozen. Why can such a small add-on be enough?
+  back: 'Fine-tuning changes a pretrained model only a little, and that change can be described with far fewer numbers'
+  explanation: |-
+    **In plain words:** pretraining already gave the model language and knowledge. Fine-tuning for a task, a style or a format adjusts it rather than rebuilding it. LoRA (*low-rank adaptation*) bets that this adjustment has a simple structure, so it learns the change in a compact form instead of rewriting billions of weights.
+
+    **Step by step**, one $4{,}096 \times 4{,}096$ weight matrix:
+
+    | Approach | Trainable numbers |
+    | --- | --- |
+    | full fine-tuning | $16{,}777{,}216$ |
+    | LoRA with rank 8 | $65{,}536$ |
+
+    The core of this deck shows where 65,536 comes from.
+
+    **Why it exists:** full fine-tuning needs gradients and optimizer state for every weight, which takes many times the memory of the model itself, and produces a full copy of the model per task. Hu et al. (2021) introduced LoRA to avoid both.
+
+    **Watch out:** "a small change suffices" is an empirical finding that holds well for adapting style and tasks. Teaching a model large amounts of new knowledge may need more than a low-rank change.

@@ -1,0 +1,30 @@
+id: 41e910ea-d233-43d2-acf4-9e2207f8670c
+type: cloze
+content:
+  text: |-
+    Arena-style leaderboards give each model a rating $R$ on the Elo scale, where the chance that model A beats model B is {{c1::$P(\text{A wins}) = \dfrac{1}{1 + 10^{(R_B - R_A)/400} }$}}.
+  explanation: |-
+    **In plain words:** only the *gap* between two ratings matters. Equal ratings mean a coin flip; each extra 400 points multiplies the odds of winning by 10.
+
+    **Say it:** "P of A wins equals one over one plus ten to the R B minus R A over four hundred".
+
+    **Reading the formula:**
+
+    - $R_A$, $R_B$: the two models' ratings.
+    - $R_B - R_A$: how far B is ahead; negative when A is ahead.
+    - $400$: a scale fixed by convention, inherited from chess.
+
+    **Step by step**, rounded to two decimals:
+
+    | $R_A - R_B$ | $10^{(R_B - R_A)/400}$ | $P(\text{A wins})$ |
+    | --- | --- | --- |
+    | $0$ | $1$ | $0.50$ |
+    | $100$ | $0.56$ | $0.64$ |
+    | $200$ | $0.32$ | $0.76$ |
+    | $400$ | $0.1$ | $0.91$ |
+
+    **Why it exists:** a rating per model summarises thousands of pairwise votes, even between models that never met directly. Ratings are fitted so that these predicted win rates match the observed ones as well as possible.
+
+    **Watch out:** a gap of 10 or 20 points is a win rate barely above 50 %. With too few votes, such gaps can be noise; leaderboards show confidence intervals for this reason.
+
+    > 🔙 **Refresher:** the reward model's $\sigma(r_A - r_B)$ is the same *Bradley–Terry* idea: win chance depends only on the difference of strengths. Elo uses base 10 and the 400 scale instead of $e$.

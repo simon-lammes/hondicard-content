@@ -1,0 +1,27 @@
+id: 6a195f9a-0a30-4d8a-bef6-176a53774f22
+type: flashcard
+content:
+  front: |-
+    In RLHF, a sampled response $y$ to a prompt $x$ is scored $r(x, y) - \beta \log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$, with $\beta = 0.1$. Response A has reward $2.0$ and log-ratio $0.5$; response B has reward $2.6$ and log-ratio $8.0$. Which scores higher?
+  back: 'A, with $1.95$ against $1.8$'
+  explanation: |-
+    **In plain words:** the log-ratio measures how much more likely the tuned model makes this response than the starting model did. A huge log-ratio means "nothing like what the model used to write", and the penalty charges for it.
+
+    **Say it:** "r of x and y minus beta times the log of p theta of y given x over p ref of y given x". $\log$ is the natural log.
+
+    **Step by step:**
+
+    | Response | Reward | Log-ratio | Penalty $0.1 \cdot$ log-ratio | Score |
+    | --- | --- | --- | --- | --- |
+    | A | $2.0$ | $0.5$ | $0.05$ | $1.95$ |
+    | B | $2.6$ | $8.0$ | $0.80$ | $1.80$ |
+
+    1. B has the higher reward, by $0.6$.
+    2. But the reference model found B about $e^{8} \approx 2981$ times less likely than the tuned model now does: B is far off the beaten track.
+    3. After the penalty, A wins.
+
+    **Why it exists:** responses far from anything the reference model would write are where the reward model has seen least data and errs most. A high reward there is more likely a flaw being exploited than real quality.
+
+    **Reading the formula:** the log-ratio's average over responses sampled from $p_\theta$ is exactly the KL divergence of $p_{\text{ref}}$ from $p_\theta$. Charging it response by response is how the KL penalty is applied in practice.
+
+    > 🔙 **Refresher:** $\log \frac{a}{b} = \log a - \log b$, and a log-ratio of $0$ means the two models agree on that response.

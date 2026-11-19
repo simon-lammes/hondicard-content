@@ -1,0 +1,27 @@
+id: 8568c005-3e55-4368-8750-11b10e02e174
+type: flashcard
+content:
+  front: A 7-billion-parameter model stored in 16-bit runs on a GPU that reads memory at 2 TB/s and computes 300 trillion operations per second. Decoding one token for one user, which takes longer, reading the weights or doing the arithmetic, and by roughly what factor?
+  back: 'Reading the weights, about 150 times longer (7 ms against 0.05 ms)'
+  explanation: |-
+    **In plain words:** to produce one token, every weight must travel from memory to the compute units, and is then used for just one multiply and one add. The compute units finish long before the next weights arrive.
+
+    **Say it:** TB/s is "terabytes per second", $10^{12}$ bytes each second. ms is "milliseconds", thousandths of a second.
+
+    **Step by step** (the GPU figures are illustrative, roughly a data-centre GPU of the early 2020s):
+
+    | Quantity | Computation | Result |
+    | --- | --- | --- |
+    | bytes of weights | $7 \cdot 10^{9} \cdot 2$ | $14 \cdot 10^{9}$ bytes, 14 GB |
+    | time to read them | $14 \cdot 10^{9} / (2 \cdot 10^{12})$ | $7$ ms |
+    | operations per token | $2 \cdot 7 \cdot 10^{9}$, one multiply and one add per weight | $14 \cdot 10^{9}$ |
+    | time to compute them | $14 \cdot 10^{9} / (3 \cdot 10^{14})$ | $\approx 0.047$ ms |
+
+    1. Memory sets the pace: at most $1 / 0.007 \approx 143$ tokens per second for this user.
+    2. The arithmetic units sit idle about $99\,\%$ of the time.
+
+    **Why it matters:** decode speed at batch 1 follows bytes moved, not operations. That is why storing weights in fewer bits speeds up generation, and why serving many users at once is so effective.
+
+    **Where you'll meet it again:** *Making LLMs efficient* covers quantization, which shrinks those 14 GB.
+
+    > 🔙 **Refresher:** a matrix–vector product with a matrix of $m \cdot n$ weights takes $m \cdot n$ multiplications and about as many additions.

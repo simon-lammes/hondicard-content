@@ -1,0 +1,25 @@
+id: c23d29f1-73bb-405d-b3e0-d7772812d5c9
+type: flashcard
+content:
+  front: |-
+    At step 1, a model gives token *A* $0.6$ and token *B* $0.4$. After *A*, its best second token has probability $0.3$; after *B*, its best second token has $0.9$. Which two-token text does greedy decoding produce, and which two-token text is most likely?
+  back: 'Greedy: *A* and its best follower, $0.18$; most likely: *B* and its best follower, $0.36$'
+  explanation: |-
+    **In plain words:** greedy decoding commits to the best *first* token without looking ahead. Here the first step is a near tie, but *B* leads into a much surer continuation, so the text starting with *B* is twice as likely.
+
+    **Say it:** $P(x_1, x_2) = P(x_1)\,P(x_2 \mid x_1)$ is "P of x one and x two equals P of x one times P of x two given x one".
+
+    **Step by step:**
+
+    | First token | $P(x_1)$ | Best $P(x_2 \mid x_1)$ | Probability of the pair |
+    | --- | --- | --- | --- |
+    | *A* | $0.6$ | $0.3$ | $0.6 \cdot 0.3 = 0.18$ |
+    | *B* | $0.4$ | $0.9$ | $0.4 \cdot 0.9 = 0.36$ |
+
+    1. Greedy takes *A* at step 1 because $0.6 > 0.4$.
+    2. It can then reach at most $0.18$.
+    3. The best pair starts with the token greedy rejected.
+
+    **Why it matters:** *beam search* keeps the few best partial texts at every step instead of one, which would find the *B* pair here. It is common in translation; for open-ended chat, the most likely text is often bland, so sampling is preferred.
+
+    > 🔙 **Refresher:** the chain rule of probability scores a text as a product of next-token probabilities.

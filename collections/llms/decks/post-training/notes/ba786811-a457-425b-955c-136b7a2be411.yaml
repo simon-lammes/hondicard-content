@@ -1,0 +1,33 @@
+id: ba786811-a457-425b-955c-136b7a2be411
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A chat model was fine-tuned with its own chat template. A developer sends it plain text instead: just the user's question, with no special tokens and no open assistant turn at the end. What is most likely?
+  choices:
+    - text: 'It behaves more like a base model: it may continue the question, or not stop where a reply should end'
+      isCorrect: true
+    - text: 'It raises an error, because special tokens are required'
+      isCorrect: false
+    - text: 'It answers exactly as usual, since the words are the same'
+      isCorrect: false
+    - text: 'It answers better, since special tokens are only noise'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** fine-tuning taught the model one habit: "after the assistant marker, write a reply, then the end-of-turn token". Remove the marker and the model is back to guessing what kind of document this is, as a base model would.
+
+    **Step by step:**
+
+    1. Without the markers, the input looks like ordinary text ending in a question.
+    2. The model's most likely continuation is whatever followed such text in all its training: often more of the same text.
+    3. Even if it does answer, it may never produce the end-of-turn token it learned to emit only inside the template, so the app does not know when to stop.
+
+    **Why the others are tempting:**
+
+    - Nothing checks the format. The model reads any token ids it is given.
+    - The words are the same, but the behaviour was learned in the context of the markers.
+    - The markers are not noise: they are what switches on the assistant behaviour.
+
+    **Where you'll meet it again:** model libraries ship each model's template with its tokenizer, so that apps apply exactly the one used in training.
+
+    > 🔙 **Refresher:** a chat template writes each turn as a start marker, a role, the text and an end marker, all in one token stream.

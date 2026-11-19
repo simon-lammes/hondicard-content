@@ -1,0 +1,39 @@
+id: e973d269-6607-44a4-8ca5-846bf25a9dc7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    To stop hallucinations, a developer sets the temperature to 0, so the model always picks its most likely next token. What happens?
+  choices:
+    - text: 'Hallucinations remain: the most likely token can still be wrong, now stated the same way every time'
+      isCorrect: true
+    - text: 'They disappear, because only random sampling invents things'
+      isCorrect: false
+    - text: 'They disappear, because the model now only outputs facts it is certain of'
+      isCorrect: false
+    - text: 'They get worse, because the model can no longer say "I don''t know"'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** temperature changes *how* a token is picked from the distribution, not *what the distribution believes*. If the model's best guess for an unknown birth year is a wrong year, greedy decoding outputs that wrong year, reliably.
+
+    **Step by step**, a made-up distribution after *Ada Brenner was born in*:
+
+    | Token | Probability |
+    | --- | --- |
+    | 1921 | $0.09$ |
+    | 1923 | $0.08$ |
+    | 1919 | $0.07$ |
+
+    1. With sampling, different runs give different years, all made up.
+    2. With temperature 0, every run gives *1921*: still made up, now consistent.
+    3. Consistency can even make it more convincing.
+
+    **Why it matters:** lower temperature does reduce *some* errors, the unlikely tokens sampling sometimes picks. But a hallucination born of a flat or wrong distribution survives any decoding rule.
+
+    **Why the others are tempting:**
+
+    - Randomness adds errors, but it is not the only source.
+    - Being the most likely token is not being certain: $0.09$ is the top of a very flat distribution.
+    - "I don't know" is still available if it is the most likely continuation; greedy decoding does not forbid it.
+
+    > 🔙 **Refresher:** temperature divides the logits before softmax; as it approaches 0, all probability goes to the highest logit.

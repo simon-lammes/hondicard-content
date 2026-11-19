@@ -1,0 +1,29 @@
+id: 496eebe1-324d-4c51-9aa2-9a9509dde98c
+type: flashcard
+content:
+  front: |-
+    A model is asked *In which year was the chemist Ada Brenner born?* about a person it has barely any data on. Why does next-token prediction still produce a fluent, specific year?
+  back: 'It must always output some next token, and a plausible year is far likelier than an admission of ignorance'
+  explanation: |-
+    **In plain words:** a language model never has the option to "not continue". It always produces a full distribution over next tokens, and sampling picks one. In the documents it learned from, "was born in" is followed by a year, almost never by "I don't know". So a year comes out, phrased as confidently as a known fact.
+
+    **Step by step**, a made-up next-token distribution after *Ada Brenner was born in*:
+
+    | Next token | Probability |
+    | --- | --- |
+    | 1921 | $0.09$ |
+    | 1923 | $0.08$ |
+    | 1919 | $0.07$ |
+    | … many other years | most of the rest |
+    | "I don't know"-style tokens | tiny |
+
+    1. No single year is likely: the model is in fact very unsure.
+    2. Sampling still picks one, say *1921*.
+    3. The next tokens continue fluently from *1921*, as if it were known.
+    4. The reader sees one confident sentence; the uncertainty stayed inside the distribution.
+
+    **Why it matters:** this is a widely held explanation of hallucination: fluency is what training optimises, and fluency does not need truth.
+
+    **Where you'll meet it again:** post-training can teach a model to say "I'm not sure", but only to the extent that it learns *when* it does not know.
+
+    > 🔙 **Refresher:** generating means sampling a token from the model's distribution, appending it, and repeating.

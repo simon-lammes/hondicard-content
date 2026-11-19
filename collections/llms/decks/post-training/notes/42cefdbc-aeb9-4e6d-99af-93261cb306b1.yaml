@@ -1,0 +1,22 @@
+id: 42cefdbc-aeb9-4e6d-99af-93261cb306b1
+type: flashcard
+content:
+  front: |-
+    Through reinforcement learning on problems with checkable answers, what do *reasoning models* learn to do before giving their final answer?
+  back: 'Write out a long chain of intermediate reasoning'
+  explanation: |-
+    **In plain words:** the reward looks only at the final answer. But the tokens before it are part of the sample too, so whatever writing made correct answers more likely, such as working step by step, trying another approach or checking a result, gets reinforced along with it.
+
+    **Step by step**, why longer thinking can pay:
+
+    1. Each token gets the same fixed amount of computation from the network.
+    2. Intermediate tokens are written into the context, where later tokens can read them, like notes on scrap paper.
+    3. So more tokens before the answer means more computation and more room to catch mistakes.
+
+    This is often called spending *test-time compute*: buying accuracy with longer outputs instead of a bigger model.
+
+    **Why it matters:** OpenAI's o1 (2024) brought the approach to wide attention, and the DeepSeek-R1 report (2025) described long reasoning with self-checks emerging during RL on rule-checked rewards. Gains have been largest on maths and code, where answers can be checked.
+
+    **Watch out:** the written reasoning is not guaranteed to be a faithful record of how the model reached its answer. How far it can be trusted as an explanation is an open research question.
+
+    **Where you'll meet it again:** *Prompting and in-context learning* covers chain-of-thought prompting, the same idea without the RL.

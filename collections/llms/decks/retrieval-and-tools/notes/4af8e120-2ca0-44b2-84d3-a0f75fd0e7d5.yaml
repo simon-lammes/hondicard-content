@@ -1,0 +1,47 @@
+id: 4af8e120-2ca0-44b2-84d3-a0f75fd0e7d5
+type: quiz
+stage: mastery
+content:
+  question: |-
+    ```python
+    import numpy as np
+
+    chunks = np.array([[0.6, 0.8],
+                       [1.0, 0.0],
+                       [0.0, 1.0]])    # (n_chunks, d) = (3, 2), every row has length 1
+    q = np.array([0.8, 0.6])           # (d,) = (2,), length 1
+    scores = chunks @ q                # ?
+    top = np.argsort(-scores)[:2]      # ?
+    print(scores, top)
+    ```
+
+    What are the shapes of `scores` and `top`, and what does it print?
+  choices:
+    - text: '`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [0 1]`'
+      isCorrect: true
+    - text: '`(3, 2)` and `(2,)`; it prints the three rows scaled by `q`, then `[0 1]`'
+      isCorrect: false
+    - text: '`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`'
+      isCorrect: false
+    - text: '`(2,)` and `(2,)`; the product runs over the chunks'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** with every vector of length 1, cosine similarity is just the dot product, and one matrix–vector product computes it for all chunks at once. Sorting by minus the score lists the best chunks first.
+
+    **Say it:** `chunks @ q` is "chunks matrix-times q"; `np.argsort(-scores)` is "arg-sort of minus scores".
+
+    **Reading the code:**
+
+    - `chunks @ q`: `(3, 2) @ (2,)` gives `(3,)`, one dot product per row: $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.96$, then $0.8$, then $0.6$.
+    - `np.argsort(-scores)`: the indices that sort the scores from largest to smallest, `[0, 1, 2]`.
+    - `[:2]`: keep the best two, `(2,)`: chunks 0 and 1.
+
+    **Why it matters:** this is the whole of exact vector search: one matrix product and a sort. For a million chunks of 768 numbers, `chunks` is `(1000000, 768)` and the same two lines work.
+
+    **Why the others are tempting:**
+
+    - `(3, 2)` is what elementwise `chunks * q` would give; `@` sums each row's products into one number.
+    - `[2 1]` sorts from smallest to largest, which `argsort` does without the minus sign.
+    - The inner sizes that `@` consumes are `d = 2`, not the number of chunks.
+
+    > 🔙 **Refresher:** for vectors of length 1, $\cos(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$.

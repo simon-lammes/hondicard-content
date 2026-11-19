@@ -1,0 +1,35 @@
+id: f2274abe-7854-4dc0-8f13-8e2fdcccf848
+type: quiz
+stage: mastery
+content:
+  question: |-
+    RLHF maximises reward minus $\beta$ times the KL divergence of the reference model $p_{\text{ref}}$ from the tuned model $p_\theta$. What do you expect with $\beta$ close to 0, and with $\beta$ very large?
+  choices:
+    - text: 'Near 0: it drifts towards whatever the reward model overrates. Very large: it barely moves from the reference'
+      isCorrect: true
+    - text: 'Near 0: it stays identical to the reference. Very large: it chases reward without limit'
+      isCorrect: false
+    - text: 'Both give the same model, since the KL term is always 0 at the optimum'
+      isCorrect: false
+    - text: 'Near 0: training fails with an error, because the objective has no penalty left'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** $\beta$ ("beta") sets the price of drifting. Free drifting lets the optimiser exploit every flaw of the reward model; very expensive drifting means no change is worth its price.
+
+    **Say it:** $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ is "the KL divergence of p ref from p theta".
+
+    **Step by step**, two responses scored $r - \beta \cdot \text{log-ratio}$ ($\log$ natural): A has reward $2.0$ and log-ratio $0.5$, B, an odd one, has $2.6$ and $8.0$.
+
+    | $\beta$ | A | B | Winner |
+    | --- | --- | --- | --- |
+    | $0$ | $2.00$ | $2.60$ | B, the odd one |
+    | $0.1$ | $1.95$ | $1.80$ | A |
+    | $10$ | $-3.00$ | $-77.40$ | A; every bit of drift is now very expensive |
+
+    **Why the others are tempting:**
+
+    - It swaps the two ends: a small $\beta$ is a *weak* leash.
+    - The KL term is 0 only if the model does not change at all; with any reward to gain, the optimum moves.
+    - Nothing breaks numerically; plain reward maximisation is a valid, just risky, objective.
+
+    > 🔙 **Refresher:** the KL divergence is never negative and is 0 only when the two distributions are equal.

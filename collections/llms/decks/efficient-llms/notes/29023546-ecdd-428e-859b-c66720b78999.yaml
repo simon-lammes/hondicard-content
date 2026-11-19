@@ -1,0 +1,24 @@
+id: 29023546-ecdd-428e-859b-c66720b78999
+type: flashcard
+content:
+  front: How much memory do the weights of a model with 7 billion parameters take at 16, 8 and 4 bits per weight?
+  back: '14 GB, 7 GB and 3.5 GB'
+  explanation: |-
+    **In plain words:** memory is the number of weights times the bytes per weight. Halving the bits halves the memory.
+
+    **Say it:** "GB" is "gigabytes", here $10^{9}$ bytes.
+
+    **Step by step:**
+
+    | Format | Bytes per weight | Calculation | Memory |
+    | --- | --- | --- | --- |
+    | 32-bit float | 4 | $7 \cdot 10^{9} \cdot 4$ | 28 GB |
+    | 16-bit float | 2 | $7 \cdot 10^{9} \cdot 2$ | 14 GB |
+    | 8-bit integer | 1 | $7 \cdot 10^{9} \cdot 1$ | 7 GB |
+    | 4-bit integer | 0.5 | $7 \cdot 10^{9} \cdot 0.5$ | 3.5 GB |
+
+    **Why it matters:** this decides which hardware can run a model at all. At 16 bits the model needs a large GPU; at 4 bits it fits a laptop.
+
+    **Watch out:** this is the weights only. Running the model also needs memory for activations and the KV cache, which grows with the context length; and quantized formats store a few scale factors on top, slightly more than the bare bits.
+
+    **Where you'll meet it again:** *Inference and sampling* worked out that reading these bytes sets the pace of generation.

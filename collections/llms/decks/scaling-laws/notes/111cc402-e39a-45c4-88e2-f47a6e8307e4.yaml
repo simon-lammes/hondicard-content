@@ -1,0 +1,25 @@
+id: 111cc402-e39a-45c4-88e2-f47a6e8307e4
+type: cloze
+content:
+  text: 'The Chinchilla paper fitted the loss of a model with $N$ parameters trained on $D$ tokens as {{c1::$L(N, D) = E + \dfrac{A}{N^{\alpha} } + \dfrac{B}{D^{\beta} }$}}.'
+  explanation: |-
+    **In plain words:** three parts add up. A floor $E$ that no model can get below. A part that shrinks as the model grows. A part that shrinks as the data grows. Each shrinking part is a power law.
+
+    **Say it:** "L of N and D equals E, plus A over N to the alpha, plus B over D to the beta". $\beta$ is "beta".
+
+    **Reading the formula:**
+
+    - $E$: the *irreducible* loss, left over even with infinite parameters and data.
+    - $\frac{A}{N^{\alpha}}$: the penalty for a finite model; $A$ and $\alpha$ are fitted constants.
+    - $\frac{B}{D^{\beta}}$: the penalty for finite data; $B$ and $\beta$ are fitted constants.
+    - $N$: parameters; $D$: training tokens.
+
+    **Step by step**, made-up values $E = 1.7$, model term $0.4$, data term $0.3$:
+
+    1. $L = 1.7 + 0.4 + 0.3 = 2.4$ nats per token.
+    2. Making only the model bigger can at best remove the $0.4$: the loss stays above $2.0$.
+    3. Only growing both brings $L$ towards $1.7$.
+
+    **Why it matters:** this form explains why both size and data are needed, and it is the starting point for choosing the best split of a budget.
+
+    > 🔙 **Refresher:** a nat is the unit of surprise measured with the natural log.

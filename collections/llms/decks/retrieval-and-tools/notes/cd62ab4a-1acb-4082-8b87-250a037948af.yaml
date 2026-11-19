@@ -1,0 +1,32 @@
+id: cd62ab4a-1acb-4082-8b87-250a037948af
+type: flashcard
+content:
+  front: |-
+    A question is embedded as $\mathbf{q} = (0.8, 0.2, 0.3)$. Three handbook chunks have the embeddings
+
+    | Chunk | Text | Embedding |
+    | --- | --- | --- |
+    | 1 | *New employees receive 25 vacation days per year.* | $(0.9, 0.1, 0.2)$ |
+    | 2 | *The office is closed on public holidays.* | $(0.5, 0.1, 0.8)$ |
+    | 3 | *Expense reports are due by the 5th of each month.* | $(0.1, 0.9, 0.2)$ |
+
+    Which chunk does cosine-similarity search rank first, and with what score?
+  back: 'Chunk 1, $\approx 0.98$'
+  explanation: |-
+    **In plain words:** score every chunk by how closely its vector points the same way as the question's, then sort. The vectors here are made up and tiny; real ones have hundreds of numbers, but the arithmetic is the same.
+
+    **Say it:** $\cos(\mathbf{q}, \mathbf{c}) = \dfrac{\mathbf{q} \cdot \mathbf{c}}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{c} \rVert}$ is "the cosine similarity of q and c is q dot c over the length of q times the length of c".
+
+    **Step by step**, with $\lVert \mathbf{q} \rVert = \sqrt{0.64 + 0.04 + 0.09} \approx 0.877$ (rounded):
+
+    | Chunk | $\mathbf{q} \cdot \mathbf{c}$ | $\lVert \mathbf{c} \rVert$ | Cosine | Rank |
+    | --- | --- | --- | --- | --- |
+    | 1 | $0.72 + 0.02 + 0.06 = 0.80$ | $0.927$ | $0.80 / (0.877 \cdot 0.927) = 0.98$ | 1 |
+    | 2 | $0.40 + 0.02 + 0.24 = 0.66$ | $0.949$ | $0.66 / (0.877 \cdot 0.949) = 0.79$ | 2 |
+    | 3 | $0.08 + 0.18 + 0.06 = 0.32$ | $0.927$ | $0.32 / (0.877 \cdot 0.927) = 0.39$ | 3 |
+
+    **Why it matters:** this ranking is the "R" in RAG. The top chunks, often 3 to 10 of them, are what the model will get to read.
+
+    **Watch out:** a rank is not a verdict. Chunk 2 scores a respectable $0.79$ without answering the question at all, which is why systems keep only a few top chunks and still need the model to judge them.
+
+    > 🔙 **Refresher:** cosine similarity compares only directions: 1 means the same direction, 0 a right angle.

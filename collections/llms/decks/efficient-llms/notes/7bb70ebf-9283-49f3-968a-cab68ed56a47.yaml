@@ -1,0 +1,20 @@
+id: 7bb70ebf-9283-49f3-968a-cab68ed56a47
+type: flashcard
+stage: warmUp
+content:
+  front: '*FlashAttention* gives the same outputs as ordinary attention. What does it change?'
+  back: 'How the computation moves data between the GPU''s large, slow memory and its small, fast memory'
+  explanation: |-
+    **In plain words:** a GPU has a large but comparatively slow main memory and a tiny but very fast memory next to its compute units. Ordinary attention writes the whole $n \times n$ matrix of scores to the slow memory and reads it back for the softmax and again for the weighted sum. FlashAttention (Dao et al., 2022) works through queries, keys and values in small tiles that fit the fast memory, and never stores the full score matrix.
+
+    **Step by step**, one head with $n = 8{,}192$ tokens, scores stored as 4-byte numbers:
+
+    1. Score matrix: $8{,}192 \cdot 8{,}192 = 67{,}108{,}864$ numbers.
+    2. Memory for it: $67{,}108{,}864 \cdot 4 \approx 268$ MB, per head and layer.
+    3. FlashAttention keeps only small tiles plus a few running numbers per row.
+
+    **Why it exists:** attention was often limited by memory traffic, not by arithmetic. Moving fewer bytes makes it faster, and not storing the $n \times n$ matrix makes much longer contexts fit.
+
+    **Watch out:** it does not change the maths. The number of score computations still grows with $n^2$.
+
+    > 🔙 **Refresher:** attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$, with one score per pair of positions.

@@ -1,0 +1,36 @@
+id: 39803648-fc1d-460a-95a9-7eff5e977b65
+type: quiz
+stage: warmUp
+content:
+  question: |-
+    The loss a model can still lose follows a power law in compute. Each tenfold increase in compute cuts it by the same percentage. What does every further tenfold increase buy, in absolute terms?
+  choices:
+    - text: Ever smaller absolute improvements, though never zero
+      isCorrect: true
+    - text: The same absolute improvement every time
+      isCorrect: false
+    - text: Nothing beyond a certain size, where the curve stops
+      isCorrect: false
+    - text: Ever larger improvements, because large models learn faster
+      isCorrect: false
+  explanation: |-
+    **In plain words:** "the same percentage" of a shrinking amount is a shrinking amount. Each tenfold step still helps, but you pay ten times as much for less.
+
+    **Step by step**, with a made-up cut of 20 % per tenfold step, starting from a reducible loss of $1.00$:
+
+    | Compute | Reducible loss | Gain over the previous row |
+    | --- | --- | --- |
+    | $1\times$ | $1.00$ | |
+    | $10\times$ | $0.80$ | $0.20$ |
+    | $100\times$ | $0.64$ | $0.16$ |
+    | $1{,}000\times$ | $0.51$ | $0.13$ |
+
+    Each row multiplies the one before by $0.8$, and the cost grows tenfold per row.
+
+    **Why it matters:** this is why frontier runs use ever more compute for gains that look small on the loss, and why small loss gains are still worth a lot when they make the model better at tasks.
+
+    **Why the others are tempting:**
+
+    - Equal steps happen on the log scale, which is easy to mistake for the plain scale.
+    - The curve does approach a floor, the irreducible loss, but the reducible part never quite reaches zero.
+    - Larger models are more sample-efficient per token, but the loss per FLOP still improves less and less.

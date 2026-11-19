@@ -1,0 +1,22 @@
+id: 6a896daf-cb17-42eb-b59a-ded7d70fbfe1
+type: cloze
+content:
+  text: |-
+    RLHF tunes the model $p_\theta$ to maximise the reward model's average score on its own answers, {{c1::$\mathbb{E}_{y \sim p_\theta}\big[r(x, y)\big]$}}, minus a penalty for drifting from the reference model, {{c2::$\beta\, D_{\mathrm{KL} }\big(p_\theta \,\|\, p_{\text{ref} }\big)$}}.
+  explanation: |-
+    **In plain words:** "write answers the judge rates highly, but stay close to the model you started as".
+
+    **Say it:** "the expected value, over y drawn from p theta, of r of x and y, minus beta times the KL divergence of p ref from p theta". Papers often write the model as $\pi_\theta$, "pi theta", and call it the *policy*.
+
+    **Reading the formula:**
+
+    - $x$: a prompt; $y$: a response sampled from the model being tuned.
+    - $r(x, y)$: the reward model's score.
+    - $\mathbb{E}_{y \sim p_\theta}$: the average over the model's own samples.
+    - $p_{\text{ref}}$: a frozen copy of the starting model, usually the SFT model.
+    - $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$: the KL divergence of the reference model from the tuned model, for that prompt's responses. It is $0$ when the two agree and grows as they differ.
+    - $\beta$ ("beta"): how heavily drifting is penalised.
+
+    **Why it exists:** the reward model is only trustworthy on answers like those it was trained on. Without the penalty, optimisation drifts to odd answers it happens to overrate.
+
+    > 🔙 **Refresher:** $D_{\mathrm{KL}}(p \,\|\, q) = \sum_y p(y) \log \frac{p(y)}{q(y)}$, with $\log$ the natural log: the extra surprise from using $q$ where $p$ is the truth. It is never negative and not symmetric.

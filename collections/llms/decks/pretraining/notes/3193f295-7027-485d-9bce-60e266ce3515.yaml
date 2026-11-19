@@ -1,0 +1,33 @@
+id: 3193f295-7027-485d-9bce-60e266ce3515
+type: quiz
+stage: mastery
+content:
+  question: |-
+    By mistake, one news article appears 10,000 times in a pretraining set, while almost everything else appears once. What do you expect from the trained model?
+  choices:
+    - text: Given the article's first sentence, it can likely continue with the rest of the article word for word
+      isCorrect: true
+    - text: Nothing special, because the loss averages over trillions of tokens
+      isCorrect: false
+    - text: It refuses to talk about the article's topic
+      isCorrect: false
+    - text: It knows the article's facts no better than those of any article seen once
+      isCorrect: false
+  explanation: |-
+    **In plain words:** each copy is another gradient step pushing up the probability of exactly that sequence of tokens. After thousands of such steps the model gives every next token of the article a probability close to 1, which is memorisation.
+
+    **Step by step:**
+
+    1. Seen once, the article is a held-out text at the moment it is trained on; the model learns a little from it.
+    2. Seen 10,000 times, it is like 10,000 epochs on one document, while the rest gets one.
+    3. Many epochs on the same text are exactly how a model overfits.
+
+    **Why it matters:** this is a privacy and copyright risk, and a waste of compute. It is why pipelines deduplicate.
+
+    **Why the others are tempting:**
+
+    - The average hides it in the loss curve, but not in the model: 10,000 copies are enough tokens for a strong effect on that one text.
+    - Refusals come from post-training, not from repeated data.
+    - Repetition does make facts *more* likely to be learned; that is the same effect seen from its good side.
+
+    > 🔙 **Refresher:** overfitting is fitting the training data itself rather than the pattern behind it; it needs repetition.

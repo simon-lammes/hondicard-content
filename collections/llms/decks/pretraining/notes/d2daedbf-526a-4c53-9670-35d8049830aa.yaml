@@ -1,0 +1,32 @@
+id: d2daedbf-526a-4c53-9670-35d8049830aa
+type: quiz
+stage: mastery
+content:
+  question: |-
+    You tighten your quality filter so that it keeps 10 % of a fixed web crawl instead of 50 %. What is the main trade-off?
+  choices:
+    - text: Each token is better, but there are five times fewer, so a big run may have to repeat data
+      isCorrect: true
+    - text: There is no downside, because better data always gives a better model
+      isCorrect: false
+    - text: Training gets five times cheaper at the same model quality
+      isCorrect: false
+    - text: The model can no longer learn grammar, because grammar needs low-quality text
+      isCorrect: false
+  explanation: |-
+    **In plain words:** quality and quantity pull against each other. A strict filter gives cleaner tokens, which helps, but a large model wants a lot of tokens. If there are not enough unique ones, the run must repeat data, and repeated tokens are worth less than new ones.
+
+    **Step by step**, with a crawl of 20 trillion tokens:
+
+    | Filter keeps | Unique tokens | Epochs for a 10-trillion-token run |
+    | --- | --- | --- |
+    | 50 % | 10 trillion | 1 |
+    | 10 % | 2 trillion | 5 |
+
+    **Where you'll meet it again:** *Scaling laws* quantifies how much a model gains from more tokens, and how repeated data compares to fresh data.
+
+    **Why the others are tempting:**
+
+    - Better data does help per token, but only while there is enough of it.
+    - The cost of a run is set by the tokens trained on, $6ND$, not by how many tokens survive the filter.
+    - Filtered text is still full of grammar; a strict filter may cut styles and dialects, not grammar.

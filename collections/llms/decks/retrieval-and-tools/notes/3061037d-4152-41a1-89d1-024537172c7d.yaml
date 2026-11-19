@@ -1,0 +1,23 @@
+id: 3061037d-4152-41a1-89d1-024537172c7d
+type: flashcard
+content:
+  front: Many RAG systems fetch the top 50 chunks by vector search, then let a *reranker* reorder them and keep the best 5. Why not let the reranker search all chunks directly?
+  back: 'It reads the question and each chunk together, which is more accurate but far too slow for millions of chunks'
+  explanation: |-
+    **In plain words:** vector search is fast because each chunk's vector was computed once in advance; the question meets the chunks only in a dot product. A reranker is a model that reads the question and one chunk *side by side*, so its attention can compare them word by word. That judges relevance better, but it means one model run per chunk, for every question.
+
+    **Step by step**, a collection of 1,000,000 chunks:
+
+    | Stage | Chunks considered | Work per chunk |
+    | --- | --- | --- |
+    | vector search | 1,000,000 | one dot product (or fewer, with an approximate index) |
+    | reranker | 50 | one model run over question and chunk together |
+    | prompt | 5 | read by the LLM |
+
+    Running the reranker on all 1,000,000 chunks would mean a million model runs per question.
+
+    **Why it matters:** the two-stage design gets most of the accuracy of the careful model for the price of the fast one. It is a common pattern wherever a cheap filter can narrow down many candidates.
+
+    **Watch out:** the reranker can only reorder what the first stage found. If the right chunk is not among the 50, no reranker can bring it back.
+
+    > 🔙 **Refresher:** a search embedding model turns each chunk into one vector ahead of time, and the question into another.

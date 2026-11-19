@@ -1,0 +1,29 @@
+id: c997e0d6-58f8-4996-a665-9138c8839b12
+type: flashcard
+content:
+  front: 'A teacher gives the next token the probabilities $(0.7, 0.2, 0.1)$, a student $(0.5, 0.25, 0.25)$. Distillation trains on the cross-entropy against the teacher, $-\sum_i p_i \log q_i$. What is it?'
+  back: 'About $0.90$ nats'
+  explanation: |-
+    **In plain words:** ordinary training uses a one-hot target and only scores the probability of the token that came. Distillation uses the teacher's full distribution as the target, so every option counts, weighted by how much the teacher believes in it. Here $\log$ is the natural log.
+
+    **Say it:** $-\sum_i p_i \log q_i$ is "minus the sum over i of p i times log q i".
+
+    **Reading the formula:**
+
+    - $p_i$: the teacher's probability for token $i$, the target.
+    - $q_i$: the student's probability for token $i$.
+
+    **Step by step** (rounded to three decimals):
+
+    | Token | $p_i$ | $q_i$ | $\log q_i$ | $-p_i \log q_i$ |
+    | --- | --- | --- | --- | --- |
+    | 1 | $0.7$ | $0.5$ | $-0.693$ | $0.485$ |
+    | 2 | $0.2$ | $0.25$ | $-1.386$ | $0.277$ |
+    | 3 | $0.1$ | $0.25$ | $-1.386$ | $0.139$ |
+    | **sum** | | | | **$0.901$** |
+
+    **Why it matters:** minimising this over the student equals minimising $D_{\mathrm{KL}}(p \,\|\, q)$, the KL divergence of the student's distribution from the teacher's, since the teacher's entropy is fixed. Here that entropy is about $0.80$, so the KL part is about $0.10$: what the student still has to learn.
+
+    **Watch out:** teachers are often softened with a temperature above 1 first, so the small probabilities of near-misses carry more signal.
+
+    > 🔙 **Refresher:** cross-entropy is the average surprise when the world follows $p$ but you predict with $q$.

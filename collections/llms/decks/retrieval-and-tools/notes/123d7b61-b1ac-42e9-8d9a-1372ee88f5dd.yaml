@@ -1,0 +1,30 @@
+id: 123d7b61-b1ac-42e9-8d9a-1372ee88f5dd
+type: quiz
+stage: warmUp
+content:
+  question: A RAG system retrieves passages and puts them into the prompt. Can the model's answer still contain claims that are in none of the passages?
+  choices:
+    - text: Yes; retrieval makes such claims less likely, but the model can still mix in, misread or invent things
+      isCorrect: true
+    - text: No, because the model can only copy text from its context
+      isCorrect: false
+    - text: Only if the passages contain mistakes
+      isCorrect: false
+    - text: Only if the model was never trained on the topic
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the passages condition the model, they do not cage it. It still predicts the next token from everything it knows, and its weights know plenty that is not in the passages: outdated facts, plausible guesses, details from similar documents.
+
+    **Step by step**, three ways it happens:
+
+    1. *Nothing relevant was retrieved*: the model fills the gap from its own knowledge, or guesses.
+    2. *Passage and weights disagree*: the handbook says 25 days, a common figure in training text is 20, and the model writes 20.
+    3. *Misreading*: the passage says *after the first year, 25 days*, and the answer drops the condition.
+
+    **Why it matters:** RAG is a big improvement, not a guarantee. Good systems ask the model to cite which passage supports each claim, tell it to say when the passages do not contain the answer, and check citations where it matters.
+
+    **Why the others are tempting:**
+
+    - Models often *do* quote their context, but they are generators, not copy machines.
+    - Correct passages help, yet all three failures above can happen with flawless passages.
+    - Knowing a topic from training can make things worse: confident prior knowledge is what overrides the passage in case 2.

@@ -1,0 +1,29 @@
+id: 5c38f9f5-0b5a-4fb7-8cc3-add817f52a9f
+type: cloze
+content:
+  text: 'LoRA keeps a pretrained $d \times d$ weight matrix $W$ frozen and learns two small matrices, $B$ of shape $d \times r$ and $A$ of shape $r \times d$, so that the layer uses {{c1::$W + BA$}} in place of $W$.'
+  gaps:
+    - number: 1
+      hint: the frozen matrix plus a low-rank correction
+  explanation: |-
+    **In plain words:** the change to $W$ is written as the product of a tall, thin matrix and a short, wide one. Their product is a full $d \times d$ matrix, but it is described by far fewer numbers, and only those are trained.
+
+    **Say it:** $W + BA$ is "W plus B A". $r$ is "the rank".
+
+    **Reading the formula:**
+
+    - $W$: the pretrained weights, frozen: no gradients, no optimizer state.
+    - $B$, $d \times r$, and $A$, $r \times d$: the trainable *adapter*.
+    - $r$: the rank, small, such as 8 or 16, much less than $d$.
+    - $BA$: a $d \times d$ correction; implementations also multiply it by a constant factor.
+
+    **Step by step**, a layer computing $\mathbf{y} = (W + BA)\mathbf{x}$ for an input $\mathbf{x}$ of $d$ numbers:
+
+    1. Frozen path: $W\mathbf{x}$, $d$ numbers.
+    2. Down: $A\mathbf{x}$, only $r$ numbers.
+    3. Up: $B(A\mathbf{x})$, $d$ numbers again.
+    4. Sum: $\mathbf{y} = W\mathbf{x} + B(A\mathbf{x})$.
+
+    **Why it matters:** after training, $BA$ can be added into $W$ once, so the fine-tuned model runs exactly as fast as the original. Or the adapters stay separate, and one base model serves many tasks by swapping small adapters.
+
+    > 🔙 **Refresher:** a $(d \times r)$ matrix times an $(r \times d)$ matrix gives a $(d \times d)$ matrix.

@@ -1,0 +1,24 @@
+id: 0efb5b82-cc04-44b7-8487-844113fb1013
+type: flashcard
+content:
+  front: 'A user asks *Should I take an umbrella in Paris today?* and the model has a `get_weather` tool. In what order do the model and the program act until the answer is written?'
+  back: 'The model writes a tool call, the program runs it and appends the result, the model writes the answer'
+  explanation: |-
+    **In plain words:** the model's only power is to write text. A tool call is text in a format the program watches for. The program does the real work and writes the result back into the conversation, where the model can read it.
+
+    **Step by step:**
+
+    | Step | Who | What |
+    | --- | --- | --- |
+    | 1 | program | sends the tool definitions, the chat and the question to the model |
+    | 2 | model | generates `{"name": "get_weather", "arguments": {"city": "Paris"}}` and stops |
+    | 3 | program | parses the JSON, checks it against the schema, calls the real weather function |
+    | 4 | program | appends the result, `{"sky": "rain", "temp_c": 14}`, as a tool-result message |
+    | 5 | model | reads the whole context again and writes: *Yes, rain is expected, around 14 °C.* |
+
+    1. Step 2 is ordinary next-token generation; post-training taught the model to emit calls in this format, often wrapped in special tokens.
+    2. Step 3 is ordinary code; nothing about the call is magic.
+
+    **Why it matters:** because a call is just generated text, every lesson about generation applies: it can be malformed, it can name the wrong tool, and it can be steered by text in the context, including text an attacker planted.
+
+    > 🔙 **Refresher:** constrained decoding can force generated text to follow a schema, which some systems use for tool calls.

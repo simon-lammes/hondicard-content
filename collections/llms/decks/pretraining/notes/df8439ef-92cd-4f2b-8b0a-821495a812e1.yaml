@@ -1,0 +1,35 @@
+id: df8439ef-92cd-4f2b-8b0a-821495a812e1
+type: quiz
+stage: warmUp
+content:
+  question: Which picture of a *base model*, an LLM straight out of pretraining, is the most accurate?
+  choices:
+    - text: An autocomplete for documents, continuing any text the way such text tends to go
+      isCorrect: true
+    - text: An assistant that only has not yet learned good manners
+      isCorrect: false
+    - text: A database of web pages that it looks things up in
+      isCorrect: false
+    - text: A search engine that returns the most relevant page it has read
+      isCorrect: false
+  explanation: |-
+    **In plain words:** pretraining teaches one skill: given the start of a document, predict how it goes on. The base model treats whatever you give it as the start of some document, of any kind it has seen, and writes a plausible rest.
+
+    **Step by step**, what the start of a text tells it:
+
+    | Prompt | Likely continuation |
+    | --- | --- |
+    | *Dear Sir or Madam,* | the body of a formal letter |
+    | `def fibonacci(n):` | the body of a Python function |
+    | *Once upon a time* | a fairy tale |
+    | a lone question | possibly the answer, possibly more questions, as on a quiz page |
+
+    **Why it matters:** to get something useful from a base model, you write the beginning of a document whose natural continuation is what you want. Turning it into an assistant that answers is the job of post-training.
+
+    **Where you'll meet it again:** *Instruction tuning and alignment* starts from exactly this gap.
+
+    **Why the others are tempting:**
+
+    - "Assistant without manners" assumes the wish to help is there already; nothing in pretraining rewards it.
+    - The model stores no pages: what it read is compressed into its weights, and it reproduces text word for word only when it saw it often.
+    - It retrieves nothing while it runs; it generates token by token from its weights.

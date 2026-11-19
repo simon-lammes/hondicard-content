@@ -1,0 +1,24 @@
+id: 6ec14085-f539-4b46-8335-14f9619d8860
+type: flashcard
+content:
+  front: A chat has grown longer than the model's context window. What happens to the tokens that no longer fit?
+  back: 'They are left out of the input, and the model cannot see them at all'
+  explanation: |-
+    **In plain words:** the context window is the most tokens the model can take in one input. The model does not "forget gradually": whatever the application leaves out of the input simply does not exist for it. Chat applications therefore drop the oldest messages, or replace them with a summary, and usually keep the system prompt.
+
+    **Step by step**, a model with a window of 8,000 tokens:
+
+    | Part of the chat | Tokens | In the input? |
+    | --- | --- | --- |
+    | system prompt | 500 | yes, always kept |
+    | oldest messages | 3,000 | no: dropped or summarised |
+    | recent messages | 6,500 | yes |
+    | room left for the answer | 1,000 | |
+
+    $500 + 6{,}500 + 1{,}000 = 8{,}000$: the answer's tokens count against the same window.
+
+    **Why it exists:** three limits meet here. The model was trained on texts up to some length and may behave poorly beyond it; the KV cache grows with every token; and attention over a long prompt costs more than linearly.
+
+    **Watch out:** fitting in the window is not the same as being used well. Researchers have found that models can overlook information in the middle of long inputs, a topic of *Retrieval, tools and agents*.
+
+    > 🔙 **Refresher:** GPT-2 learned one position vector for each of 1,024 positions, so its input could never be longer.

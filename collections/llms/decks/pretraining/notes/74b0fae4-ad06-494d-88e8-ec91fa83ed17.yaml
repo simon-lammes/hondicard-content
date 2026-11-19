@@ -1,0 +1,34 @@
+id: 74b0fae4-ad06-494d-88e8-ec91fa83ed17
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A base model reliably completes *The capital of France is* but often gets the birth year of an obscure 18th-century painter wrong. What best explains the difference?
+  choices:
+    - text: The capital is stated thousands of times in its training text, the birth year perhaps a handful of times
+      isCorrect: true
+    - text: Capitals are stored in a special lookup table inside the model
+      isCorrect: false
+    - text: Numbers cannot be learned by next-token prediction
+      isCorrect: false
+    - text: The painter's year was removed by deduplication
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a model learns a fact by being pushed, again and again, to predict it. A fact repeated across thousands of documents gets thousands of pushes; a fact that appears a few times gets a few, competing with everything else. Researchers have reported that models answer questions about an entity more accurately the more often that entity appears in the pretraining data.
+
+    **Step by step**, made-up counts:
+
+    | Fact | Documents stating it | Gradient pushes towards it |
+    | --- | --- | --- |
+    | capital of France | 100,000 | many |
+    | painter's birth year | 3 | few |
+
+    **Why it matters:** this is one root of *hallucination*: for rare facts the model still produces a fluent, confident-sounding year, because it learned the pattern "born in" + a year far better than the specific year.
+
+    **Where you'll meet it again:** *Interpretability, limits and safety* treats hallucination; *Retrieval, tools and agents* shows how to supply rare facts at question time.
+
+    **Why the others are tempting:**
+
+    - Facts live spread across the weights, learned the same way as everything else; there is no separate table.
+    - Numbers are tokens like any other; they are learned when they are frequent.
+    - Deduplication removes repeated copies of the same document, not every mention of a fact.

@@ -1,0 +1,34 @@
+id: f4f2f4b1-dfc9-41c4-a560-9afc36d1f60d
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Asked *What is the notice period for employees?*, a RAG assistant answers wrongly. You print the 5 retrieved chunks: none mentions notice periods, yet the handbook has a section on them. Which change is most likely to fix this?
+  choices:
+    - text: Improve retrieval, for example with hybrid search, better chunking or more retrieved chunks, and check that the section now comes back
+      isCorrect: true
+    - text: Switch to a larger, more capable LLM
+      isCorrect: false
+    - text: Add *Read the sources very carefully* to the prompt
+      isCorrect: false
+    - text: Lower the temperature to 0
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the model never saw the right passage, so nothing on the generation side can make it quote it. The failure happened in search. Fix the search, and measure it on its own: for a set of test questions, is the right chunk in the top 5?
+
+    **Step by step**, the diagnosis:
+
+    1. The answer is wrong.
+    2. The retrieved chunks do not contain the answer.
+    3. So the error is upstream of the model: chunking, embedding or search.
+    4. Likely culprits: the section is phrased differently (*termination*, *resignation*), it was split badly, or it ranks just below the cut-off.
+
+    **Why it matters:** RAG systems have two halves, and each can be tested separately. Measuring retrieval alone, with questions whose right chunk you know, saves much guessing.
+
+    **Why the others are tempting:**
+
+    - A larger model may answer from its general knowledge, which sounds better but is not your handbook's rule.
+    - Careful reading helps when the passage is present; here it is not.
+    - A lower temperature makes the same wrong answer more consistent.
+
+    > 🔙 **Refresher:** a RAG answer can only be as good as the chunks the search put into the prompt.

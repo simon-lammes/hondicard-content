@@ -1,0 +1,23 @@
+id: 3ab241f8-0544-47cf-a8e7-6cf425f5a594
+type: flashcard
+content:
+  front: Why does top-p sampling adapt to how sure the model is, while top-k does not?
+  back: 'Top-p keeps a fixed share of probability, so it keeps few tokens when the distribution is peaked and many when it is flat'
+  explanation: |-
+    **In plain words:** after *The capital of France is*, one token deserves almost all the probability; after *My favourite colour is*, many do. A fixed $k$ keeps the same number of tokens in both cases, too many in the first and too few in the second.
+
+    **Step by step**, two made-up distributions over five tokens, with $k = 3$ and $p = 0.8$:
+
+    | | Peaked | Flat |
+    | --- | --- | --- |
+    | probabilities, sorted | $0.90, 0.04, 0.03, 0.02, 0.01$ | $0.22, 0.21, 0.20, 0.19, 0.18$ |
+    | running sums | $0.90, \ldots$ | $0.22, 0.43, 0.63, 0.82, \ldots$ |
+    | top-k keeps | 3 tokens | 3 tokens |
+    | top-p keeps | 1 token | 4 tokens |
+
+    1. Peaked: *Paris* alone reaches $0.8$, so top-p keeps just it. Top-k with $k = 3$ also lets in two tokens the model gave 4 % and 3 %.
+    2. Flat: top-p needs four tokens to reach $0.8$. Top-k cuts off the fourth and fifth, though they are almost as good as the first.
+
+    **Why it matters:** an LLM's confidence swings from token to token within one answer. A rule measured in probability follows those swings for free.
+
+    **Watch out:** top-p does not rescue a model that is confidently wrong: if it puts $0.9$ on a wrong token, top-p keeps exactly that one.

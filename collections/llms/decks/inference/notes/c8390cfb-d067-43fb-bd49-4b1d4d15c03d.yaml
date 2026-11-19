@@ -1,0 +1,23 @@
+id: c8390cfb-d067-43fb-bd49-4b1d4d15c03d
+type: flashcard
+content:
+  front: Decoding is limited by how fast the weights can be read from memory. Why does serving 32 users in one batch take hardly longer per step than serving one?
+  back: 'The weights are read once per step and used for all 32 users'' tokens'
+  explanation: |-
+    **In plain words:** with one user, each weight is fetched and used once. With 32, the same fetched weight is multiplied by 32 rows, one per user, before it is dropped. The memory traffic for the weights stays the same; only the cheap arithmetic grows.
+
+    **Step by step**, the 7-billion-parameter model from before (14 GB of weights, a GPU reading 2 TB/s and computing $3 \cdot 10^{14}$ operations per second):
+
+    | | 1 user | 32 users |
+    | --- | --- | --- |
+    | weights read per step | 14 GB, 7 ms | 14 GB, 7 ms |
+    | arithmetic per step | $\approx 0.05$ ms | $\approx 1.5$ ms |
+    | the step takes about | 7 ms | 7 ms |
+    | tokens per second, all users together | $\approx 143$ | $\approx 4{,}570$ |
+
+    1. Arithmetic grows 32-fold, but 1.5 ms is still less than the 7 ms of reading, so reading still sets the pace.
+    2. Only past roughly 150 users would the arithmetic take longer than the reading.
+
+    **Why it matters:** this is why hosted LLMs are far cheaper per token than running a model for one person. Servers keep the batch full by adding and removing requests at every step, which is called *continuous batching*.
+
+    **Watch out:** each user's KV cache must also be read at every step, and it is different for every user. Long conversations make batching less of a free lunch.

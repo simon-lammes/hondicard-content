@@ -1,0 +1,37 @@
+id: 06417ed6-950a-45b3-a144-fa4df9651e4a
+type: quiz
+stage: mastery
+content:
+  question: |-
+    The weights $(0.5, -1.27, 0.03)$ quantize to 8 bits with absmax scale $0.01$ and lose nothing. A fourth weight $12.7$ joins the same group. What happens to the small weights?
+  choices:
+    - text: The scale grows to $0.1$; $0.03$ rounds to $0$ and $0.5$ keeps only 5 steps
+      isCorrect: true
+    - text: Nothing; only the outlier is rounded more coarsely
+      isCorrect: false
+    - text: The outlier is clipped to $1.27$, and the others stay exact
+      isCorrect: false
+    - text: The group needs 16 bits from now on
+      isCorrect: false
+  explanation: |-
+    **In plain words:** one shared scale must stretch from $-127$ to $127$ steps over the largest weight. A single large weight makes every step ten times wider, and small weights fall into the first few steps or round to zero.
+
+    **Step by step:**
+
+    | Weight | Scale $0.01$: stored | Scale $0.1$: stored | Back with scale $0.1$ |
+    | --- | --- | --- | --- |
+    | $0.5$ | $50$ | $5$ | $0.5$ |
+    | $-1.27$ | $-127$ | $-13$ | $-1.3$ |
+    | $0.03$ | $3$ | $0$ | $0$ |
+    | $12.7$ | | $127$ | $12.7$ |
+
+    1. New scale: $12.7 / 127 = 0.1$.
+    2. $0.03 / 0.1 = 0.3$ rounds to $0$: the weight is gone.
+
+    **Why it matters:** large models have a few such outlier values, in their weights and especially in their activations, and researchers found that they matter a lot for quality. Hence smaller groups with their own scales, and methods that handle outliers separately.
+
+    **Why the others are tempting:**
+
+    - The outlier is the one value stored exactly; its scale is what hurts the rest.
+    - Clipping is a real option, but absmax does not clip, and clipping an important outlier hurts too.
+    - The format stays 8 bits; only the scale changes.

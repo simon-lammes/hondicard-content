@@ -1,0 +1,33 @@
+id: dfd5967c-68a8-4e8f-a715-e72ce5eba8fb
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A base model gets a few-shot prompt of `Q: … A: …` pairs ending in `A:`. It answers correctly, then keeps writing a new `Q:` and another answer, again and again. What is the standard fix?
+  choices:
+    - text: Stop generation when the model writes the start of a new question, such as a newline followed by `Q:`
+      isCorrect: true
+    - text: Lower the temperature to 0, so the model stops after the answer
+      isCorrect: false
+    - text: Add *Answer only this question* at the end of the prompt
+      isCorrect: false
+    - text: Remove the few-shot examples, since they cause the repetition
+      isCorrect: false
+  explanation: |-
+    **In plain words:** the model is continuing a document of question–answer pairs, and the next thing such a document holds is another pair. The model has no reason to stop, so the program must: a *stop sequence* ends generation as soon as a given string appears.
+
+    **Step by step:**
+
+    1. The prompt ends with `A:`; the model writes the answer.
+    2. Its next likely tokens are a newline and `Q:`, the pattern of every example.
+    3. With the stop sequence set to a newline plus `Q:`, the program halts there and cuts the stop string off.
+
+    **Why it matters:** chat models are trained to end their reply with an end-of-turn token. A base model stops only at an end-of-text token or a length limit, unless you give it a stop sequence.
+
+    **Why the others are tempting:**
+
+    - Greedy decoding makes the continuation deterministic, not shorter: the likeliest next token is still `Q:`.
+    - A base model treats the added line as more document text; it was never trained to follow such instructions.
+    - Without examples, a base model loses the format that made it answer at all.
+
+    > 🔙 **Refresher:** a base model continues text as a document would; it has learned no notion of "my turn is over".

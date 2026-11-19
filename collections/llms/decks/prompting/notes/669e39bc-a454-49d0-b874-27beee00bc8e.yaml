@@ -1,0 +1,22 @@
+id: 669e39bc-a454-49d0-b874-27beee00bc8e
+type: flashcard
+content:
+  front: Given *What is the capital of France?*, a base model (pretrained only) may reply with more quiz questions. Why, and how do you prompt it instead?
+  back: 'It continues the text as a document would; write the start of a document whose natural continuation is the answer'
+  explanation: |-
+    **In plain words:** a base model has learned what text on the web tends to look like next. A lone question is often followed by more questions, in a quiz or a list of FAQs. It is not refusing to answer; it does not know it was asked.
+
+    **Step by step**, two prompts for the same base model:
+
+    | Prompt | Likely continuation |
+    | --- | --- |
+    | *What is the capital of France?* | *What is the capital of Spain? What is…* |
+    | *Q: What is the capital of Germany?* (newline) *A: Berlin* (newline) *Q: What is the capital of France?* (newline) *A:* | *Paris* |
+
+    The second prompt looks like a page of questions *with* answers, and it ends exactly where an answer must start.
+
+    **Why it matters:** chat models follow questions directly only because post-training taught them to. Prompting a base model is the purest form of conditioning: you set up a document and let it be completed.
+
+    **Where you'll meet it again:** *Instruction tuning and alignment* covers the training that turns a base model into an assistant; a mastery note here shows how to stop a base model once it has answered.
+
+    > 🔙 **Refresher:** a base model was trained only to predict the next token of ordinary text.

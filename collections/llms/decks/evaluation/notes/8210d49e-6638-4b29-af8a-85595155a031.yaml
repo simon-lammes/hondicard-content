@@ -1,0 +1,38 @@
+id: 8210d49e-6638-4b29-af8a-85595155a031
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An arena turns pairwise votes into model ratings; RLHF turns pairwise human preferences into a reward model. What do the two have in common?
+  choices:
+    - text: 'Both fit a strength per item so that the chance of winning depends only on the difference of strengths'
+      isCorrect: true
+    - text: 'Both are trained by next-token prediction on the winning answers'
+      isCorrect: false
+    - text: 'Both need people to give each answer a score from 1 to 10'
+      isCorrect: false
+    - text: 'Nothing: ratings are counts of wins, while a reward model is a neural network'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** both use the *Bradley–Terry* model of comparisons. Give every competitor a strength; predict "A beats B" from strength of A minus strength of B; fit the strengths to the observed wins. The arena gives each *model* a strength. A reward model computes a strength for each *answer*, with a network, so that it works for answers it has never seen.
+
+    **Say it:** $\sigma(r_A - r_B)$ is "sigma of r A minus r B".
+
+    **Step by step**, side by side:
+
+    | | Arena | Reward model |
+    | --- | --- | --- |
+    | competitors | models | individual answers |
+    | strength | rating $R$ | score $r(x, y)$ |
+    | win chance | $1 / (1 + 10^{(R_B - R_A)/400})$ | $\sigma(r_A - r_B)$ |
+    | fitted by | matching win rates over votes | minimising $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ |
+
+    The two win-chance formulas are the same curve with a different scale: base 10 and 400 points instead of base $e$.
+
+    **Why the others are tempting:**
+
+    - Next-token training is how SFT works, not how preferences are fitted.
+    - Neither needs absolute scores; that is the point of comparisons.
+    - Ratings are not raw win counts: beating strong models counts for more.
+
+    > 🔙 **Refresher:** the sigmoid is $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, and $\log$ is the natural log.

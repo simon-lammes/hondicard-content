@@ -1,0 +1,25 @@
+id: b4383b67-87e3-4ce3-b243-04a20cd9dfba
+type: flashcard
+content:
+  front: |-
+    An LLM judge can grade one answer on its own against a rubric, or pick the better of two answers. What are these two setups called?
+  back: '*Pointwise* (single-answer) grading and *pairwise* comparison'
+  explanation: |-
+    **In plain words:** pointwise is "mark this essay out of 10"; pairwise is "which of these two essays is better?". Each has its uses.
+
+    **Say it:** $\frac{m(m-1)}{2}$ is "m times m minus one, over two".
+
+    **Step by step:**
+
+    | | Pointwise | Pairwise |
+    | --- | --- | --- |
+    | judge sees | one answer, a rubric | two answers to the same prompt |
+    | outputs | a score, such as 1 to 10 | A, B or tie |
+    | good for | tracking one system over time; absolute checks such as "is it correct?" | deciding between two versions |
+    | weakness | scores drift and bunch up, such as giving everything 7 or 8 | the order the answers are shown in can sway it |
+
+    **Why it matters:** people find comparing easier than scoring, and many practitioners find pairwise verdicts from LLM judges more stable too. But comparing every pair of $m$ systems takes $\frac{m(m-1)}{2}$ comparisons per prompt, while pointwise grading needs only $m$.
+
+    **Watch out:** a pointwise judge needs a concrete rubric. "Rate helpfulness 1 to 10" leaves the scale to the judge's whims; "1 = wrong answer, 5 = correct with a source" does not.
+
+    **Where you'll meet it again:** the reward models of *Instruction tuning and alignment* are pointwise scorers trained from pairwise human data.

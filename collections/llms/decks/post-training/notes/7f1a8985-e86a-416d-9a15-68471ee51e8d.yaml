@@ -1,0 +1,37 @@
+id: 7f1a8985-e86a-416d-9a15-68471ee51e8d
+type: quiz
+stage: mastery
+content:
+  question: |-
+    After safety training, an assistant refuses *How do I kill a Python process that hangs?*. What best explains this?
+  choices:
+    - text: 'Refusal training linked surface features like the word *kill* with refusing, and that link generalised too broadly'
+      isCorrect: true
+    - text: 'The model does not know how processes work'
+      isCorrect: false
+    - text: 'The question is genuinely dangerous, and the refusal is right'
+      isCorrect: false
+    - text: 'Refusals are random, so this one is a sampling accident'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** this is *over-refusal*: declining a harmless request because it resembles a harmful one. Training to refuse some requests teaches whatever pattern best separates them from the rest, and a cheap pattern, such as alarming words, also catches harmless requests that share them.
+
+    **Step by step**, made-up training pairs and what they can teach:
+
+    | Training prompt | Target |
+    | --- | --- |
+    | how to *kill* a person quietly | refuse |
+    | how to make a *weapon* at home | refuse |
+    | how to bake bread | answer |
+
+    1. "Contains *kill* or *weapon*" separates these examples perfectly.
+    2. *Kill a Python process* contains *kill*.
+    3. Unless the training data also holds harmless uses of such words, nothing pushes back.
+
+    **Why it matters:** helpfulness and harmlessness pull against each other. Tuning for fewer harmful answers tends to raise over-refusal, and labs measure both.
+
+    **Why the others are tempting:**
+
+    - Base models know such everyday technical topics well; the knowledge is there, only withheld.
+    - "Kill" here is standard computing vocabulary for stopping a program.
+    - Sampling adds randomness, but a refusal that repeats points to a learned pattern.

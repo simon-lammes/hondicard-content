@@ -1,0 +1,23 @@
+id: 1a5a7794-f986-4c4e-9124-91fb2af32ec5
+type: flashcard
+content:
+  front: A document is cut into chunks of 300 tokens. One important sentence runs from token 290 to token 310. Which chunk holds the whole sentence without overlap, and which with an overlap of 50 tokens?
+  back: 'Without overlap, none; with it, the chunk from token 250 to 550'
+  explanation: |-
+    **In plain words:** fixed cuts fall wherever they fall, sometimes right through a sentence. With overlap, each chunk starts a little before the previous one ended, so text near a boundary appears whole in at least one chunk.
+
+    **Step by step:**
+
+    | Chunks | Chunk 1 | Chunk 2 | Chunk 3 |
+    | --- | --- | --- | --- |
+    | no overlap, step 300 | tokens 0 to 300 | 300 to 600 | 600 to 900 |
+    | overlap 50, step 250 | tokens 0 to 300 | 250 to 550 | 500 to 800 |
+
+    1. Without overlap, tokens 290 to 300 sit in chunk 1 and tokens 300 to 310 in chunk 2. Neither vector contains the whole sentence.
+    2. With overlap, chunk 2 starts at 250, so tokens 290 to 310 lie inside it.
+
+    **Why it matters:** a split sentence is half-represented in two vectors, and a question about it may match neither strongly.
+
+    **Watch out:** overlap is not free. With a step of 250 instead of 300, a document needs about $300 / 250 = 1.2$ times as many chunks, and the same text may be retrieved twice, taking up room in the prompt. Splitting at sentence or paragraph boundaries avoids many cut sentences in the first place.
+
+    > 🔙 **Refresher:** in RAG, each chunk gets one vector, and only whole chunks are retrieved.

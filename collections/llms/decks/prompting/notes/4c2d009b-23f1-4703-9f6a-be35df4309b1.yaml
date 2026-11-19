@@ -1,0 +1,34 @@
+id: 4c2d009b-23f1-4703-9f6a-be35df4309b1
+type: quiz
+stage: mastery
+content:
+  question: |-
+    An application extracts `{"invoice_number": <string>, "total": <number>}` from documents, using constrained decoding. A user uploads a photo of a cat. What is the most likely result?
+  choices:
+    - text: Valid JSON with a made-up invoice number and total
+      isCorrect: true
+    - text: An error, because constrained decoding detects that the document is no invoice
+      isCorrect: false
+    - text: Empty fields, because the model has nothing to extract
+      isCorrect: false
+    - text: Invalid JSON, because the model refuses to answer
+      isCorrect: false
+  explanation: |-
+    **In plain words:** constrained decoding guarantees the *shape* of the output, not its truth. At every step, only tokens that keep the JSON valid are allowed, and both fields are required. So the model must write *some* string and *some* number, even when the honest answer is "there is none".
+
+    **Step by step:**
+
+    1. The model would like to write something like *This is not an invoice*.
+    2. The mask allows only `{` first, then the field name, then a string.
+    3. Among the allowed tokens, the model picks the likeliest: a plausible-looking invoice number.
+    4. The same happens for `total`. A program receives valid JSON and has no reason to doubt it.
+
+    **Why it matters:** design the schema so that "not found" can be said: make fields optional, allow `null`, or add a field such as `"is_invoice": true/false`. Then check it in code.
+
+    **Why the others are tempting:**
+
+    - The mask knows the grammar, not the document; it cannot detect anything about the content.
+    - Empty fields would need the schema to allow them; a required number cannot be empty.
+    - A refusal in prose is exactly the kind of text the mask rules out.
+
+    > 🔙 **Refresher:** constrained decoding sets the logits of every token that would break the format to $-\infty$ before sampling.

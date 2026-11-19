@@ -1,0 +1,32 @@
+id: fa104e3a-411b-4a2b-aa3c-0e960430787c
+type: quiz
+stage: warmUp
+content:
+  question: You have a fixed compute budget for training. To get the lowest loss, how should you spend it?
+  choices:
+    - text: Grow the model and the data together, in balance
+      isCorrect: true
+    - text: Build the biggest model the budget allows, even if it sees few tokens
+      isCorrect: false
+    - text: Train a small model on as many tokens as the budget allows
+      isCorrect: false
+    - text: It does not matter, as long as the compute is the same
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a huge model that sees few tokens has the capacity to learn a lot but too little to learn it from. A tiny model fed endless tokens has plenty to learn from but no room to store it. The loss is lowest somewhere in between.
+
+    **Step by step**, made-up splits of one budget $C \approx 6ND$, where $N$ is the number of parameters and $D$ the number of tokens:
+
+    | Split | Parameters $N$ | Tokens $D$ | Outcome |
+    | --- | --- | --- | --- |
+    | all model | very large | very few | undertrained |
+    | balanced | medium | medium | lowest loss |
+    | all data | very small | very many | too small to use them |
+
+    **Why it matters:** the best split was the main finding of the Chinchilla paper (Hoffmann et al., 2022), and the core of this deck works it out with numbers.
+
+    **Why the others are tempting:**
+
+    - "Biggest model" was close to common practice before 2022, and those models were undertrained.
+    - "Most tokens" sounds data-hungry and sensible, but the small model's capacity runs out.
+    - Equal compute, unequal loss: the split matters a lot.

@@ -1,0 +1,36 @@
+id: ff2520f0-18a7-40b6-8c90-2c519181788b
+type: quiz
+stage: mastery
+content:
+  question: |-
+    Run A trains a model with 2 billion parameters on 100 billion tokens. Run B trains a model with 1 billion parameters on 200 billion tokens. How do their training compute budgets compare?
+  choices:
+    - text: They are the same, about $1.2 \times 10^{21}$ FLOP each
+      isCorrect: true
+    - text: A needs twice as much, because its model is twice as big
+      isCorrect: false
+    - text: B needs twice as much, because it reads twice as many tokens
+      isCorrect: false
+    - text: A needs four times as much, because compute grows with the square of the model size
+      isCorrect: false
+  explanation: |-
+    **In plain words:** compute depends on the product $N \cdot D$, not on either factor alone. Halving one and doubling the other leaves the product unchanged.
+
+    **Say it:** $C \approx 6ND$ is "C is approximately six N D".
+
+    **Step by step:**
+
+    | Run | $N$ | $D$ | $6ND$ |
+    | --- | --- | --- | --- |
+    | A | $2 \cdot 10^{9}$ | $10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}$ |
+    | B | $10^{9}$ | $2 \cdot 10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}$ |
+
+    **Why it matters:** for a fixed budget, model size and data trade off one for one. Which split gives the lower loss is not obvious, and it is the central question of *Scaling laws*.
+
+    **Watch out:** equal training compute is not equal cost overall. A's model is twice as big, so every token it later generates costs twice as much.
+
+    **Why the others are tempting:**
+
+    - "A is bigger" forgets that A also reads half as many tokens.
+    - "B reads more" forgets that each of its tokens passes through half as many parameters.
+    - The square of the model size appears in the parameter count of a layer, $d_{\text{model}}^2$, but here $N$ already is the parameter count.

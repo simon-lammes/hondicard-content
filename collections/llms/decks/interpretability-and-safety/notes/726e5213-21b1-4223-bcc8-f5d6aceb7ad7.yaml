@@ -1,0 +1,34 @@
+id: 726e5213-21b1-4223-bcc8-f5d6aceb7ad7
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A probe reads "the sentence is negated" from layer 12 with 95 % accuracy. Which experiment best tests whether the model *uses* that information to produce its answers?
+  choices:
+    - text: 'Remove or flip that direction in the layer-12 activations and check whether the outputs change as negation would predict'
+      isCorrect: true
+    - text: 'Train a bigger probe and see if it reaches 99 %'
+      isCorrect: false
+    - text: 'Probe every other layer too and find the most accurate one'
+      isCorrect: false
+    - text: 'Show the attention map of layer 12 on negated sentences'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** a probe finds that information is *present*; only an *intervention* shows it is *used*. Change the thing, and see whether the behaviour changes. This is the difference between correlation and cause.
+
+    **Step by step**, an intervention experiment:
+
+    1. Take *The film was not good*, whose sentiment the model reads as negative.
+    2. At layer 12, remove the activation's component along the probe's "negated" direction, or add the opposite.
+    3. Run the rest of the model.
+    4. If the model now treats the sentence as positive, the direction played a causal part. If nothing changes, the model may compute negation another way, and the probe only found a by-product.
+
+    Such edits are called *ablation* (removing) and *steering* or *patching* (replacing).
+
+    **Why the others are tempting:**
+
+    - A better probe still only shows the information can be read, by the probe.
+    - Comparing layers locates information; it does not test use.
+    - Attention maps show where a head reads, not whether a feature matters.
+
+    > 🔙 **Refresher:** a linear probe is a small classifier trained on a model's activations to predict some property.

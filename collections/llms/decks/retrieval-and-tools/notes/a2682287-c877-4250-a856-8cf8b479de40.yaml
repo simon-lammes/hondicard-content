@@ -1,0 +1,23 @@
+id: a2682287-c877-4250-a856-8cf8b479de40
+type: flashcard
+stage: warmUp
+content:
+  front: An LLM can only produce text. How can it nevertheless look up today's weather?
+  back: 'It writes a request in an agreed format; the application runs it and puts the result back into the context'
+  explanation: |-
+    **In plain words:** the model never touches the internet itself. It writes a piece of structured text that means "please call the weather service for Paris". The surrounding program recognises that text, makes the real call, and pastes the answer into the conversation. The model then continues, now with the weather in its context, much like a manager who writes a request and gets a report back from an assistant.
+
+    **Where the analogy breaks:** a manager can check whether the work was done. The model has no idea whether its request was carried out until the result appears in its context, and it will continue just as fluently if the program sends back something wrong.
+
+    **Step by step:**
+
+    | Turn | Written by | Content |
+    | --- | --- | --- |
+    | 1 | user | *Do I need an umbrella in Paris today?* |
+    | 2 | model | a tool call: `get_weather`, with `city` = `Paris` |
+    | 3 | program | runs it and adds the result: rain, 14 °C |
+    | 4 | model | *Yes, rain is expected, about 14 °C.* |
+
+    **Why it matters:** this simple contract, model writes requests and program carries them out, lets one model search, calculate, query databases and run code, each through a small tool written by a developer.
+
+    > 🔙 **Refresher:** structured output, such as JSON with fixed fields, lets a program read a model's answer reliably.

@@ -1,0 +1,21 @@
+id: 359d8da1-5488-4566-a3ba-b94272553354
+type: flashcard
+content:
+  front: When high-quality text runs short, a run can repeat its data for several epochs. How much is a repeated token worth compared with a fresh one?
+  back: 'For up to about 4 epochs nearly as much; beyond that, less and less'
+  explanation: |-
+    **In plain words:** seeing a text a second time still teaches the model something, but less than new text would. Muennighoff et al. (2023) trained hundreds of models on repeated data and found that, for a fixed compute budget, up to about 4 epochs gave almost the same loss as unique data. With many more repeats, the value of extra compute fell towards nothing.
+
+    **Step by step**, a run that needs 10 trillion tokens:
+
+    | Unique tokens available | Epochs needed | Expected effect |
+    | --- | --- | --- |
+    | 10 trillion | 1 | full value |
+    | 2.5 trillion | 4 | close to full value |
+    | 0.5 trillion | 20 | much of the extra compute wasted |
+
+    **Why it matters:** the stock of good human-written text is finite, and the largest runs use a large part of it. Repetition, better filtering, other languages, code and synthetic data are the main ways teams stretch it, and how far each goes is an open question.
+
+    **Watch out:** "about 4 epochs" is one study's finding for its setup, not a law. Repeating a few small, valuable sources more often is common practice too.
+
+    > 🔙 **Refresher:** an epoch is one full pass over a dataset.
