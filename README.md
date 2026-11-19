@@ -1,7 +1,7 @@
 # Hondicard content
 
 A learning path from school maths to large language models, written as Hondicard notes: 4
-collections, 32 decks, wired into a path so each deck opens once the decks it builds on are learned.
+collections, 30 decks, wired into a path so each deck opens once the decks it builds on are learned.
 `PATH.md` is the map and syllabus, `AGENTS.md` the house style every note follows.
 
 ## Studying it
