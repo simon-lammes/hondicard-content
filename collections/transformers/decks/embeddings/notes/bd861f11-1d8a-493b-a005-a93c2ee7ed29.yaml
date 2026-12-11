@@ -14,18 +14,18 @@ content:
     - text: Gradient descent cannot learn vectors that short
       isCorrect: false
   explanation: |-
-    **In plain words:** tokens differ in many independent ways at once: topic, grammar, tone, language and countless more. Each number in an embedding is room for one more direction of difference. Two numbers squeeze everything onto a flat sheet, where unrelated tokens are forced close together.
+    **In plain words:** tokens differ along dozens of independent dimensions at once—topic, part of speech, singular vs. plural, tense, tone, language, and more. Each number in an embedding adds another independent axis of space; restricting embeddings to $2$ numbers flattens the entire vocabulary onto a 2D sheet, forcing unrelated tokens to crowd into the same neighbourhoods.
 
-    **Step by step**, a sheet with two axes, say "animal" and "food":
+    **Step by step:**
 
-    1. *cat* and *dog* land close together, which is good.
-    2. But *cat* and *cats* (singular or plural), or *dog* and *Hund* (English or German), need further directions to be told apart in a useful way.
-    3. Every new kind of difference wants another direction. Real models use hundreds or thousands of numbers: GPT-2's smallest model has 768 per token, the largest GPT-3 model 12,288.
-
-    **Watch out:** width is not free. Every extra number per token adds $\lvert V \rvert$ ("the size of V", the vocabulary size) parameters to the table, and computation in every later layer.
+    1. **Spend the first two independent directions.** A 2D plane has room for at most two perpendicular axes—say horizontal for "animal vs. food" and vertical for "singular vs. plural". That lets *cat* sit close to *dog* and lets *cat* shift cleanly to *cats*.
+    2. **Try adding another independent distinction.** Now suppose the model also needs consistent directions for English vs. German (*dog* to *Hund*), formality (*kid* to *child*), or sentiment (*great* to *awful*). With no third axis available, every new distinction must reuse the same 2D sheet—forcing unrelated tokens close together.
+    3. **Scale up to hundreds or thousands of dimensions.** Adding coordinates creates room for many independent relationships to coexist without colliding. That is why real language models use much wider embeddings: $768$ numbers per token in GPT-2's smallest model, up to $12{,}288$ in GPT-3's largest ($175$B) model.
 
     **Why the others are tempting:**
 
-    - Two real numbers *can* give 50,000 tokens all different positions. The trouble is that those positions cannot reflect how the tokens relate.
-    - Short vectors are the fast ones to compare, not the slow ones.
-    - Gradient descent works for vectors of any length.
+    - **Two numbers cannot tell 50,000 tokens apart:** it is easy to picture coordinates as a small grid of whole numbers with too few slots. Because embeddings use continuous real numbers, infinitely many distinct points fit on a 2D sheet—the bottleneck is not uniqueness, it is placing points so proximity reflects all the ways tokens relate.
+    - **Two-number vectors would be too slow to compare:** a dot product of length-$d$ vectors takes $d$ multiplications, so $2$-number vectors are the *fastest* to compare, not the slowest.
+    - **Gradient descent cannot learn vectors that short:** gradient descent updates vectors of any length—even $1$ or $2$ parameters—just fine; the limit here is geometric expressiveness, not optimisation.
+
+    **Watch out:** extra dimensions are not free. Every added number per token adds $\lvert V \rvert$ ("the size of $V$", the vocabulary size) parameters to the embedding table and increases computation across every later layer of the model.

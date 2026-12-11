@@ -8,23 +8,21 @@ content:
 
     The probability that $A$ does **not** happen is $P(\text{not } A) =$ {{c3::$1 - P(A)$}}.
   explanation: |-
-    **In plain words:** probabilities share out one unit of certainty among the outcomes. No
-    outcome can get less than nothing or more than everything, and nothing is left over.
+    **In plain words:** probability shares out exactly $1$ full unit of certainty across all possible outcomes of a random trial. That single picture explains all three rules: no outcome gets less than nothing or more than everything, the pieces all sum to $1$, and whatever falls outside $A$ must be the remaining share $1 - P(A)$.
 
-    **Say it:** $P(\text{not } A) = 1 - P(A)$ is "the probability of not A is one minus the
-    probability of A". $0 \le P(A) \le 1$ is "P of A is between zero and one".
+    **Step by step:**
 
-    **Step by step**, rolling a fair die, with $A$ = "rolled a 6":
+    1. **Keep every probability between $0$ and $1$ (gap 1).** Because a probability is a share of total certainty, $0$ represents an impossible event (none of the certainty) and $1$ represents a certain event (all of it). Every event $A$ therefore satisfies:\
+       $0 \le P(A) \le 1$
+    2. **Make all outcomes add up to $1$ (gap 2).** When a random trial runs, *some* outcome in the sample space $\Omega$ (the set of all possible outcomes) must occur, and no two distinct outcomes can occur at once. Their shares therefore account for $100\%$ of certainty with no overlap and nothing left over (where $\sum$ means "add across every outcome"):\
+       $\sum_{\omega \in \Omega} P(\omega) = 1$
+    3. **Split the world into $A$ and $\text{not } A$.** Every outcome either makes $A$ happen or makes $\text{not } A$ happen—never both and never neither. Because those two events are mutually exclusive and cover all outcomes, their probabilities add to $1$:\
+       $P(A) + P(\text{not } A) = 1$
+    4. **Subtract $P(A)$ to get the complement rule (gap 3).** Isolating $P(\text{not } A)$ ("the probability of not $A$") gives the leftover share:\
+       $P(\text{not } A) = 1 - P(A)$
 
-    1. Each of the six outcomes gets $\frac{1}{6}$, which is between 0 and 1.
-    2. Six of them: $6 \cdot \frac{1}{6} = 1$.
-    3. $P(\text{not } 6) = 1 - \frac{1}{6} = \frac{5}{6}$: the five other faces.
+    **Putting it together** (rolling a fair six-sided die, with $A = \text{"rolled a } 6\text{"}$): each of the six faces gets $\frac{1}{6}$ (between $0$ and $1$), all six faces add to $6 \cdot \frac{1}{6} = 1$, and $P(\text{not } 6) = 1 - \frac{1}{6} = \frac{5}{6}$—the five remaining faces.
 
-    **Why it exists:** these three rules are the whole contract. Anything that follows them can be
-    used as a probability, and every formula in this deck is built on them. The complement rule is
-    often the shortcut: "at least one six in two rolls" is easiest as
-    $1 - P(\text{no six in either roll}) = 1 - \frac{5}{6} \cdot \frac{5}{6} = 1 - \frac{25}{36} = \frac{11}{36}$.
+    **Why it exists:** these three rules are the complete contract of probability—every formula in this deck follows from them. The complement rule is also a classic shortcut: computing "at least one $6$ in two independent rolls" directly takes three separate cases, whereas its complement ("no $6$ on either roll") is one step: $1 - \frac{5}{6} \cdot \frac{5}{6} = 1 - \frac{25}{36} = \frac{11}{36}$.
 
-    **Where you'll meet it again:** a neural network's raw output scores break the first two rules:
-    they can be negative and add up to anything. *Softmax* (a later deck) is the step that turns them into
-    numbers that obey the rules.
+    **Where you'll meet it again:** a neural network's raw output scores break the first two rules—they can be negative and add up to anything. *Softmax* (in *Linear models and softmax*) transforms those raw scores specifically so that every value sits between $0$ and $1$ and the whole list sums to $1$.

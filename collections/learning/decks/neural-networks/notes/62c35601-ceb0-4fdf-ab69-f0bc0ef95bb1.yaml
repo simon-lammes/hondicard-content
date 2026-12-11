@@ -4,24 +4,29 @@ content:
   front: How many parameters (weights and biases) does an MLP with layer sizes $2 \to 3 \to 1$ have?
   back: '$13$'
   explanation: |-
-    **In plain words:** count layer by layer. Each layer has one weight for every (input, output) pair and one bias per output. Activation functions have no parameters.
+    **In plain words:** count layer by layer. Each fully connected layer has one learned weight for every (input, output) connection plus one learned bias per output neuron, while activation functions have no parameters at all.
 
-    **Say it:** $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ is "d in times d out, plus d out".
+    **Starting point:**
+
+    - In a fully connected layer from $d_{\text{in}}$ inputs to $d_{\text{out}}$ outputs, each of the $d_{\text{out}}$ neurons connects to all $d_{\text{in}}$ inputs (needing $d_{\text{in}}$ weights) and adds $1$ bias of its own. Across all $d_{\text{out}}$ neurons, that gives a $d_{\text{out}} \times d_{\text{in}}$ weight matrix ($d_{\text{in}} \cdot d_{\text{out}}$ weights) and $d_{\text{out}}$ biases—so $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters per layer.
 
     **Step by step:**
 
-    | Layer | Weights $d_{\text{in}} \cdot d_{\text{out}}$ | Biases $d_{\text{out}}$ | Parameters |
+    1. **Count the first layer ($2 \to 3$).** Each of the $3$ hidden neurons takes $2$ weights (one per input) plus $1$ bias:\
+       $2 \cdot 3 + 3 = 6 + 3 = 9$
+    2. **Check the hidden activation.** An activation such as ReLU applies a fixed rule with no learned numbers, so it contributes $0$ parameters.
+    3. **Count the second layer ($3 \to 1$).** The single output neuron connects to all $3$ hidden neurons ($3$ weights) plus $1$ bias:\
+       $3 \cdot 1 + 1 = 3 + 1 = 4$
+    4. **Sum across all layers.**\
+       $9 + 4 = 13$
+
+    **Putting it together:**
+
+    | Layer | Weights ($d_{\text{in}} \cdot d_{\text{out}}$) | Biases ($d_{\text{out}}$) | Parameters |
     | --- | --- | --- | --- |
     | $2 \to 3$ | $2 \cdot 3 = 6$ | $3$ | $9$ |
-    | ReLU | | | $0$ |
+    | activation (e.g. ReLU) | — | — | $0$ |
     | $3 \to 1$ | $3 \cdot 1 = 3$ | $1$ | $4$ |
-    | **total** | | | **$13$** |
+    | **total** | **$9$** | **$4$** | **$13$** |
 
-    **Reading the formula:**
-
-    - $d_{\text{in}}$: how many numbers go into the layer.
-    - $d_{\text{out}}$: how many neurons it has, so how many numbers come out.
-
-    **Why it matters:** "a 7-billion-parameter model" means exactly this count, done over every layer. The weights grow with the product of the sizes, the biases only with the output size, so the weights dominate in big layers.
-
-    > 🔙 **Refresher:** a layer's weight matrix $W$ has one row per output and one column per input, so $d_{\text{out}} \times d_{\text{in}}$ entries.
+    **Why it matters:** "a 7-billion-parameter model" means this exact count summed across every layer. Because weights grow with the *product* $d_{\text{in}} \cdot d_{\text{out}}$ while biases grow only with $d_{\text{out}}$, the weight matrices dominate in large layers.

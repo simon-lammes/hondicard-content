@@ -5,25 +5,25 @@ content:
   front: Why can one forward pass over a text of 1,024 tokens train a GPT on 1,024 next-token predictions at once, without any of them cheating?
   back: 'The causal mask makes each position''s output depend only on the tokens up to it'
   explanation: |-
-    **In plain words:** with the mask, the output at position $t$ is exactly what the model would compute if the text ended at $t$. So one pass holds 1,024 honest predictions side by side, one for every prefix of the text, computed together in big matrix products instead of in 1,024 separate runs.
+    **In plain words:** to train honestly on all $1{,}024$ next-token predictions in one forward pass, position $t$'s output must be mathematically identical to what the model would compute if the text stopped at position $t$. Because every non-attention layer works on each position independently and attention is causally masked, no information can ever leak backwards from future tokens to earlier ones.
 
-    **Say it:** $\frac{n(n+1)}{2}$ is "n times n plus one, over two".
+    **Step by step:**
 
-    **Step by step**, the separate runs that one pass over *the cat sat on* replaces:
+    1. **Check every position-wise layer.** Token embeddings, position vectors, layer norms, MLPs, and the unembedding head each transform position $t$'s vector using *only* position $t$ itself—they never mix information across positions.
+    2. **Check the one layer that mixes positions: attention.** Attention is the only operation where position $t$ can read other positions. The causal mask sets raw attention scores for all future keys ($j > t$) to $-\infty$, forcing their softmax weights to $0$ so position $t$ attends only to positions $1$ through $t$.
+    3. **Conclude prefix equivalence through the full stack.** By induction across all $n_{\text{layers}}$ transformer blocks, position $t$'s final logits depend strictly on tokens $1$ through $t$—identical to running a separate forward pass on that $t$-token prefix alone, with zero cheating from tokens $t + 1$ onward.
+    4. **Measure the compute savings.** Running $n$ separate prefix passes would process $1 + 2 + \dots + n = \frac{n(n + 1)}{2}$ positions. For $n = 1{,}024$, one combined pass processes just $1{,}024$ positions instead of $524{,}800$—a $512.5\times$ reduction in position work, all packed into dense GPU matrix multiplies:\
+       $\dfrac{1{,}024 \cdot 1{,}025}{2} = 524{,}800\text{ positions}$
 
-    | Separate run | Its input | Same as position |
+    **Putting it together** (how one $4$-token pass over *the cat sat on* replaces $4$ separate prefix passes, processing $4$ positions instead of $1 + 2 + 3 + 4 = 10$):
+
+    | Separate run | Prefix input | Matched by position in one pass |
     | --- | --- | --- |
-    | 1 | *the* | 1 |
-    | 2 | *the cat* | 2 |
-    | 3 | *the cat sat* | 3 |
-    | 4 | *the cat sat on* | 4 |
+    | $1$ | *the* | $1$ |
+    | $2$ | *the cat* | $2$ |
+    | $3$ | *the cat sat* | $3$ |
+    | $4$ | *the cat sat on* | $4$ |
 
-    1. Separate runs would process $1 + 2 + 3 + 4 = 10$ positions; the one pass processes 4.
-    2. For 1,024 tokens: $\frac{1024 \cdot 1025}{2} = 524{,}800$ positions against $1{,}024$.
-    3. Every part of the model respects the prefix: layer norms and MLPs work per position, and attention is masked.
+    **Why it matters:** grading all $n$ positions in parallel—together with having no step-by-step hidden-state recurrence—is why transformers saturate GPUs and train far faster than recurrent networks.
 
-    **Why it matters:** this, and having no step-by-step recurrence, is why transformers train far more efficiently on GPUs than recurrent networks, which must walk through a text one position after another.
-
-    **Watch out:** a single leak, such as a broken mask, lets positions see their answers. The loss then looks wonderful and the model is useless.
-
-    > 🔙 **Refresher:** the causal mask lets each position attend only to itself and to earlier positions.
+    **Watch out:** a single leak anywhere in the pipeline—such as a broken causal mask or an unshifted target tensor—destroys prefix independence, giving a deceptively tiny training loss and a model that cannot generate coherent text.

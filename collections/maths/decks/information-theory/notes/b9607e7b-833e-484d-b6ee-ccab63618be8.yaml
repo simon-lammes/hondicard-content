@@ -15,25 +15,25 @@ content:
     - text: '0.00002'
       isCorrect: false
   explanation: |-
-    **In plain words:** whatever token comes next, the model gave it $\frac{1}{50{,}000}$, so
-    every token costs the same surprise.
+    **In plain words:** when a model gives the exact same probability $\frac{1}{50{,}000}$ to every token in its vocabulary, it does not matter which token actually comes next—every single position costs the exact same surprise, so the average loss per token is simply that surprise.
 
-    **Say it:** $\ln |V|$ is "log of the vocabulary size" or "log of V".
+    **Starting point:**
+
+    - **One-hot cross-entropy loss** at a token position is $-\ln q(y)$ in nats, where $q(y)$ is the probability the model gave the true next token $y$.
+    - **Reciprocal log rule:** $-\ln\!\left(\frac{1}{n}\right) = -\ln(n^{-1}) = \ln n$.
 
     **Step by step:**
 
-    1. Probability of the correct token: $q(y) = \frac{1}{50{,}000} = 0.00002$.
-    2. Loss: $-\ln \frac{1}{50{,}000} = \ln 50{,}000 \approx 10.82$ nats.
+    1. **Find the probability assigned to any true token $y$.** Spreading total probability $1$ evenly over $\lvert V \rvert = 50{,}000$ tokens ("vocabulary size $\lvert V \rvert$") gives every token:\
+       $q(y) = \dfrac{1}{50{,}000} = 0.00002$
+    2. **Compute the loss at a single token position.** Apply $-\ln q(y)$ and rewrite $-\ln \frac{1}{n}$ as $\ln n$ (rounded to two decimals):\
+       $-\ln\!\left(\dfrac{1}{50{,}000}\right) = \ln 50{,}000 \approx 10.82\text{ nats}$
+    3. **Average across the text.** Because every token incurs the exact same loss of $\ln \lvert V \rvert \approx 10.82$ nats, the average cross-entropy loss per token is also about $10.8$ nats.
 
     **Why the others are tempting:**
 
-    - $15.6$ is $\log_2 50{,}000$: the right idea, but in bits.
-    - $4.7$ is $\log_{10} 50{,}000$: the wrong base.
-    - $0.00002$ is the probability, not the loss.
+    - **"About 15.6"** is $\log_2 50{,}000 \approx 15.61$—the right formula for a uniform distribution, but measured in **bits** (base $2$) rather than **nats** (base $e$).
+    - **"About 4.7"** is $\log_{10} 50{,}000 \approx 4.70$—using the base-$10$ logarithm instead of the natural logarithm $\ln$.
+    - **"0.00002"** is the raw probability $\frac{1}{50{,}000}$ itself, before applying $-\ln$ to convert it into a loss.
 
-    **Where you'll meet it again:** a freshly initialised LLM gives nearly equal probabilities to
-    all tokens, so its first losses sit near $\ln |V|$. A starting loss far above that is often a
-    sign of a bug. Every nat below it is something the model has learned.
-
-    > 🔙 **Refresher:** $-\ln \frac{1}{n} = \ln n$, and the uniform distribution over $n$ outcomes
-    > has the maximum entropy $\ln n$.
+    **Where you'll meet it again:** a freshly initialised LLM assigns nearly equal probabilities to all tokens, so its loss at step $0$ of training should sit right near $\ln \lvert V \rvert$ (here $\approx 10.8$ nats). That makes $\ln \lvert V \rvert$ a classic sanity check: a starting loss far above it usually points to a bug, and every nat below it measures real patterns the model has learned.

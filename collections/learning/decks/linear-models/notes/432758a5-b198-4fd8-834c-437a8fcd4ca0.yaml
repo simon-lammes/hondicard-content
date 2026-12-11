@@ -13,13 +13,20 @@ content:
     - text: The distribution gets flatter
       isCorrect: false
   explanation: |-
-    **In plain words:** softmax depends on the *gaps* between logits. Adding a constant leaves the
-    gaps alone; multiplying by 2 doubles every gap, so the leader pulls further ahead.
+    **In plain words:** softmax probabilities are driven by the *gaps* between logits. Adding a constant leaves every gap unchanged, whereas multiplying every logit by $2$ doubles every gap—squaring the winner's probability advantage over every rival and making the distribution sharper.
 
-    **Say it:** $e^{2}$ is "e squared" or "e to the two".
+    **Starting point:** in plain softmax, $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, and exponent rules give $\dfrac{e^a}{e^b} = e^{a - b}$ and $e^{2d} = (e^d)^2$.
 
-    **Step by step**, the logits $(2, 1, 0)$ and their doubles $(4, 2, 0)$, rounded to three
-    decimals:
+    **Step by step** (why doubling every logit sharpens the probabilities):
+
+    1. **Write the probability ratio between any two classes $i$ and $k$ before scaling.** The shared normalising denominator cancels out, leaving an exponential of their gap:\
+       $\dfrac{p_i}{p_k} = \dfrac{e^{z_i}}{e^{z_k}} = e^{z_i - z_k}$
+    2. **Multiply every logit by $2$ and recompute the ratio.** Doubling both logits doubles their gap, which *squares* the exponential ratio:\
+       $\dfrac{p'_i}{p'_k} = e^{2z_i - 2z_k} = \left(e^{z_i - z_k}\right)^2 = \left(\dfrac{p_i}{p_k}\right)^2$
+    3. **Trace what squaring ratios does to the distribution.** Whenever class $i$ is ahead of class $k$, its original ratio $\frac{p_i}{p_k}$ exceeds $1$, so squaring it makes its lead strictly larger. Because all probabilities must still add up to $1$, the top class captures a larger share and the lower-scoring classes shrink (the only exception is when every logit is tied, so every gap is $0$).
+    4. **Connect to temperature.** Multiplying every logit by $2$ is identical to dividing by temperature $T = 0.5$ ($\frac{z_i}{0.5} = 2z_i$), which is a low temperature that sharpens softmax.
+
+    **Putting it together** (logits $(2, 1, 0)$ doubled to $(4, 2, 0)$, rounded to three decimals):
 
     | Class | Logits $(2, 1, 0)$ | Logits $(4, 2, 0)$ |
     | --- | --- | --- |
@@ -27,16 +34,12 @@ content:
     | second | $0.245$ | $0.117$ |
     | third | $0.090$ | $0.016$ |
 
-    1. The gap between the first two logits goes from $1$ to $2$.
-    2. So their probability ratio goes from $e^{1} \approx 2.72$ to $e^{2} \approx 7.39$: squared.
-
-    This is exactly softmax with temperature $T = 0.5$, since dividing by $0.5$ is multiplying by 2.
-
-    **Where you'll meet it again:** attention divides its scores by $\sqrt{d_k}$, a scaling by less
-    than 1, so that its softmax does not become too sharp.
+    The gap between the first two classes doubles from $1$ to $2$, so their probability ratio jumps from $e^1 \approx 2.72$ to $e^2 \approx 7.39$ (its square), lifting class 1 from $0.665$ to $0.867$.
 
     **Why the others are tempting:**
 
-    - "Nothing" mixes up scaling with shifting. Shifting keeps the gaps; scaling changes them.
-    - "Doubles": probabilities must still add up to 1, so they cannot all double.
-    - "Flatter" is what multiplying by a number *between 0 and 1* does, a temperature above 1.
+    - **Nothing, just as when you add a constant:** confuses scaling with shifting. Adding $c$ cancels out because $(z_i + c) - (z_k + c) = z_i - z_k$, whereas multiplying by $2$ changes every gap to $2(z_i - z_k)$.
+    - **Every probability doubles:** impossible because probabilities must always sum to $1$; doubling every entry would force the sum to $2$.
+    - **The distribution gets flatter:** that happens when you multiply every logit by a positive factor *smaller than $1$* (equivalent to temperature $T > 1$), which compresses the gaps instead of stretching them.
+
+    **Where you'll meet it again:** self-attention divides its dot-product scores by $\sqrt{d_k}$—scaling by a factor below $1$—specifically to keep its softmax from becoming too sharp.

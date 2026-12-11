@@ -7,23 +7,18 @@ content:
     neural networks that way?
   back: 'Their equations are far too large and tangled to solve directly'
   explanation: |-
-    **In plain words:** for a tiny function you can solve "slope = 0" by hand. A neural network
-    gives you one such equation per parameter, millions or billions of them, all tangled together
-    and full of non-linear functions. There is no formula for the answer.
+    **In plain words:** setting the derivative to zero only finds a minimum when you can solve the resulting equation by algebra. A neural network produces millions or billions of simultaneous, curved equations that are hopelessly tangled together—no closed-form formula can solve them directly.
 
-    **Step by step**, the school way on a small example $L(\theta) = (\theta - 3)^2$:
+    **Starting point:**
 
-    1. Derivative: $L'(\theta) = 2(\theta - 3)$.
-    2. Set it to zero: $2(\theta - 3) = 0$.
-    3. Solve: $\theta = 3$, where the loss is $0$.
+    - At any smooth minimum of a function, the curve levels off horizontally before turning back up, so its slope (derivative) is $0$. With many parameters $\theta$ ("theta"), every partial derivative must vanish at once: $\nabla L(\theta) = \mathbf{0}$.
 
-    **Say it:** $L'(\theta)$ is "L prime of theta", the derivative of the loss.
+    **Why school calculus works on tiny functions—and fails on neural networks:**
 
-    **Why gradient descent instead:** it never solves anything. It only needs the slope at the
-    current point, which backpropagation computes efficiently, and moves a little downhill. That
-    works for any model whose loss has a gradient.
+    - **A simple 1D example solves cleanly.** For $L(\theta) = (\theta - 3)^2$, the derivative $L'(\theta)$ ("$L$ prime of theta") is $2(\theta - 3)$ by the power and chain rules. Setting $2(\theta - 3) = 0$ immediately isolates $\theta = 3$, where $L(3) = 0$.
+    - **Neural networks produce billions of tangled, non-linear equations.** Each parameter passes through layers of multiplications and curved (non-linear) functions, interacting with millions of other parameters across millions of training examples. Even a tiny curved equation like $\theta + e^\theta = 0$ has no algebraic formula for $\theta$—let alone a billion coupled ones.
+    - **Zero slope does not even guarantee a minimum.** Peaks (maxima) and saddle points also have $\nabla L(\theta) = \mathbf{0}$, so solving for zero gradient would still mix good valleys with bad flat spots.
 
-    **Watch out:** some simple models, such as linear regression with squared error, *do* have a
-    formula for the best parameters. Neural networks do not.
+    **Why gradient descent works instead:** gradient descent never tries to *solve* $\nabla L(\theta) = \mathbf{0}$ in one shot. It only needs to *evaluate* the slope at the current parameters—which the chain rule (*backpropagation* in neural networks) computes efficiently—and step slightly downhill, repeating until the loss stops falling.
 
-    > 🔙 **Refresher:** at a minimum, the slope (the derivative) is zero.
+    **Watch out:** a few simple models, such as ordinary linear regression with squared error, *do* produce clean linear equations that have a direct algebraic formula for the best parameters. Even for those models, once datasets get huge, iterative gradient descent is often faster and uses far less memory than solving the system all at once.

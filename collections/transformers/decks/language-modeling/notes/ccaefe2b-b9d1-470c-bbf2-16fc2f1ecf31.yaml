@@ -11,26 +11,27 @@ content:
     What are `inputs` and `targets`?
   back: '`[[5, 9, 2]]` and `[[9, 2, 7]]`'
   explanation: |-
-    **In plain words:** at every position the model should predict the token that comes *next*. Shifting the text by one lines each input token up with its own next token, so a single text becomes a training example at every position.
+    **In plain words:** under teacher forcing, each position in the input sequence must predict the token one step ahead in the same text. Dropping the last token for `inputs` and dropping the first token for `targets` shifts the sequence by $1$ so every input position lines up directly with its true next token.
 
-    **Say it:** `ids[:, :-1]` is "ids, all rows, all but the last column". `ids[:, 1:]` is "ids, all rows, from column one on".
+    **Starting point:**
+
+    - `ids` is a 2D tensor (grid of numbers) of token IDs with shape `(batch, seq)`—one row per text, one column per position. Here `[[5, 9, 2, 7]]` has $1$ text and $4$ tokens, so its shape is `(1, 4)`.
+    - In Python and PyTorch 2D slicing `tensor[rows, cols]`, `:` keeps all entries along that axis, `:-1` ("all but the last") drops the final column, and `1:` ("from index 1 on") drops column `0`.
 
     **Step by step:**
 
-    | Position | Model may use the inputs | Target |
+    1. **Slice `inputs = ids[:, :-1]` by dropping the last token.** Keeping every row and every column except the last removes `7` (which has no next token after it to predict), producing `[[5, 9, 2]]` of shape `(1, 3)`.
+    2. **Slice `targets = ids[:, 1:]` by dropping the first token.** Keeping every row from column `1` onward removes `5` (which has no earlier token inside `ids` to predict it from), producing `[[9, 2, 7]]` of shape `(1, 3)`.
+    3. **Verify how each column pairs context with target.** At column $t$, a causal model may read `inputs` at positions $0$ through $t$, and its label is `targets` at column $t$—which is the token from column $t + 1$ of the original `ids`.
+
+    **Putting it together** ($4$ tokens yield $4 - 1 = 3$ training pairs, shape `(batch, seq - 1)` = `(1, 3)`):
+
+    | Position $t$ | Input tokens model may see | Target (`targets[:, t]`) |
     | --- | --- | --- |
-    | 0 | 5 | 9 |
-    | 1 | 5, 9 | 2 |
-    | 2 | 5, 9, 2 | 7 |
+    | 0 | `5` | `9` |
+    | 1 | `5, 9` | `2` |
+    | 2 | `5, 9, 2` | `7` |
 
-    1. 4 tokens give 3 pairs: the last token has nothing after it to predict, and the first is never a target.
-    2. Both tensors have shape `(1, 3)`, that is `(batch, seq - 1)`.
+    **Why it matters:** raw text provides its own supervision—every next token is the label for the prefix before it—so two lines of slicing turn any batch of texts of length $n$ into $n - 1$ training examples per text.
 
-    **Reading the code:**
-
-    - `:` in the first place keeps every text of the batch.
-    - `:-1` drops the last token; `1:` drops the first.
-
-    **Watch out:** position $t$ may use the inputs up to and including position $t$, but never its own target, which is the *next* input. Letting it see that would make the task trivial.
-
-    > 🔙 **Refresher:** text supplies its own labels: each next token is the right answer for the text before it.
+    **Watch out:** position $t$ may read `inputs` up to and including column $t$, but must never peek at `targets` at column $t$ (which is `inputs` at column $t + 1$). Letting future tokens leak into position $t$ makes the prediction trivial and breaks training.

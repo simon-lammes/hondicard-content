@@ -6,27 +6,29 @@ content:
 
     The mean $\mu$ and the variance $\sigma^2$ are taken {{c2::over the $d$ entries of that one vector}}.
   explanation: |-
-    **In plain words:** take each token's vector on its own, centre it on 0, scale it to a spread
-    of 1, then let two learned vectors stretch and shift every entry to whatever suits the next
-    layer.
+    **In plain words:** layer norm takes a single feature vector $\mathbf{x}$ completely on its own, centres its entries around $0$ and rescales their spread to $1$, then lets two learned vectors stretch and shift each feature coordinate to whatever range helps the next layer.
 
-    **Say it:** "LN of x equals gamma times x minus mu over the square root of sigma squared plus
-    epsilon, plus beta". $\odot$ is "times, entry by entry".
+    **Step by step**, covering both parts of the definition:
 
-    **Step by step**, $\mathbf{x} = (1, 1, 5, 5)$, with $\boldsymbol{\gamma}$ all ones and
-    $\boldsymbol{\beta}$ all zeros, as at the start of training:
-
-    1. $\mu = (1 + 1 + 5 + 5)/4 = 3$.
-    2. $\mathbf{x} - \mu = (-2, -2, 2, 2)$: $\mu$ is subtracted from every entry.
-    3. $\sigma^2 = (4 + 4 + 4 + 4)/4 = 4$, so $\sqrt{\sigma^2} = 2$.
-    4. Result: $(-1, -1, 1, 1)$. The tiny $\epsilon$ changes it only far behind the decimal point.
+    1. **Compute $\mu$ and $\sigma^2$ across the $d$ entries of $\mathbf{x}$ alone (second gap).** Unlike batch norm—which averages one feature across many examples in a mini-batch—layer norm averages the $d$ entries $x_1, \dots, x_d$ inside this single vector:\
+       $\mu = \dfrac{1}{d}\sum_{i=1}^{d} x_i, \qquad \sigma^2 = \dfrac{1}{d}\sum_{i=1}^{d} (x_i - \mu)^2$
+    2. **Standardise $\mathbf{x}$ to mean $0$ and standard deviation $1$ (first gap).** Subtracting $\mu$ from every entry shifts the vector's average to $0$, and dividing by $\sqrt{\sigma^2 + \epsilon}$ rescales its spread to $1$ while avoiding division by $0$ if all entries happen to match, giving the standardised vector $\hat{\mathbf{x}}$ (here the hat marks the standardised version):\
+       $\hat{\mathbf{x}} = \dfrac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}$
+    3. **Apply a learned per-feature scale and shift.** Multiply the standardised vector $\hat{\mathbf{x}}$ entry by entry ($\odot$, the *elementwise product*) by a learned scale vector $\boldsymbol{\gamma}$ ("gamma") and add a learned shift vector $\boldsymbol{\beta}$ ("beta") so the network is not stuck with mean $0$ and variance $1$ when another scale works better:\
+       $\mathrm{LN}(\mathbf{x}) = \boldsymbol{\gamma} \odot \hat{\mathbf{x}} + \boldsymbol{\beta}$
 
     **Reading the formula:**
 
-    - $\mu$ ("mu"), $\sigma^2$ ("sigma squared"): the mean and variance of the entries of $\mathbf{x}$.
-    - $\epsilon$ ("epsilon"): a tiny number such as $10^{-5}$, so a vector whose entries are all
-      equal does not divide by 0.
-    - $\boldsymbol{\gamma}$, $\boldsymbol{\beta}$: learned vectors of length $d$.
+    - $\mu$ ("mu") and $\sigma^2$ ("sigma squared"): the scalar mean and variance of the $d$ entries inside $\mathbf{x}$.
+    - $\epsilon$ ("epsilon"): a tiny positive constant such as $10^{-5}$ that guards against dividing by $0$ when $\sigma^2 = 0$.
+    - $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$: learned vectors of length $d$, normally initialised to all $1$s and all $0$s so training starts with pure standardisation.
+    - $\odot$: elementwise multiplication—entry $i$ of $\boldsymbol{\gamma}$ scales only entry $i$ of the standardised vector.
 
-    **Where you'll meet it again:** GPT-style transformer blocks apply layer norm to each token's
-    vector before attention and before the MLP. This is called *pre-norm*.
+    **Putting it together** with $\mathbf{x} = (1, 1, 5, 5)$ and initial parameters $\boldsymbol{\gamma} = (1, 1, 1, 1)$, $\boldsymbol{\beta} = (0, 0, 0, 0)$:
+
+    - Mean over the $4$ entries: $\mu = \dfrac{1 + 1 + 5 + 5}{4} = 3$.
+    - Centred vector: $\mathbf{x} - \mu = (-2, -2, 2, 2)$.
+    - Variance and std: $\sigma^2 = \dfrac{4 + 4 + 4 + 4}{4} = 4$, so $\sqrt{\sigma^2} = 2$.
+    - Standardised output: $(-1, -1, 1, 1)$ (the tiny $\epsilon$ shifts it only in distant decimal places).
+
+    **Where you'll meet it again:** GPT-style transformer blocks apply layer norm to each position's vector right before attention and right before the MLP—an arrangement called *pre-norm*. Because $\mu$ and $\sigma^2$ come only from that one vector, layer norm behaves identically during training and single-example generation.

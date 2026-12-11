@@ -7,26 +7,22 @@ content:
     instead of $f(\mathbf{x})$. What does the layer $f$ now have to learn?
   back: 'Only a correction to its input'
   explanation: |-
-    **In plain words:** without the shortcut, every layer must rebuild the whole signal from
-    scratch. With it, the input passes through untouched and the layer only adds what should
-    change, like editing a draft instead of rewriting it.
+    **In plain words:** without a shortcut, every layer has to rebuild the entire representation from scratch. Adding the input vector $\mathbf{x}$ (bold because it is a list of numbers) straight onto the layer's output lets the incoming signal flow through untouched, so $f(\mathbf{x})$ only needs to supply what should *change*—like marking edits on a draft instead of rewriting the whole page.
 
-    **Where the analogy breaks:** a draft usually gets one editor. In a deep network, dozens of
-    blocks each add their own correction to the same running vector, one after another.
+    **Step by step:**
 
-    **Say it:** $\mathbf{x} + f(\mathbf{x})$ is "x plus f of x". $\mathbf{x}$ is bold because it is
-    a vector, a list of numbers.
+    1. **Solve for what $f(\mathbf{x})$ needs to produce.** Suppose the ideal output for this block is the vector $\mathbf{y}$. A plain layer has to learn the entire target $f(\mathbf{x}) = \mathbf{y}$, whereas a residual block outputs $\mathbf{x} + f(\mathbf{x}) = \mathbf{y}$; subtracting $\mathbf{x}$ from both sides gives:\
+       $f(\mathbf{x}) = \mathbf{y} - \mathbf{x}$
+    2. **See why leaving the input alone becomes effortless.** That difference $\mathbf{y} - \mathbf{x}$ is the *residual*—the leftover correction. Whenever a block should pass its input through mostly unchanged ($\mathbf{y} \approx \mathbf{x}$), $f$ only needs to output $\mathbf{0}$, which small weights near $0$ give almost for free; a plain non-linear layer has to coordinate its weights carefully just to copy its own input.
 
-    **Step by step**, with the input $\mathbf{x} = (2, 5)$ and the wanted output $(2, 6)$:
+    **Putting it together:** suppose the incoming vector is $\mathbf{x} = (2, 5)$ and the desired output is $\mathbf{y} = (2, 6)$.
 
-    1. A plain layer must produce all of $(2, 6)$ itself.
-    2. A residual block only needs $f(\mathbf{x}) = (0, 1)$, because $(2, 5) + (0, 1) = (2, 6)$.
-    3. If nothing should change, $f$ outputs $(0, 0)$, which weights near zero give almost for
-       free. A plain layer would have to learn to copy its input exactly, which is surprisingly
-       hard to find from random weights.
+    - A plain layer has to construct all of $(2, 6)$ from scratch.
+    - A residual block only needs $f(\mathbf{x}) = (2, 6) - (2, 5) = (0, 1)$, because $(2, 5) + (0, 1) = (2, 6)$.
+    - If nothing should change ($\mathbf{y} = (2, 5)$), the layer simply outputs $f(\mathbf{x}) = (0, 0)$.
 
-    **Why it exists:** before residual connections, stacking more plain layers often made training
-    worse. With them, networks of a hundred layers and more became trainable.
+    **Where the analogy breaks:** a draft usually gets edited once, whereas in a deep network dozens of blocks each add their own small correction onto the same running vector, one after another.
 
-    **Where you'll meet it again:** every transformer block has two residual connections. The
-    running sum they carry from block to block is called the *residual stream*.
+    **Why it exists:** before residual connections (introduced with ResNets in 2015), stacking too many plain layers actually made training loss *worse* because gradients degraded and identity mappings were hard to learn. Residual shortcuts carry gradients cleanly across layers, letting networks of $100+$ layers train reliably.
+
+    **Where you'll meet it again:** every transformer block uses two residual connections (around attention and around the MLP). The running sum of vectors carried from block to block is called the *residual stream*.

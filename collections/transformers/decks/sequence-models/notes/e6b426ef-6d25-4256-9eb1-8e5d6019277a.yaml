@@ -4,21 +4,23 @@ content:
   front: An RNN reads a 10-token text, then a 1,000-token text. How many hidden-to-hidden weight matrices $W_h$ does it use for each?
   back: 'One, the same for both'
   explanation: |-
-    **In plain words:** an RNN applies the same step at every position, with the same weights. A longer text means running that step more often, not adding weights.
+    **In plain words:** an RNN does not build a separate set of weights for each position in a text. It stores one single recurrent matrix $W_h$ ("W h")—along with one $W_x$ and one $\mathbf{b}$—and applies that exact same rule repeatedly for however many tokens appear.
 
-    **Say it:** $W_h$ is "W h", the matrix that mixes the old hidden state.
+    **Why the parameter count never depends on sequence length:**
 
-    **Step by step**, all the parameters of an RNN with input size $d_{\text{in}} = 3$ and hidden size $d_h = 4$:
+    - **Only the vectors carry a time index $t$.** In the RNN update $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, the hidden state $\mathbf{h}_t$ and token embedding $\mathbf{x}_t$ change at every step, while $W_h$, $W_x$, and $\mathbf{b}$ have no subscript $t$—they are fixed matrices shared across all steps.
+    - **Longer texts add computation, not parameters.** Reading $1{,}000$ tokens instead of $10$ simply executes the update loop $1{,}000$ times instead of $10$ using the same single $W_h$.
+    - **Weight sharing solves generalization across positions.** If every position had its own $W_h^{(t)}$, the model would explode in size for long texts, still could not read a text longer than its preset maximum, and could not reuse what it learned about a word at position $2$ when that word appears at position $700$.
 
-    | Part | Shape | Numbers |
+    **Putting it together** (all recurrent parameters for input size $d_{\text{in}} = 3$ and hidden size $d_h = 4$):
+
+    | Parameter | Shape | Count |
     | --- | --- | --- |
     | $W_h$ | $4 \times 4$ | $16$ |
     | $W_x$ | $4 \times 3$ | $12$ |
     | $\mathbf{b}$ | $4$ | $4$ |
-    | **total** | | **32**, for any text length |
+    | **Total** | | **$32$**, for $10$ tokens, $1{,}000$ tokens, or any length |
 
-    **Why it exists:** sharing buys three things at once. The network can read texts of any length. What it learns about *cat* at position 2 applies at position 700 too. And the parameter count does not grow with the text.
+    **Watch out:** sharing the same weights does *not* force the same token to produce the same output everywhere. Because the previous hidden state $\mathbf{h}_{t-1}$ carries the context so far, the token *bank* after *river* and *bank* after *money* enter the shared formula with different $\mathbf{h}_{t-1}$ and produce different $\mathbf{h}_t$.
 
-    **Watch out:** shared weights do not mean the same output for the same token. The hidden state differs at every step, so *bank* after *river* and *bank* after *money* are processed differently.
-
-    **Where you'll meet it again:** a transformer shares its weights across positions as well: every token passes through the same weight matrices in each layer.
+    **Where you'll meet it again:** transformers also share weights across positions—every token in a sequence passes through the exact same layer weight matrices regardless of how long the context is.

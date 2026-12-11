@@ -4,23 +4,33 @@ content:
   front: 'A router gives 4 experts the scores $(2.0, 1.0, 0.5, -1.0)$ for one token, and keeps the top 2. With a softmax over the two kept scores, what weights do the chosen experts get?'
   back: 'Expert 1: about $0.73$; expert 2: about $0.27$'
   explanation: |-
-    **In plain words:** keep the two highest scores, turn them into weights that add up to 1, and mix the two experts' outputs with those weights. The other experts do not run at all for this token.
+    **In plain words:** top-$2$ routing keeps only the two highest-scoring experts, ignores the rest completely, and applies softmax to those two scores alone so the chosen experts receive positive mixing weights that sum to $1$.
 
-    **Say it:** $\frac{e^{2}}{e^{2} + e^{1}}$ is "e squared over e squared plus e".
+    **Starting point:**
 
-    **Step by step** (rounded to two decimals):
+    - **Softmax over a set of scores:** given kept scores $z_1, \dots, z_k$, softmax turns them into positive weights adding to $1$ via $w_i = e^{z_i} / \sum_{j=1}^{k} e^{z_j}$. Because it is *shift-invariant*, subtracting any constant from every kept score leaves the weights unchanged—only the *gap* between scores matters.
 
-    | Expert | Score | Kept? | $e^{\text{score}}$ | Weight |
+    **Step by step** (rounding intermediates to three decimals):
+
+    1. **Keep the top $2$ scores and drop the rest.** From $(2.0, 1.0, 0.5, -1.0)$, the two largest scores belong to expert $1$ ($z_1 = 2.0$) and expert $2$ ($z_2 = 1.0$). Experts $3$ and $4$ are dropped and do not run for this token.
+    2. **Exponentiate each kept score.** Raise $e \approx 2.718$ to each kept score so every term is strictly positive:\
+       $e^{2.0} \approx 7.389, \qquad e^{1.0} \approx 2.718$
+    3. **Sum the exponentials to get the normalising denominator:**\
+       $e^{2.0} + e^{1.0} \approx 7.389 + 2.718 = 10.107$
+    4. **Divide each exponential by the sum to get the mixing weights:**\
+       $w_1 = \dfrac{e^2}{e^2 + e^1} \approx \dfrac{7.389}{10.107} \approx 0.731 \approx 0.73, \qquad w_2 = \dfrac{e^1}{e^2 + e^1} \approx \dfrac{2.718}{10.107} \approx 0.269 \approx 0.27$ (rounded to two decimals; quick sanity check by shift invariance: subtracting $1.0$ from both scores gives $(1.0, 0.0)$, so $w_1 = e^1 / (e^1 + 1) \approx 0.731$)
+    5. **Combine only the two active experts' outputs.** The MoE layer returns:\
+       $0.73 \cdot \mathrm{expert}_1(\mathbf{x}) + 0.27 \cdot \mathrm{expert}_2(\mathbf{x})$
+
+    **Putting it together** (rounded to three decimals, final weights to two):
+
+    | Expert | Router score | Kept? | $e^{\text{score}}$ | Mixing weight |
     | --- | --- | --- | --- | --- |
-    | 1 | $2.0$ | yes | $7.39$ | $7.39 / 10.11 = 0.73$ |
-    | 2 | $1.0$ | yes | $2.72$ | $2.72 / 10.11 = 0.27$ |
-    | 3 | $0.5$ | no | | |
-    | 4 | $-1.0$ | no | | |
+    | $1$ | $2.0$ | yes | $7.389$ | $7.389 / 10.107 \approx 0.73$ |
+    | $2$ | $1.0$ | yes | $2.718$ | $2.718 / 10.107 \approx 0.27$ |
+    | $3$ | $0.5$ | no | | $0$ (skipped) |
+    | $4$ | $-1.0$ | no | | $0$ (skipped) |
 
-    Output: $0.73 \cdot \mathrm{expert}_1(\mathbf{x}) + 0.27 \cdot \mathrm{expert}_2(\mathbf{x})$.
+    **Why it matters:** multiplying each chosen expert's output by its smooth softmax weight makes the output differentiable with respect to the router's scores—so gradients flow straight back into the router's tiny linear layer, allowing the router to learn which tokens belong to which experts end to end.
 
-    **Why it matters:** the router is just a small linear layer and a softmax, trained with the rest of the model, since the weights carry gradients back into it.
-
-    **Watch out:** left alone, routers tend to favour a few experts, which then get trained more and favoured even more, while others sit idle. Training therefore adds a *load-balancing* loss that rewards spreading tokens evenly. Designs differ in details, such as softmax before or after picking the top 2.
-
-    > 🔙 **Refresher:** softmax turns scores into positive weights that add up to 1: $p_i = e^{z_i} / \sum_j e^{z_j}$.
+    **Watch out:** left to cross-entropy alone, routers suffer from a rich-get-richer collapse: an expert picked slightly more often early on receives more gradient updates, improves faster, gets picked even more, and starves the other experts. MoE training therefore adds an auxiliary *load-balancing* loss that penalises uneven token routing across experts. (Implementation details also vary—some architectures apply softmax across all experts *first* and then renormalise the top $k$.)

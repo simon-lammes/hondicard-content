@@ -6,22 +6,26 @@ content:
     A network has 1 million weights. You find each weight's effect on the loss by nudging it a little and running the network again. About how many forward passes does one full gradient cost?
   back: 'About a million'
   explanation: |-
-    **In plain words:** one run tells you the loss as it is. Each nudged weight needs its own extra run to see how the loss moved. So the cost grows with the number of weights, one run each.
+    **In plain words:** to measure how *one* weight affects the loss by trial and error (finite differences), you must hold every other weight fixed while nudging that single weight and re-running the network. With $n$ weights, that requires one baseline forward pass plus $n$ separate nudged passes—so the cost grows one-for-one with the number of weights.
 
-    **Say it:** $\frac{L(w + h) - L(w)}{h}$ is "L of w plus h, minus L of w, all over h": the change in loss per unit of nudge.
+    **Step by step** (estimating the gradient of a network with $n$ weights by nudging):
 
-    **Step by step:**
+    1. **Run one baseline forward pass.** Evaluate the loss $L(\mathbf{w})$ with all weights at their current values so you have a reference point to measure changes against.
+    2. **Nudge a single weight $w_i$ by a tiny amount $h$ and re-run.** Keeping every other weight fixed—because changing two weights at once mixes their effects—run a fresh forward pass to get $L(w_i + h)$. By the definition of a derivative (change in output per tiny nudge of input), this estimates $w_i$'s partial derivative:\
+       $\dfrac{\partial L}{\partial w_i} \approx \dfrac{L(w_i + h) - L(w_i)}{h}$
+    3. **Repeat separately for every weight.** Because each of the $n$ weights needs its own isolated run, computing all $n$ partial derivatives for a single training step costs:\
+       $1 + n \text{ forward passes}$
 
-    | Weights | Runs needed |
+    **Putting it together:**
+
+    | Weights ($n$) | Forward passes needed |
     | --- | --- |
-    | $1$ | $1$ baseline $+ 1$ nudged $= 2$ |
+    | $1$ | $1 + 1 = 2$ |
     | $1{,}000$ | $1 + 1{,}000 = 1{,}001$ |
     | $1{,}000{,}000$ | $1 + 1{,}000{,}000 = 1{,}000{,}001$ |
 
-    And this must be repeated at every training step. Worse, the nudge only gives an *estimate* of the slope, slightly off for any finite $h$.
+    And that million-pass cost pays for only *one* gradient descent update—while still yielding only an approximation for any finite $h$ (too large introduces curvature error; too small suffers floating-point rounding error).
 
-    **Why it exists:** this is the problem backpropagation solves. It gets the exact gradient for **all** weights from one forward pass plus one backward pass, at a cost of roughly a few forward passes in total, however many weights there are.
+    **Why it exists:** this linear $1 + n$ cost is the exact bottleneck backpropagation removes. By reusing shared intermediate derivatives across the graph, backprop computes the *exact* gradient for all $n$ weights in one forward pass plus one backward pass (roughly $3$ forward passes of total work), whether $n$ is a thousand or a hundred billion.
 
-    **Where you'll meet it again:** nudging is still useful as a *gradient check*: comparing a few backprop gradients with nudged estimates is a standard test that a hand-written backward pass is correct.
-
-    > 🔙 **Refresher:** a derivative is the change in output per tiny nudge of the input.
+    **Where you'll meet it again:** finite-difference nudging is still used as a *gradient check*—comparing a few backprop gradients against nudged estimates on a tiny test network to verify that a hand-written backward pass has no bugs.

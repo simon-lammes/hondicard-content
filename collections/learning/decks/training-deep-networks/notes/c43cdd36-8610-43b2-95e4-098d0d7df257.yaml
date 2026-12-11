@@ -6,28 +6,33 @@ content:
     mini-batch gradient, its standard deviation, shrink?
   back: 'By a factor of 2'
   explanation: |-
-    **In plain words:** a mini-batch gradient is an average over $B$ examples. Averages get more
-    precise as $B$ grows, but only with the square root of $B$: four times the examples buys half
-    the noise.
+    **In plain words:** a mini-batch gradient is the average of $B$ independent single-example gradients. Averaging shrinks the *variance* by a factor of $B$, so taking the square root shrinks the *standard deviation* (the random error) by only $\sqrt{B}$—meaning $4$ times as many examples buys only $\sqrt{4} = 2$ times less noise.
 
-    **Say it:** $\dfrac{\sigma}{\sqrt{B}}$ is "sigma over the square root of B".
+    **Starting point:**
 
-    **Step by step**, with $\sigma$ the spread of a single example's gradient (rounded):
+    - **Mini-batch gradient as a sample mean:** $\bar{g} = \dfrac{1}{B}\sum_{i=1}^{B} g_i$, where the $B$ examples are drawn independently and each single-example gradient $g_i$ has variance $\sigma^2$ (standard deviation $\sigma$, "sigma").
+    - **Variance rules:** for independent random variables, variances add ($\mathrm{Var}(\sum X_i) = \sum \mathrm{Var}(X_i)$), and multiplying a random variable by a constant $a$ scales its variance by $a^2$ ($\mathrm{Var}(aX) = a^2 \mathrm{Var}(X)$).
 
-    | Batch size $B$ | $\sqrt{B}$ | Noise $\sigma / \sqrt{B}$ |
+    **Step by step:**
+
+    1. **Find the variance of the sum of $B$ gradients.** Adding $B$ independent single-example gradients adds their variances:\
+       $\mathrm{Var}\!\left(\sum_{i=1}^{B} g_i\right) = \underbrace{\sigma^2 + \sigma^2 + \dots + \sigma^2}_{B\text{ times}} = B\sigma^2$
+    2. **Divide by $B$ to get the variance of the average.** Multiplying the sum by the constant $\dfrac{1}{B}$ multiplies its variance by $\left(\dfrac{1}{B}\right)^2 = \dfrac{1}{B^2}$:\
+       $\mathrm{Var}(\bar{g}) = \dfrac{1}{B^2} \cdot B\sigma^2 = \dfrac{\sigma^2}{B}$
+    3. **Take the square root to get the standard deviation.** Standard deviation is the square root of variance:\
+       $\mathrm{SD}(\bar{g}) = \sqrt{\dfrac{\sigma^2}{B}} = \dfrac{\sigma}{\sqrt{B}}$
+    4. **Compare batch size $128$ against batch size $32$.** Take the ratio of the old noise to the new noise so $\sigma$ cancels:\
+       $\dfrac{\sigma / \sqrt{32}}{\sigma / \sqrt{128}} = \sqrt{\dfrac{128}{32}} = \sqrt{4} = 2$
+
+    **Putting it together** (values rounded to three decimals):
+
+    | Batch size $B$ | $\sqrt{B}$ | Gradient noise $\sigma / \sqrt{B}$ |
     | --- | --- | --- |
-    | $32$ | $5.66$ | $0.177\,\sigma$ |
-    | $128$ | $11.31$ | $0.088\,\sigma$ |
+    | $32$ | $5.657$ | $0.177\,\sigma$ |
+    | $128$ | $11.314$ | $0.088\,\sigma$ |
 
-    The ratio is $\sqrt{128 / 32} = \sqrt{4} = 2$.
+    Quadrupling the batch size cuts the standard deviation exactly in half ($0.177 / 0.088 \approx 2$).
 
-    **Why it matters:** each step now costs 4 times the compute, but its direction is only twice as
-    precise, so very large batches bring diminishing returns. They do use the hardware well, and a
-    common rule of thumb raises the learning rate along with the batch size.
+    **Why it matters:** each step now costs $4\times$ the compute, yet its gradient estimate is only $2\times$ as accurate—so very large batches give diminishing returns per example processed. Still, larger batches keep GPUs busy, and practitioners often scale the learning rate up alongside batch size because less noisy steps can safely travel farther.
 
-    **Where you'll meet it again:** when a big batch does not fit into memory, *gradient
-    accumulation* adds up the gradients of several small batches before one `optimizer.step()`.
-    That is exactly the summing that `optimizer.zero_grad()` normally prevents.
-
-    > 🔙 **Refresher:** the average of $B$ independent draws, each with standard deviation
-    > $\sigma$, has standard deviation $\sigma / \sqrt{B}$.
+    **Where you'll meet it again:** when a large batch does not fit in GPU memory, *gradient accumulation* runs several small batches without calling `optimizer.zero_grad()` between them so their gradients sum (or average) before one `optimizer.step()`. That is why PyTorch's `loss.backward()` adds into `.grad` by default instead of overwriting it.

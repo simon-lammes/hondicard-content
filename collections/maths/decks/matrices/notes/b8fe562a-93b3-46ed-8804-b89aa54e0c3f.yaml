@@ -4,23 +4,16 @@ content:
   front: For two square matrices $A$ and $B$ of the same size, is $AB$ always equal to $BA$?
   back: 'No'
   explanation: |-
-    **In plain words:** $AB$ means "first $B$, then $A$", and doing two transformations in a
-    different order usually gives a different result. In maths words, matrix multiplication is not
-    *commutative* (an operation is commutative when order does not matter, like $2 \cdot 3 = 3 \cdot 2$).
+    **In plain words:** matrix multiplication is **not commutative** (an operation is *commutative* when order does not matter, like $2 \cdot 3 = 3 \cdot 2$). Algebraically, $AB$ dots rows of $A$ with columns of $B$, whereas $BA$ dots rows of $B$ with columns of $A$—different pairs of vectors. Geometrically, $AB$ means "apply $B$, then $A$", and reversing the order of two transformations usually changes the result.
 
-    **Step by step**, with $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and
-    $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$:
+    **Step by step (one counterexample disproves "always"):** take two $2 \times 2$ matrices $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. Remember that entry $(i, j)$ of a product is row $i$ of the left matrix dotted with column $j$ of the right matrix.
 
-    | Product | Each entry: row · column | Result |
-    | --- | --- | --- |
-    | $AB$ | $(1,2) \cdot (0,1) = 2$, $(1,2) \cdot (1,0) = 1$, $(3,4) \cdot (0,1) = 4$, $(3,4) \cdot (1,0) = 3$ | $\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$ |
-    | $BA$ | $(0,1) \cdot (1,3) = 3$, $(0,1) \cdot (2,4) = 4$, $(1,0) \cdot (1,3) = 1$, $(1,0) \cdot (2,4) = 2$ | $\begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}$ |
+    1. **Compute $AB$ ($B$ on the right).** Dot the rows of $A$, $(1, 2)$ and $(3, 4)$, with the columns of $B$, $(0, 1)$ and $(1, 0)$—this swaps the two **columns** of $A$:\
+       $AB = \begin{pmatrix} (1, 2) \cdot (0, 1) & (1, 2) \cdot (1, 0) \\ (3, 4) \cdot (0, 1) & (3, 4) \cdot (1, 0) \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$
+    2. **Compute $BA$ ($B$ on the left).** Dot the rows of $B$, $(0, 1)$ and $(1, 0)$, with the columns of $A$, $(1, 3)$ and $(2, 4)$—this swaps the two **rows** of $A$:\
+       $BA = \begin{pmatrix} (0, 1) \cdot (1, 3) & (0, 1) \cdot (2, 4) \\ (1, 0) \cdot (1, 3) & (1, 0) \cdot (2, 4) \end{pmatrix} = \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}$
+    3. **Compare the two results.** Since $\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix} \neq \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}$, we have $AB \neq BA$ even though both matrices are square and the same size.
 
-    $B$ on the right swaps the columns of $A$; $B$ on the left swaps its rows.
+    **Watch out:** some special pairs of matrices *do* commute—any square matrix commutes with the identity matrix $I$ ($AI = IA = A$), and two diagonal matrices commute—so $AB = BA$ can hold in special cases, but you can never assume it. Worse, for non-square matrices, $AB$ can be valid while $BA$ does not even have matching inner sizes (for example, $(2 \times 3)(3 \times 4)$ works, whereas $(3 \times 4)(2 \times 3)$ is undefined).
 
-    **Watch out:** some pairs do commute (any matrix with the identity matrix, for example), but you
-    can never assume it. And for non-square matrices, $AB$ may exist while $BA$ does not even have
-    matching shapes.
-
-    **Where you'll meet it again:** in $QK^\top$, swapping the order would compute a completely
-    different table.
+    **Where you'll meet it again:** in attention, $QK^\top$ scores every query against every key ($n \times n$ for $n$ tokens), whereas swapping the order to $K^\top Q$ multiplies in the opposite direction and produces a $d_k \times d_k$ matrix with a completely different meaning.

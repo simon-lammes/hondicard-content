@@ -4,30 +4,33 @@ content:
   front: You add the same number, say $100$, to every logit before softmax. What happens to the probabilities?
   back: 'Nothing: they stay exactly the same'
   explanation: |-
-    **In plain words:** softmax only cares how far apart the scores are, not where they sit.
-    Moving all of them up or down together leaves every gap, and so every probability, unchanged.
+    **In plain words:** because softmax passes every logit through $e^z$, adding the same constant $c$ to every score multiplies every exponential—and their sum—by the exact same positive factor $e^c$, which cancels out when you divide. Only the *gaps* between logits affect the probabilities, never where the logits sit on the number line.
 
-    **Say it:** $e^{z_i + c} = e^{z_i} \cdot e^{c}$ is "e to the z i plus c equals e to the z i
-    times e to the c".
+    **Starting point:**
 
-    **Step by step**, the logits $(2, 1, 0)$ shifted *down* by 3 to $(-1, -2, -3)$, which keeps the
-    numbers small (adding 100 works the same way), rounded to three decimals:
+    - **Softmax definition:** $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+    - **Exponent addition rule:** adding in the exponent equals multiplying powers, $e^{a + b} = e^a \cdot e^b$, and $e^c > 0$ (never zero) for every real number $c$.
 
-    | Word | Score | $e^{z}$ | Share | Shifted score | $e^{z}$ | Share |
+    **Step by step** (proving shift invariance for any constant shift $c$):
+
+    1. **Apply softmax to the shifted logits $z_i + c$.**\
+       $\mathrm{softmax}(\mathbf{z} + c)_i = \dfrac{e^{z_i + c}}{\sum_j e^{z_j + c}}$
+    2. **Split every exponential into a product.** Using $e^{z + c} = e^z \cdot e^c$, every entry picks up the exact same factor $e^c$:\
+       $\dfrac{e^{z_i} \cdot e^c}{\sum_j \left(e^{z_j} \cdot e^c\right)}$
+    3. **Factor the constant $e^c$ out of the sum in the denominator.** Because $e^c$ is identical for every term $j$, it pulls in front of the sum:\
+       $\dfrac{e^{z_i} \cdot e^c}{e^c \sum_j e^{z_j}}$
+    4. **Cancel $e^c$ from numerator and denominator.** Because $e^c > 0$, dividing top and bottom by $e^c$ is always valid and recovers the exact original probability:\
+       $\dfrac{e^{z_i}}{\sum_j e^{z_j}} = \mathrm{softmax}(\mathbf{z})_i$
+
+    **Putting it together** (shifting $(2, 1, 0)$ down by $c = -3$ to $(-1, -2, -3)$ to keep numbers small; adding $+100$ cancels the exact same way; each column rounded to three decimals from exact values):
+
+    | Word | Original $z$ | $e^z$ | Prob | Shifted $z - 3$ | $e^{z - 3}$ | Prob |
     | --- | --- | --- | --- | --- | --- | --- |
     | *tea* | $2$ | $7.389$ | $0.665$ | $-1$ | $0.368$ | $0.665$ |
     | *cake* | $1$ | $2.718$ | $0.245$ | $-2$ | $0.135$ | $0.245$ |
     | *rain* | $0$ | $1.000$ | $0.090$ | $-3$ | $0.050$ | $0.090$ |
-    | total | | $11.107$ | | | $0.553$ | |
+    | total | | $11.107$ | $1.000$ | | $0.553$ | $1.000$ |
 
-    The $e^{z}$ column shrank, every entry by the same factor, and so did the total. The shares did
-    not move. Why, for a shift by any number $c$:
+    Every $e^z$ entry and the total shrank by the exact same factor $e^{-3} \approx 0.050$, leaving every share untouched.
 
-    1. $e^{z_i + c} = e^{z_i} \cdot e^{c}$: every entry is multiplied by the same $e^{c}$.
-    2. So the total is multiplied by $e^{c}$ too.
-    3. In each share, $e^{c}$ sits on top and at the bottom, and cancels.
-
-    **Why it matters:** code uses it to keep softmax from overflowing: subtract the largest logit
-    first. And it means a single logit has no meaning on its own, only its distance to the others.
-
-    > 🔙 **Refresher:** $e^{a + b} = e^{a} \cdot e^{b}$.
+    **Why it matters:** in software, libraries rely on shift invariance to avoid floating-point overflow by subtracting $\max(\mathbf{z})$ from every logit before exponentiating. Conceptually, it also means a single logit has no meaning on its own—only its differences from the other logits matter.

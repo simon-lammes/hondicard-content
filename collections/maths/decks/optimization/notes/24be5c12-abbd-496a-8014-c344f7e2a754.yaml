@@ -8,24 +8,24 @@ content:
     local slope?
   back: 'Its speed builds up along the valley, while the side-to-side pushes cancel out'
   explanation: |-
-    **In plain words:** in a narrow valley, "straight down the local slope" points mostly at the
-    opposite wall. The hiker zigzags from wall to wall and creeps along the valley. The ball
-    remembers how it was moving: pushes along the valley always point the same way and add up,
-    pushes across it flip each time and cancel.
+    **In plain words:** in a narrow ravine, "straight down the local slope" points mostly at the opposite wall rather than along the valley floor. A memoryless hiker zigzags from wall to wall and creeps forward, whereas a heavy rolling ball carries past pushes forward: steady nudges *along* the valley add up into speed, while alternating pushes *across* the valley cancel out.
 
-    **Step by step**, the hiker's steepest direction on three steps:
+    **Breaking each downhill push into two directions:**
 
-    1. Mostly towards the left wall, a little along the valley.
-    2. Mostly towards the right wall, a little along the valley.
-    3. Left again, a little along the valley.
+    - **Across the valley (steep walls):** on the left wall, steepest downhill points sharply right; step too far onto the right wall, and steepest downhill points sharply left. Because those side-to-side pushes flip sign every step, accumulating them cancels most of the back-and-forth motion.
+    - **Along the valley (gentle floor):** on *both* walls, the ground still tilts gently in the same forward direction. Because those forward pushes always agree in sign, a rolling ball keeps adding them together and accelerates smoothly down the valley.
 
-    The "along" parts agree, so a ball keeps and grows that speed. The "left" and "right" parts
-    cancel.
+    **Putting it together** (three consecutive local pushes as the path bounces between walls):
 
-    **Why it exists:** this is **momentum**, a standard addition to gradient descent: each step
-    keeps a share of the previous one.
+    | Step | Across the valley | Along the valley |
+    | --- | --- | --- |
+    | 1 (left wall) | strong push right ($+$) | gentle push forward ($+$) |
+    | 2 (right wall) | strong push left ($-$) | gentle push forward ($+$) |
+    | 3 (left wall) | strong push right ($+$) | gentle push forward ($+$) |
+    | **Combined effect on the ball** | **oscillations largely cancel** | **forward speed builds up** |
 
-    **Where the analogy breaks:** a real ball has friction set by physics; in the optimizer, a
-    number $\beta$ ("beta", often $0.9$) decides how much of the old motion is kept.
+    **Why it exists:** narrow, steep-walled valleys appear constantly in neural-network loss landscapes whenever some parameters affect the loss much more sharply than others. Keeping a running share of previous updates is called **momentum**, and it turns wasteful wall-to-wall zigzags into fast travel along the valley floor.
 
-    **Where you'll meet it again:** Adam, the optimizer LLMs are trained with, has momentum built in.
+    **Where the analogy breaks:** a real ball slows down via physical friction; in an optimizer, a chosen decay number $\beta$ ("beta", often $0.9$) directly sets how much of the previous velocity survives into the next step.
+
+    **Where you'll meet it again:** Adam, the optimizer used to train LLMs, has momentum built straight into its update rule.

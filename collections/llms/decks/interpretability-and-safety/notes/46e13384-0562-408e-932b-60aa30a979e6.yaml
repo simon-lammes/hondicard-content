@@ -14,27 +14,35 @@ content:
     - text: '$p = 1$ only'
       isCorrect: false
   explanation: |-
-    **In plain words:** answering gains 1 point with chance $p$ and loses 1 point with chance $1 - p$. That beats the safe 0 exactly when being right is more likely than being wrong.
+    **In plain words:** answering gains $1$ point with probability $p$ and loses $1$ point with probability $1 - p$. Because the gain and penalty have equal size, answering beats the safe $0$ of abstaining exactly when being right is more likely than being wrong—above $50\%$.
 
-    **Say it:** $p - (1 - p) > 0$ is "p minus one minus p is greater than zero".
+    **Starting point:**
+
+    - **Expected value ($\mathbb{E}[X]$):** multiply each outcome's score by its probability and add across all outcomes. Answering has two mutually exclusive outcomes: right (probability $p$, score $+1$) and wrong (probability $1 - p$, score $-1$).
 
     **Step by step:**
 
-    1. Expected score of answering: $p \cdot 1 + (1 - p) \cdot (-1) = 2p - 1$.
-    2. Expected score of abstaining: $0$.
-    3. Answer when $2p - 1 > 0$, so when $p > 0.5$.
+    1. **Write the expected score of answering.** Weight $+1$ by $p$ and $-1$ by $1 - p$, then collect the $p$ terms:\
+       $\mathbb{E}[\text{answer}] = p \cdot 1 + (1 - p) \cdot (-1) = p - (1 - p) = 2p - 1$
+    2. **Write the expected score of abstaining.** Saying *"I don't know"* scores $0$ with certainty:\
+       $\mathbb{E}[\text{abstain}] = 0$
+    3. **Find when answering beats abstaining.** Set $2p - 1 > 0$, add $1$ to both sides, and divide by $2$:\
+       $2p - 1 > 0 \implies 2p > 1 \implies p > 0.5$
 
-    | $p$ | Answer | Abstain |
-    | --- | --- | --- |
-    | $0.2$ | $-0.6$ | $0$ |
-    | $0.5$ | $0$ | $0$ |
-    | $0.8$ | $0.6$ | $0$ |
+    **Putting it together**, checking three confidence levels in $2p - 1$:
 
-    **Why it matters:** the penalty for a wrong answer sets the threshold. Without one, guessing always pays, which, Kalai et al. (2025) argue, trains models to bluff. A harsher penalty raises the threshold; with $-3$ for wrong it is $p > 0.75$.
+    | Chance right ($p$) | Expected score of answering ($2p - 1$) | Expected score of abstaining | Optimal action |
+    | --- | --- | --- | --- |
+    | $0.2$ | $-0.6$ | $0$ | Abstain |
+    | $0.5$ | $0$ | $0$ | Tie |
+    | $0.8$ | $0.6$ | $0$ | Answer |
 
     **Why the others are tempting:**
 
-    - $p > 0$ is the right rule when wrong answers cost nothing; here they cost a point.
-    - $0.9$ or certainty feel cautious, but they throw away expected points the rule offers.
+    - **$p > 0$: any chance of being right is worth a guess:** that is the right rule when wrong answers cost $0$ (no penalty), where $\mathbb{E}[\text{answer}] = p > 0$. With a $-1$ penalty, low-confidence guesses earn negative expected scores—such as $-0.6$ at $p = 0.2$.
+    - **$p > 0.9$:** waiting for $90\%$ confidence sounds cautious, and would be the exact break-even rule if a wrong answer cost $-9$ points (since $0.9 \cdot 1 + 0.1 \cdot (-9) = 0$). Under a $-1$ penalty, abstaining at $p = 0.8$ gives up $+0.6$ expected points per question.
+    - **$p = 1$ only:** insisting on certainty ignores every case with $0.5 < p < 1$, throwing away positive expected score whenever the odds favour being right.
 
-    > 🔙 **Refresher:** an expected value adds each outcome's value times its probability.
+    **Why it matters:** in general, if right scores $+1$ and wrong costs $-c$, answering beats abstaining when $p - c(1 - p) > 0$, i.e. $p > \frac{c}{1 + c}$. Setting $c = 0$ gives $p > 0$ (always bluff, which Kalai et al. (2025) argue encourages hallucinations on mainstream benchmarks); setting $c = 3$ raises the bar to $p > \frac{3}{4} = 0.75$.
+
+    **Where it connects:** *Distributions, expectation and sampling* introduced expected value $\mathbb{E}[X]$ as a probability-weighted average.

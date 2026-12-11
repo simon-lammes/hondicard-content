@@ -13,25 +13,32 @@ content:
     - text: It depends on whether you nudge up or down
       isCorrect: false
   explanation: |-
-    **In plain words:** in a product, each input's partial derivative is the *other* input. So the
-    smaller input, $x = 2$, has the bigger lever, $y = 5$.
-
-    **Say it:** $\frac{\partial f}{\partial x} = y$ is "del f by del x equals y".
+    **In plain words:** in a product $f(x, y) = x \cdot y$, each input's partial derivative equals the *other* input. So the smaller input ($x = 2$) has the larger lever ($y = 5$), meaning nudging $x$ changes $f$ more.
 
     **Step by step:**
 
-    | Nudge | Partial derivative | Predicted change | Actual $f$ |
+    1. **Find how sensitive $f$ is to $x$.** To take $\frac{\partial f}{\partial x}$ ("del $f$ by del $x$"), hold $y$ fixed as a constant multiplier on $x$ (just like $\frac{d}{dx}(5x) = 5$):\
+       $\dfrac{\partial f}{\partial x} = y = 5$\
+       So nudging $x$ by $0.01$ changes $f$ by $5 \cdot 0.01 = 0.05$.
+    2. **Find how sensitive $f$ is to $y$.** Now hold $x$ fixed as a constant multiplier on $y$:\
+       $\dfrac{\partial f}{\partial y} = x = 2$\
+       So nudging $y$ by $0.01$ changes $f$ by $2 \cdot 0.01 = 0.02$.
+    3. **Compare the two sensitivities.** Since $5 > 2$ (equivalently $0.05 > 0.02$), nudging $x$ moves $f$ by $2.5$ times as much as nudging $y$.
+
+    **Check** (starting from $f(2, 5) = 2 \cdot 5 = 10$):
+
+    | Nudge | Partial derivative | Change in $f$ | New value of $f$ |
     | --- | --- | --- | --- |
-    | none | | | $2 \cdot 5 = 10$ |
-    | $x \to 2.01$ | $\frac{\partial f}{\partial x} = y = 5$ | $+0.05$ | $2.01 \cdot 5 = 10.05$ |
-    | $y \to 5.01$ | $\frac{\partial f}{\partial y} = x = 2$ | $+0.02$ | $2 \cdot 5.01 = 10.02$ |
+    | None | — | $0$ | $2 \cdot 5 = 10$ |
+    | $x$ raised to $2.01$ | $\frac{\partial f}{\partial x} = y = 5$ | $+0.05$ | $2.01 \cdot 5 = 10.05$ |
+    | $y$ raised to $5.01$ | $\frac{\partial f}{\partial y} = x = 2$ | $+0.02$ | $2 \cdot 5.01 = 10.02$ |
 
-    **Where you'll meet it again:** a weight's gradient is proportional to the input it multiplies,
-    and an input's gradient to its weight. In attention, a query's gradient comes from the keys, and
-    a key's from the queries.
+    Because $x \cdot y$ is linear in each input individually, the partial-derivative prediction is exact.
 
-    **Watch out:** "$y$" goes with the bigger number, but what matters is what the
-    input gets multiplied by. "It depends on the direction" changes only the sign of the change, not
-    which one is bigger.
+    **Why the others are tempting:**
 
-    > 🔙 **Refresher:** a partial derivative holds every other input fixed.
+    - **$y$:** $y = 5$ is the bigger number, so intuition says moving the larger variable should have the larger impact—but in a product, what amplifies your nudge is what it gets *multiplied by*, which is the *other* variable.
+    - **Both the same:** the formula $x \cdot y$ looks symmetric, so it is easy to assume both variables have equal leverage. That only happens when $x = y$, not at $(2, 5)$.
+    - **It depends on whether you nudge up or down:** nudging down by $-0.01$ instead of up by $+0.01$ flips only the *sign* of each change ($-0.05$ vs. $-0.02$), not its *magnitude*—$x$ still changes $f$ more.
+
+    **Where you'll meet it again:** this "swap rule" for multiplication sits at the heart of backpropagation: a weight's gradient is proportional to the input it multiplies, and an input's gradient is proportional to its weight. In attention, a query's gradient comes from the keys, and a key's from the queries.

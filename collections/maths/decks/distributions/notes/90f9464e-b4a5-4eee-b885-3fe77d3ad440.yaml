@@ -16,23 +16,21 @@ content:
     - text: Greedy 0, sampling about 500
       isCorrect: false
   explanation: |-
-    **In plain words:** greedy decoding is deterministic: same distribution, same answer, every
-    time. Sampling reproduces the distribution: each answer appears about as often as its
-    probability.
+    **In plain words:** greedy decoding is completely deterministic—given the same probabilities, it chooses the exact same top option every single time. Sampling draws randomly in proportion to the probabilities, so over $1{,}000$ independent runs each answer shows up roughly $1{,}000$ times its probability.
 
     **Step by step:**
 
-    1. Greedy: $\arg\max$ is *yes* ($0.55 > 0.45$), so all 1,000 answers are *yes*: 0 *no*s.
-    2. Sampling: each draw is *no* with probability $0.45$, so about $0.45 \cdot 1000 = 450$. The
-       expected count is 450, and a typical run lands within about 16 of it.
+    1. **Count the *no*s under greedy decoding.** Greedy decoding always picks $\arg\max_x P(X = x)$, the single option with the highest probability. Comparing $0.55$ (*yes*) against $0.45$ (*no*), *yes* wins every time, so all $1{,}000$ answers are *yes*:\
+       Greedy count of *no* $= 0$
+    2. **Find the expected number of *no*s under sampling.** Let $X_i = 1$ if draw $i$ is *no* (probability $0.45$) and $0$ if it is *yes* (probability $0.55$), so $\mathbb{E}[X_i] = 1 \cdot 0.45 + 0 \cdot 0.55 = 0.45$. By linearity of expectation across $1{,}000$ draws:\
+       $\mathbb{E}[\text{sampled count of no}] = 1{,}000 \cdot 0.45 = 450$
+    3. **Check how tightly a typical sampled run hugs $450$.** One draw's variance is $(1 - 0.45)^2 \cdot 0.45 + (0 - 0.45)^2 \cdot 0.55 = 0.2475$. Adding the variances of $1{,}000$ independent draws gives $247.5$, so the standard deviation of the count is:\
+       $\sqrt{247.5} \approx 15.73$ (rounded—so a typical run lands within about $16$ of $450$)
 
     **Why the others are tempting:**
 
-    - "Greedy about 450" imagines greedy decoding as random. It is not: a nearly tied 55 to 45
-      becomes a unanimous 100 to 0.
-    - "Sampling 0" applies the argmax thinking to sampling too.
-    - "Sampling about 500" rounds a near-tie to a coin flip, but sampling keeps the 45.
+    - **"Greedy about 450, sampling about 450"** treats greedy decoding as if it were random. In reality, greedy turns a narrow $55\,\%$ vs. $45\,\%$ lead into a unanimous $100\,\%$ vs. $0\,\%$.
+    - **"Greedy 0, sampling 0"** applies $\arg\max$ logic to sampling too, forgetting that sampling actually draws *no* $45\,\%$ of the time.
+    - **"Greedy 0, sampling about 500"** rounds a near-tie ($0.55$ vs. $0.45$) into a $50/50$ coin flip, missing that sampling preserves the true $45\,\%$ probability (landing at $500$ would be more than $3$ standard deviations away from $450$).
 
-    **Where you'll meet it again:** this is why an LLM with sampling gives different answers to the
-    same prompt, and greedy gives one answer that hides how unsure the model was. Temperature, top-k
-    and top-p (inference deck) are ways to sit between the two.
+    **Where you'll meet it again:** this is why sampling from an LLM produces varied answers to the same prompt, whereas greedy decoding produces one repeatable answer that hides how unsure the model was. Controls like temperature, top-$k$, and top-$p$ (in a later deck) sit between these two extremes.

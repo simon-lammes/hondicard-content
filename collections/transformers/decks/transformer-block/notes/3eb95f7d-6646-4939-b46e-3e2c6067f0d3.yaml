@@ -14,24 +14,24 @@ content:
     - text: It is the same at *dog*, but the output at *bites* differs
       isCorrect: false
   explanation: |-
-    **In plain words:** queries and keys are computed from the tokens' vectors alone, and nothing in them says where a token sits. To plain attention, both sentences are the same bag of words.
+    **In plain words:** without positional information or a mask, attention computes every query, key, value, score, and weighted sum from the tokens' vectors alone—nothing in the math ever reads which slot a token occupies. Both sentences contain the exact same set of three vectors, so plain attention treats both as the exact same bag of words.
 
-    **Say it:** $\sum_j w_j \mathbf{v}_j$ is "the sum over j of w j times v j", the weighted average of the values.
+    **Starting point:**
+
+    - **How attention computes position $i$'s output:** each position turns its input vector $\mathbf{x}_i$ into a query $\mathbf{q}_i$, key $\mathbf{k}_i$, and value $\mathbf{v}_i$ using the same projection matrices $W_Q$, $W_K$, and $W_V$ everywhere. It scores every visible position $j$ with $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$, turns those scores into softmax weights $a_{ij}$ that sum to $1$, and outputs the weighted sum $\sum_j a_{ij}\,\mathbf{v}_j$ ("the sum over $j$ of $a_{ij}$ times $\mathbf{v}_j$").
 
     **Step by step:**
 
-    1. Without positions, *dog*, *bites* and *man* enter both sentences as the same three vectors.
-    2. So the query of *dog* and the keys of all three are the same in both.
-    3. So are the scores, the weights $w_j$ and the sum $\sum_j w_j \mathbf{v}_j$, whose terms may come in any order.
-
-    **Why it matters:** who bit whom lives entirely in the order. That is why transformers add positional information.
-
-    **Watch out:** a GPT's causal mask, which hides later tokens, leaks some order; researchers have reported that such models can infer positions to a degree. GPTs add positions anyway.
+    1. **Check the vectors entering attention.** With no position vectors added, *dog*, *bites*, and *man* enter both *dog bites man* and *man bites dog* as the exact same three embedding vectors, merely listed in a different order.
+    2. **Check the queries, keys, and values.** Because the projections $W_Q$, $W_K$, and $W_V$ depend only on each vector's numbers and never on its slot index, *dog* gets the exact same query $\mathbf{q}_{\text{dog}}$ in both sentences, and the three tokens produce the exact same three keys and three values.
+    3. **Check the scores, softmax weights, and final sum.** With no mask, *dog* attends to all three tokens in both sentences, yielding the same three dot-product scores and the same softmax weights $a_{\text{dog},j}$ (softmax's denominator adds the same three exponentials regardless of order). Because addition is order-independent, the weighted sum $\sum_j a_{\text{dog},j}\,\mathbf{v}_j$ comes out identical.
 
     **Why the others are tempting:**
 
-    - Order matters to people and to recurrent networks; a sum has none.
-    - Distance would matter only if something encoded it; plain attention has nothing that does.
-    - *bites* also sees the same three vectors in both sentences, so its output is unchanged too.
+    - **It differs, because *dog* comes first in one sentence and last in the other:** humans and recurrent networks (RNNs) read left to right, so first versus last completely changes what has been read so far. Unmasked attention looks at all positions at once through an order-blind sum, so slot number never enters the calculation.
+    - **It differs, because the scores depend on how far apart two tokens are:** distance only affects attention scores if something explicitly encodes position (such as position vectors or RoPE). Plain dot-product attention has no distance term at all.
+    - **It is the same at *dog*, but the output at *bites* differs:** the exact same reasoning applies to *bites* (and to *man*)—*bites* sees the same three vectors in both sentences, gets the same scores and weights, and produces the exact same output vector too.
 
-    > 🔙 **Refresher:** attention gives position $i$ the output $\sum_j w_j \mathbf{v}_j$, where the weights $w_j$ are the softmax of the scores $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$.
+    **Why it matters:** in language, who bit whom lives entirely in word order. Because unmasked attention treats sequences as unordered sets, transformers must inject positional information.
+
+    **Watch out:** a GPT's causal mask (which hides later tokens) breaks full order-blindness, because slot $0$ sees only $1$ token while slot $2$ sees $3$; researchers have reported that causally masked models can infer some positional information even without position embeddings. Real GPTs still supply explicit positional information so every layer has direct access to order.

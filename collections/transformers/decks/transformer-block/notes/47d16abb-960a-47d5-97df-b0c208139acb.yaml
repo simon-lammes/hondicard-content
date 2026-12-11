@@ -5,27 +5,29 @@ content:
   front: A transformer block takes in a tensor of shape `(batch, seq, d_model)`. What shape does it give out?
   back: 'The same: `(batch, seq, d_model)`'
   explanation: |-
-    **In plain words:** a block changes the numbers but never the shape: the same texts, the same positions, the same count of numbers per position. That is what lets blocks stack like identical bricks. Block 1's output fits block 2's input exactly, so you can stack 12 of them, or 96.
+    **In plain words:** a transformer block updates the *values* inside each token's vector while keeping every axis size untouched—same batch of texts, same sequence length, same vector width $d_{\text{model}}$. Preserving the shape is required by the residual additions inside the block and lets identical blocks stack seamlessly like bricks.
 
-    **Say it:** `(batch, seq, d_model)` is "batch by seq by d model": how many texts, how many tokens per text, how many numbers per token.
+    **Starting point:**
 
-    **Step by step**, GPT-2 small with 2 texts of 5 tokens:
+    - **Reading `(batch, seq, d_model)`:** `batch` is how many sequences run together, `seq` is the number of token positions per sequence, and `d_model` ($d_{\text{model}}$, $768$ in GPT-2 small) is the length of each token's vector.
 
-    | Inside the block | Shape |
+    **Why every axis comes out unchanged:**
+
+    - **Residual additions require identical shapes.** Both sublayers add their result back onto the incoming stream via $\mathbf{x} + f(\mathbf{x})$. Elementwise addition is only defined when $f(\mathbf{x})$ has the exact same `(batch, seq, d_model)` shape as $\mathbf{x}$.
+    - **Internal shape changes are strictly temporary.** Attention splits `d_model` across heads, runs attention per head, then merges the heads and applies the output projection $W_O$ to return to `d_model`. The MLP expands the last axis to `4 * d_model` for its hidden layer, then its second linear layer projects straight back to `d_model` before adding to the stream.
+    - **Uniform interfaces let blocks stack to any depth.** Because block $1$'s output shape matches block $2$'s input shape exactly, you can stack $12$ blocks (GPT-2 small) or $96$ blocks (much larger models) with no adapter layers between them.
+
+    **Putting it together** (GPT-2 small on a batch of $2$ texts of $5$ tokens each, with $d_{\text{model}} = 768$ and MLP hidden width $4 \cdot 768 = 3{,}072$):
+
+    | Stage inside the block | Shape |
     | --- | --- |
-    | input | `(2, 5, 768)` |
-    | layer norm | `(2, 5, 768)` |
-    | attention, after its output projection | `(2, 5, 768)` |
-    | added to the stream | `(2, 5, 768)` |
-    | layer norm | `(2, 5, 768)` |
-    | MLP hidden layer | `(2, 5, 3072)` |
-    | MLP output | `(2, 5, 768)` |
-    | added to the stream | `(2, 5, 768)` |
+    | input stream | `(2, 5, 768)` |
+    | layer norm $1$ | `(2, 5, 768)` |
+    | attention, after output projection $W_O$ | `(2, 5, 768)` |
+    | after first residual addition | `(2, 5, 768)` |
+    | layer norm $2$ | `(2, 5, 768)` |
+    | MLP hidden layer (after first linear + GELU) | `(2, 5, 3072)` |
+    | MLP output (after second linear) | `(2, 5, 768)` |
+    | after second residual addition (block output) | `(2, 5, 768)` |
 
-    Only the MLP's hidden layer is wider, and it narrows back before the addition.
-
-    **Why it exists:** the residual additions demand it. $\mathbf{x} + f(\mathbf{x})$ only works when $f(\mathbf{x})$ has the shape of $\mathbf{x}$.
-
-    **Where you'll meet it again:** *GPT end to end* stacks $n_{\text{layers}}$ such blocks between the embeddings and the output layer.
-
-    > 🔙 **Refresher:** $d_{\text{model}}$ ("d model") is the length of each token's vector, 768 in GPT-2 small.
+    **Where you'll meet it again:** *GPT end to end* stacks $n_{\text{layers}}$ of these shape-preserving blocks between the embeddings and the final output projection.

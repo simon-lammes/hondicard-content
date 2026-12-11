@@ -4,24 +4,30 @@ content:
   front: While generating, a plain GPT loop reruns the whole text at every step. Which results of earlier positions can a *KV cache* keep, so they need not be recomputed?
   back: 'Their keys and values, in every layer'
   explanation: |-
-    **In plain words:** thanks to the causal mask, an earlier position never sees the tokens appended after it. So everything computed at that position, including its key and value in every block, comes out the same at every step. Keep them. The new token then computes only its own query, key and value, and attends to the stored keys and values of all earlier positions.
+    **In plain words:** because the causal mask prevents earlier tokens from ever seeing tokens appended later, every earlier position produces the exact same key ($K$) and value ($V$) vectors in every layer on every future step. Saving those keys and values in a *KV cache* ("key–value cache") lets each decode step run only the single newest token through the blocks.
 
-    **Say it:** "KV" is "key-value"; $K$ and $V$ are the keys and values of attention.
+    **Starting point:**
 
-    **Step by step**, appending token 6 to a text of 5 tokens:
+    - In self-attention, a token compares its *query* vector $\mathbf{q}$ against the *key* vectors $\mathbf{k}_j$ of all positions it is allowed to see, turns those dot products into weights with softmax, and outputs the weighted sum of their *value* vectors $\mathbf{v}_j$.
 
-    | | Without cache | With cache |
+    **Step by step:**
+
+    1. **Verify that earlier positions never change.** Inside each block, causal self-attention only reads positions to the left, and layer norms and MLPs act on each position independently. Appending token $t + 1$ therefore cannot alter the hidden vectors—nor the keys $\mathbf{k}_j$ and values $\mathbf{v}_j$—of positions $1$ through $t$ in any layer.
+    2. **Check what the newest token actually reads from the past.** To predict token $t + 2$, we only need position $t + 1$'s output. In each block's attention layer, position $t + 1$ computes only its own $\mathbf{q}_{t+1}$, $\mathbf{k}_{t+1}$, and $\mathbf{v}_{t+1}$, appends $\mathbf{k}_{t+1}$ and $\mathbf{v}_{t+1}$ to the cache, and attends over all stored keys $K_{1..t+1}$ and values $V_{1..t+1}$—then sends only its own vector through the MLP.
+    3. **See why only $K$ and $V$ need caching.** Earlier queries are never needed again (we do not recompute attention outputs for old positions), and earlier MLP outputs are never read by future tokens once each layer's keys and values are stored.
+
+    **Putting it together** (appending token $6$ to a $5$-token text):
+
+    | Operation | Without cache | With KV cache |
     | --- | --- | --- |
-    | positions run through the blocks | 1 to 6 | only 6 |
-    | keys and values of positions 1 to 5 | computed again | read from the cache |
-    | what position 6 attends to | positions 1 to 6 | positions 1 to 6 |
+    | Positions run through the blocks | $1$ to $6$ | only $6$ |
+    | Keys and values of positions $1$ to $5$ | recomputed from scratch | read from the cache |
+    | Positions that token $6$ attends to | $1$ to $6$ | $1$ to $6$ |
 
-    The result is exactly the same; only the repeated work is gone.
+    The mathematical result at position $6$ is identical; only the repeated compute disappears.
 
-    **Why it matters:** generation gets much faster, because each new token costs about one position's worth of work in the blocks.
+    **Why it matters:** each generated token now costs roughly one position's worth of projection and MLP work instead of reprocessing the whole growing sequence, speeding up autoregressive generation dramatically.
 
-    **Watch out:** queries are not cached: only the newest position's query is ever needed. And the cache only works because of the causal mask; with attention in both directions, old positions would change.
+    **Watch out:** the KV cache relies strictly on causal masking; in a bidirectional encoder, appending a new token changes every earlier position's keys and values.
 
-    **Where you'll meet it again:** *Inference and sampling* covers what the cache costs in memory, and the split into *prefill* and *decode*.
-
-    > 🔙 **Refresher:** attention compares each position's query with the keys of the positions it may see, and averages their values.
+    **Where you'll meet it again:** *Inference and sampling* calculates the KV cache's GPU memory footprint and introduces the *prefill* vs *decode* split; *Making LLMs efficient* shrinks that footprint with grouped-query attention and quantization.

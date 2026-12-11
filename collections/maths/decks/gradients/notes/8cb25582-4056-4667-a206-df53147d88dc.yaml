@@ -4,27 +4,22 @@ content:
   front: '$x$ reaches $f$ along two paths: $u = 2x$, $v = x^2$, and $f = u + v$. What is $\dfrac{df}{dx}$ at $x = 3$?'
   back: '$8$'
   explanation: |-
-    **In plain words:** when one input influences the output along several paths, each path
-    contributes its own product of local derivatives, and the contributions **add up**.
+    **In plain words:** when one input $x$ influences $f$ along several parallel paths, each path contributes its own chain-rule product of local derivatives, and the total rate of change is the **sum** of all those path contributions.
 
-    **Say it:** "d f d x equals del f by del u times d u d x, plus del f by del v times d v d x".
+    **Starting point:**
 
-    **Step by step**, at $x = 3$:
+    - For a two-input function $f(u, v)$, nudging both inputs changes $f$ by roughly the sum of each input's share: $\Delta f \approx \frac{\partial f}{\partial u}\Delta u + \frac{\partial f}{\partial v}\Delta v$.
+    - Here both $u$ and $v$ depend on $x$, so a tiny nudge $\Delta x$ produces $\Delta u \approx \frac{du}{dx}\Delta x$ and $\Delta v \approx \frac{dv}{dx}\Delta x$. Substituting and dividing by $\Delta x$ gives the **multivariable chain rule**: $\frac{df}{dx} = \frac{\partial f}{\partial u}\frac{du}{dx} + \frac{\partial f}{\partial v}\frac{dv}{dx}$ (multiply along each path, then add across paths).
 
-    | Path | Local derivatives | Contribution |
-    | --- | --- | --- |
-    | through $u$ | $\frac{\partial f}{\partial u} = 1$, $\frac{du}{dx} = 2$ | $1 \cdot 2 = 2$ |
-    | through $v$ | $\frac{\partial f}{\partial v} = 1$, $\frac{dv}{dx} = 2x = 6$ | $1 \cdot 6 = 6$ |
-    | **total** | | **$8$** |
+    **Step by step** (at $x = 3$):
 
-    Check directly: $f = 2x + x^2$, so $\frac{df}{dx} = 2 + 2x = 8$ at $x = 3$.
+    1. **Compute the contribution along the $u$ path.** For $u = 2x$, the local rate is $\frac{du}{dx} = 2$. In $f = u + v$, holding $v$ fixed treats $v$ as a constant (derivative $0$), leaving $\frac{\partial f}{\partial u} = 1$. Multiply along this branch:\
+       $\dfrac{\partial f}{\partial u} \cdot \dfrac{du}{dx} = 1 \cdot 2 = 2$
+    2. **Compute the contribution along the $v$ path.** For $v = x^2$, the power rule gives $\frac{dv}{dx} = 2x$, which at $x = 3$ equals $2 \cdot 3 = 6$. In $f = u + v$, holding $u$ fixed gives $\frac{\partial f}{\partial v} = 1$. Multiply along this branch:\
+       $\dfrac{\partial f}{\partial v} \cdot \dfrac{dv}{dx} = 1 \cdot 6 = 6$
+    3. **Add the contributions from both paths.** Because nudging $x$ pushes $f$ through both $u$ and $v$ at the same time, sum the two branch rates:\
+       $\dfrac{df}{dx} = 2 + 6 = 8$
 
-    **Reading the formula:** $\frac{df}{dx} = \frac{\partial f}{\partial u}\frac{du}{dx} + \frac{\partial f}{\partial v}\frac{dv}{dx}$:
-    multiply along each path, then sum over the paths.
+    **Check:** substituting $u$ and $v$ directly gives $f(x) = 2x + x^2$, whose single-variable derivative is $\frac{df}{dx} = 2 + 2x$. At $x = 3$, that is $2 + 2 \cdot 3 = 8$, matching our path-by-path sum.
 
-    **Why it exists:** a nudge to $x$ moves $f$ through both routes at once, and the two small
-    effects add, just as the shares did when predicting a change with the gradient.
-
-    **Where you'll meet it again:** in a transformer, each layer's output is added to a running
-    *residual stream*, so values reach the loss along many paths. Backpropagation adds up the gradient
-    from all of them.
+    **Where you'll meet it again:** in a transformer, each layer adds its output onto a running *residual stream*, and shared weights (such as token embeddings) get reused in multiple places. Because one parameter reaches the loss along many parallel paths, backpropagation adds up the gradient arriving from every path.

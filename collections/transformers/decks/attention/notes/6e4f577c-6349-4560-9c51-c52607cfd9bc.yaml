@@ -6,28 +6,34 @@ content:
 
     For $n$ tokens, the matrix inside the softmax has shape {{c2::$n \times n$}}.
   explanation: |-
-    **In plain words:** score every query against every key, scale the scores, turn each row into weights, and use them to average the values. Four steps, one line.
-
-    **Say it:** "attention of Q, K, V equals softmax of Q K transpose over the square root of d k, times V".
+    **In plain words:** this single equation packs all four stages of attention into matrix operations: score every query against every key ($QK^\top$, "$Q$ $K$ transpose"), divide by $\sqrt{d_k}$ so scores stay in a healthy range, apply row-wise softmax to get weights summing to $1$, and multiply by $V$ to blend the values.
 
     **Reading the formula:**
 
-    - $Q$: the queries, one row per token, $n \times d_k$.
-    - $K$: the keys, $n \times d_k$; $K^\top$ is $d_k \times n$.
-    - $QK^\top$: the scores, $n \times n$, entry $(i, j)$ being query $i$ dotted with key $j$.
-    - $\sqrt{d_k}$: the square root of the size of each query and key.
-    - $\mathrm{softmax}$: applied to each row separately, so each row of weights adds up to 1.
-    - $V$: the values, $n \times d_v$; usually $d_v = d_k$.
+    - $Q$: queries matrix of shape $n \times d_k$, one row per token doing the looking.
+    - $K$: keys matrix of shape $n \times d_k$; transposing it into $K^\top$ (shape $d_k \times n$) stands each key up as a column.
+    - $\sqrt{d_k}$: square root of the query/key vector length, preventing dot products from growing too wide.
+    - $\mathrm{softmax}$: applied independently across each *row*, turning scores into positive weights summing to $1$.
+    - $V$: values matrix of shape $n \times d_v$ (usually $d_v = d_k$), holding the content vectors to average.
 
-    **Step by step**, the shapes:
+    **Step by step** (why each factor belongs in the formula—gap 1—and tracking its shape for gap 2):
 
-    | Step | Computes | Shape |
+    1. **Score every query against every key with $QK^\top$ (gaps 1 and 2).** Matrix multiplication dots each row of the left matrix with each column of the right matrix. Transposing $K$ puts key $j$ in column $j$ so entry $(i, j)$ is $\mathbf{q}_i \cdot \mathbf{k}_j$, and matching the inner dimension $d_k$ gives the $n \times n$ score matrix:\
+       $(n \times d_k)(d_k \times n) = n \times n$
+    2. **Divide by $\sqrt{d_k}$ (gaps 1 and 2).** Because a dot product sums $d_k$ products, raw scores spread by roughly $\sqrt{d_k}$ as $d_k$ grows, which would push softmax toward near one-hot rows with tiny gradients. Dividing every entry by the scalar $\sqrt{d_k}$ brings the spread back near $1$ while leaving the shape inside softmax at $n \times n$.
+    3. **Turn each row into weights with $\mathrm{softmax}$ (gap 1).** Applying softmax along each row converts token $i$'s $n$ scores into positive weights $a_{i1}, \ldots, a_{in}$ summing to $1$. The resulting weight matrix $A$ keeps shape $n \times n$.
+    4. **Take the weighted average of values by multiplying by $V$ (gap 1).** In $AV$, row $i$ is $\sum_{j=1}^{n} a_{ij}\,\mathbf{v}_j$—a weighted blend of the rows of $V$:\
+       $(n \times n)(n \times d_v) = n \times d_v$
+
+    **Shape summary across the four stages:**
+
+    | Stage | Expression | Shape |
     | --- | --- | --- |
-    | 1 | $QK^\top$ | $n \times n$ |
-    | 2 | divide by $\sqrt{d_k}$ | $n \times n$ |
-    | 3 | mask, if causal, then softmax per row | $n \times n$ |
-    | 4 | times $V$ | $n \times d_v$ |
+    | $1$ | $QK^\top$ | $n \times n$ |
+    | $2$ | $QK^\top / \sqrt{d_k}$ | $n \times n$ |
+    | $3$ | $\mathrm{softmax}(\cdot)$ per row (after optional causal mask) | $n \times n$ |
+    | $4$ | $\mathrm{weights} \cdot V$ | $n \times d_v$ |
 
-    **Why it exists:** every piece is a cheap, well-understood operation (matrix products and a softmax), so a GPU can do it for all tokens at once. The name and the formula come from *Attention Is All You Need* (2017).
+    **Why it exists:** every piece is a matrix product or a row-wise softmax—operations a GPU can run in parallel across all $n$ tokens at once. Both the name and formula come from *Attention Is All You Need* (2017).
 
-    **Watch out:** the mask goes in *before* the softmax, as $-\infty$ scores. It is not written in the formula, but a GPT always uses it.
+    **Watch out:** causal masking is omitted from the compact formula, but decoder-only LLMs like GPT always set future scores ($j > i$) to $-\infty$ right *before* the softmax.

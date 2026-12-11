@@ -3,30 +3,36 @@ type: cloze
 content:
   text: 'For a label $y$ that is 0 or 1, and a predicted probability $p$ that $y = 1$, the cross-entropy loss is $L =$ {{c1::$-\big[\,y \log p + (1 - y) \log(1 - p)\,\big]$}}.'
   explanation: |-
-    **In plain words:** only one of the two terms is ever switched on. If the answer is "yes", the
-    loss is the surprise $-\log p$; if it is "no", the surprise $-\log(1 - p)$. Either way: minus
-    the log of the probability the model gave the right answer.
+    **In plain words:** binary cross-entropy packs two separate cases ("true answer is $1$" vs "true answer is $0$") into one formula by using the label $y$ as an on/off switch. Whichever label is true, the other term vanishes, leaving minus the log of the probability the model gave the true answer.
 
-    **Say it:** "L equals minus, y log p plus one minus y, log of one minus p". $\log$ is the natural
-    log, $\ln$.
+    **Starting point:**
 
-    **Step by step**, a model that says $p = 0.8$, rounded to two decimals:
+    - **Cross-entropy** between a true distribution $p_{\text{true}}$ and a model's distribution $p_{\text{model}}$ is the weighted average surprise $-\sum_k p_{\text{true}}(k) \log p_{\text{model}}(k)$, where $\log$ is the natural log ($\ln$, base $e$).
+    - **With only two classes ($1$ and $0$)**, the model's two probabilities must sum to $1$: if class $1$ gets probability $p$, class $0$ gets $1 - p$.
 
-    | True label $y$ | Term that survives | Loss |
+    **Step by step** (building the formula and checking both cases):
+
+    1. **Express the true distribution with $y \in \{0, 1\}$.** Class $1$ has true probability $y$ ($1$ if true, $0$ otherwise), and class $0$ has true probability $1 - y$.
+    2. **Plug both classes into the cross-entropy sum.** Weighting class $1$'s log-probability $\log p$ by $y$ and class $0$'s log-probability $\log(1 - p)$ by $1 - y$, with the minus sign out front, gives:\
+       $L = -\big[\,y \log p + (1 - y) \log(1 - p)\,\big]$
+    3. **Check the $y = 1$ case.** Here $1 - y = 0$, so the second term drops out completely, leaving the model's surprise at class $1$:\
+       $L = -\big[\,1 \cdot \log p + 0 \cdot \log(1 - p)\,\big] = -\log p$
+    4. **Check the $y = 0$ case.** Here $y = 0$ and $1 - y = 1$, so the first term drops out completely, leaving the model's surprise at class $0$:\
+       $L = -\big[\,0 \cdot \log p + 1 \cdot \log(1 - p)\,\big] = -\log(1 - p)$
+
+    **Reading the formula:**
+
+    - **$y$:** the true label ($0$ or $1$), acting as a switch that selects the active term.
+    - **$p$:** the model's predicted probability that $y = 1$ (in logistic regression, $p = \sigma(z)$).
+    - **$1 - y$ and $1 - p$:** the corresponding true weight and predicted probability for label $0$.
+
+    **Putting it together** (a model that predicts $p = 0.8$, rounded to two decimals):
+
+    | True label $y$ | Surviving term | Loss $L$ |
     | --- | --- | --- |
     | $1$ | $-\log 0.8$ | $0.22$ |
     | $0$ | $-\log(1 - 0.8) = -\log 0.2$ | $1.61$ |
 
-    Confident and right costs little; confident and wrong costs a lot.
+    Confident and right costs very little ($0.22$), whereas confident and wrong is punished steeply ($1.61$—and shooting toward $+\infty$ as the probability assigned to the true answer approaches $0$).
 
-    **Reading the formula:**
-
-    - $y$: the true label, 0 or 1. It works as a switch.
-    - $p$: the model's probability for label 1, usually $\sigma(z)$.
-    - $1 - y$ and $1 - p$: the same for label 0.
-
-    **Why it exists:** it is the cross-entropy between the true answer and the model's two
-    probabilities, $p$ and $1 - p$: the same loss as for many classes, with two of them.
-
-    > 🔙 **Refresher:** cross-entropy with a one-hot target is $-\log$ of the probability given to
-    > the correct answer.
+    **Why it exists:** combining both cases into one smooth algebraic expression lets gradient descent train binary classifiers directly—and shows that binary cross-entropy is simply the two-class special case of multi-class cross-entropy.

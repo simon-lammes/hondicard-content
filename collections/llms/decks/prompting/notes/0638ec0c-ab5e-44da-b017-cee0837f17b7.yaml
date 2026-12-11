@@ -4,9 +4,14 @@ content:
   front: What is *chain-of-thought* prompting?
   back: 'Getting the model to write out intermediate reasoning steps before its final answer'
   explanation: |-
-    **In plain words:** instead of asking for the answer directly, you get the model to show its working first. Two ways became well known: few-shot examples whose answers include worked steps (Wei et al., 2022), and simply adding *Let's think step by step* to a question (Kojima et al., 2022, "zero-shot chain of thought").
+    **In plain words:** instead of conditioning the model to jump straight to a final result, chain-of-thought prompting steers it to write out its intermediate reasoning *first* and state the answer only at the end. Because every generated token runs through all $n_{\text{layers}}$ transformer blocks and stays visible in the context, those written steps give the model extra serial computation and a readable scratchpad before it commits to the final answer.
 
-    **Step by step**, one few-shot example with a chain of thought:
+    **Two classic ways to trigger a chain of thought:**
+
+    1. **Few-shot chain of thought (Wei et al., 2022).** Include a handful of solved examples whose answers lay out worked steps before the final result. Because few-shot prompts condition $p_\theta(x_t \mid x_{<t})$ to imitate the examples' structure, the model mirrors that steps-first, answer-last pattern on the new question.
+    2. **Zero-shot chain of thought (Kojima et al., 2022).** Append a short cue such as *Let's think step by step* with no solved examples at all. That cue alone shifts next-token probabilities away from an immediate guess and toward a step-by-step walkthrough before concluding.
+
+    **Putting it together** (one few-shot example showing the steps-first pattern):
 
     ```text
     Q: A shop has 23 apples. It sells 20 and buys 6 more. How many are left?
@@ -14,11 +19,8 @@ content:
        After buying 6 it has 3 + 6 = 9. The answer is 9.
     ```
 
-    1. The example shows the model the *form* of an answer: steps first, result last.
-    2. For the real question, the model then writes its own steps, and only afterwards the result.
+    On the real question, the model writes its own intermediate quantities into the context first, then attends back to those numbers to emit the final answer.
 
-    **Why it exists:** on arithmetic and multi-step word problems, Wei et al. reported large gains for big models, while small models gained little or nothing.
+    **Why it exists:** on arithmetic and multi-step word problems, Wei et al. (2022) reported large accuracy gains for big models when prompted with chains of thought, whereas small models gained little or nothing (often producing fluent-looking but flawed steps).
 
-    **Where you'll meet it again:** *Instruction tuning and alignment* covers *reasoning models*, trained with reinforcement learning to produce long chains of thought by themselves, without being prompted for them.
-
-    > 🔙 **Refresher:** in a few-shot prompt, the model imitates the examples' format, so examples with worked steps lead to answers with worked steps.
+    **Where it connects:** in *Instruction tuning and alignment*, you met *reasoning models*—models trained with reinforcement learning on verifiable rewards to generate long chains of thought automatically without needing a prompting trick.

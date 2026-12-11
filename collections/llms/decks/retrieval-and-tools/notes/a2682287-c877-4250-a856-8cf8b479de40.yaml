@@ -5,19 +5,27 @@ content:
   front: An LLM can only produce text. How can it nevertheless look up today's weather?
   back: 'It writes a request in an agreed format; the application runs it and puts the result back into the context'
   explanation: |-
-    **In plain words:** the model never touches the internet itself. It writes a piece of structured text that means "please call the weather service for Paris". The surrounding program recognises that text, makes the real call, and pastes the answer into the conversation. The model then continues, now with the weather in its context, much like a manager who writes a request and gets a report back from an assistant.
+    **In plain words:** the model never touches the internet or runs code itself—its only power is generating tokens. Tool calling works through a hand-off with the surrounding host program: the model writes a structured request, the host executes the real weather lookup and pastes the result back into the prompt, and the model continues now able to read today's forecast.
 
-    **Where the analogy breaks:** a manager can check whether the work was done. The model has no idea whether its request was carried out until the result appears in its context, and it will continue just as fluently if the program sends back something wrong.
+    **Starting point:**
 
-    **Step by step:**
+    - **Structured output:** from *Prompting and in-context learning*, a model can be instructed (and post-trained) to emit text in a fixed machine-readable format such as JSON so ordinary program code can parse it reliably.
 
-    | Turn | Written by | Content |
+    **How tool calling bridges text and external actions:**
+
+    1. **The model writes a structured request instead of guessing.** Seeing the user's question and a description of an available weather tool in its prompt, the model outputs formatted text meaning "call `get_weather` for `Paris`" and stops generating.
+    2. **The host program performs the real lookup.** Regular application code intercepts that structured text, calls the actual weather API, and receives today's live forecast.
+    3. **The result re-enters the model's context.** The host appends the weather data as a new message in the conversation and runs the model again. Because an LLM only knows what is in its weights or its current prompt (and KV cache), putting the tool result back into the context is what lets self-attention read the forecast and write the answer.
+
+    **Putting it together:**
+
+    | Turn | Actor | Content |
     | --- | --- | --- |
-    | 1 | user | *Do I need an umbrella in Paris today?* |
-    | 2 | model | a tool call: `get_weather`, with `city` = `Paris` |
-    | 3 | program | runs it and adds the result: rain, 14 °C |
-    | 4 | model | *Yes, rain is expected, about 14 °C.* |
+    | 1 | User | *Do I need an umbrella in Paris today?* |
+    | 2 | Model | tool call: `get_weather`, with `city` = `Paris` |
+    | 3 | Program | runs the API and appends the result: rain, $14$ °C |
+    | 4 | Model | *Yes, rain is expected, about $14$ °C.* |
 
-    **Why it matters:** this simple contract, model writes requests and program carries them out, lets one model search, calculate, query databases and run code, each through a small tool written by a developer.
+    **Where the analogy breaks:** tool calling resembles a manager writing a request to an assistant and waiting for a report. Unlike a human manager, however, the model has no independent way to tell whether the work was truly carried out—it simply conditions on whatever text the program places back into its context, and will answer just as fluently if the tool returns buggy or stale data.
 
-    > 🔙 **Refresher:** structured output, such as JSON with fixed fields, lets a program read a model's answer reliably.
+    **Why it matters:** this one text-in/text-out contract lets the same language model search the web, run calculators, query databases, and execute code—every new capability is just another tool the host program exposes.

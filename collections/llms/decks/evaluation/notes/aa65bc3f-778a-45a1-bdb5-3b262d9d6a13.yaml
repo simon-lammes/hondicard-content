@@ -6,17 +6,19 @@ content:
     A benchmark's questions and answers were published on the web years ago. A new model is pretrained on a web crawl made since. Why might its score on that benchmark be too good to trust?
   back: 'The crawl may contain the test, so the model may have memorised answers'
   explanation: |-
-    **In plain words:** a test only measures ability if the student has not seen it. Public benchmarks get copied into papers, blog posts, study sites and code repositories, and a web-scale crawl may sweep all of that up. A test item that leaked into the training data is called *contaminated*.
+    **In plain words:** an exam only measures ability if the test-taker has never seen the answer key. When a public benchmark's questions and solutions end up inside a web-scale pretraining crawl, the benchmark is *contaminated*—the model can recall seen answers from its weights instead of solving fresh problems.
 
-    **Step by step**, how a test item can end up in training:
+    **Starting point:**
 
-    1. A benchmark is released openly, so that anyone can use it.
-    2. People quote its questions, with answers, on websites and in repositories.
-    3. A later crawl collects those pages along with everything else.
-    4. Pretraining rewards predicting text; a question followed by its answer is text it learns to predict.
+    - **Held-out test data:** from *What it means to learn from data*, a model must be evaluated on data it never saw during training; a high score on seen examples reflects *memorisation*, not *generalisation* to new inputs.
 
-    **Why it matters:** the score may then mix two different things: solving the problem, and remembering it.
+    **Step by step** (how a public benchmark leaks into pretraining):
 
-    **Where you'll meet it again:** the core of this deck works out with numbers how much memorised items inflate a score, and how labs try to detect it.
+    1. **Publish the benchmark openly.** Releasing questions and answers lets every lab run the same exam and verify published results.
+    2. **Watch copies spread across the web.** Researchers quote items in papers, developers upload test suites to public code repositories, and blogs or study sites post worked solutions.
+    3. **Sweep those pages into a later crawl.** Pretraining datasets collect massive snapshots of the public internet; unless every copy is identified and filtered out, benchmark text enters the training corpus.
+    4. **Optimise next-token prediction over the leaked items.** Because pretraining directly rewards predicting whatever tokens follow a prefix, training on a benchmark question followed by its answer teaches the model to reproduce that answer from memory.
 
-    > 🔙 **Refresher:** a model is judged on held-out data, data it never saw in training, because a score on seen data says nothing about generalisation.
+    **Why it matters:** a contaminated benchmark blends two completely different things—solving a novel problem and recalling a seen one—so a model trained on a newer or less-filtered crawl can look stronger on paper with no genuine gain in skill.
+
+    **Watch out:** contamination does not require anyone to cheat on purpose; at web scale, accidental leakage happens easily unless labs actively audit and filter their crawls. Other notes in this deck work out numerically how much memorised items inflate a score and how labs try to detect leaks.

@@ -12,24 +12,26 @@ content:
     - text: Nothing; a negative result only means one vector has negative entries
       isCorrect: false
   explanation: |-
-    **In plain words:** lengths are never negative, so a negative dot product can only come from the
-    angle: the arrows disagree more than they agree.
+    **In plain words:** a vector's length is never negative, so a negative dot product can only come from the angle factor $\cos\theta$ being negative—which happens whenever the two arrows lie more than $90°$ apart (pointing in broadly opposite directions).
+
+    **Starting point:**
+
+    - **Geometric dot product:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$, where $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$ are the two lengths and $\theta$ is the angle between them (from $0°$ to $180°$).
+    - **Sign of $\cos\theta$:** $\cos\theta$ is positive for angles from $0°$ up to $90°$ (starting at $1$), equals $0$ at $90°$, and is negative for angles strictly above $90°$ up to $180°$ (reaching $-1$).
 
     **Step by step:**
 
-    1. $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$.
-    2. Both lengths are positive, so $\cos\theta$ must be negative.
-    3. The cosine is negative exactly for angles between $90°$ and $180°$.
+    1. **Write the given dot product using lengths and angle.** We know $\mathbf{a} \cdot \mathbf{b} = -3$, which is strictly negative:\
+       $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta = -3 < 0$
+    2. **Deduce the sign of $\cos\theta$.** Because both vectors are non-zero, $\lVert \mathbf{a} \rVert > 0$ and $\lVert \mathbf{b} \rVert > 0$, so their product $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert$ is positive. Multiplying a positive number by $\cos\theta$ yields a negative result only when $\cos\theta$ itself is negative:\
+       $\cos\theta < 0$
+    3. **Translate $\cos\theta < 0$ into an angle range.** On $[0°, 180°]$, cosine is negative strictly above $90°$:\
+       $90° < \theta \le 180°$
 
     **Why the others are tempting:**
 
-    - Exactly $180°$: negative only says "more than $90°$". $(1, 0) \cdot (-1, 1) = -1$, and those
-      arrows are $135°$ apart.
-    - Negative entries: $(-1, -2) \cdot (-3, -1) = 3 + 2 = 5$. Every entry is negative, yet the
-      result is positive, because the arrows point roughly the same way (down and to the left).
+    - **It is exactly $180°$:** opposite arrows ($180°$) do give a negative dot product, but *any* obtuse angle between $90°$ and $180°$ does too—and without knowing the lengths $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$, we cannot tell whether $\cos\theta$ is $-1$ or something like $-0.5$. For instance, $(1, 0) \cdot (-1, 1) = -1$ even though those arrows are $135°$ apart, not $180°$.
+    - **It is less than $90°$:** any angle below $90°$ has $\cos\theta > 0$, which would force $\mathbf{a} \cdot \mathbf{b} > 0$, contradicting $-3$.
+    - **Nothing; a negative result only means one vector has negative entries:** the sign of the dot product depends on *relative* direction, not on whether entries happen to be negative. For example, $(-1, -2) \cdot (-3, -1) = (-1)(-3) + (-2)(-1) = 3 + 2 = 5$: every single entry is negative, yet the dot product is positive because both arrows point down-left in broadly the same direction.
 
-    **Where you'll meet it again:** in attention, a token whose key has a negative dot product with
-    the current query gets a low score, and so little attention.
-
-    > 🔙 **Refresher:** $\theta$ is the angle between the arrows; $\cos\theta$ is $1$ at $0°$, $0$ at
-    > $90°$ and $-1$ at $180°$.
+    **Where you'll meet it again:** in transformer attention, a token whose key has a negative dot product with the current query gets a low score before softmax, causing it to receive very little attention weight.

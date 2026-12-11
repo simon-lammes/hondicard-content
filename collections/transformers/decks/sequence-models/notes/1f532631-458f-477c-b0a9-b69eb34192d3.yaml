@@ -5,18 +5,20 @@ content:
   front: An MLP is built to take exactly 10 numbers as input. Why is that a problem for reading sentences?
   back: 'Sentences come in different lengths'
   explanation: |-
-    **In plain words:** an MLP's first weight matrix has one column per input number, so the input size is fixed when the network is built. A sentence of 2 words and one of 40 words need different numbers of inputs.
+    **In plain words:** an MLP locks in its input size the moment its weight matrices are built, whereas real sentences vary wildly in length. Forcing variable-length text into a fixed slot either wastes work, drops words, or prevents what the network learns at one position from carrying over to another.
 
-    **Step by step**, pretending each word is a single number (really each is a vector):
+    **Why a fixed-input MLP clashes with text:**
 
-    | Text | Words | Into 10 inputs |
+    - **The first weight matrix freezes the input length.** An MLP (*multilayer perceptron*) transforms its input vector $\mathbf{x}$ through a layer $\phi(W\mathbf{x} + \mathbf{b})$ (an activation $\phi$ applied to a weighted sum plus bias). The matrix–vector product $W\mathbf{x}$ is only defined when $W$ has exactly one column per entry of $\mathbf{x}$, so a $10$-input MLP cannot directly accept a $2$-number or $40$-number vector.
+    - **Padding and cutting both break down.** Short texts have to be padded with dummy zeros up to the fixed width (wasting computation on empty slots), while longer texts get chopped off (losing everything beyond the cutoff). Because real language models represent each token as a whole embedding vector of hundreds of numbers, a fixed concatenated input would also have to be enormous.
+    - **Different slots use separate weights.** Even when a sentence fits inside the fixed window, input slot $2$ and input slot $7$ multiply completely different columns of $W$. Whatever the network learns about *cat* in slot $2$ does not automatically transfer to *cat* in slot $7$—it has to relearn the same word at every position.
+
+    **Putting it together** (pretending each word is $1$ number instead of a full embedding vector):
+
+    | Text | Words | Forced into $10$ inputs |
     | --- | --- | --- |
-    | *Hi there* | 2 | 8 inputs padded with zeros |
-    | *the cat sat on the mat* | 6 | 4 inputs padded |
-    | a 40-word paragraph | 40 | 30 words cut off |
+    | *Hi there* | $2$ | $8$ slots padded with zeros |
+    | *the cat sat on the mat* | $6$ | $4$ slots padded with zeros |
+    | a $40$-word paragraph | $40$ | $30$ words cut off and lost |
 
-    Padding wastes work, cutting loses text. And a second problem hides here: *cat* in input slot 2 and *cat* in slot 7 meet completely different weights. Whatever the network learns about *cat* in one position it has to learn again for every other position.
-
-    **Why it matters:** both problems disappear if the network reads one token at a time and uses the same weights at every step. That is the recurrent network of this deck.
-
-    > 🔙 **Refresher:** an MLP (multilayer perceptron) is a stack of layers $\phi(W\mathbf{x} + \mathbf{b})$, "phi of W x plus b". $W$ needs exactly as many columns as $\mathbf{x}$ has entries.
+    **Why it matters:** both the rigid length limit and the unshared position weights disappear if a network reads one token at a time and reuses the exact same weights at every step—which is the core idea of a recurrent neural network (RNN).

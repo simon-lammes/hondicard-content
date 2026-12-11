@@ -13,20 +13,30 @@ content:
     - text: It does not matter, as long as the compute is the same
       isCorrect: false
   explanation: |-
-    **In plain words:** a huge model that sees few tokens has the capacity to learn a lot but too little to learn it from. A tiny model fed endless tokens has plenty to learn from but no room to store it. The loss is lowest somewhere in between.
+    **In plain words:** training compute is roughly proportional to model size times training tokens, so fixing the budget locks the two in a direct trade-off. Spending almost everything on either parameters or tokens starves the other side and leaves a bottleneck, so the lowest loss comes from scaling both together in balance.
 
-    **Step by step**, made-up splits of one budget $C \approx 6ND$, where $N$ is the number of parameters and $D$ the number of tokens:
+    **Starting point:**
+
+    - **Training compute ($C \approx 6ND$):** training a transformer with $N$ parameters on $D$ tokens costs roughly $6ND$ FLOP (each parameter performs about $2$ forward and $4$ backward floating-point operations per token). Holding $C$ fixed means doubling $N$ forces you to halve $D$, and vice versa.
+
+    **Why neither extreme achieves the lowest loss:**
+
+    - **Too much model, too few tokens (large $N$, small $D$):** a giant network has huge capacity to represent language patterns, but sees too few examples to tune all those weights well. The model finishes *undertrained*, leaving high loss.
+    - **Too many tokens, too little model (small $N$, large $D$):** a tiny network sees abundant data, but runs out of parameters to store more nuance. Once it nears its capacity limit, extra tokens produce tiny gains while burning the rest of the budget.
+    - **Balanced scaling (moderate $N$, moderate $D$):** keeping parameters and tokens matched ensures neither model capacity nor data supply bottlenecks the run, squeezing the lowest possible loss out of the fixed compute $C$.
+
+    **Putting it together** (qualitative splits of one fixed compute budget $C \approx 6ND$):
 
     | Split | Parameters $N$ | Tokens $D$ | Outcome |
     | --- | --- | --- | --- |
-    | all model | very large | very few | undertrained |
-    | balanced | medium | medium | lowest loss |
-    | all data | very small | very many | too small to use them |
-
-    **Why it matters:** the best split was the main finding of the Chinchilla paper (Hoffmann et al., 2022), and the core of this deck works it out with numbers.
+    | All model | Very large | Very few | Undertrained—data bottleneck |
+    | Balanced | Medium | Medium | Lowest loss for budget $C$ |
+    | All data | Very small | Very many | Capacity-limited—model bottleneck |
 
     **Why the others are tempting:**
 
-    - "Biggest model" was close to common practice before 2022, and those models were undertrained.
-    - "Most tokens" sounds data-hungry and sensible, but the small model's capacity runs out.
-    - Equal compute, unequal loss: the split matters a lot.
+    - **Build the biggest model the budget allows, even if it sees few tokens:** this was close to common practice before 2022, when labs emphasised parameter count; later scaling studies showed those models were heavily undertrained for their compute budget.
+    - **Train a small model on as many tokens as the budget allows:** training a small model for a long time can be smart when you care about cheap *inference* later, but for a fixed training budget it hits the small model's capacity ceiling and finishes at a higher loss than a balanced run.
+    - **It does not matter, as long as the compute is the same:** two runs that spend the exact same $6ND$ FLOP can end up with very different losses depending on whether the budget was balanced or wasted on an extreme split.
+
+    **Why it matters:** pinning down this compute-optimal balance was the headline finding of the Chinchilla paper (Hoffmann et al., 2022); other notes of this deck work out the exact ratio and equations.

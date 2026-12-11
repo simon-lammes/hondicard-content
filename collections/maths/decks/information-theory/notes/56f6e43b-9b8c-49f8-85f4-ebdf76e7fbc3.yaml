@@ -7,30 +7,30 @@ content:
     probability (the *likelihood*) the model gives that text?
   back: 'The loss is minus the log of the likelihood, divided by the number of tokens'
   explanation: |-
-    **In plain words:** the loss and the likelihood are the same number seen through a decreasing
-    function. Push one down and the other goes up.
+    **In plain words:** the cross-entropy loss and the text's total probability (its *likelihood*) are linked by a strictly decreasing transformation—take the natural log, flip the sign, and divide by the token count $T$. Because that transformation strictly reverses the order of values, pushing the loss down always pushes the likelihood up.
 
-    **Say it:** $\prod_t p_\theta(x_t \mid x_{<t})$ is "the product over t of p theta of x t given
-    x before t".
+    **Starting point:**
+
+    - **Chain rule of probability:** the probability of an entire text $x_1, \dots, x_T$ is the product of each token's conditional probability given all earlier tokens, $p_\theta(x_1, \dots, x_T) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})$ ("the product over $t$ of $p_\theta$ of $x_t$ given $x$ before $t$", where $p_\theta$ is the model with parameters $\theta$).
+    - **Log product rule:** taking $\ln$ turns any product into a sum, $\ln\!\left(\prod_{t=1}^{T} a_t\right) = \sum_{t=1}^{T} \ln a_t$.
 
     **Step by step:**
 
-    1. By the chain rule of probability, the likelihood of a text is
-       $\prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})$.
-    2. Its log is a sum: $\sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$.
-    3. Multiply by $-\frac{1}{T}$ and you have the loss $L$.
-    4. $\ln$ always rises with its input, so $-\frac{1}{T} \ln(\ldots)$ always falls. The lowest
-       loss is the highest likelihood.
+    1. **Write the likelihood of the whole training text.** Multiply the model's conditional probabilities across all $T$ token positions:\
+       $p_\theta(x_1, \dots, x_T) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})$
+    2. **Take the natural log of both sides.** The log product rule turns the product into a sum of per-token log-probabilities:\
+       $\ln p_\theta(x_1, \dots, x_T) = \sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$
+    3. **Multiply by $-\frac{1}{T}$ to recover the cross-entropy loss $L$.** Dividing by the token count $T$ and flipping the sign produces the exact average cross-entropy loss per token:\
+       $L = -\dfrac{1}{T} \sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t}) = -\dfrac{1}{T} \ln p_\theta(x_1, \dots, x_T)$
+    4. **Trace how the ranking moves.** For positive inputs, $\ln x$ strictly *increases* as $x$ increases. Multiplying by the negative constant $-\frac{1}{T}$ strictly *reverses* that order—so higher likelihood always gives lower loss, and the parameters $\theta$ that minimise $L$ are the exact same parameters that maximise $p_\theta(x_1, \dots, x_T)$.
 
-    With numbers, a 2-token text:
+    **Putting it together:** on a $2$-token text (rounded to two decimals):
 
-    | Model | Probabilities | Likelihood | Loss |
+    | Model | Per-token probabilities | Likelihood (product) | Loss $-\frac{1}{2}\ln(\text{likelihood})$ |
     | --- | --- | --- | --- |
     | A | $0.5$, $0.5$ | $0.25$ | $0.69$ |
     | B | $0.8$, $0.5$ | $0.40$ | $0.46$ |
 
-    **Why it exists:** choosing parameters that make the observed data as probable as possible is
-    called *maximum likelihood estimation*. The log turns its product into a sum that does not
-    underflow and is easy to differentiate.
+    Model B gives the text a higher likelihood ($0.40 > 0.25$) and therefore gets a lower loss ($0.46 < 0.69$).
 
-    > 🔙 **Refresher:** $\ln \prod_t p_t = \sum_t \ln p_t$.
+    **Why it exists:** choosing parameters $\theta$ that make the observed data as probable as possible is called **maximum likelihood estimation (MLE)**. In practice we never multiply thousands of tiny token probabilities directly because the product would round to $0$ in computer arithmetic (*underflow*); taking the average negative log turns that product into a numerically stable sum whose scale does not depend on text length.

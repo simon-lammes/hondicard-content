@@ -4,25 +4,37 @@ content:
   text: |-
     Expectation is linear: $\mathbb{E}[X + Y] =$ {{c1::$\mathbb{E}[X] + \mathbb{E}[Y]$}}, and for fixed numbers $a$ and $b$, $\mathbb{E}[aX + b] =$ {{c2::$a\,\mathbb{E}[X] + b$}}.
   explanation: |-
-    **In plain words:** the average of a sum is the sum of the averages. Scaling or shifting every
-    value scales or shifts the average the same way.
+    **In plain words:** expectation breaks apart cleanly over sums and lets fixed constants pass straight through. Scaling every outcome by $a$ and shifting by $b$ scales and shifts the average the exact same way, and the average of $X + Y$ is always the sum of the two averages—even when $X$ and $Y$ depend on each other.
 
-    **Say it:** $\mathbb{E}[X + Y]$ is "the expected value of X plus Y". $a\,\mathbb{E}[X] + b$ is "a
-    times the expected value of X, plus b".
+    **Starting point:**
 
-    **Step by step:**
+    - **Discrete expectation:** $\mathbb{E}[X] = \sum_x x\,P(X = x)$, and all probabilities sum to $1$: $\sum_x P(X = x) = 1$.
+    - **Joint and marginal probability:** $P(X = x, Y = y)$ is the chance that $X = x$ and $Y = y$ happen together. Summing a joint probability over every possible $y$ recovers the marginal probability $P(X = x)$ (and summing over every $x$ recovers $P(Y = y)$).
 
-    1. One fair die has $\mathbb{E}[X] = 3.5$.
-    2. The sum of two dice: $\mathbb{E}[X + Y] = 3.5 + 3.5 = 7$, with no need for the 36-pair table.
-    3. Double the first die and add 1: $\mathbb{E}[2X + 1] = 2 \cdot 3.5 + 1 = 8$.
+    **Step by step — why $\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b$ (scaling and shifting):**
 
-    **Why it exists:** it lets you take apart a complicated quantity into simple pieces, average each
-    piece, and add the results.
+    1. **Apply the definition of expectation to $aX + b$.** Every outcome $x$ now produces $ax + b$, with the same probability $P(X = x)$:\
+       $\mathbb{E}[aX + b] = \sum_x (ax + b)\,P(X = x)$
+    2. **Distribute $P(X = x)$ and split into two sums.** Adding terms inside one sum is the same as adding two separate sums:\
+       $\mathbb{E}[aX + b] = \sum_x a\,x\,P(X = x) + \sum_x b\,P(X = x)$
+    3. **Factor the constants $a$ and $b$ outside each sum.** A fixed number multiplying every term pulls out in front:\
+       $\mathbb{E}[aX + b] = a\sum_x x\,P(X = x) + b\sum_x P(X = x)$
+    4. **Replace the two sums with $\mathbb{E}[X]$ and $1$.** The first sum is $\mathbb{E}[X]$ by definition, and the second is the total probability $1$:\
+       $\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b \cdot 1 = a\,\mathbb{E}[X] + b$
 
-    **Watch out:** the sum rule holds even when $X$ and $Y$ depend on each other. Products are
-    different: $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ holds for independent $X$ and $Y$,
-    but not in general. With $Y = X$ for a
-    fair die, $\mathbb{E}[X^2] = \frac{91}{6} \approx 15.17$, not $3.5^2 = 12.25$.
+    **Step by step — why $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ (sums of two variables):**
 
-    **Where you'll meet it again:** the loss of a text is a sum of per-token losses, so its expected
-    value is the sum of the per-token expected losses, however much the tokens depend on each other.
+    1. **Sum over every joint pair $(x, y)$.** Each pair produces the value $x + y$ with joint probability $P(X = x, Y = y)$:\
+       $\mathbb{E}[X + Y] = \sum_x \sum_y (x + y)\,P(X = x, Y = y)$
+    2. **Split into an $x$-sum and a $y$-sum.** Distribute the joint probability across $x + y$:\
+       $\mathbb{E}[X + Y] = \sum_x \sum_y x\,P(X = x, Y = y) + \sum_x \sum_y y\,P(X = x, Y = y)$
+    3. **Pull each variable outside the sum it does not depend on.** In the first double sum, $x$ is fixed as $y$ varies; in the second, swap the order of summation so $y$ pulls outside the $x$-sum:\
+       $\mathbb{E}[X + Y] = \sum_x x\left(\sum_y P(X = x, Y = y)\right) + \sum_y y\left(\sum_x P(X = x, Y = y)\right)$
+    4. **Collapse each inner sum to its marginal probability.** Whether $X$ and $Y$ are independent or tightly linked, summing out the other variable always yields the marginal probability:\
+       $\mathbb{E}[X + Y] = \sum_x x\,P(X = x) + \sum_y y\,P(Y = y) = \mathbb{E}[X] + \mathbb{E}[Y]$
+
+    **Putting it together:** for a fair die, $\mathbb{E}[X] = 3.5$. So for two dice, $\mathbb{E}[X + Y] = 3.5 + 3.5 = 7$ without building a $36$-pair table; and doubling one die plus $1$ gives $\mathbb{E}[2X + 1] = 2 \cdot 3.5 + 1 = 8$. Even for a completely *dependent* pair—a fair coin with $X \in \{0, 1\}$ and $Y = 1 - X$—$X + Y$ is always $1$, matching $\mathbb{E}[X] + \mathbb{E}[Y] = 0.5 + 0.5 = 1$.
+
+    **Watch out:** linearity holds for *sums* even when $X$ and $Y$ depend on each other, but *products* are different. $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ holds when $X$ and $Y$ are independent, not in general. With $Y = X$ on a fair die, $\mathbb{E}[X^2] = \frac{1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2}{6} = \frac{91}{6} \approx 15.17$ (rounded), not $3.5^2 = 12.25$.
+
+    **Where you'll meet it again:** a language model's loss on a passage is a sum of per-token losses, so its expected loss equals the sum of the per-token expected losses—no matter how strongly later tokens depend on earlier ones.

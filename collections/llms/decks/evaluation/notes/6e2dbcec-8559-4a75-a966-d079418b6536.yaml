@@ -6,16 +6,17 @@ content:
     In LLM evaluation, what does *LLM-as-a-judge* mean?
   back: 'Using a strong LLM, given a prompt with instructions or a rubric, to grade or compare other models'' answers'
   explanation: |-
-    **In plain words:** people are the gold standard for judging open-ended answers, but they are slow and costly. A capable LLM can be asked to play the judge: "Here is a question and two answers. Which one is better, and why?"
+    **In plain words:** human raters are the gold standard for judging open-ended replies, but they are too slow and expensive to run after every prompt or model tweak. *LLM-as-a-judge* delegates that grading to a strong language model guided by explicit criteria (a *rubric*)—either scoring one answer on its own or picking the better of two answers.
 
-    **Step by step**, a typical comparison:
+    **Step by step** (how a typical LLM-as-a-judge evaluation runs):
 
-    1. Write a judge prompt: the user's question, answer A, answer B, and criteria such as correctness and helpfulness.
-    2. Ask the judge model for a verdict, often with a short justification first.
-    3. Repeat over hundreds of questions and count the wins.
+    1. **Build a structured judge prompt.** Supply the original user question, the candidate answer (or pair of answers A and B), and concrete criteria such as correctness, completeness, and helpfulness—plus a reference answer when one exists.
+    2. **Ask for a justification before the verdict.** Having the judge model explain how the answer meets or misses each criterion before outputting its score or winner encourages more consistent verdicts and lets humans audit its reasoning.
+    3. **Run across the full evaluation set.** Repeat across hundreds or thousands of test cases to compute a pass rate, mean score, or head-to-head win rate.
+    4. **Check agreement against human labels.** Audit a sample of the judge's verdicts against human raters so you know the judge actually tracks what people care about.
 
-    **Why it exists:** it scales. Thousands of judgments cost minutes instead of weeks, so a team can evaluate every change. Zheng et al. (2023) reported that strong LLM judges agreed with human preferences about as often as humans agreed with each other.
+    **Why it exists:** it scales. Grading thousands of open-ended answers takes minutes instead of weeks, letting a team test every change before shipping. Zheng et al. (2023) reported that strong LLM judges agreed with human preferences on general chat comparisons about as often as humans agreed with each other.
 
-    **Watch out:** a judge is a model, with its own biases: it may favour the answer shown first, the longer answer, or answers written in its own style. Later notes in this deck take these one by one.
+    **Watch out:** an LLM judge is still a model with systematic biases—it may favour whichever answer appears first (*position bias*), favour longer answers (*verbosity bias*), or favour replies written in its own style (*self-preference*). Other notes in this deck examine each bias and how to mitigate it.
 
-    **Where you'll meet it again:** it is the same move as a reward model in *Instruction tuning and alignment*: a model standing in for people's preferences.
+    **Where it connects:** this uses the same core idea as a reward model in *Instruction tuning and alignment*—a model standing in for human preferences—except here a general-purpose LLM grades via a prompt rather than a dedicated scalar head trained on preference pairs.

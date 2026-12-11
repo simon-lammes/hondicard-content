@@ -5,21 +5,27 @@ content:
     At step 1, a model gives token *A* $0.6$ and token *B* $0.4$. After *A*, its best second token has probability $0.3$; after *B*, its best second token has $0.9$. Which two-token text does greedy decoding produce, and which two-token text is most likely?
   back: 'Greedy: *A* and its best follower, $0.18$; most likely: *B* and its best follower, $0.36$'
   explanation: |-
-    **In plain words:** greedy decoding commits to the best *first* token without looking ahead. Here the first step is a near tie, but *B* leads into a much surer continuation, so the text starting with *B* is twice as likely.
+    **In plain words:** greedy decoding commits to whichever first token looks best on its own, with no lookahead. Because a whole text's probability is the *product* of its step-by-step probabilities, a slightly weaker first token that unlocks a near-certain continuation can easily beat a narrow first-step leader.
 
-    **Say it:** $P(x_1, x_2) = P(x_1)\,P(x_2 \mid x_1)$ is "P of x one and x two equals P of x one times P of x two given x one".
+    **Starting point:**
+
+    - **Chain rule of probability:** the probability of a two-token text $(x_1, x_2)$ equals the first token's probability times the conditional probability of the second token given the first: $P(x_1, x_2) = P(x_1) \cdot P(x_2 \mid x_1)$ ("$P$ of $x_1$ and $x_2$ equals $P$ of $x_1$ times $P$ of $x_2$ given $x_1$").
+    - **Greedy decoding:** picks the single highest-probability token at each step without looking ahead to future steps.
 
     **Step by step:**
 
+    1. **Pick greedy's first token.** At step 1, $P(A) = 0.6$ beats $P(B) = 0.4$, so greedy commits to *A* and discards the *B* branch permanently.
+    2. **Score greedy's best two-token text.** After *A*, the strongest continuation has $P(x_2 \mid A) = 0.3$. Multiplying by the chain rule gives greedy's sequence probability:\
+       $P(A, x_2) = 0.6 \cdot 0.3 = 0.18$
+    3. **Score the best two-token text starting with *B*.** Although *B* trails slightly at step 1 ($0.4$), it leads into a much surer second token ($0.9$), giving:\
+       $P(B, x_2) = 0.4 \cdot 0.9 = 0.36$
+    4. **Compare the two outcomes.** $0.36$ is double $0.18$: taking the locally optimal token at step 1 locked the model out of a sequence twice as likely overall.
+
+    **Putting it together:**
+
     | First token | $P(x_1)$ | Best $P(x_2 \mid x_1)$ | Probability of the pair |
     | --- | --- | --- | --- |
-    | *A* | $0.6$ | $0.3$ | $0.6 \cdot 0.3 = 0.18$ |
-    | *B* | $0.4$ | $0.9$ | $0.4 \cdot 0.9 = 0.36$ |
+    | *A* (greedy's choice) | $0.6$ | $0.3$ | $0.6 \cdot 0.3 = 0.18$ |
+    | *B* (most likely overall) | $0.4$ | $0.9$ | $0.4 \cdot 0.9 = 0.36$ |
 
-    1. Greedy takes *A* at step 1 because $0.6 > 0.4$.
-    2. It can then reach at most $0.18$.
-    3. The best pair starts with the token greedy rejected.
-
-    **Why it matters:** *beam search* keeps the few best partial texts at every step instead of one, which would find the *B* pair here. It is common in translation; for open-ended chat, the most likely text is often bland, so sampling is preferred.
-
-    > 🔙 **Refresher:** the chain rule of probability scores a text as a product of next-token probabilities.
+    **Why it matters:** *beam search* remedies this short-sightedness by keeping the top few partial sequences (the "beam") alive at every step instead of just one, so it would keep both *A* and *B* at step 1 and find the $0.36$ pair at step 2. Beam search is widely used in translation; for open-ended chat, the single highest-probability text is often bland and repetitive, so sampling is usually preferred.

@@ -14,23 +14,36 @@ content:
     - text: Scaling laws are wrong, because they predict smooth curves
       isCorrect: false
   explanation: |-
-    **In plain words:** a smooth underlying improvement can look like a sudden jump when every token of an answer has to be right. Exact match multiplies per-token chances, and products of growing numbers stay tiny and then rise fast.
+    **In plain words:** a smooth, steady improvement inside the model can look like a sudden cliff on an **exact-match** benchmark, because exact match awards $1$ only when the entire answer is right and $0$ otherwise. Converting a smoothly rising log-probability into an exact-match probability applies the exponential function (equivalently, multiplies per-token probabilities across every token), which naturally stays near zero at first and then shoots upward.
 
-    **Step by step**, a 5-token answer whose per-token accuracy $p$ grows evenly:
+    **Starting point:**
 
-    | $p$ | Exact match $p^5$ |
-    | --- | --- |
-    | $0.6$ | $0.08$ |
-    | $0.7$ | $0.17$ |
-    | $0.8$ | $0.33$ |
-    | $0.9$ | $0.59$ |
+    - **Log-probability ($\log P$, where $\log$ is the natural logarithm):** the negative of the model's cross-entropy loss on the full correct answer. Because $\log$ is the inverse of $e^x$, a total log-probability of $\log P$ corresponds to an exact-match probability of $P = e^{\log P}$.
+    - **Multi-token compounding:** if an answer has $k$ tokens and each is predicted right independently with probability $p$, the total log-probability $\log(p^k) = k \log p$ adds smoothly across tokens, whereas exact match $p^k$ multiplies and curves sharply upward only once $p$ approaches $1$.
 
-    **Why it matters:** if a smoother metric reveals steady progress, the ability can be forecast from smaller models after all. Schaeffer et al. (2023) argued this for many reported emergent abilities, against the framing of Wei et al. (2022).
+    **Step by step:**
+
+    1. **Read what the smooth log-probability proves.** Because $\log P$ climbs steadily across the smaller models, the model was already placing more and more probability mass on the right answer long before exact match jumped.
+    2. **Pass those steady gains through $P = e^{\log P}$.** The exponential curve $e^x$ stays close to $0$ while $x$ is strongly negative and climbs steeply as $x$ nears $0$. Equal steps in $\log P$ therefore produce tiny exact-match gains at small scale followed by a sharp surge at larger scale.
+    3. **Draw the careful conclusion.** Because the all-or-nothing metric alone can turn smooth internal progress into a sudden jump, seeing accuracy leap from near $0$ to $40\,\%$ alongside smooth log-probability is not enough to conclude that a sudden phase change happened inside the model.
+
+    **Putting it together** (a model whose total log-probability $\log P$ on a multi-token answer rises smoothly by $+1.0$ nat at every size step—for instance, a $5$-token answer whose per-token loss drops steadily by $0.20$ nats per step; probabilities rounded to three decimals):
+
+    | Model scale | Total $\log P$ (nats) | Exact-match probability $P = e^{\log P}$ |
+    | --- | --- | --- |
+    | Small | $-4.0$ | $0.018$ ($1.8\,\%$) |
+    | Medium | $-3.0$ | $0.050$ ($5.0\,\%$) |
+    | Large | $-2.0$ | $0.135$ ($13.5\,\%$) |
+    | Very large | $-1.0$ | $0.368$ ($36.8\,\%$) |
+
+    Every step improves $\log P$ by the exact same $+1.0$ nat, yet exact-match accuracy sits near zero at first and then surges to nearly $37\,\%$.
 
     **Why the others are tempting:**
 
-    - A sudden switch is the natural reading of the plot, but the smooth log-probability says the model was improving all along.
-    - Both measurements can be right; they measure different things.
-    - Scaling laws predict the loss, and the loss here is smooth, just as they say.
+    - **A new ability switched on suddenly at the larger size:** that is the intuitive reading of the exact-match plot, yet the smoothly rising log-probability shows the model was already improving steadily across the smaller sizes.
+    - **The smooth log-probability must be a measuring error:** both curves can be completely accurate—they simply measure different things (a continuous probability score versus a sharp, all-or-nothing threshold).
+    - **Scaling laws are wrong, because they predict smooth curves:** scaling laws describe cross-entropy *loss* (average $-\log P$), and here log-probability is smooth—matching what scaling laws predict.
 
-    **Watch out:** the debate is not settled. Some abilities may still change sharply even under smooth metrics.
+    **Why it matters:** Schaeffer et al. (2023) argued that many reported "emergent abilities" (highlighted by Wei et al., 2022) become smooth—and thus predictable from smaller models—once evaluated with continuous metrics instead of all-or-nothing thresholds.
+
+    **Watch out:** the debate is not settled. Researchers have also noted that some multi-step tasks may still exhibit genuine sharp transitions even under smoother metrics, so switching metrics removes metric artefacts without guaranteeing every capability scales smoothly.

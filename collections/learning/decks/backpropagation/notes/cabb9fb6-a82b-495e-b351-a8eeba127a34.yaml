@@ -5,20 +5,21 @@ content:
   front: Why must the forward pass run before the backward pass?
   back: 'The local derivatives need the values the forward pass computed'
   explanation: |-
-    **In plain words:** how sensitive a node is depends on where it currently stands. A slope is always "the slope *at* this value", and the forward pass is what produces the values.
+    **In plain words:** a derivative is not a single fixed constant—it is the slope *at a specific point*. Because the backward pass multiplies each node's upstream gradient by its local derivative evaluated at the current activations, the forward pass must run first to compute (and store) those values.
 
-    **Say it:** $\sigma'(z)$ is "sigma prime of z", the slope of the sigmoid at $z$.
+    **Why the backward pass depends on forward values:**
 
-    **Step by step**, what three common nodes need from the forward pass:
+    - **Even the starting gradient at the loss needs the prediction.** For squared error $L = (\hat{y} - y)^2$, the starting derivative $\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y)$ cannot be evaluated until the forward pass produces $\hat{y}$.
+    - **Almost every node's local slope depends on where it operated.** Only a pure add node ($s = a + b$, slope $1$ everywhere) has a constant local derivative. For multiplication, ReLU, sigmoid, and other nonlinear operations, the local derivative changes with the node's forward inputs or output.
 
-    | Node | Local derivative | Needs |
-    | --- | --- | --- |
-    | multiply, $z = w \cdot x$ | $\frac{\partial z}{\partial w} = x$ | the input $x$ |
-    | ReLU, $h = \mathrm{ReLU}(z)$ | $1$ if $z > 0$, else $0$ | the sign of $z$ |
-    | sigmoid, $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ | the output $a$ |
+    **Putting it together** (what three common nodes need from the forward pass):
 
-    For example, a multiply node that saw $x = 3$ in the forward pass passes back $3$ times the incoming gradient to $w$. With $x = 0$ it would pass back nothing.
+    | Node | Formula | Local derivative | Needed from forward pass |
+    | --- | --- | --- | --- |
+    | Multiply | $z = w \cdot x$ | $\frac{\partial z}{\partial w} = x$ (the *other* input) | the input $x$ |
+    | ReLU | $h = \max(0, z)$ | $1$ if $z > 0$, else $0$ | whether $z$ was positive |
+    | Sigmoid | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$") | the output $a$ |
 
-    **Why it matters:** the forward pass doesn't just compute the loss; it also has to *keep* these values until the backward pass uses them. That is the main reason training needs far more memory than running a model.
+    For instance, a multiply node that saw $x = 3$ during the forward pass sends $3$ times the incoming gradient back to $w$, whereas if it saw $x = 0$ it sends back $0$—there is no way to know which without running forward first.
 
-    > 🔙 **Refresher:** for $f = w \cdot x$, the partial derivative with respect to $w$ is $x$: the *other* input.
+    **Why it matters:** the forward pass cannot discard intermediate layer outputs as soon as the next layer consumes them; it must *keep* them in memory until the backward pass finishes reading them. That saved activation cache is the main reason training a network needs far more memory than simply running it.

@@ -17,23 +17,17 @@ content:
     - text: Move the validation examples into the training set and keep reporting the validation loss
       isCorrect: false
   explanation: |-
-    **In plain words:** a tiny training loss with a large, growing gap is overfitting: the model
-    memorises. Every real fix either gives it less room to memorise or more data to learn from.
+    **In plain words:** a tiny training loss ($0.05$) alongside a huge validation loss ($1.40$)—leaving a generalisation gap of $1.40 - 0.05 = 1.35$ that widened every epoch—is severe **overfitting**. Every genuine cure either gives the model less room to memorise training quirks or feeds it more data so real patterns drown out noise.
 
-    **Step by step**, how each right answer attacks memorising:
+    **Step by step**, how each correct change attacks overfitting:
 
-    1. More data: noise in many examples pulls in many directions and cannot all be fitted; the
-       shared pattern can.
-    2. A less flexible model has fewer ways to bend to every training point.
-    3. Early stopping keeps the parameters from before memorising took over.
-
-    **Where you'll meet it again:** the deck *Training deep networks* adds two more brakes, weight
-    decay and dropout.
+    1. **Train on more data.** Random noise across many independent examples pulls in conflicting directions and averages out, whereas the shared underlying pattern reinforces itself—making it harder for the model to memorise individual points and pulling the fitted rule closer to the truth.
+    2. **Use a smaller or less flexible model.** Fewer parameters (or a simpler model family) restrict the model from twisting around noisy training points, trading a bit of training fit for better generalisation on unseen data.
+    3. **Stop training at the epoch with the lowest validation loss.** Early stopping restores the parameters from before gradient descent moved past learning general patterns into memorising training noise.
 
     **Why the others are tempting:**
 
-    - "More epochs" feels like more learning, but the gap grew every epoch. More epochs means more
-      memorising.
-    - "Move the validation examples into training" will make the validation loss look much better,
-      because the model now trains on those examples. The number improves while the model does
-      not: there is no unseen data left to measure it on.
+    - **Train for more epochs:** longer training feels like "more learning", but the gap already grew every epoch—continuing will only drive training loss closer to $0$ while pushing validation loss even higher.
+    - **Move the validation examples into the training set and keep reporting the validation loss:** training on those examples will make the reported validation loss drop dramatically, because they are no longer unseen. The number improves while real-world skill does not, and you lose your only honest gauge of generalisation.
+
+    **Where you'll meet it again:** the deck *Training deep networks* introduces dedicated regularisation brakes—such as weight decay and dropout—that curb overfitting without shrinking the model architecture.

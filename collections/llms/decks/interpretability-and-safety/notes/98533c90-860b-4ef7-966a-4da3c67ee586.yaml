@@ -14,21 +14,32 @@ content:
     - text: 'Only if every feature gets its own neuron'
       isCorrect: false
   explanation: |-
-    **In plain words:** only 512 directions can be *exactly* perpendicular, but many more can be *nearly* perpendicular. Packed that way, features overlap a little. The overlap does little harm while few features are active together, which is what *sparse* means.
+    **In plain words:** a $512$-dimensional space can hold only $512$ *exactly* perpendicular directions, but it has room for $10{,}000$ (and far more) directions that are *nearly* perpendicular. That allows the layer to represent $10{,}000$ features in superposition—as long as only a few are active on any given token, keeping the small pairwise overlaps from adding up into overwhelming noise.
 
-    **Say it:** $\frac{1}{\sqrt{512}}$ is "one over the square root of five hundred twelve".
+    **Starting point:**
+
+    - **Dot product and crosstalk:** two unit vectors $\mathbf{u}_i, \mathbf{u}_j$ are exactly perpendicular when $\mathbf{u}_i \cdot \mathbf{u}_j = 0$, giving zero crosstalk. When $\lvert \mathbf{u}_i \cdot \mathbf{u}_j \rvert$ is small but non-zero, active feature $j$ leaks a small amount into feature $i$'s dot-product readout.
 
     **Step by step:**
 
-    1. Two random directions in 512 dimensions have a cosine of typically about $\frac{1}{\sqrt{512}} \approx 0.044$: nearly perpendicular.
-    2. Give each of 10,000 features such a direction.
-    3. Reading feature A with a dot product also picks up a small amount of every other *active* feature: interference.
-    4. With 3 active features, that is a little noise; with 3,000 active at once, the noise would swamp the signal.
+    1. **Check the typical overlap between two random directions in $512$ dimensions.** In $d$ dimensions (here $d = 512$), rotate coordinates so $\mathbf{u}_i = (1, 0, \dots, 0)$; then $\mathbf{u}_i \cdot \mathbf{u}_j$ is just the first entry of the random unit vector $\mathbf{u}_j$. Because $\mathbf{u}_j$'s $d$ squared entries sum to $1$, each entry has average square $\frac{1}{d}$, giving a root-mean-square overlap of $\frac{1}{\sqrt{d}}$:\
+       $\lvert \mathbf{u}_i \cdot \mathbf{u}_j \rvert \approx \dfrac{1}{\sqrt{512}} \approx 0.044$ (rounded)
+    2. **Pack $10{,}000$ features into nearly perpendicular directions.** Because high-dimensional spheres concentrate nearly all their directions in a thin band close to the equator of any given vector, $512$ dimensions easily accommodate $10{,}000$ unit directions whose pairwise dot products remain small.
+    3. **Read feature $A$ out of a sum of active features.** Suppose activation $\mathbf{h} = \mathbf{u}_A + \sum_{j \in S} \mathbf{u}_j$, where feature $A$ and $k$ other features $S$ are active with strength $1$. Taking the dot product with $\mathbf{u}_A$ gives the true signal $1$ plus crosstalk from every *other* active feature:\
+       $\mathbf{h} \cdot \mathbf{u}_A = 1 + \sum_{j \in S} (\mathbf{u}_j \cdot \mathbf{u}_A)$
+    4. **Compare sparse vs dense interference.** Each active interferer adds a zero-mean error of variance $\frac{1}{512}$; because variances of independent terms add, $k$ independent active interferers produce total variance $\frac{k}{512}$ and standard deviation $\sqrt{\frac{k}{512}}$. With $k = 3$ other active features, noise is $\sqrt{3 / 512} \approx 0.077$ (rounded)—tiny beside the signal $1$. With $k = 3{,}000$ active simultaneously, noise climbs to $\sqrt{3{,}000 / 512} \approx 2.42$ (rounded), more than twice the signal and drowning it out.
+
+    **Putting it together**, how active feature count $k$ controls interference in $512$ dimensions:
+
+    | Other active features ($k$) | Typical interference $\sqrt{k / 512}$ (rounded) | Compared to signal $1.0$ |
+    | --- | --- | --- |
+    | $3$ (sparse) | $\approx 0.077$ | Small background noise—signal reads cleanly |
+    | $3{,}000$ (dense) | $\approx 2.42$ | Over twice the signal—swamps the readout |
 
     **Why the others are tempting:**
 
-    - "At most 512" is true for exactly perpendicular directions, which superposition gives up.
-    - "No cost" overstates it: nearly perpendicular is not perpendicular.
-    - One neuron per feature is the opposite of superposition, and needs 10,000 neurons.
+    - **No: 512 dimensions hold at most 512 features:** true only for *exactly* perpendicular directions ($\mathbf{u}_i \cdot \mathbf{u}_j = 0$). Superposition trades exact zero overlap for tiny non-zero overlap to fit far more features than dimensions.
+    - **Yes, at no cost, since high-dimensional directions are all perpendicular:** *nearly* perpendicular ($\approx 0.044$) is still non-zero. That small overlap creates real interference whenever multiple features fire at once, which is why sparsity is required.
+    - **Only if every feature gets its own neuron:** giving every feature a dedicated neuron is the opposite of superposition and would require $10{,}000$ dimensions, not $512$.
 
-    > 🔙 **Refresher:** a dot product between perpendicular unit vectors is 0; the closer to perpendicular, the closer to 0.
+    **Where it connects:** *Vectors and the dot product* introduced dot products and perpendicularity, and *Distributions, expectation and sampling* showed why the standard deviation of a sum of $k$ independent zero-mean terms grows as $\sqrt{k}$.

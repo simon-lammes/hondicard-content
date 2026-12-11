@@ -5,21 +5,22 @@ content:
   front: In *Anna lent Tom her bike, and he returned it*, which earlier word must a model look back at to understand *it*?
   back: '*bike*'
   explanation: |-
-    **In plain words:** what a word means often lives in another word, sometimes far back. *Attention* lets every token look back at every earlier position directly and pull in information from the ones that matter: here *it* pulls from *bike*.
+    **In plain words:** words like *it* carry almost no meaning on their own—their meaning lives in an earlier word. Attention lets the token *it* reach straight back across the sentence to *bike* and pull *bike*'s information directly into its own representation.
 
-    **Step by step**, how a trained model might spread the attention of *it* over the earlier words (made-up weights that add up to 1):
+    **How attention resolves the reference:**
+
+    - **Context determines which earlier token matters.** Five earlier words could look like nouns or pronouns (*Anna*, *Tom*, *her*, *bike*, *he*), and *returned* sits right next to *it*, yet only *bike* is an object that can be lent and returned.
+    - **Every earlier position gets a relevance weight.** Attention assigns *it* a set of positive weights summing to $1$ across all earlier tokens, putting most of the weight on *bike* while still drawing smaller cues from words like *returned* and *Tom*—and the same mechanism lets *he* point back to *Tom*.
+
+    **Putting it together** (illustrative weights a trained model might give earlier tokens from *it*, summing to $1$):
 
     | Earlier word | Weight |
     | --- | --- |
     | *bike* | $0.70$ |
     | *Tom* | $0.10$ |
     | *returned* | $0.10$ |
-    | all the others together | $0.10$ |
+    | all other earlier words combined | $0.10$ |
 
-    The same mechanism lets *he* look back at *Tom*.
+    **Why it exists:** a recurrent network (RNN) reads one token at a time and keeps only a single fixed-size summary of the past (its hidden state), so *bike* would have to survive four later rewrites (*and*, *he*, *returned*, plus punctuation). Attention skips that relay race: *it* accesses *bike* directly in one step, however far back it sits.
 
-    **Why it exists:** a recurrent network would have to carry *bike* forward in its fixed-size hidden state across four more words and hope it survives the rewrites. Attention skips the carrying: *it* reaches straight back to *bike*, however far away it is.
-
-    **Where you'll meet it again:** these weights are computed, not looked up. The rest of this deck builds them from dot products and a softmax, step by step.
-
-    > 🔙 **Refresher:** a recurrent network (RNN) reads one token at a time and keeps only a fixed-size summary of the past, its hidden state.
+    **Where you'll meet it again:** these weights are computed dynamically from the tokens themselves—not looked up in a fixed table—using dot products and softmax, built step by step in other notes of this deck.

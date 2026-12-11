@@ -5,19 +5,17 @@ content:
     A model scores 30 % on a benchmark of multiple-choice questions with four options each. What score would it get by guessing at random?
   back: '25 %'
   explanation: |-
-    **In plain words:** a score only means something next to its floor. With four options, a coin-flip-style guesser is right one time in four, so 30 % is only a little above knowing nothing.
+    **In plain words:** a raw score means little until you compare it against its *chance floor*—the score earned by knowing nothing at all. With $4$ options per question, pure guessing gets $1$ in $4$ right ($25\,\%$), so $30\,\%$ is only a small step above blind luck.
 
     **Step by step:**
 
-    1. Each question has 4 options, one correct.
-    2. A random guess is right with probability $\frac{1}{4} = 0.25$.
-    3. Over many questions, by the law of large numbers, the share of right guesses settles near 25 %.
-    4. The model's 30 % is 5 points above that floor; the scale from guessing to perfect runs from 25 to 100.
+    1. **Find the chance of guessing one question right.** Each question has $4$ options and $1$ correct answer, so picking uniformly at random succeeds with probability:\
+       $P(\text{correct}) = \dfrac{1}{4} = 0.25$
+    2. **Extend from one question to the whole benchmark.** By the *law of large numbers* (from *Distributions, expectation and sampling*), the average of many independent random guesses settles close to the single-question expected value of $0.25$, giving a $25\,\%$ score.
+    3. **Measure real skill above the chance floor.** Because the usable range from random guessing to a perfect score spans $25\,\%$ to $100\,\%$ (a $75$-point span, not $100$), a $30\,\%$ score sits $5$ points above chance:\
+       $\dfrac{30 - 25}{100 - 25} = \dfrac{5}{75} \approx 0.067$ (rounded)
+    4. **Read the normalised gain.** Closing $\approx 0.067$ (about $7\,\%$) of the gap between blind guessing and perfection is much more modest than "$30\,\%$" sounds if you mistake $0\,\%$ for the floor.
 
-    One way to read it: $\frac{30 - 25}{100 - 25} \approx 0.07$, so the model closes about 7 % of the gap between guessing and perfect.
+    **Why it matters:** MMLU, one of the most cited knowledge benchmarks, uses four-option multiple choice, so its floor is $25\,\%$ rather than $0\,\%$—and early small models sat right near that floor. Always check the chance baseline for the question format (for example, $50\,\%$ on balanced true/false items, or $20\,\%$ on five-option items).
 
-    **Why it matters:** MMLU, one of the most quoted benchmarks, is four-option multiple choice, so its floor is 25 %, not 0 %. Small models sat near that floor for years.
-
-    **Watch out:** a model can also score *below* chance, for example if it often fails to answer in the required format and those answers are counted as wrong.
-
-    > 🔙 **Refresher:** the law of large numbers: the average of many independent draws approaches the expected value, here $0.25$ per question.
+    **Watch out:** a model can even score *below* the random-guessing floor—for instance, if it fails to output a valid option letter and the grader counts unparseable replies as wrong, or if systematic misconceptions draw it toward a tempting wrong option.

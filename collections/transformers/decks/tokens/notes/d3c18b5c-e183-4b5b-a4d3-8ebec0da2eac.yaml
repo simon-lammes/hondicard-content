@@ -16,24 +16,18 @@ content:
     - text: It adds the new word to its vocabulary on the spot
       isCorrect: false
   explanation: |-
-    **In plain words:** a whole-word vocabulary is a fixed list. A word that is not on it has no
-    number, so it cannot enter the model at all. Word-level systems therefore map every missing
-    word to one shared token, often written `<unk>`, and everything that made the word special is
-    lost.
+    **In plain words:** a whole-word vocabulary is a fixed lookup table frozen before training starts. A word missing from that table has no id and no learned parameters behind it, so the tokenizer collapses every unseen word into one shared catch-all token—often written `<unk>`—losing everything that made the word specific.
 
     **Step by step:**
 
-    1. The tokenizer looks up `unfriendliest` in its list.
-    2. It is not there.
-    3. The model receives the id of `<unk>`, the same id it gets for typos, new names and foreign
-       words.
-
-    **Why it matters:** language never stops producing new words, names and spellings. That is one
-    of the main reasons LLMs moved to *subword* tokens, built from pieces that can spell anything.
+    1. **Look up the word in the fixed vocabulary.** The tokenizer searches its word list for `unfriendliest` to retrieve an integer id.
+    2. **Hit a miss with no smaller pieces to fall back on.** Because this vocabulary holds *only* whole training words, `unfriendliest` is absent and there are no subword or letter tokens available to assemble it from.
+    3. **Emit the catch-all `<unk>` id.** To still hand the model a valid integer, the tokenizer outputs the single reserved id for `<unk>`—the exact same id it produces for typos, unfamiliar names, new slang, and foreign words.
 
     **Why the others are tempting:**
 
-    - Splitting into known parts is exactly what a *subword* tokenizer does; a whole-word one has no
-      parts to split into.
-    - Finding the closest spelling would need extra machinery that the plain lookup does not have.
-    - The vocabulary is fixed before training: a new token would have no trained numbers behind it.
+    - **It splits the word into known parts such as *un*, *friend* and *liest*:** that is how a *subword* tokenizer avoids `<unk>`. A strictly whole-word vocabulary contains nothing smaller than whole words, so pieces like `un` and `liest` do not exist in its list.
+    - **It looks up the known word with the closest spelling:** a tokenizer performs an exact lookup, not spell-checking. Even if you added nearest-spelling matching, swapping in a visually similar word can silently change the meaning.
+    - **It adds the new word to its vocabulary on the spot:** the vocabulary size is fixed into the model's architecture before training begins. Inventing a new id at test time would point to a row of model parameters that does not exist and was never trained.
+
+    **Why it matters:** real text constantly introduces new names, compounds, typos, and borrowed words, so whole-word vocabularies are permanently incomplete—one of the main reasons modern LLMs switched to **subword** tokenizers built from reusable pieces.

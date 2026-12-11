@@ -14,21 +14,18 @@ content:
     - text: Lower the temperature to 0
       isCorrect: false
   explanation: |-
-    **In plain words:** the model never saw the right passage, so nothing on the generation side can make it quote it. The failure happened in search. Fix the search, and measure it on its own: for a set of test questions, is the right chunk in the top 5?
+    **In plain words:** printing the $5$ retrieved chunks already isolates the bug—the notice-period section never entered the prompt. Because the LLM can only read what retrieval places into its context, no change on the generation side (bigger model, sterner prompt, or lower temperature) can make it quote a section it never saw.
 
-    **Step by step**, the diagnosis:
+    **Step by step (diagnosing the failure):**
 
-    1. The answer is wrong.
-    2. The retrieved chunks do not contain the answer.
-    3. So the error is upstream of the model: chunking, embedding or search.
-    4. Likely culprits: the section is phrased differently (*termination*, *resignation*), it was split badly, or it ranks just below the cut-off.
-
-    **Why it matters:** RAG systems have two halves, and each can be tested separately. Measuring retrieval alone, with questions whose right chunk you know, saves much guessing.
+    1. **Pinpoint which half of RAG failed.** The handbook contains the right section, yet none of the $5$ chunks handed to the model mentions notice periods. The breakdown therefore occurred *upstream* of the LLM—during chunking, indexing, or search.
+    2. **Identify the likely retrieval culprits.** Common causes include wording mismatch (the handbook may say *termination* or *resignation* rather than *notice period*, which hybrid keyword + vector search or query rewriting helps bridge), awkward chunk boundaries separating the heading from the rule, a stale index missing a handbook update, or the right chunk ranking just below top $5$ (retrieve top $50$ and apply a reranker).
+    3. **Verify retrieval directly before touching generation.** After improving search, inspect the returned chunks—and measure on a small set of test questions with known target chunks whether the right chunk now lands in the top $5$.
 
     **Why the others are tempting:**
 
-    - A larger model may answer from its general knowledge, which sounds better but is not your handbook's rule.
-    - Careful reading helps when the passage is present; here it is not.
-    - A lower temperature makes the same wrong answer more consistent.
+    - **Switch to a larger, more capable LLM:** a stronger model may guess a plausible general-world notice period from its pretrained weights, making the reply sound polished while still missing your company's actual handbook policy.
+    - **Add *Read the sources very carefully* to the prompt:** stricter grounding instructions help when the right passage *is* present and being ignored (or nudge the model to admit the answer is missing), yet reading five off-topic chunks more carefully cannot invent the missing section.
+    - **Lower the temperature to 0:** from *Inference and sampling*, temperature $0$ (greedy decoding) simply selects the highest-probability token deterministically. With the evidence absent from the prompt, it only makes the same wrong answer more consistent.
 
-    > 🔙 **Refresher:** a RAG answer can only be as good as the chunks the search put into the prompt.
+    **Why it matters:** RAG pipelines have two independently testable halves—retrieval and generation. Inspecting retrieved chunks first keeps you from wasting hours tuning prompts for a search problem.

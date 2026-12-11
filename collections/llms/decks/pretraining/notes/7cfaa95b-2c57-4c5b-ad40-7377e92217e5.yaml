@@ -13,16 +13,24 @@ content:
     - text: Answering every question politely and declining harmful requests
       isCorrect: false
   explanation: |-
-    **In plain words:** to predict real text well, a model has to capture whatever the text depends on. Grammar decides the next word's form, facts decide which name or date comes next, and worked examples decide the next step of a calculation. The loss rewards all of it, so the model learns all of it as far as its size and data allow.
+    **In plain words:** next-token cross-entropy loss penalizes every poor prediction by $-\log p$ (where $p$ is the probability the model gave the true next token, and $\log$ is the natural log). Because real documents obey grammar, state world facts, and work through step-by-step calculations, the only way to keep that loss low across trillions of tokens is to learn all three—even though nobody ever labelled a sentence as "grammar", "fact", or "reasoning".
 
-    **Step by step**, what each kind of next token asks for:
+    **How one prediction objective pulls in three different skills:**
 
-    | Text so far | Next token | Takes |
+    1. **Grammar governs which word forms can follow.** After *The cats*, plural verbs such as *are* appear overwhelmingly more often than singular *is*. Tracking grammatical agreement directly cuts prediction loss on almost every sentence.
+    2. **Facts govern which specific names, places, and dates belong next.** After *The Eiffel Tower is in*, storing geography lets the model put high probability on *Paris* instead of spreading probability across thousands of cities and paying a steep loss penalty every time.
+    3. **Patterns of reasoning govern the next step of worked text.** Pretraining corpora include textbooks, code, proofs, and worked sums; predicting the next token after `12 + 30 = 42, so 42 + 8 =` rewards tracking the intermediate value and continuing with *50*.
+
+    **What each next token demands:**
+
+    | Text so far | Next token | Skill required |
     | --- | --- | --- |
     | The cats | *are* | grammar |
     | The Eiffel Tower is in | *Paris* | a fact |
     | 12 + 30 = 42, so 42 + 8 = | *50* | a step of reasoning |
 
-    **Why the others are tempting:** polite, careful assistant behaviour feels like part of "the model", but web text is not written by one polite assistant. That manner is taught afterwards, in post-training.
+    **Why the others are tempting:**
 
-    **Watch out:** how deep the "reasoning" learned this way goes is debated. Imitating the pattern of a solution is not the same as being reliable at it.
+    - **Answering every question politely and declining harmful requests:** because chat LLMs act like polite, cautious assistants, it is easy to assume that manner comes straight out of pretraining. In reality, ordinary web text contains arguments, sarcasm, fiction, rude comments, and unsafe instructions alongside helpful prose—nothing in next-token prediction singles out "polite assistant" as the target style. That behaviour is taught afterward, in post-training.
+
+    **Watch out:** how deeply pretraining learns *reasoning* versus surface pattern-matching is actively debated. Imitating the steps of familiar worked examples is not the same as solving novel problems reliably.

@@ -5,9 +5,20 @@ content:
     A model's perplexity on held-out web text is low. What can that number *not* tell you about it as an assistant?
   back: 'Whether it follows instructions, answers correctly or is helpful and safe'
   explanation: |-
-    **In plain words:** perplexity measures one thing: how well the model predicts ordinary text, token by token. An assistant is judged on what it *chooses to say*: whether it does the task, gets the facts right and declines what it should.
+    **In plain words:** perplexity measures only how surprised a model is when predicting ordinary text token by token—not what an assistant *chooses to say* when answering a user. A model can achieve low perplexity on web text and still ignore instructions, repeat popular myths, or give unsafe advice.
 
-    **Step by step**, what perplexity does and does not see:
+    **Starting point:**
+
+    - **Perplexity (from *Language modeling*):** given average cross-entropy loss $L$ per token in nats (where $\log$ is the natural logarithm), perplexity is $\mathrm{PPL} = e^{L}$ ("$e$ to the $L$")—roughly how many equally likely next tokens the model is effectively choosing between. Lower $L$ (and lower $e^{L}$) means the model assigned higher probability to the actual tokens in that corpus.
+
+    **Why low web-text perplexity misses assistant quality:**
+
+    - **Text continuation is not instruction-following:** web-text perplexity grades how well the model predicts existing documents under teacher forcing, not whether it actually answers a user's request instead of rambling or continuing the prompt like an article.
+    - **Predictability is not truth:** widespread myths, clichés, and plausible-sounding boilerplate are highly predictable on the web, so putting high probability on them *lowers* perplexity even when they are factually false.
+    - **Per-token averaging hides critical tokens:** because $L$ averages $-\log p$ equally over every token in a passage, predicting $99$ routine words ("the", "of", "and") well easily masks assigning tiny probability to the single decisive fact, sign, or refusal that makes an assistant answer right or safe.
+    - **Different tokenizers break comparison:** because $L$ is averaged *per token*, a tokenizer that splits text into shorter, easier-to-predict pieces can report a lower per-token perplexity than another tokenizer on the exact same passage, even when both models assign the same probability to the full text.
+
+    **Putting it together** (what held-out web-text perplexity can and cannot answer):
 
     | Question | Does perplexity answer it? |
     | --- | --- |
@@ -17,8 +28,6 @@ content:
     | Is its answer true? | no: common myths are very predictable text |
     | Is it pleasant, concise, safe? | no |
 
-    **Why it matters:** during pretraining, loss and perplexity are the main gauge, and lower loss has broadly gone with better downstream ability. After post-training, task benchmarks and human or LLM judgments take over, because they ask about behaviour.
+    **Why it matters:** during pretraining, held-out loss and perplexity are the main gauge because lower pretraining loss broadly tracks stronger underlying knowledge and representations. After post-training, task benchmarks, code checkers, and human or LLM judgments take over because they directly test assistant behaviour.
 
-    **Watch out:** perplexities are only comparable on the same text with the same tokenizer.
-
-    > 🔙 **Refresher:** perplexity is $e^{L}$, where $L$ is the average loss per token in nats ("e to the L"): roughly, how many equally likely tokens the model is choosing between.
+    **Watch out:** perplexities are comparable *only* on the exact same evaluation text using the exact same tokenizer (to compare across tokenizers, convert loss to a tokenizer-independent unit such as bits per byte).

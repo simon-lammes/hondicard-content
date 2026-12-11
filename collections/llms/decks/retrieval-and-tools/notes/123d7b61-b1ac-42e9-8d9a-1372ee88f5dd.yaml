@@ -13,18 +13,18 @@ content:
     - text: Only if the model was never trained on the topic
       isCorrect: false
   explanation: |-
-    **In plain words:** the passages condition the model, they do not cage it. It still predicts the next token from everything it knows, and its weights know plenty that is not in the passages: outdated facts, plausible guesses, details from similar documents.
+    **In plain words:** retrieved passages *condition* the model's next-token probabilities—they do not cage the model into copying only words from the prompt. Every output token is still sampled from a probability distribution over the entire vocabulary $\lvert V \rvert$, shaped by both the prompt *and* everything learned in the model's weights.
 
-    **Step by step**, three ways it happens:
+    **Three ways ungrounded claims still slip in:**
 
-    1. *Nothing relevant was retrieved*: the model fills the gap from its own knowledge, or guesses.
-    2. *Passage and weights disagree*: the handbook says 25 days, a common figure in training text is 20, and the model writes 20.
-    3. *Misreading*: the passage says *after the first year, 25 days*, and the answer drops the condition.
-
-    **Why it matters:** RAG is a big improvement, not a guarantee. Good systems ask the model to cite which passage supports each claim, tell it to say when the passages do not contain the answer, and check citations where it matters.
+    1. **Retrieval misses the answer, so the model fills the gap.** When none of the retrieved chunks actually answers the question, a model trained to be helpful may still fall back on its pretrained weights—or guess plausibly—instead of admitting the sources lack the answer.
+    2. **Strong priors in the weights override a retrieved passage.** If the company handbook says *25 vacation days* while common training text strongly associates similar phrasing with *20*, the weights' prior probability can still outweigh the passage sitting in the prompt.
+    3. **The model misreads or merges passages.** Attention can gloss over a qualifier—turning *after the first year, 25 days* into *25 days*—or stitch details from two separate chunks into a claim that neither passage supports.
 
     **Why the others are tempting:**
 
-    - Models often *do* quote their context, but they are generators, not copy machines.
-    - Correct passages help, yet all three failures above can happen with flawless passages.
-    - Knowing a topic from training can make things worse: confident prior knowledge is what overrides the passage in case 2.
+    - **No, because the model can only copy text from its context:** models often *do* quote their prompt accurately, which makes them look like copy machines, yet at every step the output layer still scores the full vocabulary $\lvert V \rvert$ using both context and pretrained weights.
+    - **Only if the passages contain mistakes:** accurate passages prevent bad-source errors, but all three failures above (a missing relevant chunk, weight priors overriding the text, or dropping a condition while summarising) still occur with flawless passages.
+    - **Only if the model was never trained on the topic:** familiarity from training can actually *increase* ungrounded overrides—confident prior knowledge in the weights is exactly what competes with an unusual or updated figure in the retrieved passage.
+
+    **Why it matters:** RAG cuts unsupported claims dramatically, yet it is a probability shift rather than a guarantee. Good systems number the retrieved passages, ask the model to cite which passage backs each claim, invite it to say when the sources lack the answer, and verify high-stakes citations.

@@ -14,22 +14,25 @@ content:
     - text: 'It shrinks by the factor $\frac{13}{3}$'
       isCorrect: false
   explanation: |-
-    **In plain words:** the loss only ever sees the *difference* of the two scores, and adding the same number to both leaves the difference alone. A reward model's scores have no zero point; only gaps mean something.
+    **In plain words:** the Bradley–Terry pairwise loss depends strictly on the *difference* between the chosen and rejected scores, never on their absolute level. Shifting every score up by the same constant $c$ cancels before the sigmoid ever sees it, leaving the loss completely unchanged—so reward-model scores are *shift-invariant* and have no fixed zero point.
 
-    **Say it:** $(3 + 10) - (1 + 10) = 3 - 1$ is "thirteen minus eleven equals three minus one". $\log$ is the natural log.
+    **Starting point:**
+
+    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, mapping any real score difference $z$ into a win probability in $(0, 1)$.
+    - **Natural log:** here $\log$ is the natural logarithm (base $e$).
 
     **Step by step:**
 
-    1. Before: $3.0 - 1.0 = 2.0$.
-    2. After: $13.0 - 11.0 = 2.0$.
-    3. Loss in both cases: $-\log \sigma(2.0) = -\log 0.88 \approx 0.13$.
+    1. **Check the algebra for any uniform shift $c$.** Adding the same constant $c$ to both $r_{\text{chosen}}$ and $r_{\text{rejected}}$ cancels identically inside the subtraction:\
+       $(r_{\text{chosen}} + c) - (r_{\text{rejected}} + c) = r_{\text{chosen}} - r_{\text{rejected}}$
+    2. **See that $\sigma$ and $-\log$ receive the exact same input.** Because the score gap is untouched, both the predicted win probability $\sigma(r_{\text{chosen}} - r_{\text{rejected}})$ and the loss $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ stay identical.
+    3. **Verify the numerical value for this pair ($3.0$, $1.0$, shifted by $c = 10$).** Before the shift, $3.0 - 1.0 = 2.0$; after the shift, $13.0 - 11.0 = 2.0$. Keeping three decimals mid-calculation, $\sigma(2.0) = \dfrac{1}{1 + e^{-2}} \approx 0.881$, giving:\
+       $L = -\log(0.881) \approx 0.127 \approx 0.13$
 
     **Why the others are tempting:**
 
-    - "Both high" sounds good, but a high score for the *rejected* answer is not good news; the loss compares them.
-    - The rejected score did rise, but so did the chosen one, by exactly as much.
-    - Ratios of scores play no part; the formula subtracts, it never divides.
+    - **It falls to nearly 0, because both scores are now high:** a large score for the chosen answer only lowers the loss when it pulls *ahead* of the rejected answer; shifting both up equally leaves their gap unchanged.
+    - **It rises, because the rejected answer now scores $11$:** raising the rejected score alone would hurt the loss, but the chosen score also rose by $10$ (from $3$ to $13$), cancelling the effect completely.
+    - **It shrinks by the factor $\frac{13}{3}$:** the loss depends on the *difference* $r_{\text{chosen}} - r_{\text{rejected}}$, never on the ratio $r_{\text{chosen}} / r_{\text{rejected}}$—adding a constant alters ratios while preserving differences.
 
-    **Where you'll meet it again:** softmax is shift-invariant in the same way, and for the same reason.
-
-    > 🔙 **Refresher:** adding the same number to every logit leaves softmax's probabilities unchanged, because only differences between logits matter.
+    **Where you'll meet it again:** softmax over logits is shift-invariant for the exact same reason—adding a constant $c$ to every logit multiplies every $e^{z_i}$ term in numerator and denominator by $e^c$, which cancels out so only differences between logits matter.

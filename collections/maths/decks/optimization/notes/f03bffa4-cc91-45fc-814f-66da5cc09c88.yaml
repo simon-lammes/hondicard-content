@@ -4,30 +4,23 @@ content:
   front: 'Gradient descent on $L(\theta) = \theta^2$, starting at $\theta = 3$, with learning rate $\eta = 0.1$. What is $\theta$ after one step?'
   back: '$2.4$'
   explanation: |-
-    **In plain words:** compute the slope where you stand, scale it by the learning rate, and
-    subtract.
+    **In plain words:** find the slope of $L(\theta) = \theta^2$ right where you stand ($\theta = 3$), scale that slope by the learning rate $\eta = 0.1$, and subtract the result from $3$ to step downhill.
 
-    **Say it:** $L(\theta) = \theta^2$ is "L of theta equals theta squared". The update is "theta
-    becomes theta minus eta times L prime of theta".
+    **Starting point:**
+
+    - For a single parameter $\theta$ ("theta"), the gradient is just the ordinary derivative $L'(\theta)$ ("$L$ prime of theta"). One gradient-descent update is $\theta \leftarrow \theta - \eta L'(\theta)$, where $\eta$ ("eta") is the learning rate and $\leftarrow$ means "is updated to".
 
     **Step by step:**
 
-    | Step | Computation | Result |
-    | --- | --- | --- |
-    | Slope | $L'(\theta) = 2\theta = 2 \cdot 3$ | $6$ |
-    | Step | $\eta \cdot 6 = 0.1 \cdot 6$ | $0.6$ |
-    | Update | $3 - 0.6$ | $2.4$ |
-    | Loss before and after | $3^2$, then $2.4^2$ | $9$, then $5.76$ |
+    1. **Differentiate $L(\theta) = \theta^2$ to get a formula for the slope.** Applying the power rule ($\frac{d}{d\theta}\,\theta^n = n\,\theta^{n-1}$) gives:\
+       $L'(\theta) = 2\theta$
+    2. **Evaluate the slope at the starting point $\theta = 3$.** Plugging in $\theta = 3$ tells us how steeply the loss is rising here:\
+       $L'(3) = 2 \cdot 3 = 6$
+    3. **Scale the slope by the learning rate $\eta = 0.1$.** Multiplying converts the slope into our actual stride length:\
+       $\eta \cdot L'(3) = 0.1 \cdot 6 = 0.6$
+    4. **Subtract that step from the current parameter value.** Because the slope is positive ($+6$), stepping downhill means lowering $\theta$:\
+       $\theta_{\text{new}} = 3 - 0.6 = 2.4$
 
-    The loss fell, as it should.
+    **Check:** before the update, the loss was $L(3) = 3^2 = 9$. After the update, it falls to $L(2.4) = 2.4^2 = 5.76$—closer to the bowl's minimum at $\theta = 0$.
 
-    **Reading the formula:**
-
-    - $\theta$: the single parameter.
-    - $L'(\theta)$: the derivative, here the whole gradient since there is one parameter.
-    - $\eta$: the learning rate.
-
-    **Where you'll meet it again:** an LLM does exactly this, for billions of parameters at once,
-    with the gradient supplied by backpropagation.
-
-    > 🔙 **Refresher:** the power rule gives the derivative of $\theta^2$ as $2\theta$.
+    **Where you'll meet it again:** training an LLM runs this exact update across billions of parameters simultaneously at every step, with each parameter's derivative supplied by backpropagation.

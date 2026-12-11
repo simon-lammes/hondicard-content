@@ -6,26 +6,22 @@ content:
     probability that a day is cloudy **and** rainy?
   back: '$0.3$'
   explanation: |-
-    **In plain words:** to get "both", go in two steps. First, how likely is the first thing? Then,
-    *given* that, how likely is the second? Multiply.
+    **In plain words:** to find the chance of two things happening together, go in two stages: first take the share of days where the first condition holds, then take the fraction of *those* days where the second holds too. Multiplying those two numbers is the *product rule*.
 
-    **Say it:** $P(A, B) = P(B)\,P(A \mid B)$ is "the probability of A and B is the probability of
-    B times the probability of A given B". This is the *product rule*.
+    **Starting point:**
+
+    - **Product rule:** starting from the definition of conditional probability $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$ and multiplying both sides by $P(B)$ gives $P(A, B) = P(B)\,P(A \mid B)$ ("the probability of $A$ and $B$ equals the probability of $B$ times the probability of $A$ given $B$").
 
     **Step by step:**
 
-    1. $P(\text{cloudy}) = 0.5$.
-    2. $P(\text{rain} \mid \text{cloudy}) = 0.6$.
-    3. $P(\text{cloudy}, \text{rain}) = 0.5 \cdot 0.6 = 0.3$.
+    1. **Translate each given number into probability notation.** "Half of all days are cloudy" is the overall (marginal) probability $P(\text{cloudy}) = 0.5$. "On a cloudy day it rains with probability $0.6$" is the conditional probability $P(\text{rain} \mid \text{cloudy}) = 0.6$.
+    2. **Multiply via the product rule.** Take the $0.6$ fraction of the $0.5$ share of cloudy days:\
+       $P(\text{cloudy}, \text{rain}) = P(\text{cloudy})\,P(\text{rain} \mid \text{cloudy}) = 0.5 \cdot 0.6 = 0.3$
 
-    Of 10 days, 5 are cloudy, and on 60 % of those 5, so on 3 days, it rains.
+    **Check with counts:** out of $10$ days, half ($5$ days) are cloudy, and $60\%$ of those $5$ cloudy days ($3$ days) also have rain—giving $\frac{3}{10} = 0.3$.
 
-    **Why it exists:** it is the definition of conditional probability,
-    $P(A \mid B) = \frac{P(A, B)}{P(B)}$, multiplied out by $P(B)$. It lets you build a hard
-    probability (both at once) from easier ones (one at a time).
+    **Why it exists:** the product rule builds a harder joint probability ("both at once") out of easier sequential pieces ("first this, then that given the first").
 
-    **Where you'll meet it again:** apply it again and again and you get the *chain rule of
-    probability*, which is how a language model scores a whole sentence one word at a time.
+    **Where you'll meet it again:** applying the product rule over and over produces the *chain rule of probability*, which is how a language model scores a whole sentence one word at a time.
 
-    **Watch out:** $0.5 \cdot 0.6$ works because $0.6$ is the chance of rain *on cloudy days*. Using
-    the overall chance of rain instead is only right when rain and clouds are independent.
+    **Watch out:** multiplying $0.5 \cdot 0.6$ is valid because $0.6$ is the *conditional* probability $P(\text{rain} \mid \text{cloudy})$. Multiplying the two unconditional probabilities $P(\text{cloudy})\,P(\text{rain})$ only works when the two events are *independent*—which clouds and rain are not.

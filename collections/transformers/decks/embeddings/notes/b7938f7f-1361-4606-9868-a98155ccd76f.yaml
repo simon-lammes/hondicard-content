@@ -14,24 +14,32 @@ content:
     - text: '`(64, 1000)` and `(1000, 64)`'
       isCorrect: false
   explanation: |-
-    **In plain words:** both layers hold the same $1000 \cdot 64 = 64{,}000$ numbers. `nn.Embedding` stores one row per token, ready to be picked out. `nn.Linear` stores `(out_features, in_features)` and computes `x @ weight.T`, so its matrix is the transpose of the table.
+    **In plain words:** both layers hold the exact same $1{,}000 \cdot 64 = 64{,}000$ numbers, simply stored in opposite orientations. `nn.Embedding` stores one row per token—`(1000, 64)`—so indexing `weight[id]` grabs a token's vector directly, while `nn.Linear` always stores `(out_features, in_features)`—`(64, 1000)`—and transposes its weight when multiplying.
 
-    **Say it:** $E^\top$ is "E transpose", the table with rows and columns swapped.
+    **Starting point:**
+
+    - **Transpose ($^\top$):** transposing a matrix swaps its rows and columns, turning an $(m \times n)$ matrix into an $(n \times m)$ matrix.
+    - **Why `nn.Linear(in_features, out_features)` stores `(out_features, in_features)`:** mathematically, transforming an input column vector $\mathbf{x}$ (length `in`) into an output column vector $\mathbf{y} = W\mathbf{x}$ (length `out`) requires $W$ to have shape `(out, in)`. When PyTorch receives row inputs `x` of shape `(batch, in)`, it computes `x @ weight.T`—multiplying `(batch, in)` by `(in, out)` to produce `(batch, out)`.
 
     **Step by step:**
 
-    | Layer | Weight shape | Where token $i$'s vector sits |
-    | --- | --- | --- |
-    | `nn.Embedding(1000, 64)` | `(1000, 64)` | row $i$ |
-    | `nn.Linear(1000, 64, bias=False)` | `(64, 1000)` | column $i$ |
+    1. **Read the shape of `nn.Embedding(1000, 64)`.** The arguments are vocabulary size $\lvert V \rvert = 1{,}000$ and embedding dimension $d_{\text{model}} = 64$. Because `nn.Embedding` stores one row per token so row `i` holds token `i`'s vector, its table $E$ has shape `(1000, 64)`.
+    2. **Read the shape of `nn.Linear(1000, 64, bias=False)`.** The input is a $1{,}000$-entry one-hot vector (`in_features = 1000`) and the output is a $64$-entry embedding (`out_features = 64`). By PyTorch's `(out_features, in_features)` convention, its weight $W$ has shape `(64, 1000)`—the transpose of $E$, with token `i`'s vector sitting in column `i`.
+    3. **Verify that both produce the exact same embedding.** Set $W = E^\top$ ("$E$ transpose"). Given a one-hot row vector $\mathbf{x}^\top$ of shape `(1, 1000)`, `nn.Linear` computes `x @ weight.T`:\
+       $\mathbf{x}^\top W^\top = \mathbf{x}^\top (E^\top)^\top = \mathbf{x}^\top E$
+    4. **Match to the row lookup.** Transposing twice restores $E$, so $\mathbf{x}^\top E$ selects row `i` of $E$—identical to `nn.Embedding`.
 
-    1. Give the linear layer the transposed table, $E^\top$, as its weight.
-    2. Feed it the one-hot vector of id $i$: it computes $\mathbf{x}^\top E$, row $i$ of the table, the same as the lookup.
+    **Comparison of the two layers:**
 
-    **Where you'll meet it again:** GPT-2's output layer, `nn.Linear(768, 50257)`, stores `(50257, 768)`: the same shape as its embedding table, which is why the two can share one matrix (*weight tying*, in the GPT deck).
+    | Layer | Weight shape | Where token $i$'s vector sits | Forward computation |
+    | --- | --- | --- | --- |
+    | `nn.Embedding(1000, 64)` | `(1000, 64)` | Row $i$ | Direct lookup `weight[i]` |
+    | `nn.Linear(1000, 64, bias=False)` | `(64, 1000)` | Column $i$ | `x @ weight.T` (transposes back to `(1000, 64)`) |
 
     **Why the others are tempting:**
 
-    - "The same for both" assumes every PyTorch layer stores its weights the same way; `nn.Linear` puts the output size first.
-    - `(64, 1000)` for the table would make tokens the columns, but a lookup indexes the first axis by token.
-    - The swapped pair mixes up which layer is which.
+    - **`(1000, 64)` for both:** since both constructors take `(1000, 64)` in the exact same order and compute the same mathematical function, it is natural to assume their weight tensors share the same shape—but `nn.Linear` flips the order to `(out, in)` internally.
+    - **`(64, 1000)` for both:** remembering that `nn.Linear` stores `(out, in)` makes it tempting to apply the same flip to `nn.Embedding`, yet `nn.Embedding` indexes its first axis by token id, so tokens must be rows (`1000`), not columns.
+    - **`(64, 1000)` and `(1000, 64)`:** correctly recalls that the two weights are transposes of each other, but swaps which layer holds which orientation.
+
+    **Where you'll meet it again:** GPT-2's output layer maps a $768$-number vector to $50{,}257$ token scores with `nn.Linear(768, 50257)`. Because `nn.Linear` flips its arguments, its weight has shape `(50257, 768)`—the exact same shape as `nn.Embedding(50257, 768)`—allowing GPT-2 to share one matrix between its first and last layers (*weight tying*, covered in *GPT end to end*).

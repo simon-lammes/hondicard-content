@@ -4,27 +4,22 @@ content:
   front: Why do transformers normalise with *layer norm* rather than *batch norm*?
   back: 'Layer norm does not depend on the other examples in the batch'
   explanation: |-
-    **In plain words:** batch norm computes its mean and variance across the examples of a batch,
-    so each example's output depends on who else is in the batch. Layer norm computes them across
-    the features of one vector, so a token is normalised the same way whatever else is processed
-    alongside it.
+    **In plain words:** batch norm and layer norm both subtract a mean and divide by a standard deviation, but they slice the data along opposite directions. Batch norm averages *across examples in the batch* for each feature, coupling every example to its neighbours; layer norm averages *across the features of one vector*, so every item is normalised identically no matter what else is in the batch.
 
-    **Step by step**, two tokens with three features each:
+    **Comparing the two axes:** in a transformer, each position (token) in a sequence is represented by a vector of features. Arrange two tokens as rows and their three features as columns:
 
     | | Feature 1 | Feature 2 | Feature 3 |
     | --- | --- | --- | --- |
     | Token A | $1$ | $2$ | $3$ |
     | Token B | $5$ | $6$ | $7$ |
 
-    - Batch norm averages down a **column**: feature 1 has mean $(1 + 5)/2 = 3$.
-    - Layer norm averages along a **row**: token A has mean $(1 + 2 + 3)/3 = 2$.
+    - **Batch norm averages down a column (across examples):** Feature 1 gets mean $(1 + 5)/2 = 3$. If Token B's Feature 1 changes from $5$ to $9$, the column mean jumps to $(1 + 9)/2 = 5$, changing Token A's normalised output even though Token A never changed.
+    - **Layer norm averages across a row (across features of one vector):** Token A gets mean $(1 + 2 + 3)/3 = 2$. Changing Token B—or removing Token B from the batch completely—leaves Token A's output untouched.
 
-    **Why it exists:** the usual reasons given for language models:
+    **Why transformers rely on that independence:**
 
-    1. When generating text, a model may process one sequence at a time; statistics over a batch
-       of one are meaningless.
-    2. Sequences differ in length and get padded, and padding would distort batch statistics.
-    3. Batch norm behaves differently in training and at test time; layer norm behaves the same.
+    1. **Inference often runs one sequence at a time.** When generating text for a single prompt, batch size is $1$: computing a variance across a batch of $1$ gives $0$, whereas layer norm still has hundreds or thousands of features inside each vector to average over.
+    2. **Text sequences have variable lengths.** Shorter sequences in a batch are filled with dummy padding positions, which distort batch-level means and variances unless carefully masked out.
+    3. **No train-vs.-test mismatch.** Batch norm has to swap from live batch statistics during training to stored running averages at test time, whereas layer norm runs the exact same formula in both modes.
 
-    **Where you'll meet it again:** many recent LLMs use *RMSNorm*, a simpler cousin that only
-    rescales and skips subtracting the mean.
+    **Where you'll meet it again:** many modern LLMs simplify layer norm one step further to *RMSNorm* (Root Mean Square normalisation), which divides by the vector's root-mean-square size without subtracting the mean—even faster, and still completely independent of the batch.

@@ -4,29 +4,32 @@ content:
   front: For a text of 4 tokens, which entries of the $4 \times 4$ score matrix does a causal mask hide?
   back: 'Every entry above the diagonal, where $j > i$'
   explanation: |-
-    **In plain words:** row $i$ belongs to the token doing the looking, column $j$ to the token looked at. A token may look at itself and at everything before it, so it is the later columns, those to the right of the diagonal, that are hidden.
-
-    **Say it:** $j > i$ is "j greater than i": the key's position comes after the query's.
+    **In plain words:** in the score matrix, row $i$ is the token doing the looking and column $j$ is the token being looked at. Because a causal model only lets a token see itself and earlier tokens, every entry whose key comes after its query ($j > i$)—the triangle strictly above the main diagonal—is hidden.
 
     **Step by step:**
 
-    | Query $i$ | Key 1 | Key 2 | Key 3 | Key 4 |
+    1. **Read what entry $(i, j)$ represents.** Entry $(i, j)$ holds the similarity score between query position $i$ and key position $j$.
+    2. **Separate allowed past positions from forbidden future positions.** Position $i$ may look at tokens $1, \ldots, i$ (so $j \leq i$, including itself on the diagonal $j = i$). Any column with $j > i$ lies in the future and would leak upcoming tokens.
+    3. **Locate $j > i$ in the $4 \times 4$ grid.** Moving right across a row increases $j$. Starting from the main diagonal where $j = i$, every entry strictly to the right—equivalently, strictly above the diagonal—satisfies $j > i$ and is masked out.
+
+    **Putting it together** (for $n = 4$ tokens: $10$ entries visible and $6$ hidden; in general $\frac{n(n+1)}{2}$ visible and $\frac{n(n-1)}{2}$ hidden):
+
+    | Query $i$ | Key $1$ | Key $2$ | Key $3$ | Key $4$ |
     | --- | --- | --- | --- | --- |
-    | 1 | seen | hidden | hidden | hidden |
-    | 2 | seen | seen | hidden | hidden |
-    | 3 | seen | seen | seen | hidden |
-    | 4 | seen | seen | seen | seen |
+    | $1$ | seen | hidden | hidden | hidden |
+    | $2$ | seen | seen | hidden | hidden |
+    | $3$ | seen | seen | seen | hidden |
+    | $4$ | seen | seen | seen | seen |
 
-    6 of the 16 entries are hidden and 10 are seen: in general $\frac{n(n+1)}{2}$ are seen, "n times n plus one, over two".
-
-    In PyTorch:
+    **Reading the code** (building this boolean mask in PyTorch):
 
     ```python
-    mask = torch.triu(torch.ones(4, 4, dtype=torch.bool), diagonal=1)  # (4, 4), True above the diagonal
+    mask = torch.triu(torch.ones(4, 4, dtype=torch.bool), diagonal=1)  # (4, 4), True where j > i
     ```
 
-    `triu` keeps the *upper triangle*; `diagonal=1` starts it one step right of the diagonal, so the diagonal itself stays visible.
+    - `torch.ones(4, 4, dtype=torch.bool)` starts with a `(4, 4)` grid of `True`.
+    - `torch.triu(..., diagonal=1)` keeps only the *upper triangle* starting one step above the main diagonal (`diagonal=1`), setting the diagonal and lower triangle to `False` so only future entries ($j > i$) are marked hidden.
 
-    **Where you'll meet it again:** in *GPT end to end*, this pattern is why a single forward pass trains on every position of a text.
+    **Watch out:** the main diagonal ($j = i$) stays visible. At position $i$ the model is predicting token $i + 1$, so seeing token $i$ itself gives nothing away.
 
-    **Watch out:** the diagonal itself is not hidden. At position $i$ the model predicts token $i + 1$, so seeing token $i$ gives nothing away.
+    **Where you'll meet it again:** in *GPT end to end*, this lower-triangular visibility pattern is what allows one parallel forward pass to train on every position of a text at once.

@@ -5,21 +5,25 @@ content:
   front: In LLM research, what is a *scaling law*?
   back: 'A formula that predicts a model''s loss from its number of parameters, its training tokens or its compute'
   explanation: |-
-    **In plain words:** train a family of models that differ only in size, and plot their final loss on held-out text. The points do not scatter: they fall on a smooth curve, and a simple formula fits it across many orders of magnitude. That formula is a scaling law.
+    **In plain words:** train a family of language models with the same architecture and data pipeline, changing only their scale, and measure each model's final loss on held-out text. Instead of scattering noisily, the points trace a smooth, predictable curve across many orders of magnitude—and the mathematical formula fitted to that curve is called a **scaling law**.
 
-    **Step by step**, what the curve looks like, with made-up losses:
+    **What the curve connects:**
 
-    | Training compute (FLOP) | Loss (nats per token) |
-    | --- | --- |
-    | $10^{18}$ | $3.50$ |
-    | $10^{19}$ | $3.20$ |
-    | $10^{20}$ | $2.95$ |
-    | $10^{21}$ | $2.74$ |
+    - **The output being predicted—held-out cross-entropy loss ($L$):** the average next-token surprise $-\log p$ on unseen text, where $p$ is the probability the model gives the true next token and $\log$ is the natural logarithm (so loss is measured in *nats* per token). Lower loss means better predictions.
+    - **The three scaling inputs:** the number of model parameters ($N$), the number of training tokens ($D$), and the total training compute ($C$, measured in FLOP—individual floating-point additions or multiplications).
+    - **The shape of the curve:** across huge ranges of $N$, $D$, and $C$, loss typically falls as a smooth **power law**—each tenfold jump in scale shrinks the remaining reducible loss by a consistent percentage, yielding steady but diminishing absolute gains.
 
-    Every tenfold increase helps, each a little less than the one before.
+    **Putting it together** (made-up held-out losses for one model family across tenfold jumps in compute):
 
-    **Why it matters:** Kaplan et al. (2020) found such regular laws for the loss of language models in parameters, data and compute. Regular laws turned building larger models from a gamble into something closer to engineering.
+    | Training compute $C$ (FLOP) | Held-out loss $L$ (nats per token) | Drop from previous row |
+    | --- | --- | --- |
+    | $10^{18}$ | $3.50$ | |
+    | $10^{19}$ | $3.20$ | $0.30$ |
+    | $10^{20}$ | $2.95$ | $0.25$ |
+    | $10^{21}$ | $2.74$ | $0.21$ |
 
-    **Watch out:** a scaling law predicts the *loss*, an average over all tokens. It does not directly say what the model will be able to do.
+    Every $10\times$ increase in compute lowers the loss predictably, with each drop slightly smaller than the one before.
 
-    > 🔙 **Refresher:** the loss is the average surprise $-\log p$ of the true next token, in nats when $\log$ is the natural log.
+    **Why it matters:** Kaplan et al. (2020) documented these regular power laws for neural language models in parameters, data, and compute. That predictability turned scaling up LLMs from guesswork into quantitative engineering.
+
+    **Watch out:** a scaling law is an *empirical* fit for one specific architecture, tokenizer, and data recipe—not a law of physics—and it predicts average next-token loss rather than directly telling you which specific tasks the model will solve.

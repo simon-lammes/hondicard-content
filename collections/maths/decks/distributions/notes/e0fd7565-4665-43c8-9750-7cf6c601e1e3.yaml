@@ -4,29 +4,23 @@ content:
   front: Which two numbers completely describe a normal distribution?
   back: 'Its mean $\mu$ and its standard deviation $\sigma$'
   explanation: |-
-    **In plain words:** the normal distribution is the *bell curve*. The mean says where the peak
-    sits; the standard deviation says how wide the bell is. Fix those two and the curve is fixed.
+    **In plain words:** the normal distribution (also called the *Gaussian* distribution) is the symmetric bell curve. Every normal bell curve shares the exact same shape—its mean $\mu$ ("mu") only slides the bell left or right, and its standard deviation $\sigma$ ("sigma") only stretches or squeezes its width (with the peak height adjusting automatically so the total area stays $1$). Fix $\mu$ and $\sigma$, and the entire curve is fixed.
 
-    **Say it:** $X \sim \mathcal{N}(\mu, \sigma^2)$ is "X is normally distributed with mean mu and
-    variance sigma squared". $\mu$ is "mu", $\sigma$ is "sigma". *Normal* and *Gaussian* name the
-    same thing.
+    **How the two numbers shape the bell:**
 
-    **Step by step**, what the two numbers do:
+    - **Mean $\mu$ sets the center (and peak):** the curve is perfectly symmetric around $\mu$, so $\mu$ is both the average and the highest point.
+    - **Standard deviation $\sigma$ sets the spread:** a larger $\sigma$ widens the bell and lowers the peak; a smaller $\sigma$ narrows the bell and pushes the peak higher so the total area under the density remains exactly $1$.
 
-    | Change | Effect on the bell |
+    | Change | Effect on the bell curve |
     | --- | --- |
-    | raise $\mu$ from 0 to 3 | the same bell slides 3 to the right |
-    | double $\sigma$ | twice as wide, and half as tall (the area stays 1) |
+    | Raise $\mu$ from $0$ to $3$ | The exact same bell slides $3$ units to the right |
+    | Double $\sigma$ | Twice as wide and half as tall (total area stays $1$) |
+    | Halve $\sigma$ | Half as wide and twice as tall (total area stays $1$) |
 
-    The bell is symmetric around its peak at $\mu$, and values more than a few $\sigma$ away are rare.
+    **Notation:** $X \sim \mathcal{N}(\mu, \sigma^2)$ reads "$X$ is normally distributed with mean $\mu$ and variance $\sigma^2$". Because $\sigma = \sqrt{\sigma^2}$, giving $(\mu, \sigma)$ and giving $(\mu, \sigma^2)$ determine the exact same distribution.
 
-    **Why it exists:** a sum of many small independent effects tends to come out bell-shaped,
-    whatever the effects look like on their own (the *central limit theorem*). That is why heights,
-    measurement errors and averages of many samples are so often roughly normal.
+    **Why it exists:** adding or averaging many small, independent random effects tends to produce a bell curve regardless of what each individual effect looks like (the *central limit theorem*). That is why heights, measurement errors, and averages of many samples so often look roughly normal.
 
-    **Where you'll meet it again:** the weights of a neural network are often *initialised* by
-    drawing them from a normal distribution with mean 0 and a small $\sigma$. GPT-2, for example,
-    uses $\sigma = 0.02$.
+    **Where you'll meet it again:** a neural network's weights (the starting numbers adjusted during training) are often initialized by drawing from $\mathcal{N}(0, \sigma^2)$ with mean $0$ and a small $\sigma$—GPT-2, for example, uses $\sigma = 0.02$.
 
-    **Watch out:** the second number in $\mathcal{N}(0, 4)$ is the *variance*, so its $\sigma$ is
-    $\sqrt{4} = 2$. Code often takes $\sigma$ instead (`np.random.normal(0, 2)`).
+    **Watch out:** in maths notation, the second number in $\mathcal{N}(0, 4)$ is the *variance* $\sigma^2 = 4$, so its standard deviation is $\sigma = \sqrt{4} = 2$. Code often takes $\sigma$ directly instead (for example, `np.random.normal(0, 2)`). Always check which convention a formula or library expects.

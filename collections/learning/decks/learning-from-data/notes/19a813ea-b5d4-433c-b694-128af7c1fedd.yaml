@@ -21,25 +21,20 @@ content:
     - text: Training the same model for another 100 epochs
       isCorrect: false
   explanation: |-
-    **In plain words:** both losses are high, they sit almost on top of each other, and they have
-    stopped moving. The model cannot fit even its training data. That is underfitting, and the cure
-    is more capacity, not less.
+    **In plain words:** both losses are far worse than what good models reach, sit almost on top of each other, and have stopped moving. That signature is **underfitting**—the model is too rigid to capture the pattern even on its training data, so it needs *more* flexibility, not less.
 
-    **Step by step:**
+    **Step by step**, diagnosing the curves:
 
-    1. The gap is tiny: $2.13 - 2.10 = 0.03$. So this is not overfitting.
-    2. The level is high: $2.10$ against an achievable $0.9$ or so. The model is missing most of
-       the pattern.
-    3. The curves are flat from epoch 10 on, so the model is stuck at its best, not slow.
-    4. A more flexible model can follow more of the pattern.
-
-    **Watch out:** before blaming the model, check the input features carry the needed
-    information, and that a badly chosen learning rate is not what holds the loss up.
+    1. **Rule out overfitting from the tiny gap.** At epoch 20, validation loss barely sits above training loss, so the model is not memorising training quirks:\
+       $2.13 - 2.10 = 0.03$
+    2. **Compare the level against what is achievable.** Good models on this task reach a validation loss around $0.9$, while this model sits at $2.10$ on training and $2.13$ on validation—showing it is missing most of the underlying pattern even on the examples it trained on.
+    3. **Check whether training is still making progress.** Between epoch 10 and epoch 20, training loss does not move at all ($2.10$ to $2.10$) and validation loss changes by only $0.01$ ($2.14$ to $2.13$). The model has already plateaued at the best fit its current shape allows.
+    4. **Match the fix to the bottleneck.** Since capacity—not memorisation or training time—is holding performance back, moving to a larger, more flexible model is the change most likely to help.
 
     **Why the others are tempting:**
 
-    - "A smaller model" is the cure for overfitting, which needs a large gap. Here it would make
-      the model even more rigid.
-    - "Stopping earlier" also fights overfitting. Earlier epochs are worse here.
-    - "Another 100 epochs" helps when the loss is still falling, but it has been flat for ten
-      epochs already.
+    - **A smaller model, to avoid overfitting:** shrinking the model fights a *large gap* (overfitting). Here the gap is only $0.03$, so a smaller model would make the model even more rigid and raise both losses further.
+    - **Stopping training earlier:** early stopping rescues a validation loss that has turned upward. Here earlier epochs (1 and 5) have *worse* validation loss ($2.42$ and $2.15$) than epoch 20 ($2.13$).
+    - **Training the same model for another 100 epochs:** more epochs help when the curves are still falling steadily, not when they have been essentially flat for ten epochs already.
+
+    **Watch out:** in real projects, before blaming model size alone, also check that the input features actually carry the information needed to predict the target and that a badly chosen learning rate is not stalling optimisation.

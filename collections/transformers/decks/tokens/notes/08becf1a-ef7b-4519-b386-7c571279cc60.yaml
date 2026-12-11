@@ -16,28 +16,25 @@ content:
     - text: B, because the model can memorise the sums of frequent numbers
       isCorrect: false
   explanation: |-
-    **In plain words:** addition is a column-by-column procedure. With single digits, the procedure
-    looks the same for every pair of numbers. With varying chunks, it looks different for almost
-    every pair, and the model has to learn many patterns instead of one.
+    **In plain words:** adding long numbers is a uniform column-by-column procedure (add ones, carry left, add tens, carry left). Single-digit tokenization (A) keeps one token per place value so the model can learn one consistent addition algorithm, whereas uneven chunks (B) scramble place values differently for almost every pair of numbers.
 
-    **Step by step**, $4821 + 179$, with a made-up chunking for B:
+    **Step by step** (comparing A and B on $4821 + 179 = 5000$, using a made-up chunking for B):
 
-    | Tokenizer | Tokens of $4821$ | Tokens of $179$ |
-    | --- | --- | --- |
-    | A | `4`, `8`, `2`, `1` | `1`, `7`, `9` |
-    | B | `482`, `1` | `179` |
+    1. **Locate the ones digits.** With A, the ones digits are always the final token of each number (`1` and `9`), no matter how many digits the numbers have. With B, `1` sits alone while `9` hides inside the single token `179`, so the model has to unpack each chunk first.
+    2. **Align higher place values.** With A, moving one token to the left always steps from ones to tens to hundreds in both numbers. With B, the tens digits (`2` at the end of `482` and `7` in the middle of `179`) sit at different positions inside differently sized tokens.
+    3. **Carry consistently from column to column.** With A, every carry moves strictly one token to the left—the exact same rule whether adding $4$-digit or $20$-digit numbers. With B, a carry sometimes stays inside a token and sometimes crosses between tokens, forcing the model to learn many irregular chunk patterns instead of one general rule.
 
-    1. With A, the ones digits are always the last token of each number: `1` and `9`.
-    2. With B, the `9` sits inside `179`, and the model has to know where.
-    3. Then carry: with A, it moves one token to the left; with B, it moves inside or between
-       chunks.
+    **How $4821 + 179$ looks to each tokenizer:**
 
-    The original LLaMA models used digit splitting; it is one of several fixes researchers have
-    tried.
+    | Tokenizer | Tokens of $4821$ | Tokens of $179$ | Where the ones digits sit |
+    | --- | --- | --- | --- |
+    | A (single digits) | `4`, `8`, `2`, `1` | `1`, `7`, `9` | last token of each (`1` and `9`) |
+    | B (varying chunks) | `482`, `1` | `179` | `1` alone; `9` buried inside `179` |
 
     **Why the others are tempting:**
 
-    - Fewer tokens is usually good, but here it hides the structure the task needs.
-    - The ids, not the digits, are what the model sees; `179` arrives as one number unrelated to
-      `1`, `7` and `9`.
-    - Memorised sums cover only frequent numbers; long numbers are almost never frequent.
+    - **B, because numbers take fewer tokens, so there is less to process:** shorter token sequences usually save compute and context, so this sounds appealing—but here compressing digits into uneven chunks destroys the column-by-column structure that addition depends on.
+    - **Both are the same, because the model sees the same digits either way:** the model never sees raw characters—it only receives opaque token ids. Under B, `179` arrives as a single integer id unrelated to the ids for `1`, `7`, and `9`.
+    - **B, because the model can memorise the sums of frequent numbers:** memorising sums only covers a tiny handful of common numbers (such as years or round numbers). Long multi-digit numbers almost never repeat in training, so the model has to generalise an addition rule rather than recall memorised pairs.
+
+    **Where you'll meet it again:** researchers have adopted single-digit number splitting in real LLMs specifically to help arithmetic—the original LLaMA models used single-digit tokenization for this reason (other approaches include fixed-width $3$-digit chunks or handing arithmetic to external code/calculator tools).

@@ -4,20 +4,28 @@ content:
   front: A document is cut into chunks of 300 tokens. One important sentence runs from token 290 to token 310. Which chunk holds the whole sentence without overlap, and which with an overlap of 50 tokens?
   back: 'Without overlap, none; with it, the chunk from token 250 to 550'
   explanation: |-
-    **In plain words:** fixed cuts fall wherever they fall, sometimes right through a sentence. With overlap, each chunk starts a little before the previous one ended, so text near a boundary appears whole in at least one chunk.
+    **In plain words:** cutting text at fixed token counts slices straight through any sentence that straddles a cut point. Sliding each new chunk backward by an *overlap* ensures that text near a boundary appears whole inside at least one chunk.
+
+    **Starting point:**
+
+    - **Chunk size vs. stride (step size):** each chunk has fixed width $w = 300$ tokens. Without overlap, the next chunk begins immediately where the previous one ended (stride $300$). With overlap $o = 50$, each new chunk backs up $50$ tokens into the previous chunk, reducing the stride to $w - o = 300 - 50 = 250$ tokens.
 
     **Step by step:**
 
-    | Chunks | Chunk 1 | Chunk 2 | Chunk 3 |
-    | --- | --- | --- | --- |
-    | no overlap, step 300 | tokens 0 to 300 | 300 to 600 | 600 to 900 |
-    | overlap 50, step 250 | tokens 0 to 300 | 250 to 550 | 500 to 800 |
+    1. **Lay out the chunks without overlap (stride $300$).** Each chunk spans $300$ tokens starting at multiples of $300$:\
+       Chunk 1: tokens $0$ to $300$; Chunk 2: tokens $300$ to $600$; Chunk 3: tokens $600$ to $900$
+    2. **Check where tokens $290$ to $310$ fall without overlap.** Tokens $290$ to $300$ sit at the end of Chunk 1 and tokens $300$ to $310$ sit at the start of Chunk 2, so **no single chunk** holds the whole sentence.
+    3. **Lay out the chunks with $50$-token overlap (stride $300 - 50 = 250$).** Each chunk still spans $300$ tokens, but now starts every $250$ tokens:\
+       Chunk 1: tokens $0$ to $300$; Chunk 2: tokens $250$ to $550$; Chunk 3: tokens $500$ to $800$
+    4. **Locate tokens $290$ to $310$ with overlap.** Because $250 \le 290$ and $310 \le 550$, the entire sentence sits intact inside **Chunk 2 (tokens $250$ to $550$)**.
 
-    1. Without overlap, tokens 290 to 300 sit in chunk 1 and tokens 300 to 310 in chunk 2. Neither vector contains the whole sentence.
-    2. With overlap, chunk 2 starts at 250, so tokens 290 to 310 lie inside it.
+    **Putting it together:**
 
-    **Why it matters:** a split sentence is half-represented in two vectors, and a question about it may match neither strongly.
+    | Strategy | Stride | Chunk 1 | Chunk 2 | Chunk 3 | Holds tokens $290$–$310$? |
+    | --- | --- | --- | --- | --- | --- |
+    | No overlap | $300$ | $0$–$300$ | $300$–$600$ | $600$–$900$ | none (split at $300$) |
+    | Overlap $50$ | $250$ | $0$–$300$ | $250$–$550$ | $500$–$800$ | Chunk 2 ($250$–$550$) |
 
-    **Watch out:** overlap is not free. With a step of 250 instead of 300, a document needs about $300 / 250 = 1.2$ times as many chunks, and the same text may be retrieved twice, taking up room in the prompt. Splitting at sentence or paragraph boundaries avoids many cut sentences in the first place.
+    **Why it matters:** in RAG, each chunk gets one embedding vector and only whole chunks are retrieved. A sentence split across two chunks is only half-represented in each vector, so a question about it may match neither strongly enough to be retrieved.
 
-    > 🔙 **Refresher:** in RAG, each chunk gets one vector, and only whole chunks are retrieved.
+    **Watch out:** overlap trades storage and prompt space for boundary safety. Stepping by $250$ instead of $300$ creates roughly $300 / 250 = 1.2$ times as many chunks ($20\,\%$ more vectors to store and search), and adjacent chunks containing duplicated text can both be retrieved into the prompt. Splitting at sentence or paragraph boundaries first avoids many broken sentences before adding overlap.

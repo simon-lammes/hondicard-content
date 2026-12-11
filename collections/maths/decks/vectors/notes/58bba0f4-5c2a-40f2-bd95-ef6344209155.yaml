@@ -15,26 +15,31 @@ content:
     - text: Both stay the same, because the direction did not change
       isCorrect: false
   explanation: |-
-    **In plain words:** scaling stretches the arrow without turning it. The dot product feels the
-    new length; cosine similarity divides the length back out.
+    **In plain words:** multiplying $\mathbf{a}$ by the positive scalar $3$ stretches the arrow to $3$ times its length without turning it. Because the dot product grows in proportion to each vector's length, it triples; because cosine similarity divides out both lengths, the extra factor of $3$ cancels top and bottom.
 
-    **Step by step**, with $\mathbf{a} = (1, 2)$ and $\mathbf{b} = (3, 1)$:
+    **Starting point:**
 
-    | | $\mathbf{a}$ | $3\mathbf{a} = (3, 6)$ |
-    | --- | --- | --- |
-    | Dot product with $\mathbf{b}$ | $3 + 2 = 5$ | $9 + 6 = 15$ |
-    | Length | $\sqrt{5} \approx 2.24$ | $\sqrt{45} \approx 6.71$ |
-    | Cosine similarity | $\frac{5}{2.24 \cdot 3.16} \approx 0.71$ | $\frac{15}{6.71 \cdot 3.16} \approx 0.71$ |
+    - **Scalar multiplication:** multiplying $\mathbf{a} = (a_1, \ldots, a_n)$ by $3$ multiplies every entry by $3$, giving $3\mathbf{a} = (3a_1, \ldots, 3a_n)$.
+    - **Cosine similarity:** $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$, where $\lVert \mathbf{a} \rVert = \sqrt{a_1^2 + \cdots + a_n^2}$.
 
-    ($\lVert \mathbf{b} \rVert = \sqrt{10} \approx 3.16$; values rounded to two decimals.)
+    **Step by step:**
+
+    1. **Find how the dot product changes.** Multiply each scaled entry $3a_i$ by $b_i$, sum, and pull the common factor $3$ outside the sum—showing the dot product **triples**:\
+       $(3\mathbf{a}) \cdot \mathbf{b} = \sum_{i=1}^{n} (3a_i) b_i = 3 \sum_{i=1}^{n} a_i b_i = 3(\mathbf{a} \cdot \mathbf{b})$
+    2. **Find how the length of $\mathbf{a}$ changes.** Squaring every entry $3a_i$ pulls out $3^2 = 9$ inside the square root, and $\sqrt{9} = 3$, so the length triples as well:\
+       $\lVert 3\mathbf{a} \rVert = \sqrt{(3a_1)^2 + \cdots + (3a_n)^2} = \sqrt{9(a_1^2 + \cdots + a_n^2)} = 3\lVert \mathbf{a} \rVert$
+    3. **Substitute both into cosine similarity.** The factor of $3$ in the numerator and the factor of $3$ in the denominator cancel, so cosine similarity **stays the same** (matching geometry: stretching $\mathbf{a}$ does not change the angle $\theta$):\
+       $\dfrac{(3\mathbf{a}) \cdot \mathbf{b}}{\lVert 3\mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \dfrac{3(\mathbf{a} \cdot \mathbf{b})}{3\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$
+
+    **Check** with $\mathbf{a} = (1, 2)$ and $\mathbf{b} = (3, 1)$ (values marked $\approx$ rounded to two decimals):
+
+    - **Before scaling:** $\mathbf{a} \cdot \mathbf{b} = 1 \cdot 3 + 2 \cdot 1 = 5$, $\lVert \mathbf{a} \rVert = \sqrt{5} \approx 2.24$, $\lVert \mathbf{b} \rVert = \sqrt{10} \approx 3.16$, and cosine similarity $= \frac{5}{\sqrt{5}\sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.71$.
+    - **After scaling to $3\mathbf{a} = (3, 6)$:** $(3\mathbf{a}) \cdot \mathbf{b} = 3 \cdot 3 + 6 \cdot 1 = 15$ (tripled), $\lVert 3\mathbf{a} \rVert = \sqrt{45} = 3\sqrt{5} \approx 6.71$, and cosine similarity $= \frac{15}{3\sqrt{5}\sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.71$ (unchanged).
 
     **Why the others are tempting:**
 
-    - "Both triple" forgets that cosine similarity divides by $\lVert 3\mathbf{a} \rVert$, which
-      also tripled. It can never exceed 1 anyway.
-    - "9-fold" squares the factor, but only one of the two vectors was scaled, and each entry of
-      $\mathbf{a}$ appears once in the sum.
-    - "Both stay the same" is true only of the direction-based score.
+    - **Both triple:** this follows the numerator $(3\mathbf{a}) \cdot \mathbf{b}$ tripling but forgets that $\lVert 3\mathbf{a} \rVert$ in the denominator also triples and cancels it. (Cosine similarity can never exceed $1$ anyway, so tripling a value like $0.71$ to $2.13$ is impossible.)
+    - **The dot product grows 9-fold; the cosine similarity stays the same:** $9 = 3^2$ is what happens if you triple *both* $\mathbf{a}$ and $\mathbf{b}$ (since $(3\mathbf{a}) \cdot (3\mathbf{b}) = 9(\mathbf{a} \cdot \mathbf{b})$). Here $\mathbf{b}$ was left untouched, so only one factor of $3$ enters each term $3a_i b_i$.
+    - **Both stay the same, because the direction did not change:** direction is all that cosine similarity measures, so *it* stays unchanged—but the dot product $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$ also multiplies by $\lVert \mathbf{a} \rVert$, which tripled.
 
-    **Watch out:** multiply by $-3$ instead and the dot product becomes $-3$ times as large while the
-    cosine similarity flips sign: the arrow now points the other way.
+    **Watch out:** multiply $\mathbf{a}$ by a **negative** scalar like $-3$ instead, and the signs behave differently: the dot product multiplies by $-3$, while the length stays positive ($\lVert -3\mathbf{a} \rVert = +3\lVert \mathbf{a} \rVert$), so cosine similarity flips sign from $\cos\theta$ to $-\cos\theta$—matching the fact that the arrow reversed direction.

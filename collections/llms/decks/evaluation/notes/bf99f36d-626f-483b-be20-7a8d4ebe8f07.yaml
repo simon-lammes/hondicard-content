@@ -5,17 +5,24 @@ content:
     In classic machine learning you split your own data into train and test sets. Why is keeping test data held out much harder for an LLM?
   back: 'Its training data is a huge web crawl nobody can fully inspect, and public benchmarks are on the web'
   explanation: |-
-    **In plain words:** with your own dataset, you decide which rows go where. An LLM's training set is trillions of tokens gathered from everywhere, and the benchmarks it is tested on are public documents too.
+    **In plain words:** in classic ML you control a single finite dataset, split it before training, and know for sure that no test row leaked into training. An LLM trains on trillions of tokens scraped from the public web—where public benchmarks, blog posts, and worked solutions already sit—so guaranteeing separation is vastly harder.
 
-    **Step by step**, what labs do about it:
+    **Starting point:**
 
-    1. *Overlap search:* look for long word sequences (*n-grams*) that a test item shares with the training data, and report scores with and without the overlapping items.
-    2. *Canary strings:* some benchmarks, such as BIG-bench, include a unique marker string so that crawlers and trainers can find and drop their files.
-    3. *Fresh questions:* compare scores on items published before and after the training data was collected.
-    4. *Private test sets:* keep some questions unpublished, scored only through a server.
+    - **Held-out test data:** from *What it means to learn from data*, a test set must stay unseen during training so its score measures *generalisation* to new inputs instead of *memorisation* of seen examples.
 
-    **Why it matters:** each step catches some leaks and misses others: paraphrases slip past overlap search, and not every page copying a benchmark keeps its canary. Contamination is managed, not solved.
+    **Why web-scale training breaks the clean split:**
 
-    **Watch out:** a model's maker reporting "no contamination found" means none was *found* with their method.
+    - **Scale prevents manual inspection:** nobody can read trillions of crawled tokens to verify that every benchmark question is absent.
+    - **Public benchmarks spread and mutate:** once questions are published, copies, paraphrases, translations, and worked solutions appear on forums, repositories, and papers, and later crawls scoop them up.
 
-    > 🔙 **Refresher:** held-out data is data the model never trained on, kept back to measure how well it generalises.
+    **Step by step** (how labs try to detect and limit contamination):
+
+    1. **Run $n$-gram overlap checks.** Search the training corpus for long contiguous sequences of $n$ words or characters (*$n$-grams*) shared with test items—long exact matches rarely occur by coincidence—and report scores both with and without the overlapping items.
+    2. **Embed canary strings.** Some benchmarks, such as BIG-bench, place a unique marker string in their files so web crawlers and data-filtering pipelines can automatically recognise and drop any document containing that tag.
+    3. **Compare pre-cutoff vs. post-cutoff questions.** Score the model on matched problems published *before* and *after* training data was collected; a sharp drop on newer items exposes contamination without even needing access to the training corpus.
+    4. **Maintain private test sets.** Keep some evaluation questions unpublished and score models only through a controlled server so the items never reach the public web.
+
+    **Why it matters:** every check catches some leaks and misses others—paraphrases and translations slip past $n$-gram matching, copied snippets often strip canary strings, and private benchmarks are hard for outsiders to audit. Contamination is therefore managed with layered safeguards, not solved once and for all.
+
+    **Watch out:** a model maker reporting "no contamination found" only means none was detected by *their* method, not that the test items were truly absent.

@@ -14,23 +14,28 @@ content:
     - text: 'Attention only looks at the most recent tokens, so old keys and values are rarely used'
       isCorrect: false
   explanation: |-
-    **In plain words:** under a causal mask, a token's vector in every layer depends only on itself and on tokens before it. A new token arriving later changes nothing about them, so their keys and values come out the same every time and can be stored: the *KV cache*.
+    **In plain words:** under a causal mask, information flows strictly forward in time: every token's vector in every layer depends only on itself and earlier tokens. Appending a new token at the end cannot change any earlier token's representation, so their keys and values come out bit-for-bit identical and can be stored and reused—the **KV cache**.
 
-    **Say it:** $1 \times 101$ is "one by a hundred and one": one row of scores, 101 columns.
+    **Step by step** (why earlier keys and values stay unchanged when token $n + 1$ arrives):
 
-    **Step by step**, generating token 101, per layer and head:
+    1. **Check layer $1$'s inputs.** Each earlier token $i \leq n$ enters layer $1$ with the exact same embedding and position as on the previous step, so its projected key $\mathbf{k}_i = \mathbf{x}_i W_K$ and value $\mathbf{v}_i = \mathbf{x}_i W_V$ are unchanged.
+    2. **Check causal attention at every earlier position.** Because the causal mask forces $a_{ij} = 0$ for all $j > i$, token $i$'s attention output $\sum_{j \leq i} a_{ij}\mathbf{v}_j$ never reads position $n + 1$. Any per-token layers afterward (like the MLP) act on position $i$ alone.
+    3. **Carry the same invariance up every deeper layer.** Since layer $1$'s outputs at positions $1, \ldots, n$ are unchanged, layer $2$'s inputs—and therefore its keys and values—at positions $1, \ldots, n$ are unchanged too, repeating through the entire model.
+    4. **Compute only one new row per generated token.** Instead of recomputing an $(n + 1) \times (n + 1)$ score table, the model computes just $\mathbf{q}_{n+1}, \mathbf{k}_{n+1}, \mathbf{v}_{n+1}$ for the new token, appends $\mathbf{k}_{n+1}$ and $\mathbf{v}_{n+1}$ to the cache, and scores that single query against all $n + 1$ cached keys (a $1 \times (n + 1)$ row).
 
-    | | Without a cache | With a cache |
+    **Putting it together** (generating token $101$, per head and layer):
+
+    | Work per step | Without a KV cache | With a KV cache |
     | --- | --- | --- |
-    | keys and values computed | 101 of each | 1 of each, for the new token |
-    | scores computed | $101 \times 101$ | $1 \times 101$: one new query against all keys |
-
-    **Why it matters:** the cache turns each generation step from redoing the whole text into one new row of attention. Its price is memory that grows with every token, unlike an RNN's fixed-size state.
+    | Keys and values computed | $101$ of each | $1$ of each (for token $101$ only) |
+    | Attention scores computed | $101 \times 101$ | $1 \times 101$ (new query against all keys) |
 
     **Why the others are tempting:**
 
-    - Fixed like the weights: only $W_K$ and $W_V$ are fixed. Keys and values are computed from the text, so every text has its own.
-    - Small weights: the reuse is exact, not an approximation, and old tokens can receive large weights.
-    - Only recent tokens: full attention looks at every earlier position at every step; that is why the cache must hold all of them.
+    - **Keys and values are fixed parts of the trained model, like the weights:** only the projection matrices $W_K$ and $W_V$ are fixed weights. Keys and values ($K = XW_K$, $V = XW_V$) are computed from the current text, so every prompt produces its own.
+    - **Old tokens get so little weight that small errors in their keys and values do not matter:** KV caching is mathematically *exact*, not an approximation—and early tokens (such as instructions or key nouns) frequently receive large attention weights.
+    - **Attention only looks at the most recent tokens, so old keys and values are rarely used:** full attention scores the new token against *every* earlier position at every step, which is precisely why the cache must retain all of them.
 
-    **Where you'll meet it again:** *Inference and sampling* covers the KV cache and why memory, not arithmetic, often limits generation.
+    **Why it matters:** caching turns each decode step from reprocessing the whole prefix into computing one new attention row—at the cost of memory that grows linearly with sequence length, unlike an RNN's fixed-size hidden state.
+
+    **Where you'll meet it again:** *Inference and sampling* analyses KV-cache memory use and why reading cached keys and values from memory—rather than arithmetic—often bottlenecks generation speed.

@@ -4,18 +4,26 @@ content:
   front: When high-quality text runs short, a run can repeat its data for several epochs. How much is a repeated token worth compared with a fresh one?
   back: 'For up to about 4 epochs nearly as much; beyond that, less and less'
   explanation: |-
-    **In plain words:** seeing a text a second time still teaches the model something, but less than new text would. Muennighoff et al. (2023) trained hundreds of models on repeated data and found that, for a fixed compute budget, up to about 4 epochs gave almost the same loss as unique data. With many more repeats, the value of extra compute fell towards nothing.
+    **In plain words:** a model does not extract every useful pattern from a text on its very first pass, so seeing the same high-quality text a few more times still helps almost as much as fresh text. Once it has seen the same data many times, however, there is little new generalisable signal left, and each extra repeat buys rapidly diminishing gains.
 
-    **Step by step**, a run that needs 10 trillion tokens:
+    **Starting point:**
 
-    | Unique tokens available | Epochs needed | Expected effect |
+    - **Epoch:** one complete pass through a dataset. Training for $D$ total tokens over $U$ unique tokens runs for $D / U$ epochs.
+    - **Why standard scaling laws assume $1$ epoch:** classic scaling studies like Chinchilla (Hoffmann et al., 2022) assumed abundant unique data ($1$ epoch or less), where every training token brought fresh text.
+
+    **What data-constrained scaling shows (Muennighoff et al., 2023):**
+
+    - **Up to about $4$ epochs—nearly full value:** training hundreds of models on repeated data at fixed compute budgets, Muennighoff et al. found that repeating unique tokens up to roughly $4$ epochs reached almost the same held-out loss as training on completely fresh tokens.
+    - **Beyond $4$ epochs—rapidly decaying value:** each additional pass teaches the model less new structure and pushes it closer to memorising the existing corpus. After many epochs, the effective number of fresh tokens saturates, and pouring more compute into extra repeats moves held-out loss almost nowhere.
+
+    **Putting it together** (a run aiming for $D = 10$ trillion total training tokens with different amounts of unique text):
+
+    | Unique tokens $U$ | Epochs ($D / U$) | Expected value of the repeated tokens |
     | --- | --- | --- |
-    | 10 trillion | 1 | full value |
-    | 2.5 trillion | 4 | close to full value |
-    | 0.5 trillion | 20 | much of the extra compute wasted |
+    | $10$ trillion | $1$ | Full value (all tokens fresh) |
+    | $2.5$ trillion | $4$ | Close to full value |
+    | $0.5$ trillion | $20$ | Heavily diminished returns; much extra compute wasted |
 
-    **Why it matters:** the stock of good human-written text is finite, and the largest runs use a large part of it. Repetition, better filtering, other languages, code and synthetic data are the main ways teams stretch it, and how far each goes is an open question.
+    **Why it matters:** the public stock of high-quality human-written text is finite, and frontier runs already use much of it. Controlled repetition, stricter quality filtering, code, multilingual corpora, and synthetic data are the main ways teams stretch limited data—and how far each scales remains an open research question.
 
-    **Watch out:** "about 4 epochs" is one study's finding for its setup, not a law. Repeating a few small, valuable sources more often is common practice too.
-
-    > 🔙 **Refresher:** an epoch is one full pass over a dataset.
+    **Watch out:** "about $4$ epochs" is an empirical finding for one study's setup, not a hard universal law. In practice, teams often repeat small, unusually high-value subsets (such as curated reference texts) more than $4$ times while training on noisier web crawl text for only $1$ epoch.

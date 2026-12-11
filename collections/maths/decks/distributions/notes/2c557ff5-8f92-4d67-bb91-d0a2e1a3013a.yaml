@@ -3,32 +3,39 @@ type: cloze
 content:
   text: 'The expected value of a discrete random variable $X$ is {{c1::$\mathbb{E}[X] = \sum_x x \, P(X = x)$}}.'
   explanation: |-
-    **In plain words:** multiply each value by its probability and add it all up. It is an average
-    in which likely values count more and rare values count less.
+    **In plain words:** multiply every possible value by its probability and add the products up. Common values get bigger weights and rare values get smaller weights, producing the exact long-run average of $X$.
 
-    **Say it:** "the expected value of X is the sum over x of x times the probability that X equals
-    x". $\mathbb{E}$ is a "blackboard bold E".
+    **Starting point:**
 
-    **Step by step**, with one fair die:
+    - **$\mathbb{E}[X]$** ("the expected value of $X$", with blackboard-bold $\mathbb{E}$): the number that the plain average of repeated draws of $X$ settles toward.
+    - **$\sum_x$** ("the sum over $x$"): add up the expression after $\sum_x$ once for every value $x$ that $X$ can take.
 
-    | $x$ | $P(X = x)$ | $x \cdot P(X = x)$ |
-    | --- | --- | --- |
-    | 1 | $\frac{1}{6}$ | $\frac{1}{6}$ |
-    | 2 | $\frac{1}{6}$ | $\frac{2}{6}$ |
-    | 3 | $\frac{1}{6}$ | $\frac{3}{6}$ |
-    | 4 | $\frac{1}{6}$ | $\frac{4}{6}$ |
-    | 5 | $\frac{1}{6}$ | $\frac{5}{6}$ |
-    | 6 | $\frac{1}{6}$ | $\frac{6}{6}$ |
-    | **sum** | | $\frac{21}{6} = 3.5$ |
+    **Step by step** (why the long-run average equals this exact sum):
+
+    1. **Imagine repeating the experiment a huge number $N$ of times.** By the meaning of probability, each possible value $x$ shows up roughly $N \cdot P(X = x)$ times out of those $N$ trials.
+    2. **Add up all $N$ results by grouping identical values.** Each value $x$ contributes $x$ multiplied by the number of times it appeared, $N \cdot P(X = x)$. Summing over every possible value $x$ gives the grand total:\
+       $\text{total} \approx \sum_x x \cdot N \cdot P(X = x)$
+    3. **Divide by $N$ to get the average per trial.** Because $N$ is a constant factor in every term, pull $N$ outside the sum and cancel it with $\frac{1}{N}$:\
+       $\dfrac{\text{total}}{N} \approx \dfrac{1}{N} \cdot N \sum_x x \, P(X = x) = \sum_x x \, P(X = x)$
 
     **Reading the formula:**
 
-    - $X$: the random variable; $x$: one value it can take.
-    - $P(X = x)$: the probability of that value, the weight.
-    - $\sum_x$: add up over every possible value.
+    - $X$: the random variable; $x$: one specific value it can take.
+    - $P(X = x)$: the probability of that value—its weight (all weights sum to $1$).
+    - $\sum_x$: add across every possible value $x$.
 
-    **Why it exists:** it is the number that the average of many draws settles towards, so it tells
-    you what to expect in the long run.
+    **Putting it together** (one fair six-sided die, where every face has probability $\frac{1}{6}$):
 
-    **Watch out:** $3.5$ is not a face of the die. The expected value need not be a value $X$ can
-    take, and it need not be the most likely value either.
+    | $x$ | $P(X = x)$ | $x \cdot P(X = x)$ |
+    | --- | --- | --- |
+    | $1$ | $\frac{1}{6}$ | $\frac{1}{6}$ |
+    | $2$ | $\frac{1}{6}$ | $\frac{2}{6}$ |
+    | $3$ | $\frac{1}{6}$ | $\frac{3}{6}$ |
+    | $4$ | $\frac{1}{6}$ | $\frac{4}{6}$ |
+    | $5$ | $\frac{1}{6}$ | $\frac{5}{6}$ |
+    | $6$ | $\frac{1}{6}$ | $\frac{6}{6}$ |
+    | **sum** | **$1$** | **$\frac{21}{6} = 3.5$** |
+
+    When every value is equally likely, weighting by $\frac{1}{6}$ gives the same result as the ordinary unweighted average $\frac{1+2+3+4+5+6}{6} = 3.5$.
+
+    **Watch out:** $3.5$ is not a face of the die. The expected value need not be a value $X$ can actually take, nor the most likely value.

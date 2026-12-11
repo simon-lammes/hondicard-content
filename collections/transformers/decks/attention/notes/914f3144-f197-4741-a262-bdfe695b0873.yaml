@@ -5,11 +5,18 @@ content:
   front: In attention, every token scores every token. A text grows from 1,000 to 2,000 tokens. By what factor does the number of scores grow?
   back: '$4$'
   explanation: |-
-    **In plain words:** with $n$ tokens, each of the $n$ tokens scores all $n$ tokens: $n \cdot n = n^2$ scores. Double $n$, and $n^2$ grows four times.
-
-    **Say it:** $n^2$ is "n squared".
+    **In plain words:** when every token scores every token, the scores form an $n \times n$ grid with $n^2$ entries ("$n$ squared"). Doubling the sequence length doubles both the rows and the columns of that grid, multiplying the number of scores by $2 \times 2 = 4$.
 
     **Step by step:**
+
+    1. **Count the scores for $n$ tokens.** Each of the $n$ tokens computes one score for each of the $n$ tokens (including itself), forming a square matrix of scores:\
+       $\text{scores} = n \cdot n = n^2$
+    2. **Double the text length from $n$ to $2n$.** Replacing $n$ with $2n$ squares the factor of $2$ along with $n$:\
+       $(2n)^2 = 2^2 \cdot n^2 = 4n^2$
+    3. **Divide new by old to get the growth factor.** The $n^2$ cancels out, so doubling *any* length always quadruples the score count:\
+       $\dfrac{4n^2}{n^2} = 4$
+
+    **Putting it together** (starting at $1{,}000$ tokens and doubling twice):
 
     | Tokens $n$ | Scores $n^2$ |
     | --- | --- |
@@ -17,10 +24,10 @@ content:
     | $2{,}000$ | $4{,}000{,}000$ |
     | $4{,}000$ | $16{,}000{,}000$ |
 
-    Picture a party where every guest shakes every guest's hand: twice the guests, four times the handshakes.
+    Picture a party where every guest shakes hands with every guest (including themselves): twice as many guests means twice as many people each making twice as many handshakes—four times the total.
 
-    **Why it matters:** this is why long contexts are expensive. The scores are computed in every head of every layer, so the square of the length quickly dominates the cost of reading a long text.
+    **Why it matters:** these $n^2$ scores are computed in every head of every layer, so quadratic ($O(n^2)$) cost quickly dominates compute and memory as context lengths grow.
 
-    **Watch out:** the causal mask hides roughly half of the scores, but half of $n^2$ still grows with the square.
+    **Watch out:** a causal mask hides future positions (just under half the grid), leaving $\frac{n(n+1)}{2} \approx \frac{1}{2}n^2$ active scores—but half of $n^2$ still quadruples whenever $n$ doubles.
 
-    **Where you'll meet it again:** the deck *Making LLMs efficient* shows tricks such as FlashAttention, which computes the same result without ever storing all $n^2$ scores at once.
+    **Where you'll meet it again:** *Making LLMs efficient* covers FlashAttention, which computes the exact same mathematical output without storing all $n^2$ scores in GPU memory at once.

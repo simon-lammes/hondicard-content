@@ -4,22 +4,24 @@ content:
   front: GPT-2 small is generating, and its input has reached 1,024 tokens. Before predicting the next token, what must the loop do with the input?
   back: 'Keep only the last 1,024 tokens'
   explanation: |-
-    **In plain words:** GPT-2 learned one position vector for each of the positions 0 to 1,023, and no more. An input of 1,025 tokens would need a vector for position 1,024, and there is none. So the loop drops the oldest tokens and slides along the text, always reading the last 1,024.
+    **In plain words:** GPT-2 small uses a fixed table of learned position embeddings containing exactly $1{,}024$ rows—indices `0` through `1023`. Once the sequence fills those $1{,}024$ slots and appends one more token, there is literally no position vector for index `1024`, so the loop must slide a window keeping only the last $1{,}024$ tokens (`idx[:, -1024:]`, meaning all texts in the batch and the last $1{,}024$ positions).
 
-    **Say it:** `idx[:, -1024:]` is "idx, all texts, the last one thousand twenty-four tokens".
+    **Starting point:**
+
+    - GPT-2 small's learned position table `pos_emb` has shape `(1024, 768)`: one learned vector per position from `0` up to `1023`.
 
     **Step by step:**
 
-    | Input length | Positions needed | All in the table? |
+    1. **Check the lookup at length $1{,}024$.** With $1{,}024$ tokens, `torch.arange(1024)` requests rows `0` through `1023`, filling the position table completely and producing the $1{,}025\text{th}$ token.
+    2. **See what breaks once that token is appended.** Passing all $1{,}025$ tokens into the next iteration runs `pos_emb(torch.arange(1025))`, which asks for row `1024`. Because row `1024` does not exist, PyTorch stops with an out-of-bounds index error.
+    3. **Crop to the last $1{,}024$ tokens before every forward pass.** Slicing `idx[:, -1024:]` leaves shorter sequences untouched and drops the oldest token(s) once length exceeds $1{,}024$, keeping every lookup safely inside rows `0` to `1023`.
+
+    | Input length | Positions requested | All rows in `pos_emb`? |
     | --- | --- | --- |
-    | 1,024 | 0 to 1,023 | yes |
-    | 1,025 | 0 to 1,024 | no: row 1,024 does not exist |
-    | 1,025, cropped to the last 1,024 | 0 to 1,023 | yes |
+    | $1{,}024$ | `0` to `1023` | yes |
+    | $1{,}025$ | `0` to `1024` | no (row `1024` does not exist) |
+    | $1{,}025$, cropped via `idx[:, -1024:]` | `0` to `1023` | yes |
 
-    Without the crop, `pos_emb(torch.arange(1025))` stops with an index error.
+    **Why it matters:** the context window is a hard horizon—anything dropped from the front ceases to exist for the model and can no longer be attended to, no matter how important it was.
 
-    **Why it matters:** the context window is a hard limit. Whatever falls off the front no longer exists for the model: it cannot attend to it, however important it was.
-
-    **Watch out:** after a crop, every remaining token moves one position forward and gets a new position vector, so nothing computed earlier can be reused.
-
-    > 🔙 **Refresher:** GPT-2's learned position table has shape `(1024, 768)`, one row per position.
+    **Watch out:** once cropping begins, every surviving token shifts one slot to the left and receives a *new* position vector from `pos_emb`, so keys and values cached from earlier passes can no longer be reused directly.

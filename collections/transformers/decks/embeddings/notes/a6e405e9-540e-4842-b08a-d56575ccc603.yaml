@@ -11,26 +11,27 @@ content:
     What is `out.shape`?
   back: '`(8, 32, 64)`'
   explanation: |-
-    **In plain words:** every id in the grid of ids is replaced by its row, a vector of 64 numbers. The `(batch, seq)` grid keeps its shape and gains one more axis at the end for the vector.
+    **In plain words:** `nn.Embedding` replaces every single integer id inside `ids` with its `64`-number row from the table. So the `(8, 32)` grid of ids keeps both of its existing axes and gains one new axis of length `64` at the end, giving `(8, 32, 64)`.
 
-    **Say it:** `(batch, seq, d_model)` is "batch by seq by d model".
+    **Starting point:**
+
+    - **General shape rule for `nn.Embedding`:** given an input tensor of integer ids of any shape `(...)`, `nn.Embedding(vocab, d_model)` returns a tensor of shape `(..., d_model)`—every scalar id is swapped for a `d_model`-element vector.
+    - **Batch and sequence axes:** language models process multiple texts together as a 2D grid of ids with shape `(batch, seq)`—here `8` texts, each `32` tokens long.
 
     **Step by step:**
 
-    | Tensor | Shape | What it holds |
-    | --- | --- | --- |
-    | `emb.weight` | `(1000, 64)` | one row per token |
-    | `ids` | `(8, 32)` | whole-number ids, `(batch, seq)` |
-    | `out` | `(8, 32, 64)` | one 64-number vector per position, `(batch, seq, d_model)` |
+    1. **Read the table dimensions from `nn.Embedding(1000, 64)`.** The first argument is the vocabulary size $\lvert V \rvert = 1{,}000$ (number of rows in `emb.weight`), and the second is the embedding dimension $d_{\text{model}} = 64$ (number of entries in each row).
+    2. **Check the input shape of `ids`.** `torch.randint(0, 1000, (8, 32))` fills an `(8, 32)` grid with random integer ids from `0` to `999`—$8 \cdot 32 = 256$ token positions across the batch.
+    3. **Swap each id for its 64-number row.** For every position `(b, t)` in the `(8, 32)` grid, `emb(ids)` copies `emb.weight[ids[b, t]]` (a vector of `64` numbers) into `out[b, t]`. For example, `out[0, 5]` is the `64`-number vector for the sixth token (index `5`, counting from `0`) of the first text (index `0`). Appending that `64`-element axis gives `out.shape == (8, 32, 64)`.
 
-    1. `out[0, 5]` is the vector of the sixth token of the first text.
-    2. It equals `emb.weight[ids[0, 5]]`: a plain row of the table.
+    **Tensor shapes at a glance:**
 
-    **Reading the code:**
+    | Tensor | Shape | Named axes | What it holds |
+    | --- | --- | --- | --- |
+    | `emb.weight` | `(1000, 64)` | `(vocab, d_model)` | One `64`-number row per vocabulary token |
+    | `ids` | `(8, 32)` | `(batch, seq)` | Whole-number token ids |
+    | `out` | `(8, 32, 64)` | `(batch, seq, d_model)` | One `64`-number embedding vector per position |
 
-    - `torch.randint(0, 1000, (8, 32))`: random ids from 0 to 999, standing in for tokenized text.
-    - `emb(ids)`: one lookup per id, $8 \cdot 32 = 256$ lookups.
+    **Why it matters:** `(batch, seq, d_model)` is the standard 3D tensor shape that flows through every layer of a transformer, from the embedding lookup all the way to the output layer.
 
-    **Why it matters:** `(batch, seq, d_model)` is the shape that flows through every layer of a transformer, from here to the output layer.
-
-    **Watch out:** the vocabulary size, 1000, does not appear in `out`. It only decides how many rows there are to choose from.
+    **Watch out:** the vocabulary size `1000` never appears in `out.shape`. It only sets how many rows the table contains to pick from, not the length of each returned vector.

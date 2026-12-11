@@ -15,23 +15,24 @@ content:
     Which pair does BPE merge first, and how often does it occur?
   back: '`u` + `g`, 14 times'
   explanation: |-
-    **In plain words:** count every pair of neighbouring letters inside every word, and count each
-    word as often as it appears in the text. The pair with the biggest total wins.
+    **In plain words:** BPE's first merge picks whichever two neighbouring letters appear side by side most often across the *entire* training text—weighting each pair by how many times its word occurs, and never crossing the gap between two words.
 
-    **Step by step**, every pair that occurs:
+    **Step by step:**
 
-    | Pair | Found in | Count |
+    1. **List every adjacent pair inside each word.** Step across each word two letters at a time (`hug` gives `h` + `u` and `u` + `g`; `hugs` gives `h` + `u`, `u` + `g`, and `g` + `s`; and so on). Pairs are only taken *within* a word, never across word boundaries.
+    2. **Weight every pair by its word's frequency and sum across words.** Because `hug` occurs $6$ times, both `h` + `u` and `u` + `g` occur $6$ times inside `hug`. Adding a pair's counts across every word that contains it gives its corpus-wide total (table below).
+    3. **Merge the pair with the highest total.** `u` + `g` reaches $14$, ahead of `h` + `u` ($9$), `b` + `u` ($7$), `g` + `s` ($4$), and `u` + `n` ($2$). BPE adds `ug` to the vocabulary and rewrites every word containing `u` + `g`—so `hug` becomes `h` `ug`, `bugs` becomes `b` `ug` `s`, and `bun` stays `b` `u` `n`.
+
+    **All pair counts for round 1:**
+
+    | Pair | Found in (with word counts) | Total count |
     | --- | --- | --- |
-    | `h` `u` | `hug` 6, `hugs` 3 | $6 + 3 = 9$ |
-    | `u` `g` | `hug` 6, `hugs` 3, `bug` 4, `bugs` 1 | $6 + 3 + 4 + 1 = 14$ |
-    | `g` `s` | `hugs` 3, `bugs` 1 | $3 + 1 = 4$ |
-    | `b` `u` | `bug` 4, `bugs` 1, `bun` 2 | $4 + 1 + 2 = 7$ |
-    | `u` `n` | `bun` 2 | $2$ |
+    | `u` + `g` | `hug` ($6$), `hugs` ($3$), `bug` ($4$), `bugs` ($1$) | $6 + 3 + 4 + 1 = 14$ |
+    | `h` + `u` | `hug` ($6$), `hugs` ($3$) | $6 + 3 = 9$ |
+    | `b` + `u` | `bug` ($4$), `bugs` ($1$), `bun` ($2$) | $4 + 1 + 2 = 7$ |
+    | `g` + `s` | `hugs` ($3$), `bugs` ($1$) | $3 + 1 = 4$ |
+    | `u` + `n` | `bun` ($2$) | $2$ |
 
-    `u` `g` wins with 14, so `ug` becomes a new token, and every word containing it is rewritten:
-    `hug` is now the two symbols `h` `ug`.
+    **Why it matters:** the single most frequent word, `hug` ($6$ times), does not win on its own. `u` + `g` wins because it is *shared* across four different words—showing how BPE naturally rewards reusable word pieces.
 
-    **Why it matters:** the most frequent word, `hug`, does not win on its own. `ug` wins because it
-    is *shared*: it sits inside four different words. BPE rewards pieces that are reused.
-
-    **Watch out:** pairs are counted only inside words, never across the gap between two words.
+    **Watch out:** pairs are counted only inside words, never across the space between two words (for instance, the ending `g` of `hug` never pairs with the starting `b` of `bug`), because BPE splits the text into words before counting.

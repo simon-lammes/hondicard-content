@@ -3,19 +3,34 @@ type: cloze
 content:
   text: 'Softmax with temperature $T$ divides every logit by $T$ first: $p_i =$ {{c1::$\dfrac{e^{z_i / T} }{\sum_j e^{z_j / T} }$}}.'
   explanation: |-
-    **In plain words:** dividing by $T$ stretches or squeezes the gaps between the scores before
-    softmax sees them. $T$ below 1 stretches them: the distribution gets sharper. $T$ above 1
-    squeezes them: it gets flatter. $T = 1$ is plain softmax.
+    **In plain words:** dividing every logit by a positive temperature $T$ stretches or squeezes the gaps between scores before softmax exponentiates them. Values of $T$ below $1$ widen the gaps and sharpen the distribution; values above $1$ shrink the gaps and flatten it; $T = 1$ gives plain softmax.
 
-    **Say it:** "p i equals e to the z i over T, over the sum over j of e to the z j over T".
+    **Starting point:** plain softmax is $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, and dividing two exponentials subtracts their exponents: $\dfrac{e^a}{e^b} = e^{a - b}$.
 
-    **Step by step**, the logits $(2, 1, 0)$ at $T = 2$, rounded to two decimals:
+    **Step by step** (why dividing by $T > 0$ dials sharpness without changing the ranking):
 
-    1. Divide by 2: $(1, 0.5, 0)$.
-    2. Exponentiate: $e^{1} = 2.72$, $e^{0.5} = 1.65$, $e^{0} = 1.00$. Total: $5.37$.
-    3. Shares: $\frac{2.72}{5.37} = 0.51$, $\frac{1.65}{5.37} = 0.31$, $\frac{1.00}{5.37} = 0.19$.
+    1. **Compare any two classes $i$ and $k$ using their probability ratio.** The shared denominator $\sum_j e^{z_j / T}$ cancels, leaving an exponential of the scaled gap:\
+       $\dfrac{p_i}{p_k} = \dfrac{e^{z_i / T}}{e^{z_k / T}} = e^{(z_i - z_k) / T}$
+    2. **See why $T < 1$ makes the distribution sharper.** Dividing a positive gap $z_i - z_k$ by a number between $0$ and $1$ makes it *larger* (dividing by $0.5$ doubles it). Raising $e$ to a larger positive gap multiplies the leader's lead over every rival, pulling probability mass onto the top class.
+    3. **See why $T > 1$ makes the distribution flatter.** Dividing $z_i - z_k$ by a number larger than $1$ shrinks the gap toward $0$. As the exponent shrinks toward $0$, $e^{(z_i - z_k) / T}$ approaches $e^0 = 1$, pushing classes closer to equal probabilities.
+    4. **Check $T = 1$ and why the order never changes.** At $T = 1$, $z_i / 1 = z_i$ recovers plain softmax. And because $T > 0$, dividing every score by the same positive number preserves every inequality ($z_i > z_k$ implies $z_i / T > z_k / T$), so the ranking of classes never flips.
 
-    The same logits at three temperatures, rounded to three decimals:
+    **Reading the formula** ($p_i = \dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$, read "$p_i$ equals $e$ to the $z_i$ over $T$, divided by the sum over $j$ of $e$ to the $z_j$ over $T$"):
+
+    - **$z_i$:** the raw logit of class $i$; $p_i$ is its resulting probability.
+    - **$T$:** the temperature, a positive number chosen at inference time.
+    - **$\sum_j e^{z_j / T}$:** the sum across all classes ensuring all probabilities total $1$.
+
+    **Putting it together** (logits *tea* $2$, *cake* $1$, *rain* $0$ at $T = 2$, keeping three decimals):
+
+    1. **Divide every logit by $T = 2$.**\
+       $(2, 1, 0) \div 2 = (1,\; 0.5,\; 0)$
+    2. **Exponentiate and sum.**\
+       $e^1 \approx 2.718,\quad e^{0.5} \approx 1.649,\quad e^0 = 1.000,\quad \text{total} = 5.367$
+    3. **Divide each by the total.**\
+       $p_{\text{tea}} = \dfrac{2.718}{5.367} \approx 0.506,\quad p_{\text{cake}} = \dfrac{1.649}{5.367} \approx 0.307,\quad p_{\text{rain}} = \dfrac{1.000}{5.367} \approx 0.186$
+
+    Comparing the same logits $(2, 1, 0)$ across three temperatures (rounded to three decimals):
 
     | Word | $T = 0.5$ | $T = 1$ | $T = 2$ |
     | --- | --- | --- | --- |
@@ -23,12 +38,6 @@ content:
     | *cake* | $0.117$ | $0.245$ | $0.307$ |
     | *rain* | $0.016$ | $0.090$ | $0.186$ |
 
-    **Reading the formula:**
+    Notice that *tea* remains the favourite at every temperature—only how strongly it dominates changes.
 
-    - $z_i$: the logit of class $i$; $p_i$: its probability.
-    - $T$: the temperature, a positive number you choose.
-
-    **Why it exists:** it lets you dial an LLM's sampling between safe and adventurous without
-    retraining anything.
-
-    **Watch out:** the order never changes: *tea* stays the favourite at every temperature.
+    **Why it exists:** temperature lets you dial an LLM's sampling smoothly between safe and adventurous without retraining any weights.

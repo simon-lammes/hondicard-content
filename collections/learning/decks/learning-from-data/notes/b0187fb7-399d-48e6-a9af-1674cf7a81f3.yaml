@@ -4,25 +4,20 @@ content:
   front: In machine learning, what is *overfitting*?
   back: 'Fitting the training data so closely that the model gets worse on new data'
   explanation: |-
-    **In plain words:** real data holds a pattern plus noise: measurement errors, odd one-off
-    cases. A flexible enough model fits the noise too. It then nails its training examples and
-    misjudges new ones, whose noise is different.
+    **In plain words:** real data always blends a genuine underlying pattern with random noise (measurement errors, odd one-off cases). When a model is flexible enough, training pushes it to fit the noise as well—driving training error near zero while hurting accuracy on new examples whose noise is different.
 
-    **Say it:** $w_0 + w_1 x + w_2 x^2 + w_3 x^3 + w_4 x^4$ is "w nought plus w one x plus w two x
-    squared plus w three x cubed plus w four x to the fourth".
+    **How overfitting happens:**
 
-    **Step by step**, five points that lie close to a rising straight line:
+    - **The training loss cannot separate signal from noise.** It simply rewards matching every training example as closely as possible, whether a detail reflects the true rule or a random fluke.
+    - **Extra flexibility lets training chase individual quirks.** Once the real trend is learned, a flexible model can keep lowering its training loss by twisting around each noisy training point.
+    - **Bending to old noise hurts new predictions.** New examples share the true pattern, not the training set's random quirks—so every bend fitted to old noise pushes predictions away from new data.
 
-    1. A straight line misses each point a little. Its training error is small, and it follows the
-       trend for new points too.
-    2. A curve with five adjustable numbers, $w_0 + w_1 x + w_2 x^2 + w_3 x^3 + w_4 x^4$, can pass
-       through all five points exactly: training error zero.
-    3. To do that it bends to every bit of noise and swings wildly between and beyond the points,
-       so new points land far from it.
+    **Putting it together** (five noisy training points lying close to a rising straight line):
 
-    **Why it matters:** the more freedom a model has compared with the amount of data, the more room
-    it has to memorise. Large models therefore tend to need lots of data, or other brakes such as
-    regularisation (deck *Training deep networks*).
+    1. **Fit a straight line.** It cannot pass through every noisy point, leaving a small training error—yet it follows the real rising trend and predicts new points accurately.
+    2. **Fit a degree-4 polynomial** ($w_0 + w_1 x + w_2 x^2 + w_3 x^3 + w_4 x^4$, five adjustable numbers). With five parameters for five points (at distinct $x$ values), the curve can weave straight through all five points exactly, giving a training error of $0$.
+    3. **Predict on new points.** To hit all five noisy points on the nose, the curve bends sharply and swings wildly between and beyond them, landing far from new points drawn from the true line.
 
-    **Watch out:** the sign of overfitting is the *gap*: the training loss keeps improving while the
-    validation loss gets worse. A low training loss on its own is not overfitting.
+    **Why it matters:** the more freedom a model has compared with the amount of data, the more room it has to memorise. Large models therefore need large datasets or explicit brakes such as regularisation (deck *Training deep networks*).
+
+    **Watch out:** a low training loss on its own is not overfitting—a great model on a clean task also has a low training loss. The warning sign of overfitting is a widening **gap**: training loss keeps falling while validation loss turns worse.

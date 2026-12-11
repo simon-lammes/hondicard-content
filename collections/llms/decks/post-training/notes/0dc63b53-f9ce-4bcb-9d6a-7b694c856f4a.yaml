@@ -5,20 +5,20 @@ content:
     In RLHF, what does a *reward model* take as input, and what does it output?
   back: 'A prompt with a response; one number, its score'
   explanation: |-
-    **In plain words:** a reward model is a learned stand-in for a human judge: given a prompt and an answer, it predicts how much people would like the answer, as one score.
+    **In plain words:** a reward model is a learned stand-in for a human judge. You feed it a full prompt-plus-response sequence, and instead of predicting the next token, it outputs a single scalar score $r(x, y)$ ("$r$ of $x$ and $y$") estimating how much people would prefer response $y$ to prompt $x$.
 
-    **Step by step**, how one is usually built:
+    **Starting point:**
 
-    1. Start from a language model, often the fine-tuned chat model itself.
-    2. Remove the unembedding, which mapped the final vector of $d_{\text{model}}$ numbers to $\lvert V \rvert$ logits.
-    3. Put in its place a linear layer from $d_{\text{model}}$ numbers to 1 number.
-    4. Read that number at the last token of prompt plus response: the score $r(x, y)$, for prompt $x$ and response $y$.
-    5. Train it on human comparisons, so that preferred answers get higher scores.
+    - **Unembedding layer in a language model:** after the final transformer block and layer norm, each token position holds a hidden vector of $d_{\text{model}}$ numbers. Normally, the unembedding is a linear layer with $\lvert V \rvert$ weight rows that takes dot products to produce $\lvert V \rvert$ vocabulary logits.
+    - **A single-row linear head:** replacing those $\lvert V \rvert$ rows with just $1$ weight row takes one dot product with the $d_{\text{model}}$-dimensional vector (plus optional bias), turning it into a single scalar number.
 
-    **Say it:** $r(x, y)$ is "r of x and y", the reward of response y to prompt x.
+    **Step by step** (how a language model is turned into a reward model):
 
-    **Why it exists:** RL needs a score for a huge number of sampled answers, far more than people could rate during training.
+    1. **Initialise from a language model (often the SFT chat model).** Starting from a trained transformer gives the reward model deep language and world knowledge before it ever sees a human preference pair.
+    2. **Replace the unembedding layer with a scalar head.** Drop the linear layer mapping $d_{\text{model}} \to \lvert V \rvert$ next-token logits, and attach a linear layer mapping $d_{\text{model}} \to 1$.
+    3. **Read the score at the final token of prompt plus response.** Feed the concatenated sequence $(x, y)$ through the model and take the scalar output at the very last token position. Because causal attention lets the final token attend to every preceding token in both prompt $x$ and response $y$, its hidden vector summarises the entire pair, yielding $r(x, y)$.
+    4. **Train on human pairwise preferences.** Update the weights on pairs of answers to the same prompt so that preferred responses earn higher scores than rejected ones.
 
-    **Watch out:** the score has no unit and no absolute meaning; only differences between scores mean something. And it is an imitation of the raters, with blind spots that training against it can find.
+    **Why it exists:** reinforcement learning needs scores for vast numbers of newly sampled responses during training—far more than human raters could ever read in real time.
 
-    > 🔙 **Refresher:** a linear layer turns a vector into scores by dot products with its weight rows; with a single row, it outputs one number.
+    **Watch out:** $r(x, y)$ has no physical unit and no absolute zero point—only *differences* between scores for the same prompt carry meaning. Because the reward model only approximates human raters, heavy RL optimisation can still discover and exploit its blind spots.

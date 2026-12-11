@@ -5,18 +5,23 @@ content:
     Through reinforcement learning on problems with checkable answers, what do *reasoning models* learn to do before giving their final answer?
   back: 'Write out a long chain of intermediate reasoning'
   explanation: |-
-    **In plain words:** the reward looks only at the final answer. But the tokens before it are part of the sample too, so whatever writing made correct answers more likely, such as working step by step, trying another approach or checking a result, gets reinforced along with it.
+    **In plain words:** even when the verifier grades *only* the final answer, reinforcement learning reinforces the entire token sequence that led to it. Working step by step, testing sub-results, and backtracking when an approach fails all make correct final answers more likely—so RL naturally discovers and extends long intermediate reasoning chains.
 
-    **Step by step**, why longer thinking can pay:
+    **Starting point:**
 
-    1. Each token gets the same fixed amount of computation from the network.
-    2. Intermediate tokens are written into the context, where later tokens can read them, like notes on scrap paper.
-    3. So more tokens before the answer means more computation and more room to catch mistakes.
+    - **Fixed computation per token:** every token a transformer generates runs through the same fixed stack of $n_{\text{layers}}$ blocks. The model cannot pause and run extra layers on one token—its only way to spend more sequential computation on a hard problem is to generate more tokens.
+    - **Context as scratchpad:** causal attention lets every newly generated token attend back to all earlier tokens in the sequence.
 
-    This is often called spending *test-time compute*: buying accuracy with longer outputs instead of a bigger model.
+    **Step by step** (why writing longer intermediate reasoning improves accuracy):
 
-    **Why it matters:** OpenAI's o1 (2024) brought the approach to wide attention, and the DeepSeek-R1 report (2025) described long reasoning with self-checks emerging during RL on rule-checked rewards. Gains have been largest on maths and code, where answers can be checked.
+    1. **Spend extra tokens to buy extra computation.** Generating hundreds of intermediate tokens before the final answer runs hundreds of full forward passes through the network rather than forcing a difficult multi-step problem into one single forward pass.
+    2. **Store partial results in the context like scrap paper.** Writing intermediate equations, cases, or checks into the token stream lets later attention heads read and build on them instead of trying to hold everything inside one hidden vector.
+    3. **Reinforce whichever thinking habits reach verified answers.** Whenever a sampled chain of thought decomposes a problem, catches a slip, or tries a second route and ends with reward $1$, the RL update strengthens all tokens in that trace—making self-checking and multi-step reasoning more likely on new hard problems.
 
-    **Watch out:** the written reasoning is not guaranteed to be a faithful record of how the model reached its answer. How far it can be trusted as an explanation is an open research question.
+    Trading longer generated outputs for higher accuracy without enlarging the model's weights is often called scaling *test-time compute*.
 
-    **Where you'll meet it again:** *Prompting and in-context learning* covers chain-of-thought prompting, the same idea without the RL.
+    **Why it matters:** OpenAI's o1 (2024) brought RL-trained reasoning models to wide attention, and the DeepSeek-R1 report (2025) documented long reasoning chains with spontaneous self-checks emerging during RL on rule-checked rewards. Gains have been largest in maths and coding, where final answers can be verified automatically.
+
+    **Watch out:** the visible reasoning trace is not guaranteed to be a faithful record of how the model actually reached its answer; how far it can be trusted as an explanation remains an open research question.
+
+    **Where you'll meet it again:** *Prompting and in-context learning* covers chain-of-thought prompting—encouraging intermediate steps through the prompt rather than RL.

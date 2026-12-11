@@ -5,23 +5,25 @@ content:
   front: A GPT is trained to predict the next token. Where do its training labels come from?
   back: 'From the text itself, shifted by one token'
   explanation: |-
-    **In plain words:** nobody labels anything. The token that actually comes next in the text *is* the label for the position before it. Learning from data that labels itself like this is called *self-supervised* learning.
+    **In plain words:** nobody annotates the data by hand. Every token in a raw text already has a ground-truth answer for what came next—the very next token sitting one step later in that same text. Learning from targets extracted automatically from the input itself is called *self-supervised learning*.
 
-    **Step by step**, a text with the token ids $5, 9, 2, 7, 3$:
+    **Starting point:**
 
-    | Position | Input token | Label: the next token |
+    - Next-token prediction is a classification task at every position: the classes are all $\lvert V \rvert$ tokens in the vocabulary, and the single correct class is the token that actually follows in the text.
+
+    **Step by step** (slicing a $5$-token chunk with token ids $5, 9, 2, 7, 3$):
+
+    1. **Form the input by dropping the last token.** The model receives positions $1$ through $4$: token ids $5, 9, 2, 7$. We drop token $3$ from the input because no $6\text{th}$ token is present in this chunk to serve as its label.
+    2. **Form the labels by dropping the first token.** Shifting the exact same sequence one step left gives the target ids: $9, 2, 7, 3$. Token $5$ cannot be a target because nothing precedes it.
+    3. **Grade every position in parallel.** Thanks to the causal mask, position $t$ sees only tokens $1$ through $t$ and is checked against target $t$ (token $t+1$). Five tokens of raw text thus yield $4$ input–label pairs; in general, $n + 1$ tokens yield $n$ training examples.
+
+    | Position | Input token | Label (next token) |
     | --- | --- | --- |
-    | 1 | $5$ | $9$ |
-    | 2 | $9$ | $2$ |
-    | 3 | $2$ | $7$ |
-    | 4 | $7$ | $3$ |
+    | $1$ | $5$ | $9$ |
+    | $2$ | $9$ | $2$ |
+    | $3$ | $2$ | $7$ |
+    | $4$ | $7$ | $3$ |
 
-    1. The input is every token but the last: $5, 9, 2, 7$.
-    2. The labels are every token but the first: $9, 2, 7, 3$.
-    3. Five tokens of text give four input–label pairs.
+    **Why it matters:** any plain text—books, websites, source code—immediately becomes labelled training data. Removing human labelling is what makes training on trillions of tokens feasible.
 
-    **Why it matters:** any text is training data: books, websites, code. No human has to write labels, which is what makes training on trillions of tokens possible.
-
-    **Where you'll meet it again:** *Pretraining* is exactly this, on web-scale text. *Instruction tuning and alignment* later adds data that people did write on purpose.
-
-    > 🔙 **Refresher:** next-token prediction is a classification: the classes are the tokens of the vocabulary, and the right class is the token that came next.
+    **Where you'll meet it again:** *Pretraining* runs this exact shifted-text objective at web scale; *Instruction tuning and alignment* later adds human-written demonstrations and preference data on top.

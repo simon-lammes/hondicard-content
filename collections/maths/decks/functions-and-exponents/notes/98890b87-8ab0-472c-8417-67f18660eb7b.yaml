@@ -15,12 +15,19 @@ content:
     - text: It maps every score into the range 0 to 1
       isCorrect: false
   explanation: |-
-    **In plain words:** probabilities must be positive and must keep "higher score means more
-    likely". $e^x$ does both, and it turns *differences* of scores into *ratios*.
+    **In plain words:** to turn unconstrained raw scores into probabilities, we need positive weights that keep higher scores higher and respond consistently to score *differences*. Applying $e^x$ satisfies all three requirements at once, leaving only a single division step to make the weights sum to $1$.
 
-    **Step by step**, why the third holds: $\dfrac{e^{a+1}}{e^{a}} = e^{(a+1)-a} = e^1$, for every $a$.
+    **Step by step:**
 
-    **Why the others are tempting:** $e^3 \approx 20$ is far above 1. Softmax only lands in 0 to 1
-    because it then *divides* by the sum of all the $e^{x}$ values.
+    1. **Always strictly positive, even for negative scores.** Because $e \approx 2.718$ is positive, positive powers are $> 1$, $e^0 = 1$, and negative powers are reciprocals ($e^{-k} = \frac{1}{e^k} > 0$). Every raw score—no matter how negative—becomes a valid positive weight:\
+       $e^x > 0 \quad \text{for every real number } x$
+    2. **Strictly increasing, so the ranking stays intact.** Since the base $e > 1$, a larger exponent multiplies by more factors of $e$. Whenever score $a$ beats score $b$, $e^a$ strictly beats $e^b$, so the highest-scoring option always gets the highest probability:\
+       $a > b \quad \text{gives} \quad e^a > e^b$
+    3. **Fixed gaps turn into fixed ratios (shift invariance).** Because dividing powers of $e$ subtracts their exponents ($\frac{e^u}{e^v} = e^{u-v}$), comparing $a + 1$ against $a$ cancels $a$ out completely—a $+1$ score advantage always multiplies the weight by $e \approx 2.72$, whether the scores are $1$ vs $0$ or $100$ vs $99$:\
+       $\dfrac{e^{a+1}}{e^a} = e^{(a+1)-a} = e^1 \approx 2.72$
 
-    > 🔙 **Refresher:** $e^{a-b} = \dfrac{e^a}{e^b}$.
+    **Why the others are tempting:**
+
+    - **"It maps every score into the range 0 to 1"** confuses $e^x$ alone with the *complete* softmax function. By itself, $e^x$ shoots past $1$ for every positive input (for example, $e^3 \approx 20.09$). Softmax only lands between $0$ and $1$ because its *second* step divides each $e^{z_i}$ by the sum of all of them, $\sum_j e^{z_j}$ (where $z_i$ is the raw score for choice $i$).
+
+    **Where you'll meet it again:** combining $e^x$ with that division step produces $\frac{e^{z_i}}{\sum_j e^{z_j}}$ in *Linear models and softmax*. Because of property 3, adding or subtracting the same constant from every score $z_i$ leaves all softmax probabilities untouched—which real implementations use by subtracting $\max_j z_j$ first to prevent overflow.

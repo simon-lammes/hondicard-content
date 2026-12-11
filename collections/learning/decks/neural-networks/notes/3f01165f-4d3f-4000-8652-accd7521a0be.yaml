@@ -14,22 +14,21 @@ content:
     - text: As many as training needs, since the network is non-linear
       isCorrect: false
   explanation: |-
-    **In plain words:** each hidden neuron computes $\mathrm{ReLU}(wx + b)$, a straight line with exactly one corner, where $wx + b = 0$. The output adds three such shapes, and a sum of straight lines only bends where one of its parts bends.
-
-    **Say it:** $\mathrm{ReLU}(wx + b)$ is "relu of w x plus b". $x = -\frac{b}{w}$ is "x equals minus b over w".
+    **In plain words:** each hidden neuron computes $\mathrm{ReLU}(w_i x + b_i)$ ("relu"), which consists of two straight rays meeting at a single corner where $w_i x + b_i = 0$. The output is a weighted sum of those three functions plus a bias, and a weighted sum of straight lines stays straight everywhere except where one of its pieces bends—so $3$ hidden neurons can create at most $3$ corners.
 
     **Step by step:**
 
-    1. Neuron $i$ has its corner at $x = -\frac{b_i}{w_i}$ (when $w_i \neq 0$). For example $\mathrm{ReLU}(2x - 1)$ bends at $x = 0.5$.
-    2. Between corners, every neuron is a straight line, so their weighted sum is a straight line too.
-    3. Three neurons give at most three corners. Fewer if two neurons share a corner, or if an output weight is $0$.
-
-    **Why it matters:** the number of neurons limits how detailed a curve the network can trace. That is why universal approximation needs "wide enough" layers.
-
-    **Where you'll meet it again:** stacking a second ReLU layer can multiply the number of corners, one reason depth is efficient.
+    1. **Locate each neuron's single corner.** Neuron $i$ outputs $\mathrm{ReLU}(w_i x + b_i) = \max(0, w_i x + b_i)$. If $w_i = 0$, the output is constant ($0$ corners); if $w_i \neq 0$, its pre-activation crosses zero at exactly one point (for example, $\mathrm{ReLU}(2x - 1)$ bends at $x = 0.5$):\
+       $x = -\dfrac{b_i}{w_i}$
+    2. **Check the graph *between* those switch points.** Sorting the up to $3$ distinct corner positions divides the $x$-axis into at most $4$ intervals. Inside any single interval, every hidden neuron stays purely linear (either $0$ or $w_i x + b_i$), so their weighted sum $\sum_{i=1}^3 v_i h_i(x) + c$ reduces to one straight line with constant slope—no extra corners can appear there.
+    3. **Count the points where the slope can change.** The output's slope can only jump when $x$ crosses one of the $3$ neurons' switch points. That gives at most $3$ corners—and strictly fewer if two neurons share the same corner, if some $w_i = 0$, or if an output weight $v_i = 0$ cancels a neuron out.
 
     **Why the others are tempting:**
 
-    - "1" pictures the whole layer as one ReLU. Each neuron brings its own corner.
-    - "6" counts two corners per neuron, but $\mathrm{ReLU}$ has only one: flat, then straight.
-    - "Non-linear" here means "bent at a few corners", not "any shape". The number of corners is fixed by the architecture.
+    - **$1$:** pictures the entire hidden layer as one ReLU with a single corner at $x = 0$. Because each neuron has its own weight $w_i$ and bias $b_i$, each places its own corner at $x = -\frac{b_i}{w_i}$.
+    - **$6$:** counts two corners per neuron (confusing the $2$ straight *halves* of each ReLU with corners), but each ReLU has only *one* corner where the flat and sloping rays meet.
+    - **As many as training needs, since the network is non-linear:** "non-linear" only means "can bend", not "unrestricted". The hidden layer's width imposes a hard ceiling on how many corners a one-hidden-layer ReLU network can create.
+
+    **Why it matters:** the hidden width directly limits how detailed a curve one hidden layer can trace, which is why universal approximation requires a *wide enough* layer.
+
+    **Where you'll meet it again:** stacking a *second* ReLU hidden layer lets each neuron in layer $2$ fold the already-bent output of layer $1$, multiplying the maximum number of corners rather than just adding them—one reason depth is so parameter-efficient.

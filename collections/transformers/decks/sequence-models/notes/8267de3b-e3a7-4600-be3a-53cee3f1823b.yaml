@@ -6,22 +6,31 @@ content:
     An LSTM updates its cell as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, and a residual connection computes $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$. What idea do the two share?
   back: 'Carry the old value forward and add changes to it, instead of rewriting it'
   explanation: |-
-    **In plain words:** both give information, and the gradient, a path on which nothing is squeezed. The old content passes straight through, and the network only *adds* to it.
+    **In plain words:** both architectures replace destructive rewriting with an *additive highway*. Instead of forcing the old vector through weight matrices and squashing activations at every step or layer, both carry the old value straight forward and only *add* a learned update onto it—giving both information and backward gradients an unobstructed path.
 
-    **Say it:** $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ is "y equals x plus F of x".
+    **Starting point:**
 
-    **Step by step**, the rate of change of the new value with the old one, along the direct path:
+    - A **residual connection** wraps a layer (or block of layers) $F$ so the block outputs its unchanged input plus the layer's change, $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ ("y equals x plus F of x"), rather than replacing $\mathbf{x}$ with $F(\mathbf{x})$.
+    - In the **LSTM cell update** $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, $\odot$ is elementwise multiplication and each entry of the forget gate $\mathbf{f}_t$ lies between $0$ and $1$.
+    - By the **sum rule of derivatives**, the derivative of a sum is the sum of the derivatives—and the derivative of an untouched pass-through ($x$ with respect to $x$) is $1$.
+
+    **Step by step:**
+
+    1. **Contrast rewriting with adding.** A plain RNN step $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + \dots)$ or a plain deep layer $\mathbf{y} = F(\mathbf{x})$ overwrites the old vector through matrices and activations, so every step multiplies the backward gradient by factors that often sit well below $1$ and shrink exponentially.
+    2. **Differentiate the residual connection.** For a scalar version $y = x + F(x)$, taking the derivative with respect to $x$ adds a guaranteed $+1$ straight path alongside $F'(x)$—so even if $F'(x)$ is near zero, the gradient still passes through at full strength:\
+       $\dfrac{dy}{dx} = 1 + F'(x)$
+    3. **Differentiate the LSTM cell along its direct path.** For one cell coordinate $c_t = f_t c_{t-1} + i_t \tilde{c}_t$, holding the gates fixed along the direct arrow from $c_{t-1}$ to $c_t$ leaves just the forget gate $f_t$—so whenever the network holds $f_t \approx 1$, the cell acts just like a residual connection across time:\
+       $\dfrac{\partial c_t}{\partial c_{t-1}}\Big|_{\text{direct}} = f_t \approx 1$
+    4. **See why both defeat vanishing gradients.** Multiplying per-step rates near $1$ across dozens of time steps or dozens of layers leaves the gradient intact instead of collapsing it toward zero.
+
+    **Comparing the direct backward rate:**
 
     | Update | Formula | Rate along the direct path |
     | --- | --- | --- |
-    | LSTM cell, forget gate at 1 | $\mathbf{c}_t = \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$ | $1$ |
-    | residual connection | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ | $1$, plus whatever flows through $F$ |
-    | plain RNN | $\mathbf{h}_t = \tanh(W_h\mathbf{h}_{t-1} + \ldots)$ | $W_h$ times tanh's slope, often well below 1 |
+    | LSTM cell (forget gate near $1$) | $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$ | $\mathbf{f}_t \approx 1$ |
+    | Residual connection | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ | $1$, plus whatever flows through $F$ |
+    | Plain RNN | $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + \dots)$ | $W_h$ times $\tanh$'s slope, often well below $1$ |
 
-    A rate of 1 per step means the gradient arrives at full strength, however many steps or layers it crosses.
+    **Why it matters:** an LSTM is deep in *time* while a transformer is deep in *layers*, yet both stay trainable thanks to the exact same trick—carrying the old representation forward and adding changes onto it.
 
-    **Why it matters:** an LSTM is deep in *time*, a transformer is deep in *layers*, and both stay trainable through this same trick.
-
-    **Where you'll meet it again:** in the transformer block, every attention and MLP sublayer adds its output onto the *residual stream*, exactly as $\mathbf{x} + F(\mathbf{x})$.
-
-    > 🔙 **Refresher:** a residual connection wraps a layer $F$ so that the block outputs its input plus the layer's output. $\odot$ multiplies entry by entry.
+    **Where you'll meet it again:** *Training deep networks* develops residual connections in full detail, and in *The transformer block* every attention and MLP sublayer adds its output onto a shared *residual stream* as $\mathbf{x} + F(\mathbf{x})$.

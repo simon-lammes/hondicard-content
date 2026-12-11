@@ -16,26 +16,24 @@ content:
     - text: The model had stopped learning; the drop is a measurement artefact
       isCorrect: false
   explanation: |-
-    **In plain words:** a flat loss curve does not always mean the model has found the bottom. With
-    noisy mini-batch gradients and a fixed step size, the parameters can jitter around a valley
-    floor at a height set by the step size. Smaller steps lower that jitter, and the loss drops to a
-    new, lower plateau.
+    **In plain words:** a flat training-loss curve does not automatically mean the model has hit the lowest point it can reach. With noisy mini-batch gradients and a fixed learning rate, the parameters settle into a constant-height "bounce" around a curved valley floor; cutting the learning rate shrinks that bounce immediately, letting the parameters drop deeper into the valley.
 
-    **Step by step**, reading the curve:
+    **Starting point:**
 
-    1. Plateau at $2.0$: here the step size, not the model, set the limit.
-    2. Learning rate divided by 10: every step, noise included, is 10 times smaller.
-    3. Quick drop to $1.8$: the parameters sink deeper into the valley they were circling.
-    4. New plateau: a new balance between step size and noise.
+    - Each mini-batch gradient $\hat{g}$ (the hat marks an estimate) approximates the true gradient $g_{\text{true}}$ from a small random batch, adding random batch-to-batch noise $\varepsilon$ ("epsilon"): $\hat{g} = g_{\text{true}} + \varepsilon$.
+    - The gradient-descent step $\Delta \theta = -\eta \hat{g} = -\eta g_{\text{true}} - \eta \varepsilon$ ("delta theta") scales that noise term directly by the learning rate $\eta$ ("eta").
 
-    Cutting the rate in steps gives the classic "staircase" loss curve; a cosine decay spreads the
-    same effect over the whole run.
+    **Step by step**, reading all four phases of the curve:
 
-    > 🔙 **Refresher:** a mini-batch gradient is an estimate: right on average, but noisy, and the
-    > learning rate scales that noise along with everything else.
+    1. **Plateau at $2.0$ (dynamic equilibrium).** The parameters have reached a valley, so $g_{\text{true}}$ pulls them inward, while the random kicks $-\eta \varepsilon$ constantly knock them back up the valley walls. At loss $2.0$, those two forces balance—the step size $\eta$, not the model's capacity, is holding the loss up.
+    2. **Learning rate cut by $10\times$ at step $60{,}000$.** Replacing $\eta$ with $\eta / 10$ instantly shrinks every random kick $-\eta \varepsilon$ to a tenth of its previous size.
+    3. **Rapid drop from $2.0$ to $1.8$.** With much less jitter kicking the parameters up the walls, the gentle downhill pull near the bottom can finally move them deeper into the narrower floor of the valley.
+    4. **New plateau around $1.8$.** Eventually the smaller kicks $-\frac{\eta}{10}\varepsilon$ reach a new, lower balance against the gentler slopes near the bottom, and the curve flattens again.
 
     **Why the others are tempting:**
 
-    - The learning rate only scales the step; the gradient is computed the same way at any rate.
-    - Overfitting is read from the *validation* loss rising, not from the training loss falling.
-    - The drop follows the cut at exactly the same step, which a glitch would not.
+    - **A smaller learning rate computes each gradient more precisely:** the gradient $\hat{g}$ depends only on the model weights and the mini-batch—the learning rate $\eta$ only multiplies $\hat{g}$ *after* it has been computed, so it never makes the gradient estimate itself less noisy.
+    - **The model started to overfit, which always lowers the training loss:** overfitting is diagnosed by a widening gap where *validation* loss rises while training loss falls. Here you only observe the training loss dropping right on cue when $\eta$ is cut, which is an optimisation effect rather than sudden memorisation.
+    - **The model had stopped learning; the drop is a measurement artefact:** an abrupt drop that begins at the exact step the learning rate is divided by $10$—and then settles cleanly at a lower level—is a direct causal response to the schedule change, not a logging glitch.
+
+    **Where you'll meet it again:** cutting the learning rate in discrete steps creates the classic "staircase" loss curve seen in older vision training runs. Modern LLM schedules such as *cosine decay* shrink $\eta$ continuously so the same settling happens smoothly rather than in sudden jumps.

@@ -4,22 +4,21 @@ content:
   front: 'In gradient descent, why is the gradient *subtracted* from the parameters, not added?'
   back: 'The gradient points uphill, and we want the loss to go down'
   explanation: |-
-    **In plain words:** the gradient is the direction in which the loss rises fastest. Stepping
-    against it is the direction in which the loss falls fastest, at least for a small step.
+    **In plain words:** the gradient $\nabla L$ ("grad $L$") always points in the direction that makes the loss *increase* fastest. Because training wants the loss to *fall*, we step in the exact opposite direction—$-\nabla L$ ("minus grad $L$")—which means subtracting a positive multiple of the gradient.
 
-    **Say it:** $-\nabla L$ is "minus grad L", the direction of steepest descent.
+    **Starting point:**
 
-    **Step by step**, one parameter, with $L(w) = w^2$ at $w = 3$:
+    - For a single weight $w$, its partial derivative $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") is the slope of the loss as $w$ increases (with all other weights held fixed): positive means raising $w$ raises the loss; negative means raising $w$ lowers the loss.
+    - Collecting every weight's partial derivative into one vector gives the gradient $\nabla L$, which points in the direction of steepest *ascent* (and whose length is that steepness).
 
-    1. The derivative $L'(w) = 2w$ is $6$: positive, so increasing $w$ increases the loss.
-    2. Adding the gradient (with $\eta = 0.1$): $w = 3 + 0.6 = 3.6$, and $L = 12.96$. Worse.
-    3. Subtracting it: $w = 3 - 0.6 = 2.4$, and $L = 5.76$. Better than the $9$ we had.
+    **Step by step** (why subtracting $\eta \nabla L$, with learning rate $\eta > 0$, goes downhill in every case):
 
-    **Why it works in every case:** if the slope is negative, subtracting it *adds* to $w$, which
-    is again the downhill way. The sign of the gradient always sends you downhill.
+    1. **When a weight's slope is positive ($\frac{\partial L}{\partial w} > 0$), raising $w$ makes the loss worse.** To lower the loss we must *decrease* $w$—and subtracting a positive multiple of the slope does exactly that:\
+       $w_{\text{new}} = w - \eta \dfrac{\partial L}{\partial w} < w$
+    2. **When a weight's slope is negative ($\frac{\partial L}{\partial w} < 0$), raising $w$ lowers the loss.** To lower the loss we must *increase* $w$—and subtracting a negative number *adds* a positive amount, moving $w$ up:\
+       $w_{\text{new}} = w - \eta \dfrac{\partial L}{\partial w} > w$
+    3. **Negating the whole gradient updates every parameter at once.** Writing $\theta \leftarrow \theta - \eta \nabla L(\theta)$ flips the sign of every entry simultaneously, turning steepest ascent ($\nabla L$) into steepest descent ($-\nabla L$).
 
-    **Where you'll meet it again:** *gradient ascent*, adding the gradient, is used when something
-    should be *maximised*, such as a reward in reinforcement learning.
+    **Check** (one parameter with $L(w) = w^2$, derivative $L'(w) = 2w$, at $w = 3$ where $L(3) = 9$, and $\eta = 0.1$): here $L'(3) = 6 > 0$, so $\eta \cdot 6 = 0.6$. Subtracting gives $w = 3 - 0.6 = 2.4$ and $L(2.4) = 5.76$ (lower loss); adding gives $w = 3 + 0.6 = 3.6$ and $L(3.6) = 12.96$ (higher loss).
 
-    > 🔙 **Refresher:** the gradient points in the direction of steepest ascent, and its length is
-    > the steepness.
+    **Where you'll meet it again:** switching the minus sign to a plus gives **gradient ascent** ($\theta \leftarrow \theta + \eta \nabla R(\theta)$), used whenever you want to *maximise* a quantity instead of minimising a loss—such as climbing toward higher reward in reinforcement learning.

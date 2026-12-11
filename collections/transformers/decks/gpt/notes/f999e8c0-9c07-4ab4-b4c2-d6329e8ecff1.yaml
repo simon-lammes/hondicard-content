@@ -5,24 +5,27 @@ content:
   front: In which order does a GPT turn token ids into next-token probabilities?
   back: 'Token embeddings, plus position vectors, the blocks, a final layer norm, the unembedding to logits, softmax'
   explanation: |-
-    **In plain words:** six stations. Look up a vector for each token; stamp its position on it; let the stack of blocks process it; normalise it once more; score it against every token of the vocabulary; turn the scores into probabilities.
+    **In plain words:** six stations carry each token from a bare integer id to a probability over the entire vocabulary—first giving it meaning and position, then letting the stack of transformer blocks refine it using earlier context, then normalising and scoring every possible next token.
 
-    **Say it:** $\lvert V \rvert$ is "the size of V", the number of tokens in the vocabulary: 50,257 for GPT-2.
+    **Step by step:**
 
-    **Step by step**, the token *cat* at one position in GPT-2 small:
+    1. **Look up token embeddings.** Each integer token id selects its learned row from the embedding table, turning a single id into a vector of $d_{\text{model}}$ numbers ($768$ in GPT-2 small) that represents what the token means.
+    2. **Add position vectors.** Attention treats inputs like an unordered set on its own, so the model adds a position vector to each token's embedding before the blocks run. Now every vector encodes both *which* token it is and *where* it sits.
+    3. **Pass through $n_{\text{layers}}$ transformer blocks.** Each block reads from this vector—the *residual stream*—through layer norms, uses causal self-attention to gather context from earlier tokens and an MLP to transform each position, and adds both outputs back onto the stream. Repeating this $12$ times in GPT-2 small builds a rich representation while keeping width $768$.
+    4. **Apply a final layer norm.** Because pre-norm blocks only normalise the copies entering attention and the MLP, the residual stream itself accumulates additions and its scale can drift. One final layer norm steadies its scale before scoring.
+    5. **Project to logits (unembedding).** Taking the dot product of that $768$-number vector with every vocabulary token's vector yields $\lvert V \rvert$ ("the size of $V$") raw scores called *logits*—$50{,}257$ scores in GPT-2 small.
+    6. **Turn logits into probabilities with softmax.** Softmax exponentiates the logits and divides by their sum so all $\lvert V \rvert$ values lie between $0$ and $1$ and add up to $1$.
+
+    **Putting it together** (tracing one token, *cat*, through GPT-2 small):
 
     | Station | What happens | Numbers at this position |
     | --- | --- | --- |
-    | token id | the tokenizer's number for *cat* | 1 |
-    | token embedding | the row of *cat* in the embedding table | 768 |
-    | plus position | the position's vector is added | 768 |
-    | 12 blocks | attention and MLP add to the stream | 768 |
-    | final layer norm | the vector is standardised | 768 |
-    | unembedding | a dot product with every token's vector: the logits | 50,257 |
-    | softmax | logits become probabilities that sum to 1 | 50,257 |
+    | token id | the tokenizer's integer for *cat* | $1$ |
+    | token embedding | the row for *cat* in the embedding table | $768$ |
+    | plus position | the position's vector is added | $768$ |
+    | $12$ blocks | causal attention and MLP add to the residual stream | $768$ |
+    | final layer norm | the vector is standardised | $768$ |
+    | unembedding | dot product with all $\lvert V \rvert = 50{,}257$ token vectors (logits) | $50{,}257$ |
+    | softmax | logits become probabilities that sum to $1$ | $50{,}257$ |
 
-    **Why it matters:** the rest of this deck zooms into these stations one at a time, with their shapes, their parameters and their code.
-
-    **Where you'll meet it again:** in *Inference and sampling*, a decoding rule picks the next token from that last row of 50,257 probabilities.
-
-    > 🔙 **Refresher:** a block reads the residual stream through layer norms and adds the outputs of attention and an MLP to it.
+    **Where you'll meet it again:** other notes in this deck zoom into each station with its tensor shapes, parameter counts, and PyTorch code. In *Inference and sampling*, a decoding rule picks the next token from that final row of $50{,}257$ probabilities.

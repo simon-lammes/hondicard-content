@@ -4,19 +4,25 @@ content:
   front: What is a pretraining *data mixture*?
   back: 'The share of training tokens drawn from each source: web, code, books and so on'
   explanation: |-
-    **In plain words:** sources are not simply poured together in proportion to their size. The team decides how much of each batch comes from each source, so a small but valuable source can be sampled more than its size alone would give it.
+    **In plain words:** pretraining draws from several different text sources—web crawls, books, code, encyclopedias—and the **data mixture** is the set of sampling weights deciding what share of training tokens comes from each source. Crucially, teams choose those shares deliberately instead of letting raw file sizes decide.
 
-    **Step by step**, the shares reported for GPT-3 (Brown et al., 2020), rounded:
+    **How a data mixture works:**
+
+    1. **Raw source sizes are heavily skewed.** A filtered web crawl can hold hundreds of times more tokens than Wikipedia or a curated book corpus. If batches sampled every stored document uniformly, tiny high-value sources would shrink to a sliver of $1\,\%$ and barely influence the weights.
+    2. **Sampling weights decouple training share from storage size.** By assigning each source a target share of the training tokens, teams **upsample** small, clean sources (passing over them multiple times) and **downsample** massive web crawls (seeing only part of the stored crawl).
+    3. **The mixture steers what the model excels at.** Gradient updates reflect the tokens actually sampled into batches: raising the share of code improves programming ability, while raising the share of a language strengthens fluency in that language.
+
+    **Putting it together** (shares reported for GPT-3 in Brown et al., 2020; individual values were rounded to whole percents, so they sum to $101\,\%$):
 
     | Source | Share of training tokens |
     | --- | --- |
-    | filtered Common Crawl (web) | 60 % |
-    | WebText2 (pages linked from Reddit) | 22 % |
-    | two book collections | 8 % each |
-    | Wikipedia | 3 % |
+    | Filtered Common Crawl (web) | $60\,\%$ |
+    | WebText2 (pages linked from Reddit) | $22\,\%$ |
+    | Two book collections | $8\,\%$ each |
+    | Wikipedia | $3\,\%$ |
 
-    The web crawl was by far the largest source, yet got only 60 %: the smaller, cleaner sources were sampled more often per token.
+    Filtered Common Crawl held the vast majority of stored tokens, yet supplied only $60\,\%$ of training tokens—while Wikipedia, well under $1\,\%$ of stored data, was upsampled to $3\,\%$.
 
-    **Why it matters:** the mixture shapes what the model is good at. More code tends to help programming; more text in a language helps that language. Choosing it is one of the main levers a team has, and it is usually tuned with small trial runs.
+    **Why it matters:** choosing the mixture is one of the highest-leverage levers in pretraining, so teams typically test candidate mixtures on small trial runs before launching the full model.
 
-    **Watch out:** a share is not a size. Wikipedia made up 3 % of the tokens GPT-3 trained on, while it was well under 1 % of the stored data: it was repeated.
+    **Watch out:** a *training share* is not a *storage size*. Upsampling a tiny source too aggressively forces many repetitions of the same pages, trading away fresh data for memorisation risk.

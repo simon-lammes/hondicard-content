@@ -4,28 +4,21 @@ content:
   front: On a loss landscape, what is a *local minimum*?
   back: 'A point lower than everything near it, but not necessarily the lowest overall'
   explanation: |-
-    **In plain words:** a hollow in the hillside. Every step from it goes up, so gradient descent
-    stops there, even if a deeper valley lies elsewhere. The deepest point of all is the *global
-    minimum*.
+    **In plain words:** a local minimum is a hollow in the hillside—lower than every point immediately around it, even if a much deeper valley lies elsewhere beyond a ridge. The single lowest point on the whole landscape is called the **global minimum**.
 
-    **Step by step**, with $L(\theta) = \theta^4 - 4\theta^2 + \theta$ (values rounded to two
-    decimals):
+    **Why gradient descent can settle in a local minimum:**
 
-    | Valley | Where | Loss there |
+    - **Zero slope halts the update.** At the bottom of any smooth valley—local or global—the curve goes flat, so the gradient is $\mathbf{0}$ and the step $-\eta \nabla L(\theta)$ becomes $0$.
+    - **Nearby slopes all push you back in.** Nudge the parameters slightly away from a local minimum in any direction and the loss rises, so the downhill gradient points right back into the hollow. Because gradient descent only sees the local slope, it cannot look over the ridge to spot a deeper valley.
+
+    **Putting it together** (the two-valley loss $L(\theta) = \theta^4 - 4\theta^2 + \theta$, whose derivative is $L'(\theta) = 4\theta^3 - 8\theta + 1$; values rounded to two decimals):
+
+    | Feature | Location $\theta$ | Loss $L(\theta)$ |
     | --- | --- | --- |
-    | Local minimum | $\theta \approx 1.35$ | $\approx -2.62$ |
-    | Global minimum | $\theta \approx -1.47$ | $\approx -5.44$ |
+    | Global minimum (deeper valley) | $\approx -1.47$ | $\approx -5.44$ |
+    | Local maximum (ridge between valleys) | $\approx 0.13$ | $\approx 0.06$ |
+    | Local minimum (shallower valley) | $\approx 1.35$ | $\approx -2.62$ |
 
-    1. Gradient descent started at $\theta = 2$ rolls into the valley at $1.35$ and stays.
-    2. Started at $\theta = -2$ or $0$, it reaches the deeper valley at $-1.47$.
+    Start to the right of the ridge (for instance at $\theta = 2$, where $L'(2) = 17 > 0$) and gradient descent walks left into the shallower valley at $\theta \approx 1.35$ and stops there. Start to the left of the ridge (for instance at $\theta = 0$, where $L'(0) = 1 > 0$, or at $\theta = -2$, where $L'(-2) = -15 < 0$) and it rolls all the way into the deeper valley at $\theta \approx -1.47$. On a landscape with multiple valleys, where you start decides where you end.
 
-    Where you start decides where you end.
-
-    **Say it:** $\theta^4 - 4\theta^2 + \theta$ is "theta to the fourth minus four theta squared
-    plus theta".
-
-    **Watch out:** in pictures with one or two parameters, local minima look like the big danger.
-    For large neural networks, researchers have argued that bad local minima are rarer than
-    feared, and that saddle points and flat stretches slow training more often.
-
-    > 🔙 **Refresher:** at every minimum, local or global, the derivative is zero.
+    **Watch out:** in 1D and 2D pictures, getting trapped in a bad local minimum looks like the biggest danger of training. For huge neural networks with millions or billions of parameters, researchers have argued that poor local minima are rarer than once feared, and that *saddle points* and flat plateaus slow training much more often.

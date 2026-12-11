@@ -6,26 +6,31 @@ content:
 
     It is largest at $z = 0$, where it equals {{c2::$0.25$}}.
   explanation: |-
-    **In plain words:** once the forward pass has the sigmoid's output $a = \sigma(z)$, its slope is just $a(1 - a)$: no new exponentials needed. And since $a$ lies between $0$ and $1$, that product is never more than $\frac{1}{2} \cdot \frac{1}{2}$.
+    **In plain words:** differentiating the sigmoid $\sigma(z)$ ("sigma of $z$") simplifies cleanly to $a(1 - a)$, where $a = \sigma(z)$ is the forward output—so backprop needs no extra exponentials. Because $a$ always lies between $0$ and $1$, the product $a(1 - a)$ peaks right in the middle at $a = 0.5$ (where $z = 0$), capping the slope at $0.25$.
 
-    **Say it:** $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ is "sigma prime of z equals sigma of z times one minus sigma of z".
+    **Starting point:**
 
-    **Step by step** (rounded to three decimals):
+    - The sigmoid function is $\sigma(z) = \dfrac{1}{1 + e^{-z}} = (1 + e^{-z})^{-1}$, mapping every real $z$ to a number $a = \sigma(z)$ strictly between $0$ and $1$, with $\sigma(0) = \frac{1}{1 + e^0} = 0.5$.
+    - From Derivatives, the power rule with the chain rule gives $\frac{d}{dz}(u^{-1}) = -u^{-2}\frac{du}{dz}$, and $\frac{d}{dz}(e^{-z}) = -e^{-z}$.
+
+    **Step by step** (deriving both gaps):
+
+    1. **Differentiate $\sigma(z) = (1 + e^{-z})^{-1}$ with the chain rule.** Let $u = 1 + e^{-z}$ be the inner function, whose derivative is $\frac{du}{dz} = -e^{-z}$. Applying $-u^{-2}\frac{du}{dz}$ gives:\
+       $\sigma'(z) = -(1 + e^{-z})^{-2} \cdot (-e^{-z}) = \dfrac{e^{-z}}{(1 + e^{-z})^2}$
+    2. **Factor the fraction into $\sigma(z)\big(1 - \sigma(z)\big)$ (first gap).** Notice that $\frac{1}{1 + e^{-z}} = \sigma(z)$ and $1 - \sigma(z) = 1 - \frac{1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$. Splitting step 1 into the product of those two fractions gives the derivative $\sigma'(z)$ ("sigma prime of $z$") purely in terms of $\sigma(z)$:\
+       $\sigma'(z) = \dfrac{1}{1 + e^{-z}} \cdot \dfrac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big)$
+    3. **Complete the square on $a(1 - a)$ to locate its peak (second gap).** Writing $a = \sigma(z)$ and expanding $0.25 - (a - 0.5)^2 = 0.25 - (a^2 - a + 0.25) = a - a^2$ rewrites the slope as:\
+       $a(1 - a) = 0.25 - (a - 0.5)^2$
+    4. **Read off the maximum value at $z = 0$ (second gap).** Since $(a - 0.5)^2 \ge 0$ everywhere, subtracting it can only pull the slope below $0.25$; the maximum occurs when $a = 0.5$ (which also matches setting $\frac{d}{da}(a - a^2) = 1 - 2a = 0$). Because $\sigma(0) = 0.5$, the largest slope is at $z = 0$:\
+       $\sigma'(0) = 0.5 \cdot (1 - 0.5) = 0.25$
+
+    **Putting it together** (values rounded to three decimals):
 
     | $z$ | $a = \sigma(z)$ | $1 - a$ | $\sigma'(z) = a(1 - a)$ |
     | --- | --- | --- | --- |
-    | $0$ | $0.5$ | $0.5$ | $0.25$ |
+    | $0$ | $0.500$ | $0.500$ | $0.250$ |
     | $2$ | $0.881$ | $0.119$ | $0.105$ |
     | $-2$ | $0.119$ | $0.881$ | $0.105$ |
     | $5$ | $0.993$ | $0.007$ | $0.007$ |
 
-    **Reading the formula:**
-
-    - $\sigma(z) = \frac{1}{1 + e^{-z}}$: the sigmoid, between $0$ and $1$.
-    - $1 - \sigma(z)$: how far the output still is from $1$.
-
-    **Why it matters:** in the backward pass, every sigmoid multiplies the gradient by this slope, so by at most $0.25$. Stack many sigmoids and the gradient shrinks fast.
-
-    **Where you'll meet it again:** the Mastery cards of this deck, on vanishing gradients.
-
-    > 🔙 **Refresher:** $\frac{d}{dz} e^{-z} = -e^{-z}$, by the chain rule. Differentiating $\frac{1}{1 + e^{-z}}$ with it and simplifying gives $\sigma(z)(1 - \sigma(z))$.
+    **Why it matters:** during backpropagation, every sigmoid layer multiplies the incoming gradient by $\sigma'(z) \le 0.25$. Stacking many sigmoid layers multiplies these small factors together and makes gradients shrink exponentially—the *vanishing gradient* problem explored in other notes of this deck.

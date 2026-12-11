@@ -14,21 +14,17 @@ content:
     - text: Less surprised
       isCorrect: false
   explanation: |-
-    **In plain words:** surprise depends on what you *expected*. The letters come as often as German
-    makes them come, but you judge each one by English odds. Wherever the two disagree, you are
-    caught off guard more often than the German reader.
+    **In plain words:** how surprised you feel depends on the odds *you expect* (English), while how often each letter actually appears depends on the *real* text (German). Whenever your expectations disagree with reality, the extra shocks from letters you underestimated outweigh any savings on letters you overestimated.
 
     **Step by step:**
 
-    1. German uses letters such as ä and ß, which your English odds treat as almost impossible. Each
-       time one shows up, your surprise is large.
-    2. Every letter whose frequency differs between the languages adds a little extra surprise on
-       average.
-    3. The German reader's odds match the text, so on average nobody beats them.
+    1. **Your probabilities have a fixed budget of $1$.** Every letter that English expects *more* often than German (such as `h` or `y`) forces your English odds to take probability away from letters that German uses *more* often (such as `n`, `z`, `k`, or `ä` and `ß`).
+    2. **Underestimating frequent German letters costs heavily.** When a letter appears far more often than your English odds expect—especially letters like `ä` or `ß` that English treats as almost impossible—each occurrence delivers a large burst of surprise.
+    3. **Overestimating rare German letters barely helps.** You feel slightly less surprised when an English-favoured letter shows up, but because German produces those letters *less* often, you collect that small discount rarely. Averaged over the whole text, nobody beats the reader whose probabilities match the true German frequencies.
 
-    **Why "equally" is tempting:** the alphabets overlap. But surprise is about *how often* each
-    letter comes, not about which letters exist.
+    **Why the others are tempting:**
 
-    **Why it exists:** this average surprise under the wrong odds is the **cross-entropy**, and the
-    extra over the German reader is the **KL divergence**. Both get exact formulas later in this
-    deck.
+    - **"Equally surprised, because both languages use mostly the same letters"** looks only at *which* letters exist in the alphabet rather than *how often* each one occurs. Two distributions over the same outcomes still disagree whenever their probabilities differ.
+    - **"Less surprised"** sounds plausible if you picture only letters that English expects with high probability, where you would feel less surprised. The catch is that probabilities sum to $1$, so betting higher on some letters forces you to bet lower on others—and on average across the real text, the penalties always outweigh the discounts.
+
+    **Why it exists:** your average surprise when predicting German text with English odds is the **cross-entropy**, and the extra surprise you suffer compared with the German reader is the **KL divergence** of your English odds from the true German distribution. Other notes of this deck give exact formulas for both.

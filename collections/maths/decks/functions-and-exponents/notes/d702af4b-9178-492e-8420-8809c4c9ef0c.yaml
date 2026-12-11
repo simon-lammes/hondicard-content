@@ -4,20 +4,22 @@ content:
   front: 'What is $e^{\ln x}$, for any $x > 0$?'
   back: '$x$'
   explanation: |-
-    **In plain words:** $e^x$ and $\ln x$ undo each other. $\ln x$ answers "to which power must I raise $e$ to get $x$?". Raising $e$ to
-    exactly that power gives $x$ back.
+    **In plain words:** $e^x$ and $\ln x$ are exact inverses—one undoes the other. Because $\ln x$ is *defined* as the exponent on $e$ that produces $x$, raising $e$ to that exact exponent hands $x$ straight back.
 
-    **Say it:** $e^{\ln x}$ is "e to the log of x".
+    **Starting point:**
 
-    **Step by step**, with $x = 20$:
+    - **$e \approx 2.718$** is a fixed positive constant (like $\pi$).
+    - **$\ln x$** (the natural log of $x$) is the unique exponent $y$ that makes $e^y = x$. It exists for every $x > 0$ because $e^y$ takes every positive value.
 
-    1. $\ln 20 \approx 3.0$, because $e^{3.0} \approx 20$.
-    2. So $e^{\ln 20} = e^{3.0} \approx 20$. We are back where we started.
+    **Step by step:**
 
-    It works the other way round too: $\ln(e^{5}) = 5$.
+    1. **Name the unknown exponent.** Let $y$ stand for $\ln x$:\
+       $y = \ln x$
+    2. **Translate the logarithm into an exponential.** By the definition of $\ln x$, saying $y = \ln x$ means raising $e$ to $y$ produces $x$:\
+       $e^y = x$
+    3. **Substitute $y = \ln x$ back in.** Replacing $y$ with $\ln x$ gives the identity directly (just like $2^{\log_2 8} = 2^3 = 8$):\
+       $e^{\ln x} = x$
 
-    **Why it exists:** a log turns multiplying into adding, which is how models add up the
-    probabilities of long texts without the numbers vanishing. $e^{\ln x} = x$ is the way back.
+    **Putting it together** ($x = 20$): $\ln 20 \approx 2.996$ (because $e^{2.996} \approx 20$), so raising $e$ to $\ln 20$ gives $e^{2.996} \approx 20$—right back where we started. The cancellation works in the opposite order too: $\ln(e^y) = y$ for every real number $y$ (for instance, $\ln(e^5) = 5$), because the exponent you put on $e$ to get $e^y$ is simply $y$.
 
-    > 🔙 **Refresher:** $e \approx 2.718$ is a fixed number, like $\pi$. $e^{3}$ means
-    > $e \cdot e \cdot e$.
+    **Why it exists:** logarithms let us convert products into sums (for example, adding log-probabilities across thousands of tokens without underflowing to $0$), and $e^{\ln x} = x$ is the bridge back whenever we want ordinary scale values again—such as turning an average cross-entropy loss back into *perplexity*.

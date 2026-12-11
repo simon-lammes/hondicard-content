@@ -12,27 +12,34 @@ content:
     - text: It depends on how close their ids are
       isCorrect: false
   explanation: |-
-    **In plain words:** two different one-hot vectors never have their 1 in the same place, so every product of matching entries contains a 0. Every pair of different tokens is exactly as unrelated as every other: one-hot vectors carry identity, but no similarity at all.
+    **In plain words:** every one-hot vector puts a single $1$ at its own token's position and $0$s everywhere else. Because two different tokens never place their $1$ in the same slot, every pair of distinct tokens has dot product $0$ and the exact same distance $\sqrt{2}$—carrying token identity without any notion of similarity.
 
-    **Say it:** $\mathbf{a} \cdot \mathbf{b}$ is "a dot b".
+    **Starting point:**
 
-    **Step by step**, in a 4-token vocabulary with *cat* id 0, *kitten* id 1 and *invoice* id 3:
+    - **One-hot vector:** for a token with id $k$ in a vocabulary of size $\lvert V \rvert$ ("the size of $V$"), its one-hot vector $\mathbf{x}_k$ has length $\lvert V \rvert$, with a $1$ at index $k$ and $0$ at every other index.
+    - **Dot product:** $\mathbf{a} \cdot \mathbf{b} = \sum_m a_m b_m$ multiplies matching entries and adds the products. A dot product of $0$ means two vectors stand perpendicular (at a $90°$ angle) with zero alignment.
 
-    | Entry | cat | kitten | invoice | cat times kitten | cat times invoice |
+    **Step by step** (for any two distinct tokens with ids $i \neq j$):
+
+    1. **Multiply matching entries of $\mathbf{x}_i$ and $\mathbf{x}_j$.** Token $i$ has its only $1$ at position $i$, where token $j$ has a $0$, so that slot gives $1 \cdot 0 = 0$. Token $j$ has its only $1$ at position $j$, where token $i$ has a $0$, giving $0 \cdot 1 = 0$. Every other position is $0 \cdot 0 = 0$.
+    2. **Sum the products to get the dot product.** Every single term in the sum is $0$, regardless of what the two tokens mean or how close their ids are:\
+       $\mathbf{x}_i \cdot \mathbf{x}_j = 0 \quad \text{for all } i \neq j$
+    3. **Check cosine similarity and distance too.** Each one-hot vector has length $\lVert \mathbf{x}_i \rVert = \sqrt{1^2} = 1$, so cosine similarity is $\frac{\mathbf{x}_i \cdot \mathbf{x}_j}{\lVert \mathbf{x}_i \rVert \, \lVert \mathbf{x}_j \rVert} = \frac{0}{1 \cdot 1} = 0$. Likewise, the difference $\mathbf{x}_i - \mathbf{x}_j$ has one $+1$, one $-1$, and all other entries $0$, so every distinct pair sits at the exact same Euclidean distance:\
+       $\lVert \mathbf{x}_i - \mathbf{x}_j \rVert = \sqrt{1^2 + (-1)^2} = \sqrt{2} \approx 1.41$ (rounded)
+
+    **Putting it together** (a 4-token vocabulary with *cat* id $0$, *kitten* id $1$, and *invoice* id $3$):
+
+    | Entry | *cat* | *kitten* | *invoice* | *cat* $\times$ *kitten* | *cat* $\times$ *invoice* |
     | --- | --- | --- | --- | --- | --- |
-    | 0 | 1 | 0 | 0 | 0 | 0 |
-    | 1 | 0 | 1 | 0 | 0 | 0 |
-    | 2 | 0 | 0 | 0 | 0 | 0 |
-    | 3 | 0 | 0 | 1 | 0 | 0 |
-    | **sum** | | | | **0** | **0** |
-
-    Their cosine similarity is 0 too: all one-hot vectors stand at right angles to each other.
-
-    **Why it matters:** whatever a network learns about *cat* then tells it nothing about *kitten*. Embeddings fix this by giving tokens vectors that can be close.
+    | 0 | $1$ | $0$ | $0$ | $0$ | $0$ |
+    | 1 | $0$ | $1$ | $0$ | $0$ | $0$ |
+    | 2 | $0$ | $0$ | $0$ | $0$ | $0$ |
+    | 3 | $0$ | $0$ | $1$ | $0$ | $0$ |
+    | **sum** | | | | **$0$** | **$0$** |
 
     **Why the others are tempting:**
 
-    - Similar meaning is what we *want* the vectors to show, but one-hot vectors are built without looking at meaning.
-    - Ids do not enter the dot product at all. Only a shared 1 in the same entry could make it non-zero.
+    - **"*cat* and *kitten*, because they mean similar things":** that is what we *want* good token representations to reflect, so it feels natural—but one-hot vectors are constructed purely from token ids without looking at meaning, so *cat* and *kitten* have zero overlap just like *cat* and *invoice*.
+    - **"It depends on how close their ids are":** id $0$ and id $1$ sit side by side in the vector, so it is easy to imagine their vectors are closer than id $0$ and id $3$. However, the dot product only multiplies *matching* positions—being one slot apart gives the exact same $0$ overlap as being a thousand slots apart.
 
-    > 🔙 **Refresher:** the dot product multiplies matching entries and adds the products: $(1, 0) \cdot (0, 1) = 1 \cdot 0 + 0 \cdot 1 = 0$. A dot product of 0 means the arrows are perpendicular.
+    **Why it matters:** because every pair of distinct one-hot vectors is equally perpendicular and equidistant, whatever a network learns about *cat* automatically tells it nothing about *kitten*. Learned embeddings solve this by placing similar tokens in nearby directions.

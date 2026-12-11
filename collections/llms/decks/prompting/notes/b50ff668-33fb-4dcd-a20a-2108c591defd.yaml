@@ -5,23 +5,36 @@ content:
     A model is writing `{"stars": ` and the schema requires a digit next. Its logits for four candidate tokens are `"` $2.0$, `3` $1.5$, `}` $1.0$ and `4` $0.5$. Constrained decoding allows only digits. What probability does `3` get?
   back: '$\approx 0.73$'
   explanation: |-
-    **In plain words:** before each draw, constrained decoding checks which tokens could still lead to valid output, and sets the logits of all others to $-\infty$. Softmax turns those into probability 0, and the allowed tokens share everything.
+    **In plain words:** before sampling each token, constrained decoding checks the schema's grammar to see which tokens can still lead to valid output, then overwrites every invalid token's logit with $-\infty$. Because softmax exponentiates every logit and $e^{-\infty} = 0$, forbidden tokens get probability $0$ and the allowed tokens renormalise to share all the probability mass.
 
-    **Say it:** $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **Softmax over logits:** from *Linear models and softmax*, given logits $z_1, \dots, z_k$, softmax assigns token $i$ the probability $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+    - **Masking with $-\infty$:** as $z \to -\infty$, $e^z \to 0$ (written shorthand as $e^{-\infty} = 0$, "e to the minus infinity is zero"), so a masked token contributes $0$ to both the numerator and the normalising sum.
+
+    **Step by step:**
+
+    1. **Mask every token that violates the schema.** After `{"stars": `, the schema requires a digit, so `"` (logit $2.0$) and `}` (logit $1.0$) are set to $-\infty$, while the allowed digits `3` ($1.5$) and `4` ($0.5$) keep their logits unchanged.
+    2. **Exponentiate the masked logits.** The two masked tokens vanish ($e^{-\infty} = 0$), leaving only the two valid digits:\
+       $e^{1.5} \approx 4.482$ and $e^{0.5} \approx 1.649$ (rounded to three decimals)
+    3. **Sum the surviving weights to get the new denominator.** Only allowed tokens remain in the softmax denominator:\
+       $4.482 + 1.649 = 6.131$
+    4. **Divide `3`'s weight by the total.** That renormalises `3`'s probability (leaving `4` with $1.649 / 6.131 \approx 0.27$):\
+       $\dfrac{4.482}{6.131} \approx 0.731 \approx 0.73$ (rounded)
+
+    By softmax's shift invariance (subtracting $0.5$ from both surviving logits), only their gap $1.5 - 0.5 = 1.0$ matters: $\dfrac{e^1}{e^1 + 1} \approx 0.73$.
+
+    **Putting it together** (masked softmax, intermediate values rounded to three decimals and final probabilities to two):
 
     | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
     | --- | --- | --- | --- | --- |
     | `"` | no | $-\infty$ | $0$ | $0$ |
-    | `3` | yes | $1.5$ | $4.48$ | $4.48 / 6.13 = 0.73$ |
+    | `3` | yes | $1.5$ | $4.482$ | $0.73$ |
     | `}` | no | $-\infty$ | $0$ | $0$ |
-    | `4` | yes | $0.5$ | $1.65$ | $1.65 / 6.13 = 0.27$ |
+    | `4` | yes | $0.5$ | $1.649$ | $0.27$ |
 
-    Without the mask, `"` would have been the favourite, and the output would have broken the schema.
+    Without the mask, `"` had the highest logit ($2.0$, unmasked probability $\approx 0.46$) and would have been the favourite, breaking the numeric schema.
 
-    **Why it exists:** a single wrong token makes JSON unreadable for a program. Masking guarantees the syntax at every step, whatever the model would have preferred.
+    **Why it exists:** a single misplaced quote or comma makes JSON unreadable to a parser. Masking invalid logits to $-\infty$ guarantees valid syntax at every decoding step, whatever prose the model would have preferred.
 
-    **Where you'll meet it again:** it is the causal mask's trick again ($-\infty$ before a softmax), and it plugs into the decoding step of *Inference and sampling* as one more edit to the logits before the draw.
-
-    > 🔙 **Refresher:** softmax depends only on the logits it is given; masked tokens drop out and the rest are renormalised.
+    **Where it connects:** this reuses the exact same $-\infty$-before-softmax trick as the causal mask in *Attention*, plugging into the decoding loop of *Inference and sampling* as one more logit transform before sampling. In *Retrieval, tools and agents*, tool calling relies on this mechanism so generated function calls match a strict schema.

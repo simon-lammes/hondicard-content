@@ -5,20 +5,27 @@ content:
     Models A and B answer 100 prompts equally well, but A's answer is the longer one on 80 of them. A judge picks the longer answer 70 % of the time when quality is equal. What win rate does A get?
   back: '62 %'
   explanation: |-
-    **In plain words:** the judge rewards length, so the model that writes more wins more, with no better content. This *verbosity bias* has been reported in LLM judges and in people.
+    **In plain words:** even when two models deliver identical answer quality, a judge that favours length hands extra wins to whichever model writes more. This *verbosity bias*—observed in both LLM judges and human raters—turns extra words into fake win-rate points.
 
     **Step by step:**
 
-    | Prompts | How many | A is | A wins | Wins for A |
+    1. **Split the $100$ prompts by which model wrote more.** A is longer on $80$ prompts, leaving B longer (and A shorter) on the remaining $100 - 80 = 20$ prompts.
+    2. **Count A's wins when A is longer.** On those $80$ prompts, the judge picks the longer reply $70\,\%$ of the time:\
+       $0.70 \cdot 80 = 56$ wins for A
+    3. **Count A's wins when A is shorter.** On the remaining $20$ prompts, B is longer and wins $70\,\%$ of the time, leaving A with the complementary $100\,\% - 70\,\% = 30\,\%$:\
+       $0.30 \cdot 20 = 6$ wins for A
+    4. **Sum A's wins and divide by $100$.** Combining both subsets gives A's overall win rate:\
+       $\dfrac{56 + 6}{100} = \dfrac{62}{100} = 62\,\%$
+    5. **Compare against the true tie.** At equal quality, a fair judge would give A $50\,\%$; the entire $12$-point edge ($62\,\% - 50\,\%$) comes from length alone.
+
+    **Putting it together:**
+
+    | Prompts | Count | A's length | A's win chance | Wins for A |
     | --- | --- | --- | --- | --- |
-    | A's answer longer | 80 | longer | 70 % | $0.7 \cdot 80 = 56$ |
-    | B's answer longer | 20 | shorter | 30 % | $0.3 \cdot 20 = 6$ |
-    | **all** | **100** | | | **62** |
+    | A's answer longer | $80$ | longer | $70\,\%$ | $56$ |
+    | B's answer longer | $20$ | shorter | $30\,\%$ | $6$ |
+    | **All prompts** | **$100$** | | **$62\,\%$** | **$62$** |
 
-    1. A fair judge would give $50\,\%$.
-    2. The biased judge gives $\frac{62}{100} = 62\,\%$.
-    3. The 12 points come from length alone.
+    **Why it matters:** tuning a model against a verbosity-biased judge triggers Goodhart's law—training pushes the model toward longer, padded replies rather than better answers. That is why many LLM benchmarks and arenas report length-controlled win rates or explicitly instruct judges not to reward filler.
 
-    **Why it matters:** a team tuning against such a judge pushes its model towards longer answers, not better ones: Goodhart's law in action. Some leaderboards therefore adjust win rates for length.
-
-    **Watch out:** longer is sometimes better: more complete, more careful. The bias is preferring length *at equal quality*. Telling the two apart is the hard part, which is why the example fixes quality by assumption.
+    **Watch out:** longer answers *are* sometimes genuinely better—more complete, clearer, or better reasoned. Verbosity bias specifically means favouring length *at equal quality*, which is why separating genuine detail from padding is hard in practice.

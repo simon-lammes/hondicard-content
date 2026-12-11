@@ -7,25 +7,22 @@ content:
     good compromise between characters and whole words?
   back: 'Common text stays short, and any word can still be written'
   explanation: |-
-    **In plain words:** whole words give short sequences but a huge, never-complete list.
-    Characters give a tiny list but very long sequences. Subwords spend their tokens where they pay
-    off: frequent words get a token of their own, and the leftover pieces can spell everything else.
+    **In plain words:** whole words keep sequences short but require an enormous, still-incomplete vocabulary, while characters give a tiny, complete vocabulary at the cost of much longer sequences. Subwords spend the vocabulary budget where it pays off most: frequent words earn single tokens, and smaller pieces can spell everything else.
 
-    **Step by step**, the three options side by side:
+    **How the three choices compare:**
 
-    | Unit | Size of the list | Tokens per text | Unknown words? |
+    | Unit | Vocabulary size | Tokens per text | Unknown words? |
     | --- | --- | --- | --- |
-    | Characters | small: letters, digits, punctuation | many, one per character | none |
-    | Whole words | huge, and still incomplete | few | many |
-    | Subwords | tens of thousands, chosen in advance | in between | none, if the pieces include single characters or bytes |
+    | Characters | tiny (letters, digits, punctuation) | many (one per character) | none |
+    | Whole words | huge, and still incomplete | few | many (`<unk>`) |
+    | Subwords | moderate (tens of thousands, chosen in advance) | close to whole words on common text | none, if base pieces include single characters or bytes |
 
-    1. Frequent words such as *the* cost one token, as with whole words.
-    2. A rare word such as *unfriendliest* costs a few pieces instead of becoming "unknown".
-    3. Related words can share pieces, such as *friend* in *friendly* and *unfriendliest*.
+    **Why the compromise works in practice:**
 
-    **Watch out:** it is tempting to think the pieces are meaningful parts like
-    prefixes and stems. Often they are, but the splits come from counting frequencies, not from
-    grammar, so some pieces cut right through a meaningful part.
+    - **Common text stays short.** Frequent words such as `the` or ` cat` cost a single token, avoiding the sequence-length blow-up of reading one character at a time.
+    - **Rare and unseen words stay representable.** An unfamiliar word like *unfriendliest* splits into a few known pieces instead of vanishing into a catch-all `<unk>` ("unknown") token.
+    - **Related words can share pieces.** Words like *friend*, *friendly*, and *unfriendliest* can reuse the same `friend` token, helping the model connect related meanings without needing a separate whole-word entry for every form.
 
-    **Where you'll meet it again:** byte-pair encoding, next in this deck, is the most common way to
-    choose the subwords.
+    **Watch out:** it is tempting to expect subword pieces to match textbook prefixes, roots, and suffixes. Many do because common prefixes and suffixes occur often—but subword tokenizers pick pieces strictly by frequency, not grammar, so some splits cut right through a meaningful word part.
+
+    **Where you'll meet it again:** **byte-pair encoding (BPE)**—covered in other notes of this deck—is the most common algorithm for learning which subwords belong in the vocabulary.

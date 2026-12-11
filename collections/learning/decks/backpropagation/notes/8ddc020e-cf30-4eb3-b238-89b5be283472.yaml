@@ -5,20 +5,21 @@ content:
   front: In backpropagation, which two things does each node need in order to pass the gradient on to its inputs?
   back: 'The gradient arriving from above, and its own local derivatives'
   explanation: |-
-    **In plain words:** no node needs to understand the whole network. It receives one number (or vector) from the node after it, multiplies by how sensitive its output is to each of its inputs, and hands the results back to the nodes before it. Like a bucket brigade, each one only deals with its neighbours.
+    **In plain words:** backpropagation breaks a network into simple operation nodes so that no node needs to understand the whole architecture. By the chain rule, each node only needs the gradient arriving from its output and its own local derivatives with respect to its inputs—like a bucket brigade where each person only deals with their immediate neighbours.
 
-    **Where the analogy breaks:** in a bucket brigade each person passes one bucket on; a node with several inputs may send a different gradient to each, as a multiply node does.
+    **Why those two things are enough:** suppose a node computes output $s$ from an input $a$ somewhere inside a deep network ending in loss $L$. The chain rule splits how $L$ depends on $a$ into exactly two factors:\
+    $\dfrac{\partial L}{\partial a} = \dfrac{\partial L}{\partial s} \cdot \dfrac{\partial s}{\partial a}$
 
-    **Say it:** $\frac{\partial L}{\partial s}$ is "del L by del s", the upstream gradient; $\frac{\partial s}{\partial a}$ is "del s by del a", a local derivative.
+    - **The upstream gradient $\frac{\partial L}{\partial s}$** ("del $L$ by del $s$") summarises the *entire* network downstream of this node: how fast the final loss moves per unit nudge of $s$.
+    - **The local derivative $\frac{\partial s}{\partial a}$** ("del $s$ by del $a$") depends *only* on this node's own formula and the input values it saw during the forward pass.
 
-    **Step by step**, an add node $s = a + b$ in the middle of a big network, with upstream gradient $\frac{\partial L}{\partial s} = 5$:
+    **Putting it together** (an add node $s = a + b$ in the middle of a large network, receiving $\frac{\partial L}{\partial s} = 5$):
 
-    1. It receives $5$ from above.
-    2. Its local derivatives: $\frac{\partial s}{\partial a} = 1$ and $\frac{\partial s}{\partial b} = 1$.
-    3. It sends $5 \cdot 1 = 5$ to $a$ and $5 \cdot 1 = 5$ to $b$.
+    1. **Receive the upstream gradient.** The node gets $\frac{\partial L}{\partial s} = 5$ from whatever sits between $s$ and the loss.
+    2. **Evaluate its local derivatives.** Nudging either $a$ or $b$ by $1$ nudges $s = a + b$ by $1$, so both local derivatives are $1$:\
+       $\dfrac{\partial s}{\partial a} = 1 \quad \text{and} \quad \dfrac{\partial s}{\partial b} = 1$
+    3. **Multiply and pass gradients back.** It sends $5 \cdot 1 = 5$ to $a$ and $5 \cdot 1 = 5$ to $b$, without ever knowing what came before or after it in the network.
 
-    It never needed to know what came before or after it.
+    **Where the analogy breaks:** in a bucket brigade every person passes one identical bucket on, whereas a node with several inputs can send a *different* gradient to each input (for instance, a multiply node scales the upstream gradient by the other input).
 
-    **Why it exists:** this locality is what makes backprop automatic. A library only has to know the local derivative rule of each basic operation (add, multiply, exp, ReLU, matrix product, …). Any network built from them can then be differentiated by walking its graph backwards.
-
-    **Where you'll meet it again:** in PyTorch, each operation records a small "backward function" holding exactly its local rule. `loss.backward()` calls them in reverse order.
+    **Why it exists:** this strict locality is what makes automatic differentiation possible. A library like PyTorch only needs to know the local backward rule for each elementary operation (add, multiply, exp, ReLU, matrix multiply, and so on); `loss.backward()` then differentiates *any* network built from them by calling those local rules in reverse order.

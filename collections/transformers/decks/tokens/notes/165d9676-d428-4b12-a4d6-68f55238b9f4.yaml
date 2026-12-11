@@ -23,26 +23,28 @@ content:
     - text: '`c` + `a` + `t` at once, the whole most frequent word'
       isCorrect: false
   explanation: |-
-    **In plain words:** BPE does not look at words, it looks at pairs, and a pair scores once for
-    every time it occurs inside any word. A pair shared by many words beats a pair that belongs to
-    one frequent word.
+    **In plain words:** BPE merges strictly two neighbouring symbols per round, choosing whichever pair appears most often summed across *every* word in the text (weighted by each word's count). A pair shared across several words beats a pair found only in the single most frequent word.
 
-    **Step by step**, every pair, counted inside every word as often as the word occurs:
+    **Step by step:**
 
-    | Pair | Found in | Count |
+    1. **List the adjacent two-letter pairs inside each word.** Step across every word two letters at a time, never crossing word boundaries (so `that` contributes `t` + `h`, `h` + `a`, and `a` + `t`).
+    2. **Weight each pair by its word's frequency and sum across words.** Tally every pair across all four words (table below). Because `a` + `t` sits inside every single word in the corpus, its total count is $5 + 2 + 4 + 3 = 14$.
+    3. **Merge the highest-scoring pair.** `a` + `t` ($14$) doubles its closest rivals `c` + `a` ($7$) and `h` + `a` ($7$), so BPE creates the token `at` and rewrites the words to `c at`, `c at s`, `h at`, and `t h at`.
+
+    **All round-1 pair counts:**
+
+    | Pair | Found in (with word counts) | Total count |
     | --- | --- | --- |
-    | `c` `a` | `cat` 5, `cats` 2 | $5 + 2 = 7$ |
-    | `a` `t` | `cat` 5, `cats` 2, `hat` 4, `that` 3 | $5 + 2 + 4 + 3 = 14$ |
-    | `t` `s` | `cats` 2 | $2$ |
-    | `h` `a` | `hat` 4, `that` 3 | $4 + 3 = 7$ |
-    | `t` `h` | `that` 3 | $3$ |
-
-    `a` `t` wins with 14 and becomes the token `at`. The words are now `c at`, `c at s`, `h at`,
-    `t h at`.
+    | `a` + `t` | `cat` ($5$), `cats` ($2$), `hat` ($4$), `that` ($3$) | $5 + 2 + 4 + 3 = 14$ |
+    | `c` + `a` | `cat` ($5$), `cats` ($2$) | $5 + 2 = 7$ |
+    | `h` + `a` | `hat` ($4$), `that` ($3$) | $4 + 3 = 7$ |
+    | `t` + `h` | `that` ($3$) | $3$ |
+    | `t` + `s` | `cats` ($2$) | $2$ |
 
     **Why the others are tempting:**
 
-    - `cat` is indeed the most frequent word, but `c` `a` only occurs in `cat` and `cats`: 7.
-    - `t` `h` opens `that`, but position in a word does not matter, and `that` is the rarest word.
-    - BPE only ever glues **two** symbols per merge. `cat` becomes one token only after two
-      merges: first `at`, then `c` + `at`.
+    - **`c` + `a`, because `cat` is the most frequent word:** `cat` is indeed the single most frequent word ($5$ times), so starting there feels natural—but BPE sums pair counts across the *entire* corpus. `c` + `a` appears only in `cat` and `cats` ($5 + 2 = 7$), half of `a` + `t`'s $14$.
+    - **`t` + `h`, because it is the first pair of `that`:** position inside a word has no special priority in BPE—every adjacent pair inside a word counts equally. `t` + `h` occurs only in `that` ($3$ times), far behind `a` + `t` ($14$).
+    - **`c` + `a` + `t` at once, the whole most frequent word:** BPE merges strictly **two** adjacent symbols per round—that is why it is called byte-*pair* encoding. `cat` can only become one token after two separate merges: first `a` + `t` into `at`, and in a later round `c` + `at` into `cat`.
+
+    **Why it matters:** summing counts across all words is why BPE naturally discovers shared endings, stems, and prefixes before assembling individual whole words.

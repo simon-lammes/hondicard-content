@@ -5,16 +5,21 @@ content:
     Does the token ` bank` get the same vector from the embedding table in "the river bank" and in "my bank account"?
   back: 'Yes: the same row, whatever the context'
   explanation: |-
-    **In plain words:** the lookup sees only the id. ` bank` has one id, so it gets one row: a single vector that has to serve every meaning of the word. Telling the river bank from the money bank is left to the layers after the lookup, which can take in the neighbouring tokens.
+    **In plain words:** an embedding lookup sees only the token's integer id, never the surrounding words. Because ` bank` has the exact same id in both phrases, it always fetches the exact same row from the table—a **static** embedding. Separating "river bank" from "money bank" is left to later layers in the model, which read neighbouring tokens to build **contextual** embeddings.
 
     **Step by step:**
 
-    1. "the river bank": ` bank` looks up its row.
-    2. "my bank account": ` bank` has the same id, so it looks up the same row.
-    3. Only later layers, which mix in information from ` river` or ` account`, make the two vectors differ.
+    1. **Tokenize both phrases.** Both "the river bank" and "my bank account" produce the exact same token ` bank` (including its leading space) and therefore the exact same integer id $k$.
+    2. **Look up row $k$ in the embedding table $E$.** The lookup takes only the integer $k$ as input—no information from ` river` or ` account` enters this step—so both occurrences receive the exact same vector $E_{k,:}$.
+    3. **Separate the meanings in deeper layers.** Only after the full sequence of vectors enters the model's layers can information from ` river` or ` account` mix into ` bank`'s vector, moving the two representations apart so each reflects its sense in that sentence.
 
-    **Why it matters:** the table's vectors are *static*, one per token. The vectors deeper inside the model are *contextual*, one per token in this particular text. A word with several senses gets a single compromise vector in the table.
+    **Static vs. contextual embeddings:**
 
-    **Where you'll meet it again:** *attention*, a few decks on, is the mechanism that lets each position take in information from the others, turning static vectors into contextual ones.
+    | Kind | Where it lives | Uses surrounding tokens? | Result for ` bank` in the two phrases |
+    | --- | --- | --- | --- |
+    | **Static** | Input embedding table $E$ | No (depends only on token id) | One identical compromise vector |
+    | **Contextual** | Deeper layers of the model | Yes (blends information across positions) | Two distinct vectors (river vs. finance) |
 
-    **Watch out:** the space counts. At the very start of a text, `bank` without a space is a different token with its own row.
+    **Where you'll meet it again:** *attention* (in a later deck of this collection) is the mechanism that lets every position read from other positions, turning static input rows into contextual vectors.
+
+    **Watch out:** leading spaces matter to subword tokenizers. At the very start of a text, `bank` (with no space before it) is usually a different token with a different id and its own separate row in $E$.

@@ -7,26 +7,26 @@ content:
     clipping* do with it?
   back: 'Shrinks it to a set maximum length, keeping its direction'
   explanation: |-
-    **In plain words:** the gradient says which way is downhill, and its length sets how far the
-    step goes. An unlucky batch or a steep cliff in the loss landscape can produce a giant
-    gradient, and a step 100 times too long can throw the weights somewhere useless. Clipping is a
-    speed limit: the direction is trusted, the length is capped.
+    **In plain words:** the gradient vector tells the optimiser *which direction* is downhill, while its length controls *how far* the step moves. An unlucky batch or a steep cliff in the loss landscape can produce a gradient $100$ times longer than usual, which would launch the weights somewhere useless—so gradient clipping acts like a speed limit, trusting the direction while capping the length.
 
-    **Where the analogy breaks:** a speed limit caps each car on its own, but clipping usually
-    measures one length across all parameters together, then shrinks all their gradients by the
-    same factor.
+    **Starting point:**
 
-    **Step by step**, with a cap of $1.0$ and learning rate $\eta = 0.1$ ("eta"):
+    - A gradient descent update $\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta \mathbf{g}$ moves opposite the gradient vector $\mathbf{g}$ by total distance $\eta \lVert \mathbf{g} \rVert$, where $\eta$ ("eta") is the learning rate and $\lVert \mathbf{g} \rVert$ is the length (Euclidean norm) of $\mathbf{g}$ across all parameters combined.
+
+    **Step by step:**
+
+    1. **Compare the gradient's length against the threshold $c$.** If $\lVert \mathbf{g} \rVert \le c$, gradient clipping leaves $\mathbf{g}$ untouched so normal training steps behave as usual.
+    2. **Shrink oversized gradients uniformly to length $c$.** If $\lVert \mathbf{g} \rVert > c$, multiply every entry of $\mathbf{g}$ by the same positive factor $\dfrac{c}{\lVert \mathbf{g} \rVert}$. Multiplying all entries by one positive scalar keeps the exact same direction while capping the new length at $c$ (so the step distance cannot exceed $\eta c$).
+
+    **Putting it together** with cap $c = 1.0$ and learning rate $\eta = 0.1$:
 
     | | Usual step | Giant gradient, unclipped | Giant gradient, clipped |
     | --- | --- | --- | --- |
     | Gradient length | $0.5$ | $50$ | $1.0$ |
-    | Step length, $\eta$ times that | $0.05$ | $5$ | $0.1$ |
+    | Step distance ($\eta$ times length) | $0.05$ | $5$ | $0.1$ |
 
-    Gradients shorter than the cap are left alone.
+    **Where the analogy breaks:** a road speed limit caps each car individually, whereas standard gradient clipping measures one combined length across *all* parameters of the network together and shrinks every parameter's gradient by that same shared factor.
 
-    **Why it exists:** deep networks have regions where the loss rises like a cliff, and there the
-    gradient explodes. One clipped step costs little; one unclipped step can undo hours of
-    training or turn the loss into `nan` ("not a number").
+    **Why it exists:** deep networks have narrow cliffs in their loss surface where gradients suddenly explode. Capping one bad step costs almost nothing, whereas taking one giant unclipped step can undo hours of training or overflow the loss to `nan` ("not a number").
 
-    **Where you'll meet it again:** LLM training runs commonly clip at a gradient length of $1.0$.
+    **Where you'll meet it again:** LLM pretraining runs routinely clip the global gradient norm at $c = 1.0$.

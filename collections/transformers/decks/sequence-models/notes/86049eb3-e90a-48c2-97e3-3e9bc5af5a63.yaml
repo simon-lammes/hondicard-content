@@ -5,22 +5,26 @@ content:
     The tiny RNN $h_t = \tanh(0.5\,h_{t-1} + x_t)$ produced $h_1 \approx 0.76$, $h_2 \approx 0.36$, $h_3 \approx 0.18$. About how much does $h_3$ change per small nudge of $h_1$?
   back: '$\approx 0.21$ times the nudge'
   explanation: |-
-    **In plain words:** a nudge to $h_1$ reaches $h_3$ only by passing through step 2 and then step 3. Each step scales it by its local rate, and the chain rule multiplies those rates.
+    **In plain words:** a small nudge to $h_1$ cannot jump straight to $h_3$—it passes first through step $2$ (into $h_2$) and then through step $3$ (into $h_3$). By the chain rule, each step multiplies the nudge by its own local rate of change, so the total rate is the product of those two step-by-step factors.
 
-    **Say it:** $\frac{\partial h_3}{\partial h_1}$ is "partial h three by partial h one". $1 - h_t^2$ is "one minus h t squared", the slope of tanh at that step.
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals (computed unrounded):
+    - **The question asks for the partial derivative $\dfrac{\partial h_3}{\partial h_1}$** ("partial $h_3$ by partial $h_1$")—how much $h_3$ shifts per unit nudge of $h_1$. Along the two-step path from $h_1$ to $h_2$ to $h_3$, the chain rule multiplies the local rates: $\dfrac{\partial h_3}{\partial h_1} = \dfrac{\partial h_3}{\partial h_2} \cdot \dfrac{\partial h_2}{\partial h_1}$.
+    - **The derivative of $\tanh(z)$ is $1 - \tanh(z)^2$.** At $z = 0$ ($\tanh = 0$) the curve is steepest with slope $1$; as $\tanh(z)$ saturates near $\pm 1$, the curve flattens and $1 - \tanh(z)^2$ shrinks toward $0$. Because $h_t = \tanh(z_t)$, $\tanh$'s slope at step $t$ is simply $1 - h_t^2$.
 
-    | Step | Local rate $0.5 \cdot (1 - h_t^2)$ | Value |
-    | --- | --- | --- |
-    | 2 | $0.5 \cdot (1 - 0.36^2)$ | $\approx 0.43$ |
-    | 3 | $0.5 \cdot (1 - 0.18^2)$ | $\approx 0.48$ |
-    | product | $0.43 \cdot 0.48$ | $\approx 0.21$ |
+    **Step by step:**
 
-    Each local rate has two parts: the inside of the tanh moves by $0.5$ per unit of $h_{t-1}$, and tanh's slope there is $1 - \tanh(z)^2 = 1 - h_t^2$.
+    1. **Derive the one-step local rate $\dfrac{\partial h_t}{\partial h_{t-1}}$.** Writing $h_t = \tanh(z_t)$ with $z_t = 0.5\,h_{t-1} + x_t$, apply the chain rule inside step $t$: nudging $h_{t-1}$ moves $z_t$ at rate $0.5$, and nudging $z_t$ moves $h_t$ at $\tanh$'s slope $1 - h_t^2$:\
+       $\dfrac{\partial h_t}{\partial h_{t-1}} = \dfrac{\partial h_t}{\partial z_t} \cdot \dfrac{\partial z_t}{\partial h_{t-1}} = (1 - h_t^2) \cdot 0.5$
+    2. **Evaluate the local rate at step $2$ ($h_2 \approx 0.36$).** Substitute $h_2 \approx 0.36$ into $0.5(1 - h_2^2)$:\
+       $\dfrac{\partial h_2}{\partial h_1} \approx 0.5 \cdot (1 - 0.36^2) = 0.5 \cdot 0.8704 = 0.4352$
+    3. **Evaluate the local rate at step $3$ ($h_3 \approx 0.18$).** Substitute $h_3 \approx 0.18$ into $0.5(1 - h_3^2)$:\
+       $\dfrac{\partial h_3}{\partial h_2} \approx 0.5 \cdot (1 - 0.18^2) = 0.5 \cdot 0.9676 = 0.4838$
+    4. **Multiply the two local rates by the chain rule.** Combining steps $2$ and $3$ gives the sensitivity of $h_3$ to $h_1$ (using unrounded forward values gives $0.434 \cdot 0.484 \approx 0.210$, the same $0.21$ to two decimals):\
+       $\dfrac{\partial h_3}{\partial h_1} = \dfrac{\partial h_3}{\partial h_2} \cdot \dfrac{\partial h_2}{\partial h_1} \approx 0.4838 \cdot 0.4352 \approx 0.21$ (rounded)
 
-    **Why it matters:** tanh's slope is never above 1, so with a weight of $0.5$ every factor is at most $0.5$. Over 50 steps the product is at most $0.5^{50} \approx 9 \cdot 10^{-16}$. Gradients that must travel far *vanish*, and the network cannot learn long-range connections.
+    **Putting it together** (direct nudge check): nudging the unrounded $h_1 \approx 0.7616$ up by $+0.01$ shifts $h_3$ up by $+0.002095$—a ratio of $\dfrac{0.002095}{0.01} \approx 0.21$.
 
-    **Where you'll meet it again:** with vectors, each factor becomes a matrix, and the same shrinking (or blowing up) happens whenever those matrices shrink (or stretch) the gradient.
+    **Why it matters:** $\tanh$'s slope $1 - h_t^2$ can never exceed $1$ (and is even smaller whenever $h_t$ is away from $0$), so with a recurrent weight of $0.5$, *every* step multiplies the gradient by at most $0.5$. Over $50$ steps that product is at most $0.5^{50} \approx 8.9 \times 10^{-16}$ (rounded)—gradients from distant tokens *vanish*, preventing the RNN from learning long-range dependencies.
 
-    > 🔙 **Refresher:** the chain rule: along a path of steps, the local rates multiply.
+    **Where you'll meet it again:** in a full vector RNN, each step's scalar weight $0.5$ becomes the recurrent matrix $W_h$, so multiplying across $k$ steps repeatedly multiplies by $W_h$ (and $\tanh$'s slopes)—causing gradients either to shrink exponentially (vanish) or stretch exponentially (explode).

@@ -7,27 +7,25 @@ content:
     with a function from this deck?
   back: '$\sigma(z)$'
   explanation: |-
-    **In plain words:** the sigmoid is not a separate idea. It is softmax with two classes, where
-    the second class's logit is pinned at 0. So logistic regression is softmax regression with
-    two classes.
+    **In plain words:** the sigmoid is not a separate invention from softmax—it is literally two-class softmax with the second class's logit fixed at $0$. Dividing top and bottom by $e^z$ turns the softmax fraction directly into the sigmoid formula.
 
-    **Say it:** $\sigma(z)$ is "sigma of z", the sigmoid.
+    **Starting point:**
+
+    - **Two-class softmax** on logits $(z_1, z_2)$ assigns class 1 the probability $\dfrac{e^{z_1}}{e^{z_1} + e^{z_2}}$.
+    - **The sigmoid** is $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of $z$").
+    - **Exponent rules:** $e^0 = 1$, $e^z > 0$ for every real $z$, $\dfrac{e^z}{e^z} = 1$, and $\dfrac{1}{e^z} = e^{-z}$.
 
     **Step by step:**
 
-    1. Softmax: $\frac{e^{z}}{e^{z} + e^{0}} = \frac{e^{z}}{e^{z} + 1}$.
-    2. Divide top and bottom by $e^{z}$: $\frac{1}{1 + e^{-z}}$.
-    3. That is $\sigma(z)$.
+    1. **Apply two-class softmax to $(z, 0)$.** Replacing $e^0$ with $1$ gives:\
+       $p_1 = \dfrac{e^z}{e^z + e^0} = \dfrac{e^z}{e^z + 1}$
+    2. **Divide numerator and denominator by $e^z$.** Because $e^z > 0$ (never zero), dividing top and bottom by $e^z$ keeps the fraction equal and turns the numerator into $1$:\
+       $p_1 = \dfrac{e^z / e^z}{e^z / e^z + 1 / e^z} = \dfrac{1}{1 + 1 / e^z}$
+    3. **Rewrite $\dfrac{1}{e^z}$ as $e^{-z}$ and recognise the sigmoid.** By the negative-exponent rule:\
+       $p_1 = \dfrac{1}{1 + e^{-z}} = \sigma(z)$
 
-    Check with $z = 2$: softmax gives $\frac{7.39}{7.39 + 1} \approx 0.88$, and
-    $\sigma(2) = \frac{1}{1 + 0.14} \approx 0.88$.
+    **Putting it together** ($z = 2$, keeping three decimals): two-class softmax gives $\dfrac{e^2}{e^2 + 1} \approx \dfrac{7.389}{8.389} \approx 0.881$, and the sigmoid gives $\dfrac{1}{1 + e^{-2}} \approx \dfrac{1}{1 + 0.135} = \dfrac{1}{1.135} \approx 0.881$—matching identically.
 
-    **Why it matters:** with shift invariance, *any* two logits $(a, b)$ give the first class
-    $\sigma(a - b)$: only their gap counts. And binary cross-entropy is just cross-entropy with two
-    classes. Two-class and many-class classifiers are one model.
+    **Why it matters:** combine this identity with shift invariance and *any* two logits $(a, b)$ shift down by $b$ to $(a - b, 0)$, so class 1 always gets $\sigma(a - b)$—only the gap $a - b$ matters. Since binary cross-entropy is also two-class cross-entropy, logistic regression is simply the two-class special case of softmax regression.
 
-    **Where you'll meet it again:** reward models used to fine-tune LLMs on human preferences
-    commonly score "answer A beats answer B" as $\sigma(r_A - r_B)$, a two-class softmax over two
-    scores.
-
-    > 🔙 **Refresher:** $\frac{e^{z}}{e^{z}} = 1$ and $\frac{1}{e^{z}} = e^{-z}$.
+    **Where you'll meet it again:** reward models used to align LLMs with human preferences commonly score the probability that answer $A$ beats answer $B$ as $\sigma(r_A - r_B)$—a two-class softmax over their two reward scores.

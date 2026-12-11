@@ -6,22 +6,26 @@ content:
     - number: 1
       hint: compute in terms of N and D
   explanation: |-
-    **In plain words:** every token has to pass through every parameter, forwards and backwards, and each such meeting costs about 6 operations. So compute is just 6 times parameters times tokens.
+    **In plain words:** in a dense transformer, every training token passes through every weight matrix once going forward and twice coming back during backpropagation. Counting the multiplications and additions gives about $6$ floating-point operations (FLOP) per parameter per token—so multiplying $6 \cdot N \cdot D$ estimates the total training compute.
 
-    **Say it:** $C \approx 6ND$ is "C is approximately six N D".
+    **Reading the formula** ($C \approx 6ND$):
 
-    **Reading the formula:**
+    - $C$: total training compute, measured in FLOP (floating-point operations).
+    - $N$: number of parameters in the model.
+    - $D$: number of training tokens processed (counting a token again each time it is repeated).
+    - $6$: approximate FLOP per parameter per token—$2$ in the forward pass plus $4$ in the backward pass.
 
-    - $C$: the training compute, in FLOP (floating-point operations).
-    - $N$: the number of parameters of the model.
-    - $D$: the number of training tokens, counting a token again each time it is seen.
-    - $6$: about 2 operations per parameter and token in the forward pass, and about 4 in the backward pass.
+    **Step by step** (where the factor of $6$ comes from):
 
-    **Step by step**, a model with $N = 10^{9}$ parameters trained on $D = 2 \cdot 10^{10}$ tokens:
+    1. **Count the forward pass: $2N$ FLOP per token.** Inside a linear layer $\mathbf{z} = W\mathbf{x}$, every weight multiplies one input value ($1$ FLOP) and adds that product into an output sum ($1$ FLOP). Across all $N$ parameters, one forward pass on one token costs roughly $2N$ FLOP.
+    2. **Add the backward pass: $4N$ FLOP per token.** Recall from *Backpropagation* that a linear layer's backward pass runs **two** matrix multiplications of the same size as the forward pass—one for the weight gradient $\frac{\partial L}{\partial W}$ and one for the input gradient $\frac{\partial L}{\partial \mathbf{x}}$—costing about twice the forward pass, or $4N$ FLOP per token.
+    3. **Combine passes and multiply across all $D$ tokens.** Together, forward plus backward costs $2N + 4N = 6N$ FLOP per token (matching *Backpropagation*'s factor of $3$ between full training and forward-only compute). Multiplying across $D$ tokens gives:\
+       $C \approx 6ND$
 
-    1. $N \cdot D = 10^{9} \cdot 2 \cdot 10^{10} = 2 \cdot 10^{19}$.
-    2. $C \approx 6 \cdot 2 \cdot 10^{19} = 1.2 \cdot 10^{20}$ FLOP.
+    **Putting it together** ($N = 10^{9}$ parameters trained on $D = 2 \cdot 10^{10}$ tokens): first multiply parameters by tokens, $N \cdot D = 10^{9} \cdot 2 \cdot 10^{10} = 2 \cdot 10^{19}$; then multiply by $6$ to get $C \approx 6 \cdot 2 \cdot 10^{19} = 1.2 \cdot 10^{20}$ FLOP.
 
-    **Why it matters:** with one multiplication you can estimate any run's cost, and compare runs: double $N$ or double $D$, and the compute doubles.
+    **Why it matters:** with one quick product you can budget a run or compare two runs at a glance—doubling either model size $N$ or token count $D$ doubles total compute $C$.
 
-    **Where you'll meet it again:** *Scaling laws* asks how best to split a fixed $C$ between $N$ and $D$.
+    **Where you'll meet it again:** *Scaling laws* asks how best to split a fixed compute budget $C$ between $N$ and $D$, while *Inference and sampling* uses just the forward-pass piece ($2N$ FLOP per generated token).
+
+    **Watch out:** $6ND$ counts only matrix multiplications with the model's weights. It ignores parameter-free operations such as attention scores ($QK^\top$), which stay small on typical contexts but become significant at very long sequence lengths.

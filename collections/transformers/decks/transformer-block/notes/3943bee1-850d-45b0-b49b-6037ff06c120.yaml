@@ -4,27 +4,36 @@ content:
   text: |-
     The original transformer gives position $p$ a fixed vector of sine and cosine waves. Its even entries are {{c1::$\mathrm{PE}_{p,\,2i} = \sin\left(p \,/\, 10000^{2i / d_{\text{model} } }\right)$}}, and the odd entry $2i + 1$ next to each uses $\cos$ of the same angle.
   explanation: |-
-    **In plain words:** each pair of entries is a clock hand that turns as the position grows, each pair at its own speed: the first pair fast, one radian per position, later pairs ever slower. Together the hands give every position its own pattern of readings, like hour, minute and second hands telling the time.
+    **In plain words:** sinusoidal positional encoding treats each adjacent pair of entries as the $(\sin, \cos)$ coordinates of a clock hand rotating as position $p$ advances. Early pairs spin fast to distinguish neighbouring tokens, while later pairs turn exponentially slower to distinguish distant positions—together stamping every position with its own unique pattern, like second, minute, and hour hands telling time.
 
-    **Say it:** "P E of p, two i, equals sine of p over ten thousand to the two i over d model".
+    **Starting point:**
+
+    - **Sine and cosine in radians:** as an angle $\phi$ grows in radians, $(\sin\phi, \cos\phi)$ traces a circle of radius $1$ (both stay between $-1$ and $1$) and repeats every full turn of $2\pi \approx 6.28$ radians.
+    - **Dividing $p$ by a constant $D$ sets the speed:** using the angle $p / D$ turns the hand by $1 / D$ radians per token, so one full revolution takes $2\pi D$ positions.
+
+    **Step by step:**
+
+    1. **Pair up the $d_{\text{model}}$ coordinates into $d_{\text{model}} / 2$ clock hands.** Index the pairs by $i = 0, 1, \dots, d_{\text{model}}/2 - 1$, where pair $i$ occupies even entry $2i$ ($\sin$) and odd entry $2i + 1$ ($\cos$) at the same angle. Pairing $\sin$ and $\cos$ ensures every point around the circle stays unique even where $\sin$ alone repeats.
+    2. **Spread the divisors geometrically from $1$ toward $10{,}000$.** Give pair $i$ the divisor $10000^{2i / d_{\text{model}}}$. At $i = 0$ the exponent is $0$, so the divisor is $10000^0 = 1$ (fast hand: $1$ radian per token). As $2i$ nears $d_{\text{model}}$, the exponent nears $1$, pushing the divisor close to $10{,}000$ (ultra-slow hand: over $62{,}800$ tokens per full turn).
+    3. **Evaluate $\sin$ at the scaled angle for the even entry.** Dividing position $p$ by pair $i$'s divisor gives the angle, and taking $\sin$ produces the even coordinate:\
+       $\mathrm{PE}_{p,\,2i} = \sin\left(p \,/\, 10000^{2i / d_{\text{model}}}\right)$
+    4. **Take $\cos$ of the exact same angle for the odd entry.** Setting $\mathrm{PE}_{p,\,2i+1} = \cos\left(p \,/\, 10000^{2i / d_{\text{model}}}\right)$ completes pair $i$'s hand.
 
     **Reading the formula:**
 
-    - $p$: the position, counted from 0.
-    - $i$: the number of the pair, from 0 to $d_{\text{model}}/2 - 1$; entries $2i$ and $2i + 1$ turn together.
-    - $10000^{2i / d_{\text{model}}}$: how many positions one radian of turning takes for pair $i$: 1 for the first pair, close to 10,000 for the last.
+    - $p$: the token position, counted from $0$.
+    - $i$: the pair index, from $0$ to $d_{\text{model}}/2 - 1$, controlling entries $2i$ and $2i + 1$.
+    - $10000^{2i / d_{\text{model}}}$: how many positions pair $i$ needs to rotate by $1$ radian.
 
-    **Step by step**, $d_{\text{model}} = 4$: pair 0 divides $p$ by $10000^0 = 1$, pair 1 by $10000^{2/4} = 100$ (rounded to two decimals):
+    **Putting it together** ($d_{\text{model}} = 4$, so pair $0$ divides $p$ by $10000^{0/4} = 1$ and pair $1$ divides $p$ by $10000^{2/4} = 100$; non-exact values rounded to two decimals):
 
     | $p$ | $\sin p$ | $\cos p$ | $\sin(p/100)$ | $\cos(p/100)$ |
     | --- | --- | --- | --- | --- |
-    | 0 | $0$ | $1$ | $0$ | $1$ |
-    | 1 | $0.84$ | $0.54$ | $0.01$ | $1.00$ |
-    | 2 | $0.91$ | $-0.42$ | $0.02$ | $1.00$ |
-    | 3 | $0.14$ | $-0.99$ | $0.03$ | $1.00$ |
+    | $0$ | $0$ | $1$ | $0$ | $1$ |
+    | $1$ | $0.84$ | $0.54$ | $0.01$ | $1.00$ |
+    | $2$ | $0.91$ | $-0.42$ | $0.02$ | $1.00$ |
+    | $3$ | $0.14$ | $-0.99$ | $0.03$ | $1.00$ |
 
-    The fast pair tells neighbours apart; the slow pair barely moves here, but keeps changing over hundreds of positions.
+    The fast pair clearly separates neighbours $0, 1, 2, 3$; the slow pair barely moves over $3$ tokens, but keeps steadily separating tokens hundreds of positions apart.
 
-    **Why it exists:** it needs no parameters and is defined for every position. The 2017 authors found learned position vectors worked about as well, and chose the sine waves because they might let a model handle longer texts than it was trained on.
-
-    > 🔙 **Refresher:** $\sin$ and $\cos$ of an angle in radians lie between $-1$ and $1$ and repeat every $2\pi \approx 6.28$.
+    **Why it exists:** the encoding uses zero parameters and is defined for every position $p$. In addition, shifting $p$ by any fixed offset $k$ simply rotates each $(\sin, \cos)$ pair by a fixed angle, so relative offsets are easy linear transformations for attention to read. The 2017 authors found learned position tables worked about as well, and chose sine waves because they might let a model handle sequences longer than those seen in training.

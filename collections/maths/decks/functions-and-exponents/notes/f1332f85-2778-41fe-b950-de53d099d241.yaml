@@ -4,16 +4,25 @@ content:
   text: |-
     $e^{a+b} =$ {{c1::$e^a \cdot e^b$}}, and $e^{a-b} =$ {{c2::$\dfrac{e^a}{e^b}$}}.
   explanation: |-
-    **In plain words:** in an exponent, adding turns into multiplying and subtracting turns into
-    dividing. These are the power rules again, with base $e$.
+    **In plain words:** adding inside an exponent turns into multiplying outside, and subtracting inside an exponent turns into dividing outside. Because $e \approx 2.718$ is just a fixed base, it obeys the exact same exponent laws as $2$ or $10$.
 
-    **Say it:** $e^{a+b}$ is "e to the a plus b". $\frac{e^a}{e^b}$ is "e to the a over e to the b".
+    **Starting point:**
 
-    **Step by step**, with $a = 3$ and $b = 1$:
+    - **Product rule of exponents:** multiplying powers of the same base adds their exponents: $x^a \cdot x^b = x^{a+b}$.
+    - **Negative exponents mean "one over":** $x^{-b} = \frac{1}{x^b}$ for any nonzero base $x$.
 
-    - $e^{3+1} = e^4 \approx 54.6$, and $e^3 \cdot e^1 \approx 20.09 \cdot 2.718 \approx 54.6$.
-    - $e^{3-1} = e^2 \approx 7.39$, and $e^3 / e^1 \approx 20.09 / 2.718 \approx 7.39$.
+    **Step by step:**
 
-    **Where you'll meet it again:** the second rule is the heart of softmax. If one score is 1
-    higher than another, $e^{a-b} = e^1$ says its share of probability is $e \approx 2.7$ times
-    bigger, whatever the scores are.
+    1. **Derive $e^{a+b} = e^a \cdot e^b$ from the product rule.** Apply $x^a \cdot x^b = x^{a+b}$ with base $x = e$, reading it from right to left (just as $2^{3+1} = 2^3 \cdot 2^1$):\
+       $e^{a+b} = e^a \cdot e^b$
+    2. **Rewrite subtraction as adding a negative.** To handle $e^{a-b}$, write $a - b$ as $a + (-b)$ and apply the first rule:\
+       $e^{a-b} = e^{a + (-b)} = e^a \cdot e^{-b}$
+    3. **Turn the negative exponent into division.** Replace $e^{-b}$ with $\frac{1}{e^b}$, turning multiplication by a negative power into dividing by a positive power:\
+       $e^{a-b} = e^a \cdot \dfrac{1}{e^b} = \dfrac{e^a}{e^b}$
+
+    **Putting it together** ($a = 3$, $b = 1$, using $e^1 \approx 2.718$ and $e^3 \approx 20.09$):
+
+    - $e^{3+1} = e^4 \approx 54.60$, matching $e^3 \cdot e^1 \approx 20.09 \cdot 2.718 \approx 54.60$.
+    - $e^{3-1} = e^2 \approx 7.39$, matching $\dfrac{e^3}{e^1} \approx \dfrac{20.09}{2.718} \approx 7.39$.
+
+    **Where you'll meet it again:** the second rule is the heart of **softmax**. When a model compares two candidate words with raw scores $a$ and $b$, the ratio of their probabilities is $\frac{e^a}{e^b} = e^{a-b}$. That means **only the difference $a - b$ matters**: shifting every score by the same constant leaves all probabilities unchanged, and a score $1$ higher always gets $e^1 \approx 2.72$ times as much probability weight.

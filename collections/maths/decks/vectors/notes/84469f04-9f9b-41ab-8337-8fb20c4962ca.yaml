@@ -5,30 +5,29 @@ content:
   front: If $\mathbf{a}$ and $\mathbf{b}$ both have length 1, what does their dot product $\mathbf{a} \cdot \mathbf{b}$ equal?
   back: 'Their cosine similarity'
   explanation: |-
-    **In plain words:** cosine similarity is the dot product divided by both lengths. When both
-    lengths are 1, the division does nothing.
+    **In plain words:** cosine similarity is the dot product divided by both vectors' lengths. When both vectors already have length $1$ (they are unit vectors), dividing by $1 \cdot 1$ changes nothing, so their plain dot product *is* their cosine similarity.
+
+    **Starting point:**
+
+    - **Cosine similarity:** for non-zero vectors $\mathbf{a}$ and $\mathbf{b}$, cosine similarity is $\cos\theta = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$, where $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$ are their lengths (norms) and $\theta$ is the angle between them.
 
     **Step by step:**
 
-    1. Cosine similarity: $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$.
-    2. With $\lVert \mathbf{a} \rVert = \lVert \mathbf{b} \rVert = 1$, the bottom is $1 \cdot 1 = 1$.
-    3. So it is just $\mathbf{a} \cdot \mathbf{b}$.
+    1. **Substitute $\lVert \mathbf{a} \rVert = 1$ and $\lVert \mathbf{b} \rVert = 1$ into cosine similarity.** Both vectors are given to have length $1$:\
+       $\cos\theta = \dfrac{\mathbf{a} \cdot \mathbf{b}}{1 \cdot 1}$
+    2. **Simplify the denominator.** Dividing by $1$ leaves the dot product unchanged:\
+       $\cos\theta = \mathbf{a} \cdot \mathbf{b}$
 
-    Check with $(3, 4)$ and $(4, 3)$: their cosine similarity is $\frac{24}{25} = 0.96$.
-    Normalised, they are $(0.6, 0.8)$ and $(0.8, 0.6)$, and
-    $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.48 + 0.48 = 0.96$.
+    You get the exact same identity straight from the geometric dot product: $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta = 1 \cdot 1 \cdot \cos\theta = \cos\theta$.
 
-    **Why it matters:** normalise once, then compare cheaply forever. A search system can store
-    millions of normalised embeddings and score a question against all of them with one
-    multiply-and-add each:
+    **Putting it together:** take $(3, 4)$ and $(4, 3)$, each of length $\sqrt{3^2 + 4^2} = 5$. Their cosine similarity is $\frac{3 \cdot 4 + 4 \cdot 3}{5 \cdot 5} = \frac{24}{25} = 0.96$. Dividing each vector by its length $5$ (*normalising* them to length $1$ while keeping their directions) yields $(0.6, 0.8)$ and $(0.8, 0.6)$, whose plain dot product is $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.48 + 0.48 = 0.96$.
+
+    **Why it matters:** normalise once, then compare cheaply forever. A search system divides every stored document embedding by its length once up front so every row has length $1$; at query time, scoring a question against millions of documents needs only one fast multiply-and-add per document:
 
     ```python
     import numpy as np
     # docs: one embedding per row; q: the embedding of the question
-    docs = docs / np.linalg.norm(docs, axis=1, keepdims=True)   # each row now has length 1
-    q = q / np.linalg.norm(q)
-    scores = docs @ q   # one cosine similarity per document
+    docs = docs / np.linalg.norm(docs, axis=1, keepdims=True)   # normalise each row to length 1
+    q = q / np.linalg.norm(q)                                   # normalise the query to length 1
+    scores = docs @ q                                           # plain dot product = cosine similarity
     ```
-
-    > 🔙 **Refresher:** normalising divides a vector by its length, which keeps its direction and
-    > makes its length 1.

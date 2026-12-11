@@ -5,22 +5,26 @@ content:
     *Self-consistency* samples five chains of thought for the same question at a temperature above 0. Their final answers are $408$, $408$, $398$, $408$ and $418$. Which answer does it return?
   back: '$408$'
   explanation: |-
-    **In plain words:** one chain of thought can slip at any step. Sample several independent chains, and the slips tend to scatter over different wrong answers, while correct chains agree. So take a majority vote over the final answers (Wang et al., 2022).
+    **In plain words:** any single chain of thought can slip on an intermediate step, and greedy decoding locks you into that one path. *Self-consistency* (Wang et al., 2022) samples several independent reasoning chains at temperature $T > 0$ and returns the **majority vote** over their final answers—because accidental slips tend to scatter across different wrong numbers, while distinct valid reasoning paths converge on the same right answer.
+
+    **Starting point:**
+
+    - **Sampling at temperature $T > 0$:** from *Inference and sampling*, scaling logits as $\mathrm{softmax}(\mathbf{z} / T)$ with $T > 0$ and drawing randomly lets the same prompt produce multiple diverse continuations instead of identical copies.
 
     **Step by step:**
 
+    1. **Sample several independent chains at $T > 0$.** Run the same chain-of-thought prompt $5$ times (for example at $T = 0.7$) so the model explores different intermediate paths.
+    2. **Extract only the final answer from each chain.** Ignore the differing step-by-step prose and collect the five final answers: $408$, $408$, $398$, $408$, and $418$.
+    3. **Take the majority vote.** Count how many chains landed on each distinct answer: $408$ receives $3$ of $5$ votes, beating $398$ ($1$ vote) and $418$ ($1$ vote), so self-consistency returns $408$.
+
+    **Putting it together:**
+
     | Final answer | Votes |
     | --- | --- |
-    | $408$ | 3 |
-    | $398$ | 1 |
-    | $418$ | 1 |
+    | $408$ | $3$ |
+    | $398$ | $1$ |
+    | $418$ | $1$ |
 
-    1. Sample five chains at a temperature such as $0.7$, so they differ.
-    2. Read off each chain's final answer and ignore the reasoning.
-    3. Return the most common answer: $408$, with 3 of 5 votes.
+    **Why it exists:** self-consistency trades inference compute (here $5\times$ the generated tokens) for higher accuracy without any extra training. It works cleanest when final answers can be compared for exact agreement—such as numbers, yes/no judgements, or multiple-choice options.
 
-    **Why it exists:** it trades computation for accuracy without any training: five times the tokens for a more reliable answer. It works best when answers can be compared exactly, such as numbers or choices.
-
-    **Watch out:** it needs randomness. At temperature 0, every chain would be the same chain, and the vote would be one answer counted five times. And a model that is wrong in the same way every time will win the vote with its wrong answer.
-
-    > 🔙 **Refresher:** sampling with a temperature above 0 gives different texts from the same prompt.
+    **Watch out:** two failure modes limit it. First, it requires sampling randomness: at $T = 0$ (greedy decoding), all five runs produce the exact same chain, so the vote merely counts one answer five times. Second, majority voting only cancels *independent* slips—if the model systematically repeats the same misconception on every path, that wrong answer wins the vote.

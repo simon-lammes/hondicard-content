@@ -4,19 +4,28 @@ content:
   front: How do you compute $\log_2 x$ if your calculator only has $\ln$?
   back: '$\log_2 x = \dfrac{\ln x}{\ln 2}$'
   explanation: |-
-    **In plain words:** logs in different bases differ only by a fixed factor, so you can convert by
-    dividing.
+    **In plain words:** we want an exponent in base $2$, but the calculator only gives exponents in base $e$. The strategy is to rewrite $2$ as a power of $e$, turning the whole problem into base $e$.
 
-    **Say it:** "log base two of x equals log x over log two".
+    **Starting point:**
 
-    **Step by step**, with $x = 8$:
+    - **$\log_2 x$** ("log base $2$ of $x$") is the power you raise $2$ to in order to get $x$. Calling that unknown power $y$ gives $2^y = x$.
+    - **$\ln x$** ("the natural log of $x$") asks the same question for the fixed base $e \approx 2.718$. Because $\ln 2$ is the power on $e$ that gives $2$, raising $e$ to $\ln 2$ gives $2$ back: $2 = e^{\ln 2}$ (just as $2^{\log_2 8} = 2^3 = 8$).
 
-    1. $\ln 8 \approx 2.079$ and $\ln 2 \approx 0.693$.
-    2. $\dfrac{2.079}{0.693} = 3$.
-    3. And indeed $2^3 = 8$, so $\log_2 8 = 3$.
+    **Step by step:**
 
-    In general $\log_b x = \dfrac{\ln x}{\ln b}$.
+    1. **Substitute $2 = e^{\ln 2}$ into $2^y = x$.** Replacing $2$ puts the equation in base $e$, which the calculator understands:\
+       $(e^{\ln 2})^y = x$
+    2. **Combine the stacked exponents.** Raising a power to another power multiplies the exponents (just like $(10^2)^3 = 10^{2 \cdot 3}$):\
+       $e^{y \cdot \ln 2} = x$
+    3. **Read off the exponent as $\ln x$.** The line above says raising $e$ to $y \cdot \ln 2$ gives $x$. By definition, the power on $e$ that gives $x$ is $\ln x$, so those two exponents must be equal:\
+       $y \cdot \ln 2 = \ln x$
+    4. **Solve for $y$.** Divide both sides by $\ln 2$, and recall that $y = \log_2 x$:\
+       $\log_2 x = \dfrac{\ln x}{\ln 2}$
 
-    **Where you'll meet it again:** information measured with $\log_2$ is in **bits**, with $\ln$ in
-    **nats**. One nat is $\frac{1}{\ln 2} \approx 1.44$ bits. ML libraries use nats, papers often
-    quote bits.
+    **Putting it together** ($x = 8$): $\ln 8 \approx 2.079$ and $\ln 2 \approx 0.693$, so $\dfrac{2.079}{0.693} = 3$—matching $2^3 = 8$. Nothing in these steps is special to base $2$; for any base $b$, $\log_b x = \dfrac{\ln x}{\ln b}$.
+
+    **Where you'll meet it again:** in information theory and LLMs, surprise, entropy, and cross-entropy are measured in either **bits** (using $\log_2$) or **nats** (using $\ln$), and both exist for good reasons:
+
+    - **Bits ($\log_2$) are built for intuition and binary choices.** One bit is the information in a single fair coin flip, or one yes/no question that halves the remaining possibilities. Identifying $1$ of $8$ equally likely options takes $\log_2 8 = 3$ yes/no questions—$3$ bits. That is why papers, compression, and human explanations often report entropy in bits.
+    - **Nats ($\ln$, base $e$) are built for calculus and training.** The derivative of $\ln x$ is simply $\frac{1}{x}$ (and the derivative of $e^x$ is $e^x$), whereas differentiating $\log_2 x$ drags along an extra $\frac{1}{\ln 2}$ factor everywhere. On top of that, softmax builds probabilities with $e^x$, which $\ln$ cancels cleanly without extra constants. That is why ML libraries like PyTorch compute cross-entropy loss in nats.
+    - **Switching between them is just one constant.** Our formula $\log_2 x = \frac{\ln x}{\ln 2}$ means converting nats to bits divides by $\ln 2 \approx 0.693$ (equivalently multiplies by $\frac{1}{\ln 2} \approx 1.44$, so $1\text{ nat} \approx 1.44\text{ bits}$). Because every loss scales by the exact same positive constant, training in nats and training in bits find the exact same model—only the unit changes.

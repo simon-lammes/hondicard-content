@@ -13,21 +13,30 @@ content:
     - text: 'Double the hidden size'
       isCorrect: false
   explanation: |-
-    **In plain words:** the gradient vanishes because it is multiplied by small factors at each of 50 steps. Only changing *what it is multiplied by* helps, and an LSTM's cell path multiplies by forget gates the network can hold near 1.
+    **In plain words:** the gradient vanishes because the chain rule multiplies it by shrinking factors across all $50$ backward steps. Only changing *what each step multiplies by* fixes that exponential decay—and an LSTM replaces the plain RNN's repeated matrix-and-$\tanh$ squeeze with an additive cell path whose direct per-step multiplier is a forget gate the network can hold near $1$.
 
-    **Say it:** $0.99^{50}$ is "zero point nine nine to the fiftieth".
+    **Starting point:**
 
-    **Step by step**, what is left of the gradient after 50 steps:
+    - By the chain rule, sending a gradient backward across $50$ unrolled steps multiplies $50$ per-step factors together.
+    - An LSTM updates its cell state additively as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$ (where $\odot$ is elementwise multiplication), so along the direct cell path from $\mathbf{c}_{t-1}$ to $\mathbf{c}_t$, the gradient is multiplied only by the forget gate $\mathbf{f}_t$.
 
-    | Factor per step | Left after 50 steps |
+    **Step by step:**
+
+    1. **See why the plain RNN's gradient disappears.** Every plain RNN step pushes the state through $W_h$ and $\tanh$ (whose slope is at most $1$). If a typical step scales the gradient by $0.5$, crossing $50$ steps collapses it to essentially zero:\
+       $0.5^{50} \approx 8.9 \times 10^{-16}$ (rounded)
+    2. **Change the per-step multiplier with an LSTM.** Because the LSTM's direct cell path skips $W_h$ and $\tanh$, the model can learn to set forget gates close to $1$ (say $0.99$) on coordinates storing long-range context—preserving more than half of the gradient across the same $50$ steps:\
+       $0.99^{50} \approx 0.61$ (rounded)
+    3. **Verify why tweaks outside the cell cannot undo exponential decay.** Any change that leaves $50$ shrinking multiplications intact still leaves the $50$-step signal buried many orders of magnitude below short-range gradients.
+
+    **Comparing how much of a gradient of $1$ survives $50$ steps** (rounded):
+
+    | Per-step factor | Surviving fraction after $50$ steps |
     | --- | --- |
-    | $0.5$, a plain RNN step | $\approx 9 \cdot 10^{-16}$ |
-    | $0.99$, an LSTM forget gate | $\approx 0.61$ |
+    | $0.5$ (plain RNN step) | $\approx 8.9 \times 10^{-16}$ |
+    | $0.99$ (LSTM forget gate) | $\approx 0.61$ |
 
     **Why the others are tempting:**
 
-    - Clipping is the famous fix for gradient trouble, but only for gradients that are too *large*. It never makes a gradient bigger.
-    - A tenfold learning rate scales every gradient, the near ones too: the updates from nearby words become ten times too big, while the signal from 50 steps back, about $9 \cdot 10^{-15}$ even after scaling, stays negligible.
-    - A bigger hidden state gives more room to store things, but the gradient still crosses 50 matrix-and-tanh steps.
-
-    > 🔙 **Refresher:** an LSTM updates its cell as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, so along the cell the gradient is multiplied only by the forget gate $\mathbf{f}_t$.
+    - **Clip the gradient to a maximum length:** gradient clipping is the standard fix for gradient instability, so it is easy to pick—but clipping only shrinks gradients that are too *large* (exploding gradients). It never scales a tiny vanished gradient up.
+    - **Raise the learning rate tenfold:** multiplying $\eta$ by $10$ scales *every* gradient by the same factor. Nearby updates become $10\times$ too big and destabilise training, while the $50$-step signal only inches from $\approx 8.9 \times 10^{-16}$ to $\approx 8.9 \times 10^{-15}$—still effectively zero.
+    - **Double the hidden size:** a wider hidden vector gives more coordinates for storing information (easing the capacity bottleneck), but every coordinate still passes through $50$ repeated matrix-and-$\tanh$ steps, so gradients still vanish exponentially.

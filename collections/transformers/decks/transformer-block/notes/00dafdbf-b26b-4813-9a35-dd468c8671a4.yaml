@@ -14,25 +14,34 @@ content:
     - text: The same, if the number of heads stays the same
       isCorrect: false
   explanation: |-
-    **In plain words:** nearly all of a block's parameters sit in weight matrices whose two sides both grow with $d_{\text{model}}$: $d \times d$ in attention, $d \times 4d$ in the MLP. Double both sides of a rectangle and its area quadruples.
+    **In plain words:** nearly all of a transformer block's parameters live in 2D weight matrices whose height *and* width both grow linearly with $d_{\text{model}}$ ($d \times d$ in attention and $d \times 4d$ in the MLP). Double both sides of a rectangle and its area quadruples, so the block's parameter count grows roughly as $12 d_{\text{model}}^2$—about $4$ times as many when $d_{\text{model}}$ doubles.
 
-    **Say it:** $12 d_{\text{model}}^2 + 13 d_{\text{model}}$ is "twelve d model squared plus thirteen d model".
+    **Starting point:**
 
-    **Step by step:**
+    - **Parameters of linear layers and layer norm:** a weight matrix of shape $d_{\text{in}} \times d_{\text{out}}$ holds $d_{\text{in}} \cdot d_{\text{out}}$ weights plus $d_{\text{out}}$ biases. A layer norm over $d$ entries holds $2d$ parameters (scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$).
 
-    | $d_{\text{model}}$ | $12 d_{\text{model}}^2$ | $13 d_{\text{model}}$ | Block |
+    **Step by step** (writing $d$ for $d_{\text{model}}$):
+
+    1. **Count the 2D weight matrices in one GPT-2 block.** Attention has four $d \times d$ matrices ($W_Q, W_K, W_V, W_O$) holding $4d^2$ weights, and the MLP has one $d \times 4d$ matrix plus one $4d \times d$ matrix holding $4d^2 + 4d^2 = 8d^2$ weights:\
+       $4d^2 + 8d^2 = 12d^2$
+    2. **Add the 1D bias and layer-norm vectors.** Four attention biases ($4d$), two MLP biases ($4d + d = 5d$), and two layer norms ($2 \cdot 2d = 4d$) add $13d$ parameters, giving the exact block total:\
+       $P(d) = 12d^2 + 13d$
+    3. **Double $d$ to $2d$ and compare the leading term.** Replacing $d$ with $2d$ multiplies the dominant squared term by $2^2 = 4$, while the tiny linear term only doubles:\
+       $P(2d) = 12(2d)^2 + 13(2d) = 48d^2 + 26d \approx 4 \cdot (12d^2 + 13d)$
+
+    **Putting it together** ($d_{\text{model}} = 768$ vs. $1{,}536$):
+
+    | $d_{\text{model}}$ | Weights ($12 d_{\text{model}}^2$) | Biases + norms ($13 d_{\text{model}}$) | Block total |
     | --- | --- | --- | --- |
     | $768$ | $7{,}077{,}888$ | $9{,}984$ | $7{,}087{,}872$ |
     | $1{,}536$ | $28{,}311{,}552$ | $19{,}968$ | $28{,}331{,}520$ |
 
-    $28{,}331{,}520 / 7{,}087{,}872 \approx 3.997$: the squared term dominates, so the factor is about 4.
-
-    **Why it matters:** width is expensive. $12 \, n_{\text{layers}} \, d_{\text{model}}^2$ is a handy estimate for all the blocks of a GPT: for GPT-2 small, $12 \cdot 12 \cdot 768^2 \approx 84.9$ million, against the exact $85.1$ million.
+    The exact ratio is $28{,}331{,}520 / 7{,}087{,}872 \approx 3.997$ (rounded to three decimals)—virtually $4$, because the $12 d_{\text{model}}^2$ weight matrices account for over $99.8\%$ of the block.
 
     **Why the others are tempting:**
 
-    - "2 times" thinks of the vector's length; only the biases and layer norms grow that way, and they are tiny.
-    - "8 times" cubes instead of squares: each matrix has two sides, not three.
-    - The number of heads does not enter the count at all; they only split the same matrices into slices.
+    - **About 2 times as many:** doubling $d_{\text{model}}$ doubles each token vector's length, so the $13 d_{\text{model}}$ biases and layer norms really do double—but those 1D vectors are negligible next to the 2D weight matrices, which quadruple.
+    - **About 8 times as many:** $8 = 2^3$ would require 3D weight cubes, whereas every linear layer stores a 2D matrix with two axes scaling with $d_{\text{model}}$ ($2^2 = 4$).
+    - **The same, if the number of heads stays the same:** the head count $n_{\text{heads}}$ never enters the parameter formula—keeping $n_{\text{heads}}$ fixed merely doubles each head's width $d_k = d_{\text{model}} / n_{\text{heads}}$, while $W_Q, W_K, W_V, W_O$ still expand from $d \times d$ to $2d \times 2d$.
 
-    > 🔙 **Refresher:** a $d_{\text{in}} \times d_{\text{out}}$ weight matrix has $d_{\text{in}} \cdot d_{\text{out}}$ entries.
+    **Why it matters:** width scales parameters quadratically, whereas depth ($n_{\text{layers}}$) scales linearly. Multiplying by $n_{\text{layers}}$ gives the standard back-of-the-envelope estimate $12 \, n_{\text{layers}} \, d_{\text{model}}^2$ for all blocks of a GPT: for GPT-2 small, $12 \cdot 12 \cdot 768^2 \approx 84.9$ million against the exact $85.1$ million.
