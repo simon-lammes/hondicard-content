@@ -1,0 +1,48 @@
+id: e8d4a3ba-e826-4170-9792-e84d8f06900c
+type: quiz
+stage: mastery
+content:
+  question: |-
+    A $32$-layer model has $d_{\text{model}} = 4{,}096$, $n_{\text{heads}} = 32$ query heads ($d_k = 128$), and stores its KV cache in $16$-bit numbers ($2$ bytes each). For a $4{,}096$-token context, switching from standard multi-head attention ($2$ GiB cache) to grouped-query attention with $n_{\text{kv}} = 8$ key–value heads gives what KV-cache size and how many attention score patterns per layer?
+  choices:
+    - text: '$512$ MiB (about $0.54$ GB), and $32$ attention score patterns per layer'
+      isCorrect: true
+    - text: '$512$ MiB (about $0.54$ GB), and $8$ attention score patterns per layer'
+      isCorrect: false
+    - text: '$256$ MiB (about $0.27$ GB), and $32$ attention score patterns per layer'
+      isCorrect: false
+    - text: '$2$ GiB (about $2.15$ GB), because each shared KV head must be copied for all $4$ query heads in its group'
+      isCorrect: false
+  explanation: |-
+    **In plain words:** replacing $32$ key–value heads with $8$ shared key–value heads packs $4$ query heads onto each cached key–value pair, cutting KV-cache memory by $4\times$ (from $2$ GiB to $512$ MiB). Every one of the $32$ query heads still has its own distinct query vector, so each layer still computes $32$ separate attention score patterns.
+
+    **Starting point:**
+
+    - **GQA KV-cache formula:** storing $n_{\text{kv}}$ key heads and $n_{\text{kv}}$ value heads of width $d_k$ across $n_{\text{layers}}$ layers and $n$ tokens at $b$ bytes per number takes $2 \cdot n_{\text{layers}} \cdot n \cdot (n_{\text{kv}} \cdot d_k) \cdot b$ bytes.
+    - **Binary vs. decimal memory units:** $1\text{ GiB} = 1{,}024\text{ MiB} = 2^{30}\text{ bytes}$ and $1\text{ MiB} = 2^{20} = 1{,}048{,}576\text{ bytes}$, whereas $1\text{ GB} = 10^9\text{ bytes}$.
+
+    **Step by step:**
+
+    1. **Find the group size and cache reduction factor.** Dividing $n_{\text{heads}} = 32$ query heads across $n_{\text{kv}} = 8$ key–value heads puts $4$ query heads in each group:\
+       $g = \dfrac{n_{\text{heads}}}{n_{\text{kv}}} = \dfrac{32}{8} = 4$
+    2. **Scale the $2$ GiB MHA cache down by $g = 4$.** Since $2\text{ GiB} = 2{,}048\text{ MiB}$:\
+       $\dfrac{2{,}048\text{ MiB}}{4} = 512\text{ MiB}$ ($0.5$ GiB)
+    3. **Verify directly from the byte count.** Each token stores $n_{\text{kv}} \cdot d_k = 8 \cdot 128 = 1{,}024$ key numbers and $1{,}024$ value numbers per layer ($2{,}048$ numbers/layer), or $32 \cdot 2{,}048 \cdot 2 = 131{,}072$ bytes/token ($0.125$ MiB) across all $32$ layers. Over $n = 4{,}096$ tokens:\
+       $4{,}096 \cdot 131{,}072 = 536{,}870{,}912\text{ bytes} = 512\text{ MiB} \approx 0.54\text{ GB}$ (rounded to two decimals)
+    4. **Count the attention score patterns per layer.** Attention computes one score matrix per *query* head by dotting that head's query $\mathbf{q}$ with its group's shared keys $\mathbf{k}$. Because all $n_{\text{heads}} = 32$ query heads remain distinct, each layer still produces $32$ separate attention patterns—four query heads in a group read the same keys and values, but weight them differently.
+
+    **Putting it together** (for $n_{\text{layers}} = 32$, $d_{\text{model}} = 4{,}096$, $n = 4{,}096$, $16$-bit):
+
+    | Configuration | $n_{\text{heads}}$ / $n_{\text{kv}}$ | KV cache (binary) | KV cache (decimal) | Score patterns / layer |
+    | --- | --- | --- | --- | --- |
+    | MHA | $32 / 32$ | $2$ GiB ($2{,}048$ MiB) | $\approx 2.15$ GB | $32$ |
+    | GQA ($g = 4$) | $32 / 8$ | $512$ MiB ($0.5$ GiB) | $\approx 0.54$ GB | $32$ |
+    | MQA ($g = 32$) | $32 / 1$ | $64$ MiB | $\approx 0.07$ GB | $32$ |
+
+    **Why the others are tempting:**
+
+    - **$512$ MiB (about $0.54$ GB), and $8$ attention score patterns per layer:** confuses sharing key–value heads with shrinking the model to $8$ attention heads altogether. Each of the $32$ query heads still projects its own query vector and computes its own softmax weights over the shared keys.
+    - **$256$ MiB (about $0.27$ GB), and $32$ attention score patterns per layer:** mistakenly divides by $8$ (the count $n_{\text{kv}}$ itself, or double-counting keys and values as an extra $2\times$) instead of dividing by the ratio $n_{\text{heads}} / n_{\text{kv}} = 32 / 8 = 4$.
+    - **$2$ GiB (about $2.15$ GB), because each shared KV head must be copied for all $4$ query heads in its group:** misses why GQA saves memory at all. The attention kernel stores each key–value head *once* in memory and reads that same slice for all $4$ query heads in its group without materialising copies.
+
+    **Why it matters:** cutting each request's KV cache from $2$ GiB to $512$ MiB immediately lets the same GPU memory hold $4\times$ as many concurrent conversations—or $4\times$ longer contexts—while also cutting KV-cache memory reads per generated token by $4\times$.

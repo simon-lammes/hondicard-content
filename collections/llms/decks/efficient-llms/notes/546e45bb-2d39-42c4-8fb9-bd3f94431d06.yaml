@@ -1,0 +1,35 @@
+id: 546e45bb-2d39-42c4-8fb9-bd3f94431d06
+type: flashcard
+content:
+  front: How does *grouped-query attention* (GQA) shrink the KV cache compared with standard multi-head attention?
+  back: 'Multiple query heads share each key–value head, cutting KV-cache size by $n_{\text{heads}} / n_{\text{kv}}$'
+  explanation: |-
+    **In plain words:** instead of storing a separate key and value vector for every query head, grouped-query attention splits the query heads into equal groups and lets every query head in a group share one key head and one value head—shrinking the KV cache by the group size while keeping all query heads free to look for different patterns.
+
+    **Starting point:**
+
+    - **KV cache in standard multi-head attention (MHA):** at each layer and token position, MHA projects $n_{\text{heads}}$ separate key vectors and $n_{\text{heads}}$ separate value vectors, each of head width $d_k = d_{\text{model}} / n_{\text{heads}}$. Caching all of them stores $2 \cdot n_{\text{heads}} \cdot d_k = 2 \cdot d_{\text{model}}$ numbers per token per layer.
+    - **Why KV-cache size matters:** during autoregressive decoding, every newly generated token reads the entire cached history from GPU memory, so a large KV cache limits both maximum context length and how many users can be batched together.
+
+    **Step by step:**
+
+    1. **Keep all $n_{\text{heads}}$ query heads separate.** Each token still produces $n_{\text{heads}}$ distinct query vectors, so every head can still search the past for a different relationship (syntax, coreference, formatting, and so on).
+    2. **Group the queries around $n_{\text{kv}}$ shared key–value heads.** Partition the $n_{\text{heads}}$ query heads into $n_{\text{kv}}$ equal groups of size $g = n_{\text{heads}} / n_{\text{kv}}$, and project only $n_{\text{kv}}$ key heads and $n_{\text{kv}}$ value heads—one shared pair per group.
+    3. **Count the cached numbers per token per layer.** Because each group reuses the same cached key and value vectors without duplicating them in memory, each token stores only:\
+       $\text{cached numbers per layer} = 2 \cdot n_{\text{kv}} \cdot d_k$
+    4. **Divide standard MHA's cache by GQA's cache.** The common factors $2$ and $d_k$ cancel, leaving the group size $g$:\
+       $\dfrac{2 \cdot n_{\text{heads}} \cdot d_k}{2 \cdot n_{\text{kv}} \cdot d_k} = \dfrac{n_{\text{heads}}}{n_{\text{kv}}} = g$
+
+    **Putting it together** (comparing variants at $n_{\text{heads}} = 32$ query heads):
+
+    | Variant | Query heads ($n_{\text{heads}}$) | KV heads ($n_{\text{kv}}$) | Queries per KV head ($g$) | KV-cache shrinkage vs. MHA |
+    | --- | --- | --- | --- | --- |
+    | Multi-head attention (MHA) | $32$ | $32$ | $1$ | $1\times$ (baseline) |
+    | Grouped-query attention (GQA) | $32$ | $8$ | $4$ | $4\times$ smaller |
+    | Multi-query attention (MQA) | $32$ | $1$ | $32$ | $32\times$ smaller |
+
+    **Why it exists:** **multi-query attention (MQA)** ($n_{\text{kv}} = 1$) shrinks the KV cache as far as possible, but forcing every query head to read from a single key–value head can degrade generation quality and training stability. GQA interpolates between MHA and MQA, keeping quality close to MHA while capturing most of MQA's memory and bandwidth speedup—which is why many modern LLMs use GQA by default.
+
+    **Watch out:** sharing key–value heads shrinks the $W_K$ and $W_V$ weight matrices and the KV cache, *not* the number of attention score computations—all $n_{\text{heads}}$ query heads still score every past key. During decoding, though, reading fewer KV-cache bytes from GPU memory is what usually sets the speed limit.
+
+    **Where it connects:** *Inference and sampling* derived the full MHA KV-cache memory formula $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$; GQA multiplies that exact figure by $n_{\text{kv}} / n_{\text{heads}}$.

@@ -13,7 +13,7 @@ content:
       isCorrect: false
     - text: $\mathbf{k}_3$
       isCorrect: false
-    - text: They all tie, since every key has entries that add up to the same total
+    - text: $\mathbf{k}_1$ and $\mathbf{k}_2$ tie, since both have entries that add up to 3
       isCorrect: false
   explanation: |-
     **In plain words:** a dot product rewards a key for being large in the exact positions where the query is large. Because $\mathbf{q} = (1, 0, 2)$ puts its biggest weight ($2$) in the third entry and ignores the second ($0$), $\mathbf{k}_2$—the only key with a large positive third entry—wins.
@@ -36,6 +36,6 @@ content:
 
     - **$\mathbf{k}_1$:** it has the biggest first entry ($2$), which catches the eye when scanning from the left. However, $\mathbf{q}$ weights position 3 twice as heavily as position 1, and $\mathbf{k}_1$ puts $0$ in position 3.
     - **$\mathbf{k}_3$:** it has non-zero entries in the exact same positions as $\mathbf{q}$ (positions 1 and 3, with $0$ in position 2), so the pattern of zeros matches at a glance. Signs matter, though: the $-1$ in position 3 turns the largest product negative ($-2$), pulling the total below $0$.
-    - **They all tie, since every key has entries that add up to the same total:** this fails on two counts. First, $\mathbf{k}_3$'s entries sum to $1 + 0 + (-1) = 0$, not $3$. Second, even for $\mathbf{k}_1$ and $\mathbf{k}_2$ (whose entries both sum to $3$), the dot product multiplies *corresponding* positions rather than comparing raw totals—putting the $2$ in position 3 instead of position 1 doubles the score from $2$ to $4$.
+    - **$\mathbf{k}_1$ and $\mathbf{k}_2$ tie, since both have entries that add up to 3:** their entries really do both sum to $3$ ($2 + 1 + 0 = 3$ and $0 + 1 + 2 = 3$), but a dot product does not compare raw totals—it multiplies *corresponding* positions. Because $\mathbf{q} = (1, 0, 2)$ weights position 3 twice as heavily as position 1, placing the $2$ in position 3 ($\mathbf{k}_2$) doubles the score compared with placing it in position 1 ($\mathbf{k}_1$): $4$ versus $2$.
 
     **Where you'll meet it again:** this exact operation is step 1 of **attention** in a transformer. Each token's query vector $\mathbf{q}$ is dotted with every token's key vector $\mathbf{k}_j$; the highest scores turn into the largest attention weights once softmax (covered in a later deck) converts raw scores into probabilities.
