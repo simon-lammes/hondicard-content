@@ -14,21 +14,24 @@ content:
     - text: It is as well trained as every other row, because each step updates the whole table
       isCorrect: false
   explanation: |-
-    **In plain words:** a row moves only in steps where its token is looked up. A token that hardly ever occurs hardly ever moves, so its row keeps most of its random start.
+    **In plain words:** a row in the embedding table moves only during training steps where its token actually appears in the batch. A token that almost never occurs in the training text almost never receives a gradient, so its row remains close to its random starting numbers.
+
+    **Starting point:**
+
+    - **Partial derivative as sensitivity:** the gradient $\frac{\partial L}{\partial w}$ measures how much the loss $L$ changes when parameter $w$ is nudged slightly. If $w$ was never used to compute $L$, nudging it changes $L$ by $0$, so its gradient is $0$.
+    - **Gradient descent update:** each step updates parameters via $\theta \leftarrow \theta - \eta \nabla L$ (learning rate $\eta$ times the gradient). A gradient of $0$ means zero movement.
 
     **Step by step:**
 
-    1. A row gets a gradient only in a step whose batch contains its token.
-    2. A token seen 3 times in training gets about 3 updates; a common token gets millions.
-    3. So the rare row stays close to its random start, at most shrunk a little if training uses weight decay.
-    4. If the token turns up in a prompt, the network receives a vector it never learned to interpret, and its output can be strange.
-
-    **Why it matters:** researchers have linked odd behaviour of some models on a few rare tokens to exactly this. It is one reason to train a tokenizer on text like the model's own training text.
+    1. **Initialise every row randomly.** Before training starts, every row of the embedding table $E$ is filled with small random numbers, regardless of how common or rare the token will turn out to be.
+    2. **Check which rows enter a batch's loss.** In any training step, only tokens appearing in that mini-batch have their rows looked up and passed into the network. Every absent token's row never touches the forward computation, so its gradient with respect to the loss is identically $0$.
+    3. **Compare total updates over training.** A common token like ` the` shows up in almost every batch and receives millions of gradient updates, whereas a token seen $3$ times receives only about $3$ updates—keeping its row close to its random start (at most slowly shrunk toward $0$ if weight decay is used).
+    4. **See what happens if the token appears later.** If that under-trained token turns up in a prompt, the lookup hands the rest of the network a near-random vector it never learned how to interpret, which can produce erratic outputs.
 
     **Why the others are tempting:**
 
-    - Nothing averages rows: each row moves only by its own gradient.
-    - Nothing clears unused rows; they start random and simply stay roughly where they started.
-    - Each step updates only the rows of the tokens in that batch; all others get a gradient of 0.
+    - **It is the average of the other rows, because training fills in the gaps:** filling missing entries with an average sounds tidy, but standard gradient descent updates each row strictly from its own gradient—nothing blends neighbouring rows into unused ones.
+    - **It is all zeros, because unused rows are cleared:** it is easy to mix up a zero *gradient* with a zero *weight*. A gradient of $0$ means "change the row by $0$", leaving the row at its random initial values rather than zeroing it out.
+    - **It is as well trained as every other row, because each step updates the whole table:** dense weight matrices later in the network really *do* participate in every step and get updated every time, so it is tempting to assume the embedding table behaves the same way—but a lookup selects only the rows present in the batch, giving every other row a gradient of $0$.
 
-    > 🔙 **Refresher:** a row that is not looked up does not affect the loss, so its gradient is 0.
+    **Why it matters:** researchers have linked bizarre behaviour in some LLMs on rare "glitch tokens" (tokens present in the tokenizer's vocabulary that barely appeared in the model's training text) to exactly these under-trained rows. That is one reason to train a tokenizer on data matching the model's own training corpus.

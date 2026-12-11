@@ -14,23 +14,36 @@ content:
     - text: Ever larger improvements, because large models learn faster
       isCorrect: false
   explanation: |-
-    **In plain words:** "the same percentage" of a shrinking amount is a shrinking amount. Each tenfold step still helps, but you pay ten times as much for less.
+    **In plain words:** taking the same *percentage* off a shrinking amount removes a smaller *absolute* slice every time—yet multiplying a positive number by a positive fraction never reaches zero. So every tenfold jump in compute still improves the model, but each absolute gain is smaller than the one before.
 
-    **Step by step**, with a made-up cut of 20 % per tenfold step, starting from a reducible loss of $1.00$:
+    **Starting point:**
 
-    | Compute | Reducible loss | Gain over the previous row |
+    - **Reducible loss ($L_{\text{red}}$):** real text has built-in randomness (an irreducible floor $E$ no model can remove), so the loss a model can still lose is the remaining gap $L_{\text{red}} = L - E > 0$. A power law in compute $C$ models this gap as $L_{\text{red}}(C) = A C^{-\alpha}$ with constants $A > 0$ and $\alpha > 0$.
+
+    **Step by step:**
+
+    1. **Write a fixed percentage cut as a constant multiplier.** Cutting $L_{\text{red}}$ by the same fraction $r$ (with $0 < r < 1$) on every $10\times$ increase in compute leaves the fraction $(1 - r)$ behind. One $10\times$ step therefore turns $L_{\text{red}}$ into:\
+       $L_{\text{red}}^{\text{new}} = (1 - r)\,L_{\text{red}}$
+    2. **Find the absolute improvement from one tenfold step.** Subtracting the new reducible loss from the old one gives the absolute drop:\
+       $\Delta L = L_{\text{red}} - (1 - r)\,L_{\text{red}} = r\,L_{\text{red}}$
+    3. **See why each step buys a smaller absolute drop.** Because the cut fraction $r$ stays constant while $L_{\text{red}}$ is strictly smaller after every $10\times$ step, the product $r\,L_{\text{red}}$ shrinks at every step—even though each step costs ten times as much compute as the last.
+    4. **See why the improvement never hits zero.** Because $L_{\text{red}} > 0$ and $(1 - r) > 0$, multiplying them together always gives another strictly positive number. The reducible loss approaches $0$ without ever arriving, so every further $10\times$ step still buys a positive drop $r\,L_{\text{red}} > 0$.
+
+    **Putting it together** (a made-up $20\,\%$ cut per $10\times$ step, so $r = 0.2$ and multiplier $1 - r = 0.8$, starting at $L_{\text{red}} = 1.000$):
+
+    | Compute | Reducible loss $L_{\text{red}}$ | Absolute gain $\Delta L$ over previous row |
     | --- | --- | --- |
-    | $1\times$ | $1.00$ | |
-    | $10\times$ | $0.80$ | $0.20$ |
-    | $100\times$ | $0.64$ | $0.16$ |
-    | $1{,}000\times$ | $0.51$ | $0.13$ |
+    | $1\times$ | $1.000$ | |
+    | $10\times$ | $0.800$ | $0.200$ |
+    | $100\times$ | $0.640$ | $0.160$ |
+    | $1{,}000\times$ | $0.512$ | $0.128$ |
 
-    Each row multiplies the one before by $0.8$, and the cost grows tenfold per row.
-
-    **Why it matters:** this is why frontier runs use ever more compute for gains that look small on the loss, and why small loss gains are still worth a lot when they make the model better at tasks.
+    Each row multiplies $L_{\text{red}}$ by $0.8$ and cuts the absolute gain by $20\,\%$ as well, while the compute bill grows tenfold every row.
 
     **Why the others are tempting:**
 
-    - Equal steps happen on the log scale, which is easy to mistake for the plain scale.
-    - The curve does approach a floor, the irreducible loss, but the reducible part never quite reaches zero.
-    - Larger models are more sample-efficient per token, but the loss per FLOP still improves less and less.
+    - **The same absolute improvement every time:** equal percentage cuts produce equal steps on a *logarithmic* loss axis, which is easy to confuse with equal subtractions on a linear scale.
+    - **Nothing beyond a certain size, where the curve stops:** the total loss does approach a floor (the irreducible loss $E$), so progress slows dramatically, but a power law never literally stops or reaches $L_{\text{red}} = 0$ at any finite compute.
+    - **Ever larger improvements, because large models learn faster:** larger models are more *sample-efficient* (each token teaches them more), yet each token also requires more compute to process, so absolute loss reduction per tenfold jump in compute still decreases.
+
+    **Why it matters:** this diminishing-returns behaviour is why frontier training runs spend orders of magnitude more compute for loss reductions that look small numerically—and why even a small drop in cross-entropy loss can still matter enormously if it makes the model noticeably stronger on real tasks.

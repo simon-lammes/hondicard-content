@@ -5,11 +5,16 @@ content:
   front: 'You add the two straight lines $f(x) = 2x + 1$ and $g(x) = -x + 3$. What shape is $f(x) + g(x)$?'
   back: 'Another straight line, $x + 4$'
   explanation: |-
-    **In plain words:** adding, scaling and shifting straight lines can tilt them and move them up or down, but it can never put a bend in them.
-
-    **Say it:** $f(x) = 2x + 1$ is "f of x equals two x plus one".
+    **In plain words:** adding straight lines combines their slopes into one new slope and their starting heights into one new starting height—it can tilt or shift a line, but it can never put a bend in it.
 
     **Step by step:**
+
+    1. **Add the two formulas by grouping like terms.** Combine the $x$-terms together and the constant numbers together:\
+       $f(x) + g(x) = (2x + 1) + (-x + 3) = (2 - 1)x + (1 + 3) = x + 4$
+    2. **Recognise the straight-line form.** A straight line has the form $mx + b$, where $m$ is a constant slope and $b$ is the value at $x = 0$. Here $m = 1$ and $b = 4$, so the output rises by $1$ for every $+1$ step in $x$ everywhere—no curve and no corner.
+    3. **See why this holds for *any* two straight lines.** Adding any $m_1 x + b_1$ and $m_2 x + b_2$ gives $(m_1 + m_2)x + (b_1 + b_2)$: still a single constant slope times $x$ plus a single constant offset, so still a straight line.
+
+    **Putting it together:**
 
     | $x$ | $f(x) = 2x + 1$ | $g(x) = -x + 3$ | $f(x) + g(x)$ |
     | --- | --- | --- | --- |
@@ -17,8 +22,4 @@ content:
     | $1$ | $3$ | $2$ | $5$ |
     | $2$ | $5$ | $1$ | $6$ |
 
-    The sum rises by exactly $1$ per step: a straight line with slope $2 + (-1) = 1$ and starting value $1 + 3 = 4$.
-
-    **Why it matters:** a layer without an activation only multiplies its inputs by weights and adds them up, so it stays "straight" (linear), however many such layers you stack. The bends a network needs must come from somewhere else: the activation functions. Swap $g$ for $\mathrm{ReLU}(x)$ ("relu of x", which is $0$ for negative $x$ and $x$ otherwise) and the sum gets a corner at $x = 0$.
-
-    **Where you'll meet it again:** the Mastery cards of this deck prove that stacked layers without activations collapse into a single layer.
+    **Why it matters:** a neural network layer without an activation function only multiplies inputs by weights and adds them up, so stacking such layers stays linear no matter how many you pile on (proven in matrix form in other notes of this deck). Every bend a network creates must come from a non-linear activation: replace $g(x)$ with $\mathrm{ReLU}(x)$ ("relu of $x$", equal to $0$ for $x < 0$ and $x$ for $x \ge 0$), and $f(x) + \mathrm{ReLU}(x)$ bends sharply at $x = 0$—slope $2$ on the left, slope $3$ on the right.

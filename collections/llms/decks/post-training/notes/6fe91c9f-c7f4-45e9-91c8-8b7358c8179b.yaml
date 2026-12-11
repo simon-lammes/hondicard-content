@@ -5,9 +5,13 @@ content:
     A *chat template* takes a conversation (a system message, a user message, the assistant's reply) and turns it into what?
   back: 'One token stream, with special tokens marking each turn and its role'
   explanation: |-
-    **In plain words:** a transformer reads one sequence, so a conversation must be flattened into one. The template writes each turn as "start marker, role name, text, end marker", one turn after another.
+    **In plain words:** a transformer only reads one flat 1D sequence of token ids, never a structured list of message objects. A chat template serialises the whole conversation into a single stream—wrapping each turn with *special tokens* and a speaker role so the model knows who wrote what and when to finish replying.
 
-    **Step by step**, in the *ChatML* style, one widely used template (line breaks are part of the text):
+    **Starting point:**
+
+    - **Special tokens:** reserved vocabulary entries with their own token ids (just like the end-of-text token from pretraining) that tokenising ordinary user text never produces.
+
+    **Putting a template together** (the widely used *ChatML* style, where line breaks are part of the stream):
 
     ```text
     <|im_start|>system
@@ -18,19 +22,14 @@ content:
     4<|im_end|>
     ```
 
-    The pieces:
+    - `<|im_start|>` and `<|im_end|>`: single reserved special tokens marking "a turn begins" and "this turn ends".
+    - `system`, `user`, `assistant`: ordinary text tokens immediately after `<|im_start|>` naming the role.
+    - Message text: ordinary tokens holding that turn's content.
 
-    - `<|im_start|>`: one special token, "a turn begins".
-    - `system`, `user`, `assistant`: ordinary tokens naming the speaker.
-    - The message text: ordinary tokens.
-    - `<|im_end|>`: one special token, "this turn is over".
+    **Step by step** (how training and chatting rely on the exact same layout):
 
-    What happens with the stream:
+    1. **Train on complete formatted conversations.** During supervised fine-tuning, the entire flattened stream is one training example; loss masking usually grades only the assistant's reply tokens *plus* its closing `<|im_end|>`, teaching the model both how to answer and when to stop.
+    2. **Open an assistant turn when prompting at inference.** In use, the app formats the system and user messages and appends `<|im_start|>assistant` followed by a newline, placing the model right where replies began in training.
+    3. **Halt generation on the end-of-turn token.** When the model predicts `<|im_end|>`, the app stops decoding and displays the reply—so the model does not keep going and invent the user's next turn.
 
-    1. In training, the whole stream is one example; the loss is usually counted on the assistant's text and its `<|im_end|>`.
-    2. In use, the app writes the stream up to `<|im_start|>assistant` and a line break, and lets the model continue.
-    3. When the model produces `<|im_end|>`, the app stops and shows the reply.
-
-    **Watch out:** every model family has its own template and special tokens. A model only behaves as trained when it is given the template it was trained with.
-
-    > 🔙 **Refresher:** a special token such as end-of-text is one vocabulary entry with its own id, never produced by tokenizing ordinary text.
+    **Watch out:** every model family defines its own chat template and special-token ids. A chat model only behaves as fine-tuned when formatted with the exact template it was trained on, which is why tokenisers ship with that template attached.

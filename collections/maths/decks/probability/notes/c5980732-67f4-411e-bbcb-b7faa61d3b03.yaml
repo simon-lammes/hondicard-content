@@ -13,23 +13,20 @@ content:
     - text: '$\dfrac{1}{64}$'
       isCorrect: false
   explanation: |-
-    **In plain words:** a coin has no memory. Each flip is *independent* of the others: what
-    happened before does not change the odds of what comes next.
+    **In plain words:** a physical coin has no memory of past flips. Because each flip is *independent* of the ones before it, conditioning on the five heads that already happened changes nothing about the sixth flip.
 
     **Step by step:**
 
-    1. The coin is fair, so every flip has $P(\text{heads}) = \frac{1}{2}$.
-    2. The five earlier flips do not touch the coin's physics.
-    3. So the sixth flip is heads with probability $\frac{1}{2}$, as always.
+    1. **Separate what already happened from what is still random.** The first five flips are in the past and fixed. Only flip $6$ has yet to be decided.
+    2. **Apply independence to the sixth flip.** Because the coin is fair and unchanged by earlier flips, knowing the past five results does not shift the chance of heads on flip $6$:\
+       $P(\text{6th is heads} \mid \text{first 5 are heads}) = P(\text{6th is heads}) = \dfrac{1}{2}$
+    3. **Reconcile this with $\frac{1}{64}$.** Before *any* flips occur, six heads in a row has probability $\left(\frac{1}{2}\right)^6 = \frac{1}{64}$, and five heads in a row has probability $\left(\frac{1}{2}\right)^5 = \frac{1}{32}$. Once those first five heads are already in the bag, only one remaining factor of $\frac{1}{2}$ separates $\frac{1}{32}$ from $\frac{1}{64}$:\
+       $\dfrac{1/64}{1/32} = \dfrac{1}{2}$
 
     **Why the others are tempting:**
 
-    - "Tails is due" is the *gambler's fallacy*: the feeling that luck must even out soon. Averages
-      do even out over many flips, but by swamping the streak, not by correcting it.
-    - "On a streak" assumes the coin remembers. A fair coin does not.
-    - $\frac{1}{64} = \left(\frac{1}{2}\right)^6$ is the chance, judged *before* any flip, of six heads
-      in a row. Five of them have already happened, so only one flip is still uncertain.
+    - **"Less than $\frac{1}{2}$, because tails is due"** is the *gambler's fallacy*—feeling that chance must actively "even out" a streak. Long-run averages do approach $\frac{1}{2}$, but by *diluting* the early streak across thousands of ordinary $50/50$ flips, not by bending the coin toward tails.
+    - **"More than $\frac{1}{2}$, because the coin is on a streak"** is the flip side (*hot-hand fallacy*): treating random runs as momentum. (Only if you *doubted* the coin was fair would five heads be evidence of bias; here we are told the coin is fair.)
+    - **"$\frac{1}{64}$"** is $\left(\frac{1}{2}\right)^6$, the probability of six heads in a row judged *before* the first flip. Five of those six hurdles have already been cleared.
 
-    **Where you'll meet it again:** words in a sentence are the opposite: they are *not*
-    independent. The words so far change the odds of the next one a lot, and that is what a
-    language model learns.
+    **Where you'll meet it again:** words in a sentence are the exact opposite of coin flips—they are strongly *dependent*. The words so far drastically change the probability of the next word, and learning those conditional shifts is what a language model does.

@@ -4,22 +4,28 @@ content:
   front: The MLP of a GPT-2 block widens each vector to 3,072 numbers. Why must its output, like attention's, still have exactly $d_{\text{model}} = 768$ numbers?
   back: 'It is added to the residual stream, which has $d_{\text{model}}$ entries'
   explanation: |-
-    **In plain words:** vectors can only be added when they have the same length. So every sublayer may compute in whatever width it likes inside, but what it hands back must match the stream. The MLP widens to have room to compute, then its second layer projects back down. Attention's 12 heads each produce 64 numbers, and an output projection $W_O$ maps their 768 numbers into the stream.
+    **In plain words:** two vectors can only be added entry by entry when they have the exact same length. Because both the MLP and attention write their outputs back onto the residual stream by addition ($\mathbf{x} + f(\mathbf{x})$), each sublayer is free to widen or split internally, but must return a vector of length $d_{\text{model}} = 768$ at its exit.
 
-    **Say it:** $4 d_{\text{model}}$ is "four d model". $W_O$ is "W O", the output projection.
+    **Starting point:**
 
-    **Step by step**, one position in GPT-2 small:
+    - **Vector addition rule:** $\mathbf{x} + \mathbf{u}$ pairs entry $1$ with entry $1$, entry $2$ with entry $2$, and so on—so $\mathbf{u}$ cannot have $3{,}072$ entries when $\mathbf{x}$ has $768$.
+    - **Multi-head attention:** splits each $d_{\text{model}}$-entry vector into $n_{\text{heads}}$ slices of size $d_k = d_{\text{model}} / n_{\text{heads}}$ ($768 / 12 = 64$ in GPT-2 small), runs attention on each head in parallel, joins the head outputs back together, and multiplies by the output projection $W_O$.
+
+    **Step by step** (how both sublayers land back on $d_{\text{model}} = 768$):
+
+    1. **The MLP widens for capacity, then narrows back.** Its first linear layer expands $768 \to 3{,}072$ ($4 d_{\text{model}}$) so the GELU activation operates on $4\times$ as many hidden units. Its second linear layer ($3{,}072 \times 768$) projects straight back to $768$ so the output can be added to the stream.
+    2. **Attention rejoins its heads and projects into the stream.** Concatenating $12$ head outputs of $64$ numbers yields $12 \cdot 64 = 768$ numbers, and multiplying by the $768 \times 768$ matrix $W_O$ mixes across heads while preserving length $768$ for the residual addition.
+
+    **Putting it together** (vector widths at one position in GPT-2 small):
 
     | Piece | Numbers out |
     | --- | --- |
-    | the stream | 768 |
-    | MLP first layer, then GELU | 3,072 |
-    | MLP second layer, added to the stream | 768 |
-    | 12 heads of 64 numbers, side by side | 768 |
-    | output projection $W_O$, added to the stream | 768 |
+    | residual stream $\mathbf{x}$ | $768$ |
+    | MLP first layer + GELU | $3{,}072$ |
+    | MLP second layer (added to stream) | $768$ |
+    | $12$ attention heads of $64$, joined side by side | $768$ |
+    | output projection $W_O$ (added to stream) | $768$ |
 
-    **Why it matters:** $d_{\text{model}}$ is the width of the bus that every block reads from and writes to. Change it and every block changes with it.
+    **Why it matters:** $d_{\text{model}}$ sets the fixed bus width shared by every block in the stack, while internal widths (like the MLP's $4\times$ expansion or each head's $d_k$) can be tuned independently without changing the stream interface.
 
-    **Watch out:** the heads together already give 768 numbers, but $W_O$ is not redundant: it mixes the heads' results before they are added, so one head's finding can land in any direction of the stream.
-
-    > 🔙 **Refresher:** multi-head attention runs several attention computations side by side on slices of $d_k = d_{\text{model}} / n_{\text{heads}}$ numbers and joins their results.
+    **Watch out:** even though joining $12$ heads of $64$ already gives $768$ numbers, $W_O$ is not redundant. Without $W_O$, head $1$ could write only into slots $0$–$63$ of the stream and head $2$ only into $64$–$127$; $W_O$ mixes all heads so any head's output can land in any direction of the residual stream.

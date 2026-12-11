@@ -4,23 +4,31 @@ content:
   front: 'A coding agent is asked to *make the failing test pass*. It has three tools: `run_tests`, `read_file` and `edit_file`. Describe the loop it runs.'
   back: 'Think, act, observe, repeated: reason about what to do, call a tool, read the result, until the task is done'
   explanation: |-
-    **In plain words:** at each turn the model writes a short thought, then a tool call; the program runs the call and appends the result, the *observation*. The model reads everything so far and starts the next turn. Interleaving reasoning with actions this way was popularised as *ReAct* (Yao et al., 2022).
+    **In plain words:** an agent solves a multi-step task by cycling through **think, act, observe**: the model reasons about what to do next, emits a tool call, and receives the tool's output back inside its prompt before choosing the following move. Interleaving explicit reasoning with tool calls in this loop was popularised as *ReAct* (Yao et al., 2022).
 
-    **Step by step:**
+    **Starting point:**
+
+    - **Stateless model, stateful prompt:** between turns, the LLM's weights do not change and hold no memory of what just happened. Everything the agent knows about earlier actions and tool outputs must live in the growing transcript fed into the prompt (and cached in its KV cache during inference).
+
+    **How each cycle of the loop works:**
+
+    1. **Think (model reasons in context).** Conditioning on the goal and every prior turn, the model writes a brief reasoning step deciding what information is missing or what action to take—using intermediate tokens much like chain-of-thought prompting.
+    2. **Act (model emits a tool call).** Immediately after reasoning, the model generates structured text calling a tool (such as `run_tests()` or `read_file("cart.py")`) and stops so the host can take over.
+    3. **Observe (host executes and appends the result).** The host program validates and runs the tool, then appends the returned output—the *observation*—to the end of the prompt. On the next forward pass, those new tokens enter the context and KV cache so the model's next thought reacts to real evidence instead of assumptions.
+    4. **Repeat until done—or capped.** The host keeps cycling until the model emits a final user-facing answer with no tool call, or hits a hard maximum-turn limit that prevents runaway runs.
+
+    **Putting it together** (making a failing test pass):
 
     | Turn | Think | Act | Observe |
     | --- | --- | --- | --- |
-    | 1 | First see what fails. | `run_tests()` | `test_total` fails: expected 30, got 3 |
-    | 2 | Look at the function. | `read_file("cart.py")` | `return sum(prices) / 10` |
-    | 3 | The division is a bug. | `edit_file("cart.py", ...)` removes `/ 10` | file saved |
-    | 4 | Check the fix. | `run_tests()` | all tests pass |
-    | 5 | Done. | none: final answer | |
+    | 1 | First see which test fails. | `run_tests()` | `test_total` fails: expected 30, got 3 |
+    | 2 | Inspect the code that computes the total. | `read_file("cart.py")` | `return sum(prices) / 10` |
+    | 3 | The division by $10$ is the bug. | `edit_file("cart.py", ...)` removes `/ 10` | file saved |
+    | 4 | Verify that the fix passes. | `run_tests()` | all tests pass |
+    | 5 | Verified; report the result. | none (final answer) | — |
 
-    1. Turn 2 exists only because turn 1's observation pointed at `cart.py`.
-    2. Turn 4 checks the work, instead of trusting it.
+    Notice that turn 2 only knows to open `cart.py` because of turn 1's observation, and turn 4 checks the fix rather than assuming the edit worked.
 
-    **Why it matters:** observations ground the model in facts it could not know in advance. The loop needs a stop rule: the model's final answer, plus a limit on the number of turns in case it never gets there.
+    **Why it matters:** observations anchor each decision in live facts the model could not know ahead of time—essential for debugging, exploration, and verification.
 
-    **Watch out:** every observation enters the context, so long loops fill the context window, and every observation is a door for text the agent did not choose.
-
-    > 🔙 **Refresher:** a tool call is text the model generates; the program executes it and returns the result as more context.
+    **Watch out:** three failure modes grow with the loop. Every observation stays in the prompt, filling the context window and growing KV-cache memory; without a turn cap, a stuck model can repeat the same failing action in an **infinite loop**; and every observation from an external file, test output, or web page is a channel through which untrusted text can enter the prompt.

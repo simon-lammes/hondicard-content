@@ -3,27 +3,28 @@ type: cloze
 content:
   text: 'The cosine similarity of two non-zero vectors $\mathbf{a}$ and $\mathbf{b}$ is {{c1::$\dfrac{\mathbf{a} \cdot \mathbf{b} }{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$}}, always a number between {{c2::$-1$ and $1$}}.'
   explanation: |-
-    **In plain words:** the dot product mixes two things, the lengths and the agreement of the
-    directions. Dividing by both lengths cancels them, and only the agreement is left: $\cos\theta$.
+    **In plain words:** the dot product mixes arrow lengths with directional agreement. Dividing the dot product by both lengths cancels the lengths out completely, leaving pure directional agreement—$\cos\theta$—which is always trapped between $-1$ and $1$.
 
-    **Say it:** "a dot b over the norm of a times the norm of b".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Geometric dot product:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$, where $\lVert \mathbf{a} \rVert$ ("the norm of $\mathbf{a}$") and $\lVert \mathbf{b} \rVert$ are the two lengths and $\theta$ is the angle between the arrows.
+    - **Range of $\cos\theta$:** $\cos\theta$ is the shadow cast by a length-$1$ arrow along the other direction—ranging from $+1$ (same direction, $0°$), through $0$ (right angle, $90°$), to $-1$ (opposite direction, $180°$).
 
-    - $\mathbf{a} \cdot \mathbf{b}$: the dot product, multiply matching entries and add.
-    - $\lVert \mathbf{a} \rVert$, $\lVert \mathbf{b} \rVert$: the two lengths.
-    - The result is $\cos\theta$, where $\theta$ is the angle between the arrows.
+    **Step by step:**
 
-    **Step by step**, with $\mathbf{a} = (3, 4)$ and $\mathbf{b} = (4, 3)$:
+    1. **Start from the geometric dot-product formula.** This equation links the coordinate dot product to lengths and angle:\
+       $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$
+    2. **Divide both sides by $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert$ (gap 1).** Because both vectors are non-zero, both lengths are strictly positive, so dividing by their product safely isolates $\cos\theta$:\
+       $\cos\theta = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$
+    3. **Read off the range from $\cos\theta$ (gap 2).** A length-$1$ arrow can never cast a shadow longer than $1$ forward or $-1$ backward, so cosine similarity always satisfies:\
+       $-1 \le \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} \le 1$
 
-    1. Dot product: $3 \cdot 4 + 4 \cdot 3 = 12 + 12 = 24$.
-    2. Lengths: $\sqrt{9 + 16} = 5$ for both.
-    3. Cosine similarity: $\dfrac{24}{5 \cdot 5} = \dfrac{24}{25} = 0.96$. Nearly the same direction.
+    Notice too that $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \left(\dfrac{\mathbf{a}}{\lVert \mathbf{a} \rVert}\right) \cdot \left(\dfrac{\mathbf{b}}{\lVert \mathbf{b} \rVert}\right) = \hat{\mathbf{a}} \cdot \hat{\mathbf{b}}$: cosine similarity is the dot product after normalising both vectors to unit length.
 
-    $1$ means the same direction, $0$ unrelated, $-1$ opposite.
+    **Putting it together** with $\mathbf{a} = (3, 4)$ and $\mathbf{b} = (4, 3)$:
 
-    **Where you'll meet it again:** retrieval systems embed a question and many documents, then fetch
-    the documents with the highest cosine similarity to the question.
+    - Dot product: $3 \cdot 4 + 4 \cdot 3 = 12 + 12 = 24$.
+    - Lengths: $\lVert \mathbf{a} \rVert = \sqrt{3^2 + 4^2} = 5$ and $\lVert \mathbf{b} \rVert = \sqrt{4^2 + 3^2} = 5$.
+    - Cosine similarity: $\dfrac{24}{5 \cdot 5} = \dfrac{24}{25} = 0.96$—very close to $1$, meaning the arrows point nearly the same way (about $16.26°$ apart).
 
-    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$,
-    > so dividing by the two lengths leaves $\cos\theta$.
+    **Where you'll meet it again:** retrieval systems embed a user's question and a library of documents as vectors, then fetch the documents with the highest cosine similarity to the question.

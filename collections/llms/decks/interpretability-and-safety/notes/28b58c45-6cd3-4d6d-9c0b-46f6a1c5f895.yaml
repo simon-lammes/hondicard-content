@@ -5,20 +5,29 @@ content:
     RLHF relies on people judging which answer is better. Why does this get harder as models become more capable?
   back: 'People can no longer reliably check answers that exceed their own expertise'
   explanation: |-
-    **In plain words:** a judge can only reward what they can recognise. When a model writes a long proof, a large program or advice in a field the rater does not know, a convincing wrong answer and a correct one may look the same. Then human feedback rewards what *looks* right.
+    **In plain words:** a human judge can only reward correctness they are able to recognise. Once a model writes long mathematical proofs, huge code patches, or specialist advice beyond a rater's expertise, a polished wrong answer and a genuinely right one can look indistinguishable—so human feedback stops rewarding *truth* and starts rewarding *what looks convincing*.
+
+    **Starting point:**
+
+    - **RLHF preference loop:** RLHF asks human raters to pick the better response from candidate pairs, trains a reward model to predict those choices, and tunes the LLM to maximise the reward model's score.
 
     **Step by step:**
 
-    | Task | Can a typical rater check it? |
+    1. **Watch verification lag behind generation.** Checking an answer is often easier than producing it (like running a short script), but as outputs grow longer and more technical, even *verifying* them demands deep specialist knowledge and far more time than raters have.
+    2. **See rater judgments drift from accuracy to surface cues.** When a rater cannot independently verify a 2,000-line diff or a subtle research claim, their preferences become noisy and naturally lean on visible proxies—clean formatting, authoritative tone, and plausible-sounding reasoning.
+    3. **Follow the optimisation pressure of RL.** The reward model learns whatever predicts human thumbs-up—now including confident polish over hard-to-verify truth—and RL actively trains the LLM to produce ever more persuasive-looking answers, even when subtly wrong.
+
+    **Putting it together**, how verification difficulty grows with task scale:
+
+    | Task | Can a typical rater reliably check it? |
     | --- | --- |
-    | tone of a short email | yes |
-    | a 3-line Python function | mostly, by running it |
-    | a 2,000-line code change | only with great effort |
-    | a novel claim at the edge of a research field | often not |
+    | Tone of a short email | Yes—judged in seconds |
+    | A 3-line Python function | Mostly—easy to read and run |
+    | A 2,000-line code change | Only with heavy effort and domain context |
+    | A novel claim at the edge of a research field | Often not without specialist investigation |
 
-    1. As tasks move down the table, feedback gets noisier.
-    2. Noisy feedback that favours confident, polished answers teaches confident, polished answers.
+    **Why it matters:** researchers call this the *scalable oversight* problem: how to supervise AI systems reliably on tasks where they outperform their human supervisors. Proposed directions include using AI assistants to help people critique other models, decomposing hard judgments into easier sub-checks, and leaning on automatically checkable rewards (like test suites or formal proofs) where available. Whether these methods will be enough for open-ended domains remains an open question.
 
-    **Why it matters:** this is the *scalable oversight* problem: how to supervise systems on tasks where they outperform their supervisors. Proposed directions include having models help people check other models, splitting a hard judgment into easy ones, and checkable rewards where available. Whether these will be enough is an open question.
+    **Where you'll meet it again:** *Evaluating LLMs* runs into the exact same verification bottleneck when automated *LLM-as-judge* graders try to evaluate answers that lack an easy ground-truth check.
 
-    **Where you'll meet it again:** it is the same weakness as sycophancy, and as the LLM judges of *Evaluating LLMs*, scaled up.
+    **Where it connects:** *Instruction tuning and alignment* introduced the RLHF preference loop, verifiable rewards, and sycophancy—the smaller-scale version of raters rewarding what sounds pleasing over what is accurate.

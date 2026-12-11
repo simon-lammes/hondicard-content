@@ -6,18 +6,23 @@ content:
     What does a *language model* assign to any piece of text?
   back: 'A probability'
   explanation: |-
-    **In plain words:** a language model is a probability distribution over texts. Given any text, it says how likely that text is in the kind of language it has learned. Fluent, sensible text gets more probability than odd text, and odd text more than word salad.
+    **In plain words:** a language model is a probability distribution over entire pieces of text. Feed it any sequence of words or tokens, and it outputs a number between $0$ and $1$ saying how likely that text is in the kind of language it learned from.
 
-    **Step by step**, three texts a good model of English would rank like this:
+    **How the probabilities behave:**
 
-    | Text | Probability |
-    | --- | --- |
-    | "The cat sat on the mat." | highest |
-    | "The mat sat on the cat." | lower: grammatical, but odd |
-    | "mat the on sat cat The" | far lower: not English |
+    - Because a language model defines a probability distribution over all possible texts, every text gets a non-negative probability and all of them sum to $1$.
+    - That fixed budget of $1$ forces a trade-off: assigning higher probability to fluent, sensible sentences leaves less probability for awkward or garbled ones.
 
-    **Why it exists:** one number per text does several jobs. It ranks candidate sentences, which speech recognition and spelling correction need. It measures how well a model fits real language. And sampling from it generates new text.
+    **Putting it together** (how a good model of English ranks three texts):
 
-    **Where you'll meet it again:** an LLM is a language model. Everything it does, answering questions included, comes down to producing likely continuations of a text.
+    | Text | Relative probability | Why |
+    | --- | --- | --- |
+    | "The cat sat on the mat." | highest | grammatical and everyday meaning |
+    | "The mat sat on the cat." | lower | grammatical, but an odd situation |
+    | "mat the on sat cat The" | far lower | not valid English word order |
 
-    **Watch out:** "likely" means likely in the kind of text the model learned from, not true. A common misconception can be a very probable sentence.
+    **Why it exists:** one probability per text powers three different jobs at once—ranking competing candidates (as in speech recognition or spelling correction), measuring how well a model fits real language via surprise, and generating new text by sampling likely continuations.
+
+    **Where you'll meet it again:** an LLM is a language model. Answering a question, translating, or writing code all come down to giving high probability to useful continuations of the prompt.
+
+    **Watch out:** "likely" means likely in the text the model learned from, not factually true. A widely repeated myth or fluent falsehood can still receive a high probability.

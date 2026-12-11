@@ -4,31 +4,30 @@ content:
   front: The causal mask lets each of the 4 positions of an input attend to itself and to every earlier position. How many (query, key) pairs does it allow?
   back: '$10$'
   explanation: |-
-    **In plain words:** position 1 may see 1 position, position 2 may see 2, and so on. The allowed pairs fill the lower-left triangle of the table of all pairs, diagonal included.
+    **In plain words:** in an $n \times n$ grid of all `(query, key)` pairs, the causal mask allows every cell on or below the main diagonal—the lower-left triangle—because query $i$ may attend only to keys $j \le i$.
 
-    **Say it:** $\frac{n(n+1)}{2}$ is "n times n plus one, over two". $-\infty$ is "minus infinity".
+    **Step by step:**
 
-    **Step by step**, rows are queries, columns keys; "no" marks a masked pair:
+    1. **Count allowed keys row by row.** Query $1$ may see only key $1$ ($1$ pair); query $2$ sees keys $1$ and $2$ ($2$ pairs); query $3$ sees keys $1, 2, 3$ ($3$ pairs); and query $4$ sees all $4$ keys ($4$ pairs).
+    2. **Sum the row counts.** Adding all four rows gives:\
+       $1 + 2 + 3 + 4 = 10$
+    3. **Generalise to any length $n$.** Pairing terms from opposite ends ($1 + n$, $2 + (n - 1)$, and so on) makes $n/2$ pairs that each equal $n + 1$, yielding the triangular-number formula (for $n = 4$, $\frac{4 \cdot 5}{2} = 10$ out of $4^2 = 16$ pairs):\
+       $\dfrac{n(n + 1)}{2}$
 
-    | Query | Key 1 | Key 2 | Key 3 | Key 4 | Allowed |
+    | Query | Key $1$ | Key $2$ | Key $3$ | Key $4$ | Allowed |
     | --- | --- | --- | --- | --- | --- |
-    | 1 | yes | no | no | no | 1 |
-    | 2 | yes | yes | no | no | 2 |
-    | 3 | yes | yes | yes | no | 3 |
-    | 4 | yes | yes | yes | yes | 4 |
+    | $1$ | yes | no | no | no | $1$ |
+    | $2$ | yes | yes | no | no | $2$ |
+    | $3$ | yes | yes | yes | no | $3$ |
+    | $4$ | yes | yes | yes | yes | $4$ |
 
-    In all $1 + 2 + 3 + 4 = 10 = \frac{4 \cdot 5}{2}$ of the 16 pairs.
+    **Putting it together** (how the mask acts on query $2$ when raw attention scores are $(2, 1, 5, 3)$; rounded to three decimals):
 
-    How the mask acts on row 2, with raw scores $(2, 1, 5, 3)$ (rounded to two decimals):
+    - Softmax turns raw scores $s_j$ into attention weights $w_j = e^{s_j} / \sum_k e^{s_k}$.
+    - Masking future keys $3$ and $4$ sets their scores to $-\infty$, giving $(2, 1, -\infty, -\infty)$.
+    - Exponentiating turns $e^{-\infty}$ into exact $0$, giving $(e^2, e^1, 0, 0) \approx (7.389, 2.718, 0, 0)$.
+    - Dividing by their sum $7.389 + 2.718 = 10.107$ gives weights $(0.731, 0.269, 0, 0)$—even though future key $3$ had the highest raw score ($5$), its weight is forced to exact $0$.
 
-    1. Masked scores: $(2, 1, -\infty, -\infty)$.
-    2. Exponentials: $(7.39, 2.72, 0, 0)$.
-    3. Weights, divided by their sum $10.11$: $(0.73, 0.27, 0, 0)$.
+    **Why it matters:** restricting attention to this lower triangle guarantees that every position depends solely on its prefix, allowing one forward pass to train on all $n$ positions honestly.
 
-    The high score 5 of key 3 never counts: it is in the future.
-
-    **Why it matters:** each position's output depends only on its prefix, which makes every position of a training text an honest prediction.
-
-    **Watch out:** the mask has no parameters. It is the same fixed triangle in every head of every block.
-
-    > 🔙 **Refresher:** softmax gives weights $e^{s_j} / \sum_k e^{s_k}$, and $e^{-\infty} = 0$.
+    **Watch out:** the causal mask has zero learned parameters—it is the same fixed lower-triangular pattern in every head of every block.

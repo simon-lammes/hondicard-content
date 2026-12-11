@@ -6,28 +6,26 @@ content:
     $\mathbf{x} = (1, 2)$. What probability does it give the positive class?
   back: '$\approx 0.62$'
   explanation: |-
-    **In plain words:** logistic regression is a linear model followed by a sigmoid. The linear
-    part computes a score; the sigmoid turns the score into the probability of "yes".
+    **In plain words:** logistic regression is a two-stage pipeline—first a linear model computes one raw score (logit) from the input, and then the sigmoid function squashes that score into the probability of the positive ("yes") class.
 
-    **Say it:** $P(y = 1 \mid \mathbf{x}) = \sigma(\mathbf{w} \cdot \mathbf{x} + b)$ is "the
-    probability that y is one given x equals sigma of w dot x plus b".
+    **Starting point:**
 
-    **Step by step:**
+    - **Logistic regression formula:** $P(y = 1 \mid \mathbf{x}) = \sigma(\mathbf{w} \cdot \mathbf{x} + b)$, read "the probability that $y$ equals $1$ given $\mathbf{x}$ equals sigma of $\mathbf{w}$ dot $\mathbf{x}$ plus $b$".
+    - **Dot product and sigmoid:** $\mathbf{w} \cdot \mathbf{x}$ multiplies matching entries and adds them up, and $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ maps any real score $z$ into $(0, 1)$, sending $0$ to $0.5$.
 
-    1. Score: $z = \mathbf{w} \cdot \mathbf{x} + b = 2 \cdot 1 + (-1) \cdot 2 + 0.5 = 0.5$.
-    2. $e^{-0.5} \approx 0.61$.
-    3. $\sigma(0.5) = \frac{1}{1 + 0.61} = \frac{1}{1.61} \approx 0.62$.
+    **Step by step** (using three decimals for intermediate values):
 
-    So it says "yes" with probability $0.62$ and "no" with $0.38$.
+    1. **Compute the linear score $z = \mathbf{w} \cdot \mathbf{x} + b$.** Multiply matching entries of $\mathbf{w} = (2, -1)$ and $\mathbf{x} = (1, 2)$, sum them, and add the bias $b = 0.5$:\
+       $z = 2 \cdot 1 + (-1) \cdot 2 + 0.5 = 2 - 2 + 0.5 = 0.5$
+    2. **Evaluate $e^{-z}$.** Since $z = 0.5$, we need $e^{-0.5} = \frac{1}{\sqrt{e}}$ (with $e \approx 2.718$):\
+       $e^{-0.5} \approx 0.607$
+    3. **Apply the sigmoid to convert $z$ into a probability.** Plug $e^{-0.5} \approx 0.607$ into $\dfrac{1}{1 + e^{-z}}$:\
+       $\sigma(0.5) = \dfrac{1}{1 + e^{-0.5}} \approx \dfrac{1}{1 + 0.607} = \dfrac{1}{1.607} \approx 0.622 \approx 0.62$
 
-    **Why it exists:** spam or not, sick or healthy, click or not: many questions have two
-    answers. Logistic regression gives a probability rather than a bare verdict, and it is trained
-    with cross-entropy.
+    Because the score $z = 0.5$ is modestly positive, the model leans slightly above $0.5$: probability $\approx 0.62$ for the positive class ("yes") and $1 - 0.62 = 0.38$ for the negative class ("no").
 
-    **Where you'll meet it again:** softmax regression, its many-class version, is the last layer
-    of every LLM.
+    **Why it exists:** many real problems are binary—spam or not, click or not, sick or healthy. Logistic regression outputs a calibrated probability rather than a bare verdict, and trains cleanly with cross-entropy.
 
-    **Watch out:** despite its name it classifies. The name is historical: the linear part
-    "regresses" a number, the score, which is then read through the sigmoid.
+    **Watch out:** despite the word *regression* in its name, logistic regression is a *classifier*. Historically, the name reflects that its linear core "regresses" an unbounded real number (the log-odds score) before the sigmoid converts it to a class probability.
 
-    > 🔙 **Refresher:** $\sigma(z) = \frac{1}{1 + e^{-z}}$ squashes any number into the range 0 to 1.
+    **Where you'll meet it again:** softmax regression—the many-class generalisation of logistic regression—is the last layer of every LLM.

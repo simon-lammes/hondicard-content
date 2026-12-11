@@ -4,27 +4,21 @@ content:
   front: In machine learning, what is a *hyperparameter*?
   back: 'A setting you choose before training, which training does not learn'
   explanation: |-
-    **In plain words:** parameters are the numbers gradient descent adjusts. Hyperparameters are
-    the choices *you* make around that process: how big the model is, how big the steps are, how
-    long to train.
+    **In plain words:** **parameters** are the numbers gradient descent adjusts inside the model; **hyperparameters** are the outer settings *you* choose around that training run—how big the model is, how large its steps are, and how long it trains.
 
-    **Step by step**, for a model $\hat{y} = w x + b$ ("y hat equals w x plus b") trained by
-    gradient descent:
+    **Why hyperparameters live outside gradient descent:**
 
-    | Number | Kind | Set by |
+    - **Parameters are learned automatically from the training loss.** Gradient descent differentiates the loss with respect to weights and biases and updates them step by step.
+    - **Hyperparameters define the setup *before* (or around) training.** Settings such as model size, the learning rate $\eta$ ("eta", which scales each gradient step), the batch size (how many examples each step averages over), and the number of steps control *how* learning runs rather than being ordinary weights updated inside a single run.
+    - **Training loss cannot safely choose capacity hyperparameters.** A bigger model or longer run can almost always push training loss lower by memorising, so picking hyperparameters by training loss would blindly favour overfitting. Instead, you compare settings on the **validation set**.
+
+    **Putting it together** (a model $\hat{y} = wx + b$, where $\hat{y}$ is the prediction, trained by gradient descent):
+
+    | Setting | Kind | Set by |
     | --- | --- | --- |
     | $w$ and $b$ | parameter | gradient descent |
     | learning rate $\eta = 0.01$ | hyperparameter | you |
     | number of steps, 1,000 | hyperparameter | you |
     | batch size, 32 | hyperparameter | you |
 
-    **Why it exists:** many choices cannot be made by minimising the training loss. A bigger model
-    can usually fit its training data more closely, so the training loss would nearly always vote
-    for the biggest one. Such choices are made by comparing scores on the validation set instead.
-
-    **Where you'll meet it again:** for LLMs, a training run is too expensive to try many settings
-    at full size. The deck *Scaling laws* shows how model size and amount of data are chosen for a
-    given budget.
-
-    > 🔙 **Refresher:** the learning rate $\eta$ ("eta") sets the step size of gradient descent;
-    > the batch size is how many examples each step averages over.
+    **Where you'll meet it again:** a full LLM training run is far too expensive to repeat across dozens of hyperparameter settings. The deck *Scaling laws* shows how teams choose model size and dataset size for a fixed compute budget using cheaper small-scale experiments.

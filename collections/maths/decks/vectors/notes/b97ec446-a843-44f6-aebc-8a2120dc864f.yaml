@@ -15,12 +15,9 @@ content:
     - text: You cannot tell without knowing what the dishes are
       isCorrect: false
   explanation: |-
-    **In plain words:** a *vector* is an ordered list of numbers, each describing one feature of a
-    thing. Once things are lists of numbers, "alike" becomes "the numbers are close".
+    **In plain words:** a **vector** is an ordered list of numbers, where each slot—called an **entry**—records one feature of an object. Once dishes are written as lists of numbers like $(8, 1)$, asking "which dishes are most alike?" becomes "which lists have nearby numbers in every slot?"
 
-    **Say it:** $(8, 1)$ is "the vector eight, one". Each number in it is an *entry*.
-
-    **Step by step:** compare feature by feature.
+    **Comparing feature by feature:** match sweetness (first entry) with sweetness and spiciness (second entry) with spiciness for each pair:
 
     | Pair | Sweetness gap | Spiciness gap |
     | --- | --- | --- |
@@ -28,15 +25,16 @@ content:
     | A and C | $8 - 1 = 7$ | $9 - 1 = 8$ |
     | B and C | $7 - 1 = 6$ | $9 - 2 = 7$ |
 
-    A and B differ by 1 in each feature, so they are the closest pair.
+    A and B differ by just $1$ point on both scales—both are sweet and mild—whereas C sits at the opposite corner (barely sweet, very spicy), so **A and B** are by far the closest pair.
 
-    "You cannot tell" is tempting, but that is the point of describing things by numbers: you can
-    compare them without knowing anything else about them.
+    **Why the others are tempting:**
 
-    **Why it exists:** a computer cannot compare "a mild dessert" with "a fiery curry", but it can
-    compare lists of numbers.
+    - **A and C:** both vectors contain one high number and one low number on the same $0$–$10$ scale, so they can look superficially similar if you forget that *position* decides which feature a number describes. In $(8, 1)$ the high number is sweetness, while in $(1, 9)$ it is spiciness—they are $7$ and $8$ points apart.
+    - **B and C:** B sits $1$ point closer to C than A does (gaps of $6$ and $7$ instead of $7$ and $8$), but those differences are still huge next to the $1$-point gaps between A and B.
+    - **You cannot tell without knowing what the dishes are:** asking for the dish names feels cautious, yet turning objects into feature vectors exists precisely so you can compare them mathematically from the numbers alone—whether $(8, 1)$ turns out to be cake or ice cream.
 
-    **Where you'll meet it again:** an LLM turns every piece of text into a vector of hundreds of
-    numbers, its *embedding*. Nobody chooses those features by hand: training finds them.
+    **Why it exists:** a computer cannot taste a mild dessert or a fiery curry, but it can subtract and compare lists of numbers. Turning real-world objects into vectors is the starting point for almost all machine learning.
 
-    **Watch out:** the order matters. $(8, 1)$ is sweet and mild; $(1, 8)$ is the opposite dish.
+    **Watch out:** position order matters. $(8, 1)$ is sweet and mild; swapping the two entries to $(1, 8)$ describes a completely different dish—barely sweet and very spicy.
+
+    **Where you'll meet it again:** an LLM turns every token of text into a vector of hundreds or thousands of numbers called its **embedding**. Nobody invents those features by hand—training learns whichever coordinates best help the model predict the next token.

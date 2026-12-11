@@ -5,17 +5,21 @@ content:
   front: To fine-tune an LLM, LoRA trains a small add-on next to each chosen weight matrix and leaves the original weights frozen. Why can such a small add-on be enough?
   back: 'Fine-tuning changes a pretrained model only a little, and that change can be described with far fewer numbers'
   explanation: |-
-    **In plain words:** pretraining already gave the model language and knowledge. Fine-tuning for a task, a style or a format adjusts it rather than rebuilding it. LoRA (*low-rank adaptation*) bets that this adjustment has a simple structure, so it learns the change in a compact form instead of rewriting billions of weights.
+    **In plain words:** pretraining already packed language, grammar, and world knowledge into the base weights. *Fine-tuning*—adapting that pretrained model on a smaller dataset for a specific task, style, or output format—only nudges its behaviour rather than rebuilding it from scratch. LoRA (*low-rank adaptation*, Hu et al., 2021) bets that this nudge lives in a tiny handful of directions, so a compact add-on can express it without modifying billions of original weights.
 
-    **Step by step**, one $4{,}096 \times 4{,}096$ weight matrix:
+    **Why a compact update captures most of the adjustment:**
 
-    | Approach | Trainable numbers |
-    | --- | --- |
-    | full fine-tuning | $16{,}777{,}216$ |
-    | LoRA with rank 8 | $65{,}536$ |
+    1. **Compare full fine-tuning with a structured change.** Changing every entry of a $d \times d$ weight matrix $W$ independently requires learning $d^2$ new numbers (an arbitrary update matrix $\Delta W$).
+    2. **Restrict $\Delta W$ to a low-rank bottleneck.** Empirical studies found that task-specific weight updates have low *intrinsic rank*: instead of needing all $d$ independent directions, the adjustment lies close to a small $r$-dimensional subspace (for example $r = 8$ or $16$). Writing $\Delta W = BA$ as the product of a $d \times r$ matrix and an $r \times d$ matrix captures any rank-$r$ change using only $2dr$ trainable numbers instead of $d^2$.
+    3. **Freeze $W$ so training memory collapses.** Because the pretrained matrix $W$ never updates, it needs no gradients and no optimizer state (such as Adam's running averages)—only the tiny add-on matrices $B$ and $A$ pay training memory.
 
-    The core of this deck shows where 65,536 comes from.
+    **Putting it together** (one $4{,}096 \times 4{,}096$ weight matrix with LoRA rank $r = 8$):
 
-    **Why it exists:** full fine-tuning needs gradients and optimizer state for every weight, which takes many times the memory of the model itself, and produces a full copy of the model per task. Hu et al. (2021) introduced LoRA to avoid both.
+    | Approach | Formula | Trainable numbers |
+    | --- | --- | --- |
+    | Full fine-tuning | $d^2 = 4{,}096^2$ | $16{,}777{,}216$ |
+    | LoRA (rank $r = 8$) | $2dr = 2 \cdot 4{,}096 \cdot 8$ | $65{,}536$ ($\approx 0.39\%$) |
 
-    **Watch out:** "a small change suffices" is an empirical finding that holds well for adapting style and tasks. Teaching a model large amounts of new knowledge may need more than a low-rank change.
+    **Why it exists:** full fine-tuning demands several times the model's weight memory for gradients and optimizer states and produces a multi-gigabyte copy of the entire model for every task. LoRA cuts trainable parameters below $1\%$ and produces tiny, megabyte-sized adapters that can be swapped on top of one shared base model—or merged directly back into $W$ for zero extra inference cost.
+
+    **Watch out:** "a low-rank nudge suffices" is an empirical finding that works very well for adapting style, format, and domain tasks. Teaching a model vast amounts of brand-new factual knowledge or a new language can exceed what a tiny low-rank adapter can hold, pushing practitioners toward higher rank or full fine-tuning.

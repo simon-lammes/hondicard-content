@@ -14,21 +14,23 @@ content:
     - text: It changes the model's weights so that *Dursley* becomes more likely from now on
       isCorrect: false
   explanation: |-
-    **In plain words:** the rule is "find where the current token appeared before, and predict what came next that time": *A B … A* gives *B*. It takes two heads in different layers working together.
+    **In plain words:** an induction head implements an in-context lookup rule—"find where the current token appeared earlier, and predict whatever came *immediately after* it" (*A B … A* $\to$ *B*). It pulls this off by composing two attention heads across two layers through the shared residual stream.
+
+    **Starting point:**
+
+    - **How an attention head routes information:** from *Attention*, each token position forms a **query** vector $\mathbf{q}$ ("what am I looking for?") and a **key** vector $\mathbf{k}$ ("what do I advertise?"). A large dot product $\mathbf{q} \cdot \mathbf{k}$ gives a high attention weight, copying that earlier position's **value** vector $\mathbf{v}$ into the current position's residual stream.
 
     **Step by step:**
 
-    1. A *previous-token head* adds to the vector at *Dursley* the information "my previous token was *Mrs*".
-    2. At the second *Mrs*, the induction head's query asks for "a position whose previous token was *Mrs*".
-    3. That matches the key at *Dursley*, so its value, carrying *Dursley*, is copied to the current position.
-    4. The output layer then gives *Dursley* a high logit.
-
-    **Why it matters:** Olsson et al. (2022) presented evidence that heads like these are an important part of in-context learning: copying and completing patterns from earlier in the context.
+    1. **Tag *Dursley* with its predecessor (earlier layer).** A *previous-token head* attends one step back, writing the information "the token immediately before me was *Mrs*" into the residual-stream vector at position *Dursley*.
+    2. **Build a key that advertises that predecessor (later layer).** In a later layer, the induction head projects each position's residual stream into keys, so the key at *Dursley* now encodes "preceded by *Mrs*".
+    3. **Query from the second *Mrs* and match *Dursley*'s key.** At the current token *Mrs*, the induction head produces a query asking for "a position preceded by *Mrs*". That query aligns with *Dursley*'s key rather than the earlier *Mrs*'s key.
+    4. **Copy *Dursley*'s value to boost its output logit.** Because attention weights concentrate on position *Dursley*, the head copies *Dursley*'s value vector into the current position's residual stream, pushing the output layer to give *Dursley* a high next-token logit.
 
     **Why the others are tempting:**
 
-    - Attending to *Mrs* itself would copy *Mrs*, not what follows it.
-    - The mechanism needs no stored knowledge: it works for names never seen in training.
-    - Attention never changes weights; everything happens within one forward pass.
+    - **It attends to the earlier *Mrs* itself, because the query matches the identical token best:** matching the earlier *Mrs* is the natural first guess because both positions contain the exact same word. Yet attending to *Mrs* retrieves *Mrs*'s own value (predicting *Mrs* again), not what *followed* it—moving the match target onto *Dursley* is why two layers must work together.
+    - **It looks up *Dursley* in the weights, where the model stored the name during pretraining:** for a famous fictional name like *Mrs Dursley*, memorised pretraining facts might also contribute. An induction head, however, needs no stored knowledge—it copies *B* from *A B … A* even for newly invented nonsense tokens never seen in training.
+    - **It changes the model's weights so that *Dursley* becomes more likely from now on:** "in-context learning" can sound like fast parameter updating, but attention never edits weights $\theta$. Everything happens through activations in a single forward pass and disappears as soon as the prompt ends.
 
-    > 🔙 **Refresher:** in attention, a query is scored against every key, and the weighted values are added to the position doing the looking.
+    **Why it matters:** Olsson et al. (2022) presented evidence that induction heads—along with more abstract heads that match general patterns rather than exact tokens—are a key mechanistic driver of in-context learning, helping explain how a frozen transformer adapts to patterns in its prompt.

@@ -20,32 +20,35 @@ content:
     - text: The test set is too small to be useful
       isCorrect: false
   explanation: |-
-    **In plain words:** a test set must look like the data the model will meet, which here is a
-    mix of normal mail and spam. Cutting a *sorted* list puts all of one kind at the end.
+    **In plain words:** a test set must reflect the real mix of inputs the model will meet (here, 60 % normal mail and 40 % spam). Slicing a *sorted* list at index `8000` places the cut well past all 6,000 normal emails, leaving the test set with 100 % spam—so it cannot measure performance on normal emails at all.
 
-    **Step by step:**
+    **Step by step**, tracing where the cut lands:
 
-    | Part | Normal emails | Spam |
-    | --- | --- | --- |
-    | `train`, the first 8,000 | 6,000 | 2,000 |
-    | `test`, the last 2,000 | 0 | 2,000 |
+    1. **Locate the two blocks in `emails`.** Because the list is sorted by label, positions `0` through `5999` hold all 6,000 normal emails, and positions `6000` through `9999` hold all 4,000 spam emails.
+    2. **Check `train = emails[:8000]` (the first 8,000 items).** Positions `0` through `7999` take all 6,000 normal emails plus the first 2,000 spam emails—a 75 % / 25 % split, already skewed away from the true 60 % / 40 % mix.
+    3. **Check `test = emails[8000:]` (from position `8000` to the end).** Positions `8000` through `9999` fall entirely inside the spam block: 0 normal emails and 2,000 spam emails.
+    4. **See why the test score becomes meaningless.** A broken model that blindly predicts *spam* for every email scores 100 % on this test set, even though it throws away every single normal email in real use.
 
-    A broken model that calls *every* email spam scores 100 % on this test set.
+    **Summary of the broken split:**
 
-    The fix is to shuffle before cutting:
+    | Split | Normal emails | Spam | Share of spam |
+    | --- | --- | --- | --- |
+    | `train` (first 8,000) | 6,000 | 2,000 | 25 % |
+    | `test` (last 2,000) | 0 | 2,000 | 100 % |
+
+    **The fix:** shuffle the list (with a fixed seed for reproducibility) *before* slicing so both splits draw from the same 60 % / 40 % mix:
 
     ```python
     import random
     random.seed(0)          # the same shuffle every run
-    random.shuffle(emails)  # mix the order in place
+    random.shuffle(emails)  # mix normal and spam emails in place
     train, test = emails[:8000], emails[8000:]
     ```
 
-    **Watch out:** for data ordered in time, such as prices, a random shuffle can leak the future
-    into training. There the test set should be the most recent data.
-
     **Why the others are tempting:**
 
-    - "80/20 is standard": the proportions are fine; *which* emails land where is not.
-    - "No spam in training": it has 2,000. The problem is the test side.
-    - "Too small": 2,000 examples is plenty, if they are representative.
+    - **Nothing, an 80/20 split is standard:** the *proportions* (8,000 / 2,000) are fine, but *which* examples land in each split matters just as much—cutting sorted data breaks the requirement that train and test come from the same distribution.
+    - **The training set contains no spam:** `train` covers indices `0` through `7999`, which already includes 2,000 spam emails (`6000` through `7999`). The missing class is normal email on the *test* side.
+    - **The test set is too small to be useful:** 2,000 emails is plenty to estimate accuracy reliably, *provided* those 2,000 emails represent both classes.
+
+    **Watch out:** random shuffling is the right default for independent examples, but *not* for data ordered in time (such as stock prices or news), where shuffling leaks future information into training. For time-ordered data, reserve the most recent period as the test set.

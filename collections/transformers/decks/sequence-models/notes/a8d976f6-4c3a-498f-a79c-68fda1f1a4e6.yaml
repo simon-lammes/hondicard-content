@@ -14,18 +14,16 @@ content:
     - text: 'Without attention, quality drops for *short* sentences, which leave the context vector half empty'
       isCorrect: false
   explanation: |-
-    **In plain words:** without attention, every source sentence must fit into one vector of the same size, and long ones do not fit well. With attention, the decoder reads back whichever source states it needs, so nothing has to be squeezed. Early studies of neural translation reported exactly this pattern.
+    **In plain words:** without attention, every source sentence—whether $10$ words or $60$—must be squeezed through one vector of the same fixed size, so longer sentences lose crucial details. With attention, the decoder can look back directly at every encoder state on every output step, so the information available to it grows with the sentence.
 
     **Step by step:**
 
-    1. Without attention, a 10-word and a 60-word sentence both become one vector of, say, 1,000 numbers.
-    2. With attention, the 60-word sentence leaves 60 encoder states for the decoder to consult, one per word.
-    3. So the information available to the decoder grows with the sentence, instead of staying fixed.
+    1. **Trace the plain encoder–decoder on short vs long sentences.** Because it hands over only the encoder's final hidden state (say $1{,}000$ numbers), a $10$-word sentence fits comfortably, whereas a $60$-word sentence forces six times as much content into the exact same $1{,}000$ numbers—causing early words to be overwritten and blurred (the *information bottleneck*).
+    2. **Trace the attention encoder–decoder on the same sentences.** Keeping *all* encoder hidden states lets the decoder compute a fresh weighted average $\sum_{j=1}^n a_j \mathbf{h}_j$ for every target word it writes, weighting whichever source words are relevant right now. A $60$-word sentence leaves $60$ separate encoder states for the decoder to consult instead of $1$.
+    3. **Compare the two quality curves.** Both models handle short sentences well because one fixed vector has enough room; as sentences grow longer, the plain model's translation quality drops clearly while the attention model holds up much better—the exact empirical pattern reported in early neural machine translation studies (Bahdanau, Cho, and Bengio, 2014).
 
     **Why the others are tempting:**
 
-    - More context does help a model that can *use* it, but without attention all of it must pass through the same fixed vector.
-    - Both use RNNs, but the difference lies in how the decoder reaches the source, not in the encoder itself.
-    - A short sentence does not need to fill the vector; room to spare costs nothing.
-
-    > 🔙 **Refresher:** with attention, the decoder takes a weighted average of all encoder hidden states, with fresh weights for every word it writes.
+    - **Both improve on long sentences, because long sentences give more context:** extra context only helps when the model can *retain and reach* it. Without attention, longer sentences mean more words crammed into the same fixed-size context vector, making compression worse rather than better.
+    - **Both drop equally, because both are built from RNNs:** although both use RNN encoders, the bottleneck here is the *handover* to the decoder—giving the decoder direct access to all $n$ encoder states removes the single-vector squeeze.
+    - **Without attention, quality drops for *short* sentences, which leave the context vector half empty:** spare capacity in a vector does not hurt quality; fitting $5$ words into $1{,}000$ numbers simply leaves plenty of room to represent every word accurately.

@@ -5,23 +5,20 @@ content:
   front: 'In $P(\text{rain} \mid \text{clouds})$, what does the vertical bar $\mid$ mean?'
   back: '"Given"'
   explanation: |-
-    **In plain words:** the bar says "assuming we already know that…".
-    $P(\text{rain} \mid \text{clouds})$ is the chance of rain *on the days we know are cloudy*, not
-    on all days.
+    **In plain words:** the vertical bar $\mid$ separates what you are asking about (on the left) from what you already know (on the right). Read $P(\text{rain} \mid \text{clouds})$ as "the probability of rain **given** clouds"—meaning "ignore every clear day and ask how often it rains *only among the cloudy days*." This is called a *conditional probability*, and the event after the bar is the *condition*.
 
-    **Say it:** $P(\text{rain} \mid \text{clouds})$ is "the probability of rain given clouds". This
-    is called a *conditional probability*: the thing after the bar is the *condition*.
+    **Step by step** (imagine $100$ days of weather records: $40$ rainy days overall, $50$ cloudy days, and $30$ days that are both cloudy and rainy):
 
-    **Step by step**, with 100 days of weather records:
+    1. **Find the overall probability across all days.** Before you look at the sky, all $100$ days are possible, and $40$ of them had rain:\
+       $P(\text{rain}) = \dfrac{40}{100} = 0.4$
+    2. **Restrict your universe to the condition (*clouds*).** Once you know today is cloudy, the $50$ clear days are ruled out. Only the $50$ cloudy days remain, so $50$ becomes your new denominator.
+    3. **Count how many of those cloudy days also had rain.** Out of the $50$ cloudy days, $30$ were rainy:\
+       $P(\text{rain} \mid \text{clouds}) = \dfrac{30}{50} = 0.6$
 
-    1. It rained on 40 of the 100 days, so $P(\text{rain}) = \dfrac{40}{100} = 0.4$.
-    2. 50 of the days were cloudy, and it rained on 30 of those.
-    3. Keep only the cloudy days: $P(\text{rain} \mid \text{clouds}) = \dfrac{30}{50} = 0.6$.
+    Learning that the sky is cloudy narrowed the pool of possible days and raised the chance of rain from $0.4$ to $0.6$.
 
-    Knowing it is cloudy raised the chance of rain from $0.4$ to $0.6$.
+    **Why it exists:** new information changes what we should expect. Conditional probability gives us exact notation for updating a probability once a fact is known.
 
-    **Why it exists:** what we know changes what we expect. Conditional probability is the way to
-    write "the chance of this, now that I know that".
+    **Where you'll meet it again:** a language model computes $p_\theta(x_t \mid x_{<t})$—the probability of the next token $x_t$ *given* all the tokens written before it ($x_{<t}$).
 
-    **Where you'll meet it again:** a language model computes $p_\theta(x_t \mid x_{<t})$: the
-    probability of the next token *given* all the text before it.
+    **Watch out:** order around the bar matters. $P(\text{rain} \mid \text{clouds}) = \frac{30}{50} = 0.6$ ("among cloudy days, how many are rainy?") is not the same as $P(\text{clouds} \mid \text{rain}) = \frac{30}{40} = 0.75$ ("among rainy days, how many are cloudy?").

@@ -16,26 +16,25 @@ content:
     - text: Writing it out lets the model look the word up in a dictionary
       isCorrect: false
   explanation: |-
-    **In plain words:** as one word, the letters are hidden inside a few tokens whose ids say
-    nothing about their spelling. Written as `s t r a w …`, most letters become separate tokens, so
-    counting r's turns into counting tokens it can actually see, one by one.
+    **In plain words:** written normally, a word's letters are locked inside a few multi-letter token ids that say nothing about spelling. Writing the word with spaces between letters forces the tokenizer to give each letter its own token, turning an invisible memory task into directly counting visible tokens in the context.
 
-    **Step by step**, with a made-up tokenizer:
+    **Step by step:**
 
-    | Text the model reads | Tokens |
-    | --- | --- |
-    | `strawberry` | `str`, `aw`, `berry`: 3 tokens, letters hidden |
-    | `s t r a w b e r r y` | `s`, ` t`, ` r`, ` a`, …: one letter each |
+    1. **See what arrives at first.** An unspaced word enters the model as a few multi-letter token ids; the model cannot inspect the letters inside an id directly and has to recall each piece's spelling from its learned weights.
+    2. **Spell the word out with spaces.** Writing `s t r a w b e r r y` only requires recalling each piece's spelling one letter at a time—something models usually manage more reliably than combining spelling recall with counting in one shot.
+    3. **Read the spaced letters back as separate tokens.** Because a language model reads its own earlier output as input for the next token, the tokenizer turns the spaced text into one token per letter—so each ` r` is now an explicit token sitting in context that the model can count one by one.
 
-    To write the spaced-out version at all, the model must recall each token's spelling, which it
-    usually manages better than counting. Once written, the letters sit in its own context.
+    **Putting it together** (with a made-up subword tokenizer on *strawberry*):
 
-    **Watch out:** tokenization is one cause among others. The step-by-step version also spreads
-    the counting over many tokens, and that extra computation helps too.
+    | Text in context | Tokens the model receives | Visibility of each *r* |
+    | --- | --- | --- |
+    | `strawberry` | `str`, `aw`, `berry` ($3$ tokens) | hidden inside multi-letter ids |
+    | `s t r a w b e r r y` | `s`, ` t`, ` r`, ` a`, ` w`, ` b`, ` e`, ` r`, ` r`, ` y` ($10$ tokens) | each ` r` is its own token |
 
     **Why the others are tempting:**
 
-    - Extra tokens do give the model more computation, which is why "think step by step" helps.
-      But unrelated filler would not reveal the letters.
-    - The spaced-out word is *less* common in training text, not more.
-    - An LLM has no dictionary to consult; everything comes from its weights and its context.
+    - **The extra text gives the model more time to think, and any extra text would help as much:** generating intermediate tokens *does* give the model extra computation (one reason step-by-step reasoning helps), which makes this sound plausible—but unrelated filler text would not expose the hidden letters inside the subword tokens.
+    - **Spaces make the word look like one the model saw more often during training:** normal training text almost always writes words without spaces between letters, so `s t r a w b e r r y` is *less* common in training data, not more.
+    - **Writing it out lets the model look the word up in a dictionary:** a plain language model has no external dictionary to consult; everything it produces comes from its learned parameters and the tokens currently in its context.
+
+    **Watch out:** exposing single-letter tokens is the primary tokenization effect here, though spreading the work across multiple generated tokens also gives the model extra computation for keeping a running count—both effects work together.

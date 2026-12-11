@@ -4,29 +4,31 @@ content:
   front: $X$ is uniform between $0$ and $1$. What is $P(0.2 \leq X \leq 0.5)$?
   back: '$0.3$'
   explanation: |-
-    **In plain words:** *uniform* means every part of the range is equally likely. So the chance of
-    landing in a stretch is simply its share of the whole range.
+    **In plain words:** *uniform* means every stretch of equal length inside the range is equally likely, so the density curve is completely flat. Finding the probability of an interval comes down to finding the area of a rectangle: width times height.
 
-    **Say it:** $X \sim U(0, 1)$ is "X is uniformly distributed between zero and one" or "X follows
-    a uniform from zero to one". The tilde $\sim$ reads "is distributed as".
+    **Starting point:**
+
+    - **Notation:** $X \sim U(0, 1)$ reads "$X$ is uniformly distributed between $0$ and $1$" (the tilde $\sim$ means "is distributed as").
+    - **Area equals probability:** for a continuous variable, probability is the area under its density curve $p(x)$, and the total area across the entire range must equal $1$.
 
     **Step by step:**
 
-    1. The density is flat, at height $1$ between 0 and 1, so the total area is $1 \cdot 1 = 1$.
-    2. The stretch from 0.2 to 0.5 has width $0.5 - 0.2 = 0.3$.
-    3. Its area, and so its probability, is $0.3 \cdot 1 = 0.3$.
+    1. **Find the constant height of the density on $[0, 1]$.** Because the density is flat over a total width of $1 - 0 = 1$, setting $\text{width} \cdot \text{height} = 1$ gives:\
+       $1 \cdot p(x) = 1 \quad \text{so} \quad p(x) = 1 \text{ on } [0, 1]$
+    2. **Find the width of the stretch from $0.2$ to $0.5$.** Subtract the lower endpoint from the upper endpoint:\
+       $\text{width} = 0.5 - 0.2 = 0.3$
+    3. **Multiply width by height to get the probability.** The region under $p(x) = 1$ between $0.2$ and $0.5$ is a rectangle:\
+       $P(0.2 \leq X \leq 0.5) = 0.3 \cdot 1 = 0.3$
 
-    Its mean is the middle, $\mathbb{E}[X] = 0.5$.
+    **Check:** by symmetry, the mean sits right in the middle at $\mathbb{E}[X] = 0.5$, and the whole range $[0, 1]$ has area $1 \cdot 1 = 1$. More generally, on any interval $[a, b]$, the flat height is $\frac{1}{b - a}$, so any sub-interval's probability is its fraction of the total length $b - a$.
 
-    **Why it exists:** it is the plainest "pick any number in a range". Computers produce it
-    directly, and many other kinds of random draw are built from it.
+    **Why it exists:** $U(0, 1)$ is the plainest "pick any real number in a range". Computers generate it directly—`np.random.rand()` returns one draw in $[0, 1)$—and almost every other random sampler is built by transforming draws from $U(0, 1)$.
 
-    **Where you'll meet it again:** to draw a token from probabilities such as $0.6$, $0.3$, $0.1$,
-    take a uniform number $u$ and stack the probabilities end to end: $u$ below $0.6$ picks the
-    first token, $u$ from $0.6$ to $0.9$ the second, the rest the third. Each token is picked as
-    often as its stretch is wide.
+    **Where you'll meet it again:** to sample a token from probabilities such as $0.6$, $0.3$, $0.1$, stack those lengths end to end across $[0, 1]$ ($[0, 0.6)$, $[0.6, 0.9)$, $[0.9, 1]$) and draw one $u \sim U(0, 1)$:
 
     ```python
     import numpy as np
     u = np.random.rand()   # one uniform number in [0, 1)
     ```
+
+    Each token is chosen as often as its stretch is wide—matching its probability exactly.

@@ -10,25 +10,25 @@ content:
     What shapes do `logits.view(-1, 10)` and `targets.view(-1)` have?
   back: '`(6, 10)` and `(6,)`'
   explanation: |-
-    **In plain words:** `F.cross_entropy` expects a list of examples, each a row of class scores, plus one class id per example. Every pair of (text, position) is one example, so the batch and sequence axes are merged: $2 \cdot 3 = 6$ examples of 10 scores each.
+    **In plain words:** PyTorch's `F.cross_entropy` expects a flat list of classification examples—one row of class scores per example and one true class ID per example. Because every `(text, position)` pair in a batch is its own next-token prediction example, we merge the `batch` and `seq` axes into a single axis of $2 \cdot 3 = 6$ examples.
 
-    **Say it:** `view(-1, 10)` is "view as minus one by ten", where minus one means "whatever length makes it fit".
+    **Starting point:**
+
+    - `logits` has shape `(batch, seq, vocab) = (2, 3, 10)`: $2$ texts, $3$ positions per text, and $10$ raw class scores (*logits*, one per vocabulary token) at each position.
+    - `targets` holds the shifted true next-token IDs—one integer per text and position—so its shape is `(batch, seq) = (2, 3)`.
+    - In PyTorch, `.view(...)` reshapes a tensor without changing its total number of elements; passing `-1` tells PyTorch to infer that axis's length automatically so the element count matches.
 
     **Step by step:**
 
-    | Tensor | Before | After `view` |
-    | --- | --- | --- |
-    | `logits` | `(2, 3, 10)` | `(6, 10)` |
-    | `targets` | `(2, 3)` | `(6,)` |
+    1. **Reshape `logits` from `(2, 3, 10)` with `.view(-1, 10)`.** Total elements are $2 \cdot 3 \cdot 10 = 60$. Keeping the last axis fixed at `10` (the vocabulary size) forces the `-1` axis to be $60 / 10 = 6$ (merging `batch` and `seq`: $2 \cdot 3 = 6$), giving shape `(6, 10)`.
+    2. **Reshape `targets` from `(2, 3)` with `.view(-1)`.** Total elements are $2 \cdot 3 = 6$. Collapsing both axes into a single 1D vector gives shape `(6,)`.
+    3. **Score all $6$ aligned examples inside `F.cross_entropy`.** Row $k$ of the `(6, 10)` logits and entry $k$ of the `(6,)` targets belong to the exact same `(text, position)` pair. `F.cross_entropy` applies *softmax* to each row (converting raw scores into positive probabilities summing to $1$), takes the surprise $-\log p$ of the target token (with $\log$ the natural logarithm), and averages all $6$ losses into one scalar.
 
-    1. Row $k$ of the flattened logits and entry $k$ of the flattened targets come from the same text and position.
-    2. The loss is the average of 6 surprises $-\log p$, one per position, with $\log$ the natural log.
+    **Putting it together:**
 
-    **Reading the code:**
+    | Tensor | Before `.view` | After `.view` | Meaning after reshaping |
+    | --- | --- | --- | --- |
+    | `logits` | `(2, 3, 10)` | `(6, 10)` | $6$ examples, $10$ vocabulary scores each |
+    | `targets` | `(2, 3)` | `(6,)` | $6$ true next-token IDs |
 
-    - `targets`: the token ids shifted by one, shape `(batch, seq)`.
-    - `F.cross_entropy`: applies softmax to each row itself, takes $-\log$ of the target's probability, and averages.
-
-    **Watch out:** PyTorch reads the *second* axis as the classes. Passing the unflattened `(batch, seq, vocab)` logits does not do what you want: flatten first, or move the vocabulary axis to second place.
-
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy is minus the log of the probability given to the correct class.
+    **Watch out:** PyTorch's `F.cross_entropy` always reads the *second* axis (axis `1`) as the classes. Passing the unflattened `(batch, seq, vocab)` tensor directly treats `seq` as the classes instead of `vocab`—so always flatten `(batch, seq)` first (or move `vocab` to axis `1`).

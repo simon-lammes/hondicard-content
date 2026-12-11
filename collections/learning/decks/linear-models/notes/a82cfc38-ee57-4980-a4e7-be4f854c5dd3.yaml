@@ -6,31 +6,34 @@ content:
     a one-hot target $\mathbf{y}$. What is $\dfrac{\partial L}{\partial z_i}$?
   back: '$p_i - y_i$'
   explanation: |-
-    **In plain words:** the gradient on each logit is simply "what the model predicted minus what
-    it should have predicted". Gradient descent subtracts it, so the right class's logit goes up
-    and every other logit goes down, in proportion to the probability it wrongly took.
+    **In plain words:** pairing softmax with cross-entropy makes the exponential in softmax and the logarithm in cross-entropy partially cancel, simplifying the gradient on every logit $z_i$ to "predicted probability minus target probability". Subtracting this gradient during training lifts the true class's logit and pushes every wrong class down in proportion to how much probability it wrongly took.
 
-    **Say it:** "partial L by partial z i equals p i minus y i". $\log$ below is the natural log.
+    **Starting point:**
 
-    **Step by step**, why, with $c$ the correct class:
+    - **One-hot target $\mathbf{y}$:** $y_c = 1$ for the single true class $c$, and $y_i = 0$ for every other class $i \neq c$.
+    - **Log and derivative rules** (here $\log$ is the natural log, $\ln$): $\log\dfrac{a}{b} = \log a - \log b$, $\log(e^z) = z$, $\dfrac{d}{du}\log u = \dfrac{1}{u}$, and $\dfrac{d}{dz}e^z = e^z$.
 
-    1. $L = -\log p_c = \log \sum_j e^{z_j} - z_c$.
-    2. The first part changes with $z_i$ at the rate $\frac{e^{z_i}}{\sum_j e^{z_j}} = p_i$, by the
-       chain rule.
-    3. The part $-z_c$ changes at rate $-1$ if $i$ is the correct class and $0$ otherwise: that is
-       $-y_i$.
+    **Step by step** (computing $\dfrac{\partial L}{\partial z_i}$, read "partial $L$ by partial $z_i$"):
 
-    With logits *tea* $2$, *cake* $1$, *rain* $0$ and *cake* correct, rounded to two decimals:
+    1. **Write the cross-entropy loss in terms of the logits.** For a one-hot target with true class $c$, cross-entropy is $-\log p_c$, where softmax sets $p_c = \frac{e^{z_c}}{\sum_j e^{z_j}}$:\
+       $L = -\log\dfrac{e^{z_c}}{\sum_j e^{z_j}}$
+    2. **Split the log of the fraction into a difference.** Apply $\log\frac{a}{b} = \log a - \log b$, simplify $\log(e^{z_c}) = z_c$, and distribute the minus sign:\
+       $L = -\!\left(z_c - \log\sum_j e^{z_j}\right) = \log\sum_j e^{z_j} - z_c$
+    3. **Differentiate the first term $\log\sum_j e^{z_j}$ with respect to $z_i$.** Let $S = \sum_j e^{z_j}$. By the chain rule, $\frac{\partial}{\partial z_i}\log S = \frac{1}{S}\cdot\frac{\partial S}{\partial z_i}$. Inside the sum $S$, every term with $j \neq i$ does not depend on $z_i$ (derivative $0$), leaving only $\frac{\partial}{\partial z_i}e^{z_i} = e^{z_i}$:\
+       $\dfrac{\partial}{\partial z_i}\log\sum_j e^{z_j} = \dfrac{e^{z_i}}{\sum_j e^{z_j}} = p_i$
+    4. **Differentiate the second term $-z_c$ with respect to $z_i$.** If $i = c$, $\frac{\partial(-z_c)}{\partial z_i} = -1$; if $i \neq c$, $z_c$ is constant with respect to $z_i$, so the derivative is $0$. Since $y_c = 1$ and $y_i = 0$ for $i \neq c$, both cases equal $-y_i$:\
+       $\dfrac{\partial(-z_c)}{\partial z_i} = -y_i$
+    5. **Add the two pieces together.**\
+       $\dfrac{\partial L}{\partial z_i} = p_i - y_i$
 
-    | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ |
-    | --- | --- | --- | --- |
-    | *tea* | $0.67$ | $0$ | $0.67$ |
-    | *cake* | $0.24$ | $1$ | $-0.76$ |
-    | *rain* | $0.09$ | $0$ | $0.09$ |
+    **Putting it together** (logits *tea* $2$, *cake* $1$, *rain* $0$, with *cake* true, rounded to three decimals):
 
-    *tea*, which grabbed the most probability, is pushed down hardest.
+    | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ | Effect of gradient descent |
+    | --- | --- | --- | --- | --- |
+    | *tea* | $0.665$ | $0$ | $+0.665$ | pushed down hardest |
+    | *cake* | $0.245$ | $1$ | $-0.755$ | pushed up |
+    | *rain* | $0.090$ | $0$ | $+0.090$ | pushed down slightly |
 
-    **Why it matters:** this tiny formula is where all the learning signal of an LLM starts, at
-    every position, before backpropagation carries it into the layers below.
+    Notice a built-in sanity check: the gradients add up to $\sum_i p_i - \sum_i y_i = 1 - 1 = 0$, matching softmax's shift invariance (pushing every logit up by the same constant leaves the loss unchanged).
 
-    > 🔙 **Refresher:** the derivative of $\log u$ is $\frac{1}{u}$, and of $e^{z}$ is $e^{z}$.
+    **Why it matters:** this remarkably clean vector $\mathbf{p} - \mathbf{y}$ is where an LLM's entire learning signal starts at every token position, before backpropagation carries it down into the layers below.

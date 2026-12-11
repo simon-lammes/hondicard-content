@@ -6,27 +6,24 @@ content:
     $W$ has shape $2 \times 3$. What is the shape of $XW^\top$?
   back: '$32 \times 2$'
   explanation: |-
-    **In plain words:** with inputs as rows, the layer is applied to all of them with one product.
-    Each row of the result is the layer's output for one input.
+    **In plain words:** stacking all $32$ inputs as rows of $X$ lets a single matrix product $XW^\top$ ("$X$ times $W$ transpose") run the layer on every input at once, producing one $2$-number output row for every input row.
 
-    **Say it:** $XW^\top$ is "X W transpose".
+    **Starting point:**
+
+    - **Transpose ($W^\top$):** flips rows into columns, swapping shape $r \times c$ to $c \times r$.
+    - **Matrix-product shape rule:** $(m \times n)(n \times p) = (m \times p)$—the two inner sizes must match, and the outer sizes give the result's shape.
 
     **Step by step:**
 
-    | Matrix | Shape | Meaning |
-    | --- | --- | --- |
-    | $X$ | $32 \times 3$ | one input per row |
-    | $W^\top$ | $3 \times 2$ | one column per output |
-    | $XW^\top$ | $32 \times 2$ | one output per row |
+    1. **Read off the shape of $X$.** With $32$ inputs stacked as rows and $3$ numbers in each input, $X$ has shape **$32 \times 3$**.
+    2. **Find the shape of $W^\top$.** $W$ is $2 \times 3$ ($2$ output rows, $3$ input columns), so transposing swaps rows and columns to **$3 \times 2$**—now each column of $W^\top$ holds the weights for one output.
+    3. **Apply the shape rule to $XW^\top$.** Line up the shapes side by side; the inner $3$s match and vanish into the dot products, leaving the outer sizes:\
+       $(32 \times 3)(3 \times 2) = (32 \times 2)$
+    4. **Verify that every entry computes the right output.** Entry $(i, k)$ of $XW^\top$ is row $i$ of $X$ (input $i$) dotted with column $k$ of $W^\top$ (which is row $k$ of $W$, the weights for output $k$)—giving the exact same weighted sum as output $k$ of $W\mathbf{x}$ for that single input.
 
-    Inner sizes $3 = 3$ match, the outer ones give $32 \times 2$. Entry $(i, k)$ is row $i$ of $X$
-    (input $i$) dotted with column $k$ of $W^\top$, which is row $k$ of $W$: exactly output $k$
-    of $W\mathbf{x}$ for that one input.
+    **Why the transpose is needed:** on paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
 
-    **Why the transpose:** maths writes one input as a column, $W\mathbf{x}$; code stacks inputs as
-    rows. Flipping $W$ makes the shapes line up. The bias $\mathbf{b}$ is then added to every row.
-
-    **Where you'll meet it again:** this is what PyTorch's `nn.Linear` computes:
+    **Where you'll meet it again:** this is literally what PyTorch's `nn.Linear(3, 2)` computes, adding the $2$-entry bias $\mathbf{b}$ to every row:
 
     ```python
     Y = X @ W.T + b   # X: (32, 3), W: (2, 3), b: (2,), Y: (32, 2)

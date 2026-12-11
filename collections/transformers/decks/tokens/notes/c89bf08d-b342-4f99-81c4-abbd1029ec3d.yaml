@@ -4,26 +4,22 @@ content:
   front: Why don't LLMs use exactly one token per whole word?
   back: 'The vocabulary would be enormous and still miss words'
   explanation: |-
-    **In plain words:** there is no complete list of words. Names, typos, new slang, compound
-    words and other languages keep adding more. A whole-word vocabulary has to stop somewhere, and
-    everything beyond that point becomes "unknown".
+    **In plain words:** human language has no complete, closed list of words—names, compounds, typos, new slang, and other languages keep adding more. Giving every whole word its own token produces an enormous vocabulary that wastes parameters on rare words and *still* fails on words it has never seen.
 
-    **Step by step**, what a word-level model faces:
+    **Starting point:**
 
-    1. Size: a list covering the words of a large multilingual text collection, with names and
-       typos, runs into the millions.
-    2. Every entry needs its own row of learned numbers. With $1{,}000{,}000$ words and $768$
-       numbers per row, that one table holds $768{,}000{,}000$ numbers.
-    3. Rare words appear in only a handful of training sentences, too few to learn good numbers
-       for them.
-    4. *run*, *runs* and *running* get three unrelated entries; nothing tells the model they share
-       a stem.
+    - A **vocabulary** is the fixed list of tokens a model knows, each mapped to its own integer id.
+    - Inside the model, every vocabulary entry needs its own **row of learned numbers** (a vector of length $d_{\text{model}}$, say $768$ numbers per token) so the network can represent that token, plus a matching score at the output whenever it predicts the next token.
 
-    **Why it exists:** subword tokens fix all four problems at once: a list of tens of thousands of
-    pieces, shared pieces for related words, and nothing left unknown.
+    **Why whole-word vocabularies break down:**
 
-    **Where you'll meet it again:** the table of "one row of learned numbers per token" is the
-    embedding table of the next deck; its size is the vocabulary size times the vector length.
+    1. **The list grows into the millions.** Covering words across a large multilingual text collection—along with proper names, inflections, and common typos—quickly demands a million or more entries.
+    2. **Parameter count scales directly with vocabulary size.** With $1{,}000{,}000$ whole words and $768$ learned numbers per row, that single input lookup table already holds:\
+       $1{,}000{,}000 \cdot 768 = 768{,}000{,}000\text{ parameters}$
+    3. **Rare words get poorly trained representations.** Most entries in a million-word list appear only a handful of times across training, giving gradient descent far too little signal to learn useful numbers for them.
+    4. **Related words cannot share what they learn.** *run*, *runs*, and *running* receive three unrelated ids and separate rows of parameters; nothing tells the model they share the same stem.
+    5. **Unseen words still collapse to `<unk>`.** Wherever you cap the vocabulary, any new name, typo, or compound word outside it turns into one generic "unknown" token, erasing its meaning.
 
-    > 🔙 **Refresher:** a vocabulary is the fixed list of tokens a model knows, each with its own
-    > number.
+    **Why it exists:** **subword** tokenizers solve all five issues at once—using a compact vocabulary of tens of thousands of pieces, letting related words share pieces, and spelling any unseen word from smaller known parts.
+
+    **Where you'll meet it again:** in the *Embeddings* deck, that table with one row of learned numbers per token is the **embedding table**, whose size is $\lvert V \rvert \times d_{\text{model}}$ (vocabulary size times vector length).

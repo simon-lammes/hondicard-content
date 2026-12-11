@@ -6,26 +6,25 @@ content:
     just adding up $y - \hat{y}$?
   back: 'Positive and negative misses would cancel out'
   explanation: |-
-    **In plain words:** a prediction 3 too high and one 3 too low are both bad. Plain differences
-    have opposite signs and add up to zero, as if the model were perfect. Squaring makes every miss
-    count as a positive amount.
+    **In plain words:** a loss function needs every error—whether the prediction was too high or too low—to add to the penalty. Plain differences keep their plus or minus signs, so mistakes in opposite directions erase each other and make a terrible model look perfect.
 
-    **Say it:** $(y - \hat{y})^2$ is "y minus y hat, squared".
+    **Why plain misses fail and squaring fixes it:**
 
-    **Step by step**, two misses of $+3$ and $-3$:
+    - **Signed misses cancel each other out.** For a true value $y$ and prediction $\hat{y}$ ("y hat"), the miss $y - \hat{y}$ is positive when the model guesses too low and negative when it guesses too high. Summing them lets an underestimate of $+3$ and an overestimate of $-3$ add up to $0$, the exact same score as hitting both points perfectly.
+    - **Squaring makes every non-zero miss strictly positive.** Because both $(+d)^2$ and $(-d)^2$ equal $+d^2 > 0$, errors can only accumulate, never cancel. The total squared miss reaches $0$ if and only if every single prediction matches the truth exactly.
 
-    | | Miss 1 | Miss 2 | Total |
+    **Putting it together** (two misses of $+3$ and $-3$):
+
+    | Scoring rule | Miss 1 | Miss 2 | Total |
     | --- | --- | --- | --- |
     | plain $y - \hat{y}$ | $+3$ | $-3$ | $0$ |
-    | squared | $9$ | $9$ | $18$ |
+    | squared $(y - \hat{y})^2$ | $9$ | $9$ | $18$ |
 
-    **Why it exists:** besides fixing the signs, squaring has two more effects. Big misses count
-    much more than small ones: one miss of 10 costs 100, ten misses of 1 cost 10. And the square
-    is smooth, with a simple derivative, so gradient descent can follow it.
+    **Why square instead of taking the absolute miss $|y - \hat{y}|$?** Absolute values also prevent cancellation, but squaring brings two further properties:
 
-    **Where you'll meet it again:** squared error is the classic loss for predicting numbers;
-    predicting categories, as an LLM does, uses cross-entropy instead.
+    - **Smooth derivative everywhere.** $(y - \hat{y})^2$ curves smoothly through $0$, so its derivative is simple and shrinks gradually as the model gets close; $|y - \hat{y}|$ has a sharp V-shaped corner at $0$ where its derivative jumps from $-1$ to $+1$.
+    - **Big misses pay a much steeper price.** One miss of $10$ costs $100$, whereas ten misses of $1$ cost only $10$ in total, pushing the line strongly away from large errors.
 
-    **Watch out:** that weight on big misses cuts both ways. A single wild outlier in the data can
-    drag the whole fitted line towards it. The absolute miss $|y - \hat{y}|$ also fixes the signs
-    and is less sensitive to outliers, but its derivative jumps at zero.
+    **Watch out:** that heavy penalty on big misses cuts both ways—a single extreme outlier in the data can pull the fitted line far toward it. Absolute error $|y - \hat{y}|$ is less sensitive to outliers.
+
+    **Where you'll meet it again:** squared error is the standard loss for predicting continuous numbers; predicting categories (such as the next token in an LLM) uses cross-entropy instead.

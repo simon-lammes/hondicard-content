@@ -14,23 +14,29 @@ content:
     - text: A needs four times as much, because compute grows with the square of the model size
       isCorrect: false
   explanation: |-
-    **In plain words:** compute depends on the product $N \cdot D$, not on either factor alone. Halving one and doubling the other leaves the product unchanged.
-
-    **Say it:** $C \approx 6ND$ is "C is approximately six N D".
+    **In plain words:** training compute $C \approx 6ND$ depends only on the **product** of parameters $N$ and training tokens $D$, not on either factor by itself. Doubling $N$ while halving $D$ multiplies the budget by $2 \cdot \frac{1}{2} = 1$, leaving both runs with the exact same compute budget.
 
     **Step by step:**
 
-    | Run | $N$ | $D$ | $6ND$ |
+    1. **Check the scaling algebraically before plugging in numbers.** Run A has twice Run B's parameters ($N_A = 2 N_B$) and half Run B's tokens ($D_A = \frac{1}{2} D_B$). Substituting into $C \approx 6ND$ cancels the factors of $2$ and $\frac{1}{2}$:\
+       $C_A \approx 6 \cdot (2 N_B) \cdot \left(\dfrac{1}{2} D_B\right) = 6 N_B D_B \approx C_B$
+    2. **Compute the FLOP budget in scientific notation.** Write Run A as $N_A = 2 \cdot 10^{9}$ and $D_A = 100 \cdot 10^{9} = 10^{11}$, and Run B as $N_B = 10^{9}$ and $D_B = 200 \cdot 10^{9} = 2 \cdot 10^{11}$. Multiply leading numbers and add the powers of ten ($10^{9} \cdot 10^{11} = 10^{20}$):\
+       $C_A \approx 6 \cdot (2 \cdot 10^{9}) \cdot 10^{11} = 12 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$\
+       $C_B \approx 6 \cdot 10^{9} \cdot (2 \cdot 10^{11}) = 12 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$
+
+    **Putting it together:**
+
+    | Run | $N$ | $D$ | $C \approx 6ND$ |
     | --- | --- | --- | --- |
-    | A | $2 \cdot 10^{9}$ | $10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}$ |
-    | B | $10^{9}$ | $2 \cdot 10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}$ |
-
-    **Why it matters:** for a fixed budget, model size and data trade off one for one. Which split gives the lower loss is not obvious, and it is the central question of *Scaling laws*.
-
-    **Watch out:** equal training compute is not equal cost overall. A's model is twice as big, so every token it later generates costs twice as much.
+    | A | $2 \cdot 10^{9}$ | $10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
+    | B | $10^{9}$ | $2 \cdot 10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
 
     **Why the others are tempting:**
 
-    - "A is bigger" forgets that A also reads half as many tokens.
-    - "B reads more" forgets that each of its tokens passes through half as many parameters.
-    - The square of the model size appears in the parameter count of a layer, $d_{\text{model}}^2$, but here $N$ already is the parameter count.
+    - **A needs twice as much, because its model is twice as big:** each token in Run A *does* cost twice as many FLOP ($6 N_A$ vs. $6 N_B$), but this forgets that Run A processes only half as many tokens.
+    - **B needs twice as much, because it reads twice as many tokens:** Run B *does* read twice as many tokens, but each token passes through only half as many parameters, cutting per-token compute in half.
+    - **A needs four times as much, because compute grows with the square of the model size:** doubling a layer's *width* $d_{\text{model}}$ quadruples the weights inside a $d_{\text{model}} \times d_{\text{model}}$ matrix ($d_{\text{model}}^{2}$). Here, however, $N$ is already the total **parameter count**, not the width, and $6ND$ is linear in $N$.
+
+    **Why it matters:** for any fixed compute budget, parameter count $N$ and token count $D$ trade off one for one. Deciding which split achieves the lowest loss is not obvious—it is the central question of *Scaling laws*.
+
+    **Watch out:** equal *training* compute does not mean equal total cost over a model's life. Because Run A's finished model has twice as many parameters ($2 N_B$ forward FLOP per generated token), serving every reply from Run A costs roughly twice as much inference compute as serving Run B.

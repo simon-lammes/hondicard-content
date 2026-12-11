@@ -7,21 +7,19 @@ content:
     about the way it reads text makes this harder than it looks?
   back: 'It receives token ids, not individual letters'
   explanation: |-
-    **In plain words:** you see the letters. The model sees a few numbers, one per token, and no
-    number says which letters its token is made of. Whatever it knows about spelling, it had to
-    pick up indirectly during training, for example from texts that spell words out.
+    **In plain words:** you see individual letters when you read a word, so counting *r*'s is a direct scan. An LLM never sees raw letters directly—the tokenizer collapses multi-letter chunks into opaque whole-number ids before the model runs, hiding the spelling inside those numbers.
 
-    **Step by step**, with a made-up split of *strawberry* (a real tokenizer may cut it
-    differently):
+    **Why letter counting is hard from token ids:**
 
-    1. The tokenizer cuts it into three pieces: `str`, `aw`, `berry`.
-    2. The model receives three ids, say $[302, 675, 1977]$.
-    3. To count the r's, it would have to know that piece 302 contains one r, piece 675 none and
-       piece 1977 two, and then add them up. Nothing in the numbers shows that.
+    - **Tokens bundle multiple letters into single integers.** A whole word or subword becomes one id, and nothing about the integer itself reveals which letters sit inside the piece.
+    - **Spelling must be recalled from memory and summed internally.** To count a letter inside a word, the model has to recall from training how each token id is spelled, figure out how many *r*'s sit inside each piece, and add those counts across all pieces—without ever seeing the letters laid out separately.
 
-    **Why it matters:** tasks about letters, such as counting them, spelling a word backwards or
-    finding rhymes, are harder for an LLM than their difficulty for people suggests.
+    **Putting it together** (with a made-up subword split of *strawberry*; real tokenizers may split it differently):
 
-    **Watch out:** tokenization is one cause among others. Counting also needs careful step-by-step
-    bookkeeping, and models can learn a lot of spelling from their training data. Asking a model to
-    write the word out letter by letter first often helps.
+    1. **Slice the word into subword pieces.** Suppose the tokenizer cuts `strawberry` into three tokens: `str`, `aw`, `berry`.
+    2. **Replace each piece with its token id.** The model receives only three opaque integers, say `[302, 675, 1977]`—never the $10$ individual letters `s-t-r-a-w-b-e-r-r-y`.
+    3. **Count across hidden spellings.** To answer $3$, the model must recall that id `302` holds one *r*, id `675` holds zero, and id `1977` holds two, then add $1 + 0 + 2 = 3$ internally.
+
+    **Why it matters:** tasks that work directly on characters—counting letters, reversing a word, spelling puzzles, or finding exact rhymes—are much harder for a subword LLM than their ease for humans suggests.
+
+    **Watch out:** tokenization is one cause among others. Exact counting also requires careful step-by-step bookkeeping, and models still learn a lot of spelling indirectly from training texts that spell words out. Asking a model to write the word out letter by letter with spaces first often helps because each letter then becomes its own token.

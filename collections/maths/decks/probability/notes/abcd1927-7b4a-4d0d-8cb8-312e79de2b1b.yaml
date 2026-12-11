@@ -7,26 +7,19 @@ content:
     otherwise cloudy. What is the probability that it will be cloudy?
   back: '$0.3$'
   explanation: |-
-    **In plain words:** something has to happen tomorrow, so the probabilities of all the options
-    must add up to 1. Whatever the listed options leave over belongs to the rest.
-
-    **Say it:** $P(\text{cloudy})$ is "the probability of cloudy". $P(\text{not } A)$ is "the
-    probability of not A".
+    **In plain words:** tomorrow's weather has to land in exactly one of the three listed categories, so their probabilities must split up the full $1$ ($100\%$) of certainty with nothing left over and nothing counted twice. Whatever sunny and rainy do not claim belongs to cloudy.
 
     **Step by step:**
 
-    1. The three options cover every case and cannot happen together.
-    2. So $P(\text{sunny}) + P(\text{rainy}) + P(\text{cloudy}) = 1$.
-    3. $0.5 + 0.2 = 0.7$ is taken.
-    4. $P(\text{cloudy}) = 1 - 0.7 = 0.3$.
+    1. **Set the sum of all options equal to $1$.** Saying "otherwise cloudy" guarantees the three weather types cover every possibility without overlapping (they are *mutually exclusive* and *exhaustive*), so their probabilities add up to $1$:\
+       $P(\text{sunny}) + P(\text{rainy}) + P(\text{cloudy}) = 1$
+    2. **Combine the known probabilities.** Add the shares already claimed by sunny and rainy:\
+       $P(\text{sunny}) + P(\text{rainy}) = 0.5 + 0.2 = 0.7$
+    3. **Subtract from $1$ to find the remaining share.** What is left out of $1$ must be $P(\text{cloudy})$ ("the probability of cloudy"):\
+       $P(\text{cloudy}) = 1 - 0.7 = 0.3$
 
-    The same move gives the *complement rule*: $P(\text{not } A) = 1 - P(A)$. Not rainy is
-    $1 - 0.2 = 0.8$.
+    The exact same logic gives the *complement rule*, $P(\text{not } A) = 1 - P(A)$: for instance, the chance tomorrow is not rainy is $1 - 0.2 = 0.8$.
 
-    **Where you'll meet it again:** a language model's probabilities for all the tokens in its
-    vocabulary add up to exactly 1. The *softmax* function, which a later deck builds, is what
-    enforces that.
+    **Where you'll meet it again:** a language model's probabilities across all tokens in its vocabulary always add up to $1$. In *Linear models and softmax*, the *softmax* function converts raw model scores into positive probabilities that satisfy this exact rule.
 
-    **Watch out:** this only works when the options cannot overlap and together cover everything.
-    "Sunny" and "warm" can both be true, so their probabilities need not add up to anything in
-    particular.
+    **Watch out:** probabilities only sum to $1$ when the options cannot overlap and together cover every case. "Sunny" and "warm" can both be true on the same day, so their probabilities do not have to add up to $1$ (they can even add up to more than $1$).

@@ -5,11 +5,19 @@ content:
     In supervised fine-tuning on a conversation, the next-token loss is usually counted on which tokens?
   back: 'Only the tokens of the assistant''s reply'
   explanation: |-
-    **In plain words:** the goal is a model that writes good replies, not one that writes like its users. So the prompt is fed in as context, but its tokens are not scored. This is called *loss masking*.
+    **In plain words:** supervised fine-tuning (SFT) aims to teach the model how to write helpful assistant replies, not how to imitate the way users phrase questions. So the whole conversation passes through the model, but the loss is masked off on the prompt tokens and averaged only over the assistant's reply (*loss masking*).
 
-    **Say it:** $-\log p$ is "minus log p", the surprise at the token that really came next.
+    **Starting point:**
 
-    **Step by step**, a training conversation cut into 6 simplified tokens, with made-up per-token losses $-\log p$ ($\log$ is the natural log):
+    - **Next-token cross-entropy loss:** at each scored position $t$, the model predicts probability $p_\theta(x_t \mid x_{<t})$ for the token that actually comes next and pays the surprise $-\log p_\theta(x_t \mid x_{<t})$ (where $\log$ is the natural log). Training averages that loss over all active target positions so backpropagation nudges $\theta$ to raise those probabilities.
+
+    **Step by step:**
+
+    1. **Run the entire conversation through the forward pass.** Both the user's prompt and the assistant's reply enter the transformer together. Because causal attention lets every reply position attend back to earlier positions, the user tokens still shape every single prediction the assistant makes.
+    2. **Mask out the loss on prompt positions.** Excluding user tokens from the loss means gradients never spend model capacity learning to predict user prompts (or messy user phrasing); every weight update focuses strictly on generating the reply and its end-of-turn stop token.
+    3. **Average the loss over the reply tokens only.** Summing the losses on active positions and dividing by the count of reply tokens keeps the loss scale steady whether the user's prompt was five words or five pages long.
+
+    **Putting it together** (a simplified $6$-token conversation with made-up per-token losses $-\log p_\theta$):
 
     | Token | Part | Loss | Counted? |
     | --- | --- | --- | --- |
@@ -20,13 +28,8 @@ content:
     | `'s` | reply | $1.2$ | yes |
     | ` 4` | reply | $0.2$ | yes |
 
-    1. Sum of the counted losses: $0.4 + 1.2 + 0.2 = 1.8$.
-    2. Average over the 3 reply tokens: $1.8 / 3 = 0.6$.
+    Summing only the $3$ reply tokens gives $0.4 + 1.2 + 0.2 = 1.8$, and dividing by $3$ gives an average loss of $1.8 / 3 = 0.6$—completely unaffected by the $3.1 + 0.9 + 2.4 = 6.4$ of loss on the user prompt.
 
-    The user tokens still shape every prediction through attention; they just are not targets.
+    **Reading the code:** in PyTorch, setting the target id of every masked prompt position to `-100` makes `F.cross_entropy` ignore those positions automatically (both in the sum and in the denominator), because `-100` is its default `ignore_index`.
 
-    **Reading the code:** in PyTorch, setting a target id to `-100` makes `F.cross_entropy` skip that position, since `-100` is its default `ignore_index`.
-
-    **Watch out:** "usually". Some recipes train on the prompt tokens too; it is a design choice, not a law.
-
-    > 🔙 **Refresher:** the training loss averages $-\log p_\theta(x_t \mid x_{<t})$ over the positions that have a target.
+    **Watch out:** "usually" matters—some SFT recipes do include prompt tokens (for example, to help the model adapt to domain-specific input formats), so loss masking is a widely used design choice rather than an absolute rule.

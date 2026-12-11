@@ -5,20 +5,24 @@ content:
     The scaled scores of *the*, *cat*, *sat* are, rounded, $\begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$. What attention weights does softmax give *sat*, the last row, to two decimals?
   back: '$(0.07,\ 0.62,\ 0.31)$'
   explanation: |-
-    **In plain words:** step 3 of 4: softmax runs along each row separately, turning one token's scores into weights that are positive and add up to 1.
+    **In plain words:** softmax runs independently along each *row* of the scaled score matrix, turning one token's scores across all keys into positive attention weights that sum to $1$. For *sat*, we only need the last row, $(0.71, 2.83, 2.12)$.
 
-    **Say it:** $e^{2.83}$ is "e to the two point eight three". $\mathrm{softmax}$ is said "soft max".
+    **Starting point:**
 
-    **Step by step**, row *sat*, computed from the unrounded scores and then rounded:
+    - **Row-wise softmax** converts a row of scores $(z_1, z_2, z_3)$ into weights $a_j = \dfrac{e^{z_j}}{\sum_m e^{z_m}}$: exponentiate each score so every term is positive (and larger scores grow faster), then divide by the row total so the weights add up to $1$.
 
-    | Looked at | Scaled score | $e^{\text{score}}$ | Weight |
-    | --- | --- | --- | --- |
-    | *the* | $0.71$ | $2.03$ | $2.03 / 27.29 = 0.07$ |
-    | *cat* | $2.83$ | $16.92$ | $16.92 / 27.29 = 0.62$ |
-    | *sat* | $2.12$ | $8.34$ | $8.34 / 27.29 = 0.31$ |
-    | total | | $27.29$ | $1.00$ |
+    **Step by step** (using the given scores $(0.71, 2.83, 2.12)$, keeping three decimals in intermediate values before rounding the final weights to two decimals):
 
-    The other rows work the same way. The whole weight matrix $A$, also $3 \times 3$:
+    1. **Exponentiate each score in *sat*'s row.** Compute $e^{\text{score}}$ for *the*, *cat*, and *sat*:\
+       $e^{0.71} \approx 2.034, \quad e^{2.83} \approx 16.945, \quad e^{2.12} \approx 8.331$
+    2. **Sum the exponentials across the row.** Adding the three positive numbers gives the normalising denominator:\
+       $2.034 + 16.945 + 8.331 = 27.310$
+    3. **Divide each exponential by the row total.** That turns each term into its share of the row:\
+       $a_{\text{sat,the}} = \dfrac{2.034}{27.310} \approx 0.07, \quad a_{\text{sat,cat}} = \dfrac{16.945}{27.310} \approx 0.62, \quad a_{\text{sat,sat}} = \dfrac{8.331}{27.310} \approx 0.31$
+
+    *(Using the unrounded $QK^\top / \sqrt{2}$ scores $(1/\sqrt{2}, 4/\sqrt{2}, 3/\sqrt{2})$ gives the exact same two-decimal weights $(0.07, 0.62, 0.31)$.)*
+
+    **Putting it together** (the full $3 \times 3$ weight matrix $A$, applying row-wise softmax to all three rows from the unrounded $QK^\top / \sqrt{2}$ scores):
 
     | Row | *the* | *cat* | *sat* |
     | --- | --- | --- | --- |
@@ -26,10 +30,6 @@ content:
     | *cat* | $0.14$ | $0.58$ | $0.28$ |
     | *sat* | $0.07$ | $0.62$ | $0.31$ |
 
-    Each row adds up to 1.
+    Every row sums to $1.00$, and *sat* puts $62\%$ of its attention weight on *cat*.
 
-    **Why it matters:** the weights are what attention "pays". *sat* gives most of its attention to *cat*.
-
-    **Watch out:** softmax runs over each *row*, across the keys, never down a column. In code: `softmax(scores, dim=-1)`, the last axis.
-
-    > 🔙 **Refresher:** $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+    **Watch out:** softmax always runs across each *row* (over the keys a token looks at), never down a column. In PyTorch or NumPy, that is the last axis: `dim=-1` or `axis=-1`.

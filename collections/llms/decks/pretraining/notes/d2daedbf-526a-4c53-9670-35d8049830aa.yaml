@@ -14,19 +14,27 @@ content:
     - text: The model can no longer learn grammar, because grammar needs low-quality text
       isCorrect: false
   explanation: |-
-    **In plain words:** quality and quantity pull against each other. A strict filter gives cleaner tokens, which helps, but a large model wants a lot of tokens. If there are not enough unique ones, the run must repeat data, and repeated tokens are worth less than new ones.
+    **In plain words:** tightening a quality filter pits **token quality** directly against **unique token volume**. Keeping $10\,\%$ instead of $50\,\%$ raises the average signal per token, but leaves $\dfrac{50\,\%}{10\,\%} = 5$ times fewer unique tokens—forcing a large run to loop over the same text multiple times instead of reading fresh data.
 
-    **Step by step**, with a crawl of 20 trillion tokens:
+    **Step by step** (tracing the trade-off for a $10$-trillion-token run on a fixed $20$-trillion-token web crawl):
 
-    | Filter keeps | Unique tokens | Epochs for a 10-trillion-token run |
+    1. **Count how many unique tokens survive each filter.** Keeping $50\,\%$ of $20$ trillion tokens yields $0.50 \cdot 20 = 10$ trillion unique tokens, whereas keeping $10\,\%$ yields only $0.10 \cdot 20 = 2$ trillion unique tokens—five times fewer.
+    2. **Compute how many epochs the fixed training budget requires.** Recall that $\text{epochs} = \dfrac{\text{tokens trained on}}{\text{unique tokens available}}$:\
+       $\text{At } 50\,\%\text{ kept: } \dfrac{10\text{ trillion}}{10\text{ trillion}} = 1\text{ epoch}$ (every token fresh)\
+       $\text{At } 10\,\%\text{ kept: } \dfrac{10\text{ trillion}}{2\text{ trillion}} = 5\text{ epochs}$ (each token seen $5$ times)
+    3. **Weigh higher quality per token against repetition losses.** Cleaner tokens teach better language per fresh token, but repeated tokens yield diminishing returns compared to unseen text and raise memorisation risk. Filter too strictly, and starving the run of fresh data can hurt more than the extra cleanliness helps.
+
+    **Putting it together** ($20$-trillion-token crawl, $10$-trillion-token run):
+
+    | Filter keeps | Unique tokens | Epochs for a $10$-trillion-token run |
     | --- | --- | --- |
-    | 50 % | 10 trillion | 1 |
-    | 10 % | 2 trillion | 5 |
-
-    **Where you'll meet it again:** *Scaling laws* quantifies how much a model gains from more tokens, and how repeated data compares to fresh data.
+    | $50\,\%$ | $10$ trillion | $1$ |
+    | $10\,\%$ | $2$ trillion | $5$ |
 
     **Why the others are tempting:**
 
-    - Better data does help per token, but only while there is enough of it.
-    - The cost of a run is set by the tokens trained on, $6ND$, not by how many tokens survive the filter.
-    - Filtered text is still full of grammar; a strict filter may cut styles and dialects, not grammar.
+    - **There is no downside, because better data always gives a better model:** cleaner tokens help *as long as enough unique tokens remain*. Once a filter cuts the pool below what the run needs, forced repetition and narrowed topic coverage become real costs.
+    - **Training gets five times cheaper at the same model quality:** training compute is $C \approx 6ND$, set by the number of tokens *trained on* ($D$), not the number of tokens surviving on disk. Better data can reduce how many tokens you need to hit a target loss, but shrinking the stored dataset by $5\times$ does not automatically make training $5\times$ cheaper.
+    - **The model can no longer learn grammar, because grammar needs low-quality text:** heavily filtered prose is still rich in standard grammar. A strict filter risks cutting informal styles, dialects, and niche domains—not grammar itself.
+
+    **Where you'll meet it again:** *Scaling laws* quantifies how model loss changes with fresh tokens versus repeated epochs when high-quality text runs short.

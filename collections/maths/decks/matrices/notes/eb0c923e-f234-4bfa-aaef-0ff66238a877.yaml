@@ -4,27 +4,20 @@ content:
   front: 'What is the transpose of $\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$?'
   back: '$\begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** the *transpose* flips a matrix over its diagonal: rows become columns and
-    columns become rows.
+    **In plain words:** the *transpose* of a matrix $A$—written $A^\top$ ("$A$ transpose")—flips the grid across its top-left-to-bottom-right diagonal so that every row becomes a column and every column becomes a row.
 
-    **Say it:** $A^\top$ is "A transpose".
+    **Step by step:** let $A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$, which has shape $2 \times 3$ ($2$ rows, $3$ columns).
 
-    **Step by step:**
+    1. **Flip the shape.** Swapping rows and columns turns a $2 \times 3$ matrix into a **$3 \times 2$** matrix ($3$ rows, $2$ columns).
+    2. **Stand row $1$ up as column $1$.** Take the first row $(1, 2, 3)$ and write it vertically as the first column:\
+       $\begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$
+    3. **Stand row $2$ up as column $2$.** Take the second row $(4, 5, 6)$ and place it beside column $1$ as the second column:\
+       $A^\top = \begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$
+    4. **Verify with the index rule.** Swapping rows and columns means entry $(i, j)$ of $A^\top$ comes from row $j$, column $i$ of $A$ (for instance, $(A^\top)_{12} = A_{21} = 4$):\
+       $(A^\top)_{ij} = A_{ji}$
 
-    1. Row 1 of $A$, $(1, 2, 3)$, becomes column 1 of $A^\top$.
-    2. Row 2 of $A$, $(4, 5, 6)$, becomes column 2.
-    3. The shape flips too: $A$ is $2 \times 3$, $A^\top$ is $3 \times 2$.
+    **Why it exists:** matrix multiplication pairs rows of the left matrix with columns of the right matrix, so inner sizes must match. Transposing converts rows into columns (or columns into rows) so two matrices line up for a product. In NumPy and PyTorch it is `A.T`.
 
-    **Reading the formula** $(A^\top)_{ij} = A_{ji}$:
+    **Watch out:** transposing twice returns the original matrix: $(A^\top)^\top = A$. Also, a transpose is *not* in general an inverse—multiplying by $A^\top$ does not usually undo what $A$ does to vectors (only special *orthogonal* matrices, such as pure rotations, have that property).
 
-    - The entry in row $i$, column $j$ of the transpose is the entry in row $j$, column $i$ of
-      the original. For example $(A^\top)_{12} = A_{21} = 4$.
-
-    **Why it exists:** it turns rows into columns so that shapes line up for a product. In NumPy it
-    is `A.T`.
-
-    **Where you'll meet it again:** attention stores one key per row of $K$. To dot every query with
-    every key, it needs the keys as columns, so it computes $QK^\top$.
-
-    **Watch out:** transposing twice gives back the original: $(A^\top)^\top = A$. And a transpose is
-    not, in general, an inverse: it does not undo what $A$ does to vectors.
+    **Where you'll meet it again:** attention stores one query per row of $Q$ and one key per row of $K$. To dot every query row against every key, the keys must stand as columns—which is why attention computes $QK^\top$.

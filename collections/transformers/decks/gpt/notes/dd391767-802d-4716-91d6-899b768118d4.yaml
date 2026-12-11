@@ -4,27 +4,31 @@ content:
   front: A batch of 2 texts of 4 tokens each goes through GPT-2 small. What shape does the tensor have after the embeddings, after the 12 blocks, and after the unembedding?
   back: '`(2, 4, 768)`, `(2, 4, 768)` and `(2, 4, 50257)`'
   explanation: |-
-    **In plain words:** the batch axis and the position axis ride along unchanged from start to finish. Only the last axis changes: one id becomes 768 numbers, stays 768 through every block, and becomes 50,257 scores at the end.
+    **In plain words:** the first two axes—`(batch, seq)`, here `(2, 4)`—ride along unchanged from input to output because the model processes every text and every position in parallel. Only the last axis changes: each token id expands into $d_{\text{model}} = 768$ numbers, stays $768$ wide through every block, and projects to $\lvert V \rvert = 50{,}257$ vocabulary scores at the end.
 
-    **Say it:** `(2, 4, 768)` is "two by four by seven sixty-eight": texts, positions, numbers per position.
+    **Starting point:**
 
-    **Step by step**, one row per step:
+    - GPT-2 small has embedding width $d_{\text{model}} = 768$, context length $1{,}024$, and vocabulary size $\lvert V \rvert = 50{,}257$.
+    - Tensor shapes list axes in order `(batch, seq, features)`—here `2` texts, `4` token positions per text, and one vector per position.
 
-    | Step | What happens | Shape |
+    **Step by step:**
+
+    1. **Embed tokens and add positions.** Starting from integer token ids of shape `(2, 4)`, each of the $2 \cdot 4 = 8$ ids looks up one row of length $768$ from the `(50257, 768)` token table, producing `(2, 4, 768)`. Adding the first $4$ rows `(4, 768)` of the `(1024, 768)` position table broadcasts across the batch axis, keeping shape `(2, 4, 768)`.
+    2. **Pass through the $12$ transformer blocks.** Each block reads the `(2, 4, 768)` residual stream and adds the outputs of causal attention and the MLP back onto it. Because residual addition requires matching shapes, every block's output—and the final layer norm after block $12$—must stay `(2, 4, 768)`.
+    3. **Project to vocabulary logits via the unembedding.** Multiplying the `(2, 4, 768)` stream by $E^\top$ of shape `(768, 50257)` takes the dot product of each position's $768$-number vector with all $50{,}257$ token vectors, changing only the last axis to produce logits of shape `(2, 4, 50257)`.
+    4. **Apply softmax along the last axis.** Softmax converts each row of $50{,}257$ logits into probabilities that sum to $1$, leaving shape `(2, 4, 50257)` unchanged—$2 \cdot 4 = 8$ next-token distributions in all.
+
+    **Putting it together** (end-to-end shape trace for this batch):
+
+    | Stage | What happens | Shape |
     | --- | --- | --- |
-    | token ids | the input | `(2, 4)` |
+    | token ids | input integers | `(2, 4)` |
     | token embeddings | each id picks a row of the `(50257, 768)` table | `(2, 4, 768)` |
-    | position vectors | rows 0 to 3 of the `(1024, 768)` table | `(4, 768)` |
-    | plus positions | added; both texts get the same 4 rows | `(2, 4, 768)` |
-    | blocks 1 to 12 | attention and MLP add to the stream | `(2, 4, 768)` |
-    | final layer norm | each position's vector standardised | `(2, 4, 768)` |
-    | unembedding | dot product with all 50,257 token vectors | `(2, 4, 50257)` |
-    | softmax | over the last axis | `(2, 4, 50257)` |
+    | position vectors | rows $0$ to $3$ of the `(1024, 768)` table | `(4, 768)` |
+    | plus positions | added by broadcasting across the batch | `(2, 4, 768)` |
+    | blocks $1$ to $12$ | attention and MLP add back to the residual stream | `(2, 4, 768)` |
+    | final layer norm | each position's vector is standardised | `(2, 4, 768)` |
+    | unembedding | multiply by $E^\top$, shape `(768, 50257)` | `(2, 4, 50257)` |
+    | softmax | applied across the last axis (numbers sum to $1$) | `(2, 4, 50257)` |
 
-    The result holds $2 \cdot 4 = 8$ rows of 50,257 numbers: one next-token distribution per position of each text.
-
-    **Why it matters:** when you write a GPT yourself, shape errors are the most common bug, and this table is the checklist.
-
-    **Watch out:** softmax does not change the shape, only the numbers: afterwards each row of 50,257 adds up to 1.
-
-    > 🔙 **Refresher:** GPT-2 small has $d_{\text{model}} = 768$, a context of 1,024 tokens and a vocabulary of $\lvert V \rvert = 50{,}257$ tokens.
+    **Why it matters:** when you implement a GPT yourself, shape mismatches are the most common bug, and tracing `(batch, seq, features)` station by station catches them immediately.

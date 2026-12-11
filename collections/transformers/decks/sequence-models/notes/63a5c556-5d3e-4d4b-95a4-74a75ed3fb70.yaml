@@ -4,18 +4,20 @@ content:
   front: An LSTM has three gates, the *forget*, *input* and *output* gate. What does each one decide?
   back: 'Forget: what to erase from the cell; input: what to write into it; output: what to show from it'
   explanation: |-
-    **In plain words:** an LSTM (*long short-term memory*) keeps two vectors. The *cell state* $\mathbf{c}_t$ is its long-term memory; the hidden state $\mathbf{h}_t$ is what it shows to the rest of the network. Three gates, each a vector of numbers between 0 and 1, control the traffic between them.
+    **In plain words:** an LSTM (*long short-term memory*) protects long-range facts by splitting its memory into two vectors: the *cell state* $\mathbf{c}_t$ ("c t", its long-term storage) and the *hidden state* $\mathbf{h}_t$ (the working summary exposed to the next step and output head). Three learned gates—vectors of numbers between $0$ and $1$ that scale vectors entry by entry using $\odot$ (such as $(1, 0.5, 0) \odot (4, 4, 4) = (4, 2, 0)$)—control what is erased from, written to, and read out of the cell.
 
-    **Say it:** $\mathbf{c}_t$ is "c t", the cell state. $\tilde{\mathbf{c}}_t$ is "c tilde t", the candidate: new content proposed at step $t$.
+    **What each gate controls:**
 
-    **Step by step**, in *The cats that sat by the door were hungry*, one way the gates could carry "the subject is plural" to the verb (an illustration; what real gates track is learned and messier):
+    - **Forget gate $\mathbf{f}_t$ (what to erase vs keep).** Multiplies the previous cell state entry by entry ($\mathbf{f}_t \odot \mathbf{c}_{t-1}$). An entry near $0$ erases that slot of old memory; an entry near $1$ leaves it intact. (Watch the direction: despite its name, $1$ means *keep* and $0$ means *forget*.)
+    - **Input gate $\mathbf{i}_t$ (what new content to write).** Multiplies a newly proposed candidate vector $\tilde{\mathbf{c}}_t$ ("c tilde t", computed by a $\tanh$ layer from $\mathbf{x}_t$ and $\mathbf{h}_{t-1}$) before adding it into the cell ($\mathbf{i}_t \odot \tilde{\mathbf{c}}_t$). Entries near $1$ write new facts in; entries near $0$ ignore irrelevant tokens so they do not overwrite stored memory.
+    - **Output gate $\mathbf{o}_t$ (what to show right now).** Multiplies the squashed cell state $\tanh(\mathbf{c}_t)$ to produce the hidden state $\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)$. This lets the cell quietly hold long-term facts in storage while exposing only what is relevant at step $t$.
 
-    | Gate | Symbol | Decides | At work |
+    **Putting it together** (illustrating how gates *could* track "plural subject" in *The cats that sat by the door were hungry*—real learned gates spread information across many coordinates rather than neat single labels):
+
+    | Gate | Symbol | Role | Illustrative action |
     | --- | --- | --- | --- |
     | input | $\mathbf{i}_t$ | how much of $\tilde{\mathbf{c}}_t$ to write | writes "plural subject" at *cats* |
-    | forget | $\mathbf{f}_t$ | how much of the old cell to keep | keeps it through *that sat by the door* |
-    | output | $\mathbf{o}_t$ | how much of the cell to reveal in $\mathbf{h}_t$ | reveals it just before *were* |
+    | forget | $\mathbf{f}_t$ | how much of $\mathbf{c}_{t-1}$ to keep | stays near $1$ through *that sat by the door* |
+    | output | $\mathbf{o}_t$ | how much of $\tanh(\mathbf{c}_t)$ to reveal in $\mathbf{h}_t$ | opens just before *were* |
 
-    **Why it exists:** a plain RNN rewrites its whole memory at every step. Gates let an LSTM leave parts of its memory untouched for many steps, which is how it carries information much further. LSTMs were introduced by Hochreiter and Schmidhuber in 1997 and were the standard sequence model for much of the 2010s.
-
-    > 🔙 **Refresher:** a gate multiplies another vector entry by entry: $(1, 0.5, 0) \odot (4, 4, 4) = (4, 2, 0)$.
+    **Why it exists:** a plain RNN rewrites its entire hidden state through $W_h$ and $\tanh$ at every token, blurring old facts and shrinking gradients. Gating a separate cell state lets an LSTM carry chosen coordinates across dozens or hundreds of steps untouched. LSTMs were introduced by Hochreiter and Schmidhuber in 1997 and served as the standard sequence model for much of the 2010s.

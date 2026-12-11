@@ -5,20 +5,23 @@ content:
   front: In a recurrent network, what is the *hidden state* $\mathbf{h}_t$?
   back: 'A vector summarising the tokens read up to step $t$'
   explanation: |-
-    **In plain words:** the hidden state is the network's memory. It has the same size at every step, however many tokens came before, and each step replaces it with a new version built from the old one and the new token. It is called *hidden* because it is neither an input nor an output: it lives only inside the network.
+    **In plain words:** the hidden state $\mathbf{h}_t$ ("h at time $t$") is the network's working memory after reading token $t$. Because an RNN reads only one token at a time and never looks back at raw earlier tokens, everything it needs to remember about the past must be carried forward inside $\mathbf{h}_t$.
 
-    **Say it:** $\mathbf{h}_t$ is "h t" or "h at time t", the state after step $t$. $\mathbf{h}_{t-1}$ is "h at t minus one", the state before it. $\mathbf{x}_t$, "x t", is the token read at step $t$, as a vector.
+    **How the hidden state works:**
 
-    **Step by step**, reading *I like tea*:
+    - **Each token enters as a vector.** At step $t$, the incoming token is looked up in the embedding table to produce its vector $\mathbf{x}_t$ ("x t").
+    - **Each step builds $\mathbf{h}_t$ from the old state and the new token.** Starting from an empty initial vector $\mathbf{h}_0$ (usually all zeros), step $t$ mixes the previous hidden state $\mathbf{h}_{t-1}$ ("h at $t$ minus one") with $\mathbf{x}_t$ to produce $\mathbf{h}_t$.
+    - **Its size stays fixed.** Whether the network has read $3$ tokens or $300$, $\mathbf{h}_t$ always has the same number of entries ($d_h$), so each step overwrites the previous summary with a fresh one.
+    - **Why it is called *hidden*.** Like the hidden layers of an MLP, $\mathbf{h}_t$ is neither the raw input token nor the final output prediction—it is an internal representation living inside the network.
 
-    | Step $t$ | Token $\mathbf{x}_t$ | New state $\mathbf{h}_t$ built from |
+    **Putting it together** (reading *I like tea*):
+
+    | Step $t$ | Token vector $\mathbf{x}_t$ | New hidden state $\mathbf{h}_t$ built from |
     | --- | --- | --- |
-    | 1 | *I* | $\mathbf{h}_0$ (all zeros) and *I* |
-    | 2 | *like* | $\mathbf{h}_1$ and *like* |
-    | 3 | *tea* | $\mathbf{h}_2$ and *tea* |
+    | $1$ | *I* | $\mathbf{h}_0$ (all zeros) and $\mathbf{x}_1$ (*I*) |
+    | $2$ | *like* | $\mathbf{h}_1$ and $\mathbf{x}_2$ (*like*) |
+    | $3$ | *tea* | $\mathbf{h}_2$ and $\mathbf{x}_3$ (*tea*) |
 
-    $\mathbf{h}_3$ is all the network knows about the sentence. *I* reaches it only indirectly, through $\mathbf{h}_1$ and $\mathbf{h}_2$.
+    After step $3$, $\mathbf{h}_3$ is all the network knows about the sentence: *I* reaches $\mathbf{h}_3$ only indirectly, having been folded into $\mathbf{h}_1$, then rewritten into $\mathbf{h}_2$, and rewritten again into $\mathbf{h}_3$.
 
-    **Where you'll meet it again:** a GPT also keeps a vector for each position, but it keeps one for *every* token instead of a single one that is overwritten.
-
-    > 🔙 **Refresher:** a token enters a network as a vector of numbers, its *embedding*.
+    **Where you'll meet it again:** a transformer (such as GPT) also builds a hidden vector at each position, but instead of overwriting a single summary, it keeps a separate vector for *every* token so later steps can look back directly.

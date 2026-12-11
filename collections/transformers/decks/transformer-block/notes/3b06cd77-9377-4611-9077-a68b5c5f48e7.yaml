@@ -14,27 +14,35 @@ content:
     - text: They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3
       isCorrect: false
   explanation: |-
-    This card stays at the level of intuition.
+    **In plain words:** RoPE rotates a query at position $i$ by $i\theta$ (where $\theta$, "theta", is a fixed angle) and a key at position $j$ by $j\theta$ without altering either vector's length. Because a dot product depends only on lengths and the angle *between* the two arrows, the absolute positions $i$ and $j$ cancel into their relative offset $i - j$—and since $7 - 3 = 104 - 100 = 4$, both pairs produce the exact same attention score.
 
-    **In plain words:** RoPE turns the query by its position times an angle $\theta$, and the key by its own. The dot product depends only on the angle between the two arrows, and the turning adds (difference of positions) $\cdot\ \theta$ to it. Both pairs are 4 apart, so both get the same extra angle.
+    **Starting point:**
 
-    **Say it:** $\cos(4\theta)$ is "cos of four theta".
+    - **Geometric dot product:** $\mathbf{q} \cdot \mathbf{k} = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\alpha$, where $\alpha$ ("alpha") is the angle between the arrows $\mathbf{q}$ and $\mathbf{k}$.
+    - **2D rotations preserve length:** turning a 2D vector counterclockwise by angle $\phi$ keeps its length fixed and adds $\phi$ to its direction angle.
 
-    **Step by step**, $\theta = 30^\circ$ and both vectors $(1, 0)$ before turning (rounded to two decimals):
+    **Step by step** (showing why any two pairs with the same offset $i - j$ get the same score):
 
-    | Pair | Query turned by | Key turned by | Angle between | Score |
+    1. **Write each vector's angle after RoPE rotates it.** Suppose before rotation a 2D query $\mathbf{q}$ points at angle $\alpha_q$ and a 2D key $\mathbf{k}$ points at angle $\alpha_k$. At position $i$, RoPE turns $\mathbf{q}$ to angle $\alpha_q + i\theta$; at position $j$, it turns $\mathbf{k}$ to angle $\alpha_k + j\theta$.
+    2. **Subtract the rotated angles to get the angle between $\mathbf{q}'$ and $\mathbf{k}'$.** Subtracting collapses $i$ and $j$ strictly into the relative offset $i - j$:\
+       $(\alpha_q + i\theta) - (\alpha_k + j\theta) = (\alpha_q - \alpha_k) + (i - j)\theta$
+    3. **Evaluate the rotated dot product.** Because rotation leaves $\lVert \mathbf{q} \rVert$ and $\lVert \mathbf{k} \rVert$ untouched, the dot product depends on position *only* through $i - j$:\
+       $\mathbf{q}' \cdot \mathbf{k}' = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\bigl((\alpha_q - \alpha_k) + (i - j)\theta\bigr)$
+    4. **Compare $(7, 3)$ and $(104, 100)$.** Both pairs begin with identical unrotated $\mathbf{q}$ and $\mathbf{k}$ and share the exact same offset ($7 - 3 = 4$ and $104 - 100 = 4$). The same invariance holds for every 2D pair (each with its own frequency $\theta_m$) across the full head, so their summed dot product—and the scaled score—is identical.
+
+    **Putting it together** (one 2D slice with $\theta = 30^\circ$ and unrotated $\mathbf{q} = \mathbf{k} = (1, 0)$ at $0^\circ$):
+
+    | Pair $(i, j)$ | Query turned by | Key turned by | Angle between | Exact score |
     | --- | --- | --- | --- | --- |
-    | 7 and 3 | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
-    | 104 and 100 | $3{,}120^\circ$, which is $240^\circ$ | $3{,}000^\circ$, which is $120^\circ$ | $120^\circ$ | $-0.5$ |
+    | $(7, 3)$ | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
+    | $(104, 100)$ | $3{,}120^\circ$ ($8 \cdot 360^\circ + 240^\circ$) | $3{,}000^\circ$ ($8 \cdot 360^\circ + 120^\circ$) | $120^\circ$ | $-0.5$ |
 
-    Full turns of $360^\circ$ change nothing, and $\cos 120^\circ = -0.5$ in both cases.
-
-    **Why it matters:** with RoPE, "the word four back" looks the same to attention everywhere in a text. With learned absolute positions, the model has to learn that pattern separately for every place.
+    Full turns of $360^\circ$ return an arrow to the exact same direction, leaving $\cos 120^\circ = -0.5$ in both cases.
 
     **Why the others are tempting:**
 
-    - "Further into the text" is how absolute positions think: a learned table gives position 104 its own vector.
-    - The rotations are larger, but only their difference reaches the score.
-    - Each arrow does turn differently, but the angle between them, which is all a dot product sees, is the same.
+    - **The second is smaller, because the tokens sit further into the text:** this expects scores to decay with *absolute* position; RoPE never shrinks vector lengths and sees only $i - j$, not how large $i$ and $j$ are.
+    - **The second is larger, because larger positions mean larger rotations:** rotating by a bigger angle spins the arrow further around the circle (wrapping every $360^\circ$) rather than stretching it; only the difference $(i - j)\theta$ enters the cosine.
+    - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3:** each individual arrow really *does* end up pointing a different way ($240^\circ$ and $120^\circ$ vs. $210^\circ$ and $90^\circ$), but both arrows turned together by the exact same extra $97\theta$, leaving the angle *between* them—all a dot product measures—unchanged.
 
-    > 🔙 **Refresher:** $\mathbf{q} \cdot \mathbf{k} = \lVert \mathbf{q} \rVert \lVert \mathbf{k} \rVert \cos\alpha$, with $\alpha$ the angle between the arrows.
+    **Why it matters:** with RoPE, "the token $4$ places back" creates the exact same geometric match everywhere in a text, whereas learned absolute position tables force the model to relearn that relative pattern separately at every position.

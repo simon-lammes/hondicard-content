@@ -6,23 +6,18 @@ content:
     its *generalisation gap*?
   back: '$0.55$'
   explanation: |-
-    **In plain words:** the generalisation gap is how much worse the model does on data it has
-    not seen than on data it trained on. A small gap means what it learned carries over; a large
-    gap means part of it is specific to its training examples.
+    **In plain words:** the **generalisation gap** measures how much worse a model performs on unseen data than on its training examples. A small gap means what the model learned carries over cleanly; a large gap means much of its training performance came from fitting quirks of the training set.
+
+    **Starting point:**
+
+    - Strictly, the generalisation gap is the model's expected loss on all new data minus its training loss. Since you cannot evaluate every possible future example, you estimate it with the **validation loss**: $\text{gap} = L_{\text{val}} - L_{\text{train}}$.
 
     **Step by step:**
 
-    1. Gap = validation loss minus training loss.
-    2. $0.85 - 0.30 = 0.55$.
-    3. Compared with the training loss, that is large: on new data the loss is almost three times
-       as high ($0.85 / 0.30 \approx 2.8$).
+    1. **Subtract training loss from validation loss.** Put validation loss first so a higher (worse) unseen loss produces a positive gap:\
+       $\text{gap} = 0.85 - 0.30 = 0.55$
+    2. **Gauge the size in context.** Adding $0.55$ on top of $0.30$ means the unseen loss is nearly three times the training loss ($\frac{0.85}{0.30} \approx 2.83$)—a clear sign of substantial overfitting.
 
-    **Why it matters:** the gap is the number behind the word "overfitting". The training loss
-    says how well the model fits; the gap says how much of that fit is real.
+    **Why it matters:** training loss alone measures how tightly the model fits its training examples; the generalisation gap reveals how much of that fit is genuine rather than memorised.
 
-    **Watch out:** a gap alone is not a verdict. This model, with a validation loss of $0.85$, still
-    beats one with training loss $0.80$ and validation loss $0.82$, despite that one's tiny gap of
-    $0.02$. In use, only the loss on new data counts.
-
-    Strictly, the gap is measured against the loss on all possible new data; the validation loss is
-    an estimate of it.
+    **Watch out:** a smaller gap does not automatically mean a better model. This model (training $0.30$, validation $0.85$, gap $0.55$) still beats an underfitting model with training loss $1.10$ and validation loss $1.12$, despite that model's tiny gap of $0.02$—because lower loss is better, and in use only the loss on unseen data counts.

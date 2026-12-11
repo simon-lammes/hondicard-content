@@ -7,23 +7,24 @@ content:
     you can feel the slope under your feet. What is a sensible strategy?
   back: 'Step in the steepest downhill direction, then repeat'
   explanation: |-
-    **In plain words:** you do not need a map of the whole mountain. Feeling which way is downhill
-    *right here*, taking a small step that way and feeling again gets you lower, step by step.
+    **In plain words:** you do not need a map of the whole mountain to get lower. Feeling which way drops fastest *right under your feet*, taking a cautious step that way, and re-checking the slope from your new spot steadily carries you down into a valley.
 
-    **Step by step**, how the picture maps onto machine learning:
+    **Why each part of the strategy matters:**
 
-    | On the hill | In training |
+    - **Step steepest downhill to make each move count.** Of all directions you could walk from where you stand, the direction directly opposite the steepest uphill slope drops your elevation fastest—at least in your immediate neighbourhood.
+    - **Re-check and repeat instead of taking one giant stride.** A real hillside curves: a direction that drops here may climb uphill once you cross the valley floor. Re-measuring the slope after every small step lets you follow the curves without overshooting.
+
+    **How the hillside maps onto machine learning:**
+
+    | On the hillside | In training |
     | --- | --- |
-    | Your position | The model's parameters (its adjustable numbers) |
-    | Your height | The loss: how badly the model does |
-    | The slope under your feet | The gradient of the loss |
-    | One step downhill | One update of the parameters |
+    | Your position on the map | The model's parameters $\theta$ (its adjustable numbers) |
+    | Your elevation | The loss $L(\theta)$ (how badly the model performs) |
+    | The steepest uphill slope under your feet | The gradient $\nabla L(\theta)$ ("grad $L$") |
+    | One step steepest downhill | One parameter update, stepping along $-\nabla L(\theta)$ |
 
-    This strategy is **gradient descent**, the way every neural network, LLMs included, is trained.
+    This loop—measure the gradient, step a little against it, repeat—is **gradient descent**, the method used to train neural networks and LLMs.
 
-    **Where the analogy breaks:** a hill has two directions to walk in; an LLM's landscape has one
-    direction per parameter, billions of them. And "the valley floor" may not be the lowest point
-    of all: you may end in a small hollow, which later notes call a *local minimum*.
+    **Where the analogy breaks:** a hillside has only two horizontal directions, whereas an LLM's loss landscape has one direction per parameter—billions of them. Walking only downhill also cannot guarantee reaching the lowest valley on the entire mountain: you can settle in a small hollow where every nearby step climbs up (a *local minimum*), or crawl where the terrain goes flat.
 
-    **Where you'll meet it again:** the slope is computed by backpropagation, the chain rule
-    applied to a whole network.
+    **Where you'll meet it again:** in neural networks, the slope vector $\nabla L(\theta)$ is computed efficiently for all parameters at once by *backpropagation* (the chain rule applied across the whole network).

@@ -11,24 +11,32 @@ content:
     What shape does `q` have afterwards?
   back: '`(batch, 12, seq, 64)`'
   explanation: |-
-    **In plain words:** the 768 numbers are cut into 12 slices of 64, one slice per head. Moving the head axis forward lets every head compute its own attention pattern in one batched matrix product, as if the heads were extra examples in the batch.
+    **In plain words:** `view` slices each position's $768$-number query into $12$ heads of $64$ numbers without copying data, and `transpose(1, 2)` moves the `12`-head axis in front of `seq`. Putting `(seq, 64)` in the last two axes lets PyTorch run all $12$ heads across the entire batch in a single batched matrix multiplication, treating each head like an extra batch element.
 
-    **Say it:** $d_k = d_{\text{model}} / n_{\text{heads}}$ is "d k equals d model over n heads": $768 / 12 = 64$.
+    **Starting point:**
 
-    **Step by step**, the shapes through the sublayer (keys and values are split the same way):
+    - **Per-head width $d_k$:** multi-head attention runs $n_{\text{heads}}$ smaller attention computations in parallel, dividing $d_{\text{model}}$ evenly into slices of size $d_k = d_{\text{model}} / n_{\text{heads}} = 768 / 12 = 64$.
+    - **0-based axes and batched `@`:** a 4D tensor's axes are indexed `0, 1, 2, 3`. PyTorch's `@` operator multiplies the *last two axes* (`-2` and `-1`) as 2D matrices while broadcasting independently over every earlier axis.
 
-    | Step | Shape |
+    **Step by step:**
+
+    1. **Start with the projected queries from $W_Q$.** Multiplying the `(batch, seq, 768)` stream by $W_Q$ gives `q` of shape `(batch, seq, 768)` (axis `0 = batch`, axis `1 = seq`, axis `2 = 768`).
+    2. **Split axis `2` into $12$ heads of $64$ with `.view(batch, seq, 12, 64)`.** Since $12 \cdot 64 = 768$, the total number of entries is unchanged; `q` now has shape `(batch, seq, 12, 64)` (axis `1 = seq`, axis `2 = 12`).
+    3. **Swap axis `1` (`seq`) and axis `2` (`12`) with `.transpose(1, 2)`.** Moving the head axis ahead of `seq` gives each head its own `(seq, 64)` matrix on the last two axes, ready for `q @ k.transpose(-2, -1)`:\
+       `(batch, seq, 12, 64)` $\to$ `(batch, 12, seq, 64)`
+
+    **Putting it together** (tracing every shape through the attention sublayer; `k` and `v` are split and transposed the exact same way):
+
+    | Operation | Shape |
     | --- | --- |
-    | `q` from $W_Q$ | `(batch, seq, 768)` |
-    | `view`: cut 768 into 12 slices of 64 | `(batch, seq, 12, 64)` |
-    | `transpose(1, 2)`: swap the seq and head axes | `(batch, 12, seq, 64)` |
-    | scores, `q @ k.transpose(-2, -1)` | `(batch, 12, seq, seq)` |
-    | weights times `v` | `(batch, 12, seq, 64)` |
-    | swap back and join the heads | `(batch, seq, 768)` |
-    | output projection $W_O$ | `(batch, seq, 768)`, added to the stream |
+    | `q` after $W_Q$ | `(batch, seq, 768)` |
+    | `q.view(batch, seq, 12, 64)` | `(batch, seq, 12, 64)` |
+    | `.transpose(1, 2)` | `(batch, 12, seq, 64)` |
+    | scores `q @ k.transpose(-2, -1)`, then softmax weights | `(batch, 12, seq, seq)` |
+    | weighted values `weights @ v` | `(batch, 12, seq, 64)` |
+    | `.transpose(1, 2)` and rejoin heads | `(batch, seq, 768)` |
+    | output projection $W_O$ (added to stream) | `(batch, seq, 768)` |
 
-    **Why it matters:** the split costs no parameters. The same $768 \times 768$ matrices give 12 views, and each head can attend to different things: one to the previous token, another to the subject of the sentence.
+    **Why it matters:** splitting into heads adds zero parameters—the same $768 \times 768$ matrices produce $12$ parallel views, letting different heads specialise (one tracking the previous token, another tracking a grammatical subject) in a single GPU matrix multiply.
 
-    **Watch out:** `k.transpose(-2, -1)` swaps the *last two* axes, which is $K^\top$ for every head at once.
-
-    > 🔙 **Refresher:** multi-head attention runs several smaller attention computations side by side and joins their outputs.
+    **Watch out:** in `q @ k.transpose(-2, -1)`, negative indices count from the end, so `(-2, -1)` swaps `seq` and `64` to form `(batch, 12, 64, seq)`—computing $K^\top$ for every batch item and every head at once.

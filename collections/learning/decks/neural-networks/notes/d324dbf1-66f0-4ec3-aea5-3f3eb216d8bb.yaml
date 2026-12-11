@@ -4,21 +4,28 @@ content:
   front: Why does the last layer of a classification MLP usually have no ReLU after it?
   back: 'Its outputs are logits, which must be free to be negative'
   explanation: |-
-    **In plain words:** the last layer's outputs are scores (*logits*) that softmax turns into probabilities. A very negative logit says "very unlikely". ReLU would flatten every negative logit to $0$, and the network could no longer say that one class is much less likely than another.
+    **In plain words:** a classification network's final layer outputs raw scores (*logits*) that softmax converts into class probabilities. Softmax relies on negative logits to say "very unlikely", so putting ReLU after the final layer clips every negative logit to $0$—wiping out all distinctions among unlikely classes.
 
-    **Say it:** $\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$ is "softmax of z, entry i, equals e to the z i over the sum over j of e to the z j".
+    **Starting point:**
 
-    **Step by step**, logits $(2, -1, -3)$ for three classes (rounded to two decimals):
+    - **Softmax** turns any vector of logits $\mathbf{z}$ into positive probabilities summing to $1$ by exponentiating each entry and dividing by the total: $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$. Because $e^{z_i} > 0$ for every real $z_i$—positive or negative—softmax accepts negative logits directly.
+    - **ReLU** ("relu") clamps every negative number to $0$: $\mathrm{ReLU}(z) = \max(0, z)$.
 
-    | | Logits | Softmax probabilities |
+    **Step by step**, why ReLU hurts the output layer:
+
+    1. **Negative logits distinguish *how* unlikely each wrong class is.** As $z_i$ goes more negative, $e^{z_i}$ shrinks rapidly ($e^{-1} \approx 0.368$ while $e^{-3} \approx 0.050$, over seven times smaller), letting softmax rank unlikely classes cleanly and assign tiny probabilities to implausible ones.
+    2. **ReLU collapses every negative logit to the exact same floor ($0$).** Any class with $z_i < 0$ is forced to $z_i = 0$, giving $e^0 = 1$ in softmax's numerator—so classes with logits $-1$ and $-3$ become completely indistinguishable.
+    3. **Shrinking a wrong class's probability becomes harder.** With negative scores blocked at $0$, the network can no longer lower an unlikely class's logit; the only way left to drive its probability down is to push the winning class's logit ever higher.
+
+    **Putting it together** (logits $(2, -1, -3)$ for three classes; probabilities rounded to three decimals):
+
+    | Stage | Logits | Softmax probabilities |
     | --- | --- | --- |
-    | as computed | $(2, -1, -3)$ | $(0.95, 0.05, 0.01)$ |
-    | after a ReLU | $(2, 0, 0)$ | $(0.79, 0.11, 0.11)$ |
+    | as computed | $(2, -1, -3)$ | $(0.947, 0.047, 0.006)$ |
+    | after a ReLU | $(2, 0, 0)$ | $(0.787, 0.107, 0.107)$ |
 
-    With the ReLU, classes 2 and 3 become indistinguishable, and their logits can never go below $0$. The only way left to make them less likely is to push the first logit higher and higher.
+    After ReLU, classes $2$ and $3$ both receive probability $0.107$, erasing the fact that class $3$ was originally nearly eight times less likely than class $2$.
 
-    **Why it matters:** activations make the *hidden* layers useful. The output layer has a different job, to produce numbers in the form the loss expects, so it is left linear.
+    **Why it matters:** non-linear activations belong after *hidden* layers so the network can bend its internal representations. The output layer's job is to emit values in the unconstrained range the loss expects (logits for cross-entropy, or unrestricted real numbers for regression), so it stays linear.
 
-    **Where you'll meet it again:** an LLM's final layer produces one logit per token of its vocabulary, with no activation, and softmax turns them into next-token probabilities.
-
-    > 🔙 **Refresher:** softmax exponentiates each logit and divides by the sum, giving positive numbers that add up to $1$.
+    **Where you'll meet it again:** an LLM's final projection produces one raw logit per token in its vocabulary—with no activation—and softmax turns them into next-token probabilities.

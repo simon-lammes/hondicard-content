@@ -14,20 +14,18 @@ content:
     - text: It knows the article's facts no better than those of any article seen once
       isCorrect: false
   explanation: |-
-    **In plain words:** each copy is another gradient step pushing up the probability of exactly that sequence of tokens. After thousands of such steps the model gives every next token of the article a probability close to 1, which is memorisation.
+    **In plain words:** every repeated copy of the article triggers another gradient update pushing the model's weights to raise $p_\theta(x_{t+1} \mid x_{\le t})$ on that exact sequence of tokens. While the rest of the corpus gets a single pass, this one article gets $10{,}000$ epochs—causing the model to overfit and memorise it word for word.
 
     **Step by step:**
 
-    1. Seen once, the article is a held-out text at the moment it is trained on; the model learns a little from it.
-    2. Seen 10,000 times, it is like 10,000 epochs on one document, while the rest gets one.
-    3. Many epochs on the same text are exactly how a model overfits.
-
-    **Why it matters:** this is a privacy and copyright risk, and a waste of compute. It is why pipelines deduplicate.
+    1. **Contrast single-seen vs. repeated documents.** Recall from *What it means to learn from data* that overfitting happens when a model fits specific training examples by heart rather than the general pattern behind them, which requires repeated exposure. A document seen once contributes a single small gradient step and is rarely memorised verbatim.
+    2. **Follow what $10{,}000$ copies do to the weights.** Seeing the exact same article $10{,}000$ times pushes the probability of each next token in that article steadily toward $1$. Because the opening sentence is a very specific context that rarely conflicts with other documents, the weights can specialize to map that prefix straight to the rest of the text.
+    3. **Predict the model's behaviour at generation time.** Once prompted with the article's first sentence, the highest-probability continuation is the memorised rest of the article—often verbatim.
 
     **Why the others are tempting:**
 
-    - The average hides it in the loss curve, but not in the model: 10,000 copies are enough tokens for a strong effect on that one text.
-    - Refusals come from post-training, not from repeated data.
-    - Repetition does make facts *more* likely to be learned; that is the same effect seen from its good side.
+    - **Nothing special, because the loss averages over trillions of tokens:** those $10{,}000$ copies barely shift the *global* average loss curve, which makes them look harmless from afar. Locally, however, the article's opening sentence is a distinct cue; $10{,}000$ gradient updates conditioned on that exact prefix dominate what the model predicts whenever it sees it.
+    - **It refuses to talk about the article's topic:** pretraining has no refusal mechanism—minimizing next-token cross-entropy always pushes the model *toward* reproducing whatever text appears in its training data. Refusals are learned later, in post-training.
+    - **It knows the article's facts no better than those of any article seen once:** repetition strongly increases how reliably a model retains both facts and phrasing from a document—verbatim memorisation is the extreme end of that same effect.
 
-    > 🔙 **Refresher:** overfitting is fitting the training data itself rather than the pattern behind it; it needs repetition.
+    **Why it matters:** accidental verbatim memorisation creates privacy and copyright risks while wasting compute on redundant gradient steps—which is why pretraining pipelines deduplicate corpora before training.

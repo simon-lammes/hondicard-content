@@ -4,21 +4,31 @@ content:
   front: A GPT's forward pass returns logits, and training computes `F.cross_entropy(logits, targets)`. Why not return probabilities and take their log?
   back: 'Softmax followed by a log can underflow to $\log 0 = -\infty$'
   explanation: |-
-    **In plain words:** a token the model finds very unlikely can get a probability so small that a 32-bit float rounds it to 0. Its log is then $-\infty$: an infinite loss and broken gradients. The log-softmax formula goes straight from the logits to the log-probability and never forms the tiny number. Here $\log$ is the natural log.
+    **In plain words:** if the model assigns a very low logit to the true next token, softmax has to form a tiny probability $e^{z_i}$ that a 32-bit float rounds down to exact $0$. Taking $\log 0$ then blows up to $-\infty$, corrupting both the loss and gradients. Computing *log-softmax* directly from logits cancels the exponential before that tiny number is ever created. Here $\log$ is the natural log.
 
-    **Say it:** $\log \mathrm{softmax}(\mathbf{z})_i = z_i - \log \sum_j e^{z_j}$ is "log-softmax of z, entry i, equals z i minus the log of the sum over j of e to the z j".
+    **Starting point:**
 
-    **Step by step**, logits $(0, -200)$ when the second token is the right one:
+    - For a one-hot target (a single true next token $i$), cross-entropy loss reduces to $-\log p_i$, where $p_i = \mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+    - The log quotient rule turns division into subtraction ($\log(a / b) = \log a - \log b$), and $\log$ is the inverse of $\exp$ ($\log(e^x) = x$).
+
+    **Step by step:**
+
+    1. **Apply $\log$ directly to the softmax ratio.** Using $\log(a / b) = \log a - \log b$ splits the target term from the normalising sum:\
+       $\log p_i = \log\!\left(\dfrac{e^{z_i}}{\sum_j e^{z_j}}\right) = \log(e^{z_i}) - \log\!\left(\sum_j e^{z_j}\right)$
+    2. **Cancel $\log$ and $\exp$ on the target logit.** Because $\log(e^{z_i}) = z_i$, the target logit stays completely linear—no tiny $e^{z_i}$ ever gets formed when $z_i$ is strongly negative:\
+       $\log \mathrm{softmax}(\mathbf{z})_i = z_i - \log\!\left(\sum_j e^{z_j}\right)$
+    3. **Shift by $m = \max_j z_j$ to keep the sum safe too.** Subtracting the largest logit $m$ from every entry leaves the formula mathematically unchanged (factoring $e^m$ out of the sum adds $+m$, cancelling $-m$). Now every $z_j - m \le 0$ and the largest equals $0$, so every $e^{z_j - m}$ lies in $[0, 1]$ with at least one equal to $e^0 = 1$—guaranteeing a sum of at least $1$ that can neither overflow to $+\infty$ nor underflow to $0$:\
+       $\log \mathrm{softmax}(\mathbf{z})_i = (z_i - m) - \log\!\left(\sum_j e^{z_j - m}\right)$
+
+    **Putting it together** (logits $(0, -200)$ when token $2$ is the true next token):
 
     | Route | Computation | Result |
     | --- | --- | --- |
-    | softmax, then log | $e^{-200} \approx 1.4 \times 10^{-87}$ is below the smallest 32-bit float, about $1.4 \times 10^{-45}$, so it is stored as $0$; then $\log 0$ | $-\infty$ |
-    | log-softmax | $-200 - \log(1 + e^{-200})$ | $\approx -200$ |
+    | softmax, then $\log$ | $e^{-200} \approx 1.4 \times 10^{-87}$ falls below the smallest positive 32-bit float ($\approx 1.4 \times 10^{-45}$), so it rounds to $0$; then $\log 0$ | $-\infty$ (infinite loss) |
+    | log-softmax | $-200 - \log(e^0 + e^{-200}) = -200 - \log(1 + 0)$ | $-200$ (finite loss $200$) |
 
-    The loss is minus that: about 200. Huge, but finite, with a gradient that says which way to go.
+    A loss of $200$ is huge, yet completely finite—producing a clean gradient that pushes the model toward token $2$.
 
-    **Why it matters:** PyTorch's `F.cross_entropy` expects raw logits for exactly this reason: it applies the log-softmax itself.
+    **Why it matters:** PyTorch's `F.cross_entropy` expects raw logits specifically so it can run this fused, numerically stable log-softmax internally.
 
-    **Watch out:** passing probabilities into `F.cross_entropy` is a silent bug: it applies softmax a second time, and the loss is wrong without any error.
-
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log p$, where $p$ is the probability of the right token.
+    **Watch out:** passing probabilities (after softmax) into `F.cross_entropy` is a silent bug: PyTorch runs softmax a *second* time without throwing an error, giving wrong losses and distorted gradients.

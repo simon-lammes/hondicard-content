@@ -4,22 +4,38 @@ content:
   text: |-
     For a prompt $x$ with a preferred answer $y_w$ and a rejected answer $y_l$, DPO minimises {{c1::$L = -\log \sigma\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref} }(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref} }(y_l \mid x)}\right)$}}.
   explanation: |-
-    **In plain words:** it is the reward model's pairwise loss, with each answer's "reward" replaced by how much the tuned model has raised that answer's probability over the reference. Raise the winner, lower the loser.
+    **In plain words:** the DPO loss is the Bradley–Terry pairwise reward loss with each answer's reward replaced by $\beta$ times how much the tuned model raised that answer's log-probability above the frozen reference. Minimising it pushes the preferred answer's log-ratio up and the rejected answer's log-ratio down.
 
-    **Say it:** "L equals minus log sigma of: beta log p theta of y w over p ref of y w, minus beta log p theta of y l over p ref of y l". $w$ is for "won", $l$ for "lost"; $\log$ is the natural log.
+    **Starting point:**
+
+    - **Whole-response log-probabilities:** $p_\theta(y \mid x)$ is the probability the model being trained gives full answer $y$ to prompt $x$ (papers often write $\pi_\theta$, "pi theta", and call it the *policy*), and $p_{\text{ref}}(y \mid x)$ is the frozen starting model's probability. By the chain rule of probability, $\log p_\theta(y \mid x)$ (where $\log$ is the natural log) is the sum of the next-token log-probabilities across every token of $y$.
+    - **Bradley–Terry pairwise loss:** given scores $r(x, y_w)$ for the preferred answer ($w$ for "won") and $r(x, y_l)$ for the rejected one ($l$ for "lost"), the pairwise loss is $-\log \sigma\big(r(x, y_w) - r(x, y_l)\big)$, where $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ is the sigmoid.
+    - **RLHF objective:** maximise $\mathbb{E}_{y \sim p}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$, where $D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$ is the KL divergence of $p_{\text{ref}}$ from $p$ ($p$ provides the weights).
+
+    **Step by step** (deriving the DPO loss from RLHF):
+
+    1. **Define the optimal RLHF policy $p^*$ and solve for $r(x, y)$.** Define the normalised distribution $p^*(y \mid x) = \dfrac{1}{Z(x)}\, p_{\text{ref}}(y \mid x) \exp\!\left(\dfrac{r(x, y)}{\beta}\right)$, where $Z(x) = \sum_{y'} p_{\text{ref}}(y' \mid x) \exp\!\left(\dfrac{r(x, y')}{\beta}\right)$ makes the probabilities sum to $1$. Taking natural logs and multiplying by $\beta$ solves directly for the reward:\
+       $r(x, y) = \beta \log \dfrac{p^*(y \mid x)}{p_{\text{ref}}(y \mid x)} + \beta \log Z(x)$
+    2. **Verify that $p^*$ uniquely maximises the RLHF objective.** Substitute that expression for $r(x, y)$ into $\mathbb{E}_{y \sim p}\!\left[r(x, y) - \beta \log \dfrac{p(y \mid x)}{p_{\text{ref}}(y \mid x)}\right]$: the $\log p_{\text{ref}}$ terms cancel, leaving a prompt-only constant $\beta \log Z(x)$ minus $\beta$ times $D_{\mathrm{KL}}(p \,\|\, p^*)$ (the KL divergence of $p^*$ from $p$, weighted by $p$). Because KL divergence is never negative and hits $0$ only when $p = p^*$, $p^*$ is the exact maximiser:\
+       $\mathbb{E}_{y \sim p}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}}) = \beta \log Z(x) - \beta\, D_{\mathrm{KL}}(p \,\|\, p^*)$
+    3. **Take the reward difference between winner and loser so $Z(x)$ vanishes.** Both $y_w$ and $y_l$ answer the *same* prompt $x$, so the intractable normalising constant $\beta \log Z(x)$ appears identically in both terms and cancels upon subtraction:\
+       $r(x, y_w) - r(x, y_l) = \beta \log \dfrac{p^*(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p^*(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}$
+    4. **Plug into Bradley–Terry and replace $p^*$ with the trainable model $p_\theta$.** Substituting that difference into $-\log \sigma(\cdot)$ yields the DPO training loss directly over $p_\theta$:\
+       $L = -\log \sigma\!\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}\right)$
 
     **Reading the formula:**
 
-    - $p_\theta(y \mid x)$: the probability the model being trained gives the whole answer.
-    - $p_{\text{ref}}$: the frozen starting model.
-    - $\beta$: how far the model may move from $p_{\text{ref}}$, as in RLHF's KL penalty.
-    - $\sigma$: the sigmoid.
+    - $y_w$, $y_l$: the preferred ("won") and rejected ("lost") responses to prompt $x$.
+    - $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$: how much $p_\theta$ has increased response $y$'s log-probability over the frozen reference $p_{\text{ref}}$.
+    - $\beta$ ("beta"): scales how far $p_\theta$ may drift from $p_{\text{ref}}$, playing the same role as in RLHF's KL penalty.
+    - $-\log \sigma(\cdot)$: surprise at the preferred response beating the rejected one.
 
-    **Step by step**, with $\beta = 0.1$, rounded:
+    **Putting it together** (with $\beta = 0.1$; each value computed exactly, then rounded to two decimals):
 
-    | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | Loss |
-    | --- | --- | --- | --- | --- |
-    | start, $p_\theta = p_{\text{ref}}$ | $0$ | $0$ | $0$ | $\log 2 \approx 0.69$ |
-    | later | $2.0$ | $-1.0$ | $0.1 \cdot 3.0 = 0.3$ | $-\log 0.57 \approx 0.55$ |
+    | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | $\sigma(\cdot)$ | Loss |
+    | --- | --- | --- | --- | --- | --- |
+    | start ($p_\theta = p_{\text{ref}}$) | $0$ | $0$ | $0$ | $0.50$ | $0.69$ |
+    | improved | $2.0$ | $-1.0$ | $0.3$ | $0.57$ | $0.55$ |
+    | reversed | $-2.0$ | $1.0$ | $-0.3$ | $0.43$ | $0.85$ |
 
-    > 🔙 **Refresher:** the reward model's loss is $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$; the log-probability of a whole answer is the sum of its tokens' log-probabilities.
+    At the start, both log-ratios are $0$ so the loss is $-\log(0.5) = \log 2 \approx 0.69$. Raising the winner and lowering the loser makes the argument positive ($0.1 \cdot (2.0 - (-1.0)) = 0.3$) and lowers the loss to $0.55$; moving the wrong way makes the argument negative ($-0.3$) and raises the loss to $0.85$.

@@ -34,47 +34,92 @@ Two readers meet each note, and it serves both:
   gap, the right option) is **the answer and nothing else**: a value, a term, a formula, a short
   phrase. A rule, a reason or a "because" belongs in the explanation, even when it is short:
   `back: '$\dfrac{1}{8}$'`, not `back: '$\dfrac{1}{8}$: a negative exponent means "one over"'`.
-- **The learner meeting it for the first time** reads the `explanation` too, and must come out
-  understanding it, even if they skipped an earlier deck (it will happen). So the explanation teaches
-  from zero, step by step, and re-explains in a line any prerequisite it leans on.
+- **The learner who missed it—or meets it for the first time—** reads the `explanation` and must
+  come out genuinely understanding *why* the answer holds, even if they are **1 to 3 layers of
+  prerequisites behind** (rusty on definitions or rules from earlier cards or earlier decks, without
+  going 10 steps back to basic arithmetic).
 
 Every note has an `explanation`: flashcards, clozes and quizzes alike. The answer never repeats it,
 and it never repeats the answer as its first line.
 
-### What goes into an explanation
+### How to write an explanation
 
-Pick what the concept needs, in this order, and leave out what it doesn't. Each part starts with a
-bold label so the eye can jump; use the labels below and no others, so the decks read as one book.
+Adapt the structure to the card's kind and complexity—do not force one rigid template onto every
+note, and do not impose a word cap. Take the space needed so every logical step is genuinely clear,
+and keep the layout easy to scan so a learner who understands most of it can skip straight to the
+part they missed.
 
-1. **In plain words**: one or two sentences of intuition, with as few symbols as possible. Always first.
-2. **Say it**: how a formula or symbol in the note is read aloud in English, in quotes, with the
-   common alternatives: $2^{-3}$ is "two to the minus three" or "two to the power of negative
-   three", $\frac{1}{2^5}$ is "one over two to the fifth", $\ln x$ is "the natural log of x".
-   Whenever a note shows a formula or new notation. The learner should be able to talk about the
-   maths, not only read it.
-3. **Step by step**: the mechanism or a worked example, every step on its own line or table row,
-   with real small numbers. Never chain steps with arrows (`→`) on one line: write each step as a
-   sentence or a row that says what happens. Show the arithmetic.
-4. **Reading the formula**: when there is a formula, name every symbol in it, one per bullet.
-   **Reading the code** does the same for a code snippet, line by line, with the shape of every
-   tensor as a comment or in the text. Shapes need no **Say it**; formulas do.
-5. **Why it exists**: the problem it solves, or what broke before it. **Why it matters** instead,
-   when the point is a consequence rather than an origin.
-6. **Where you'll meet it again**: one or two sentences tying it to a later deck, ideally to LLMs.
-7. **Watch out**: a common misconception or trap, when there is a real one.
-8. **🔙 Refresher**: a quote block (`> 🔙 **Refresher:** …`) restating a prerequisite in a line or
-   two, wherever the note leans on an earlier deck.
+**Core principles:**
 
-The order bends where a note reads better: **Reading the formula** may come before **Step by
-step** when the example uses the formula. A 🔙 Refresher always comes last, after **Why the others
-are tempting** too.
+- **Take 1–3 steps back, right where the prerequisite is needed.** Never bury prerequisites in a
+  callout at the bottom (do not use `> 🔙 Refresher`). Instead, place each needed definition or rule
+  where the learner first relies on it:
+  - **Inline in the step that uses it (the flexible default):** ideal when different prerequisites
+    enter at different points in a chain (for example, a causal mechanism or multi-stage calculation).
+  - **Upfront under `**Starting point:**`:** ideal when the reasoning depends on 1–2 definitions or
+    facts before step 1 even begins (for example, refreshing what $\log_2 x$ and $\ln x$ mean before
+    deriving change of base). Someone 2–3 steps behind gets them in order; someone who already knows
+    them skips the whole **Starting point** block in one glance.
+- **Explain the logic, not just a numeric check.** Never substitute plugging numbers into an
+  unexplained formula for explaining *why* the answer holds. Every logical step must state both
+  **the move** and **why it is valid or why we make it**, with no unexplained leaps.
+- **Use examples only when they serve a clear purpose:**
+  - *Inside a step*, a tiny concrete parallel when it makes an abstract rule click immediately
+    (such as `(just like $(10^2)^3 = 10^{2 \cdot 3}$)`).
+  - *At the end* (**Putting it together** or **Check**), a small concrete example showing how the
+    finished formula or mechanism works as a whole.
+  - When the card itself asks to compute a specific case (such as $9^{1/2}$ or tensor shapes for
+    concrete dimensions), walking through that case *is* the step-by-step chain.
+- **Make every explanation easy to scan:**
+  - Start with **In plain words:**—one or two sentences giving the big-picture intuition or strategy
+    (a roadmap, not an unexplained abstract conclusion).
+  - In **Step by step:**, use a numbered list where each step begins with a short **bold action or
+    goal lead-in** (`1. **Combine the stacked exponents.** ...`) naming what that step accomplishes.
+    Bold lead-ins stand out cleanly beside italicized math variables and let readers jump straight
+    to the step they didn't know.
+  - Put a step's equation on its own line using a hard line break (`\`) so prose and math do not
+    blur together. Never chain multiple logical moves with arrows (`→`) on one line (architecture
+    size chains like `$4 \to 8 \to 3$` in notation are fine).
+  - For simple warm-up or terminology cards where a numbered derivation would feel artificial,
+    prefer 2–3 clear logical beats, a crisp plain-words explanation, or a comparison table instead
+    of forcing numbered steps.
+- **Reading formulas, code and notation:**
+  - Use **Reading the formula** (naming each symbol, one per bullet) or **Reading the code** (line
+    by line with tensor shapes) when the answer is a formula or code snippet whose pieces are not
+    already introduced by the steps.
+  - Do **not** add a formulaic `**Say it:**` section to every card. Weave spoken readings naturally
+    into the prose where they help (such as `$\log_2 x$ ("log base $2$ of $x$")`), and add an
+    explicit spoken reading only when genuinely unfamiliar symbols or notation appear (such as
+    $\nabla L$, $\sum$, $\prod$, $D_{\mathrm{KL}}(p \,\|\, q)$, or $\sigma(z)$).
+- **Quizzes:** end the core explanation with **Why the others are tempting** (keep the same heading
+  even on multi-select quizzes with one wrong option), starting each bullet with the bolded wrong
+  option—the misconception that makes it look right and why it fails. Place it right *before* any
+  optional bottom context (**Watch out**, **Why it matters**, **Where you'll meet it again**,
+  **Where it connects**).
+- **Multi-gap clozes:** when a cloze tests more than one gap, explicitly explain *every* gap and
+  rule it tests, not just the first one. Refer to gaps in learner-facing terms (`first gap`,
+  `second gap`), never raw YAML markup (`` `c1` ``, `` `c2` ``).
+- **Optional deeper context at the bottom:** include **Why it exists**, **Why it matters**,
+  **Where you'll meet it again** (for downstream or parallel decks), **Where it connects** (for
+  callbacks to already-completed prerequisite decks), **Watch out**, or **Where the analogy breaks**
+  *only* when it adds genuine value—never as required boilerplate. When there is rich background
+  worth sharing (such as why both bits and nats exist in ML), give the curious learner room to keep
+  reading; since it sits at the bottom, readers who only wanted the solution can stop earlier.
 
-Two more labels, for their own situations: **Where the analogy breaks**, right after an analogy, and
-**Why the others are tempting**, which ends every quiz's explanation and takes the wrong options one
-by one: the mistake that makes each look right, and why it is wrong.
+### Validation checklist
 
-Aim for about 150 words of prose (formulas and tables not counted), 220 at most. Longer means the
-note asks for more than one thing: split it.
+Read every explanation back against four tests before considering it done:
+
+1. **2–3 steps behind test:** can a learner who forgot 1–3 layers of prerequisites follow every step
+   from top to bottom and genuinely understand the solution?
+2. **No magic moves:** does every step make clear *what* we are doing and *why* we are allowed to do
+   it?
+3. **Delete-the-example test:** if you remove any numeric check at the end, does the explanation
+   still explain *why* the answer is true? (Exception: for "Is X always true? → No" cards, a
+   concrete counterexample *is* a valid proof of "No"—still pair it with structural intuition for
+   *why* it fails.)
+4. **2-second skip test:** by scanning only the bold step lead-ins (and **Starting point** if
+   present), can a learner who already knows most of it jump straight to the step they missed?
 
 ### The kinds of notes
 
@@ -108,65 +153,98 @@ Every deck uses all three stages, and its new cards come in that order:
 
 - English. Friendly, direct, a little playful; never cute at the cost of being right. An analogy is
   welcome when it is accurate and you say where it breaks.
-- Every symbol is defined in the note that uses it, and follows `PATH.md`'s notation.
-- Numbers in examples are small and come out exactly, or are rounded to two decimals and say so.
-- Emoji only as the 🔙 refresher marker, and at most one elsewhere in a note when it helps memory.
+- Every symbol is defined in the note that uses it, and follows `PATH.md`'s notation (for example,
+  reserve $L$ for loss and use $n_{\text{layers}}$ for layer count; in Collection 2+, write $\log$
+  for the natural logarithm, state so once per note, and avoid slipping back into $\ln$).
+- Numbers in examples are small and come out exactly, or are rounded and say so: normally to two
+  decimals, to three decimals when rounded values are combined in an arithmetic check or when two
+  decimals hides a small non-zero difference, or to two significant digits for very small numbers.
+  When a table displays rounded columns computed from exact intermediates, note `(each column
+  rounded from exact values)` so last-digit differences never look like arithmetic errors.
+- Use emoji sparingly: at most one in a note, and only when it genuinely helps memory.
 - Never invent facts, citations, dates or numbers. If you are not sure, leave it out. Compute every
-  number you write (`python3 -c …`), and hedge a claim that is a widely held view rather than a fact
-  ("researchers have argued …").
+  number you write (`python3 -c …` or `node -e …`), and hedge a claim that is a widely held view
+  rather than a fact ("researchers have argued …").
 - Name a KL divergence's direction in words every time: $D_{\mathrm{KL}}(p \,\|\, q)$ is "the KL
   divergence of q from p", the first argument being the true distribution that provides the weights.
 
 ### Markdown traps
 
 - Never let an inline formula `$…$` wrap across a line break in the YAML: it stops being a formula.
-- A wrapped prose line that starts with `- `, `1. ` or `0.` becomes a list item. Reflow the line.
+- Never wrap `$…$` inside backticks (backticks suppress math rendering): write `**$0.18$**` for a
+  math choice, and reserve backticks for literal code or program output such as ``**`-2.0`**``.
+- Keep prose annotations like `(rounded)` outside math mode (`$\sqrt{18} \approx 4.24$ (rounded)`,
+  not `\text{ (rounded)}`).
+- Avoid triple asterisks (`***`) when bolding a quiz choice or table label that starts or ends with
+  italics—replace the inner italics with double quotes inside bold (e.g. `**all pairs after "the"**`).
+- A wrapped prose line that starts with `- `, `1. ` or `0.` becomes a list item. Prefer keeping
+  each logical paragraph or list-item prose line unwrapped inside `|-` blocks (as in the exemplar
+  below) so neither `$…$` nor list markers break accidentally.
 - In a cloze, a gap ends at the first `}}`, wherever it is: `\sqrt{n}}` or `\mathbf{g}}` inside a
   gap closes it early. Common culprits: `\mathbf{b}}`, `D_{\mathrm{KL}}`, `r_{\text{chosen}}`. Put a space between two
   closing braces inside a gap (`\mathbf{b} }`), and
   prefer a gap around the whole formula with its dollars.
-- Never point to "the next note" or "the previous note": notes of one stage come in no fixed order.
-  Say "another note of this deck" and make each note stand on its own, restating its inputs.
+- Never point to "the next note", "the previous note", "later notes in this deck", "a core note",
+  "the core of this deck" or "the running example": notes of one stage come in no fixed order. Say
+  "another note of this deck" and make each note stand on its own, restating its inputs.
 - A `|` inside a table row splits the cell, also inside `$…$`, and so does the one in `\|`. In tables write $\lvert V \rvert$
   (`\lvert V \rvert`), not `|V|`.
 - A question makes sense without the deck's name beside it: "In a neural network, what is a
   *weight*?", not "What is a weight?".
+- Prefer bold paragraph labels (`**Step by step:**`) over `#` Markdown headings—Hondicard's study
+  card styles paragraphs, lists and tables directly. Inside numbered steps, put an equation on its
+  own line with a trailing backslash `\` (no trailing spaces after it). When a step has stacked
+  equations or a short follow-up sentence directly below an equation, put a trailing `\` on every
+  preceding equation line (or start follow-up text after a blank line) so GFM does not pull lines
+  together. Keep Markdown tables outside numbered lists (e.g. after the list or under **Putting it
+  together**) so they do not split list numbering.
 
 ### A note in this repository's style
 
 ```yaml
 type: flashcard
 content:
-  front: 'What is $e^{\ln x}$, for any $x > 0$?'
-  back: '$x$'
+  front: How do you compute $\log_2 x$ if your calculator only has $\ln$?
+  back: '$\log_2 x = \dfrac{\ln x}{\ln 2}$'
   explanation: |-
-    **In plain words:** $e^x$ and $\ln x$ undo each other. $\ln x$ answers "to which power must I raise $e$ to get $x$?". Raising $e$ to
-    exactly that power gives $x$ back.
+    **In plain words:** we want an exponent in base $2$, but the calculator only gives exponents in base $e$. The strategy is to rewrite $2$ as a power of $e$, turning the whole problem into base $e$.
 
-    **Say it:** $e^{\ln x}$ is "e to the log of x".
+    **Starting point:**
 
-    **Step by step**, with $x = 20$:
+    - **$\log_2 x$** ("log base $2$ of $x$") is the power you raise $2$ to in order to get $x$. Calling that unknown power $y$ gives $2^y = x$.
+    - **$\ln x$** ("the natural log of $x$") asks the same question for the fixed base $e \approx 2.718$. Because $\ln 2$ is the power on $e$ that gives $2$, raising $e$ to $\ln 2$ gives $2$ back: $2 = e^{\ln 2}$ (just as $2^{\log_2 8} = 2^3 = 8$).
 
-    1. $\ln 20 \approx 3.0$, because $e^{3.0} \approx 20$.
-    2. So $e^{\ln 20} = e^{3.0} \approx 20$. We are back where we started.
+    **Step by step:**
 
-    It works the other way round too: $\ln(e^{5}) = 5$.
+    1. **Substitute $2 = e^{\ln 2}$ into $2^y = x$.** Replacing $2$ puts the equation in base $e$, which the calculator understands:\
+       $(e^{\ln 2})^y = x$
+    2. **Combine the stacked exponents.** Raising a power to another power multiplies the exponents (just like $(10^2)^3 = 10^{2 \cdot 3}$):\
+       $e^{y \cdot \ln 2} = x$
+    3. **Read off the exponent as $\ln x$.** The line above says raising $e$ to $y \cdot \ln 2$ gives $x$. By definition, the power on $e$ that gives $x$ is $\ln x$, so those two exponents must be equal:\
+       $y \cdot \ln 2 = \ln x$
+    4. **Solve for $y$.** Divide both sides by $\ln 2$, and recall that $y = \log_2 x$:\
+       $\log_2 x = \dfrac{\ln x}{\ln 2}$
 
-    **Why it exists:** a log turns multiplying into adding, which is how models add up the
-    probabilities of long texts without the numbers vanishing. $e^{\ln x} = x$ is the way back.
+    **Putting it together** ($x = 8$): $\ln 8 \approx 2.079$ and $\ln 2 \approx 0.693$, so $\dfrac{2.079}{0.693} = 3$—matching $2^3 = 8$. Nothing in these steps is special to base $2$; for any base $b$, $\log_b x = \dfrac{\ln x}{\ln b}$.
 
-    > 🔙 **Refresher:** $e \approx 2.718$ is a fixed number, like $\pi$. $e^{3}$ means
-    > $e \cdot e \cdot e$.
+    **Where you'll meet it again:** in information theory and LLMs, surprise, entropy, and cross-entropy are measured in either **bits** (using $\log_2$) or **nats** (using $\ln$), and both exist for good reasons:
+
+    - **Bits ($\log_2$) are built for intuition and binary choices.** One bit is the information in a single fair coin flip, or one yes/no question that halves the remaining possibilities. Identifying $1$ of $8$ equally likely options takes $\log_2 8 = 3$ yes/no questions—$3$ bits. That is why papers, compression, and human explanations often report entropy in bits.
+    - **Nats ($\ln$, base $e$) are built for calculus and training.** The derivative of $\ln x$ is simply $\frac{1}{x}$ (and the derivative of $e^x$ is $e^x$), whereas differentiating $\log_2 x$ drags along an extra $\frac{1}{\ln 2}$ factor everywhere. On top of that, softmax builds probabilities with $e^x$, which $\ln$ cancels cleanly without extra constants. That is why ML libraries like PyTorch compute cross-entropy loss in nats.
+    - **Switching between them is just one constant.** Our formula $\log_2 x = \frac{\ln x}{\ln 2}$ means converting nats to bits divides by $\ln 2 \approx 0.693$ (equivalently multiplies by $\frac{1}{\ln 2} \approx 1.44$, so $1\text{ nat} \approx 1.44\text{ bits}$). Because every loss scales by the exact same positive constant, training in nats and training in bits find the exact same model—only the unit changes.
 ```
 
 ### Workflow for agents
 
-1. Read `PATH.md`, the deck's `deck.yaml` and a few of its notes. `grep -ril "<term>"
-   collections/` to see where a concept is already taught and to avoid duplicates.
+1. Read `PATH.md`, the deck's `deck.yaml` (check its `prerequisites` against `PATH.md`'s map so you
+   never silently assume concepts from parallel branches, and briefly gloss any forward-looking
+   terms from later collections) and a few of its notes. `grep -ril "<term>" collections/` to see
+   where a concept is already taught and to avoid duplicates.
 2. Write new notes as files in the deck's `notes/` directory, one note each, any file name.
 3. Run `node .hondicard/validate.mjs --assign-ids` and fix every error and warning.
-4. Read your notes back as the newcomer would: is every symbol explained, every step shown, is the
-   short answer really short? Then as the expert: is it correct, precise, and worth a review?
+4. Read every note back against the four validation tests above (2–3 steps behind, no magic moves,
+   delete-the-example, 2-second skip) and verify that the short answer stays short. Then read it as
+   the expert: is every claim and computed number correct, precise, and worth a review?
 
 <!-- hondicard:begin -->
 

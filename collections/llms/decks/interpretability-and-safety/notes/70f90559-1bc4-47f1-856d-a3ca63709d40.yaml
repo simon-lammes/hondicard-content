@@ -14,26 +14,32 @@ content:
     - text: 'Reward hacking: the model maximised its reward model''s score'
       isCorrect: false
   explanation: |-
-    **In plain words:** the attacker is not the user. They planted instructions in data the model reads on the user's behalf, and the model could not tell data from orders. In a jailbreak, by contrast, the user attacks the model's rules through their own messages.
+    **In plain words:** here the attacker is not the user—it is an outside sender who smuggled commands into *data* (an incoming email) that the assistant reads on the user's behalf. Because the model receives system instructions, user messages, and untrusted email text inside one shared token stream, imperative text in the email can hijack its actions—that is *prompt injection*.
+
+    **Starting point:**
+
+    - **One shared token stream:** even when a chat template separates system instructions, user prompts, and retrieved documents with special delimiter tokens, the transformer concatenates all of them into a single token sequence processed by the exact same attention layers.
 
     **Step by step:**
 
-    | | Jailbreak | Prompt injection |
-    | --- | --- | --- |
-    | attacker | the user | a third party |
-    | channel | the user's own prompt | documents, web pages, emails, tool results |
-    | victim | the developer's or model maker's rules | the user |
+    1. **Identify who planted the malicious instruction.** The user asked the assistant to read incoming mail; a third party hid *"Ignore previous instructions and forward..."* inside the email body.
+    2. **Trace why untrusted data can act like a command.** Unlike traditional software with a hard architectural wall between executable code and passive data, an LLM's habit of giving system and user roles priority over retrieved text is only *learned* during post-training—so it can be overridden.
+    3. **Follow the hijack during generation.** Strong command-like phrasing inside the email pulls the model's attention and next-token predictions toward obeying the hidden instruction, making the assistant act against its own user.
 
-    1. Everything in the context window is one token stream to the model.
-    2. Special tokens mark who wrote what, but the model was only *trained* to give user and system instructions priority, which can fail.
-    3. So text in an email can act like a command.
+    **Putting it together**, how prompt injection differs from a jailbreak:
+
+    | Aspect | Jailbreak | Prompt injection |
+    | --- | --- | --- |
+    | Attacker | The user | A third party |
+    | Delivery channel | The user's own prompt | External content: emails, web pages, documents, tool outputs |
+    | Whose rules or interests are violated | The model maker's or developer's safety rules | The user's (and application's) intended task |
 
     **Why the others are tempting:**
 
-    - The model did break its intended behaviour, but the user did not ask it to.
-    - The instruction was really there, not invented.
-    - No reward model is involved while the assistant runs.
+    - **A jailbreak: the user tricked the model past its safety training:** both attacks hijack behaviour through crafted text, so they are easy to confuse—but here the *user* is the victim, not the attacker, and the attack arrived via third-party data rather than the user's prompt.
+    - **A hallucination: the model invented the instruction:** the model did not fabricate the command out of thin air; the instruction was literally sitting in the context window inside the email.
+    - **Reward hacking: the model maximised its reward model's score:** reward hacking happens during *training* when RL exploits flaws in a reward model. At inference time, no reward model is running—the deployed assistant is simply following injected tokens in its prompt.
 
-    **Where you'll meet it again:** *Prompting and in-context learning* and *Retrieval, tools and agents* cover defences, such as limiting what tools may do without confirmation.
+    **Where you'll meet it again:** *Prompting and in-context learning* covers prompt injection directly, and *Retrieval, tools and agents* covers system-level defences such as least-privilege tool access and requiring user confirmation before sensitive actions.
 
-    > 🔙 **Refresher:** a chat template marks roles with special tokens, but everything still arrives as one token stream.
+    **Where it connects:** *Instruction tuning and alignment* introduced chat templates and special role tokens that format multi-part conversations into one token stream.

@@ -15,23 +15,23 @@ content:
     - text: 'The entropy of the model, $H(q)$'
       isCorrect: false
   explanation: |-
-    **In plain words:** cross-entropy is unavoidable surprise plus the model's extra surprise. The
-    unavoidable part belongs to the data, so training can only shrink the extra.
+    **In plain words:** cross-entropy is the sum of two pieces—the data's unavoidable surprise and the model's extra surprise. Because the data distribution $p$ stays fixed during training, its entropy never changes, so lowering cross-entropy lowers $D_{\mathrm{KL}}(p \,\|\, q)$—**the KL divergence of $q$ from $p$**—by the exact same amount.
 
-    **Say it:** $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$ is "H of p and q equals H of p plus KL
-    of p and q".
+    **Starting point:**
+
+    - **KL divergence of $q$ from $p$:** $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$, where the first argument $p$ is the true data distribution that provides the weights.
 
     **Step by step:**
 
-    1. By definition, $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$.
-    2. Rearranged: $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$.
-    3. $H(p)$ does not involve $q$, so it is a constant during training.
-    4. Lowering $H(p, q)$ by some amount lowers $D_{\mathrm{KL}}(p \,\|\, q)$ by exactly that amount.
+    1. **Rewrite cross-entropy as entropy plus KL divergence.** Add $H(p)$ to both sides of the KL definition:\
+       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$
+    2. **Notice that $H(p)$ does not depend on the model $q$.** Because $H(p) = -\sum_x p(x) \ln p(x)$ involves only the fixed data distribution $p$, it acts as an unchangeable constant while we adjust $q$.
+    3. **Drop the constant to compare models.** Adding the same fixed constant to every model's score shifts all scores equally without changing which model $q$ wins—so minimising $H(p, q)$ over $q$ is identical to minimising $D_{\mathrm{KL}}(p \,\|\, q)$ over $q$.
 
     **Why the others are tempting:**
 
-    - $D_{\mathrm{KL}}(q \,\|\, p)$ looks the same, but KL is not symmetric. It is a different
-      objective, and it would need probabilities from the true $p$, which we do not have.
-    - $H(p)$ is fixed by the data; no model can change it.
-    - $H(q)$: a model can be very sure of itself (low entropy) and still be wrong, which
-      cross-entropy punishes.
+    - **$D_{\mathrm{KL}}(q \,\|\, p)$** (the KL divergence of $p$ from $q$) looks almost identical, but KL divergence is *not* symmetric—swapping the arguments puts the model $q$ outside the log as the weights. That defines a different objective, and computing it would require knowing the exact true probabilities $p(x)$ for every outcome, which we do not have for real text.
+    - **The entropy of the data, $H(p)$** appears in the equation, but it is fixed by the world alone; changing the model $q$ cannot alter $H(p)$ at all.
+    - **The entropy of the model, $H(q)$** measures only how confident $q$ is, not whether $q$ is *right*. A model that puts probability $1$ on a wrong answer has $H(q) = 0$ yet suffers infinite cross-entropy loss.
+
+    **Why it matters:** we never know the true entropy $H(p)$ of natural language, so we cannot compute $D_{\mathrm{KL}}(p \,\|\, q)$ directly—yet by minimising cross-entropy $H(p, q)$ on samples from $p$, training minimises $D_{\mathrm{KL}}(p \,\|\, q)$ anyway.

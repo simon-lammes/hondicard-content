@@ -13,26 +13,27 @@ content:
     - text: You can't tell without the formula for $f$
       isCorrect: false
   explanation: |-
-    **In plain words:** the gradient's *direction* says which way is steepest uphill; its *length*
-    says how steep that is. A long gradient means a steep slope, a short one gentle ground.
+    **In plain words:** a gradient vector carries two separate pieces of information: its *direction* says which way is steepest uphill, and its *length* says how steep that climb is. A longer gradient means steeper ground; a shorter one means gentler ground.
 
-    **Say it:** $\lVert \nabla f \rVert$ is "the norm of grad f" or "the length of the gradient".
+    **Starting point:**
+
+    - The entries of $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$ are the surface's rates of rise along the $x$- and $y$-axes.
+    - By Pythagoras, the length (norm) of a 2D vector $(a, b)$ is $\sqrt{a^2 + b^2}$, written $\lVert \nabla f \rVert$ ("the norm of grad $f$"). That length equals the surface's rate of rise per unit step in the steepest uphill direction.
 
     **Step by step:**
 
-    | Point | Gradient | Length | Rise per unit step uphill |
-    | --- | --- | --- | --- |
-    | P | $(0.1, 0)$ | $0.1$ | $0.1$ |
-    | Q | $(5, 0)$ | $5$ | $5$ |
+    1. **Measure steepness at P.** At P, $\nabla f = (0.1, 0)$, so the gradient's length is:\
+       $\lVert \nabla f \rVert = \sqrt{0.1^2 + 0^2} = 0.1$\
+       A tiny unit step uphill raises $f$ at a gentle rate of $0.1$.
+    2. **Measure steepness at Q.** At Q, $\nabla f = (5, 0)$, so the gradient's length is:\
+       $\lVert \nabla f \rVert = \sqrt{5^2 + 0^2} = 5$\
+       A tiny unit step uphill raises $f$ at a rate of $5$.
+    3. **Compare the two lengths.** Since $5 / 0.1 = 50$, the surface at Q is $50$ times as steep as at P.
 
-    Q is 50 times as steep.
+    **Why the others are tempting:**
 
-    **Where you'll meet it again:** when a model nears a minimum, its gradient shrinks, so plain
-    gradient descent takes ever smaller steps. A gradient that suddenly becomes huge is a warning sign
-    in training ("exploding gradients").
+    - **At P:** it is easy to confuse a small number with a "sharp" spot, or to flip P and Q, but a tiny gradient means the ground is nearly flat.
+    - **Equally steep, since both gradients point the same way:** both $(0.1, 0)$ and $(5, 0)$ point east along the $+x$-axis, so they share the same *direction*—but steepness is the vector's *length*, not its direction.
+    - **You can't tell without the formula for $f$:** knowing the formula tells you how $f$ behaves at *other* points, but $\nabla f$ at a point already gives the exact local steepness right there.
 
-    **Watch out:** both point in the same direction, but direction is only half the
-    story. And the gradient already holds all you need about the slope at that point; the formula
-    would only tell you about other points.
-
-    > 🔙 **Refresher:** a vector's length is $\sqrt{x^2 + y^2}$, by Pythagoras.
+    **Where you'll meet it again:** as a model approaches a minimum, $\lVert \nabla L \rVert$ shrinks toward $0$, so plain gradient descent automatically takes smaller steps. Conversely, a gradient whose length suddenly shoots up is a classic warning sign of *exploding gradients* during training.

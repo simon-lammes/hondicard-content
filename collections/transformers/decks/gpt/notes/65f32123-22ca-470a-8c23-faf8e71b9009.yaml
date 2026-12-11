@@ -5,23 +5,23 @@ content:
   front: A GPT trains on *the cat sat on*, predicting the next token at every position. Why must position 2 (*cat*) be kept from attending to position 3 (*sat*)?
   back: '*sat* is the very token that position 2 has to predict'
   explanation: |-
-    **In plain words:** if the answer were in view, the model would learn to copy it instead of predicting it. And in real use the future is never there to copy. The *causal mask* lets every position attend only to itself and to earlier positions.
+    **In plain words:** during training, the entire sentence enters the model at once so all positions run in parallel. If position $2$ (*cat*) could attend to position $3$ (*sat*), it would simply copy the answer out of position $3$ instead of learning to predict it—and at generation time, future tokens are not there to copy.
 
-    **Say it:** $-\infty$ is "minus infinity"; $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+    **Starting point:**
 
-    **Step by step**, what position 2 may look at:
+    - Attention computes a raw compatibility score $s_j$ between the query position and each position $j$, turns those scores into weights with softmax ($w_j = e^{s_j} / \sum_k e^{s_k}$), and takes the weighted sum of the value vectors.
 
-    | Position | Token | Visible to position 2? |
+    **Step by step** (how the *causal mask* blocks future tokens for position $2$):
+
+    1. **Score every pair of positions.** Attention first computes raw scores from position $2$ (*cat*) to all four positions (*the*, *cat*, *sat*, *on*).
+    2. **Overwrite future scores with $-\infty$.** Before softmax, the causal mask replaces the scores of every later position (positions $3$ and $4$) with $-\infty$ ("minus infinity"), leaving only positions $1$ and $2$ intact.
+    3. **Turn masked scores into zero weights via softmax.** Because $e^{-\infty} = 0$, softmax assigns exact weight $0$ to *sat* and *on*. Their value vectors contribute nothing to position $2$'s output, and the remaining weights on *the* and *cat* still sum to $1$.
+
+    | Position | Token | Visible to position $2$? |
     | --- | --- | --- |
-    | 1 | *the* | yes |
-    | 2 | *cat* | yes, itself |
-    | 3 | *sat* | no |
-    | 4 | *on* | no |
+    | $1$ | *the* | yes |
+    | $2$ | *cat* | yes (itself) |
+    | $3$ | *sat* | no (masked to $-\infty$) |
+    | $4$ | *on* | no (masked to $-\infty$) |
 
-    1. Attention computes a score for every pair of positions.
-    2. The mask sets the scores of positions 3 and 4 to $-\infty$.
-    3. Softmax turns $-\infty$ into a weight of $e^{-\infty} = 0$, so *sat* and *on* contribute nothing.
-
-    **Why it matters:** with the mask, position 2's output is what the model would compute if the text ended at *cat*. That makes it an honest prediction of token 3, and the same holds at every position.
-
-    > 🔙 **Refresher:** attention turns scores into weights with softmax, $w_j = e^{s_j} / \sum_k e^{s_k}$, and takes the weighted sum of the values.
+    **Why it matters:** with future tokens zeroed out, position $2$'s output equals what the model would compute if the text ended at *cat*. That makes position $2$—and every other position—an honest next-token prediction.

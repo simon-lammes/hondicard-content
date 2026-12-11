@@ -14,21 +14,29 @@ content:
     - text: An error, because the model cannot write reasoning after an answer
       isCorrect: false
   explanation: |-
-    **In plain words:** text is generated left to right, and each token can only attend to what is already written. The answer token comes first, so it is produced with the same few passes as a direct answer. The reasoning afterwards cannot reach back and change it; at best it explains a number already fixed.
+    **In plain words:** an autoregressive transformer generates tokens strictly left to right under a causal mask, so a token can attend *only* to tokens already written before it. Putting `Answer:` on line 1 forces the model to emit the number before any reasoning exists—the steps written afterwards arrive too late to help compute it.
 
-    **Step by step**, what the answer token can read in each order:
+    **Starting point:**
+
+    - **Causal masking:** from *Attention* and *GPT end to end*, the causal mask zeroes out attention to every future position, so the next-token distribution $p_\theta(x_t \mid x_{<t})$ at position $t$ depends strictly on positions $< t$. Once a token is generated, it is fixed and never revised.
+
+    **Step by step:**
+
+    1. **Check what sits in context when the answer is predicted.** With reasoning first, intermediate results (such as $17 \cdot 20 = 340$ and $17 \cdot 4 = 68$) are already in $x_{<t}$ and cached in the KV cache before the final number is chosen. With answer first, none of those tokens exist yet.
+    2. **Check the computation budget before the answer.** Emitting `Answer:` first gives the model only the same fixed $n_{\text{layers}}$-layer pass per token as a direct-answer prompt—yielding none of chain of thought's extra serial passes before the number is locked in.
+    3. **See what trailing reasoning actually does.** Once the answer is written, the `Reasoning:` tokens can only attend *back* to that fixed number—often producing a fluent rationalisation for a wrong guess instead of improving the answer.
+
+    **Putting it together** (what the answer token can read on $17 \cdot 24 = 408$):
 
     | Order | Tokens written before the answer | Partial results the answer can read |
     | --- | --- | --- |
-    | answer first | none | none |
-    | reasoning first | the steps, e.g. $17 \cdot 20 = 340$, $17 \cdot 4 = 68$ | $340$ and $68$ |
-
-    **Why it matters:** the benefit of chain of thought comes from tokens *before* the answer. When a format needs the answer at the top, generate the reasoning first and rearrange afterwards in code.
+    | Answer first | none | none |
+    | Reasoning first | the steps, e.g. $17 \cdot 20 = 340$, $17 \cdot 4 = 68$ | $340$ and $68$ |
 
     **Why the others are tempting:**
 
-    - The steps do get written, but the causal mask lets only *later* tokens use them.
-    - Committing early and checking later sounds like good practice, yet nothing lets the model revise a token once it is written. If the reasoning contradicts the answer, the answer stays.
-    - Any order of text is possible; the cost is accuracy, not an error.
+    - **The same benefit, because the model still writes out all the steps:** both orders generate the exact same *amount* of reasoning text, making them look equivalent at a glance. Under causal masking, however, only tokens *preceding* the answer can inform it—steps written afterwards are invisible when the number is chosen.
+    - **A larger benefit, because the model commits early and then checks itself:** committing to an answer and double-checking works for a person who can erase and rewrite line 1. An autoregressive decoder cannot reach back to edit earlier tokens—even if the trailing steps spot an error, the printed answer stays fixed.
+    - **An error, because the model cannot write reasoning after an answer:** the model will happily generate fluent reasoning in any order you request; the penalty is worse accuracy on the answer, not a decoding error.
 
-    > 🔙 **Refresher:** a causal language model's prediction at position $t$ depends only on positions up to $t$.
+    **Why it matters:** token order determines what information is available when a decision is made. Whenever an app or JSON schema wants the answer displayed first, generate the reasoning *before* the answer (for example, putting a `"reasoning"` field ahead of `"answer"` in the schema) and reorder the fields afterwards in code.

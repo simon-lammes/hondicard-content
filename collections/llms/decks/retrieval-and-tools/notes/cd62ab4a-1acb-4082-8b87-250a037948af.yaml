@@ -13,20 +13,34 @@ content:
     Which chunk does cosine-similarity search rank first, and with what score?
   back: 'Chunk 1, $\approx 0.98$'
   explanation: |-
-    **In plain words:** score every chunk by how closely its vector points the same way as the question's, then sort. The vectors here are made up and tiny; real ones have hundreds of numbers, but the arithmetic is the same.
+    **In plain words:** cosine-similarity search scores each chunk by how closely its vector direction matches the question vector's direction—ignoring vector lengths—and ranks the chunks from highest score to lowest. These 3D vectors are made up for arithmetic; real embeddings have hundreds of dimensions, but the calculation is identical.
 
-    **Say it:** $\cos(\mathbf{q}, \mathbf{c}) = \dfrac{\mathbf{q} \cdot \mathbf{c}}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{c} \rVert}$ is "the cosine similarity of q and c is q dot c over the length of q times the length of c".
+    **Starting point:**
 
-    **Step by step**, with $\lVert \mathbf{q} \rVert = \sqrt{0.64 + 0.04 + 0.09} \approx 0.877$ (rounded):
+    - **Cosine similarity:** from *Vectors and the dot product*, for a question vector $\mathbf{q}$ and chunk vector $\mathbf{c}$, $\cos(\mathbf{q}, \mathbf{c}) = \dfrac{\mathbf{q} \cdot \mathbf{c}}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{c} \rVert}$ ("$\mathbf{q}$ dot $\mathbf{c}$ divided by the length of $\mathbf{q}$ times the length of $\mathbf{c}$"). Dividing by both lengths removes scale so only direction counts: $1$ means the exact same direction, $0$ means perpendicular, and $-1$ means opposite.
+    - **Dot product and length (norm):** multiply matching entries and sum them for $\mathbf{q} \cdot \mathbf{c}$; take the square root of the sum of squared entries for any vector's length $\lVert \mathbf{v} \rVert$.
 
-    | Chunk | $\mathbf{q} \cdot \mathbf{c}$ | $\lVert \mathbf{c} \rVert$ | Cosine | Rank |
+    **Step by step:**
+
+    1. **Compute the question vector's length $\lVert \mathbf{q} \rVert$.** It appears in every chunk's denominator, so compute it once (keeping three decimal places for intermediate values):\
+       $\lVert \mathbf{q} \rVert = \sqrt{0.8^2 + 0.2^2 + 0.3^2} = \sqrt{0.64 + 0.04 + 0.09} = \sqrt{0.77} \approx 0.877$ (rounded)
+    2. **Score Chunk 1, $\mathbf{c}_1 = (0.9, 0.1, 0.2)$.** Compute its dot product with $\mathbf{q}$ and its length, then divide:\
+       $\mathbf{q} \cdot \mathbf{c}_1 = 0.8 \cdot 0.9 + 0.2 \cdot 0.1 + 0.3 \cdot 0.2 = 0.72 + 0.02 + 0.06 = 0.80$\
+       $\lVert \mathbf{c}_1 \rVert = \sqrt{0.9^2 + 0.1^2 + 0.2^2} = \sqrt{0.86} \approx 0.927$ (rounded)\
+       $\cos(\mathbf{q}, \mathbf{c}_1) \approx \dfrac{0.80}{0.877 \cdot 0.927} \approx 0.98$ (rounded)
+    3. **Score Chunk 2, $\mathbf{c}_2 = (0.5, 0.1, 0.8)$, and Chunk 3, $\mathbf{c}_3 = (0.1, 0.9, 0.2)$, the same way.**\
+       $\mathbf{q} \cdot \mathbf{c}_2 = 0.40 + 0.02 + 0.24 = 0.66$, $\lVert \mathbf{c}_2 \rVert = \sqrt{0.90} \approx 0.949$, so $\cos(\mathbf{q}, \mathbf{c}_2) \approx 0.79$ (rounded)\
+       $\mathbf{q} \cdot \mathbf{c}_3 = 0.08 + 0.18 + 0.06 = 0.32$, $\lVert \mathbf{c}_3 \rVert = \sqrt{0.86} \approx 0.927$, so $\cos(\mathbf{q}, \mathbf{c}_3) \approx 0.39$ (rounded)
+    4. **Rank from highest to lowest score.** Chunk 1 ($0.98$) beats Chunk 2 ($0.79$) and Chunk 3 ($0.39$), so Chunk 1 ranks first.
+
+    **Putting it together:**
+
+    | Chunk | $\mathbf{q} \cdot \mathbf{c}$ | $\lVert \mathbf{c} \rVert$ (rounded) | Cosine (rounded) | Rank |
     | --- | --- | --- | --- | --- |
-    | 1 | $0.72 + 0.02 + 0.06 = 0.80$ | $0.927$ | $0.80 / (0.877 \cdot 0.927) = 0.98$ | 1 |
-    | 2 | $0.40 + 0.02 + 0.24 = 0.66$ | $0.949$ | $0.66 / (0.877 \cdot 0.949) = 0.79$ | 2 |
-    | 3 | $0.08 + 0.18 + 0.06 = 0.32$ | $0.927$ | $0.32 / (0.877 \cdot 0.927) = 0.39$ | 3 |
+    | 1 | $0.80$ | $0.927$ | $0.98$ | 1 |
+    | 2 | $0.66$ | $0.949$ | $0.79$ | 2 |
+    | 3 | $0.32$ | $0.927$ | $0.39$ | 3 |
 
-    **Why it matters:** this ranking is the "R" in RAG. The top chunks, often 3 to 10 of them, are what the model will get to read.
+    **Why it matters:** this ranking is the "R" in RAG—the top few chunks (often $3$ to $10$) are placed into the LLM's prompt. In practice, systems pre-normalise vectors to length $1$ so cosine similarity simplifies to a plain dot product.
 
-    **Watch out:** a rank is not a verdict. Chunk 2 scores a respectable $0.79$ without answering the question at all, which is why systems keep only a few top chunks and still need the model to judge them.
-
-    > 🔙 **Refresher:** cosine similarity compares only directions: 1 means the same direction, 0 a right angle.
+    **Watch out:** a high rank is not a guarantee of relevance. Chunk 2 scores a respectable $0.79$ because public holidays are semantically close to vacation days, even though it never answers the question—which is why systems keep only the top few chunks and still rely on the LLM (or a reranker) to judge them.

@@ -4,21 +4,17 @@ content:
   front: 'In backprop, what gradient does an add node $s = a + b$ pass to each of its inputs?'
   back: 'The upstream gradient, unchanged, to both'
   explanation: |-
-    **In plain words:** nudge $a$ by $0.01$ and $s$ moves by exactly $0.01$; the same for $b$. Both local derivatives are $1$, so whatever gradient arrives at $s$ is copied to each input.
+    **In plain words:** in a sum $s = a + b$, nudging $a$ by any small amount shifts $s$ by that *exact* same amount, and nudging $b$ does the same. Because both local derivatives equal $1$, multiplying by the upstream gradient copies it unchanged to both inputs.
 
-    **Say it:** $\frac{\partial s}{\partial a} = 1$ is "del s by del a equals one".
+    **Step by step:**
 
-    **Step by step**, with upstream gradient $\frac{\partial L}{\partial s} = 4$:
+    1. **Find the local derivatives of $s = a + b$.** Holding $b$ fixed, $s$ rises at rate $1$ with respect to $a$; holding $a$ fixed, $s$ rises at rate $1$ with respect to $b$. Notice that the actual values of $a$ and $b$ drop out completely:\
+       $\dfrac{\partial s}{\partial a} = 1 \quad \text{and} \quad \dfrac{\partial s}{\partial b} = 1$
+    2. **Multiply the upstream gradient by each local derivative.** By the chain rule, each input receives the upstream gradient $\frac{\partial L}{\partial s}$ ("del $L$ by del $s$") times $1$:\
+       $\dfrac{\partial L}{\partial a} = \dfrac{\partial L}{\partial s} \cdot 1 = \dfrac{\partial L}{\partial s} \quad \text{and} \quad \dfrac{\partial L}{\partial b} = \dfrac{\partial L}{\partial s} \cdot 1 = \dfrac{\partial L}{\partial s}$
 
-    | Input | Local derivative | × upstream | Gradient |
-    | --- | --- | --- | --- |
-    | $a$ | $\frac{\partial s}{\partial a} = 1$ | $4$ | $4$ |
-    | $b$ | $\frac{\partial s}{\partial b} = 1$ | $4$ | $4$ |
+    **Putting it together** (with upstream gradient $\frac{\partial L}{\partial s} = 4$): whether $a = 100$ and $b = -3$ or $a = 0$ and $b = 0$, the add node sends $4 \cdot 1 = 4$ to $a$ and $4 \cdot 1 = 4$ to $b$.
 
-    The values of $a$ and $b$ don't matter: a sum reacts the same way to every input.
+    **Watch out:** "copied to both" is **not** "split between them". Nudging $a$ alone by $0.01$ shifts $s$ by $0.01$ (moving $L$ by $0.04$), and nudging $b$ alone by $0.01$ *also* shifts $s$ by $0.01$ (moving $L$ by $0.04$), so each input receives the full $4$, not $2$.
 
-    **Why it matters:** a neuron adds its bias, $z = \mathbf{w} \cdot \mathbf{x} + b$, so the bias's gradient is simply the upstream gradient $\frac{\partial L}{\partial z}$. And adding a layer's input back to its output, as transformers do, gives the gradient a path through which it passes undiminished.
-
-    **Where you'll meet it again:** *residual connections*, in the Training deep networks deck, are add nodes put in on purpose for this reason.
-
-    **Watch out:** "copied to both" is not "split between them". Each input gets the full $4$, not $2$.
+    **Why it matters:** an add node acts as a clean gradient router that never shrinks its signal. Inside a neuron $z = \mathbf{w} \cdot \mathbf{x} + b$, this means the bias gradient is simply $\frac{\partial L}{\partial z}$. Across layers, adding a layer's input directly to its output gives gradients an unobstructed path back through deep networks (*residual connections*, covered in the Training deep networks deck).

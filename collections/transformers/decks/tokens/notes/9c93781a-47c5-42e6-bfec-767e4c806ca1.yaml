@@ -7,20 +7,23 @@ content:
     usually larger or smaller than the number of words?
   back: 'Somewhat larger'
   explanation: |-
-    **In plain words:** most common English words are a single token, but rarer words are split
-    into several, and punctuation, digits and line breaks take tokens too. On balance the count
-    comes out a bit above the word count.
+    **In plain words:** everyday English words mostly take one token each, almost no single token spans multiple whole words, and rare words plus punctuation add extra tokens on top—so the total token count almost always lands somewhat above the word count.
 
-    **Step by step**, with a commonly quoted rule of thumb for English, about 100 tokens for every
-    75 words:
+    **Why tokens outnumber words:**
 
-    1. Tokens per word: $\frac{100}{75} \approx 1.33$.
-    2. A 1,500-word article: $1{,}500 \cdot \frac{100}{75} = 2{,}000$ tokens.
-    3. A context window of 8,000 tokens: about $8{,}000 \cdot \frac{75}{100} = 6{,}000$ words.
+    - **Common words set a baseline of one token per word.** Subword tokenizers trained heavily on English give frequent words (usually including their leading space, like ` the` or ` house`) a single vocabulary entry.
+    - **Word splits only pull the count upward.** Tokenizers rarely merge across word boundaries, so a word never costs less than $1$ token—whereas rarer words, technical terms, and names get cut into $2$ or more subword pieces.
+    - **Punctuation, numbers, and formatting add tokens without adding words.** Commas, quotes, multi-digit numbers, and line breaks do not count as "words" when people count them, yet every one of them uses tokens of its own.
 
-    **Why it matters:** context windows, prices and speed limits of LLMs are all counted in
-    tokens, so this ratio turns them into something you can picture.
+    **Putting it together** (using a commonly quoted English rule of thumb of roughly $100$ tokens per $75$ words):
 
-    **Watch out:** it is only a rough average for English. It changes with the tokenizer and with
-    the text: code, numbers, rare names and many other languages need noticeably more tokens per
-    word.
+    1. **Find the average tokens per word.** Divide tokens by words:\
+       $\dfrac{100}{75} \approx 1.33$ (rounded)
+    2. **Convert a word count to tokens.** A $1{,}500$-word article takes roughly:\
+       $1{,}500 \cdot \dfrac{100}{75} = 2{,}000\text{ tokens}$
+    3. **Convert a token budget back to words.** An $8{,}000$-token context window (the maximum number of tokens a model can hold at once) fits roughly:\
+       $8{,}000 \cdot \dfrac{75}{100} = 6{,}000\text{ words}$
+
+    **Why it matters:** context windows, API prices, and speed limits of LLMs are all counted in tokens, so this rough $4:3$ ratio turns abstract token budgets into word counts you can picture.
+
+    **Watch out:** $1.33$ tokens per word is only a rough average for plain English prose. It climbs noticeably for source code (full of symbols and indentation), long numbers, rare names, and languages that appeared less often in the tokenizer's training text.

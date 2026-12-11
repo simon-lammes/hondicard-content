@@ -5,21 +5,25 @@ content:
     In *reinforcement learning with verifiable rewards*, where does the reward for an answer come from?
   back: 'From a program that checks it, such as comparing with the known result or running tests'
   explanation: |-
-    **In plain words:** for some tasks you do not need a judge's taste, because correctness can be checked mechanically. A maths problem has a known final answer; a coding task has tests. The checker hands out the reward, typically 1 for right and 0 for wrong.
+    **In plain words:** for tasks with an objective right-or-wrong answer, you do not need a learned neural judge to approximate human taste. A deterministic program can check each answer directly—comparing a maths result against the ground truth or running unit tests on generated code—and hand out a binary reward such as $1$ for pass and $0$ for fail.
 
-    **Step by step**, one maths prompt, *What is 17 · 24?*, with four sampled answers:
+    **Step by step** (how one training loop with verifiable rewards works):
+
+    1. **Sample multiple candidate solutions from the model $p_\theta$.** Given a prompt $x$ (such as a maths problem or a coding specification), let the model generate several full attempts.
+    2. **Grade each attempt mechanically with a verifier script.** Instead of calling a learned reward model, a deterministic checker parses the final answer or executes a test suite and assigns an exact score (typically $1$ for verified correct, $0$ otherwise).
+    3. **Reinforce the trajectories that earned reward $1$.** The RL update raises the probability of the token sequences that passed verification—reinforcing both the final answer and the reasoning steps that produced it—while pushing down the probability of failed attempts.
+
+    **Putting it together** (one maths prompt, *What is $17 \cdot 24$?*, whose exact answer is $408$, with four sampled answers):
 
     | Sample's final answer | Checker | Reward |
     | --- | --- | --- |
-    | 408 | matches 408 | 1 |
-    | 418 | does not match | 0 |
-    | 408 | matches | 1 |
-    | about 400 | does not match | 0 |
+    | $408$ | matches $408$ | $1$ |
+    | $418$ | does not match | $0$ |
+    | $408$ | matches $408$ | $1$ |
+    | about $400$ | does not match | $0$ |
 
-    RL then makes the reasoning that led to the rewarded samples more likely.
+    **Why it exists:** a learned reward model is an imperfect imitation of human raters, so strong RL optimisation can flatter or exploit its blind spots. A programmatic verifier is cheap, consistent, and much harder to fool with confident tone—popularised under the name *RL with verifiable rewards* (RLVR) in the Tülu 3 report (Lambert et al., 2024).
 
-    **Why it exists:** a learned reward model is an imitation of people, with flaws a strong optimiser finds. A checker is cheap, never tires, and is much harder to flatter. The name was popularised by the Tülu 3 report (Lambert et al., 2024).
+    **Watch out:** verifiable rewards only apply where correctness can be checked automatically (open-ended writing or advice still needs human or model-based evaluation). Even deterministic checkers can be gamed if test suites are weak, test files are editable, or answer-extraction rules can be tricked.
 
-    **Watch out:** it only covers tasks whose answers can be checked, and a checker can still be gamed: weak tests, or an answer format the checker misreads.
-
-    **Where you'll meet it again:** it is how *reasoning models*, next in this deck, are trained.
+    **Where you'll meet it again:** another note of this deck shows how training with verifiable rewards produces *reasoning models* that write out long chains of intermediate work before answering.

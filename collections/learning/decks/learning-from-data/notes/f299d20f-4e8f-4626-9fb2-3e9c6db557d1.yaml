@@ -7,19 +7,20 @@ content:
     tell you little about how it will do in use?
   back: 'It may simply have memorised those examples'
   explanation: |-
-    **In plain words:** a model is tuned to do well on its training examples, so grading it on
-    them is like letting students mark their own homework: the score is bound to look good. Only
-    examples the model has never seen show whether it learned the pattern.
+    **In plain words:** training explicitly adjusts the model to score well on its training examples, so grading it on those same examples only measures how well it remembers them—like letting students mark homework whose answers they already saw. Only unseen examples reveal whether it learned the underlying pattern.
 
-    **Step by step**, an extreme "model" that stores its 1,000 training emails in a table:
+    **Why a training score cannot prove real-world skill:**
 
-    1. Asked about a training email, it looks up the label: 100 % correct.
-    2. Asked about a new email, it finds nothing in its table and has to guess. If half of all
-       emails are spam, that is about 50 % correct.
-    3. Its training score says 100 %; the truth in use is 50 %.
+    - **The parameters were tuned to those exact examples.** Gradient descent pushes error down on the training set by any means available, including exploiting accidental details unique to those examples.
+    - **Memorisation and understanding look the same on training data.** A model that learned the genuine rule and a model that simply memorised every training answer can both reach 99 %–100 % on the training set.
+    - **Fresh data removes the shortcut.** On examples the model has never seen, memorised answers are useless, so only a pattern that truly holds beyond the training set can still score well.
 
-    **Why it exists:** this is why data is split *before* training. One part, the **test set**,
-    is locked away and used only to measure the finished model.
+    **Putting it together** (an extreme "model" that just stores its 1,000 labelled training emails in a lookup table):
 
-    **Where you'll meet it again:** LLM benchmarks face the same problem. If the test questions
-    leaked into the training text (*contamination*), a high score can mean memory rather than skill.
+    1. **Grade it on a training email.** It finds the exact email in its table and reads back the stored label: 100 % correct.
+    2. **Grade it on a brand-new email.** The email is missing from the table, so it has to guess. If half of all emails are spam, guessing lands around 50 % correct.
+    3. **Compare the two scores.** Its training score claims 100 %, while its true accuracy in use is 50 %—no better than a coin flip.
+
+    **Why it exists:** this is why datasets are split *before* training, locking away a separate **test set** to judge the finished model honestly.
+
+    **Where you'll meet it again:** LLM benchmarks face the exact same trap. When test questions accidentally leak into training text (*contamination*), a high benchmark score can reflect memorisation rather than genuine skill.

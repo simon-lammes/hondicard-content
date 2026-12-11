@@ -22,24 +22,30 @@ content:
     - text: Exactly 0
       isCorrect: false
   explanation: |-
-    **In plain words:** it prints the cosine similarity of two random 768-dimensional vectors, and
-    in high dimensions random directions are almost always nearly perpendicular.
+    **In plain words:** this snippet computes the **cosine similarity** of two independent random $768$-dimensional vectors. In high dimensions, independent random directions are almost always nearly perpendicular, so their cosine similarity clusters tightly around $0$.
+
+    **Reading the code:**
+
+    - `rng.standard_normal(768)`: creates a $768$-entry vector of independent random numbers centred at $0$ with typical size around $1$ (their squares average to $1$).
+    - `a @ b`: the dot product $\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{768} a_i b_i$.
+    - `np.linalg.norm(a)` and `np.linalg.norm(b)`: the lengths $\lVert \mathbf{a} \rVert = \sqrt{\sum_{i=1}^{768} a_i^2}$ and $\lVert \mathbf{b} \rVert = \sqrt{\sum_{i=1}^{768} b_i^2}$.
+    - `a @ b / (np.linalg.norm(a) * np.linalg.norm(b))`: the cosine similarity $\cos\theta = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$.
 
     **Step by step:**
 
-    1. `a @ b` is the dot product: 768 products $a_i b_i$, each randomly positive or negative.
-    2. Added up, they mostly cancel. The sum typically ends up around $\sqrt{768} \approx 28$ in
-       size, while the two lengths multiply to about $768$.
-    3. So the cosine is typically about $\frac{28}{768} \approx 0.04$, in either direction.
+    1. **Estimate the denominator (the product of the two lengths).** Every squared entry $a_i^2$ is positive and averages to $1$, so summing $768$ of them lands close to $768$—meaning each vector has length $\lVert \mathbf{a} \rVert \approx \sqrt{768} \approx 27.71$ (rounded to two decimals). Multiplying the two lengths gives:\
+       $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \approx \sqrt{768} \cdot \sqrt{768} = 768$
+    2. **Estimate the numerator (the dot product $\mathbf{a} \cdot \mathbf{b}$).** Unlike the positive squares in the norm, each product $a_i b_i$ is equally likely to be positive or negative because $a_i$ and $b_i$ are independent and centred at $0$. Adding $768$ independent positive and negative steps acts like a random walk of $768$ coin flips: most terms cancel out, leaving a typical size around $\sqrt{768}$ rather than $768$:\
+       $\lvert \mathbf{a} \cdot \mathbf{b} \rvert \approx \sqrt{768} \approx 27.71$
+    3. **Divide numerator by denominator to find the typical cosine similarity.** The ratio shrinks as the dimension $n$ grows (rounded to two decimals):\
+       $\lvert \cos\theta \rvert \approx \dfrac{\sqrt{768}}{768} = \dfrac{1}{\sqrt{768}} \approx 0.04$
+
+    Even a relatively rare fluctuation of $2$–$3$ times that typical spread lands around $0.07$–$0.11$, so over $99\%$ of runs print a number between $-0.1$ and $+0.1$—meaning the two random arrows sit very close to $90°$ apart.
 
     **Why the others are tempting:**
 
-    - Same generator does not mean same direction: the two draws are independent.
-    - "All equally likely" is the 2D intuition. Two random arrows on paper are often far from
-      perpendicular (their cosine averages about $0.64$ in size). That is exactly what high
-      dimensions change.
-    - Exactly 0 would need perfect cancellation, which random numbers practically never give.
+    - **A number close to 1, since both vectors come from the same generator:** sharing the same random distribution means both vectors have similar statistical properties (mean $0$, typical entry size $1$), not the same entries. Each call draws $768$ fresh, independent numbers, so $a_i$ and $b_i$ agree in sign only half the time.
+    - **Any number from $-1$ to $1$, all about equally likely:** this carries 2D intuition into 768D. On a flat sheet of paper, two random arrows have only $2$ products to cancel, so their cosine spreads widely (average size $\frac{2}{\pi} \approx 0.64$). Across $768$ dimensions, cancellation pulls almost every pair close to $0$.
+    - **Exactly 0:** exact cancellation of $768$ continuous random products to $0.0000\ldots$ virtually never occurs—the result fluctuates around $0$ on the scale of $\pm 0.04$, not identically $0$.
 
-    **Where you'll meet it again:** this is one reason attention divides its dot products by
-    $\sqrt{d_k}$, where $d_k$ is the number of entries in each query and key: dot products of random
-    vectors grow like the square root of their dimension.
+    **Where you'll meet it again:** step 2 explains why transformer **attention** divides its dot products by $\sqrt{d_k}$ (where $d_k$ is the vector dimension): dot products of independent vectors grow in typical size like $\sqrt{d_k}$, so dividing by $\sqrt{d_k}$ keeps scores at a steady scale regardless of dimension. This same high-dimensional geometry—where almost any two random directions are nearly orthogonal—also lets an LLM pack thousands of distinct concepts into a $768$-dimensional embedding space with minimal interference.

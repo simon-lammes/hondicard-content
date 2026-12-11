@@ -14,20 +14,22 @@ content:
     - text: 'It answers better, since special tokens are only noise'
       isCorrect: false
   explanation: |-
-    **In plain words:** fine-tuning taught the model one habit: "after the assistant marker, write a reply, then the end-of-turn token". Remove the marker and the model is back to guessing what kind of document this is, as a base model would.
+    **In plain words:** fine-tuning does not erase a base model's web-completion habits—it conditions the assistant persona on the chat template's special tokens. Strip those tokens away and the input looks like ordinary raw text again, so the model falls back toward base-model continuation and loses its cue for when to stop.
+
+    **Starting point:**
+
+    - **What a chat template does:** wraps each turn in reserved start/end special tokens plus a role label (`user`, `assistant`), ending with an open assistant marker so the very next token starts a reply—and training taught the model to close its reply with the end-of-turn special token.
 
     **Step by step:**
 
-    1. Without the markers, the input looks like ordinary text ending in a question.
-    2. The model's most likely continuation is whatever followed such text in all its training: often more of the same text.
-    3. Even if it does answer, it may never produce the end-of-turn token it learned to emit only inside the template, so the app does not know when to stop.
+    1. **The model sees a plain text prefix with no turn boundary.** Without the user-end and open-assistant markers, the token stream looks like an excerpt from a regular document ending in a question.
+    2. **Pretraining continuations take over.** Because assistant replies were trained to follow the assistant-start token, the highest-probability continuation of bare text often reverts to whatever followed bare questions in pretraining—such as writing more questions or rambling prose.
+    3. **Stopping breaks even if it does answer.** The model learned to emit its end-of-turn special token specifically to close a templated assistant turn. Without the template, it may keep generating past the answer—even inventing fake follow-up user messages—until it hits a length limit.
 
     **Why the others are tempting:**
 
-    - Nothing checks the format. The model reads any token ids it is given.
-    - The words are the same, but the behaviour was learned in the context of the markers.
-    - The markers are not noise: they are what switches on the assistant behaviour.
+    - **It raises an error, because special tokens are required:** a transformer has no input-format validator—it runs its forward pass on any valid sequence of token ids from its vocabulary and outputs next-token probabilities.
+    - **It answers exactly as usual, since the words are the same:** the words match, but next-token probabilities depend on the *entire* token prefix; removing the turn markers removes the exact conditioning cue that activates assistant behaviour.
+    - **It answers better, since special tokens are only noise:** the special tokens are not clutter—they are the structural boundary markers that separate instructions from replies and tell the app when to stop decoding.
 
-    **Where you'll meet it again:** model libraries ship each model's template with its tokenizer, so that apps apply exactly the one used in training.
-
-    > 🔙 **Refresher:** a chat template writes each turn as a start marker, a role, the text and an end marker, all in one token stream.
+    **Where you'll meet it again:** model libraries bundle each model's chat template inside its tokeniser configuration so applications format prompts identically to how the model was post-trained.

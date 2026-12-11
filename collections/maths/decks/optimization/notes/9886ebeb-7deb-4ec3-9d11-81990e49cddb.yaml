@@ -4,27 +4,32 @@ content:
   front: 'Gradient descent on $L(\theta) = \theta^2$ with learning rate $\eta$: by what factor does each step multiply $\theta$?'
   back: '$1 - 2\eta$'
   explanation: |-
-    **In plain words:** this one formula shows every learning-rate regime: too slow, fast,
-    bouncing, and exploding.
+    **In plain words:** plugging the derivative of $L(\theta) = \theta^2$ into the gradient-descent rule puts $\theta$ in both terms. Factoring $\theta$ out collapses each step into multiplying $\theta$ by a single constant, $1 - 2\eta$—one tiny expression that exposes every learning-rate regime at once.
 
-    **Say it:** $1 - 2\eta$ is "one minus two eta".
+    **Starting point:**
 
-    **Step by step**, why: the derivative is $2\theta$, so $\theta - \eta \cdot 2\theta = (1 - 2\eta)\,\theta$.
+    - One step of gradient descent on a single parameter $\theta$ ("theta") with learning rate $\eta$ ("eta") is $\theta_{\text{new}} = \theta - \eta L'(\theta)$.
 
-    Starting at $\theta = 1$, the minimum is at $0$:
+    **Step by step:**
 
-    | $\eta$ | Factor | First three steps | What happens |
+    1. **Differentiate $L(\theta) = \theta^2$ to find the slope.** By the power rule ($\frac{d}{d\theta}\,\theta^n = n\,\theta^{n-1}$):\
+       $L'(\theta) = 2\theta$
+    2. **Substitute $L'(\theta) = 2\theta$ into the gradient-descent update.**\
+       $\theta_{\text{new}} = \theta - \eta \cdot 2\theta$
+    3. **Factor out the common $\theta$.** Rewriting the first term as $1 \cdot \theta$ lets us pull $\theta$ out front (using $a\theta - b\theta = (a - b)\theta$):\
+       $\theta_{\text{new}} = 1 \cdot \theta - 2\eta \cdot \theta = (1 - 2\eta)\,\theta$
+    4. **Read off what repeated steps do from the size and sign of $1 - 2\eta$.** Taking $k$ steps multiplies the starting $\theta_0$ by $(1 - 2\eta)^k$. That shrinks toward the minimum at $0$ if and only if $\lvert 1 - 2\eta \rvert < 1$ (which holds for $0 < \eta < 1$). When $1 - 2\eta$ is negative ($\eta > 0.5$), $\theta$ flips sign every step and bounces across $0$; when $\lvert 1 - 2\eta \rvert > 1$ ($\eta > 1$), repeated powers grow without bound.
+
+    **Putting it together** (starting at $\theta = 1$, where the minimum sits at $0$; values rounded to two decimals):
+
+    | $\eta$ | Multiplier $1 - 2\eta$ | First three steps | What happens |
     | --- | --- | --- | --- |
     | $0.01$ | $0.98$ | $0.98$, $0.96$, $0.94$ | crawls: too small |
-    | $0.1$ | $0.8$ | $0.8$, $0.64$, $0.51$ | steady progress |
-    | $0.5$ | $0$ | $0$, $0$, $0$ | lands on the minimum in one step |
-    | $0.9$ | $-0.8$ | $-0.8$, $0.64$, $-0.51$ | overshoots, bounces, still shrinks |
-    | $1.1$ | $-1.2$ | $-1.2$, $1.44$, $-1.73$ | overshoots more each time: diverges |
+    | $0.1$ | $0.8$ | $0.8$, $0.64$, $0.51$ | smooth, steady descent |
+    | $0.5$ | $0$ | $0$, $0$, $0$ | hits the minimum in one step |
+    | $0.9$ | $-0.8$ | $-0.8$, $0.64$, $-0.51$ | overshoots and bounces, still shrinks |
+    | $1.1$ | $-1.2$ | $-1.2$, $1.44$, $-1.73$ | overshoots further each time: diverges |
 
-    (Rounded to two decimals.)
+    **Why it matters:** every smooth valley has a hard stability limit for $\eta$ determined by its curvature—below that limit training converges, at the boundary ($\eta = 1$, multiplier $-1$) it bounces forever between $+1$ and $-1$, and above it training blows up. In real neural networks the curvature is unknown and varies across parameters and over time, so learning rates are chosen experimentally and often adapted during training.
 
-    **Why it matters:** below a certain learning rate, training converges; above it, it blows up.
-    Here the limit is $\eta = 1$. In real networks the limit is unknown and changes during
-    training, so the learning rate is tuned by experiment.
-
-    **Watch out:** "bigger is faster" holds only up to that limit.
+    **Watch out:** "bigger learning rate is faster" holds only up to the sweet spot ($\eta = 0.5$ here); pushing higher slows progress with bouncing before crossing into divergence.

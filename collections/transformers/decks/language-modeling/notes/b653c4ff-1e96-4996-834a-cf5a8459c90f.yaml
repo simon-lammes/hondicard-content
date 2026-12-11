@@ -4,25 +4,38 @@ content:
   text: |-
     A language model scores a text $x_1, \dots, x_n$ one token at a time, each given all the tokens before it: $p_\theta(x_1, \dots, x_n) =$ {{c1::$\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$}}.
   explanation: |-
-    **In plain words:** the probability of the whole text is the probability of the first token, times the second given the first, times the third given the first two, and so on. The chain rule of probability makes this exact, with no assumption at all; the model only has to supply each next-token probability.
+    **In plain words:** to score an entire text, multiply the probability of the first token, times the second given the first, times the third given the first two, and so on to the end. The chain rule of probability makes this split exact—no approximation at all—turning one impossible distribution over whole texts into a sequence of next-token predictions.
 
-    **Say it:** "p theta of x one to x n equals the product, for t from one to n, of p theta of x t given x before t".
+    **Starting point:**
 
-    **Reading the formula:**
+    - The **chain rule of probability** breaks any joint probability into conditional probabilities one event at a time: $P(A, B) = P(A)\,P(B \mid A)$, and $P(A, B, C) = P(A)\,P(B \mid A)\,P(C \mid A, B)$.
+    - The product symbol $\prod_{t=1}^{n}$ ("the product, for $t$ from $1$ to $n$") multiplies the expression inside for $t = 1, 2, \dots, n$, just as $\sum_{t=1}^{n}$ sums it.
 
-    - $x_t$: the token at position $t$; $n$: the number of tokens in the text.
-    - $x_{<t}$: all tokens before position $t$, nothing at all for $t = 1$.
-    - $p_\theta$: the model's distribution; $\theta$ ("theta") stands for its parameters.
-    - $\prod_{t=1}^{n}$: multiply the factors for $t = 1$ up to $n$.
+    **Reading the formula** (spoken as *"p theta of $x_1$ through $x_n$ equals the product, for $t$ from $1$ to $n$, of p theta of $x_t$ given $x$ before $t$"*):
 
-    **Step by step**, the text *I like tea*:
+    - $p_\theta$: the model's probability distribution, where $\theta$ ("theta") denotes all of its learned parameters.
+    - $x_t$: the token at position $t$, out of $n$ total tokens in the text.
+    - $x_{<t}$: shorthand for all tokens strictly before position $t$, i.e. $x_1, \dots, x_{t-1}$ (empty when $t = 1$, so $p_\theta(x_1 \mid x_{<1})$ is just $p_\theta(x_1)$).
+    - $\prod_{t=1}^{n}$: multiply all $n$ conditional next-token probabilities together.
 
-    | $t$ | Factor |
-    | --- | --- |
-    | 1 | $p_\theta(\text{I})$ |
-    | 2 | $p_\theta(\text{like} \mid \text{I})$ |
-    | 3 | $p_\theta(\text{tea} \mid \text{I like})$ |
+    **Step by step:**
 
-    **Why it exists:** this *autoregressive factorisation* turns one impossibly large distribution over whole texts into many small ones over the next token. "Autoregressive": the text is predicted from its own earlier part.
+    1. **Apply the chain rule left to right across the text.** Peel off one token at a time, conditioning each new token on every token before it:\
+       $p_\theta(x_1, x_2, \dots, x_n) = p_\theta(x_1) \cdot p_\theta(x_2 \mid x_1) \cdot p_\theta(x_3 \mid x_1, x_2) \cdots p_\theta(x_n \mid x_1, \dots, x_{n-1})$
+    2. **Write every conditioning context uniformly as $x_{<t}$.** At any position $t$, the tokens before it are $x_{<t}$, so every factor follows the exact same form $p_\theta(x_t \mid x_{<t})$.
+    3. **Collapse the chain of factors with $\prod$.** Gathering all $n$ factors from $t = 1$ to $n$ gives the *autoregressive factorisation*:\
+       $p_\theta(x_1, \dots, x_n) = \prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$
 
-    **Watch out:** in code the product becomes a sum of logs, because the product of hundreds of probabilities underflows to 0.
+    **Putting it together** (scoring *I like tea*, $n = 3$):
+
+    | $t$ | Context $x_{<t}$ | Factor $p_\theta(x_t \mid x_{<t})$ |
+    | --- | --- | --- |
+    | 1 | (empty) | $p_\theta(\text{I})$ |
+    | 2 | I | $p_\theta(\text{like} \mid \text{I})$ |
+    | 3 | I like | $p_\theta(\text{tea} \mid \text{I like})$ |
+
+    Multiplying the three factors gives $p_\theta(\text{I}, \text{like}, \text{tea})$.
+
+    **Why it exists:** instead of modelling an astronomical joint table over all $\lvert V \rvert^n$ possible texts, the model only ever has to output a distribution over the $\lvert V \rvert$ vocabulary tokens at each step. It is called *autoregressive* because each token is predicted from the text's own earlier tokens.
+
+    **Watch out:** multiplying hundreds of small probabilities in floating-point arithmetic underflows to $0$, so real implementations take the natural logarithm ($\log$) and turn the product into a sum: $\log p_\theta(x_1, \dots, x_n) = \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$.

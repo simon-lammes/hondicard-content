@@ -15,22 +15,27 @@ content:
     - text: Neither; you must first find where the slope is zero
       isCorrect: false
   explanation: |-
-    **In plain words:** if the ground rises to your right, downhill is to your left. Walk **against**
-    the slope.
+    **In plain words:** if the ground rises to your right, downhill is to your left. To make the output smaller, always step **against** the sign of the slope.
 
-    **Say it:** $f(x)$ is "f of x"; $f(x) = x^2$ is "f of x equals x squared".
+    **Step by step:**
 
-    **Step by step**, with $f(x) = x^2$ at $x = 3$, where the slope is $6$:
+    1. **Link a small input step to the output change.** For a small nudge $\Delta x$, a smooth curve changes by roughly slope times step:\
+       $\Delta f \approx (\text{slope}) \cdot \Delta x$
+    2. **Choose the sign of $\Delta x$ that makes $\Delta f$ negative.** Because the slope is positive ($> 0$), making the product negative requires $\Delta x < 0$—meaning you must **decrease $x$** (move left).
+    3. **Keep the general rule in mind.** If the slope were negative (curve falling to the right), you would pick $\Delta x > 0$ (move right) so that $(\text{negative}) \cdot (\text{positive}) < 0$. Either way, downhill is opposite the slope's sign.
 
-    | Move | New $x$ | $f(x)$ |
-    | --- | --- | --- |
-    | none | $3$ | $9$ |
-    | right | $3.1$ | $9.61$ (bigger) |
-    | left | $2.9$ | $8.41$ (smaller) |
+    **Putting it together** ($f(x) = x^2$ at $x = 3$, where the slope is $+6$):
 
-    **Where you'll meet it again:** this is the whole idea of gradient descent: step in the direction
-    opposite to the slope. LLM training does it for billions of weights at once.
+    | Move | New $x$ | $\Delta x$ | $f(x) = x^2$ | Effect |
+    | --- | --- | --- | --- | --- |
+    | none | $3$ | $0$ | $9$ | starting point |
+    | right | $3.1$ | $+0.1$ | $9.61$ | bigger (uphill) |
+    | left | $2.9$ | $-0.1$ | $8.41$ | smaller (downhill) |
 
-    **Watch out:** "move right" follows the slope's sign, which climbs uphill.
-    "Either way" would be true only at a flat spot. And you don't need to know where the bottom is to
-    take a step towards it: the slope where you stand is enough.
+    **Why the others are tempting:**
+
+    - **Increase $x$ (move right):** easy to pick if you match the positive slope with a positive move in $x$. Moving *with* a positive slope climbs uphill and increases $f(x)$.
+    - **Either way works equally well:** a positive slope tilts the curve strictly upward left-to-right, so left and right do opposite things (one lowers $f$, the other raises it). Only at a flat spot (slope $0$) do tiny moves in either direction fail to separate cleanly into uphill and downhill.
+    - **Neither; you must first find where the slope is zero:** you do not need to know where the bottom is before stepping toward it. The local slope right where you stand already tells you which way is downhill.
+
+    **Where you'll meet it again:** stepping opposite to the slope is the core idea of **gradient descent**, which trains LLMs by nudging billions of weights downhill at once.

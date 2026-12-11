@@ -4,20 +4,27 @@ content:
   front: Why does top-p sampling adapt to how sure the model is, while top-k does not?
   back: 'Top-p keeps a fixed share of probability, so it keeps few tokens when the distribution is peaked and many when it is flat'
   explanation: |-
-    **In plain words:** after *The capital of France is*, one token deserves almost all the probability; after *My favourite colour is*, many do. A fixed $k$ keeps the same number of tokens in both cases, too many in the first and too few in the second.
+    **In plain words:** top-k fixes a rigid *headcount* of tokens regardless of how spread out the probabilities are, whereas top-p fixes a *probability budget*—so the number of surviving tokens automatically shrinks when the distribution is sharp (low entropy) and expands when it is flat (high entropy).
 
-    **Step by step**, two made-up distributions over five tokens, with $k = 3$ and $p = 0.8$:
+    **Starting point:**
 
-    | | Peaked | Flat |
+    - **Entropy and distribution shape:** *entropy* measures how spread out a distribution is ($H = -\sum_i p_i \log p_i$, where $\log$ is the natural log). When one answer dominates—like after *The capital of France is*—entropy is low and probability piles onto a narrow peak; when many continuations fit—like after *My favourite colour is*—entropy is high and probability spreads thinly across a flat plateau.
+    - **What each cutoff fixes:** top-k always keeps the top $k$ tokens by rank; top-p keeps the smallest top-ranked set whose probabilities sum to at least $p$.
+
+    **How the two rules respond to confidence:**
+
+    1. **On a peaked (low-entropy) distribution, top-p stops early while top-k lets in noise.** Because the single leading token already carries most of the probability mass, top-p crosses its threshold $p$ after $1$ or $2$ tokens and cuts off the rest. Top-k must still fill all $k$ slots, pulling in implausible low-probability tokens just to reach $k$.
+    2. **On a flat (high-entropy) distribution, top-p widens while top-k clips good options.** Because no single token holds much mass, reaching cumulative probability $p$ requires keeping many roughly tied candidates—preserving genuine variety. Top-k slices right after token $k$, discarding token $k + 1$ even when it is nearly as likely as token $1$.
+
+    **Putting it together** (two illustrative five-token distributions, comparing $k = 3$ against $p = 0.8$):
+
+    | | Peaked (low entropy, $H \approx 0.45$ nats) | Flat (high entropy, $H \approx 1.61$ nats) |
     | --- | --- | --- |
-    | probabilities, sorted | $0.90, 0.04, 0.03, 0.02, 0.01$ | $0.22, 0.21, 0.20, 0.19, 0.18$ |
-    | running sums | $0.90, \ldots$ | $0.22, 0.43, 0.63, 0.82, \ldots$ |
-    | top-k keeps | 3 tokens | 3 tokens |
-    | top-p keeps | 1 token | 4 tokens |
+    | Probabilities, sorted | $0.90, 0.04, 0.03, 0.02, 0.01$ | $0.22, 0.21, 0.20, 0.19, 0.18$ |
+    | Running sums | $0.90, \ldots$ | $0.22, 0.43, 0.63, 0.82, \ldots$ |
+    | Top-k ($k = 3$) keeps | $3$ tokens (adds $4\%$ and $3\%$ noise) | $3$ tokens (drops $0.19$ and $0.18$) |
+    | Top-p ($p = 0.8$) keeps | $1$ token (stops at $0.90$) | $4$ tokens (stops at $0.82$) |
 
-    1. Peaked: *Paris* alone reaches $0.8$, so top-p keeps just it. Top-k with $k = 3$ also lets in two tokens the model gave 4 % and 3 %.
-    2. Flat: top-p needs four tokens to reach $0.8$. Top-k cuts off the fourth and fifth, though they are almost as good as the first.
+    **Why it matters:** an LLM's entropy swings dramatically from token to token inside a single sentence—near zero when finishing a fixed phrase or closing a bracket, high when opening a new clause. Setting the threshold in probability lets the candidate pool track those swings automatically.
 
-    **Why it matters:** an LLM's confidence swings from token to token within one answer. A rule measured in probability follows those swings for free.
-
-    **Watch out:** top-p does not rescue a model that is confidently wrong: if it puts $0.9$ on a wrong token, top-p keeps exactly that one.
+    **Watch out:** top-p only follows the model's *own* confidence, not objective truth. If the model is confidently wrong and assigns $0.90$ to a false token, top-p with $p = 0.8$ keeps only that wrong token.

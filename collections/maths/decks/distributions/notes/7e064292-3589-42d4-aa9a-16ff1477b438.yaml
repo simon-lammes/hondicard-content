@@ -15,24 +15,23 @@ content:
     - text: '60'
       isCorrect: false
   explanation: |-
-    **In plain words:** "always take the most likely" is not random at all. It picks *blue* every
-    single time, so *grey* and *green* never appear.
+    **In plain words:** "always pick the most likely word" uses no randomness at all. Because the probabilities are the same on every one of the $100$ runs, the single highest-probability word—*blue*—wins every single time, and neither *grey* nor *green* ever gets chosen.
 
-    **Step by step:**
+    **Comparing the two ways to choose:**
 
-    | Word | Probability | Picked by "most likely", out of 100 | Picked by drawing at random, out of 100 |
+    - **Always pick the most likely (deterministic):** compare the probabilities $0.6$, $0.3$, and $0.1$, choose the largest (*blue*), and get that exact same result on all $100$ runs.
+    - **Sample at random:** draw each continuation so that *blue* appears $60\,\%$ of the time, *grey* $30\,\%$, and *green* $10\,\%$—roughly matching each word's probability across the $100$ runs.
+
+    | Word | Probability | Always pick most likely (out of $100$) | Sample at random (out of $100$) |
     | --- | --- | --- | --- |
-    | blue | 0.6 | 100 | about 60 |
-    | grey | 0.3 | 0 | about 30 |
-    | green | 0.1 | 0 | about 10 |
+    | blue | $0.6$ | $100$ | about $60$ |
+    | grey | $0.3$ | $0$ | about $30$ |
+    | green | $0.1$ | $0$ | about $10$ |
 
     **Why the others are tempting:**
 
-    - "About 30" is what you get by *sampling*: drawing a word at random so that each comes up as
-      often as its probability says.
-    - "About 33" treats the three words as equally likely.
-    - "60" mixes up the probability of *blue* with how often it is picked.
+    - **"About 30"** is what you expect from *sampling* ($0.3 \cdot 100 = 30$), where each word shows up roughly as often as its probability says—not from always picking the top choice.
+    - **"About 33"** splits $100$ evenly among the three words ($\frac{100}{3} \approx 33.33$, rounded), ignoring both the unequal probabilities and the "most likely" rule.
+    - **"60"** mixes up *blue*'s expected sampled count ($0.6 \cdot 100 = 60$) with *grey*'s count under always picking the winner.
 
-    **Where you'll meet it again:** these are the two basic ways an LLM chooses its next token:
-    *greedy decoding* (always the most likely) and *sampling*. Greedy is repeatable but monotonous;
-    sampling gives variety.
+    **Where you'll meet it again:** these are the two basic ways an LLM selects its next token: *greedy decoding* (always take the most likely token—repeatable, but often monotonous) and *sampling* (draw randomly from the probabilities—varied, with occasional surprises).

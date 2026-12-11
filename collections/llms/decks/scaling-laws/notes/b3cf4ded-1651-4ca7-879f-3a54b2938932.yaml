@@ -5,17 +5,23 @@ content:
   front: In LLM research, what is an *emergent ability*?
   back: 'An ability that is near chance in smaller models and appears fairly suddenly in larger ones'
   explanation: |-
-    **In plain words:** the loss falls smoothly with scale, but some task scores do not: they stay flat near random guessing over several model sizes, then shoot up. Wei et al. (2022) collected many such tasks and called them emergent abilities.
+    **In plain words:** while a language model's next-token training loss falls smoothly as you scale up parameters, data, and compute, its accuracy on certain specific tasks can look flat near random guessing across smaller models and then shoot upward once models pass a larger scale. Wei et al. (2022) collected many such curves and called them **emergent abilities**.
 
-    **Step by step**, the shape of the curve, with made-up accuracies on a task with 4 answer options:
+    **How the pattern looks:**
 
-    | Model size | Accuracy |
+    - **Smooth loss underneath:** pretraining cross-entropy loss averages surprise over every token of held-out text and declines steadily along a scaling law.
+    - **Near-chance task scores at small scales:** on harder downstream tasks—such as multi-digit arithmetic or multi-step reasoning—small and medium models often score near *chance* (what random guessing gets, such as $25\,\%$ on a 4-choice question or near $0\,\%$ on exact-match answers).
+    - **A sudden jump at larger scale:** beyond some parameter or compute threshold, the task score rises sharply well above chance, making the capability look absent at small scales and suddenly present at large ones.
+
+    **Putting it together** (made-up accuracies on a 4-option multiple-choice task, where random guessing scores $25\,\%$):
+
+    | Model size | Task accuracy |
     | --- | --- |
-    | small | 25 % (chance) |
-    | medium | 26 % |
-    | large | 27 % |
-    | very large | 60 % |
+    | Small | $25\,\%$ (chance) |
+    | Medium | $26\,\%$ |
+    | Large | $27\,\%$ |
+    | Very large | $60\,\%$ |
 
-    **Why it matters:** if abilities can appear without warning, a scaling law for the loss would not tell you what a bigger model will be able to do, which matters for planning and for safety.
+    **Why it matters:** if genuinely new capabilities can switch on without warning at scale, extrapolating a smooth loss curve from small runs would not tell you what a frontier model will suddenly be able to do—a major challenge for both planning and AI safety.
 
-    **Watch out:** whether the jumps are real is debated. Schaeffer et al. (2023) argued that many of them come from all-or-nothing scoring rather than from a sudden change inside the model. The core of this deck shows how.
+    **Watch out:** whether these sharp jumps reflect sudden phase changes *inside* the model is actively debated. Schaeffer et al. (2023) argued that many reported emergent jumps are largely artefacts of sharp, all-or-nothing scoring metrics (like exact match), and that smoother metrics such as the probability placed on the right answer often improve steadily over the same sizes (another note of this deck works through the maths). Still, the debate is not settled: some tasks may show genuine sharp transitions even under smoother metrics.

@@ -4,28 +4,18 @@ content:
   front: What kind of distribution is a language model's prediction for the next token?
   back: 'A categorical distribution over the vocabulary'
   explanation: |-
-    **In plain words:** the vocabulary is a fixed list of tokens, and the model gives every one of
-    them a probability. That is exactly a categorical distribution: a loaded die with one face per
-    token.
+    **In plain words:** a language model works from a fixed list of text pieces—its *vocabulary* $V$ of *tokens* (words, word pieces, or punctuation)—and assigns every token in that list a probability. A distribution over a fixed list of options with non-negative probabilities summing to $1$ is, by definition, a *categorical distribution*: a loaded die with one face per token.
 
-    **Say it:** $|V|$ is "the size of V", the number of tokens in the vocabulary $V$.
-    $p_\theta(x_t \mid x_{<t})$ is "p theta of x t given x before t".
+    **Starting point:**
 
-    **Step by step**, what happens at each position:
+    - **Conditional probability $P(A \mid B)$:** the chance of $A$ once $B$ is known. For a language model, we write $p_\theta(x_t \mid x_{<t})$ ("$p$ theta of $x_t$ given $x$ before $t$"), where $x_{<t}$ is the text seen so far, $x_t$ is the next token, and $\theta$ ("theta") stands for the model's learned parameters.
+    - **Vocabulary size $\lvert V \rvert$** ("the size of $V$"): how many tokens are in the fixed vocabulary (for example, GPT-2 has $\lvert V \rvert = 50{,}257$, a die with $50{,}257$ faces).
 
-    1. The model reads the text so far, $x_{<t}$ ("x before t").
-    2. It outputs one score per token: $|V|$ numbers.
-    3. A function called *softmax* (a later deck) turns them into $|V|$ probabilities that are
-       positive and add up to 1.
-    4. Those $|V|$ numbers are the categorical distribution $p_\theta(x_t \mid x_{<t})$, with
-       $\theta$ ("theta") standing for the model's learned parameters.
+    **Step by step** (what happens at each text position $t$):
 
-    In code, it is one vector of shape `(|V|,)` per position. GPT-2's vocabulary has 50,257 tokens,
-    so that is a die with 50,257 faces.
+    1. **Read the preceding text $x_{<t}$.** Conditioning on everything written so far tells the model which continuations make sense.
+    2. **Compute one raw score per token.** The model outputs a list of $\lvert V \rvert$ real numbers—one score for every token in $V$, which can be positive, zero, or negative.
+    3. **Turn those scores into valid probabilities.** A function called *softmax* (covered in a later deck) converts the $\lvert V \rvert$ raw scores into $\lvert V \rvert$ positive numbers that add up to $1$.
+    4. **Read the result as a categorical distribution.** Those $\lvert V \rvert$ probabilities form $p_\theta(x_t \mid x_{<t})$: one probability for each of the $\lvert V \rvert$ options in $V$, summing to $1$. In code, it is a 1D array of $\lvert V \rvert$ numbers—shape `(|V|,)`—at each position.
 
-    **Why it matters:** everything the model "decides" while writing is a draw from, or a choice
-    based on, this distribution. Generating text is rolling this die again and again, each time with
-    a new loading that depends on the text so far.
-
-    > 🔙 **Refresher:** a conditional probability $P(A \mid B)$ is the chance of $A$ once $B$ is
-    > known.
+    **Why it matters:** everything a language model "decides" while writing comes from this distribution. Generating text is rolling this $\lvert V \rvert$-sided die again and again, with a freshly computed loading after every new token.

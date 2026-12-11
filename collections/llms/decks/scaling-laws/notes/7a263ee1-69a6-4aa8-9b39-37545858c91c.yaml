@@ -14,25 +14,35 @@ content:
     - text: Below $0$, so the law must break before then
       isCorrect: false
   explanation: |-
-    **In plain words:** a power law multiplies, it does not subtract. One tenfold step multiplied the reducible loss by $0.8$, so every tenfold step does.
+    **In plain words:** a power law is *multiplicative*, not subtractive. Because one tenfold jump in compute multiplied the reducible loss by $0.8$, every further tenfold jump multiplies it by $0.8$ again—so three tenfold steps from $10^{20}$ to $10^{23}$ FLOP multiply $1.0$ by $0.8^3 = 0.512 \approx 0.51$.
 
-    **Say it:** $0.8^3$ is "zero point eight cubed".
+    **Starting point:**
+
+    - **Scale-free property of a power law:** when reducible loss follows $L_{\text{red}}(C) = a\,C^{-\alpha}$, multiplying compute $C$ by any positive factor $k$ always multiplies $L_{\text{red}}$ by the same factor $k^{-\alpha}$, regardless of the starting compute: $L_{\text{red}}(kC) = a\,(kC)^{-\alpha} = k^{-\alpha}\,L_{\text{red}}(C)$.
 
     **Step by step:**
 
-    | Compute | Tenfold steps from $10^{20}$ | Reducible loss |
+    1. **Find the per-$10\times$ multiplier from the two given runs.** Going from $10^{20}$ to $10^{21}$ FLOP multiplies compute by $k = 10$ and takes reducible loss from $1.0$ to $0.8$, so:\
+       $10^{-\alpha} = \dfrac{0.8}{1.0} = 0.8$
+    2. **Count how many tenfold steps separate $10^{20}$ from $10^{23}$ FLOP.** Divide the target compute by the starting compute (subtracting exponents):\
+       $\dfrac{10^{23}}{10^{20}} = 10^{23 - 20} = 10^3$\
+       That is $3$ tenfold steps.
+    3. **Multiply by $0.8$ three times.** Each tenfold step multiplies the reducible loss by $0.8$, so three steps multiply by $0.8^3$:\
+       $L_{\text{red}}(10^{23}) = 1.0 \times 0.8^3 = 0.512 \approx 0.51$ (rounded)
+
+    **Putting it together:**
+
+    | Compute $C$ (FLOP) | Tenfold steps from $10^{20}$ | Reducible loss $L_{\text{red}}$ |
     | --- | --- | --- |
-    | $10^{20}$ | 0 | $1.0$ |
-    | $10^{21}$ | 1 | $0.8$ |
-    | $10^{22}$ | 2 | $0.64$ |
-    | $10^{23}$ | 3 | $0.512$ |
+    | $10^{20}$ | $0$ | $1.000$ |
+    | $10^{21}$ | $1$ | $0.800$ |
+    | $10^{22}$ | $2$ | $0.640$ |
+    | $10^{23}$ | $3$ | $0.512$ |
 
     **Why the others are tempting:**
 
-    - $0.4$ subtracts $0.2$ per tenfold step: a straight line on a plot with only the compute axis logarithmic.
-    - The curve looks flat on ordinary axes, but on log axes it is a straight line that keeps going.
-    - Below 0 comes from subtracting $0.2$ per *unit* of compute: a linear law, which no loss can follow.
+    - **About $0.4$:** this *subtracts* $0.2$ on every tenfold step ($1.0 \to 0.8 \to 0.6 \to 0.4$), which describes logarithmic decay (a straight line when only compute is logarithmic) rather than a power law (where both axes are logarithmic and ratios multiply).
+    - **About $0.8$, because the curve has flattened out:** a power law looks flat on ordinary linear axes at large $C$, yet on log–log axes it stays a straight downward line—reducible loss continues to drop by $20\,\%$ on every tenfold step.
+    - **Below $0$, so the law must break before then:** subtracting a fixed drop per added *FLOP* (linear extrapolation from $10^{20}$ to $10^{21}$) would plunge far below $0$ long before $10^{23}$ FLOP. Because a power law multiplies by a positive factor $0.8 > 0$ at every step, $L_{\text{red}}$ stays strictly positive forever.
 
-    **Watch out:** extrapolating three orders of magnitude beyond the data is a leap; teams check the fit at intermediate sizes along the way.
-
-    > 🔙 **Refresher:** a power law $L = a\,C^{-\alpha}$ multiplies $L$ by $k^{-\alpha}$ whenever $C$ is multiplied by $k$.
+    **Watch out:** extrapolating two orders of magnitude past the largest measurement ($10^{21}$ to $10^{23}$ FLOP) is still a real-world leap; teams normally check intermediate model sizes along the way in case the empirical curve bends at scale.

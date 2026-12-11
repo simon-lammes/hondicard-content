@@ -5,18 +5,21 @@ content:
   front: Why does a transformer layer run several attention *heads* side by side, instead of a single one?
   back: 'So that each head can look for a different kind of relationship'
   explanation: |-
-    **In plain words:** one head produces one set of weights per token, so it can follow only one "way of looking" at a time. A word often needs several at once: what it refers to, the word just before it, the subject of its clause. Several heads, each with its own query, key and value matrices, can each follow one.
+    **In plain words:** a single attention head produces only one row of softmax weights per token, so it can follow just one relevance pattern at a time. Running several heads in parallel—each with its own learned query, key, and value matrices—lets a token track multiple relationships at once without blurring them together.
 
-    **Step by step**, two heads at the token *it* in *Anna lent Tom her bike, and he returned it* (made-up weights):
+    **Why one head is not enough:**
 
-    | Earlier word | Head 1, "which thing?" | Head 2, "previous word" |
+    - **One head means one weight budget.** Softmax forces a head's weights across all positions to sum to $1$, producing one averaged value vector. When a word needs several kinds of context simultaneously—such as what noun it refers to *and* what verb came right before it—a single head must either ignore one relationship or average both into one muddled vector.
+    - **Separate heads learn separate views.** Each head has its own projection matrices ($W_Q, W_K, W_V$), so Head $1$ can score "which earlier noun matches this pronoun?" while Head $2$ scores "what word sits immediately before me?", each retrieving the information relevant to its own question.
+
+    **Putting it together** (two heads at *it* in *Anna lent Tom her bike, and he returned it*, with illustrative weights):
+
+    | Earlier word | Head 1 ("which thing?") | Head 2 ("previous word") |
     | --- | --- | --- |
     | *bike* | $0.80$ | $0.00$ |
     | *returned* | $0.05$ | $0.90$ |
-    | all the others | $0.15$ | $0.10$ |
+    | all other earlier words | $0.15$ | $0.10$ |
 
-    A single head would have to pick one of these patterns, or blur both into one average.
+    **Why it matters:** studies of trained transformers have found heads that specialise in recognisable patterns—such as attending to the previous token or linking pronouns to nouns—though many heads play subtler roles that do not have a neat human label.
 
-    **Why it matters:** studies of trained models have found heads that do something recognisable, such as attending to the previous token, though many heads have no tidy description.
-
-    **Where you'll meet it again:** a later note of this deck shows how the heads share out the work, at no extra cost in parameters.
+    **Where you'll meet it again:** another note of this deck shows how splitting the model dimension evenly across the heads ($d_k = d_{\text{model}} / n_{\text{heads}}$) gives you all of these parallel views for the exact same number of projection parameters as one large head.

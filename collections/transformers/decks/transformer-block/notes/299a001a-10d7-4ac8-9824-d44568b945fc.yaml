@@ -5,21 +5,27 @@ content:
   front: GPT-2 adds a *position vector* to each token's embedding before the first block. What does that vector depend on?
   back: 'Only on the position, not on the token'
   explanation: |-
-    **In plain words:** the first position always gets the same vector, the second another one, and so on, whatever token sits there. Added to the token's embedding, it stamps "I am at place $t$" onto the token. The same word at two places now enters the model as two different vectors.
+    **In plain words:** a position vector stamps "I sit at slot $t$" onto whatever token happens to occupy that slot. Because it is looked up purely by index $t$—ignoring which token sits there—adding it to the token's embedding gives the same word at two different places two different vectors entering the first block.
 
-    **Say it:** $\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$ is "x t equals e plus p t": the token's embedding $\mathbf{e}$ plus the vector $\mathbf{p}_t$ of position $t$.
+    **Starting point:**
 
-    **Step by step**, with a made-up embedding of *the*, $\mathbf{e} = (1, 2)$, and position vectors $\mathbf{p}_0 = (0, 0.5)$ and $\mathbf{p}_3 = (0.5, -0.5)$ (code counts positions from 0):
+    - **Token embedding ($\mathbf{e}$):** a learned vector—one row of the embedding table picked by the token's id. Wherever *the* appears in a sentence, its token embedding $\mathbf{e}$ is identical.
+    - **Why position must be injected:** plain attention compares tokens solely through dot products of queries and keys built from their vectors, never inspecting array indices. Without a location signal baked into the vectors, attention cannot distinguish *dog bites man* from *man bites dog*.
 
-    | Where *the* sits | $\mathbf{e}$ | $\mathbf{p}_t$ | $\mathbf{x}_t$ |
+    **Step by step:**
+
+    1. **Look up the token and position vectors independently.** For the token at position $t$ (code counts from $0$), fetch its token embedding $\mathbf{e}$ by token id and its position vector $\mathbf{p}_t$ by position index $t$ alone.
+    2. **Add them entry by entry to form the block's input.** Combining the two vectors puts both identity ("which token") and location ("where in the sequence") into one $d_{\text{model}}$-dimensional vector:\
+       $\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$
+    3. **See how identical tokens separate by position.** Because $\mathbf{p}_0 \neq \mathbf{p}_3$, the same token with the same $\mathbf{e}$ produces two different vectors $\mathbf{x}_0$ and $\mathbf{x}_3$. Downstream queries and keys now carry position cues too, letting attention learn patterns such as "attend to the token just before me".
+
+    **Putting it together** (with a toy embedding $\mathbf{e} = (1, 2)$ for *the*, and position vectors $\mathbf{p}_0 = (0, 0.5)$ and $\mathbf{p}_3 = (0.5, -0.5)$):
+
+    | Where *the* sits | $\mathbf{e}$ | $\mathbf{p}_t$ | $\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$ |
     | --- | --- | --- | --- |
-    | position 0 | $(1, 2)$ | $(0, 0.5)$ | $(1, 2.5)$ |
-    | position 3 | $(1, 2)$ | $(0.5, -0.5)$ | $(1.5, 1.5)$ |
+    | position $0$ | $(1, 2)$ | $(0, 0.5)$ | $(1, 2.5)$ |
+    | position $3$ | $(1, 2)$ | $(0.5, -0.5)$ | $(1.5, 1.5)$ |
 
-    Any other token at position 3 gets the same $(0.5, -0.5)$ added.
+    Any other token sitting at position $3$ gets the exact same $(0.5, -0.5)$ added, because $\mathbf{p}_3$ depends only on the slot.
 
-    **Why it exists:** attention by itself cannot tell which token came first. After the addition, queries and keys differ by position too, so attention can learn patterns such as "look at the token just before me".
-
-    **Where you'll meet it again:** GPT-2 learns its position vectors; the original transformer computed them from sine waves; many newer models use RoPE, which rotates queries and keys instead. This deck covers all three.
-
-    > 🔙 **Refresher:** a token's embedding is a learned vector, one row of the embedding table, picked by the token's id.
+    **Where you'll meet it again:** GPT-2 learns its position vectors as a trainable table; the original 2017 transformer computed them from fixed sine and cosine waves; many newer models use RoPE, which rotates queries and keys inside attention instead of adding a vector to the input. Other notes of this deck cover all three.

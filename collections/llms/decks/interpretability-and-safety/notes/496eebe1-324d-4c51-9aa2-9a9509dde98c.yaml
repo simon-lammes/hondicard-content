@@ -5,25 +5,31 @@ content:
     A model is asked *In which year was the chemist Ada Brenner born?* about a person it has barely any data on. Why does next-token prediction still produce a fluent, specific year?
   back: 'It must always output some next token, and a plausible year is far likelier than an admission of ignorance'
   explanation: |-
-    **In plain words:** a language model never has the option to "not continue". It always produces a full distribution over next tokens, and sampling picks one. In the documents it learned from, "was born in" is followed by a year, almost never by "I don't know". So a year comes out, phrased as confidently as a known fact.
+    **In plain words:** an autoregressive language model has no built-in "blank" or "I don't know" switch—at every step it must output a probability distribution over its vocabulary and pick a next token. Because biographies in its training text almost always follow *"was born in"* with a four-digit year rather than an admission of ignorance, the model emits a plausible year and then continues smoothly as if it were an established fact.
 
-    **Step by step**, a made-up next-token distribution after *Ada Brenner was born in*:
+    **Starting point:**
 
-    | Next token | Probability |
+    - **Autoregressive generation:** at step $t$, the model maps the context $x_{<t}$ to logits over all $\lvert V \rvert$ vocabulary tokens, applies softmax to obtain a distribution $p_\theta(x_t \mid x_{<t})$ summing to $1$, selects one token, appends it to the context, and repeats.
+
+    **Step by step:**
+
+    1. **Match the genre pattern of the prefix.** Across pretraining text, phrases like *"Ada Brenner was born in"* are followed overwhelmingly by a year, almost never by *"I don't know"*. So nearly all probability mass lands on years, leaving abstention tokens with tiny probability.
+    2. **Spread probability thinly when the specific fact is unknown.** Having seen little or nothing about Ada Brenner, the model cannot single out one year—its genuine uncertainty shows up internally as a flat distribution spread across dozens of plausible years.
+    3. **Collapse the spread into one emitted token.** Generation still has to pick one concrete token from that distribution (say *1921*), turning a low-confidence spread into a single crisp number.
+    4. **Commit autoregressively to the guess.** Every subsequent token is conditioned on *"Ada Brenner was born in 1921"* as part of the prompt, so the rest of the sentence flows in the same confident encyclopedia style—hiding the internal uncertainty completely from the reader.
+
+    **Putting it together**, a made-up next-token distribution after *Ada Brenner was born in*:
+
+    | Candidate next token | Probability |
     | --- | --- |
-    | 1921 | $0.09$ |
-    | 1923 | $0.08$ |
-    | 1919 | $0.07$ |
-    | … many other years | most of the rest |
-    | "I don't know"-style tokens | tiny |
+    | `1921` | $0.09$ |
+    | `1923` | $0.08$ |
+    | `1919` | $0.07$ |
+    | … many other years | Most of the rest |
+    | "I don't know"-style tokens | Tiny |
 
-    1. No single year is likely: the model is in fact very unsure.
-    2. Sampling still picks one, say *1921*.
-    3. The next tokens continue fluently from *1921*, as if it were known.
-    4. The reader sees one confident sentence; the uncertainty stayed inside the distribution.
+    Even though no single year exceeds $9\%$ probability, decoding outputs one concrete year and writes around it with zero hesitation.
 
-    **Why it matters:** this is a widely held explanation of hallucination: fluency is what training optimises, and fluency does not need truth.
+    **Why it matters:** many researchers point to this mismatch—optimising next-token fluency when fluency does not require truth—as a core structural cause of hallucination. Post-training can teach an assistant to say *"I'm not sure"*, but only to the extent the model can recognise *when* it does not know and is rewarded for abstaining rather than guessing.
 
-    **Where you'll meet it again:** post-training can teach a model to say "I'm not sure", but only to the extent that it learns *when* it does not know.
-
-    > 🔙 **Refresher:** generating means sampling a token from the model's distribution, appending it, and repeating.
+    **Where it connects:** *Language modeling* introduced autoregressive generation $p_\theta(x_t \mid x_{<t})$ and next-token cross-entropy training, and *Pretraining* showed why base models behave as fluent text completers rather than fact-checking assistants.

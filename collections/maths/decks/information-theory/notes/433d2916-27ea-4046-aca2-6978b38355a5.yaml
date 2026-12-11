@@ -15,25 +15,33 @@ content:
     - text: All three equally, since each adds $0.09$
       isCorrect: false
   explanation: |-
-    **In plain words:** the log cares about *ratios*, not differences. Going from $0.01$ to $0.1$
-    makes the probability ten times larger; going from $0.9$ to $0.99$ barely changes it.
+    **In plain words:** logarithms respond to *multiplicative ratios*, not additive increments. Adding $0.09$ to $0.01$ makes the probability $10$ times larger, whereas adding $0.09$ to $0.9$ increases it by only $10\%$—so the loss drops dramatically more when starting near $0$.
 
-    **Say it:** $-\ln p$ is "minus log p". $\ln \frac{0.1}{0.01}$ is "log of zero point one over
-    zero point zero one".
+    **Starting point:**
 
-    **Step by step:** the loss falls by $-\ln p_{\text{old}} - (-\ln p_{\text{new}}) = \ln \frac{p_{\text{new}}}{p_{\text{old}}}$.
+    - **Token loss:** $-\ln p$, where $p$ is the probability assigned to the true next token.
+    - **Log quotient rule:** $\ln a - \ln b = \ln \dfrac{a}{b}$.
 
-    | Change | Ratio | Loss falls by |
+    **Step by step:**
+
+    1. **Write the drop in loss when probability rises from $p_{\text{old}}$ to $p_{\text{new}}$.** Subtract the new loss from the old loss (and remember that subtracting a negative adds it):\
+       $\text{drop} = (-\ln p_{\text{old}}) - (-\ln p_{\text{new}}) = \ln p_{\text{new}} - \ln p_{\text{old}}$
+    2. **Collapse the difference into a single log of a ratio.** By the log quotient rule, the drop depends *only* on the factor $\frac{p_{\text{new}}}{p_{\text{old}}}$ by which the probability grew:\
+       $\text{drop} = \ln\!\left(\dfrac{p_{\text{new}}}{p_{\text{old}}}\right)$
+    3. **Compare the ratios across the three options.** Because $\ln x$ increases with $x$, whichever jump multiplies the probability by the largest factor cuts the loss the most.
+
+    Computing each ratio and loss drop (in nats, rounded to two decimals):
+
+    | Probability jump | Ratio $p_{\text{new}} / p_{\text{old}}$ | Loss drop $\ln(p_{\text{new}} / p_{\text{old}})$ |
     | --- | --- | --- |
     | $0.01$ to $0.1$ | $10$ | $\ln 10 \approx 2.30$ |
-    | $0.5$ to $0.59$ | $1.18$ | $\approx 0.17$ |
-    | $0.9$ to $0.99$ | $1.1$ | $\approx 0.10$ |
+    | $0.5$ to $0.59$ | $1.18$ | $\ln 1.18 \approx 0.17$ |
+    | $0.9$ to $0.99$ | $1.1$ | $\ln 1.1 \approx 0.10$ |
 
-    **Why the others are tempting:** "$0.9$ to $0.99$" ends at the highest probability, but it was
-    already nearly right. "All equally" would hold if the loss were $1 - p$, a straight line; the
-    log is steepest near 0.
+    **Why the others are tempting:**
 
-    **Why it matters:** cross-entropy loss is dominated by the tokens the model got badly wrong, so
-    training effort flows to them first.
+    - **"From $0.5$ to $0.59$"** crosses the $50\%$ mark from uncertain to leaning right, which sounds big—yet in ratio terms it is only an $18\%$ boost ($1.18\times$), reducing the loss by just $0.17$ nats.
+    - **"From $0.9$ to $0.99$"** finishes at the highest probability, but the model was already nearly certain; growing by a factor of $1.1$ saves only $0.10$ nats.
+    - **"All three equally, since each adds $0.09$"** would be true if the loss were a straight line like $1 - p$. Because $-\ln p$ curves steeply upward near $p = 0$, equal probability gains deliver vastly larger loss drops where $p$ is tiny.
 
-    > 🔙 **Refresher:** $\ln a - \ln b = \ln \frac{a}{b}$.
+    **Why it matters:** cross-entropy loss is dominated by the tokens the model got badly wrong, so training automatically focuses its updates on fixing the worst mistakes first.

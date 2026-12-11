@@ -12,21 +12,25 @@ content:
     - text: It falls by about 23 %, the same share as the loss
       isCorrect: false
   explanation: |-
-    **In plain words:** perplexity is $e$ to the loss, so *subtracting* from the loss *divides* the perplexity. A drop of $\log 2 \approx 0.69$ nats halves it, wherever you start.
+    **In plain words:** because perplexity is $e^{L}$, *subtracting* a fixed amount from the loss always *divides* the perplexity by a fixed factor. Here the loss drops by $0.69 \approx \log 2$ (where $\log$ is the natural logarithm), which cuts perplexity roughly in half no matter where you start.
 
-    **Say it:** $e^{a - b} = \dfrac{e^{a}}{e^{b}}$ is "e to the a minus b equals e to the a over e to the b".
+    **Starting point:**
 
-    **Step by step**, with $\log$ the natural log:
+    - For an average loss $L$ in nats, perplexity is $\mathrm{PPL} = e^{L}$.
+    - Subtracting in an exponent divides the powers: $e^{a - b} = \dfrac{e^{a}}{e^{b}}$.
 
-    1. Before: $e^{3.00} \approx 20.09$.
-    2. After: $e^{2.31} \approx 10.07$.
-    3. Ratio: $e^{3.00 - 2.31} = e^{0.69} \approx 2$, because $0.69 \approx \log 2$.
+    **Step by step:**
 
-    **Why it matters:** halving the perplexity is a big step: on average the model now hesitates between half as many tokens. Equal drops in loss always mean equal *factors* in perplexity.
+    1. **Find the drop in loss.** Subtracting the new loss from the old gives:\
+       $\Delta L = 3.00 - 2.31 = 0.69$ nats
+    2. **Take the ratio of the new perplexity to the old perplexity.** Using $e^{a - b} = \frac{e^{a}}{e^{b}}$ shows that the starting value $3.00$ cancels completely:\
+       $\dfrac{\mathrm{PPL}_{\text{after}}}{\mathrm{PPL}_{\text{before}}} = \dfrac{e^{2.31}}{e^{3.00}} = e^{2.31 - 3.00} = e^{-0.69} = \dfrac{1}{e^{0.69}}$
+    3. **Recognise $0.69 \approx \log 2$.** Because $\log 2 \approx 0.693$, we have $e^{0.69} \approx 1.994 \approx 2$ (rounded), so $\frac{1}{e^{0.69}} \approx 0.502$—the perplexity roughly halves.
+    4. **Check the actual start and end values.** Before training, $e^{3.00} \approx 20.09$; after training, $e^{2.31} \approx 10.07$—roughly from $20$ down to $10$.
 
     **Why the others are tempting:**
 
-    - Subtracting $0.69$ from the perplexity treats it like the loss, but it lives on the exponentiated scale.
-    - 23 % is the relative drop of the loss, $\frac{0.69}{3.00}$. Percentages do not carry through $e^{x}$.
+    - **Falling by $0.69$ (from about $20.09$ to $19.40$)** subtracts the loss drop directly from the perplexity, treating perplexity as linear when it lives on the exponentiated scale where subtraction becomes division.
+    - **Falling by about $23\%$** computes the relative drop of the loss, $\frac{0.69}{3.00} = 0.23$, and assumes percentages pass unchanged through $e^{x}$. Instead, $e^{x}$ turns equal *additive drops* (not equal percentage drops) into equal multiplicative factors.
 
-    > 🔙 **Refresher:** perplexity is $e^{L}$, where $L$ is the average loss per token in nats.
+    **Why it matters:** every drop of $\log 2 \approx 0.693$ nats ($= 1$ bit) halves a model's perplexity—whether the loss falls from $5.00$ to $4.31$ or from $2.00$ to $1.31$. Cutting perplexity in half means the model now hesitates between half as many equally likely tokens on average.

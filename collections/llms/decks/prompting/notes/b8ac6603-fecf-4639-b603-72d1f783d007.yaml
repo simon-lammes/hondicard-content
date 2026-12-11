@@ -5,21 +5,27 @@ content:
   front: An LLM answers in French once you put *Translate into French:* in front of your sentence. Did the instruction change anything inside the model?
   back: 'No: it changed the context the model conditions on, and so its next-token probabilities'
   explanation: |-
-    **In plain words:** the weights are the same before and after. A prompt works only through the text itself: the model predicts what comes next *given everything in front of it*, and different text in front means a different prediction.
+    **In plain words:** during inference the model's weights $\theta$ are frozen—a prompt never edits parameters or flips an internal "French mode" switch. Every next token is predicted strictly from the text already in front of it, so prepending an instruction simply shifts the probability distribution over what comes next.
 
-    **Say it:** $p_\theta(x_{t+1} \mid x_{\le t})$ is "p theta of x t plus one given x up to t": the probability the model, with parameters $\theta$, gives the next token after the text so far.
+    **Starting point:**
 
-    **Step by step**, made-up probabilities for the token after *cheese =*:
+    - **Autoregressive conditioning:** a language model with fixed parameters $\theta$ assigns a conditional probability $p_\theta(x_t \mid x_{<t})$ ("p theta of $x_t$ given everything before position $t$") to every token in its vocabulary of size $\lvert V \rvert$, based solely on the preceding tokens $x_{<t}$.
+
+    **How a prompt steers the output without changing the model:**
+
+    1. **Keep the weights frozen.** Running a prompt performs forward passes only—no loss is computed and no gradient updates touch $\theta$.
+    2. **Prepend the instruction to the context.** Putting *Translate into French:* in front of *cheese =* extends the prefix $x_{<t}$. Inside each transformer block, causal self-attention lets later positions attend directly back to those instruction tokens.
+    3. **Shift the next-token probabilities.** Because the attention-weighted representations entering the output layer now carry the *Translate into French:* context, the softmax classifier puts high probability on French continuations and suppresses English ones—using the exact same weights.
+
+    **Putting it together** (illustrative next-token probabilities after *cheese =*):
 
     | Context in front | *fromage* | *cheddar* | *delicious* |
     | --- | --- | --- | --- |
     | *cheese =* | $0.05$ | $0.20$ | $0.15$ |
     | *Translate into French: cheese =* | $0.85$ | $0.01$ | $0.01$ |
 
-    Same model, same weights; only the condition changed.
+    Same model, same frozen weights—only the conditioning context $x_{<t}$ changed.
 
-    **Why it matters:** this one idea explains all of prompting. Instructions, examples, a persona, documents to quote from: each is extra context that moves the next-token distribution towards the text you want.
+    **Why it matters:** this single mechanism unifies all of prompting. Instructions, few-shot examples, personas, and pasted documents all steer generation in the same way: by putting text into $x_{<t}$ that pushes $p_\theta(x_t \mid x_{<t})$ toward the continuation you want.
 
-    **Watch out:** it is tempting to picture the prompt as a command the model "obeys". Post-training makes models follow instructions well, but underneath it is still conditioning, which is why wording, order and stray text in the prompt matter.
-
-    > 🔙 **Refresher:** a language model gives a probability to every possible next token, conditioned on the text before it.
+    **Watch out:** post-training makes chat models follow instructions so reliably that it is easy to picture a prompt as a command the model "obeys". Underneath, it is still next-token conditioning, which is why phrasing, example order, and stray text in the prompt can unexpectedly shift the probabilities.

@@ -9,23 +9,22 @@ content:
     ```
   back: 'One random word: "blue" 60 % of the time, "grey" 30 %, "green" 10 %'
   explanation: |-
-    **In plain words:** *sampling* means drawing one outcome at random so that each comes up as often
-    as its probability says. Run the line many times and about 60 % of the results are "blue".
+    **In plain words:** this line *samples* one random outcome from a categorical distribution—drawing a word so that over many runs, each word appears in proportion to its listed probability.
 
-    **Step by step**, what happens inside, roughly:
+    **Reading the code:**
 
-    1. Stack the probabilities end to end from 0 to 1: blue covers 0 to 0.6, grey 0.6 to 0.9, green
-       0.9 to 1.
-    2. Draw a uniform random number $u$ between 0 and 1, say $u = 0.73$.
-    3. $u$ falls in grey's stretch, so the result is `"grey"`.
+    - `["blue", "grey", "green"]`: the list of $3$ options to choose from (passing an integer `n` instead chooses from `0, 1, ..., n - 1`).
+    - `p=[0.6, 0.3, 0.1]`: the probability of each option in matching order (must be non-negative and sum to $1$; omit `p` to make every option equally likely).
+    - Return value: one randomly chosen element (adding `size=1000` returns an array of $1{,}000$ independent draws at once).
 
-    Each word wins as often as its stretch is wide: its probability.
+    **Step by step** (how the computer turns one uniform draw into a weighted choice):
 
-    The first argument lists the options (a number `n` instead means the options `0` to `n - 1`).
-    `p=` gives their probabilities, which must add up to 1; without it every option is equally
-    likely. Adding `size=1000` returns 1,000 independent draws at once.
+    1. **Stack the probabilities end to end from $0$ to $1$.** Because $0.6 + 0.3 + 0.1 = 1$, the three stretches fill $[0, 1]$ with no gaps or overlaps:\
+       `"blue"` covers $[0, 0.6)$, `"grey"` covers $[0.6, 0.9)$, `"green"` covers $[0.9, 1.0]$
+    2. **Draw one uniform random number $u \sim U(0, 1)$.** Every point between $0$ and $1$ is equally likely—suppose you draw:\
+       $u = 0.73$
+    3. **Return whichever stretch contains $u$.** Since $0.73$ lies inside $[0.6, 0.9)$, this draw returns `"grey"`. Because a uniform draw lands in any sub-interval with probability equal to its width, `"blue"` is picked $60\,\%$ of the time, `"grey"` $30\,\%$, and `"green"` $10\,\%$.
 
-    **Why it exists:** to *use* a distribution, not just describe it: to simulate, or to generate.
+    **Why it exists:** writing down a distribution describes the odds; *sampling* lets you actually simulate outcomes or generate data from those odds.
 
-    **Where you'll meet it again:** generating text by sampling is this line, run once per token,
-    with the model's next-token probabilities as `p`. Every run can give a different text.
+    **Where you'll meet it again:** generating text by sampling from an LLM runs this exact operation once per token, with the vocabulary as the options and the model's next-token probabilities as `p`. Because every draw is random, running the same prompt twice can yield different text.

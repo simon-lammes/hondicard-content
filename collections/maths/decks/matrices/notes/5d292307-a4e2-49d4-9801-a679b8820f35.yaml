@@ -3,28 +3,27 @@ type: cloze
 content:
   text: 'Multiplying an $(m \times n)$ matrix by an $(n \times p)$ matrix gives an {{c1::$(m \times p)$}} matrix; the two {{c2::inner}} sizes, both $n$, must be equal.'
   explanation: |-
-    **In plain words:** write the two shapes side by side. The two middle numbers must match, and
-    they cancel; the two outer numbers are the shape of the result.
+    **In plain words:** write the two shapes side by side as $(m \times n)(n \times p)$. The two **inner** sizes must match so every dot product has equal-length lists, and the two **outer** sizes give the number of rows and columns in the finished matrix.
 
-    **Say it:** "m by n times n by p gives m by p".
+    **Starting point:**
 
-    **Reading the formula:**
-
-    - $m$: rows of the first matrix, which become the rows of the result.
-    - $n$: columns of the first matrix and rows of the second, the length of every dot product.
-    - $p$: columns of the second matrix, which become the columns of the result.
+    - **Matrix shape** is always $\text{rows} \times \text{columns}$. So an $(m \times n)$ matrix $A$ has $m$ rows of length $n$, and an $(n \times p)$ matrix $B$ has $p$ columns of length $n$.
+    - **Matrix multiplication rule:** entry $(i, j)$ of $AB$ is the dot product of row $i$ of $A$ with column $j$ of $B$.
 
     **Step by step:**
+
+    1. **Match the two inner sizes so every dot product is valid (explaining the second gap).** A dot product pairs matching entries of two equal-length lists. Each row of $A$ has $n$ entries (one per column of $A$), and each column of $B$ must also have $n$ entries (one per row of $B$). In $(m \times n)(n \times p)$, those two numbers sit side by side as the **inner** sizes—if they differ, the product is undefined.
+    2. **Count the rows of the result.** Each row of $A$ forms one row of dot products in $AB$. Because $A$ has $m$ rows, $AB$ has **$m$ rows**.
+    3. **Count the columns of the result.** Each column of $B$ forms one column of dot products in $AB$. Because $B$ has $p$ columns, $AB$ has **$p$ columns**.
+    4. **Combine the outer sizes (explaining the first gap).** The shared inner length $n$ is summed away inside each dot product, leaving the outer sizes:\
+       $(m \times n)(n \times p) = (m \times p)$
+
+    **Putting it together:**
 
     | Product | Inner sizes | Result |
     | --- | --- | --- |
     | $(2 \times 3)(3 \times 4)$ | $3 = 3$ | $2 \times 4$ |
     | $(3 \times 4)(2 \times 3)$ | $4 \neq 2$ | not defined |
-    | $(1 \times 5)(5 \times 1)$ | $5 = 5$ | $1 \times 1$, a single number |
+    | $(1 \times 5)(5 \times 1)$ | $5 = 5$ | $1 \times 1$, a single number (dot product) |
 
-    **Why the inner sizes must match:** each entry of the result is a row of the first matrix
-    ($n$ numbers) dotted with a column of the second ($n$ numbers). A dot product needs equal
-    lengths.
-
-    **Where you'll meet it again:** checking this rule is how you debug shape errors in every model
-    you will build.
+    **Where you'll meet it again:** checking that inner sizes match and outer sizes give the output is how you trace neural network architectures and debug shape errors in NumPy and PyTorch.

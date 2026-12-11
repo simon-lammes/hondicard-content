@@ -6,26 +6,32 @@ content:
     Two layers with no activation in between compute $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$. Which single layer $W\mathbf{x} + \mathbf{b}$ computes exactly the same?
   back: '$W = W_2 W_1$ and $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$'
   explanation: |-
-    **In plain words:** multiply out the brackets, and the two layers fold into one matrix and one bias. However many layers you stack this way, the result is still one layer.
+    **In plain words:** with no non-linear activation standing in the way, multiplying out the brackets merges both weight matrices into a single matrix $W = W_2 W_1$ and collapses both offsets into a single fixed bias vector $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$. Repeat the same algebra and *any* number of stacked linear layers collapses into one.
 
-    **Say it:** $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$ is "W two times, W one x plus b one, plus b two". $W_2 W_1$ is "W two W one".
+    **Starting point:**
+
+    - **Distributivity of matrix multiplication:** multiplying a matrix by a sum of vectors distributes over the sum just like ordinary multiplication: $A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}$.
+    - **Associativity of matrix multiplication:** applying $W_1$ and then $W_2$ equals applying the product matrix $W_2 W_1$ once: $W_2(W_1\mathbf{x}) = (W_2 W_1)\mathbf{x}$. (Notice the order stays $W_2 W_1$: matrix multiplication is *not* commutative, and $W_1$ still acts on $\mathbf{x}$ first.)
 
     **Step by step:**
 
-    1. Distribute $W_2$ over the bracket: $W_2 W_1\mathbf{x} + W_2\mathbf{b}_1 + \mathbf{b}_2$.
-    2. Group the part that depends on $\mathbf{x}$: $(W_2 W_1)\mathbf{x}$.
-    3. Group the part that does not: $W_2\mathbf{b}_1 + \mathbf{b}_2$, a fixed vector.
+    1. **Distribute $W_2$ over the bracket $W_1\mathbf{x} + \mathbf{b}_1$.** Treat $W_1\mathbf{x}$ and $\mathbf{b}_1$ as two vectors being added:\
+       $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = W_2(W_1\mathbf{x}) + W_2\mathbf{b}_1 + \mathbf{b}_2$
+    2. **Regroup $W_2(W_1\mathbf{x})$ using associativity.** Multiplying $W_2$ and $W_1$ into a single matrix $W = W_2 W_1$ isolates the entire part that depends on $\mathbf{x}$:\
+       $(W_2 W_1)\mathbf{x} + W_2\mathbf{b}_1 + \mathbf{b}_2$
+    3. **Collect the constant terms into one bias vector.** Neither $W_2\mathbf{b}_1$ nor $\mathbf{b}_2$ depends on the input $\mathbf{x}$, so their sum is a single constant vector $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$:\
+       $W\mathbf{x} + \mathbf{b} \quad\text{where}\quad W = W_2 W_1,\;\; \mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$
 
-    Check with $W_1 = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_1 = (1, 0)$, $W_2 = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_2 = (0, 1)$, $\mathbf{x} = (1, 1)$:
+    **Putting it together** ($W_1 = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_1 = (1, 0)$, $W_2 = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_2 = (0, 1)$, $\mathbf{x} = (1, 1)$):
 
     | Route | Computation | Result |
     | --- | --- | --- |
-    | layer 1 | $(1 + 1, 0 + 1) + (1, 0)$ | $(3, 1)$ |
-    | layer 2 | $(2 \cdot 3, 1) + (0, 1)$ | $(6, 2)$ |
+    | layer 1 | $(1 + 1,\; 0 + 1) + (1, 0)$ | $(3, 1)$ |
+    | layer 2 | $(2 \cdot 3,\; 1) + (0, 1)$ | $(6, 2)$ |
     | merged $W$ | $W_2 W_1 = \begin{pmatrix} 2 & 2 \\ 0 & 1 \end{pmatrix}$, times $\mathbf{x}$ | $(4, 1)$ |
     | merged $\mathbf{b}$ | $W_2\mathbf{b}_1 + \mathbf{b}_2 = (2, 0) + (0, 1)$ | $(2, 1)$ |
     | one layer | $(4, 1) + (2, 1)$ | $(6, 2)$ |
 
-    **Why it matters:** this is why every hidden layer needs a non-linear activation. Without one, depth adds parameters but no new abilities.
+    **Why it matters:** this algebra is why every hidden layer needs a non-linear activation such as ReLU or GELU. Put an activation $\phi$ ("phi") in between—$W_2\phi(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$—and $W_2$ can no longer distribute through $\phi$, so depth actually adds new non-linear capabilities; leave $\phi$ out, and stacking layers adds parameters without adding any new expressive power.
 
-    > 🔙 **Refresher:** matrix products can be regrouped: $W_2(W_1\mathbf{x}) = (W_2 W_1)\mathbf{x}$.
+    **Watch out:** the merged bias is $W_2\mathbf{b}_1 + \mathbf{b}_2$, *not* $\mathbf{b}_1 + \mathbf{b}_2$—the first layer's bias $\mathbf{b}_1$ passes through the second layer's weight matrix $W_2$.

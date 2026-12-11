@@ -4,23 +4,24 @@ content:
   front: 'Why is surprise defined as $-\ln p$ and not simply as $\dfrac{1}{p}$?'
   back: 'So that the surprises of independent events add up'
   explanation: |-
-    **In plain words:** if two unrelated things happen, your total surprise should be the surprise
-    of the first plus the surprise of the second. Probabilities of independent events
-    *multiply*, and a logarithm turns multiplying into adding.
+    **In plain words:** both $-\ln p$ and $\frac{1}{p}$ ("one over $p$") grow larger as an event becomes rarer, so $\frac{1}{p}$ looks simpler at first glance. The decisive test is what happens when two unrelated events occur together: their probabilities *multiply*, and we want their surprises to *add*, not multiply.
 
-    **Say it:** $\frac{1}{p}$ is "one over p".
+    **Starting point:**
 
-    **Step by step**, with a fair coin landing heads ($p = \frac{1}{2}$) and a fair die showing six
-    ($p = \frac{1}{6}$), independently:
+    - **Independent events multiply:** if events $A$ and $B$ do not influence each other, $P(A\text{ and }B) = p_A \cdot p_B$.
+    - **Log product rule:** $\ln(a \cdot b) = \ln a + \ln b$, and $\ln 1 = 0$.
 
-    1. Both together: $p = \frac{1}{2} \cdot \frac{1}{6} = \frac{1}{12}$.
-    2. With $-\ln p$: together $-\ln \frac{1}{12} = \ln 12 \approx 2.48$, and separately $\ln 2 + \ln 6 \approx 0.69 + 1.79 = 2.48$. They add up.
-    3. With $\frac{1}{p}$: together $12$, but separately $2 + 6 = 8$. They do not.
+    **Step by step:**
 
-    $\frac{1}{p}$ also gives a certain event ($p = 1$) a surprise of 1 instead of 0.
+    1. **Test $-\ln p$ on two independent events.** Substitute the joint probability $p_A \cdot p_B$ and split the log of the product into a sum:\
+       $-\ln(p_A \cdot p_B) = -(\ln p_A + \ln p_B) = (-\ln p_A) + (-\ln p_B)$
+    2. **Test $\frac{1}{p}$ on the same two independent events.** Plugging in $p_A \cdot p_B$ *multiplies* the two individual scores instead of adding them:\
+       $\dfrac{1}{p_A \cdot p_B} = \dfrac{1}{p_A} \cdot \dfrac{1}{p_B}$
+    3. **Check a certain event ($p = 1$).** A guaranteed outcome should have $0$ surprise. While $-\ln 1 = 0$, the reciprocal gives $\frac{1}{1} = 1$, claiming a sure thing is still surprising.
 
-    **Why it exists:** the logarithm is the function that makes surprise additive. That is
-    why it fits text: a sentence's probability is a product over its tokens, so its surprise is a
-    sum over its tokens.
+    **Putting it together:** take a fair coin landing heads ($p_A = \frac{1}{2}$) and an independent fair die rolling six ($p_B = \frac{1}{6}$), so together $p = \frac{1}{2} \cdot \frac{1}{6} = \frac{1}{12}$ (rounded to three decimals; recall $-\ln \frac{1}{x} = \ln x$):
 
-    > 🔙 **Refresher:** $\ln(ab) = \ln a + \ln b$, and $-\ln \frac{1}{x} = \ln x$.
+    - With $-\ln p$: together $\ln 12 \approx 2.485$, and separately $\ln 2 + \ln 6 \approx 0.693 + 1.792 = 2.485$—they add up cleanly.
+    - With $\frac{1}{p}$: together $12$, but separately $2 + 6 = 8$—they do not match.
+
+    **Why it exists:** the logarithm is the mathematical bridge from multiplication to addition. That is why $-\ln p$ fits language models so cleanly: a whole sentence's probability is a product over its tokens, so taking $-\ln$ turns the sentence's total surprise into a simple sum over its tokens.

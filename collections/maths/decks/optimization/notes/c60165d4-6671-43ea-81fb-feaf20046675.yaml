@@ -5,23 +5,19 @@ content:
   front: In gradient descent, what does the *learning rate* control?
   back: 'How big each step is'
   explanation: |-
-    **In plain words:** the gradient says which way is downhill and how steep it is. The learning
-    rate is the stride length: the number you multiply the gradient by to get the actual step.
+    **In plain words:** the gradient tells you *which way* is downhill and *how steep* the slope is right where you stand, but not how far to walk. The **learning rate**—written $\eta$ ("eta")—is the positive number you multiply the gradient by to set your actual stride length.
 
-    **Say it:** the learning rate is written $\eta$, "eta" (a Greek letter). $\eta \nabla L$ is "eta
-    times grad L".
+    **Why you need a separate step-size control:**
 
-    **Step by step**, the slope at your position is $4$:
+    - **The gradient only describes the ground right under you.** A derivative measures the slope of the tangent line at a single point. Farther away, the loss surface curves: the valley bottom might be $0.2$ units away or $20$ units away, and the local slope alone cannot tell you which.
+    - **Scaling by $\eta$ sets the stride.** One update moves the parameters by $-\eta \nabla L$ ("minus eta times grad $L$"). A small $\eta$ takes cautious steps that stay within the region where the local slope is trustworthy; a large $\eta$ covers ground faster, at the risk of leaping right across the valley.
 
-    | Learning rate $\eta$ | Step size $\eta \cdot 4$ |
-    | --- | --- |
-    | $0.001$ | $0.004$: safe but slow |
-    | $0.1$ | $0.4$ |
-    | $1$ | $4$: may jump right over the valley |
+    **Putting it together** (at a spot where the slope is $4$, so the step size is $\eta \cdot 4$):
 
-    **Why it exists:** the gradient only describes the ground right under you. Far away the slope
-    may be quite different, so you take a step small enough to trust it, then look again.
+    | Learning rate $\eta$ | Step size $\eta \cdot 4$ | Effect |
+    | --- | --- | --- |
+    | $0.001$ | $0.004$ | safe, but crawls toward the minimum |
+    | $0.1$ | $0.4$ | steady downhill progress |
+    | $1$ | $4$ | huge stride—may jump past the valley onto the opposite wall |
 
-    **Where you'll meet it again:** the learning rate is the most important setting in training.
-    Too small and training crawls; too large and the loss bounces or explodes. LLM training also
-    changes it over time, with a warm-up and a decay.
+    **Where you'll meet it again:** the learning rate is usually the single most sensitive hyperparameter in training—too small and training barely moves, too large and the loss bounces or explodes. LLM training does not even keep $\eta$ constant: it ramps $\eta$ up gently at the start (*warm-up*) and gradually shrinks it (*decay*) to settle cleanly into the valley floor.

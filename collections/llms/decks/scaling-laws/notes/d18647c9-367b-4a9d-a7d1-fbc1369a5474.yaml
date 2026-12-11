@@ -14,22 +14,28 @@ content:
     - text: 10 billion parameters on 800 billion tokens
       isCorrect: false
   explanation: |-
-    **In plain words:** with a fixed ratio $D = 20N$, compute grows with $N^2$. So the model grows with the square root of the budget, and the data too: four times the budget doubles both.
+    **In plain words:** because training compute multiplies parameters $N$ and tokens $D$ together, and the Chinchilla rule locks them in a fixed ratio $D = 20N$, compute grows with $N^2$. Inverting that square means both $N_{\text{opt}}$ and $D_{\text{opt}}$ grow with the **square root** of the budget—so $4\times$ the compute multiplies both by $\sqrt{4} = 2$.
 
-    **Say it:** $N = \sqrt{C / 120}$ is "N equals the square root of C over a hundred and twenty".
+    **Starting point:**
+
+    - **Training compute ($C \approx 6ND$):** $N$ parameters trained on $D$ tokens ($2$ forward + $4$ backward FLOP per parameter per token).
+    - **Chinchilla rule of thumb ($D = 20N$):** from Hoffmann et al. (2022), compute-optimal training keeps roughly $20$ training tokens per parameter across compute budgets.
 
     **Step by step:**
 
-    1. $C = 6 \cdot N \cdot 20N = 120N^2$, so $N = \sqrt{C / 120}$.
-    2. New budget: $4 \cdot 1.2 \cdot 10^{22} = 4.8 \cdot 10^{22}$.
-    3. $N = \sqrt{4.8 \cdot 10^{22} / 120} = \sqrt{4 \cdot 10^{20}} = 2 \cdot 10^{10}$: 20 billion.
-    4. $D = 20N = 4 \cdot 10^{11}$: 400 billion.
-    5. Check: $6 \cdot 2 \cdot 10^{10} \cdot 4 \cdot 10^{11} = 4.8 \cdot 10^{22}$.
+    1. **Eliminate $D$ from $C \approx 6ND$.** Substituting $D = 20N$ expresses compute in terms of $N$ alone:\
+       $C = 6 \cdot N \cdot (20N) = 120N^2$
+    2. **Solve for $N$ to reveal the square-root scaling.** Dividing by $120$ and taking the positive square root shows $N_{\text{opt}} \propto \sqrt{C}$ (and since $D = 20N$, $D_{\text{opt}} \propto \sqrt{C}$ too):\
+       $N = \sqrt{\dfrac{C}{120}}$
+    3. **Multiply the budget by $4$ and scale $N$ and $D$.** Multiplying $C$ by $4$ multiplies $\sqrt{C / 120}$ by $\sqrt{4} = 2$, doubling both optimal quantities:\
+       $N_{\text{new}} = 2 \times 10\text{ billion} = 20\text{ billion parameters}$\
+       $D_{\text{new}} = 2 \times 200\text{ billion} = 400\text{ billion tokens}$
+    4. **Check against the new budget $4 \times 1.2 \times 10^{22} = 4.8 \times 10^{22}$ FLOP.** Plugging both back into $6ND$ and checking the ratio confirms both conditions:\
+       $C_{\text{new}} = 6 \times (2 \times 10^{10}) \times (4 \times 10^{11}) = 4.8 \times 10^{22}\text{ FLOP}$\
+       $\dfrac{D_{\text{new}}}{N_{\text{new}}} = \dfrac{400\text{ billion}}{20\text{ billion}} = 20$
 
     **Why the others are tempting:**
 
-    - 40 billion on 200 billion puts all the extra into the model, roughly the pre-Chinchilla habit.
-    - 40 billion on 800 billion quadruples both, which would take 16 times the budget.
-    - 10 billion on 800 billion puts all the extra into data: an overtrained model, good for serving, not loss-optimal.
-
-    > 🔙 **Refresher:** the Chinchilla rule of thumb (Hoffmann et al., 2022): about 20 tokens per parameter.
+    - **40 billion parameters on 200 billion tokens:** this spends the entire $4\times$ budget ($4.8 \times 10^{22}$ FLOP) on parameters alone, cutting the ratio to $5$ tokens per parameter—mirroring the pre-Chinchilla habit that left models undertrained.
+    - **40 billion parameters on 800 billion tokens:** this preserves the $20$-to-$1$ ratio by quadrupling *both* $N$ and $D$, forgetting that $C \propto N \cdot D$ multiplies those two factors—requiring $4 \times 4 = 16$ times the original budget ($1.92 \times 10^{23}$ FLOP), not $4$ times.
+    - **10 billion parameters on 800 billion tokens:** this spends the entire $4\times$ budget ($4.8 \times 10^{22}$ FLOP) on extra tokens ($80$ tokens per parameter). That *overtrains* the $10$-billion model—useful when cheap serving is the goal, but higher in loss than the balanced $20\text{B} / 400\text{B}$ split for this training budget.

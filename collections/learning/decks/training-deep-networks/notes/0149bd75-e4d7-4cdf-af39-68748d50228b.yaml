@@ -5,24 +5,22 @@ content:
   front: Near the end of training, why is the learning rate usually lowered?
   back: 'So the steps become small enough to settle near the bottom of the valley'
   explanation: |-
-    **In plain words:** with mini-batches, every gradient is a little noisy. With a fixed step size,
-    that noise keeps the parameters jittering around the minimum instead of settling into it.
-    Smaller steps let the noise average out, like slowing down to park instead of braking at full
-    speed.
+    **In plain words:** mini-batch gradients are always slightly noisy, and the learning rate scales that noise right alongside the true downhill direction. Near a valley floor the true slope nearly vanishes while the noise remains, so keeping a large learning rate makes the parameters bounce back and forth across the bottom instead of settling into it—like trying to park a car at highway speed instead of slowing down.
 
-    **Where the analogy breaks:** a parked car stands still, but the parameters keep moving a
-    little as long as the learning rate is above 0.
+    **Starting point:**
 
-    **Step by step**, one parameter $\theta$ ("theta") already near the bottom of the valley:
+    - **Gradient descent update:** at each step, a parameter $\theta$ ("theta") moves by $\theta \leftarrow \theta - \eta \hat{g}$, where $\eta$ ("eta") is the learning rate and $\hat{g}$ is the mini-batch gradient (the hat marks an estimate of the true gradient).
+    - **Mini-batch noise:** because $\hat{g}$ is estimated from a random handful of training examples rather than the whole dataset, it is right on average ($\mathbb{E}[\hat{g}] = g_{\text{true}}$) but wobbles randomly from batch to batch by a random error $\varepsilon$ ("epsilon"): $\hat{g} = g_{\text{true}} + \varepsilon$.
 
-    1. There the true gradient is almost 0, but each batch's estimate is not: say it comes out
-       $+1$ or $-1$ at random.
-    2. With learning rate $\eta = 0.1$ ("eta"), every step jumps $\theta$ by $0.1$ one way or the other.
-    3. With $\eta = 0.001$, every jump is $0.001$, a hundred times smaller.
+    **Step by step:**
 
-    **Why it matters:** early on, big steps cover ground quickly; late in training, small steps
-    refine. Schedules such as *cosine decay* do both automatically, and the final low-rate stretch
-    often brings a last visible drop in the loss.
+    1. **Near the minimum, the true gradient fades while batch noise stays.** Far from the minimum, $g_{\text{true}}$ is large enough to steer every step downhill. Near the bottom of the valley, $g_{\text{true}} \approx 0$, so each batch's gradient is mostly the random error $\varepsilon$.
+    2. **The learning rate scales every step—including the noise.** Substituting $\hat{g} \approx \varepsilon$ into the update rule gives the size of each random parameter jump $\Delta \theta$ ("delta theta"):\
+       $\Delta \theta = -\eta \hat{g} \approx -\eta \varepsilon$
+    3. **Shrinking $\eta$ shrinks the jitter radius.** Even when the random errors average out to $0$ over many batches, each individual step still kicks $\theta$ by $\eta \varepsilon$. Reducing $\eta$ pulls that random bounce closer to $0$, letting the parameters settle deeper into the valley floor.
 
-    > 🔙 **Refresher:** a mini-batch gradient is estimated from a random handful of examples: right
-    > on average, but wobbling from batch to batch.
+    **Putting it together:** suppose $\theta$ is already near the minimum where $g_{\text{true}} \approx 0$, and each random mini-batch gives $\hat{g} = +1$ or $-1$. With $\eta = 0.1$, every step jumps $\theta$ by $\pm 0.1$; lowering the learning rate to $\eta = 0.001$ shrinks every jump to $\pm 0.001$, a hundred times smaller.
+
+    **Where the analogy breaks:** a parked car stops completely, whereas parameters keep jittering slightly for as long as the learning rate stays above $0$.
+
+    **Why it matters:** early in training, a large learning rate covers ground quickly; late in training, a small learning rate refines the solution. Schedules such as *cosine decay* smoothly transition from big steps to tiny ones, and the final low-rate stretch often produces a last visible drop in the loss.

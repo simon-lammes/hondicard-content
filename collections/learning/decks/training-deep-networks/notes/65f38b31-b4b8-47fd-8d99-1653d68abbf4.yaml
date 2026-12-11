@@ -7,32 +7,36 @@ content:
     `loss.backward()`, `optimizer.step()`, `optimizer.zero_grad()`, `scheduler.step()`
   back: '`optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`, `scheduler.step()`'
   explanation: |-
-    **In plain words:** clear the old gradients, compute new ones, use them to update the
-    parameters, then move the learning rate on for the next step.
+    **In plain words:** each call in a PyTorch training step feeds directly into the next: erase last step's gradients, compute fresh ones for the current batch, apply them to update the parameters, then advance the learning-rate schedule for the following step.
 
-    **Step by step**, the whole loop:
+    **Starting point:**
+
+    - Each learnable parameter `p` stores its gradient in `p.grad`.
+    - `loss.backward()` runs backpropagation on the computation graph recorded during the forward pass, and **adds** (`+=`) each new partial derivative into `p.grad` rather than overwriting it.
+
+    **Step by step**, why the order cannot be scrambled:
+
+    1. **Clear stale gradients with `optimizer.zero_grad()`.** Because `backward()` accumulates by addition (which is useful when intentionally summing several micro-batches), forgetting `zero_grad()` silently adds the old batch's gradients onto the new batch's gradients and corrupts every update.
+    2. **Run the forward pass and call `loss.backward()`.** Computing `loss = loss_fn(model(x), y)` builds the computation graph, and `loss.backward()` walks backward through it in one pass to fill every parameter's `p.grad` with the current batch's gradients.
+    3. **Update weights with `optimizer.step()`.** The optimiser reads the fresh `p.grad` values and the current learning rate to nudge every parameter downhill. Calling it before `backward()` would update with empty gradients (or last step's stale ones).
+    4. **Advance the learning rate with `scheduler.step()`.** Now that this step has used its scheduled learning rate, the scheduler computes the rate for the *next* iteration. Calling `scheduler.step()` before `optimizer.step()` skips the very first learning rate value and triggers a PyTorch warning.
+
+    **Reading the code**, putting the four calls into a complete training loop:
 
     ```python
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.1)
-    warm_up = lambda step: min(1.0, (step + 1) / 1000)   # factor on lr
+    warm_up = lambda step: min(1.0, (step + 1) / 1000)   # multiplier on lr
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warm_up)
 
-    model.train()
+    model.train()                          # enable training behaviour (e.g. dropout)
     for x, y in batches:
-        optimizer.zero_grad()          # forget last step's gradients
-        loss = loss_fn(model(x), y)    # forward pass and loss
-        loss.backward()                # backprop: fill every p.grad
-        optimizer.step()               # update the parameters
-        scheduler.step()               # set the next learning rate
+        optimizer.zero_grad()              # 1. clear last step's gradients
+        loss = loss_fn(model(x), y)        #    forward pass and loss
+        loss.backward()                    # 2. backprop: fill every p.grad
+        optimizer.step()                   # 3. update parameters using p.grad
+        scheduler.step()                   # 4. set the learning rate for next step
     ```
 
-    1. `zero_grad()` comes first, because `backward()` *adds* to whatever gradients are stored.
-    2. The forward pass records the computation graph that `backward()` then walks back through.
-    3. `backward()` must come before `optimizer.step()`, which reads the gradients.
-    4. `scheduler.step()` comes after `optimizer.step()`; PyTorch warns if you swap them.
+    If you also use gradient clipping (`clip_grad_norm_`), it slots right between `loss.backward()` and `optimizer.step()`—after gradients exist and before they move the weights.
 
-    **Where you'll meet it again:** the GPT deck trains a small GPT with exactly this loop; only the
-    model and the data change.
-
-    > 🔙 **Refresher:** `loss.backward()` runs backpropagation: one backward pass through the
-    > graph gives every parameter its partial derivative of the loss.
+    **Where you'll meet it again:** the GPT deck trains a small language model with this exact loop; only the model architecture and the data pipeline change.

@@ -5,17 +5,20 @@ content:
     An LLM's embedding table is not trained on its own. Which objective shapes its numbers?
   back: 'The model''s next-token prediction loss'
   explanation: |-
-    **In plain words:** the table is the first layer of the network and is trained together with all the others, end to end, by the one loss the whole model has: how surprised it is by the token that really comes next. The rows end up holding whatever information about a token helps the later layers predict.
+    **In plain words:** an LLM's embedding table is simply the network's first layer of trainable weights, shaped end to end alongside every other layer by one shared objective: predicting the actual next token at every position. Each token's row ends up storing whatever information helps the later layers predict what comes next.
 
-    **Say it:** $-\log p$ is "minus log p".
+    **Starting point:**
 
-    **Step by step**, the path of one training signal:
+    - **Why $-\log p$ scores prediction error:** here $\log$ denotes the natural logarithm ($\ln$). If the model assigns probability $p \in (0, 1]$ to the token that truly comes next, $-\log p$ ("minus log $p$") equals $0$ when the model is completely confident and right ($-\log 1 = 0$), and grows large when the model assigns a tiny probability to the right token (for instance, $-\log 0.01 \approx 4.61$, rounded).
 
-    1. The ids look up rows of the table.
-    2. The rest of the network turns those rows into next-token probabilities.
-    3. The loss at each position is $-\log p$, where $p$ is the probability given to the true next token and $\log$ is the natural log.
-    4. Backpropagation carries the gradient from the loss all the way back to the rows that were used.
+    **Step by step** (how one training signal shapes the embedding table):
 
-    **Why it matters:** earlier systems such as word2vec trained word vectors first, with an objective of their own, and handed them to other models afterwards. In an LLM the table and the network are learned together, so the vectors fit exactly what this network needs.
+    1. **Look up embeddings for the input tokens.** Each token id in a training passage fetches its row from the embedding table $E$.
+    2. **Predict next-token probabilities.** The rest of the network processes those vectors and outputs a probability for every vocabulary token at each position.
+    3. **Compute the next-token prediction loss.** At each position, letting $p$ be the probability assigned to the true next token, the loss is:\
+       $L = -\log p$
+    4. **Send gradients back to the used rows.** Applying the chain rule backward through every layer (*backpropagation*) computes how each entry in the looked-up embedding rows affects $L$, and gradient descent nudges those rows to push $p$ higher in future similar contexts.
 
-    **Where you'll meet it again:** the next deck, *Language modeling*, builds this loss from the chain rule of probability.
+    **Why it matters:** earlier systems such as word2vec trained word vectors *separately* first with their own standalone objective, then passed them into other models. Training the embedding table end to end inside an LLM tunes the vectors specifically to what this network needs.
+
+    **Where you'll meet it again:** the *Language modeling* deck builds this loss formally from the chain rule of probability, and *Surprise, entropy and cross-entropy* explains why $-\log p$ is cross-entropy loss.

@@ -7,26 +7,27 @@ content:
     monthly, daily, … What does your balance after one year approach?
   back: '$e \approx 2.718$ €'
   explanation: |-
-    **In plain words:** crediting interest more often helps, because interest starts earning
-    interest sooner. But the gain shrinks each time, and the balance creeps towards a fixed number:
-    $e$.
+    **In plain words:** crediting interest more often earns more money because interest starts earning interest sooner—yet each slice of interest also gets proportionally smaller, so the extra gain shrinks and the balance levels off at one fixed ceiling: Euler's number $e$.
 
-    **Say it:** $e$ is "e", Euler's number. $\left(1 + \frac{1}{n}\right)^n$ is "one plus one over n, all to the n-th (power)".
+    **Step by step:**
 
-    **Step by step:** with $n$ payments a year, each pays $\frac{100\,\%}{n}$, so the balance is
-    $\left(1 + \frac{1}{n}\right)^n$:
+    1. **Turn one annual payment into a multiplier.** Earning $100\%$ interest keeps your original $1$ € ($100\%$) and adds another $1$ € ($100\%$), which multiplies your balance by $1 + 1 = 2$:\
+       $1 \cdot (1 + 1) = 2.00\text{ €}$
+    2. **Split the year into $n$ equal payments.** Each payment pays $\frac{1}{n}$ of the annual $100\%$, so every credit multiplies whatever is currently in the account by $1 + \frac{1}{n}$ (for twice a year, $n = 2$, each half-year adds $50\%$, multiplying by $1.5$).
+    3. **Compound across all $n$ payments.** Applying that multiplier $n$ times multiplies the starting $1$ € by $n$ copies of $\left(1 + \frac{1}{n}\right)$, written as an exponent:\
+       $\left(1 + \dfrac{1}{n}\right)^n$
+    4. **Watch the extra gain shrink as $n$ grows.** More frequent compounding helps, but each individual slice $\frac{1}{n}$ shrinks at the same time—so the balance approaches a finite limit rather than shooting to infinity:
 
     | Credited | $n$ | Balance after a year |
     | --- | --- | --- |
-    | once | 1 | $2.00$ € |
-    | twice | 2 | $1.5^2 = 2.25$ € |
-    | monthly | 12 | $\approx 2.61$ € |
-    | daily | 365 | $\approx 2.71$ € |
-    | "continuously" | $\infty$ | $e \approx 2.71828$ € |
+    | once | $1$ | $2.000$ € |
+    | twice | $2$ | $1.5^2 = 2.250$ € |
+    | monthly | $12$ | $\approx 2.613$ € |
+    | daily | $365$ | $\approx 2.715$ € |
+    | continuously | $\infty$ | $e \approx 2.71828$ € |
 
-    **Why it exists:** $e$ is the natural base for anything that grows in proportion to its own
-    size. That makes $e^x$ the function whose slope always equals its own value, which is why it
-    turns up whenever we take derivatives.
+    Going from once a year to twice adds $0.25$ €, from monthly to daily adds about $0.10$ €, and from daily to continuous adds less than $0.004$ €.
 
-    **Where you'll meet it again:** softmax, the function that turns an LLM's scores into
-    probabilities, is built from $e^x$.
+    **Why it exists:** $e \approx 2.71828$ is the natural base for continuous growth—any quantity whose rate of growth equals its current size. Because of that, $e^x$ is the unique exponential whose slope (derivative) at every point equals its own height, keeping calculus formulas clean without extra conversion constants.
+
+    **Where you'll meet it again:** softmax—the function that turns an LLM's raw scores into probabilities—is built from $e^x$, and its inverse $\ln x$ (the base-$e$ logarithm) is the standard unit of cross-entropy loss in PyTorch.

@@ -6,21 +6,24 @@ content:
     In a vocabulary of 4 tokens, what is the *one-hot vector* of the token with id 2?
   back: '$(0, 0, 1, 0)$'
   explanation: |-
-    **In plain words:** a one-hot vector has one entry per vocabulary token. Every entry is 0 except a single 1, at the position of the token's id. It says "this token and no other" without suggesting any order or size.
+    **In plain words:** a one-hot vector has one slot for every token in the vocabulary, filled with $0$s except for a single $1$ ("hot" entry) marking the token's id. Because token ids start at $0$, id $2$ sits in the **third** slot, giving $(0, 0, 1, 0)$.
 
-    **Say it:** $(0, 0, 1, 0)$ is "the vector zero, zero, one, zero". "One-hot" because exactly one entry is "hot", switched on.
+    **Step by step:**
 
-    **Step by step**, with the vocabulary `the` (id 0), ` cat` (1), ` sat` (2), `.` (3):
+    1. **Match the vector's length to the vocabulary size $\lvert V \rvert$.** With $\lvert V \rvert = 4$ ("the size of $V$"), the vector needs $4$ entries—one slot per vocabulary token.
+    2. **Index the slots starting from $0$.** Token ids are zero-indexed, so the four slots belong to ids $0, 1, 2, 3$ (first, second, third, and fourth positions).
+    3. **Set slot $2$ to $1$ and all other slots to $0$.** Putting a single $1$ in the third entry and $0$ everywhere else gives:\
+       $(0, 0, 1, 0)$
+
+    **Putting it together** (a 4-token vocabulary: `the` id $0$, ` cat` id $1$, ` sat` id $2$, `.` id $3$):
 
     | Token | Id | One-hot vector |
     | --- | --- | --- |
-    | `the` | 0 | $(1, 0, 0, 0)$ |
-    | ` cat` | 1 | $(0, 1, 0, 0)$ |
-    | ` sat` | 2 | $(0, 0, 1, 0)$ |
-    | `.` | 3 | $(0, 0, 0, 1)$ |
+    | `the` | $0$ | $(1, 0, 0, 0)$ |
+    | ` cat` | $1$ | $(0, 1, 0, 0)$ |
+    | ` sat` | $2$ | $(0, 0, 1, 0)$ |
+    | `.` | $3$ | $(0, 0, 0, 1)$ |
 
-    Ids count from 0, so id 2 is the *third* entry.
+    **Why it exists:** one-hot vectors fix the flaw of feeding a bare integer id directly into a network—no token is "larger" than another, and each token gets its own independent input slot.
 
-    **Why it exists:** it fixes the problem with feeding a bare id. No token is "bigger" than another, and each token gets an input slot of its own, so a network can learn separate weights for it.
-
-    **Watch out:** the vector is as long as the vocabulary: $\lvert V \rvert$ entries ("the size of V"), which is $50{,}257$ for GPT-2. Almost all of them are 0.
+    **Watch out:** a one-hot vector is always $\lvert V \rvert$ entries long ($50{,}257$ entries in GPT-2, with $50{,}256$ zeros and one $1$), and every pair of distinct tokens has dot product $0$—carrying identity but zero similarity. Learned embeddings fix both limitations.

@@ -5,23 +5,25 @@ content:
   front: Treating $\mathbf{a}$ and $\mathbf{b}$ as column vectors, how do you write their dot product as a matrix product?
   back: '$\mathbf{a}^\top \mathbf{b}$'
   explanation: |-
-    **In plain words:** a column vector with $n$ entries is an $n \times 1$ matrix. Transpose the
-    first one into a row, and the row-times-column product is exactly the dot product.
+    **In plain words:** two column vectors of length $n$ are both $n \times 1$ matrices, so their shapes do not line up to multiply directly. Flipping the first vector onto its side turns it into a $1 \times n$ row, making the single row-times-column product identical to their dot product.
 
-    **Say it:** $\mathbf{a}^\top \mathbf{b}$ is "a transpose b".
+    **Starting point:**
 
-    **Step by step**, with $\mathbf{a} = (1, 2, 3)$ and $\mathbf{b} = (4, 5, 6)$ as columns:
+    - **Dot product:** for $\mathbf{a} = (a_1, \ldots, a_n)$ and $\mathbf{b} = (b_1, \ldots, b_n)$, multiply matching entries and add: $\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n$.
+    - **Column vector as a matrix:** standing upright, an $n$-entry column vector has shape $n \times 1$.
+    - **Matrix multiplication rule:** $(m \times k)(k \times p) = (m \times p)$, and entry $(i, j)$ is row $i$ of the left matrix dotted with column $j$ of the right matrix.
 
-    1. $\mathbf{a}^\top$ is $1 \times 3$, $\mathbf{b}$ is $3 \times 1$: the inner sizes match.
-    2. The result is $1 \times 1$: a single number.
-    3. Its one entry is $1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32 = \mathbf{a} \cdot \mathbf{b}$.
+    **Step by step:**
 
-    **Watch out:** the other order, $\mathbf{a}\mathbf{b}^\top$, is
-    $(3 \times 1)(1 \times 3) = 3 \times 3$: a whole table of products $a_i b_j$ (the *outer
-    product*), not a single number.
+    1. **See why $\mathbf{a}\mathbf{b}$ cannot be multiplied directly.** Both $\mathbf{a}$ and $\mathbf{b}$ have shape $n \times 1$, giving $(n \times 1)(n \times 1)$—whenever $n > 1$, the inner sizes $1$ and $n$ do not match.
+    2. **Transpose $\mathbf{a}$ into a row vector.** Taking the transpose $\mathbf{a}^\top$ ("$\mathbf{a}$ transpose") swaps rows and columns from $n \times 1$ to **$1 \times n$**, laying its entries horizontally as $\begin{pmatrix} a_1 & a_2 & \cdots & a_n \end{pmatrix}$.
+    3. **Check the shape of $\mathbf{a}^\top \mathbf{b}$.** Now the inner sizes are both $n$ and the outer sizes give a $1 \times 1$ matrix—a single scalar number:\
+       $(1 \times n)(n \times 1) = (1 \times 1)$
+    4. **Read off its single entry.** The product dots the one row of $\mathbf{a}^\top$ with the one column of $\mathbf{b}$, reproducing the dot product exactly:\
+       $\mathbf{a}^\top \mathbf{b} = \begin{pmatrix} a_1 & a_2 & \cdots & a_n \end{pmatrix} \begin{pmatrix} b_1 \\ b_2 \\ \vdots \\ b_n \end{pmatrix} = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n = \mathbf{a} \cdot \mathbf{b}$
 
-    **Where you'll meet it again:** this is why papers write $\mathbf{q}^\top \mathbf{k}$ for one
-    attention score and $QK^\top$ for all of them: entry $(i, j)$ of $QK^\top$ is query $i$ dotted
-    with key $j$.
+    **Putting it together:** for $\mathbf{a} = \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$ and $\mathbf{b} = \begin{pmatrix} 4 \\ 5 \\ 6 \end{pmatrix}$ ($n = 3$), $\mathbf{a}^\top \mathbf{b}$ has shape $(1 \times 3)(3 \times 1) = 1 \times 1$ and value $1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32$.
 
-    > 🔙 **Refresher:** the dot product multiplies matching entries and adds the results.
+    **Watch out:** putting the transpose on the *second* vector gives $\mathbf{a}\mathbf{b}^\top$, which has shape $(n \times 1)(1 \times n) = n \times n$—not a single number, but an entire table of pairwise products $a_i b_j$ (the *outer product*). For the $3$-entry vectors above, $\mathbf{a}\mathbf{b}^\top$ is a $3 \times 3$ matrix.
+
+    **Where you'll meet it again:** this is why ML papers write $\mathbf{q}^\top \mathbf{k}$ for one query–key attention score and $\mathbf{w}^\top \mathbf{x} + b$ for a single linear neuron—and why stacking queries as rows of $Q$ and keys as rows of $K$ generalizes one score $\mathbf{q}^\top \mathbf{k}$ to all scores at once as $QK^\top$.

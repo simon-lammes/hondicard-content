@@ -4,25 +4,38 @@ content:
   text: |-
     For code benchmarks, *pass@k* is the chance that at least one of $k$ sampled programs passes the tests. From $n$ samples of which $c$ pass, it is estimated as {{c1::$\text{pass@}k = 1 - \dfrac{\binom{n-c}{k} }{\binom{n}{k} }$}}.
   explanation: |-
-    **In plain words:** count how many ways you could pick $k$ samples that *all fail*, divide by the number of ways to pick any $k$ samples, and subtract from 1.
+    **In plain words:** "at least one of $k$ attempts passes" is easiest to count by flipping it around—it is the exact opposite of "all $k$ attempts fail." So we compute the share of $k$-sample subsets made entirely of failing programs and subtract it from $1$.
 
-    **Say it:** "pass at k equals one minus n minus c choose k over n choose k". $\binom{n}{k}$ is "n choose k", the number of ways to pick $k$ items out of $n$.
+    **Starting point:**
+
+    - **Binomial coefficient $\binom{n}{k}$** ("$n$ choose $k$"): the number of ways to pick $k$ items out of $n$ when order does not matter, $\binom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$ (defined as $0$ whenever $k > n$, since you cannot choose more items than exist).
+    - **Complement rule:** because "at least one passes" and "all $k$ fail" cover every outcome and never overlap, $P(\text{at least one passes}) = 1 - P(\text{all } k \text{ fail})$.
+
+    **Step by step** (deriving the pass@$k$ estimator from $n$ samples with $c$ passing):
+
+    1. **Count every $k$-sample subset you can form from $n$ draws.** Drawing $n \ge k$ independent programs for one problem lets every subset of $k$ programs act as a valid $k$-attempt trial; there are $\binom{n}{k}$ such subsets in total.
+    2. **Count how many subsets contain *only* failing programs.** Because $c$ samples pass, exactly $n - c$ fail. Picking all $k$ samples from those $n - c$ failures can be done in $\binom{n-c}{k}$ ways.
+    3. **Divide to get the chance that a random $k$-sample subset all fails.** Since every subset of $k$ samples is equally likely, the all-fail fraction is:\
+       $P(\text{all } k \text{ fail}) = \dfrac{\binom{n-c}{k}}{\binom{n}{k}}$
+    4. **Subtract from $1$ to get the chance that at least one passes.** Taking the complement yields the pass@$k$ estimate ("pass at $k$ equals one minus $n$ minus $c$ choose $k$, over $n$ choose $k$") for this problem, which the benchmark then averages over all problems:\
+       $\text{pass@}k = 1 - \dfrac{\binom{n-c}{k}}{\binom{n}{k}}$
 
     **Reading the formula:**
 
-    - $n$: samples drawn for one problem; $c$: how many of them pass.
-    - $\binom{n-c}{k}$: ways to pick $k$ samples among the $n - c$ failing ones.
-    - The fraction: the chance that $k$ samples picked at random all fail.
+    - $n$: total programs sampled for one problem ($n \ge k$).
+    - $c$: how many of those $n$ programs pass the hidden unit tests.
+    - $n - c$: how many of those $n$ programs fail.
+    - $k$: number of sampled attempts allowed.
 
-    **Step by step**, one problem with $n = 10$ samples, $c = 3$ passing, rounded:
+    **Putting it together** (one problem with $n = 10$ samples and $c = 3$ passing, so $n - c = 7$ failing):
 
-    | $k$ | All-fail picks | All picks | pass@$k$ |
-    | --- | --- | --- | --- |
-    | 1 | $\binom{7}{1} = 7$ | $\binom{10}{1} = 10$ | $1 - 0.7 = 0.30$ |
-    | 5 | $\binom{7}{5} = 21$ | $\binom{10}{5} = 252$ | $1 - 0.08 = 0.92$ |
+    | $k$ | All-fail subsets $\binom{7}{k}$ | All subsets $\binom{10}{k}$ | $P(\text{all } k \text{ fail})$ | $\text{pass@}k$ |
+    | --- | --- | --- | --- | --- |
+    | $1$ | $\binom{7}{1} = 7$ | $\binom{10}{1} = 10$ | $\dfrac{7}{10} = 0.70$ | $1 - 0.70 = 0.30$ |
+    | $5$ | $\binom{7}{5} = 21$ | $\binom{10}{5} = 252$ | $\dfrac{21}{252} = \dfrac{1}{12} \approx 0.083$ | $\dfrac{11}{12} \approx 0.92$ (rounded) |
 
-    The benchmark score averages this over all problems.
+    **Why it exists:** introduced with HumanEval (Chen et al., 2021). Drawing only $k$ samples once yields a noisy $0$-or-$1$ result per problem; drawing $n > k$ samples and averaging over all $\binom{n}{k}$ subsets without replacement gives a much steadier, *unbiased* estimator (whereas plugging the sample pass rate $c/n$ into $1 - (1 - c/n)^k$ systematically underestimates pass@$k$).
 
-    **Why it exists:** introduced with HumanEval (Chen et al., 2021). Sampling more than $k$ and counting gives a steadier estimate than drawing exactly $k$ once.
+    **Watch out:** pass@$1$ measures single-shot reliability, whereas pass@$5$ or pass@$100$ rewards a workflow that can test many candidates and keep one that works. Compare models only at the same $k$ and sampling settings.
 
-    **Watch out:** pass@5 rewards a user who can try 5 programs and keep one that works. Compare models only at the same $k$.
+    **Where you'll meet it again:** *Inference and sampling* covers how sampling settings such as temperature trade off single-shot accuracy (pass@$1$) against output diversity (pass@$k$ for larger $k$).

@@ -14,24 +14,31 @@ content:
     - text: It writes the same text as a correctly trained model
       isCorrect: false
   explanation: |-
-    **In plain words:** without the mask, position $t$ can attend to position $t + 1$, which holds the very token it must predict. The easiest way to a low loss is then to copy it. The model learns to copy, not to predict, and the loss falls near 0 because the task became trivial. In generation the next token does not exist yet, so there is nothing to copy, and the model never learned anything else.
+    **In plain words:** without the causal mask, position $t$ can attend straight to position $t + 1$, which holds the exact token position $t$ is supposed to predict. Gradient descent immediately exploits that leak, driving the training loss near $0$ by learning to *copy* from the next slot instead of *predicting* from earlier context—and at generation time, no next slot exists to copy.
 
-    **Say it:** $t + 1$ is "t plus one", the next position; $-\infty$ is "minus infinity".
+    **Starting point:**
 
-    **Step by step**, the training text *the cat sat*:
+    - Normally, the causal mask sets attention scores for every future position ($j > t$) to $-\infty$ before softmax, giving them weight $0$ so position $t$ sees only positions $1$ through $t$.
+    - Training targets are shifted by one token: position $t$ is graded against the token sitting at input position $t + 1$.
 
-    | | Training without the mask | Generation |
+    **Step by step:**
+
+    1. **Trace what unmasked training rewards.** With the mask turned off, attention at position $t$ can use position embeddings to place nearly weight $1$ on position $t + 1$ and copy that token's embedding straight to the unembedding layer.
+    2. **See why the training loss plunges near $0$.** Copying a visible input token is trivial compared to modelling language, so the model puts probability $p \approx 1$ on every shifted target (except the very last position), making $-\log p \approx 0$ (where $\log$ is the natural log).
+    3. **Trace what happens during generation.** To generate the next token, we read logits from the *last* position of the prompt. There is no position $t + 1$ sitting to its right to copy, and the weights never had to learn grammar, facts, or reasoning from prior tokens—so the output text is poor.
+
+    **Putting it together** (tracing *the cat sat*):
+
+    | Aspect | Training without mask | Generation |
     | --- | --- | --- |
-    | Position 1 sees | *the*, *cat*, *sat* | *the* only |
+    | What position $1$ sees | *the*, *cat*, *sat* | *the* only |
     | Its job | predict *cat* | predict the next token |
-    | What works | copy *cat* from position 2 | nothing to copy |
-
-    **Why it matters:** a loss that is suspiciously low, far below what similar models reach, is a classic sign that the answers leak into the input. Check the mask, and check that the targets are shifted by one.
+    | What works | copy *cat* directly from position $2$ | nothing to copy |
 
     **Why the others are tempting:**
 
-    - A low loss is usually good news, but only when the task is the one you meant.
-    - The mask has no parameters and changes no shapes, so the model runs fine without it, in training and in generation.
-    - The weights it learned are different: tuned for copying, not for predicting.
+    - **It writes excellent text, since its loss is so low:** low loss only proves the model solved the task it was *actually* given. When the answer leaks into the input, low training loss measures copying accuracy, not language modelling.
+    - **It stops with an error, because generation needs the mask:** the causal mask has zero parameters and changes no tensor shapes, so the model executes cleanly without any error in both training and generation.
+    - **It writes the same text as a correctly trained model:** optimisation always takes the easiest path to low loss, so the unmasked model converges to completely different weights—tuned to look right and copy instead of looking left and predicting.
 
-    > 🔙 **Refresher:** the causal mask sets the scores of all later positions to $-\infty$, so softmax gives them weight 0.
+    **Why it matters:** a training loss that drops suspiciously fast and far below comparable models is the classic signature of *data leakage*. Whenever you see it, check both the causal mask and the one-token target shift immediately.

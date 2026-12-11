@@ -22,25 +22,22 @@ content:
     - text: '`None`'
       isCorrect: false
   explanation: |-
-    **In plain words:** `requires_grad=True` tells PyTorch to record every operation on `x` in a
-    computation graph. `y.backward()` walks that graph backwards with the chain rule and stores
-    $\frac{dy}{dx}$ in `x.grad`.
+    **In plain words:** setting `requires_grad=True` tells PyTorch to record every operation on `x` in a computation graph; calling `y.backward()` then walks that graph backward with the chain rule and stores the derivative $\frac{dy}{dx}$ in `x.grad`.
 
-    **Say it:** `y.backward()` is "y dot backward", "backprop from y".
+    **Reading the code & step by step:**
 
-    **Step by step:**
+    1. **Track `x` and run the forward pass.** `x = torch.tensor(3.0, requires_grad=True)` creates a scalar float tensor holding $3.0$ and switches on gradient tracking. Next, `y = x**2 + 2*x` computes the output while recording the operations:\
+       $y = 3^2 + 2 \cdot 3 = 9 + 6 = 15$
+    2. **Differentiate $y = x^2 + 2x$ term by term.** By the sum rule, power rule ($\frac{d}{dx}x^2 = 2x$), and constant-factor rule ($\frac{d}{dx}(2x) = 2$):\
+       $\dfrac{dy}{dx} = 2x + 2$
+    3. **Evaluate at $x = 3$ when `y.backward()` runs.** PyTorch walks the recorded graph backward at $x = 3$ and stores the derivative in `x.grad`:\
+       $\left.\dfrac{dy}{dx}\right|_{x=3} = 2 \cdot 3 + 2 = 8$\
+       So `print(x.grad)` outputs `tensor(8.)` (a scalar float tensor matching the shape of `x`).
 
-    1. Forward: $y = 3^2 + 2 \cdot 3 = 15$.
-    2. By hand: $\frac{dy}{dx} = 2x + 2$.
-    3. At $x = 3$: $2 \cdot 3 + 2 = 8$. PyTorch prints `tensor(8.)`.
+    **Why the others are tempting:**
 
-    **Where you'll meet it again:** every training loop calls `loss.backward()`, then lets the
-    optimiser use each parameter's `.grad`. PyTorch *adds* new gradients into `.grad`, which is why
-    loops call `optimizer.zero_grad()` before each backward pass.
+    - **`tensor(15.)`:** that is the forward value of `y`, not its derivative `x.grad`.
+    - **`tensor(6.)`:** that is $2x = 6$ alone—differentiating $x^2$ while forgetting the $+ 2x$ term, whose derivative contributes $+2$.
+    - **`None`:** `x.grad` holds `None` *before* `backward()` runs, or if `x` was created without `requires_grad=True`. Here both are present, so `x.grad` is populated.
 
-    **Watch out:**
-
-    - `tensor(15.)` is the value of `y`, not its derivative.
-    - `tensor(6.)` is $2x$ alone: it forgets the derivative of $2x$, which is $2$.
-    - `None` is what `x.grad` holds *before* `backward()` runs, or for a tensor created without
-      `requires_grad=True`.
+    **Where you'll meet it again:** every PyTorch training loop calls `loss.backward()`, then lets the optimiser update each parameter using its `.grad`. Because PyTorch *adds* new gradients onto whatever is already in `.grad`, loops call `optimizer.zero_grad()` before each backward pass.

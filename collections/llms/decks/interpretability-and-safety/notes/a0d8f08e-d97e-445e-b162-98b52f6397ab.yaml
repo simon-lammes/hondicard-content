@@ -6,17 +6,19 @@ content:
     Without search or other tools, why can't an LLM tell you what happened last week?
   back: 'Its knowledge comes from training data collected up to a date, its *knowledge cutoff*'
   explanation: |-
-    **In plain words:** a model's weights are fixed when training ends. Everything it "knows" was in its training text, and that text was gathered up to some date. The world keeps moving; the weights do not.
+    **In plain words:** everything a standalone LLM "knows" is compressed into numerical weights frozen when training ends, and those weights only ever saw text gathered up to a fixed cutoff date. The world keeps moving, while the deployed weights stay still.
 
-    **Step by step**, the life of a model:
+    **Step by step:**
 
-    1. Training data is collected up to the cutoff.
-    2. Pretraining and post-training take further weeks or months.
-    3. The model is released and then used for months or years.
-    4. Everything after step 1 is missing, and the gap grows every day it is in use.
+    1. **Freeze the training snapshot at the cutoff date.** Web crawls, books, and other training corpora are collected up to a chosen date before training starts.
+    2. **Train the weights on that fixed snapshot.** Pretraining and post-training run gradient descent over those collected texts for weeks or months; once training finishes, the parameters $\theta$ are locked.
+    3. **Serve the frozen weights during inference.** Every conversation runs forward passes through those unchanged weights—without external search or tools, the model cannot read live news or update its memory from new events.
+    4. **Watch the blind spot grow over time.** Anything that happened after the data cutoff is absent from the weights, and the gap between the model's snapshot and today widens every day it stays deployed.
 
-    **Why it matters:** asked about recent events, a model may say it does not know, or it may answer with the latest state it saw, as if nothing had changed since: an old version number, a former office-holder.
+    **Why it matters:** asked about recent events, a standalone model may admit it does not know, guess, or confidently report the *last state it saw* as if nothing had changed—such as an outdated library version or a former office-holder.
 
-    **Where you'll meet it again:** *Retrieval, tools and agents* shows how to hand the model fresh documents or a search tool, so that it answers from current text instead of from memory.
+    **Watch out:** putting today's date in a system prompt only tells the model what calendar day it is, not what happened between its cutoff and today.
 
-    **Watch out:** the date in a system prompt tells the model what day it is, but not what happened in between.
+    **Where you'll meet it again:** *Retrieval, tools and agents* shows how to fetch fresh documents (retrieval-augmented generation) or call search tools at inference time so the model answers from current text rather than frozen weights.
+
+    **Where it connects:** *Pretraining* showed how factual patterns get absorbed into fixed parameters during training rather than looked up live.

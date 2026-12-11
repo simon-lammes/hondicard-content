@@ -3,27 +3,21 @@ type: cloze
 content:
   text: 'The product rule: $\dfrac{d}{dx}\big[f(x)\,g(x)\big] =$ {{c1::$f''(x)\,g(x) + f(x)\,g''(x)$}}.'
   explanation: |-
-    **In plain words:** picture a rectangle with width $f$ and height $g$, so its area is $f \cdot g$.
-    Nudge $x$, and both sides grow a little. The area gains a strip along the width (growth of $g$
-    times $f$) and a strip along the height (growth of $f$ times $g$). The tiny corner where both
-    strips meet is small enough to ignore.
+    **In plain words:** picture a rectangle of width $f(x)$ and height $g(x)$, so its area is $f(x)\,g(x)$. Nudge $x$, and both sides grow together: the area gains one strip from $f$ changing (while $g$ stays fixed), a second strip from $g$ changing (while $f$ stays fixed), and a tiny corner where both changes meet that shrinks away in the limit. (Read $f'(x)\,g(x) + f(x)\,g'(x)$ as "$f$ prime of $x$ times $g$ of $x$, plus $f$ of $x$ times $g$ prime of $x$.")
 
-    **Say it:** "f prime g plus f g prime".
+    **Step by step** (deriving the product rule from rise over run):
 
-    **Step by step**, with $f(x) = x^2$ and $g(x) = x^3$, whose product is $x^5$:
+    1. **Nudge $x$ by a tiny $h$ and expand the new product.** Write $f, g$ for $f(x), g(x)$, and let $\Delta f = f(x + h) - f(x)$ and $\Delta g = g(x + h) - g(x)$ be how much each factor changes. Multiplying out the new width times the new height gives:\
+       $(f + \Delta f)(g + \Delta g) = f\,g + (\Delta f)\,g + f\,(\Delta g) + (\Delta f)(\Delta g)$
+    2. **Subtract the starting product $f\,g$ to get the total rise.** The original area cancels, leaving the two strips plus the tiny corner:\
+       $\Delta(f\,g) = (\Delta f)\,g + f\,(\Delta g) + (\Delta f)(\Delta g)$
+    3. **Divide every term by the run $h$.** Grouping $\frac{\Delta f}{h}$ and $\frac{\Delta g}{h}$ exposes each factor's own rise-over-run ratio:\
+       $\dfrac{\Delta(f\,g)}{h} = \left(\dfrac{\Delta f}{h}\right)g + f\left(\dfrac{\Delta g}{h}\right) + \left(\dfrac{\Delta f}{h}\right)\Delta g$
+    4. **Let $h \to 0$.** As $h$ shrinks to nothing, $\dfrac{\Delta f}{h} \to f'(x)$, $\dfrac{\Delta g}{h} \to g'(x)$, and $\Delta g \to 0$. The corner term therefore vanishes ($\left(\frac{\Delta f}{h}\right)\Delta g \to f'(x) \cdot 0 = 0$), leaving the product rule:\
+       $\dfrac{d}{dx}\big[f(x)\,g(x)\big] = f'(x)\,g(x) + f(x)\,g'(x)$
 
-    1. $f'(x) = 2x$ and $g'(x) = 3x^2$.
-    2. $f'g = 2x \cdot x^3 = 2x^4$.
-    3. $fg' = x^2 \cdot 3x^2 = 3x^4$.
-    4. Sum: $5x^4$, which is exactly what the power rule gives for $x^5$.
+    **Putting it together** ($f(x) = x^2$ and $g(x) = x^3$, whose product is $x^5$): here $f'(x) = 2x$ and $g'(x) = 3x^2$, so the product rule gives $(2x)(x^3) + (x^2)(3x^2) = 2x^4 + 3x^4 = 5x^4$—matching the power rule on $x^5$ directly.
 
-    **Reading the formula:**
+    **Where you'll meet it again:** "let one factor vary while holding the other fixed, then add the contributions" is the exact idea behind partial derivatives and the backward pass through a multiplication node in a neural network.
 
-    - $f'(x)\,g(x)$: $f$ changes while $g$ is held as it is.
-    - $f(x)\,g'(x)$: $g$ changes while $f$ is held as it is.
-
-    **Where you'll meet it again:** "change one factor, hold the other" is the idea behind partial
-    derivatives, and behind the backward pass through a multiplication in a network.
-
-    **Watch out:** the derivative of a product is **not** the product of the derivatives. Here
-    $f' \cdot g' = 2x \cdot 3x^2 = 6x^3$, which is wrong.
+    **Watch out:** the derivative of a product is **not** the product of the derivatives. On $x^2 \cdot x^3$, computing $f'(x) \cdot g'(x) = (2x)(3x^2) = 6x^3$ is wrong—it ignores the two strips entirely.

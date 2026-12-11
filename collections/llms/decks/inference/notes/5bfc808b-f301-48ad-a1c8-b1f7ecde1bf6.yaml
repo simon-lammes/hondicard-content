@@ -14,26 +14,36 @@ content:
     - text: '1, 3 and 5'
       isCorrect: false
   explanation: |-
-    **In plain words:** temperature keeps the order but moves probability between the tokens. A low temperature piles it onto the leaders, so fewer tokens are needed to reach $0.8$; a high one spreads it out, so more are needed.
+    **In plain words:** dividing every logit by a positive temperature $T$ leaves the token ranking untouched, yet it shifts probability mass between tokens. Lowering $T$ piles mass onto the leaders so fewer tokens are needed to reach $0.8$, whereas raising $T$ spreads mass into the tail so more tokens are needed.
 
-    **Say it:** $\mathrm{softmax}(\mathbf{z} / T)$ is "softmax of z over T".
+    **Starting point:**
 
-    **Step by step**, running sums after the temperature, rounded to two decimals:
+    - **Temperature scaling:** $\mathrm{softmax}(\mathbf{z} / T)$ divides every raw logit $z_i$ by $T$ before exponentiating, producing $p_i = \dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$. Dividing by $T < 1$ widens the gaps between logits and sharpens the distribution; dividing by $T > 1$ shrinks the gaps and flattens it.
+    - **Top-p (nucleus) cutoff:** adds tokens from most to least likely until their cumulative probability reaches at least $p = 0.8$, always keeping the token that crosses the threshold.
+
+    **Step by step:**
+
+    1. **Count the nucleus at $T = 0.5$ (sharpened).** Dividing $(1.6, 0.7, 0.4, 0, -0.7)$ by $0.5$ doubles every logit to $(3.2, 1.4, 0.8, 0, -1.4)$, giving softmax probabilities $\approx (0.765, 0.126, 0.069, 0.031, 0.008)$ (rounded to three decimals). *mat* alone is $0.765 < 0.8$, and adding *floor* crosses $0.8$:\
+       $0.765 + 0.126 = 0.891 \ge 0.8$ (unrounded $0.892$; $2$ tokens kept)
+    2. **Count the nucleus at $T = 1$ (unmodified).** Softmax on $(1.6, 0.7, 0.4, 0, -0.7)$ gives probabilities $\approx (0.498, 0.202, 0.150, 0.100, 0.050)$. Two tokens reach $0.700 < 0.8$, so *sofa* is needed to cross $0.8$:\
+       $0.498 + 0.202 + 0.150 = 0.850 \ge 0.8$ ($3$ tokens kept)
+    3. **Count the nucleus at $T = 2$ (flattened).** Dividing by $2$ halves every logit to $(0.8, 0.35, 0.2, 0, -0.35)$, flattening the probabilities to $\approx (0.339, 0.216, 0.186, 0.152, 0.107)$. Three tokens reach only $0.741 < 0.8$, so *roof* must also be kept:\
+       $0.339 + 0.216 + 0.186 + 0.152 = 0.893 \ge 0.8$ ($4$ tokens kept)
+
+    **Putting it together** (running sums after temperature, rounded to two decimals):
 
     | Rank | Token | $T = 0.5$ | $T = 1$ | $T = 2$ |
     | --- | --- | --- | --- | --- |
-    | 1 | *mat* | $0.77$ | $0.50$ | $0.34$ |
-    | 2 | *floor* | $0.89$, reached | $0.70$ | $0.55$ |
-    | 3 | *sofa* | | $0.85$, reached | $0.74$ |
-    | 4 | *roof* | | | $0.89$, reached |
-    | nucleus | | 2 tokens | 3 tokens | 4 tokens |
-
-    **Why it matters:** the two settings interact. Raising the temperature makes the draw within the nucleus more random *and* lets more tokens into it.
+    | $1$ | *mat* | $0.77$ | $0.50$ | $0.34$ |
+    | $2$ | *floor* | $0.89$, reached | $0.70$ | $0.55$ |
+    | $3$ | *sofa* | | $0.85$, reached | $0.74$ |
+    | $4$ | *roof* | | | $0.89$, reached |
+    | Nucleus | | $2$ tokens | $3$ tokens | $4$ tokens |
 
     **Why the others are tempting:**
 
-    - The order does stay the same, but top-p counts probability, and probability is exactly what temperature moves.
-    - "4, 3 and 2" gets the direction backwards: a low temperature concentrates probability.
-    - 1 and 5 are the extremes. Even at $T = 0.5$, *mat* holds only $0.77$, short of $0.8$.
+    - **3 each time, since temperature never changes the order of the tokens:** the order *does* stay the same (which is why top-k keeps the exact same $k$ tokens at every temperature), but top-p stops by cumulative *probability*, and shifting probability mass is exactly what temperature does.
+    - **4, 3 and 2:** gets the direction of temperature backwards. Low temperature ($T < 1$) concentrates probability onto fewer leaders, shrinking the nucleus; high temperature ($T > 1$) spreads it out, expanding the nucleus.
+    - **1, 3 and 5:** jumps to the extreme counts without checking the threshold. At $T = 0.5$, *mat* reaches $0.77$—still short of $0.8$—so a second token is needed; at $T = 2$, four tokens already reach $0.89$, leaving *moon* outside.
 
-    > 🔙 **Refresher:** dividing logits by $T < 1$ widens their gaps and sharpens the softmax; $T > 1$ narrows them.
+    **Why it matters:** temperature and top-p interact in standard decoding pipelines, which apply temperature first. Raising $T$ makes generation more varied in two ways at once: it flattens the weights among kept tokens *and* admits more tokens into the nucleus.

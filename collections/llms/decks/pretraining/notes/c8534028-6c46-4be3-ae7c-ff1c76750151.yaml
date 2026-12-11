@@ -5,18 +5,17 @@ content:
   front: Raw crawled web pages contain a lot of text you would not want a model to imitate. Name three kinds of junk that pretraining pipelines remove.
   back: 'Boilerplate such as menus and cookie banners, spam or machine-generated gibberish, and duplicate pages'
   explanation: |-
-    **In plain words:** a crawler saves whole pages, not just their articles. Much of what it saves is navigation, ads, keyword spam, broken text and the same page copied a thousand times. A model trained on that spends its capacity learning to predict junk.
+    **In plain words:** a web crawler saves entire HTML pages—navigation bars, cookie notices, ads, keyword-stuffed spam, broken scrapes, and thousands of mirrored copies—not clean articles. Because next-token prediction trains the model on *every* token in its input stream, leaving junk in forces the model to spend finite compute and parameter capacity imitating noise instead of real language.
 
-    **Step by step**, what a typical cleaning pipeline does, in order:
+    **How a typical cleaning pipeline removes junk, stage by stage:**
 
-    1. Extract the main text from the page's HTML and drop menus, footers and banners.
-    2. Identify the language, and keep the languages wanted.
-    3. Apply quality rules: drop pages that are very short, mostly symbols, or full of repeated lines.
-    4. Remove duplicates and near-duplicates.
-    5. Filter out unwanted content, such as personal data or explicit material.
+    1. **Extract main text to strip boilerplate.** Almost every page on a website repeats the same menus, sidebars, footers, and cookie banners. HTML extraction pulls out the main article so the model predicts actual prose rather than endlessly re-learning page chrome.
+    2. **Identify languages and apply quality rules to drop spam and gibberish.** Language classifiers keep the target languages, while simple heuristics discard pages that are nearly empty, dominated by punctuation or broken encoding, stuffed with repetitive keywords, or machine-generated nonsense.
+    3. **Deduplicate to remove repeated copies.** Mirrored websites, syndicated articles, and legal templates appear hundreds or thousands of times across a crawl; dropping exact and near-duplicates prevents wasted compute and verbatim memorisation.
+    4. **Filter sensitive or unwanted material.** Pipelines also strip obvious personal data (such as email addresses or phone numbers) and unwanted explicit or toxic content to lower privacy and safety risks.
 
-    Often only a small fraction of the crawled text survives all the steps.
+    Often only a small fraction of the raw crawled text survives all four stages.
 
-    **Why it matters:** cleaner data lets the same compute buy a better model. The rest of this deck looks at deduplication and quality filtering more closely.
+    **Why it matters:** cleaner tokens let the same compute budget buy a far more capable model. Other notes in this deck look closely at deduplication and classifier-based quality filtering.
 
-    **Watch out:** every filter is a choice. Rules tuned for "good" English prose can also throw away dialects, forums and other languages.
+    **Watch out:** every filter encodes a trade-off. Rules tuned to keep polished standard English prose can accidentally throw away informal dialects, technical forums, or minority languages.

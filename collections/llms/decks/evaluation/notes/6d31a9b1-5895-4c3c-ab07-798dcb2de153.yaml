@@ -14,20 +14,23 @@ content:
     - text: 'The grader is broken, since a good prompt cannot drop 11 points'
       isCorrect: false
   explanation: |-
-    **In plain words:** choosing among many options by their test score turns the test set into a training set. The winner is partly the best prompt and partly the prompt that got lucky on those 50 cases. Fresh data removes the luck.
+    **In plain words:** selecting the single best scorer out of $30$ candidates turns a test set into a training set. Even if every variant is truly only about $81\,\%$ effective, picking the highest of $30$ noisy measurements selects whichever prompt got luckiest on those exact $50$ cases—and that luck vanishes on $200$ fresh conversations.
 
-    **Step by step**, why the best of many is biased upwards:
+    **Starting point:**
 
-    1. Suppose all 30 prompts were truly about 81 % good.
-    2. On 50 cases, each one's score wobbles by several points by chance.
-    3. The highest of 30 wobbly scores sits well above 81 %, by luck alone.
-    4. On new conversations the luck does not repeat, and the score falls back.
+    - **Why an untouched test set exists:** from *What it means to learn from data*, selecting hyperparameters or model choices by their validation score fits those choices to the validation set—which is why a separate, untouched test set is reserved for final reporting.
 
-    **Why it matters:** this is overfitting, at the level of design decisions. Keep a split: tune on a *development* set, and report on a *test* set you look at only once, at the end.
+    **Step by step** (why taking the best of $30$ on $50$ cases produces an overestimate):
+
+    1. **Start with noisy per-prompt scores.** On only $50$ cases, a prompt whose true pass rate is $p = 0.81$ has standard error $\sqrt{0.81 \cdot 0.19 / 50} \approx 0.055$ (about $5.5$ percentage points, rounded), so individual scores wobble substantially.
+    2. **Amplify luck through selection across $30$ variants.** Testing $30$ prompts against the same $50$ cases and keeping only the maximum deliberately cherry-picks the extreme upper tail—the variant whose phrasing happens to align with quirks of those $50$ cases and with favourable sampling fluctuations.
+    3. **Watch the accidental edge disappear on new conversations.** On $200$ fresh user conversations, the prompt no longer gets that tailored match or lucky draw, so its pass rate drops back toward its true rate around $81\,\%$.
+    4. **Recognise overfitting at the prompt level.** Even though no neural-network weights changed, searching over $30$ candidates against a small evaluation set overfits your *prompt choice* to those $50$ cases.
 
     **Why the others are tempting:**
 
-    - Harder questions or a changed model are possible, but neither is needed to explain the gap; check the simple cause first.
-    - The grader may be fine: the drop is what selection on a small set predicts.
+    - **Users suddenly started asking harder questions:** real user traffic *can* shift over time and is worth auditing—but you do not need any sudden spike in difficulty to see an $11$-point drop when selecting the best of $30$ on $50$ cases.
+    - **The model was secretly changed by its provider:** silent provider updates do occasionally shift scores, yet pure selection bias on a small test set predicts this exact drop even when model weights never move.
+    - **The grader is broken, since a good prompt cannot drop 11 points:** a completely healthy grader produces this gap whenever the same small set is used for both *selection* and *evaluation*. The $92\,\%$ score was biased high from the start, not the $81\,\%$ score biased low.
 
-    > 🔙 **Refresher:** choosing hyperparameters by their validation score fits them to the validation set, which is why a final, untouched test set is kept.
+    **Why it matters:** keep a strict split even during prompt engineering—iterate and compare variants on a *development* set, then evaluate the final chosen prompt once on a separate *held-out test* set.

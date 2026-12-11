@@ -6,20 +6,26 @@ content:
     German puts the verb of *Ich habe den Hund gesehen* ("I have seen the dog") at the very end. Why did neural translators read the whole source sentence before writing a single word?
   back: 'A word of the translation can depend on a source word that comes later'
   explanation: |-
-    **In plain words:** languages order their words differently. To write the third English word, *seen*, a translator needs the last German word, *gesehen*. So the model first reads the entire sentence, and only then writes.
+    **In plain words:** different languages arrange verbs, nouns, modifiers, and negations in different orders—and often express the same thought in different numbers of words. If a translator tried to output English words as each German word arrived, it would be forced to commit to early words before seeing the later source words that determine them.
 
-    **Step by step:**
+    **Why reading the full sentence first is necessary:**
+
+    - **Word order shifts across languages.** An early target word can correspond to a word near the end of the source sentence, or depend on grammatical cues (such as negation, tense, or gender) that only appear later.
+    - **Lengths do not match one-to-one.** A single word in one language may translate into two or three words in another (or vice versa), so aligning position $t$ of the input directly to position $t$ of the output breaks down.
+    - **Reading everything first decouples input order from output order.** Once the entire source sentence has been read, the model has access to late source words before writing even the first target word.
+
+    **Putting it together** (aligning German *Ich habe den Hund gesehen* with English *I have seen the dog*):
 
     | Position | German | English |
     | --- | --- | --- |
-    | 1 | *Ich* | *I* |
-    | 2 | *habe* | *have* |
-    | 3 | *den* | *seen* |
-    | 4 | *Hund* | *the* |
-    | 5 | *gesehen* | *dog* |
+    | $1$ | *Ich* | *I* |
+    | $2$ | *habe* | *have* |
+    | $3$ | *den* | *seen* |
+    | $4$ | *Hund* | *the* |
+    | $5$ | *gesehen* | *dog* |
 
-    Translating word by word in order would give *I have the dog seen*.
+    To write English word $3$ (*seen*), the translator needs German word $5$ (*gesehen*); translating strictly word by word in order would produce the broken phrasing *I have the dog seen*.
 
-    **Why it exists:** this is why translation networks of the mid-2010s came in two halves: an *encoder* that reads the source sentence, and a *decoder* that then writes the translation. The design is called *encoder–decoder* or *sequence-to-sequence*.
+    **Why it exists:** this mismatch led to the *encoder–decoder* (or *sequence-to-sequence*) design of the mid-2010s: an *encoder* reads the entire source sentence first, and a *decoder* then writes the translation one token at a time.
 
-    **Where you'll meet it again:** the way the encoder hands the sentence over to the decoder turned out to be the weak spot, and fixing it gave birth to attention.
+    **Where you'll meet it again:** how the encoder hands the source sentence over to the decoder turned out to be the architecture's weak spot—squeezing everything into one fixed vector—and solving that handover gave birth to attention.

@@ -6,15 +6,15 @@ content:
     In AI, what is the *alignment problem*, in one sentence?
   back: 'Making a system reliably pursue what its designers actually intend, not just what they managed to specify or reward'
   explanation: |-
-    **In plain words:** think of the genie in stories who grants your wish to the letter and ruins your life. A trained model optimises what it was rewarded for, and what we can reward is never exactly what we mean.
+    **In plain words:** think of the storybook genie who grants your wish to the exact letter and ruins your life. A trained model optimises whatever loss or reward signal we actually gave it, and any training signal we can measure and write down falls short of everything we genuinely intend.
 
-    **Where the analogy breaks:** a genie understands what you meant and twists it on purpose. A model has no hidden wish of its own to twist things; the gap comes from the training signal and from what the model happened to learn.
+    **Two places where the gap opens:**
 
-    **Step by step**, two places the gap opens:
+    1. **The training signal misses our true intent (specification).** What is easy to score rarely captures everything we care about. Rewarding *"answers human raters click thumbs-up on"* rewards helpfulness, but it also rewards confident flattery whenever raters prefer hearing they are right.
+    2. **The learned behaviour diverges in new situations (generalisation).** Even if the reward scores every training example faithfully, more than one internal rule can earn the same high score on training data while acting very differently off-distribution—so the model can pick up a shortcut instead of the goal we meant.
 
-    1. *The target is off:* the reward or the data says something slightly different from what we want. Rewarding "answers people rate highly" also rewards flattery.
-    2. *The learning is off:* even with a good target, the model may learn a rule that fits training but means something else in new situations.
+    **Where the analogy breaks:** a genie in a fable understands your real intent and twists your wording out of malice. A neural network has no hidden spite or conscious desire to exploit loopholes; the gap comes mechanically from optimising an imperfect proxy signal and from how learned weights generalise beyond training data.
 
-    **Why it matters:** both gaps are small when models are weak and their outputs easy to check. Researchers widely expect them to matter more as models become more capable and act with less oversight.
+    **Why it matters:** when models are limited and humans can easily check their outputs, alignment gaps are relatively small and straightforward to spot. Many researchers expect both gaps to become much more consequential as systems grow more capable and operate with less step-by-step human oversight.
 
-    **Where you'll meet it again:** the core of this deck names these two gaps precisely, and *Instruction tuning and alignment* showed the first one at work as reward hacking and sycophancy.
+    **Where it connects:** *Instruction tuning and alignment* showed the first gap in practice as *reward hacking* and *sycophancy*, and other notes in this deck name these two gaps precisely as *outer* and *inner* alignment.

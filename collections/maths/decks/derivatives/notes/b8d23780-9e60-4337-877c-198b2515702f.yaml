@@ -4,27 +4,37 @@ content:
   front: What is the derivative of $\ln x$, for $x > 0$?
   back: '$\dfrac{1}{x}$'
   explanation: |-
-    **In plain words:** $\ln x$ keeps rising, but ever more slowly. Its slope at $x$ is $\frac{1}{x}$:
-    steep near $0$, almost flat for large $x$.
+    **In plain words:** $\ln x$ ("the natural log of $x$") is the exact inverse of $e^x$, so its graph is $e^x$ reflected across the diagonal line $y = x$. Swapping the $x$ and $y$ axes flips rise over run into run over rise—turning the slope of $e^y$ (which is $e^y = x$) into its reciprocal $\dfrac{1}{x}$.
 
-    **Say it:** $\frac{d}{dx}\,\ln x = \frac{1}{x}$ is "d by d x of log x is one over x".
+    **Starting point:**
 
-    **Step by step:** the slope at a few points, from $\frac{1}{x}$:
+    - **What $\ln x$ means:** for $x > 0$, $y = \ln x$ is the exponent you put on $e$ to get $x$—equivalently, $e^y = x$. (Because $e^y$ is always positive for every real $y$, $\ln x$ exists only for $x > 0$.)
+    - **Derivative of $e^y$:** the slope of $e^y$ with respect to $y$ equals $e^y$ itself, so a tiny nudge $\Delta y$ changes $e^y$ by roughly $e^y \cdot \Delta y$.
 
-    | $x$ | Slope $\frac{1}{x}$ |
-    | --- | --- |
-    | $0.1$ | $10$ |
-    | $1$ | $1$ |
-    | $2$ | $0.5$ |
-    | $10$ | $0.1$ |
+    **Step by step:**
 
-    Check at $x = 2$ with a nudge: $\frac{\ln 2.001 - \ln 2}{0.001} \approx 0.49988$, close to $0.5$.
+    1. **Rewrite $y = \ln x$ in exponential form.** Switching to $e^y$ lets us use the derivative we already know:\
+       $e^y = x$
+    2. **Nudge $x$ by a tiny $\Delta x$ and relate it to the matching nudge $\Delta y$.** Because $x = e^y$ has slope $e^y$ with respect to $y$, a tiny change $\Delta y$ shifts $x$ by:\
+       $\Delta x \approx e^y \cdot \Delta y$
+    3. **Substitute $e^y = x$ back in.** Step 1 says $e^y$ is just $x$:\
+       $\Delta x \approx x \cdot \Delta y$
+    4. **Solve for $\dfrac{\Delta y}{\Delta x}$ and let the nudge shrink to $0$.** Divide both sides by $x$ and by $\Delta x$ (valid since $x > 0$):\
+       $\dfrac{\Delta y}{\Delta x} \approx \dfrac{1}{x}$\
+       As $\Delta x \to 0$, the approximation becomes exact:\
+       $\dfrac{d}{dx}\,\ln x = \dfrac{1}{x}$
 
-    **Why it exists:** it follows from $\ln$ being the inverse of $e^x$. Where $e^x$ is steep, its
-    mirror image $\ln x$ is flat: at the point $y = \ln x$, the slope of $e^y$ is $e^y = x$, and
-    swapping the axes turns that into a slope of $\frac{1}{x}$.
+    **Putting it together** (reading the shape of $\ln x$ from $\dfrac{1}{x}$):
 
-    **Where you'll meet it again:** an LLM's loss is $-\ln p$, the minus log of the probability it gave
-    the right token. Its derivative $-\frac{1}{p}$ appears in every training step.
+    | $x$ | Slope $\dfrac{1}{x}$ | How $\ln x$ behaves here |
+    | --- | --- | --- |
+    | $0.1$ | $10$ | climbing steeply near $0$ |
+    | $1$ | $1$ | climbing at a $45^\circ$ angle |
+    | $2$ | $0.5$ | rising more gently |
+    | $10$ | $0.1$ | nearly flat |
 
-    > 🔙 **Refresher:** $\ln x$ is the power you raise $e$ to, to get $x$. It exists only for $x > 0$.
+    **Check** at $x = 2$ with a tiny nudge $h = 0.001$: $\dfrac{\ln 2.001 - \ln 2}{0.001} \approx 0.49988$ (rounded to five decimals), matching $\dfrac{1}{2} = 0.5$.
+
+    **Why it matters:** this clean $\dfrac{1}{x}$ is why calculus and machine learning default to $\ln$ instead of $\log_2$ or $\log_{10}$. Because $\log_b x = \dfrac{\ln x}{\ln b}$, differentiating any other base carries an extra $\dfrac{1}{\ln b}$ factor everywhere.
+
+    **Where you'll meet it again:** an LLM's training loss on one token is $-\ln p$, the negative log of the probability assigned to the right token. Its derivative $-\dfrac{1}{p}$ shows up in every training step, pushing far harder when $p$ is tiny than when $p$ is close to $1$.

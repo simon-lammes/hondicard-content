@@ -5,17 +5,21 @@ content:
   front: What does it mean to *quantize* an LLM?
   back: 'To store its weights with fewer bits each, rounding them to a small set of values'
   explanation: |-
-    **In plain words:** a weight like $0.4137\ldots$ does not need all its digits. Round every weight to one of, say, 256 or 16 allowed values, store which value it is in 8 or 4 bits, and keep one scale factor to turn the stored integers back into real numbers.
+    **In plain words:** pretrained weights are stored as high-precision decimals such as $0.4137\ldots$, taking $16$ or $32$ bits each, yet small rounding nudges barely change most predictions. Quantization replaces those fine-grained floats with compact integer codes (such as $8$-bit or $4$-bit integers) paired with a shared *scale factor* that maps the integers back to approximate real weights.
 
-    **Where the analogy breaks:** it is like rounding prices to whole cents: tiny errors, much less to write down. But a model has billions of weights that work together, and some rounding errors matter more than others; good methods take care where it hurts most.
+    **Starting point:**
 
-    **Step by step**, one weight with an 8-bit quantizer whose scale is $0.01$:
+    - **Why a scale factor is needed:** an integer format like `int8` can only store whole integers (such as $-127$ to $127$), not small fractions like $0.4137$. Dividing a group of weights by a shared step size $s$ stretches them onto the integer grid before rounding, and multiplying back by $s$ recovers approximate real numbers when the layer computes.
 
-    1. Stored weight: $0.4137$.
-    2. Divide by the scale and round: $0.4137 / 0.01 = 41.37$, rounded to $41$.
-    3. Store the integer 41 in one byte.
-    4. When needed: $41 \cdot 0.01 = 0.41$. The error is $0.0037$.
+    **Step by step** (quantizing a single weight $w = 0.4137$ with an `int8` quantizer of scale $s = 0.01$):
 
-    **Why it exists:** a model that needs half or a quarter of the memory fits on smaller hardware and, because generating text is limited by reading weights from memory, also runs faster.
+    1. **Divide the weight by the scale to express it in grid steps.** Measuring $w$ in units of $s = 0.01$ puts it on the integer scale:\
+       $0.4137 / 0.01 = 41.37$
+    2. **Round to the nearest integer and store the compact code.** Rounding $41.37$ gives the integer $q = 41$, which fits in $1$ byte (`int8`) instead of $2$ or $4$ bytes.
+    3. **Multiply back by the scale when computing (*dequantize*).** Reconstructing the weight yields:\
+       $41 \cdot 0.01 = 0.41$
+    4. **Inspect the rounding error.** The stored value misses the original by only $\lvert 0.4137 - 0.41 \rvert = 0.0037$—less than half a step ($s / 2 = 0.005$)—while cutting memory in half compared to $16$-bit floats (or by $4\times$ at $4$ bits).
 
-    **Where you'll meet it again:** the core of this deck works out the memory, the speed and how the scale is chosen.
+    **Why it exists:** storing fewer bits per weight shrinks a model so it fits on smaller hardware, *and* speeds up token-by-token generation—because single-user decoding is bottlenecked by reading weights from GPU memory, reading half or a quarter as many bytes directly lifts throughput. Quantization can also compress the **KV cache** (keys and values stored per token), letting longer contexts and larger batches fit in memory.
+
+    **Where the analogy breaks:** quantization is like rounding prices to whole cents: tiny individual errors, much less to write down. Unlike independent prices, however, billions of neural-network weights interact across layers, and a handful of unusually large *outlier* weights or activations can hurt accuracy badly if rounded carelessly—so practical quantizers use small groups with separate scales or handle outliers at higher precision.

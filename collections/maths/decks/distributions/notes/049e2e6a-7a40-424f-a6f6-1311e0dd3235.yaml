@@ -3,13 +3,23 @@ type: cloze
 content:
   text: 'The **law of large numbers**: as the number $n$ of independent draws of $X$ grows, their average $\frac{1}{n}\sum_{i=1}^{n} x_i$ gets closer and closer to {{c1::the expected value $\mathbb{E}[X]$}}.'
   explanation: |-
-    **In plain words:** the expected value is a long-run average, and this law says the long run
-    really delivers it. Average enough draws and luck cancels out.
+    **In plain words:** the expected value $\mathbb{E}[X]$ is the theoretical long-run average, and the law of large numbers guarantees that averaging enough independent draws actually converges to it—as $n$ grows, random high draws and low draws cancel out.
 
-    **Say it:** $\frac{1}{n}\sum_{i=1}^{n} x_i$ is "one over n times the sum of x i, for i from one
-    to n": the plain average of the draws, often written $\bar{x}$, "x bar".
+    **Reading the formula:**
 
-    **Step by step**, simulate a fair die, whose $\mathbb{E}[X] = 3.5$:
+    - $x_i$: the actual number you got on the $i$-th independent draw.
+    - $n$: the total number of draws.
+    - $\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$ ("$x$ bar equals one over $n$ times the sum of $x_i$ for $i$ from $1$ to $n$"): the plain sample average of your $n$ draws.
+
+    **Step by step** (why the sample average closes in on $\mathbb{E}[X]$):
+
+    1. **Check where the sample average is centered.** Each draw $X_i$ has the same mean $\mathbb{E}[X]$. By linearity of expectation, the expected value of the average equals $\mathbb{E}[X]$ for every $n$:\
+       $\mathbb{E}\!\left[\dfrac{1}{n}\sum_{i=1}^{n} X_i\right] = \dfrac{1}{n} \cdot n\,\mathbb{E}[X] = \mathbb{E}[X]$
+    2. **See how fast its spread shrinks.** Suppose one draw has standard deviation $\sigma$ (variance $\sigma^2$). Because the draws are *independent*, the variance of their sum adds up to $n\sigma^2$, so the sum's standard deviation grows only like $\sqrt{n}\,\sigma$. Dividing by $n$ to form the average shrinks the standard deviation to:\
+       $\sigma_{\bar{x}} = \dfrac{\sqrt{n}\,\sigma}{n} = \dfrac{\sigma}{\sqrt{n}}$
+    3. **Let $n$ grow large.** The sample average stays centered on $\mathbb{E}[X]$ while its typical wobble $\frac{\sigma}{\sqrt{n}}$ shrinks toward $0$, forcing $\bar{x}$ tighter and tighter around $\mathbb{E}[X]$.
+
+    **Putting it together** (simulating a fair die, where $\mathbb{E}[X] = 3.5$ and $\sigma = \sqrt{\frac{35}{12}} \approx 1.708$, rounded):
 
     ```python
     import numpy as np
@@ -18,17 +28,10 @@ content:
         print(n, rolls.mean())
     ```
 
-    1. With 10 rolls the average can easily be 3 or 4.
-    2. With 1,000 it is usually within about 0.1 of 3.5.
-    3. With 100,000, within about 0.01.
+    - With $n = 10$ rolls, the average's typical spread is $\frac{1.708}{\sqrt{10}} \approx 0.54$ (rounded), so landing at $3.0$ or $4.0$ is completely ordinary.
+    - With $n = 1{,}000$ rolls, $\frac{1.708}{\sqrt{1{,}000}} \approx 0.054$ (rounded), so the average usually sits within about $0.1$ of $3.5$.
+    - With $n = 100{,}000$ rolls, $\frac{1.708}{\sqrt{100{,}000}} \approx 0.0054$ (rounded), so it usually sits within about $0.01$ of $3.5$.
 
-    **Reading the formula:**
+    **Why it exists:** it is the bridge from theory to data. You almost never know the true probabilities needed to compute $\mathbb{E}[X]$ directly, but you *can* collect samples and average them—and this law guarantees that average approaches the true expectation.
 
-    - $x_i$: the $i$-th draw, an actual number you got.
-    - $n$: how many draws.
-
-    **Why it exists:** it is the bridge from theory to data. An expected value is defined with
-    probabilities you usually do not know; an average of samples is something you can compute.
-
-    **Where you'll meet it again:** a model's training loss is an average over a batch of examples,
-    standing in for the expected loss over all the text in the world.
+    **Where you'll meet it again:** a model's training loss is computed by averaging over a batch of real examples, using the sample average to stand in for the unknown expected loss over all text in the world.

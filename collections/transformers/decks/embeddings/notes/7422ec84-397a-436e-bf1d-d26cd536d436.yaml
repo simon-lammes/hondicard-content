@@ -14,24 +14,34 @@ content:
     - text: Neither matters, the table is always under 1 %
       isCorrect: false
   explanation: |-
-    **In plain words:** the table grows in step with the width, $\lvert V \rvert \cdot d_{\text{model}}$. The blocks grow with the width *squared*. Make a model wider and deeper, and the blocks outgrow the table fast.
+    **In plain words:** the embedding table grows *linearly* with width ($\lvert V \rvert \cdot d_{\text{model}}$), whereas the transformer blocks grow with width *squared* times depth ($n_{\text{layers}} \cdot 12\, d_{\text{model}}^2$). Making a model wider and deeper makes the blocks outgrow the table dramatically, so the table's *share* of total parameters is much larger in the smaller model.
 
-    **Say it:** $12\, d_{\text{model}}^2$ is "twelve d model squared". $\lvert V \rvert$ is "the size of V", the vocabulary size.
+    **Step by step** (leaving out minor terms such as layer norms and positional embeddings):
 
-    **Step by step**, rounded, leaving out small parts such as norms and positions:
+    1. **Compare how the table and the blocks scale.** The embedding table holds $\lvert V \rvert \cdot d_{\text{model}}$ parameters ($\lvert V \rvert$ is "the size of $V$", the vocabulary size), while $n_{\text{layers}}$ blocks hold about $n_{\text{layers}} \cdot 12\, d_{\text{model}}^2$ parameters. Taking their ratio cancels one factor of $d_{\text{model}}$, leaving both depth and width in the denominator—so increasing either shrinks the table's share:\
+       $\dfrac{\text{table}}{\text{blocks}} \approx \dfrac{\lvert V \rvert \cdot d_{\text{model}}}{12\, n_{\text{layers}}\, d_{\text{model}}^2} = \dfrac{\lvert V \rvert}{12\, n_{\text{layers}}\, d_{\text{model}}}$
+    2. **Compute the smaller model's counts and share.** With $\lvert V \rvert = 50{,}257$, $d_{\text{model}} = 768$, and $n_{\text{layers}} = 12$:\
+       $\text{Table} = 50{,}257 \cdot 768 = 38{,}597{,}376 \approx 38.6\text{ million}$\
+       $\text{Blocks} = 12 \cdot 12 \cdot 768^2 = 84{,}934{,}656 \approx 84.9\text{ million}$\
+       $\text{Share} \approx \dfrac{38.6}{38.6 + 84.9} \approx 31\,\%$ (rounded)
+    3. **Compute the larger model's counts and share.** With $\lvert V \rvert = 32{,}000$, $d_{\text{model}} = 4{,}096$, and $n_{\text{layers}} = 32$:\
+       $\text{Table} = 32{,}000 \cdot 4{,}096 = 131{,}072{,}000 \approx 131.1\text{ million}$\
+       $\text{Blocks} = 32 \cdot 12 \cdot 4{,}096^2 = 6{,}442{,}450{,}944 \approx 6{,}442\text{ million}$\
+       $\text{Share} \approx \dfrac{131.1}{131.1 + 6{,}442} \approx 2\,\%$ (rounded)
+    4. **Compare the two shares.** The larger model's table is $3.4$ times bigger in raw numbers, but its blocks are nearly $76$ times bigger—cutting the table's share from about $31\,\%$ down to about $2\,\%$.
 
-    | | Smaller model | Larger model |
+    **Side-by-side summary (rounded):**
+
+    | Component | Smaller model ($12$ blocks, $d_{\text{model}} = 768$) | Larger model ($32$ blocks, $d_{\text{model}} = 4{,}096$) |
     | --- | --- | --- |
-    | Table, $\lvert V \rvert \cdot d_{\text{model}}$ | $50{,}257 \cdot 768 \approx 38.6$ million | $32{,}000 \cdot 4{,}096 \approx 131$ million |
-    | Blocks, $12 \cdot 12 \cdot 768^2$ and $32 \cdot 12 \cdot 4{,}096^2$ | $\approx 84.9$ million | $\approx 6{,}442$ million |
-    | Table's share | $\frac{38.6}{38.6 + 84.9} \approx 31\,\%$ | $\frac{131}{131 + 6{,}442} \approx 2\,\%$ |
-
-    The $12\, d_{\text{model}}^2$ is derived in the transformer-block deck: about $4\, d_{\text{model}}^2$ for attention and $8\, d_{\text{model}}^2$ for the MLP.
-
-    **Why it matters:** for small models, vocabulary size is a big part of the parameter budget; for large ones it is almost a rounding error.
+    | Embedding table ($\lvert V \rvert \cdot d_{\text{model}}$) | $\approx 38.6$ million | $\approx 131.1$ million |
+    | Transformer blocks ($n_{\text{layers}} \cdot 12\, d_{\text{model}}^2$) | $\approx 84.9$ million | $\approx 6{,}442$ million |
+    | Table's share of total | $\approx 31\,\%$ | $\approx 2\,\%$ |
 
     **Why the others are tempting:**
 
-    - The larger table *is* bigger in absolute terms, 131 million against 38.6 million, but the question is about its share.
-    - Both tables grow with $d_{\text{model}}$, but the blocks grow with its square.
-    - Under 1 % holds only for very large models; in GPT-2 small the table is almost a third.
+    - **The larger one, because its table holds more than three times as many numbers:** the larger table really *does* have over three times as many weights ($131.1$ million vs. $38.6$ million), so it is easy to confuse raw size with *share*. Because the blocks grew roughly $76$-fold, the table became a tiny fraction of the total.
+    - **About the same in both, because both tables grow with $d_{\text{model}}$:** both tables do scale linearly with $d_{\text{model}}$, which makes equal proportions sound intuitive—but the blocks scale with $d_{\text{model}}^2$ (and with depth $n_{\text{layers}}$), so the table cannot keep pace as models scale up.
+    - **Neither matters, the table is always under 1 %:** at frontier scale (tens of billions of parameters) the table really can drop under $1\,\%$, so people sometimes treat it as negligible everywhere—yet in small models like GPT-2 small, nearly a third of all parameters sit in the embedding table.
+
+    **Why it matters:** for small models, vocabulary size is a major part of the parameter budget; for large models, enlarging the vocabulary barely changes the total parameter count. (*The transformer block* deck derives the $12\, d_{\text{model}}^2$ figure: roughly $4\, d_{\text{model}}^2$ for attention and $8\, d_{\text{model}}^2$ for the MLP.)

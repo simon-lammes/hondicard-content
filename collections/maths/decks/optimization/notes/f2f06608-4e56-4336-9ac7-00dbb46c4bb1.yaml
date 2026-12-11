@@ -5,27 +5,23 @@ content:
   front: 'For a weight $w$, the partial derivative of the loss is $\frac{\partial L}{\partial w} = -4$. Does one step of gradient descent make $w$ bigger or smaller?'
   back: 'Bigger'
   explanation: |-
-    **In plain words:** a negative derivative says "increasing $w$ lowers the loss". Gradient
-    descent goes downhill, so it increases $w$.
+    **In plain words:** a negative partial derivative says that increasing $w$ *lowers* the loss. Because gradient descent walks downhill to reduce the loss, it increases $w$—and in the update formula, subtracting a negative number adds a positive amount.
 
-    **Say it:** $\frac{\partial L}{\partial w}$ is "partial L by partial w" or "d L by d w".
+    **Starting point:**
 
-    **Step by step**, with $w = 1$ and $\eta = 0.1$:
+    - The partial derivative $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") is the slope of the loss along $w$ while holding all other weights fixed. Having $\frac{\partial L}{\partial w} = -4$ means nudging $w$ upward by a tiny $\Delta w > 0$ changes the loss by about $-4\,\Delta w < 0$ (the loss falls).
+    - Gradient descent updates $w$ by $w \leftarrow w - \eta \frac{\partial L}{\partial w}$, where the learning rate $\eta$ ("eta") is strictly positive ($\eta > 0$).
 
-    1. The update: $w \leftarrow w - \eta \frac{\partial L}{\partial w}$.
-    2. Plug in: $w \leftarrow 1 - 0.1 \cdot (-4)$.
-    3. Minus a negative is plus: $w \leftarrow 1 + 0.4 = 1.4$.
+    **Step by step:**
 
-    **Reading the formula:**
+    1. **Substitute $\frac{\partial L}{\partial w} = -4$ into the gradient-descent update.**\
+       $w_{\text{new}} = w - \eta \cdot (-4)$
+    2. **Simplify the double negative.** Subtracting a negative value adds a positive one:\
+       $w_{\text{new}} = w + 4\eta$
+    3. **Compare $w_{\text{new}}$ to $w$.** Because $\eta > 0$, the added amount $4\eta$ is strictly positive, so $w_{\text{new}} = w + 4\eta > w$—regardless of where $w$ starts, one step makes $w$ **bigger**.
 
-    - The *sign* of $\frac{\partial L}{\partial w}$ says which way is uphill for $w$.
-    - Its *size* says how steep, and so how big the step.
+    **Check** (for instance $w = 1$ and $\eta = 0.1$): $w_{\text{new}} = 1 - 0.1 \cdot (-4) = 1 + 0.4 = 1.4 > 1$.
 
-    **Why it matters:** backpropagation hands each of an LLM's billions of weights one such number,
-    and each weight moves against its sign. That is all "learning" means at this level.
+    **Why it matters:** at every training step, backpropagation hands each of an LLM's billions of weights one partial derivative like this—its *sign* says whether that weight should grow or shrink, and its *size* says how steeply the loss responds. That is all parameter learning boils down to at this level.
 
-    **Watch out:** a negative gradient does not mean the loss is negative or getting worse. It
-    only describes the slope.
-
-    > 🔙 **Refresher:** a partial derivative is the slope of the loss along one weight, with all
-    > other weights held fixed.
+    **Watch out:** a negative partial derivative does not mean the loss itself is negative or getting worse; it only describes the direction of the slope along $w$.

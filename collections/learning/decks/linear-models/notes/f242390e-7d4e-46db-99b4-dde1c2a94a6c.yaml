@@ -13,27 +13,28 @@ content:
     - text: No change, since the model itself is the same
       isCorrect: false
   explanation: |-
-    **In plain words:** temperature reshapes the model's probabilities before a word is drawn.
-    Low temperature sharpens them: the favourite gets even more, the long shots almost nothing. High
-    temperature flattens them, so unlikely words get drawn more often.
+    **In plain words:** temperature $T$ is a positive number you divide every raw word score (logit) by right before softmax turns those scores into probabilities. Turning $T$ down stretches the gaps between scores, pushing probability mass onto the top word so sampling picks it far more often.
 
-    **Step by step**, three candidate words scored $2$, $1$, $0$, rounded to three decimals:
+    **Step by step** (why lowering $T$ from $1$ to $0.5$ makes outputs more predictable):
 
-    | Word | Temperature 1 | Temperature 0.5 |
-    | --- | --- | --- |
-    | favourite | $0.665$ | $0.867$ |
-    | second | $0.245$ | $0.117$ |
-    | long shot | $0.090$ | $0.016$ |
+    1. **Divide every score by $T$.** At $T = 1$, scores stay unchanged. At $T = 0.5$, dividing by $0.5$ is the same as multiplying every score by $2$, which doubles every gap between competing words.
+    2. **Amplify those wider gaps through softmax.** Because softmax exponentiates each scaled score, a gap of $d$ points gives the higher-scoring word $e^d$ times as much probability as the lower one. Doubling a gap from $1$ to $2$ jumps that advantage from $e^1 \approx 2.72$ times to $e^2 \approx 7.39$ times.
+    3. **Draw from a sharper distribution.** Since all probabilities must still sum to $1$, widening the leader's advantage drives the favourite closer to $1$ and squeezes long shots toward $0$. Random sampling therefore sticks much more closely to the model's top choices.
 
-    The name is borrowed from physics, where a cold system settles into its most likely state.
+    **Putting it together** (three candidate words with scores $2$, $1$, and $0$, rounded to three decimals):
 
-    **Where you'll meet it again:** the deck *Inference and sampling* combines temperature with
-    other ways of trimming the long shots before a token is drawn.
+    | Word | Score | $T = 1$ | $T = 0.5$ |
+    | --- | --- | --- | --- |
+    | favourite | $2$ | $0.665$ | $0.867$ |
+    | second | $1$ | $0.245$ | $0.117$ |
+    | long shot | $0$ | $0.090$ | $0.016$ |
+
+    The name comes from physics, where cooling a physical system makes it settle into its single most likely state, whereas heating it spreads energy across many states.
 
     **Why the others are tempting:**
 
-    - "More creative" is what *raising* the temperature does.
-    - "Shorter": length is not set by temperature directly, though sharper choices can change
-      what gets written.
-    - "No change": the model and its scores are the same, but temperature acts *after* the model,
-      on how scores become probabilities.
+    - **More creative and varied:** that is what *raising* the temperature above $1$ does—dividing by a larger $T$ shrinks the gaps between scores, flattening the distribution so unlikely words get picked more often.
+    - **Shorter:** temperature does not directly control output length; it reshapes next-word probabilities at every step (including the probability of an end-of-answer token, which can go either way).
+    - **No change, since the model itself is the same:** the model's weights and raw scores really are unchanged, but temperature acts *after* the model, changing how those scores become probabilities.
+
+    **Where you'll meet it again:** *Inference and sampling* pairs temperature with other filters (such as top-$k$ and top-$p$) that trim unlikely words before drawing the next token.

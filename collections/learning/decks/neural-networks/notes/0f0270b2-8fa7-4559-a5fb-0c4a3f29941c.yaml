@@ -14,26 +14,30 @@ content:
     - text: Yes, if the line may pass through some of the points
       isCorrect: false
   explanation: |-
-    **In plain words:** red sits on one diagonal and blue on the other, crossed like an X. A straight line cuts the plane into two halves, and whichever half holds both red corners also holds a blue one. This pattern is called **XOR** ("exclusive or"): blue when exactly one coordinate is $1$.
+    **In plain words:** red sits on one diagonal of the square and blue on the other, crossed like an X. Because a straight line cuts the plane into two flat halves, no straight line can keep both red corners together without also sweeping in a blue corner. This pattern is called **XOR** ("exclusive or"): blue when exactly one coordinate is $1$.
 
-    **Say it:** $x = 0.5$ is "x equals zero point five"; $x + y = 1.5$ is "x plus y equals one point five".
+    **Starting point:**
 
-    **Step by step**, try some lines:
+    - Any straight line in the $(x, y)$ plane splits the plane by the sign of a linear score $s(x, y) = w_1 x + w_2 y + b$: one side has $s(x, y) > 0$, the other side has $s(x, y) < 0$, and the boundary line itself is where $s(x, y) = 0$ (exactly how a linear classifier such as logistic regression separates classes).
 
-    | Line | One side | Other side |
-    | --- | --- | --- |
-    | $x = 0.5$ | $(0, 0)$ red, $(0, 1)$ blue | $(1, 0)$ blue, $(1, 1)$ red |
-    | $y = 0.5$ | $(0, 0)$ red, $(1, 0)$ blue | $(0, 1)$ blue, $(1, 1)$ red |
-    | $x + y = 1.5$ | $(0, 0)$ red, $(0, 1)$ and $(1, 0)$ blue | $(1, 1)$ red |
+    **Step by step**, proving *no* straight line can separate XOR:
 
-    Every line mixes the colours.
+    1. **Require both red corners to land on the positive side ($s > 0$).** Plugging $(0, 0)$ and $(1, 1)$ into $s(x, y) = w_1 x + w_2 y + b$ gives:\
+       $s(0, 0) = b > 0 \quad\text{and}\quad s(1, 1) = w_1 + w_2 + b > 0$
+    2. **Require both blue corners to land on the negative side ($s < 0$).** Plugging $(1, 0)$ and $(0, 1)$ into the same linear score gives:\
+       $s(1, 0) = w_1 + b < 0 \quad\text{and}\quad s(0, 1) = w_2 + b < 0$
+    3. **Add the two red scores.** Because both are positive, their sum must be positive:\
+       $s(0, 0) + s(1, 1) = b + (w_1 + w_2 + b) = w_1 + w_2 + 2b > 0$
+    4. **Add the two blue scores.** Because both are negative, their sum must be negative:\
+       $s(1, 0) + s(0, 1) = (w_1 + b) + (w_2 + b) = w_1 + w_2 + 2b < 0$
+    5. **Spot the contradiction.** Both sums equal the exact same number $w_1 + w_2 + 2b$, which cannot be both positive and negative at once. (Swapping sides—making blue positive and red negative—flips every inequality and hits the exact same contradiction.)
 
-    **Why it matters:** a linear classifier, such as logistic regression, separates classes with one straight boundary, so it cannot learn XOR. A network with a hidden layer can bend its boundary. That is a first reason for hidden layers.
-
-    > 🔙 **Refresher:** logistic regression scores $\mathbf{w} \cdot \mathbf{x} + b$ and says "class 1" when the score is positive; the boundary, where the score is $0$, is a straight line.
+    Geometrically, the two diagonals cross at the shared midpoint $(0.5, 0.5)$: any flat half-plane that holds both ends of the red diagonal must also contain its midpoint, which puts it on the wrong side of at least one blue corner.
 
     **Why the others are tempting:**
 
-    - The diagonal through $(0, 0)$ and $(1, 1)$ runs *through* the red points instead of separating them from the blue ones.
-    - $x = 0.5$ sits nicely in the middle, but each side gets one red and one blue point (first row).
-    - A point lying on the line is on neither side, and the points that remain still mix: the line through both blue points leaves one red point on each side.
+    - **Yes, the diagonal through $(0, 0)$ and $(1, 1)$:** that line passes *through* the two red points instead of separating them to one side; both blue points sit on opposite sides of it, and shifting it slightly either splits the blue points or mixes red with blue.
+    - **Yes, the vertical line $x = 0.5$:** it sits neatly down the middle of the grid, but the left side holds $(0, 0)$ (red) and $(0, 1)$ (blue) while the right side holds $(1, 0)$ (blue) and $(1, 1)$ (red)—both halves are mixed.
+    - **Yes, if the line may pass through some of the points:** a point on the boundary lies on neither side, and the remaining points still fail to separate cleanly (for instance, the diagonal through both blue points leaves one red corner on each side).
+
+    **Why it matters:** a linear classifier such as logistic regression can only draw a single straight boundary, so it can never learn XOR. Adding a hidden layer with a non-linear activation lets a neural network bend its boundary and solve XOR—one of the classic motivations for hidden layers.

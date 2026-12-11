@@ -6,17 +6,24 @@ content:
     When people say an LLM *hallucinated*, what did it do?
   back: 'It stated something false or made-up, fluently and as if it were true'
   explanation: |-
-    **In plain words:** a hallucination is not gibberish. It reads exactly like a correct answer: a plausible date, a real-sounding paper title, a confident quote. That is what makes it dangerous: nothing in the wording warns you.
+    **In plain words:** a hallucination is not garbled text or obvious nonsense—it is a false or invented claim delivered in the exact same smooth, confident prose as a verified fact. What makes hallucinations tricky is that nothing in the phrasing or tone warns you when the model is making something up.
 
-    **Step by step**, typical forms:
+    **Why fluency and truth come apart:**
+
+    - **Training optimises plausible continuation, not fact lookup.** A language model does not query a verified database; it predicts tokens that fit the statistical patterns of its training text, so it knows very well what a real citation, biography, or summary *looks like*.
+    - **Invented details wear real structure.** When asked for a fact it does not reliably hold in its weights, the model still produces grammatical sentences with realistic names, dates, and formatting—filling the gaps with plausible guesses instead of breaking down.
+
+    **Putting it together**, common forms hallucinations take:
 
     | Asked for | Hallucinated answer looks like |
     | --- | --- |
-    | a source for a claim | a paper with plausible authors, title and year that does not exist |
-    | a minor person's biography | a birth year, a town, an award, all invented |
-    | the output of a function | a believable number that the function would not return |
-    | a summary of a document | a detail that is not in the document |
+    | A source for a claim | A paper with realistic authors, title, venue, and year that does not exist |
+    | A minor person's biography | A plausible birth year, hometown, and award, all invented |
+    | The output of a function | A believable-looking number the code would never actually return |
+    | A summary of a document | A smoothly written detail that was never in the source document |
 
-    **Why it matters:** an LLM's fluency is the same whether it knows or not, so you cannot judge truth by tone. Anything that matters needs checking against a source.
+    **Why it matters:** an LLM sounds equally assured whether it is recalling a well-known fact or fabricating one, so confidence and polish are never evidence of truth. Any claim that matters needs verification against an external source.
 
-    **Watch out:** the word is borrowed loosely: the model does not perceive anything. Some researchers prefer *confabulation*. Either way, the core of this deck traces it back to how language models are trained.
+    **Watch out:** the word *hallucination* is borrowed loosely—the model does not literally perceive anything, which is why some researchers prefer *confabulation*. Other notes in this deck trace why next-token training and benchmark scoring produce this behaviour.
+
+    **Where it connects:** *Language modeling* and *Pretraining* showed that an LLM is trained to assign high probability to fluent continuations of text, not to check statements against the world.

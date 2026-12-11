@@ -15,31 +15,34 @@ content:
     - text: An argmax over the entries of $\mathbf{h}$
       isCorrect: false
   explanation: |-
-    **In plain words:** everything before the last layer turns the text so far into one vector
-    $\mathbf{h}$. The last layer is then a plain softmax classifier, the many-class version of
-    logistic regression, with $|V|$ classes, one per token.
+    **In plain words:** every layer before the end of an LLM turns the text read so far into one summary vector $\mathbf{h}$. From that vector to the next-token probabilities, the output layer simply multiplies $\mathbf{h}$ by one weight row per token and applies softmax—which is literally a multi-class softmax classifier over the entire vocabulary.
 
-    **Say it:** $\mathbf{p} = \mathrm{softmax}(W\mathbf{h} + \mathbf{b})$ is "p equals softmax of
-    W h plus b". $|V|$ is "the size of V", the vocabulary size.
+    **Starting point:**
 
-    **Step by step**, the deck's pieces mapped onto the LLM:
+    - **$\mathbf{h}$** is a vector of $d_{\text{model}}$ numbers summarising the context up to the current position.
+    - **$\lvert V \rvert$** ("the size of $V$") is the number of tokens (words and word-pieces) in the model's fixed vocabulary—for example, $50{,}257$ in GPT-2.
 
-    | This deck | In the LLM |
+    **Step by step** (why the output layer matches softmax regression piece for piece):
+
+    1. **Compute one raw score (logit) per vocabulary token.** Treating $\mathbf{h}$ as the input vector $\mathbf{x}$, a weight matrix $W$ of shape $\lvert V \rvert \times d_{\text{model}}$ (one learned weight row per token) plus an optional bias $\mathbf{b}$ produces $\lvert V \rvert$ logits (many LLMs omit $\mathbf{b}$):\
+       $\mathbf{z} = W\mathbf{h} + \mathbf{b}$
+    2. **Convert all $\lvert V \rvert$ logits into one probability distribution with softmax.** Because the next token must be *exactly one* entry from the vocabulary, the classes are mutually exclusive and must sum to $1$:\
+       $\mathbf{p} = \mathrm{softmax}(W\mathbf{h} + \mathbf{b})$
+    3. **Train with cross-entropy against the one-hot true next token.** Comparing $\mathbf{p}$ to the true next token yields cross-entropy loss $-\log p_{\text{true}}$ (where $\log$ is the natural log, $\ln$) and the logit gradient $\mathbf{p} - \mathbf{y}$—the exact training loop of softmax regression.
+
+    **Putting it together** (mapping this deck's classifier directly onto an LLM):
+
+    | Softmax regression | LLM output layer |
     | --- | --- |
-    | input $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
-    | one row of $W$ per class | one row per vocabulary token |
-    | logits $W\mathbf{h} + \mathbf{b}$ | one score per token |
-    | softmax | next-token distribution |
-    | cross-entropy | the training loss |
-    | gradient $\mathbf{p} - \mathbf{y}$ | the learning signal at each position |
-
-    Many LLMs leave out the bias $\mathbf{b}$.
+    | input vector $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
+    | one row of $W$ per class | one row per vocabulary token ($\lvert V \rvert$ rows) |
+    | logits $W\mathbf{x} + \mathbf{b}$ | one score per token ($W\mathbf{h} + \mathbf{b}$) |
+    | softmax | next-token probability distribution $\mathbf{p}$ |
+    | cross-entropy loss | next-token training loss |
+    | gradient $\mathbf{p} - \mathbf{y}$ | learning signal at each position |
 
     **Why the others are tempting:**
 
-    - "Linear regression on the id": token ids are arbitrary labels. Token 500 is not "between"
-      499 and 501, so predicting an id as a number makes no sense.
-    - "A sigmoid per token": each would answer yes or no on its own, and the probabilities would
-      not add up to 1.
-    - "Argmax over $\mathbf{h}$": $\mathbf{h}$ has $d_{\text{model}}$ entries, not one per token,
-      and argmax gives no probabilities.
+    - **Linear regression that predicts the next token's id number:** token ids are arbitrary dictionary labels, not numbers on a meaningful scale—token $500$ is not "between" tokens $499$ and $501$, so minimising squared distance between ids makes no sense.
+    - **A separate logistic regression for every token, each with its own sigmoid:** independent sigmoids let every token answer "yes/no" on its own without competing, so their outputs would not sum to $1$ and would not define a single probability distribution over the next token.
+    - **An argmax over the entries of $\mathbf{h}$:** $\mathbf{h}$ has $d_{\text{model}}$ hidden features (say $768$), not one entry per vocabulary token (say $50{,}257$), and $\arg\max$ picks a single index instead of producing probabilities.

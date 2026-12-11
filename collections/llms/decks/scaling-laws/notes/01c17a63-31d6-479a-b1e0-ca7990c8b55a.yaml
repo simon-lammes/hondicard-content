@@ -4,17 +4,27 @@ content:
   front: Meta reported training its Llama 3 model with 8 billion parameters on over 15 trillion tokens. About how many tokens per parameter is that, and how does it compare with the Chinchilla rule of thumb?
   back: 'About 1,900 tokens per parameter, over 90 times the rule''s 20'
   explanation: |-
-    **In plain words:** this model was trained far past the compute-optimal point, on purpose: a small model trained very long, to be cheap to run while performing well.
+    **In plain words:** dividing training tokens by parameters gives the token-to-parameter ratio, which we compare directly against the Chinchilla rule of thumb of about $20$. Llama 3 8B was intentionally trained far past the compute-optimal point—paying extra one-time training compute to pack high quality into a small model that is fast and cheap to run.
+
+    **Starting point:**
+
+    - **Chinchilla rule of thumb (Hoffmann et al., 2022):** compute-optimal training uses roughly $D \approx 20N$ ($20$ training tokens per parameter), where $N$ is parameters and $D$ is training tokens.
+    - **Scale prefixes:** $1\text{ billion} = 10^9$ and $1\text{ trillion} = 10^{12}$, so $1\text{ trillion} / 1\text{ billion} = 10^{12 - 9} = 10^3 = 1{,}000$.
 
     **Step by step:**
 
-    1. Tokens per parameter: $\dfrac{15 \cdot 10^{12}}{8 \cdot 10^{9}} = 1{,}875$, at least, since it was *over* 15 trillion.
-    2. Against the rule of thumb: $1{,}875 / 20 \approx 94$ times as many.
-    3. Training compute: $6 \cdot 8 \cdot 10^{9} \cdot 15 \cdot 10^{12} = 7.2 \cdot 10^{23}$ FLOP.
-    4. The Chinchilla rule would spend that budget on $N = \sqrt{7.2 \cdot 10^{23} / 120} \approx 77$ billion parameters.
+    1. **Compute tokens per parameter ($D / N$).** Plug in $D = 15 \times 10^{12}$ tokens and $N = 8 \times 10^9$ parameters:\
+       $\dfrac{D}{N} = \dfrac{15 \times 10^{12}}{8 \times 10^9} = \dfrac{15}{8} \times 10^3 = 1{,}875\text{ tokens per parameter}$\
+       Because Meta reported *over* $15$ trillion tokens, the actual ratio is at least $1{,}875$—about $1{,}900$ tokens per parameter.
+    2. **Compare against the Chinchilla rule's $20$.** Divide the model's ratio by $20$:\
+       $\dfrac{1{,}875}{20} = 93.75$\
+       That is over $90$ times as many tokens per parameter as the Chinchilla rule of thumb.
+    3. **See what Chinchilla would have trained on the same budget.** Using training compute $C \approx 6ND$:\
+       $C \approx 6 \times (8 \times 10^9) \times (15 \times 10^{12}) = 7.2 \times 10^{23}\text{ FLOP}$\
+       Under $D = 20N$, we have $C = 6N(20N) = 120N^2$, so the compute-optimal model size for that same compute would be:\
+       $N_{\text{opt}} = \sqrt{\dfrac{7.2 \times 10^{23}}{120}} = \sqrt{6 \times 10^{21}} \approx 7.75 \times 10^{10}$ (rounded)\
+       That is roughly $77$ billion parameters trained on about $1.55$ trillion tokens—nearly $10$ times more parameters than Llama 3 8B.
 
-    **Why it matters:** the scaling laws say the loss keeps falling with more data, slowly, even for a fixed small model. Paying extra training compute for that slow gain is worth it when the model will generate a huge number of tokens.
+    **Why it matters:** scaling laws show that even for a fixed small model, loss keeps falling slowly with more data. Paying extra training FLOP for those slow gains is worthwhile when a small model will generate huge numbers of tokens in deployment, because per-token serving cost scales with $N$ ($\approx 2N$ FLOP per generated token).
 
-    **Watch out:** this is a trade-off, not a free lunch. The 8-billion-parameter model is still weaker than a compute-optimal model of the same training budget would be.
-
-    > 🔙 **Refresher:** the Chinchilla rule of thumb, from Hoffmann et al. (2022): about 20 training tokens per parameter.
+    **Watch out:** overtraining is a trade-off, not a free lunch. For the same $7.2 \times 10^{23}$ FLOP of training compute, the $8$-billion-parameter model still finishes at a higher loss than a compute-optimal ~$77$-billion-parameter model would—the benefit is cheaper inference and smaller hardware requirements, not lower loss per training FLOP.

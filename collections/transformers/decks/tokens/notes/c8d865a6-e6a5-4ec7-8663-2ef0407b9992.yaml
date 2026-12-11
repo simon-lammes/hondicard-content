@@ -6,24 +6,18 @@ content:
     list make the two tokens similar in meaning for the model?
   back: 'No: an id is only a position in a list'
   explanation: |-
-    **In plain words:** ids are like cloakroom ticket numbers. Ticket 7 and ticket 8 belong to
-    coats that happen to have been handed in one after the other; the numbers say nothing about
-    the coats. Token ids come from the order in which the tokenizer added its tokens, which in BPE
-    is the order of the merges.
+    **In plain words:** token ids are arbitrary labels—like cloakroom ticket numbers, not measurements on a number line. Ticket 7 and ticket 8 belong to coats that happened to be handed in one after the other; the numbers tell you nothing about the coats themselves.
 
-    **Where the analogy breaks:** cloakroom numbers are reused every evening. Token ids are fixed
-    for good: a trained model only understands the ids of its own tokenizer.
+    **Why neighbouring ids carry no meaning:**
 
-    **Step by step**, in a vocabulary built by BPE:
+    - **Ids reflect creation order, not semantics.** A tokenizer assigns ids by counting up $0, 1, 2, \dots$ as tokens enter the vocabulary. In byte-pair encoding (BPE), new tokens are added in decreasing order of how often their two parts appeared next to each other in the training text—purely a frequency accident, with no awareness of meaning.
+    - **Ids only select entries; they are never used as quantities.** The model never treats id $8$ as "slightly larger than" id $7$ or id $40{,}000$ as "huge". Each id simply picks out its own separate row of learned parameters.
 
-    1. `hug` got id 7 because it was the second merge.
-    2. `bug` got id 8 because it was the third.
-    3. Their ids differ by 1 only because of that order. `hugs`, id 9, is far closer in meaning to
-       `hug` than `bug` is, and the ids do not show that either.
+    **Putting it together:** suppose a tiny BPE tokenizer starts with $6$ single letters (`b`, `g`, `h`, `n`, `s`, `u` at ids $0$–$5$) and adds four merges in frequency order: `ug` (id $6$), `hug` (id $7$), `bug` (id $8$), and `hugs` (id $9$).
 
-    **Why it matters:** an id is never treated as a quantity, as if id 8 were "a bit more" than
-    id 7. Each id only *selects* something.
+    1. **Compare `hug` ($7$) and `bug` ($8$).** They sit side by side only because `h` + `ug` happened to appear slightly more often than `b` + `ug` in the training text, even though a hug and a bug have unrelated meanings.
+    2. **Compare `hug` ($7$) and `hugs` ($9$).** Those two tokens are closely related in meaning, yet `bug` sits between them in the list. In real vocabularies of tens of thousands of tokens, synonyms routinely sit thousands of ids apart.
 
-    **Where you'll meet it again:** in the next deck, each id selects one row of a learned table,
-    its *embedding*. Those vectors are learned during training, and there, similar meanings do end
-    up close together.
+    **Where the analogy breaks:** cloakroom ticket numbers are reused every evening. Token ids are frozen for good once the tokenizer is built: a trained model's parameters are tied to those exact ids, so swapping in another tokenizer scrambles every lookup.
+
+    **Where you'll meet it again:** in the *Embeddings* deck, each token id looks up one row of a learned table—its **embedding vector**. Because the model trains those vectors from data, embeddings of similar meanings *do* end up close together, regardless of their ids.

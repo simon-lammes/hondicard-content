@@ -13,23 +13,33 @@ content:
     - text: Switching to FlashAttention
       isCorrect: false
   explanation: |-
-    **In plain words:** the problem is the size of the weights: 14 GB at 16 bits. Only one of these techniques shrinks the weights themselves.
+    **In plain words:** the bottleneck here is static weight memory—at $16$ bits, $7\text{ billion}$ weights need $14\text{ GB}$, nearly double the laptop's $8\text{ GB}$ of RAM before anything else loads. Only quantization shrinks the stored weights themselves so the model actually fits.
+
+    **Starting point:**
+
+    - **Weight memory formula:** multiplying parameter count $N$ by bytes per parameter $b$ ($\text{bits} / 8$) gives weight memory $N \cdot b$. At $16$ bits ($2\text{ bytes}$), a $7\text{B}$ model takes $14\text{ GB}$; at $4$ bits ($0.5\text{ bytes}$), it drops fourfold.
 
     **Step by step:**
 
-    | Technique | Effect on weight memory | Its real job |
-    | --- | --- | --- |
-    | 4-bit quantization | $14$ GB becomes $3.5$ GB | smaller, faster models |
-    | LoRA | adds a little | cheap fine-tuning |
-    | mixture of experts | grows total parameters | more capacity per FLOP |
-    | FlashAttention | none | attention memory and speed for long inputs |
+    1. **Diagnose why the $16$-bit model fails to load.** Calculate its weight footprint:\
+       $7 \cdot 10^9 \cdot 2\text{ bytes} = 14\text{ GB} > 8\text{ GB}$
+    2. **Check the weight footprint after $4$-bit quantization.** Packing two $4$-bit weights per byte ($0.5\text{ bytes/weight}$) cuts the weights by $4\times$:\
+       $7 \cdot 10^9 \cdot 0.5\text{ bytes} = 3.5\text{ GB}$ (plus a little overhead—typically $\approx 0.2$–$0.5\text{ GB}$—for quantization group scales)
+    3. **Verify headroom for the rest of the system.** Around $4\text{ GB}$ remains out of $8\text{ GB}$ for the operating system, runtime buffers, activations, and the KV cache, so the model can actually run.
 
-    At 4 bits, about 4.5 GB remain for the KV cache, activations and the operating system.
+    **Putting it together:**
+
+    | Technique | Effect on $7\text{B}$ weight memory | What it actually solves |
+    | --- | --- | --- |
+    | 4-bit quantization | $14\text{ GB} \to 3.5\text{ GB}$ (plus small scales) | Fitting weights in memory and speeding up decode |
+    | LoRA adapters | Adds a tiny amount (or $0$ once merged) | Cheap fine-tuning without updating base weights |
+    | Mixture of experts | *Increases* total weights stored | More capacity at fixed active FLOPs per token |
+    | FlashAttention | $0$ change to weight memory | Avoiding $O(n^2)$ attention score matrices on long inputs |
 
     **Why the others are tempting:**
 
-    - LoRA is about efficiency too, but of fine-tuning, not of running.
-    - MoE saves compute per token while *increasing* the memory needed.
-    - FlashAttention saves memory, but in attention's temporary scores, not in the weights.
+    - **Adding LoRA adapters:** LoRA is an efficiency method, so it sounds helpful—but it saves *training* memory (gradients and optimizer state during fine-tuning), while leaving the $14\text{ GB}$ frozen base weights just as large at inference time.
+    - **Turning it into a mixture of experts:** MoE lowers *compute* per token, which is easy to confuse with lower memory; in reality MoE *increases* total weight memory because every expert must remain loaded in RAM.
+    - **Switching to FlashAttention:** FlashAttention saves huge amounts of memory, but only the temporary $n \times n$ attention score matrices during long-context passes—it never shrinks the $14\text{ GB}$ of model weights.
 
-    > 🔙 **Refresher:** weight memory is parameters times bytes per parameter: $7 \cdot 10^{9} \cdot 0.5$ bytes $= 3.5$ GB at 4 bits.
+    **Watch out:** $3.5\text{ GB}$ of $4$-bit weights leaves only a tight budget on an $8\text{ GB}$ machine once the OS takes its share, so long conversations can still run out of RAM via the KV cache. Pairing $4$-bit weights with KV-cache compression (such as quantizing cached keys and values, or choosing a model trained with grouped-query attention) keeps longer contexts usable.

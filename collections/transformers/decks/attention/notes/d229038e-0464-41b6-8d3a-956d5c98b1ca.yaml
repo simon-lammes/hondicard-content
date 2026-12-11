@@ -4,20 +4,21 @@ content:
   front: In attention, what is the job of a token's *key*, and what is the job of its *value*?
   back: 'The key decides how much attention the token gets; the value is what it passes on'
   explanation: |-
-    **In plain words:** keys are only ever compared with queries, to set the weights. Values are only ever averaged, using those weights. A key is the label on a box, the value is what is inside.
+    **In plain words:** keys and values enter attention at two completely separate steps. Keys are compared against queries to decide *how much* attention each token receives; values are never scored—they are simply blended using those weights to decide *what* information gets passed on.
 
-    **Say it:** $\mathbf{q} \cdot \mathbf{k}_j$ is "q dot k j", the score of token $j$.
+    **Step by step** (for a single query $\mathbf{q}$ looking over tokens $1, \ldots, n$):
 
-    **Step by step**, one query $\mathbf{q} = (1, 0)$ and two tokens, without the scaling step for simplicity (rounded to two decimals):
+    1. **Keys determine the attention weights.** Attention computes the dot product $\mathbf{q} \cdot \mathbf{k}_j$ ("$\mathbf{q}$ dot $\mathbf{k}_j$") between the query and every token's key, then applies softmax across those scores to produce positive weights $a_j$ summing to $1$. The value vectors do not enter this calculation at all.
+    2. **Values supply the delivered content.** Once the weights are fixed, attention outputs the weighted average $\sum_j a_j \mathbf{v}_j$. The keys do not appear in this step—they have already finished their job.
 
-    | Change | Scores | Weights | Output |
+    **Putting it together** (one query $\mathbf{q} = (1, 0)$ and two tokens, omitting $\sqrt{d_k}$ scaling for simplicity; softmax of $(2, 0)$ gives $\frac{e^2}{e^2 + e^0} = \frac{7.389}{8.389} \approx 0.88$ and $\frac{1}{8.389} \approx 0.12$):
+
+    | Setup | Scores $(\mathbf{q} \cdot \mathbf{k}_1, \mathbf{q} \cdot \mathbf{k}_2)$ | Weights | Output |
     | --- | --- | --- | --- |
     | keys $(2, 0)$ and $(0, 2)$, values $(1, 0)$ and $(0, 1)$ | $2$, $0$ | $0.88$, $0.12$ | $(0.88, 0.12)$ |
-    | swap only the values | $2$, $0$ | $0.88$, $0.12$ | $(0.12, 0.88)$ |
-    | swap only the keys | $0$, $2$ | $0.12$, $0.88$ | $(0.12, 0.88)$ |
+    | swap **only** the values | $2$, $0$ | $0.88$, $0.12$ | $(0.12, 0.88)$ |
+    | swap **only** the keys | $0$, $2$ | $0.12$, $0.88$ | $(0.12, 0.88)$ |
 
-    Swapping values leaves the weights alone and changes what is delivered. Swapping keys moves the weights.
+    Swapping values leaves the scores and weights untouched and only changes *what* gets delivered. Swapping keys shifts *where* the weights go.
 
-    **Why it exists:** if one vector did both jobs, a token would have to be *found* by the same numbers it *hands over*. Separate keys let a token advertise "I am the subject" while passing on rich information about what the subject is.
-
-    > 🔙 **Refresher:** softmax of the scores $(2, 0)$ is $\frac{e^2}{e^2 + 1} \approx 0.88$ and $\frac{1}{e^2 + 1} \approx 0.12$.
+    **Why it exists:** if one vector did both jobs, a token would have to be *found* by the exact same numbers it *passes on*. Separate keys let a token advertise "I am the subject noun" while its value delivers rich details about what that subject means.

@@ -13,28 +13,25 @@ content:
     - text: '$10$'
       isCorrect: false
   explanation: |-
-    **In plain words:** the expected value weights each value by its probability. The big value 10
-    is rare, so it pulls the average up only a little.
+    **In plain words:** the expected value $\mathbb{E}[X]$ ("the expected value of $X$") weights every possible value by how likely it is. Because the large value $10$ occurs only $10\,\%$ of the time, it pulls the average up only slightly from the much more common $0$ and $1$.
 
-    **Say it:** $\mathbb{E}[X]$ is "the expected value of X".
+    **Starting point:**
+
+    - **Discrete expected value:** $\mathbb{E}[X] = \sum_x x\,P(X = x)$—multiply every possible value $x$ by its probability $P(X = x)$ and add the results together.
 
     **Step by step:**
 
-    | $x$ | $P(X = x)$ | $x \cdot P(X = x)$ |
-    | --- | --- | --- |
-    | 0 | 0.5 | 0 |
-    | 1 | 0.4 | 0.4 |
-    | 10 | 0.1 | 1.0 |
-    | **sum** | **1** | **1.4** |
+    1. **Check that the probabilities add up to $1$.** Confirming all outcomes are accounted for:\
+       $0.5 + 0.4 + 0.1 = 1$
+    2. **Multiply each value by its probability.** Weight every outcome by how often it occurs:\
+       $0 \cdot 0.5 = 0$, $\quad 1 \cdot 0.4 = 0.4$, $\quad 10 \cdot 0.1 = 1.0$
+    3. **Add the weighted terms to get $\mathbb{E}[X]$.** Summing the three contributions gives:\
+       $\mathbb{E}[X] = 0 + 0.4 + 1.0 = 1.4$
 
     **Why the others are tempting:**
 
-    - $\approx 3.67$ is $\frac{0 + 1 + 10}{3}$, the plain average of the values. That treats them as
-      equally likely, which they are not.
-    - $0$ is the most likely value (the argmax). The expected value is a different idea.
-    - $10$ is the largest value. It decides a lot, but only in proportion to its $0.1$.
+    - **$\approx 3.67$** is the unweighted average $\frac{0 + 1 + 10}{3} \approx 3.67$ (rounded), which treats all three values as equally likely ($\frac{1}{3}$ each) instead of weighting by their actual probabilities.
+    - **$0$** is the most likely single value ($\arg\max_x P(X = x) = 0$), not the probability-weighted average.
+    - **$10$** is the largest value—it influences the average, but only in proportion to its $0.1$ probability (contributing $1.0$, not $10$).
 
-    **Watch out:** one rare, large value can move the expected value a lot: change the 10 to 100
-    and $\mathbb{E}[X]$ jumps from $1.4$ to $10.4$, though the most likely value is still 0.
-
-    > 🔙 **Refresher:** $\mathbb{E}[X] = \sum_x x \, P(X = x)$.
+    **Watch out:** even a rare extreme value can still shift the expected value dramatically—replace $10$ with $100$ (keeping probability $0.1$) and $\mathbb{E}[X] = 0 \cdot 0.5 + 1 \cdot 0.4 + 100 \cdot 0.1 = 10.4$, even though $0$ remains the most likely value.

@@ -6,27 +6,28 @@ content:
     What is $P(\text{rain})$?
   back: '$0.4$'
   explanation: |-
-    **In plain words:** split the world into cases that cover everything without overlapping. Work
-    out the chance of rain in each case, weight it by how common the case is, and add.
+    **In plain words:** we know the probability of rain *inside* each sky condition, not across all days. Split the world into non-overlapping cases that cover every day (cloudy vs clear), use the product rule to find each case's joint share of rainy days, and add those shares together. This recipe is the *law of total probability*.
 
-    **Say it:** $P(B) = P(B \mid A)\,P(A) + P(B \mid \text{not } A)\,P(\text{not } A)$ is "P of B
-    equals P of B given A times P of A, plus P of B given not A times P of not A". This is the
-    *law of total probability*.
+    **Starting point:**
+
+    - **Complement rule:** because every day is either cloudy or clear and $P(\text{cloudy}) = 0.5$, we have $P(\text{clear}) = 1 - 0.5 = 0.5$.
+    - **Product rule:** $P(A, B) = P(B \mid A)\,P(A)$ turns a conditional probability inside a case into a joint probability across all days.
 
     **Step by step:**
 
-    | Case | Chance of the case | Chance of rain in it | Product |
+    1. **Split *rain* into mutually exclusive cases.** Every rainy day is either cloudy-and-rainy or clear-and-rainy, never both, so adding those two joint probabilities covers all rainy days:\
+       $P(\text{rain}) = P(\text{cloudy}, \text{rain}) + P(\text{clear}, \text{rain})$
+    2. **Expand each joint probability with the product rule.** Weight each case's conditional chance of rain by how common that case is—this is the law of total probability, $P(B) = P(B \mid A)\,P(A) + P(B \mid \text{not } A)\,P(\text{not } A)$:\
+       $P(\text{rain}) = P(\text{rain} \mid \text{cloudy})\,P(\text{cloudy}) + P(\text{rain} \mid \text{clear})\,P(\text{clear})$
+    3. **Compute each term and add them.** Cloudy-and-rainy days make up $0.6 \cdot 0.5 = 0.3$ of all days, and clear-and-rainy days make up $0.2 \cdot 0.5 = 0.1$:\
+       $P(\text{rain}) = (0.6 \cdot 0.5) + (0.2 \cdot 0.5) = 0.3 + 0.1 = 0.4$
+
+    | Case | Chance of the case | Chance of rain in it | Joint share |
     | --- | --- | --- | --- |
     | cloudy | $0.5$ | $0.6$ | $0.3$ |
     | clear | $0.5$ | $0.2$ | $0.1$ |
-    | **total** | | | **$0.4$** |
+    | **total** | $1.0$ | | **$0.4$** |
 
-    Each product is a joint probability, such as $P(\text{cloudy}, \text{rain}) = 0.3$, by the
-    product rule. Adding them gives the marginal.
+    **Why it exists:** data often comes broken down *per category* (rain rate per sky type, or test positive rate for sick vs healthy people). The law of total probability combines those per-category conditionals into one overall marginal probability—and supplies the denominator $P(B)$ in Bayes' rule.
 
-    **Why it exists:** we often know a probability *per case* but want it overall. It is also the
-    denominator of Bayes' rule.
-
-    **Watch out:** here the answer equals the plain average of 60 % and 20 %, but only because the
-    two cases are equally common. If 80 % of days were cloudy, it would be
-    $0.8 \cdot 0.6 + 0.2 \cdot 0.2 = 0.52$.
+    **Watch out:** $0.4$ happens to equal the plain average of $0.6$ and $0.2$ *only* because cloudy and clear days are equally common ($0.5$ each). If $80\%$ of days were cloudy and $20\%$ clear, the weighted sum would shift toward the more common case: $0.6 \cdot 0.8 + 0.2 \cdot 0.2 = 0.48 + 0.04 = 0.52$.

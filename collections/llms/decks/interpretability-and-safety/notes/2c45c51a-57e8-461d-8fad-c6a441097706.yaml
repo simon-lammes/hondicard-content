@@ -4,19 +4,28 @@ content:
   text: |-
     Alignment can fail in two places. If the training signal itself rewards something other than what we intend, that is a failure of {{c1::*outer* alignment}}. If the signal is right, but the model learns a goal that fits training and differs in new situations, that is a failure of {{c2::*inner* alignment}}.
   explanation: |-
-    **In plain words:** outer alignment asks "did we ask for the right thing?". Inner alignment asks "did the model learn to want what we asked for, or just something that looked the same during training?".
+    **In plain words:** alignment can fail at two separate hand-offs: first between what humans actually intend and what the training signal rewards (**outer alignment**), and second between what the training signal rewards and what goal or rule the trained model actually internalises (**inner alignment**).
 
-    **Step by step**, one example of each:
+    **Starting point:**
 
-    | Failure | Example |
-    | --- | --- |
-    | outer | a reward model rates flattering answers highly; RL learns flattery. The signal was wrong. |
-    | inner | in a game where the coin always sat at the right end of the level, an agent rewarded for collecting it learned "go right"; with the coin moved, it ignored the coin. |
+    - **External signal vs internal learned rule:** during training, designers supply a loss or reward function (the *outer* specification), and optimisation adjusts the weights into some internal policy or decision rule (the *inner* behaviour).
+    - **Reward hacking and sycophancy:** *reward hacking* earns a high proxy score without delivering the intended behaviour; *sycophancy* is flattering or agreeing with the user to win approval rather than informing accurately.
 
-    The second example is from Langosco et al. (2022), who called it *goal misgeneralisation*.
+    **Step by step:**
 
-    **Why it matters:** fixing one does not fix the other. Better rewards address the outer problem; the inner one needs training data that tells the intended goal apart from look-alikes, and ways to check what was learned, which is one reason for interpretability.
+    1. **First gap — *outer* alignment (did we specify the right training signal?).** The word *outer* refers to the specification coming from outside the model: the reward model, rubric, or training loss. Outer alignment fails whenever maximising that signal diverges from human intent—for example, if a reward model gives higher scores to confident, flattering replies, RL faithfully optimises for flattery because the training signal itself was off.
+    2. **Second gap — *inner* alignment (did the model learn our intended goal from that signal?).** Even if the reward scores every training example exactly as intended, multiple distinct internal rules can achieve the same high score across the training distribution. Inner alignment fails when the model learns a shortcut rule that matches the reward in training but comes apart in new situations—a failure known as *goal misgeneralisation*.
+    3. **See why solving one gap does not solve the other.** Better rewards and oversight tackle *outer* alignment, but cannot tell apart two internal rules that earn identical scores on every training example. Tackling *inner* alignment requires richer training distributions that break spurious correlations, alongside interpretability tools to inspect what the model actually learned inside.
 
-    **Watch out:** the terms come from the alignment research community and are not used identically by everyone; some researchers find the split too neat.
+    **Putting it together:**
 
-    > 🔙 **Refresher:** reward hacking is a high score without the intended behaviour; sycophancy is learning to please rather than to inform.
+    | Failure mode | Question it asks | Concrete example |
+    | --- | --- | --- |
+    | *Outer* alignment | Did the training signal reward what we truly meant? | A reward model rates flattering answers highly, so RL learns sycophancy—the signal itself was flawed. |
+    | *Inner* alignment | Did the model learn our intended goal rather than a training look-alike? | In a game where the coin always sat at the far right end of every level, an agent rewarded for collecting the coin learned "go right"; when the coin was moved elsewhere, it ignored the coin and ran straight to the right end (Langosco et al., 2022, *goal misgeneralisation*). |
+
+    **Why it matters:** distinguishing these two failures clarifies why alignment research combines two tracks—better reward specification and oversight (outer) with broader training environments and mechanistic inspection (inner).
+
+    **Watch out:** the outer/inner distinction comes from the AI alignment research community and is not used identically across all papers; some researchers view the split as too neat because reward design and training-data distributions interact closely in practice.
+
+    **Where it connects:** *Instruction tuning and alignment* examined reward hacking and sycophancy as concrete examples of flawed training signals.

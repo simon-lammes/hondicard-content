@@ -13,27 +13,28 @@ content:
     - text: '5 bits'
       isCorrect: false
   explanation: |-
-    **In plain words:** entropy is the *probability-weighted* average of the surprises.
+    **In plain words:** entropy in bits is the *probability-weighted* average of each outcome's surprise $-\log_2 p(x)$. Because all three probabilities here are exact powers of $\frac{1}{2}$, every surprise is a clean whole number.
 
-    **Say it:** $H(p) = -\sum_x p(x) \log_2 p(x)$ is "H of p equals minus the sum over x of p of x
-    times log base two of p of x".
+    **Starting point:**
+
+    - **Entropy in bits:** $H(p) = -\sum_x p(x) \log_2 p(x)$ ("minus the sum over $x$ of $p(x)$ times log base $2$ of $p(x)$").
+    - **Powers of $\frac{1}{2}$ in base $2$:** since $\frac{1}{2^k} = 2^{-k}$, we have $-\log_2(2^{-k}) = k$ bits—each halving of probability adds $1$ bit of surprise.
 
     **Step by step:**
 
-    | $p(x)$ | Surprise $-\log_2 p(x)$ | Weighted |
-    | --- | --- | --- |
-    | $0.5$ | $1$ bit | $0.5 \cdot 1 = 0.5$ |
-    | $0.25$ | $2$ bits | $0.25 \cdot 2 = 0.5$ |
-    | $0.25$ | $2$ bits | $0.25 \cdot 2 = 0.5$ |
-    | | **entropy** | **$1.5$ bits** |
+    1. **Compute each outcome's surprise in bits.** Rewrite $0.5 = \frac{1}{2} = 2^{-1}$ and $0.25 = \frac{1}{4} = 2^{-2}$:\
+       $-\log_2(0.5) = 1\text{ bit}, \quad -\log_2(0.25) = 2\text{ bits}$
+    2. **Weight each surprise by its probability.** Multiply each outcome's surprise by how often it occurs:\
+       $0.5 \cdot 1 = 0.5, \quad 0.25 \cdot 2 = 0.5, \quad 0.25 \cdot 2 = 0.5$
+    3. **Sum the weighted surprises to get the entropy.**\
+       $H(p) = 0.5 + 0.5 + 0.5 = 1.5\text{ bits}$
 
     **Why the others are tempting:**
 
-    - $1.58$ is $\log_2 3$, the entropy of the *uniform* distribution over three outcomes. That is
-      the maximum; leaning towards one outcome brings the entropy below it.
-    - $1.67$ is $\frac{1 + 2 + 2}{3}$: the plain average of the surprises, ignoring that the first
-      outcome happens twice as often as each of the others.
-    - $5$ adds up the surprises with no weights at all.
+    - **$1.58$ bits** is $\log_2 3 \approx 1.58$ (rounded to two decimals), the entropy of the *uniform* distribution $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$ over three outcomes. Uniform is the ceiling; leaning toward the first outcome brings the entropy below it.
+    - **$1.67$ bits** is $\frac{1 + 2 + 2}{3} \approx 1.67$, the *unweighted* average of the three surprises—ignoring that the less surprising first outcome happens twice as often as each of the others.
+    - **$5$ bits** is $1 + 2 + 2 = 5$, simply adding the surprises with no probability weights at all.
 
-    **Where you'll meet it again:** the same table-and-weights move computes every expectation,
-    including a model's average loss.
+    **Putting it together:** you can see the $1.5$ bits directly as yes/no questions. First ask "Is it outcome $1$?" ($1$ question). Half the time the answer is yes and you stop; the other half of the time you ask $1$ more question to separate outcomes $2$ and $3$. On average, that takes $0.5 \cdot 1 + 0.5 \cdot 2 = 1.5$ questions per draw.
+
+    **Where you'll meet it again:** the same probability-weighted sum computes every expectation, including a model's average cross-entropy loss.

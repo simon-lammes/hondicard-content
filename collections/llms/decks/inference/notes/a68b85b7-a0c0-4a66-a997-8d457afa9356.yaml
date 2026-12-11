@@ -5,27 +5,36 @@ content:
   front: If the logits are the log-probabilities, $z_i = \log p_i$, what does softmax with temperature $T$ do to each probability $p_i$?
   back: 'It raises it to the power $1/T$ and renormalises: $p_i^{1/T} / \sum_j p_j^{1/T}$'
   explanation: |-
-    **In plain words:** dividing a log by $T$ is taking a power: $\frac{\log p}{T} = \log p^{1/T}$. So temperature 0.5 squares every probability, and temperature 2 takes square roots, before everything is rescaled to add up to 1. Here $\log$ is the natural log.
+    **In plain words:** dividing a log by $T$ is the same as taking a $1/T$ power before exponentiating—so when the exponential in softmax undoes the log, each probability $p_i$ comes out raised to the power $1/T$, and softmax rescales those powers to add up to $1$. Setting $T = 0.5$ literally squares every probability; setting $T = 2$ takes square roots.
 
-    **Say it:** $p_i^{1/T}$ is "p i to the power one over T".
+    **Starting point:**
 
-    **Step by step**, why:
+    - **Natural logarithm ($\log$):** here $\log$ is the natural logarithm (base $e$), the exact inverse of $e^x$, so $e^{\log x} = x$ for every $x > 0$.
+    - **Stacked-exponent rule:** multiplying in the exponent turns into raising a power to a power: $e^{a \cdot b} = (e^a)^b$ (just as $10^{2 \cdot 3} = (10^2)^3$).
+    - **Softmax with temperature $T > 0$:** divides every logit $z_i$ by $T$, exponentiates, and divides by the sum across all tokens: $\dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$.
 
-    1. $e^{z_i / T} = e^{(\log p_i) / T} = \left(e^{\log p_i}\right)^{1/T} = p_i^{1/T}$.
-    2. Softmax divides by the sum of these, so the result is $p_i^{1/T} / \sum_j p_j^{1/T}$.
+    **Step by step:**
 
-    With $0.50, 0.20, 0.15, 0.10, 0.05$ at $T = 0.5$, rounded to three decimals:
+    1. **Substitute $z_i = \log p_i$ into the numerator $e^{z_i / T}$.** Rewriting division by $T$ as multiplication by $1/T$ separates the two factors in the exponent:\
+       $e^{z_i / T} = e^{(\log p_i) / T} = e^{(\log p_i) \cdot (1/T)}$
+    2. **Turn the product in the exponent into a stacked power.** Applying $e^{a \cdot b} = (e^a)^b$ isolates $e^{\log p_i}$ inside the parentheses:\
+       $e^{(\log p_i) \cdot (1/T)} = \left(e^{\log p_i}\right)^{1/T}$
+    3. **Cancel $e$ and $\log$.** Because $e^{\log p_i} = p_i$, the unnormalised weight becomes $p_i$ raised to the power $1/T$:\
+       $\left(e^{\log p_i}\right)^{1/T} = p_i^{1/T}$
+    4. **Normalise across the vocabulary.** Dividing by the sum of all tokens' unnormalised weights restores a distribution that sums to $1$:\
+       $\dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}} = \dfrac{p_i^{1/T}}{\sum_j p_j^{1/T}}$
+    5. **See why this holds for *any* raw logits, not just $z_i = \log p_i$.** At $T = 1$, $p_i = e^{z_i} / Z$ where $Z = \sum_k e^{z_k}$, so taking $\log$ gives $\log p_i = z_i - \log Z$. Because every token's raw logit $z_i$ differs from $\log p_i$ by the exact same constant $\log Z$—and adding a constant to all logits cancels out of softmax—temperature *always* acts by raising the $T = 1$ probabilities to $1/T$ and renormalising.
 
-    | Token | $p$ | $p^2$ | Renormalised, divided by $0.325$ |
+    **Putting it together** ($p = (0.50, 0.20, 0.15, 0.10, 0.05)$ at $T = 0.5$, where $1/T = 2$ squares every probability, rounded to three decimals):
+
+    | Token | $p_i$ | $p_i^2$ | Renormalised (divided by $0.325$) |
     | --- | --- | --- | --- |
-    | *mat* | $0.50$ | $0.25$ | $0.769$ |
-    | *floor* | $0.20$ | $0.04$ | $0.123$ |
+    | *mat* | $0.50$ | $0.2500$ | $0.769$ |
+    | *floor* | $0.20$ | $0.0400$ | $0.123$ |
     | *sofa* | $0.15$ | $0.0225$ | $0.069$ |
-    | *roof* | $0.10$ | $0.01$ | $0.031$ |
+    | *roof* | $0.10$ | $0.0100$ | $0.031$ |
     | *moon* | $0.05$ | $0.0025$ | $0.008$ |
 
-    Squaring hurts small numbers most: *moon* drops to a sixth of its share, *mat* gains half again.
+    Squaring punishes small probabilities far more harshly than large ones: *moon* falls from $0.050$ to $0.008$ (less than a sixth of its share), while *mat* climbs from $0.500$ to $0.769$. Conversely, $T = 2$ takes square roots ($1/T = \frac{1}{2}$), lifting small probabilities much more than large ones and flattening the distribution.
 
-    **Why it matters:** any logits work, because softmax ignores a shift, and $z_i$ and $\log p_i$ differ by the same constant for every token. So temperature always acts like a power on the model's own probabilities.
-
-    > 🔙 **Refresher:** $\log(a^n) = n \log a$, and $e^{\log x} = x$.
+    **Why it matters:** viewing temperature as $p_i^{1/T}$ gives instant intuition for every extreme—as $T \to 0$, $1/T \to \infty$ crushes every runner-up to $0$ (greedy decoding), and as $T \to \infty$, $1/T \to 0$ turns every non-zero $p_i^0$ into $1$ (a uniform distribution).

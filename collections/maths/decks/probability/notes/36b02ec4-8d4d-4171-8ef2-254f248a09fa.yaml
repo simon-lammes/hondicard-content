@@ -3,29 +3,29 @@ type: cloze
 content:
   text: 'The chain rule of probability: $P(a, b, c) =$ {{c1::$P(a)\,P(b \mid a)\,P(c \mid a, b)$}}.'
   explanation: |-
-    **In plain words:** the chance of a whole sequence is the chance of the first item, times the
-    chance of the second *given the first*, times the chance of the third *given the first two*,
-    and so on.
+    **In plain words:** the joint probability of an entire sequence splits into one factor per item: the chance of the first item, times the chance of the second *given the first*, times the chance of the third *given the first two*, and so on. It is an exact identity—no assumption of independence is needed.
 
-    **Say it:** "P of a, b, c equals P of a, times P of b given a, times P of c given a and b".
+    **Starting point:**
 
-    **Step by step**, it is the product rule $P(X, Y) = P(X)\,P(Y \mid X)$ used twice:
+    - **Product rule:** for any two events $X$ and $Y$, $P(X, Y) = P(X)\,P(Y \mid X)$ ("the probability of $X$ and $Y$ equals $P(X)$ times $P(Y\text{ given }X)$"). Importantly, $X$ itself can be a combined event such as "$a$ and $b$."
 
-    1. Treat "$a, b$" as one event: $P(a, b, c) = P(a, b)\,P(c \mid a, b)$.
-    2. Split $P(a, b)$ again: $P(a, b) = P(a)\,P(b \mid a)$.
-    3. Put them together: $P(a, b, c) = P(a)\,P(b \mid a)\,P(c \mid a, b)$.
+    **Step by step:**
 
-    For a sequence of any length $T$:
-    $P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$.
+    1. **Group "$a, b$" as one compound event and apply the product rule.** Treat $X = (a, b)$ and $Y = c$ to peel off $c$ conditioned on both earlier events:\
+       $P(a, b, c) = P(a, b)\,P(c \mid a, b)$
+    2. **Split $P(a, b)$ using the product rule a second time.** Break the two-event prefix into $a$, followed by $b$ given $a$:\
+       $P(a, b) = P(a)\,P(b \mid a)$
+    3. **Substitute step 2 into step 1.** Combining both splits gives the three-item chain rule:\
+       $P(a, b, c) = P(a)\,P(b \mid a)\,P(c \mid a, b)$
+    4. **Extend to any length $T$.** Repeating this peel-off step from the end all the way back to the start produces the general product:\
+       $P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$
 
-    **Reading the formula:**
+    **Reading the formula** ($P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$):
 
-    - $x_t$: the item at position $t$, for a text the $t$-th token.
-    - $x_{<t}$: "x before t", every item before position $t$ (nothing at all for $t = 1$).
-    - $\prod_{t=1}^{T}$: multiply the factors for $t = 1$ to $T$.
+    - **$x_t$:** the item at position $t$ (in a text, the $t$-th token).
+    - **$x_{<t}$** (read "$x$ before $t$"): every item before position $t$, namely $x_1, \dots, x_{t-1}$ (for $t = 1$, there is nothing before it, so the first factor is simply $P(x_1)$).
+    - **$\prod_{t=1}^{T}$** (capital Greek *pi*, for "product"): multiply all factors together as $t$ runs from $1$ to $T$.
 
-    **Why it exists:** it is always true, with no assumption of independence, and it turns one
-    impossible-looking probability into many small ones.
+    **Why it exists:** assigning one probability directly to a whole 50-word sentence is hopeless because there are astronomically many possible sentences. The chain rule breaks that impossible joint probability into a product of manageable next-item conditional probabilities, with zero approximations.
 
-    **Where you'll meet it again:** this *is* how a language model scores a sentence: one
-    next-token probability per position, multiplied together (in practice: their logs added).
+    **Where you'll meet it again:** this *is* how a language model scores a sentence—one conditional next-token probability per position, multiplied across the text (in practice, taking natural logarithms and adding them instead to avoid floating-point underflow).

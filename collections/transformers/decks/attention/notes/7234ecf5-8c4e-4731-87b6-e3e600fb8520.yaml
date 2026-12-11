@@ -5,25 +5,34 @@ content:
     Two vectors each hold $d_k$ random numbers, every number drawn with mean 0 and standard deviation 1. How large is their dot product typically, for $d_k = 64$?
   back: 'About $8$, in either direction'
   explanation: |-
-    **In plain words:** a dot product adds up $d_k$ products. Each one is randomly positive or negative, so they partly cancel, but the total still spreads wider the more terms there are: its standard deviation is $\sqrt{d_k}$.
+    **In plain words:** a dot product adds up $d_k$ random products $a_i b_i$. Because each product is randomly positive or negative around $0$, the terms partly cancel instead of growing like $d_k$—just like a random walk—so the total's typical size (its standard deviation) grows as $\sqrt{d_k}$. For $d_k = 64$, that is $\sqrt{64} = 8$.
 
-    **Say it:** $\sqrt{d_k}$ is "the square root of d k". $\sqrt{64} = 8$ is "the square root of sixty-four is eight".
+    **Starting point:**
 
-    **Step by step**, why $\sqrt{d_k}$:
+    - **Variance and standard deviation:** variance measures average squared distance from the mean, $\mathrm{Var}(X) = \mathbb{E}[(X - \mu)^2]$. When the mean is $\mu = 0$, this simplifies to $\mathrm{Var}(X) = \mathbb{E}[X^2]$. The **standard deviation** is $\sqrt{\mathrm{Var}(X)}$, giving a typical distance from $0$ in the original units.
+    - **Rules for independent random variables:** if $X$ and $Y$ are independent, expectations multiply ($\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$) and variances add ($\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$).
 
-    1. Each product $a_i b_i$ of two independent numbers with mean 0 and variance 1 also has mean 0 and variance 1.
-    2. For independent terms, variances add: the sum of $d_k$ products has variance $d_k$.
-    3. The standard deviation is the square root of the variance: $\sqrt{d_k}$.
+    **Step by step:**
 
-    Measured in one simulation of 20,000 random pairs per row, rounded:
+    1. **Find the mean of one product term $a_i b_i$.** Because $a_i$ and $b_i$ are independent with mean $0$, their product is also centred at $0$:\
+       $\mathbb{E}[a_i b_i] = \mathbb{E}[a_i]\,\mathbb{E}[b_i] = 0 \cdot 0 = 0$
+    2. **Find the variance of one product term $a_i b_i$.** With mean $0$, its variance is $\mathbb{E}[(a_i b_i)^2] = \mathbb{E}[a_i^2 b_i^2]$. By independence, $a_i^2$ and $b_i^2$ factor, and each has expectation $\mathrm{Var} = 1^2 = 1$:\
+       $\mathrm{Var}(a_i b_i) = \mathbb{E}[a_i^2]\,\mathbb{E}[b_i^2] = 1 \cdot 1 = 1$
+    3. **Sum the variances across all $d_k$ terms.** The dot product $\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{d_k} a_i b_i$ adds $d_k$ independent terms of variance $1$, so their variances add up:\
+       $\mathrm{Var}(\mathbf{a} \cdot \mathbf{b}) = \underbrace{1 + 1 + \cdots + 1}_{d_k \text{ terms}} = d_k$
+    4. **Take the square root to get the standard deviation, then plug in $d_k = 64$.** Converting variance back to the original units gives:\
+       $\mathrm{SD}(\mathbf{a} \cdot \mathbf{b}) = \sqrt{d_k} = \sqrt{64} = 8$
 
-    | $d_k$ | $\sqrt{d_k}$ | Measured standard deviation |
+    **Putting it together** (exact theoretical spread across head sizes, rounded to two decimals where needed):
+
+    | Head size $d_k$ | Variance $d_k$ | Standard deviation $\sqrt{d_k}$ |
     | --- | --- | --- |
-    | $2$ | $1.41$ | $1.42$ |
-    | $16$ | $4$ | $4.01$ |
-    | $64$ | $8$ | $8.06$ |
-    | $512$ | $22.63$ | $22.54$ |
+    | $2$ | $2$ | $1.41$ |
+    | $16$ | $16$ | $4$ |
+    | $64$ | $64$ | $8$ |
+    | $256$ | $256$ | $16$ |
+    | $512$ | $512$ | $22.63$ |
 
-    **Why it matters:** this is the argument the original transformer paper gives for dividing scores by $\sqrt{d_k}$: it brings the spread back to about 1, whatever $d_k$ is. Another note of this deck shows what spreads of 8 would do to a softmax.
+    For concrete intuition, suppose every coordinate is a fair coin flip in $\{-1, +1\}$ (mean $0$, variance $1$). Every product $a_i b_i$ is then also $\pm 1$, so the dot product is literally a $d_k$-step random walk whose typical distance from $0$ is $\sqrt{d_k}$.
 
-    > 🔙 **Refresher:** the standard deviation is the square root of the variance, a typical distance from the mean. About 68 % of a normal distribution lies within one standard deviation of its mean.
+    **Why it matters:** this is the exact reason *Attention Is All You Need* divides raw scores by $\sqrt{d_k}$—dividing a score of standard deviation $\sqrt{d_k}$ by $\sqrt{d_k}$ brings the spread back to $1$ for every head size, preventing softmax from saturating (shown in another note of this deck).

@@ -22,24 +22,24 @@ content:
     - text: Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`
       isCorrect: false
   explanation: |-
-    **In plain words:** `@` is matrix multiplication, and it obeys the shape rule: inner sizes must
-    match, outer sizes give the result. `.T` is the transpose.
+    **In plain words:** in NumPy, `@` performs matrix multiplication and `.T` takes the transpose. Matrix multiplication strictly enforces the inner-size rule—transposing `W` makes the shared `768` dimension line up in the middle, whereas leaving `.T` off causes a shape mismatch error.
+
+    **Starting point:**
+
+    - **NumPy operators:** `A @ B` multiplies matrices $A$ and $B$; `W.T` is the transpose $W^\top$ ("$W$ transpose"), which swaps rows and columns (turning `(3072, 768)` into `(768, 3072)`).
+    - **Shape rule:** $(m \times n)(n \times p) = (m \times p)$—the two inner sizes must match, and the outer sizes give the output shape.
 
     **Step by step:**
 
-    | Line | Shapes | Inner sizes | Result |
-    | --- | --- | --- | --- |
-    | 1 | `(32, 768) @ (768, 3072)` | $768 = 768$ | `(32, 3072)` |
-    | 2 | `(32, 768) @ (3072, 768)` | $768 \neq 3072$ | `ValueError` |
+    1. **Evaluate line 1 (`X @ W.T`).** `X` has shape `(32, 768)` and `W.T` flips `(3072, 768)` to `(768, 3072)`. The inner sizes are both $768$, so every input row dots cleanly with every transposed weight column, giving shape `(32, 3072)`:\
+       $(32 \times 768)(768 \times 3{,}072) = (32 \times 3{,}072)$
+    2. **Evaluate line 2 (`X @ W`).** Without `.T`, `W` stays `(3072, 768)`. Lining up the shapes puts $768$ beside $3{,}072$—the inner sizes do not match, so NumPy raises a `ValueError`:\
+       $(32 \times 768)(3{,}072 \times 768) \text{ is undefined because } 768 \neq 3{,}072$
 
     **Why the others are tempting:**
 
-    - "Both work" assumes NumPy will turn $W$ around for you. It does not: shapes must line up
-      exactly as written.
-    - `(3072, 32)` is the shape of `W @ X.T`, the same numbers arranged with outputs as rows.
-    - `(32, 768)` would mean the layer kept the input size; this layer turns 768 numbers into 3,072.
+    - **Both print `(32, 3072)`:** assumes NumPy sees the shared `768` axis and flips `W` automatically. NumPy never guesses—shapes must match strictly in the order written.
+    - **Line 1 prints `(3072, 32)`, line 2 raises an error:** reverses the two outer dimensions. `(3072, 32)` is the shape of `W @ X.T` (`(3072, 768) @ (768, 32)`), which holds the same numbers transposed (outputs as rows instead of columns).
+    - **Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`:** assumes that because `X` and `W` both end in `768`, `X @ W` somehow keeps `X`'s shape `(32, 768)`. For `@`, matching the *last* axes of both matrices does not work—the second axis of the left matrix must match the *first* axis of the right matrix.
 
-    **Where you'll meet it again:** a shape error like line 2 is one of the most common bugs when you
-    build a model. Writing every shape in a comment, as above, is the cure.
-
-    > 🔙 **Refresher:** $(m \times n)(n \times p) = (m \times p)$.
+    **Where you'll meet it again:** shape errors like line 2 are one of the most common bugs when building neural networks. Writing the shape in a comment next to every matrix—as in the snippet above—catches them before you even run the code.

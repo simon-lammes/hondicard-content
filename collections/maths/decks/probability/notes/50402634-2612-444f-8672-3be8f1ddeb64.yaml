@@ -12,29 +12,29 @@ content:
     What is $P(\text{rain})$?
   back: '$0.4$'
   explanation: |-
-    **In plain words:** to get the chance of rain whatever the sky does, add up every cell in which
-    it rains. This is called a *marginal probability*, because people used to write these sums in
-    the margins of the table.
+    **In plain words:** we want the overall chance of *rain* regardless of what the sky looks like. Because every rainy day is either cloudy or clear—never both—we add every cell in the *rain* column. This is called a *marginal probability* (historically written in the table's margins), and collapsing away an unwanted variable by summing over all its values is called *marginalizing it out*.
 
-    **Say it:** $P(\text{rain}) = \sum_{s} P(s, \text{rain})$ is "P of rain is the sum over s of P of
-    s and rain".
+    **Starting point:**
+
+    - **Joint table cells** give "both" probabilities $P(\text{sky}, \text{rain status})$: each cell is one mutually exclusive combination of row and column, and all four cells sum to $1$.
+    - **Disjoint "or" adds:** when two cases cannot happen on the same day, the probability of one *or* the other is the sum of their probabilities.
 
     **Step by step:**
 
-    1. It rains in two cells: cloudy and rainy, clear and rainy.
-    2. $P(\text{rain}) = P(\text{cloudy}, \text{rain}) + P(\text{clear}, \text{rain})$.
-    3. $= 0.3 + 0.1 = 0.4$.
+    1. **Identify every cell where *rain* occurs.** Looking down the *rain* column, there are two non-overlapping ways a rainy day can happen: cloudy with rain, or clear with rain.
+    2. **Sum their joint probabilities.** Because those two cells exclude each other and cover every possible rainy day, adding them gives the marginal probability $P(\text{rain})$:\
+       $P(\text{rain}) = P(\text{cloudy}, \text{rain}) + P(\text{clear}, \text{rain})$
+    3. **Substitute the numbers from the table.** Plug in $0.3$ and $0.1$:\
+       $P(\text{rain}) = 0.3 + 0.1 = 0.4$
 
-    Likewise each row gives $P(\text{cloudy}) = 0.3 + 0.2 = 0.5$.
+    In general, summing over every sky value $s$ is written $P(\text{rain}) = \sum_{s} P(s, \text{rain})$ ("the sum over $s$ of the probability of $s$ and rain"). Summing along a row works the same way: $P(\text{cloudy}) = 0.3 + 0.2 = 0.5$.
 
-    **Reading the formula:**
+    **Reading the formula** ($P(\text{rain}) = \sum_{s} P(s, \text{rain})$):
 
-    - $s$: the sky, which runs over "cloudy" and "clear".
-    - $\sum_{s}$: add up the expression for every value of $s$.
-    - $P(s, \text{rain})$: the joint probability of that sky and rain.
+    - **$s$:** the sky variable, stepping through every value it can take ("cloudy" and "clear").
+    - **$\sum_{s}$:** add up the expression to the right for each possible value of $s$.
+    - **$P(s, \text{rain})$:** the joint probability of that particular sky state and rain happening together.
 
-    **Why it exists:** it lets you forget a variable you do not care about, by adding over all its
-    values. Adding is allowed because the cells exclude each other.
+    **Why it exists:** marginalization lets you drop variables you do not care about—extracting a single variable's probability from a larger joint distribution over many variables.
 
-    **Where you'll meet it again:** the probability that a text *starts* with "The", whatever
-    follows, is a marginal: the sum over every possible continuation.
+    **Where you'll meet it again:** the probability that a generated text *starts* with "The", regardless of what follows, is a marginal probability—the sum of $P(\text{The}, \text{continuation})$ over every possible continuation.

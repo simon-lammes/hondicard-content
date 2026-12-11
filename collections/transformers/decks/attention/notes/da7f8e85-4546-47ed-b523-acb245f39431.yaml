@@ -34,23 +34,23 @@ content:
     - text: 'Leaving out `- scores.max(...)` would change the weights mathematically'
       isCorrect: false
   explanation: |-
-    **In plain words:** the function is $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ with a causal mask, written with shapes. Reading it line by line answers every option.
+    **In plain words:** this NumPy function implements causal scaled dot-product attention, $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$. Tracing tensor shapes line by line confirms `out` has shape `(10, 64)`, and tracing row $0$ through the causal mask confirms its weights are `[1, 0, ..., 0]`.
 
-    **Say it:** $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ is "softmax of Q K transpose over root d k, times V". `K.T` is "K transpose".
+    **Reading the code** (with `seq = 10`, `d_model = 768`, and `d_k = 64`):
 
-    **Reading the code:**
+    - `Q = X @ W_q` (and likewise `K`, `V`): `(10, 768) @ (768, 64)` produces `(10, 64)`—one $64$-number vector per token.
+    - `scores = Q @ K.T / np.sqrt(Q.shape[-1])`: `(10, 64) @ (64, 10)` computes the `(10, 10)` pairwise scores (`K.T` is $K^\top$), scaled by $\sqrt{64} = 8$.
+    - `future = np.triu(..., k=1)` and `np.where(future, -np.inf, scores)`: flags every entry strictly above the main diagonal ($j > i$) as `True` and sets its score to $-\infty$.
+    - `weights = np.exp(scores - scores.max(axis=-1, keepdims=True))` then `/ weights.sum(axis=-1, keepdims=True)`: numerically stable row-wise softmax along the last axis (`axis=-1`), so every *row* sums to $1$.
+    - `return weights @ V`: `(10, 10) @ (10, 64)` returns **`(10, 64)`**—confirming the first true statement.
 
-    - `X @ W_q`: `(10, 768) @ (768, 64)` gives `(10, 64)`; the same for `K` and `V`.
-    - `Q @ K.T`: `(10, 64) @ (64, 10)` gives the `(10, 10)` scores, divided by $\sqrt{64} = 8$.
-    - `np.triu(..., k=1)` is `True` above the diagonal; `np.where` puts $-\infty$ there.
-    - The two `weights` lines are a softmax along the last axis, so each *row* adds up to 1.
-    - `weights @ V`: `(10, 10) @ (10, 64)` gives `(10, 64)`.
+    **Step by step** (verifying row $0$ of `weights`):
 
-    **Step by step**, row 0: every score but the first is $-\infty$. After subtracting the row's maximum, $e^{0} = 1$ and $e^{-\infty} = 0$, so the row is exactly $(1, 0, \ldots, 0)$, and the first output is exactly the first value.
+    1. **Apply the causal mask to row $0$.** Every column $j > 0$ lies above the diagonal, so row $0$ of `scores` becomes $(s_{00}, -\infty, \ldots, -\infty)$.
+    2. **Subtract the row maximum and exponentiate.** Row $0$'s maximum is $s_{00}$, shifting the row to $(0, -\infty, \ldots, -\infty)$, whose exponentials are $(e^0, e^{-\infty}, \ldots, e^{-\infty}) = (1, 0, \ldots, 0)$.
+    3. **Divide by the row sum.** Dividing by the sum $1$ leaves row $0$ of `weights` as exactly **`(1, 0, ..., 0)`** (so row $0$'s output is simply $\mathbf{v}_0$)—confirming the second true statement.
 
     **Why the others are tempting:**
 
-    - Columns: softmax normalises over the keys a token looks at, not over the tokens looking at a key. A column can add up to anything.
-    - Subtracting the maximum is the shift that softmax ignores. It only keeps `np.exp` from overflowing.
-
-    > 🔙 **Refresher:** adding the same number to every logit leaves softmax unchanged.
+    - **Every column of `weights` adds up to 1:** `axis=-1` normalises across each *row* (all keys that one token looks at), not down a *column* (all tokens looking at one key). For instance, column $0$ has `1` in row $0$ plus positive weights from rows $1$–$9$, so its column sum exceeds $1$.
+    - **Leaving out `- scores.max(...)` would change the weights mathematically:** subtracting any row constant $M$ factors out of every exponential via $e^{z_j - M} = e^{-M} e^{z_j}$ and cancels cleanly between numerator and denominator: $\dfrac{e^{-M} e^{z_j}}{e^{-M}\sum_m e^{z_m}} = \dfrac{e^{z_j}}{\sum_m e^{z_m}}$. Subtracting the row maximum never changes the exact mathematical weights—it is purely a numerical trick so `np.exp` never overflows to `inf` on large scores.

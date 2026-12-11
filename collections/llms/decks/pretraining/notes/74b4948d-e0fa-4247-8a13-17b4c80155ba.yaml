@@ -5,16 +5,19 @@ content:
     A model with 1 billion parameters is trained on 20 billion tokens. Your hardware sustains $4 \times 10^{14}$ FLOP/s in practice. About how long does training take?
   back: 'About 83 hours'
   explanation: |-
-    **In plain words:** first the total work with $C \approx 6ND$, then divide by the speed.
-
-    **Say it:** $4 \times 10^{14}$ is "four times ten to the fourteen"; FLOP/s is "flop per second".
+    **In plain words:** estimating training time is a two-step bridge: first compute the total arithmetic work in FLOP using $C \approx 6ND$, then divide that total work by the sustained hardware speed in FLOP/s ("flop per second") to get seconds, and convert seconds to hours.
 
     **Step by step:**
 
-    1. Compute: $C \approx 6 \cdot 10^{9} \cdot 2 \cdot 10^{10} = 1.2 \cdot 10^{20}$ FLOP.
-    2. Time in seconds: $\dfrac{1.2 \cdot 10^{20}}{4 \cdot 10^{14}} = 3 \cdot 10^{5}$ s.
-    3. In hours: $\dfrac{300{,}000}{3{,}600} \approx 83$ hours, about three and a half days.
+    1. **Write $N$ and $D$ in scientific notation.** One billion is $10^{9}$, so:\
+       $N = 10^{9}\text{ parameters} \quad \text{and} \quad D = 20 \cdot 10^{9} = 2 \cdot 10^{10}\text{ tokens}$
+    2. **Compute total training FLOP with $C \approx 6ND$.** Multiply the leading numbers ($6 \cdot 1 \cdot 2 = 12$) and add the exponents ($9 + 10 = 19$), then rewrite $12 \cdot 10^{19}$ as $1.2 \cdot 10^{20}$:\
+       $C \approx 6 \cdot 10^{9} \cdot (2 \cdot 10^{10}) = 12 \cdot 10^{19} = 1.2 \cdot 10^{20}\text{ FLOP}$
+    3. **Divide total FLOP by sustained FLOP/s to get seconds.** Divide the leading numbers ($\frac{1.2}{4} = 0.3$) and subtract the exponents ($20 - 14 = 6$):\
+       $t = \dfrac{1.2 \cdot 10^{20}\text{ FLOP}}{4 \cdot 10^{14}\text{ FLOP/s}} = 0.3 \cdot 10^{6}\text{ s} = 3 \cdot 10^{5}\text{ s} = 300{,}000\text{ s}$
+    4. **Convert seconds into hours.** Divide by $3{,}600$ seconds per hour:\
+       $\dfrac{300{,}000}{3{,}600} \approx 83.33\text{ hours}$ (rounded), about three and a half days ($3.47$ days).
 
-    **Why it matters:** this is how teams plan a run before starting it, and how a budget in money becomes a budget in FLOP.
+    **Why it matters:** this calculation is how teams plan a run before launching it, turning a cluster rental budget (dollars per accelerator-hour) into a compute budget in FLOP.
 
-    **Watch out:** the "in practice" speed is the hard part. Hardware rarely sustains its advertised peak: waiting for memory and for other machines costs time. The share of the peak a run really achieves is called its *utilisation*, and well below half is common. Use the advertised peak and your estimate comes out far too short.
+    **Watch out:** notice the prompt specifies sustained speed *in practice*. Hardware almost never achieves its advertised peak FLOP/s because chips spend time waiting on memory transfers and syncing gradients across machines. The fraction of peak speed a run truly sustains is called its **utilisation** (often well below $50\,\%$); plugging in advertised peak speed makes your duration estimate far too short.

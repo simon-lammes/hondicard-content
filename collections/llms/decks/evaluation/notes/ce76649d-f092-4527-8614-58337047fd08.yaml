@@ -5,9 +5,15 @@ content:
     Two teams run the same model on the same benchmark and report different scores. Besides chance, what is the most common reason?
   back: 'They prompted and scored it differently'
   explanation: |-
-    **In plain words:** a benchmark is questions plus rules: how the question is put to the model, and how its reply is turned into right or wrong. Change the rules, and the same model gets a different number.
+    **In plain words:** a benchmark score never measures a model in isolation—it measures the entire *evaluation harness*: how each question is wrapped into a prompt, how the model produces or selects an answer, and how the raw text is parsed into right or wrong. Change any of those rules and the exact same weights yield a different number.
 
-    **Step by step**, one question, *Capital of Australia?*, with the expected answer *Canberra*, and three replies under three scoring rules:
+    **Where score differences creep in:**
+
+    - **Prompt formatting and examples:** changing the question wording, including or omitting worked examples before the question, or reordering multiple-choice options shifts the next-token probabilities the model outputs.
+    - **How the answer is elicited:** on multiple-choice tasks, one harness might let the model generate free text and extract a letter, while another compares the probabilities the model assigns to each option text directly—those two protocols routinely differ by several points on the same model.
+    - **Answer extraction and grading rule:** strict exact-match grading penalises harmless differences like capitalisation, trailing punctuation, or a surrounding sentence, whereas looser rules forgive them—and can accidentally accept wrong answers too.
+
+    **Putting it together** (one question, *Capital of Australia?*, with expected answer *Canberra*, graded under three rules):
 
     | Reply | Exact match | Case- and punctuation-insensitive | Contains the answer |
     | --- | --- | --- | --- |
@@ -15,8 +21,10 @@ content:
     | `canberra.` | wrong | right | right |
     | `It's Canberra, not Sydney.` | wrong | wrong | right |
 
-    The prompt matters too: the number of worked examples shown, the wording, the order of the options, and whether the model reads off a letter or writes a free answer all move scores.
+    The exact same three replies score $1/3$, $2/3$, or $3/3$ purely by changing the scoring script.
 
-    **Why it matters:** a few points of difference between two models may be nothing more than different settings. Comparisons are fair only when everything but the model is held fixed, which is why labs publish their evaluation settings and shared evaluation tools exist.
+    **Why it matters:** a gap of a few percentage points between two published scores may reflect different evaluation harnesses rather than a stronger model. Comparisons are fair only when everything except the model is held fixed—which is why labs publish their harness settings and use shared evaluation suites.
 
-    **Watch out:** a looser rule is not automatically fairer. "Contains the answer" would also mark *Sydney or Canberra* as right.
+    **Watch out:** a looser rule is not automatically fairer. "Contains the answer" would also mark `Sydney or Canberra` (or even `Not Canberra`) as correct.
+
+    **Where you'll meet it again:** *Prompting and in-context learning* explores why small changes to wording, worked examples, and output formatting alter an LLM's behaviour so strongly.

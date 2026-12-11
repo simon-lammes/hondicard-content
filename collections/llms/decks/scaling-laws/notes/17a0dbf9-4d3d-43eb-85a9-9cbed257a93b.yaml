@@ -4,21 +4,31 @@ content:
   front: Roughly how many FLOP does a model with $N$ parameters need to generate one token, and what is that for $N = 8$ billion and for $N = 70$ billion?
   back: '$2N$: about $1.6 \times 10^{10}$ and $1.4 \times 10^{11}$'
   explanation: |-
-    **In plain words:** generating a token is one forward pass. In a forward pass each parameter does one multiplication and one addition per token, so 2 FLOP per parameter. Training's $6N$ per token has the backward pass on top.
+    **In plain words:** generating a token runs only a forward pass through the network—no backward pass and no weight updates. Because each of the $N$ weights participates in roughly one multiplication and one addition per token inside the matrix multiplications, a forward pass costs about **$2N$ FLOP** per generated token.
 
-    **Say it:** $2N$ is "two N"; $1.6 \times 10^{10}$ is "one point six times ten to the ten".
+    **Starting point:**
+
+    - **Why $2$ FLOP per parameter in a forward pass:** in a linear layer $W\mathbf{x}$, each weight $w$ multiplies an activation $x$ ($1$ FLOP) and adds $wx$ into an output sum ($1$ FLOP), giving $2$ FLOP per weight per token. Training's familiar $6N$ per token adds roughly $4N$ on top for the backward pass ($2N$ for input gradients and $2N$ for weight gradients); generation skips the backward pass altogether.
 
     **Step by step:**
 
-    | Model | $N$ | $2N$ per token |
+    1. **Compute per-token FLOP for $N = 8$ billion ($8 \times 10^9$).** Multiply by $2$:\
+       $2N = 2 \times (8 \times 10^9) = 16 \times 10^9 = 1.6 \times 10^{10}\text{ FLOP per token}$
+    2. **Compute per-token FLOP for $N = 70$ billion ($7 \times 10^{10}$).** Multiply by $2$:\
+       $2N = 2 \times (7 \times 10^{10}) = 14 \times 10^{10} = 1.4 \times 10^{11}\text{ FLOP per token}$
+    3. **Compare the two running costs.** Divide the larger model's cost by the smaller model's cost (the factor of $2$ cancels):\
+       $\dfrac{70 \times 10^9}{8 \times 10^9} = 8.75$\
+       The $70$-billion model requires $8.75$ times as much compute for every single token it generates.
+
+    **Putting it together:**
+
+    | Model size | Parameters $N$ | Generation compute ($2N$ per token) |
     | --- | --- | --- |
-    | 8 billion | $8 \cdot 10^{9}$ | $1.6 \cdot 10^{10}$ |
-    | 70 billion | $7 \cdot 10^{10}$ | $1.4 \cdot 10^{11}$ |
+    | $8$ billion | $8 \times 10^9$ | $1.6 \times 10^{10}$ FLOP |
+    | $70$ billion | $7 \times 10^{10}$ | $1.4 \times 10^{11}$ FLOP |
 
-    The larger model costs $70 / 8 \approx 8.75$ times as much for every token it ever generates.
+    **Why it matters:** this per-token cost $2N$ is the ongoing serving bill that training-only compute-optimal rules ignore—and the economic reason labs overtrain compact models so they stay cheap to run in production.
 
-    **Why it matters:** this is the running cost that compute-optimal training ignores, and the reason small, long-trained models are popular.
+    **Watch out:** arithmetic FLOP are not the only bottleneck at generation time. Generating one token at a time is often limited by **memory bandwidth**—the time spent loading all $N$ weights from GPU memory on every generated token (*Inference and sampling* covers this in detail). That memory traffic also grows linearly with $N$, reinforcing the advantage of smaller models.
 
-    **Watch out:** FLOP are not the whole running cost. When generating one token at a time, reading the weights from memory is often the real bottleneck, which *Inference and sampling* explains. That too grows with $N$.
-
-    **Where you'll meet it again:** *Making LLMs efficient* cuts this cost further with quantization and mixtures of experts.
+    **Where you'll meet it again:** *Making LLMs efficient* shrinks this per-token cost further using quantization (fewer bytes per weight) and mixtures of experts (activating only a fraction of parameters on each token).
