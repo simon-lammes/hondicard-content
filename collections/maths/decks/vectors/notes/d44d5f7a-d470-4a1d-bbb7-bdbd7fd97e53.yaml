@@ -4,25 +4,24 @@ content:
   front: How many multiplications does the dot product of two vectors with 768 entries each take?
   back: '$768$'
   explanation: |-
-    **In plain words:** nothing about the recipe changes in high dimensions. One multiplication per
-    pair of matching entries, then add everything up (767 additions).
+    **In plain words:** nothing about the dot product changes when you jump from $2$ dimensions to $768$: it still does one multiplication for each pair of matching entries and adds the results up, so $768$ entries means exactly $768$ multiplications (followed by $767$ additions).
 
-    **Step by step:** every idea from 2D carries over, because each one is defined from the list of
-    entries, not from a picture:
+    **Step by step:**
+
+    1. **Write the dot product for any dimension $n$.** Each position $i$ from $1$ to $n$ forms one product $a_i b_i$:\
+       $\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n$
+    2. **Count the multiplications for $n = 768$.** There are $768$ matching pairs $(a_1, b_1), \ldots, (a_{768}, b_{768})$, and each pair requires $1$ multiplication—$768$ multiplications in total. (Summing $768$ products into one number then takes $767$ additions, since each `+` combines two terms.)
+
+    **Why 2D intuition mostly carries over to 768D:** every rule in this deck is defined from the list of entries rather than from a drawing, so the exact same formulas work in any dimension:
 
     | Idea | In 2D | In 768D |
     | --- | --- | --- |
     | Dot product | $a_1 b_1 + a_2 b_2$ | $a_1 b_1 + \cdots + a_{768} b_{768}$ |
-    | Length | $\sqrt{v_1^2 + v_2^2}$ | $\sqrt{v_1^2 + \cdots + v_{768}^2}$ |
-    | Angle | from $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert}$ | the same formula |
+    | Length (norm) | $\sqrt{v_1^2 + v_2^2}$ | $\sqrt{v_1^2 + \cdots + v_{768}^2}$ |
+    | Angle | $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$ | Exact same formula |
 
-    So the 2D rules hold: positive dot product means the arrows broadly agree, zero means
-    perpendicular, negative means broadly opposite.
+    You never have to visualise $768$ perpendicular axes: reason about alignment, right angles, and scaling in 2D, then run the exact same arithmetic in 768D.
 
-    **Why it matters:** you never have to picture 768 dimensions. Reason in 2D, compute in 768.
+    **Watch out:** one 2D habit *does* break in high dimensions. Two random arrows drawn on a sheet of paper are rarely close to perpendicular; in $768$ dimensions, almost any two independent random arrows are nearly perpendicular because their hundreds of positive and negative products mostly cancel out.
 
-    **Watch out:** one 2D habit does break. Two random arrows on paper are rarely close to
-    perpendicular; two random arrows in 768 dimensions almost always are.
-
-    **Where you'll meet it again:** GPT-2's smallest model uses vectors of 768 numbers, and larger
-    LLMs use thousands.
+    **Where you'll meet it again:** the smallest GPT-2 model represents every token as a $768$-dimensional vector ($d_{\text{model}} = 768$), and larger LLMs use several thousand dimensions—which is why fast parallel multiply-and-add hardware (GPUs) powers modern AI.

@@ -6,34 +6,26 @@ content:
     What probability does softmax give *tea*?
   back: '$\approx 0.67$'
   explanation: |-
-    **In plain words:** softmax first makes every score positive, then hands out the probability
-    in proportion: each word gets its share of the total.
+    **In plain words:** raw scores can be zero or negative, so we cannot divide them by their sum directly. Softmax converts them into valid probabilities in two moves: exponentiate every score with $e^z$ so all values become positive while keeping their order, then divide each value by the sum of all of them so the shares total $1$.
 
-    **Say it:** $e^{z}$ is "e to the z", where $z$ is a word's score.
+    **Starting point:** softmax assigns class $i$ the share $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, where $e \approx 2.718$, $e^0 = 1$, and $e^x > 0$ for every real $x$.
 
-    **Step by step**, one row per word, rounded to two decimals:
+    **Step by step** (keeping three decimals during intermediate arithmetic):
 
-    | Word | Score $z$ | $e^{z}$ | Share of the total |
+    1. **Exponentiate every word's score with $e^z$.** Raising $e$ to each score makes every value strictly positive and preserves which word is ahead:\
+       *tea*: $e^2 \approx 7.389$, *cake*: $e^1 \approx 2.718$, *rain*: $e^0 = 1.000$
+    2. **Add the exponentiated scores to find the normalising total.** Summing across all three words gives the shared denominator:\
+       $7.389 + 2.718 + 1.000 = 11.107$
+    3. **Divide *tea*'s value by the total to get its probability share.**\
+       $p_{\text{tea}} = \dfrac{7.389}{11.107} \approx 0.665 \approx 0.67$
+
+    **Putting it together** (all three words, rounded to three decimals):
+
+    | Word | Score $z$ | $e^z$ | Probability (share of total) |
     | --- | --- | --- | --- |
-    | *tea* | $2$ | $7.39$ | $7.39 \div 11.11 = 0.67$ |
-    | *cake* | $1$ | $2.72$ | $2.72 \div 11.11 = 0.24$ |
-    | *rain* | $0$ | $1.00$ | $1.00 \div 11.11 = 0.09$ |
-    | total | | $11.11$ | $1.00$ |
+    | *tea* | $2$ | $7.389$ | $7.389 \div 11.107 = 0.665$ |
+    | *cake* | $1$ | $2.718$ | $2.718 \div 11.107 = 0.245$ |
+    | *rain* | $0$ | $1.000$ | $1.000 \div 11.107 = 0.090$ |
+    | total | | $11.107$ | $1.000$ |
 
-    What each column did:
-
-    - *Score*: the model's raw opinion. Any number works, negative ones too.
-    - $e^{z}$: makes every score positive and keeps their order. Each extra point of score
-      multiplies by $e \approx 2.72$: *tea* is one point above *cake*, so it gets $2.72$ times as
-      much.
-    - *Share of the total*: first add up the $e^{z}$ column, $7.39 + 2.72 + 1.00 = 11.11$. Then
-      divide each row by that total. The shares now add up to 1, so they are probabilities.
-
-    **Why it exists:** a model's scores can be any numbers, but probabilities must be positive and
-    add up to 1.
-
-    **Watch out:** probabilities follow score *differences*, not score ratios. *tea*'s score is
-    twice *cake*'s, but its probability is $2.72$ times as big. And a score of 0 is no veto:
-    *rain* still gets $0.09$.
-
-    > 🔙 **Refresher:** $e \approx 2.718$; $e^{0} = 1$; $e^{2} = e \cdot e \approx 7.39$.
+    **Watch out:** softmax probabilities follow score *differences*, not score ratios. Every $+1$ in score multiplies a word's share by $e \approx 2.72$—so even though *tea*'s score ($2$) is twice *cake*'s ($1$), its probability is $2.72$ times as large, not twice as large. And a score of $0$ is not a veto: $e^0 = 1$, so *rain* still gets $0.090$.

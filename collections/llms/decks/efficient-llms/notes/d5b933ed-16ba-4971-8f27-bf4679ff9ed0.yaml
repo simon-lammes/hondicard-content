@@ -5,17 +5,21 @@ content:
   front: In a *mixture-of-experts* (MoE) layer, what does the *router* do?
   back: 'It sends each token to a few of many expert MLPs'
   explanation: |-
-    **In plain words:** instead of one MLP that every token passes through, the layer holds many MLPs, the *experts*. A small router looks at each token's vector and picks a few experts for it, often 2. Only those run for that token.
+    **In plain words:** instead of forcing every token through the same single MLP, a mixture-of-experts (MoE) layer holds several parallel MLPs—the *experts*—and puts a tiny learned gatekeeper, the *router*, in front of them. For each token, the router picks only a few experts (often $2$) to run and skips the rest.
 
-    **Where the analogy breaks:** it is like a hospital reception sending each patient to two specialists rather than to every doctor. But the experts are not specialists in human topics by design; what each one handles is learned, and often hard to name.
+    **Starting point:**
 
-    **Step by step**, one MoE layer with 8 experts and 2 chosen per token:
+    - **Why tokens can split up at the MLP:** inside a transformer block, attention mixes information *across* positions, whereas the MLP processes each token vector *independently*. That per-token independence is what makes it legal to send different tokens in the same sentence to different expert MLPs.
 
-    1. The token's vector arrives from attention.
-    2. The router scores all 8 experts and keeps the top 2.
-    3. Only those 2 experts process the token.
-    4. Their outputs are mixed with weights from the router and added to the residual stream.
+    **Step by step** (an MoE layer with $8$ experts, top $2$ chosen per token):
 
-    **Why it exists:** the model can hold many more parameters, and so more knowledge, while each token pays the compute of only a few experts.
+    1. **Receive the token's vector from attention.** After the attention sub-layer updates the residual stream, each token carries its own $d_{\text{model}}$-dimensional vector $\mathbf{x}$.
+    2. **Score every expert with the router.** A small linear layer multiplies $\mathbf{x}$ to produce $8$ scalar scores—one per expert—and selects only the top $2$ experts with the highest scores.
+    3. **Run only the chosen experts.** The remaining $6$ experts are skipped completely for this token, saving their compute; only the $2$ selected MLPs process $\mathbf{x}$.
+    4. **Mix the outputs and add back to the residual stream.** Applying softmax to the kept scores turns them into positive mixing weights that sum to $1$; the weighted sum of the $2$ expert outputs is added to the residual stream (letting gradients flow back through those weights so the router learns alongside the experts).
 
-    > 🔙 **Refresher:** in a transformer block, the MLP processes each position on its own, which is what lets different tokens go to different experts.
+    **Why it exists:** total parameter count drives how much knowledge a model can store, while active parameters per token drive compute cost. Routing each token through only a slice of the experts lets the model hold far more parameters without paying the compute of a dense model of the same total size.
+
+    **Where the analogy breaks:** the router is like hospital triage sending each patient to two specialists rather than every doctor on staff. Unlike human specialists, however, MoE experts are not assigned clean human topics by design—what each expert handles emerges automatically during training and often splits by syntax, formatting, or subtle token patterns rather than neat subjects.
+
+    **Watch out:** without a nudge during training, a router can collapse into sending nearly every token to the same one or two experts, leaving the rest untrained; MoE training therefore adds an auxiliary *load-balancing* loss that rewards spreading tokens evenly across experts.

@@ -6,22 +6,26 @@ content:
 
     Written with the probabilities of the $n$ tokens instead: $\mathrm{PPL} =$ {{c2::$\left(\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})\right)^{-1/n}$}}.
   explanation: |-
-    **In plain words:** the loss averages surprises on the log scale. Raising $e$ to it undoes the log and turns the average back into "how many equally likely options".
+    **In plain words:** average cross-entropy loss $L$ lives on a negative-logarithm scale. The first gap ($e^{L}$) undoes the logarithm to recover an intuitive "effective number of equally likely choices"; the second gap plugs the definition of $L$ straight into $e^{L}$ and simplifies it into one over the *geometric mean* of the token probabilities.
 
-    **Say it:** $\mathrm{PPL} = e^{L}$ is "perplexity equals e to the L". The second form is "the product of the token probabilities, to the power of minus one over n".
+    **Starting point:**
 
-    **Reading the formula:**
+    - Over a text of $n$ tokens, the average cross-entropy loss per token (in nats, where $\log$ is the natural logarithm) is $L = -\dfrac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$, where $p_\theta(x_t \mid x_{<t})$ ("p theta of $x_t$ given $x$ before $t$") is the model's probability for the true token $x_t$ given all earlier tokens $x_{<t}$, and $\sum_{t=1}^{n}$ sums from $t = 1$ to $n$.
+    - Three exponent–log identities drive the conversion: $e^{\log a} = a$, $e^{a + b} = e^{a} \cdot e^{b}$, and $e^{c \cdot u} = (e^{u})^{c}$.
 
-    - $L = -\frac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$: the average loss per token, with $\log$ the natural log.
-    - $p_\theta(x_t \mid x_{<t})$: the probability the model gave the true token $x_t$, given the tokens before it.
-    - The power $-\frac{1}{n}$: take the $n$-th root, then one over it.
+    **Step by step** (explaining both gaps and why they are identical, writing $p_t$ as shorthand for $p_\theta(x_t \mid x_{<t})$):
 
-    **Step by step**, why the two forms agree, writing $p_t$ for $p_\theta(x_t \mid x_{<t})$:
+    1. **First gap — undo the natural log in $L$.** A uniform guess over $k$ equally likely tokens gives $p_t = \frac{1}{k}$ and loss $L = -\log \frac{1}{k} = \log k$. Raising $e$ to $L$ inverts $\log$ and brings $k$ straight back, defining perplexity as:\
+       $\mathrm{PPL} = e^{L}$
+    2. **Substitute the average loss formula for $L$.** Replacing $L$ by $-\frac{1}{n}\sum_{t=1}^{n} \log p_t$ expresses perplexity directly in terms of the token probabilities:\
+       $\mathrm{PPL} = e^{-\frac{1}{n}\sum_{t=1}^{n} \log p_t}$
+    3. **Pull the constant factor $-\frac{1}{n}$ outside as a power.** Applying $e^{c \cdot u} = (e^{u})^{c}$ separates the outer exponent $-\frac{1}{n}$ from the sum of logs:\
+       $\mathrm{PPL} = \left(e^{\sum_{t=1}^{n} \log p_t}\right)^{-1/n}$
+    4. **Second gap — turn the exponentiated sum of logs into a product.** Because $e^{\log a + \log b} = e^{\log a} \cdot e^{\log b} = ab$, exponentiating the sum of all $n$ logs produces the product $\prod_{t=1}^{n} p_t$ ("the product, for $t$ from $1$ to $n$, of $p_t$"):\
+       $\mathrm{PPL} = \left(\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})\right)^{-1/n}$
 
-    1. $e^{L} = e^{-\frac{1}{n} \sum_t \log p_t}$.
-    2. $e^{\sum_t \log p_t} = \prod_t p_t$, because $e^{\log a + \log b} = ab$.
-    3. So $e^{L} = \left(\prod_t p_t\right)^{-1/n}$.
+    **Reading the second formula:** raising the whole sentence's probability $\prod_{t=1}^{n} p_t$ to the power $-\frac{1}{n}$ first takes its $n$-th root—the *geometric mean* probability per token—and then flips it upside down (one over that typical probability).
 
-    With 4 tokens whose probabilities multiply to $\frac{1}{256}$: $256^{1/4} = 4$.
+    **Putting it together:** for a $4$-token text whose probabilities multiply to $\frac{1}{256}$, the geometric mean probability per token is $\left(\frac{1}{256}\right)^{1/4} = \frac{1}{4}$, and flipping it gives $\left(\frac{1}{256}\right)^{-1/4} = 256^{1/4} = 4$—matching $e^{L} = e^{\log 4} = 4$.
 
-    **Watch out:** with a loss measured in bits, perplexity is $2^{L}$ instead. The perplexity comes out the same; only the loss's unit differs.
+    **Watch out:** if $L_{\text{bits}}$ is measured in **bits** (using $\log_2$) instead of nats, perplexity uses base $2$: $\mathrm{PPL} = 2^{L_{\text{bits}}}$. Repeating steps 2–4 with base $2$ lands on the exact same probability product $\left(\prod_{t=1}^{n} p_t\right)^{-1/n}$, which is why perplexity never depends on the log base.

@@ -15,25 +15,17 @@ content:
     - text: The held-out text must have leaked into the training data
       isCorrect: false
   explanation: |-
-    **In plain words:** the training loss of a batch is computed *before* the gradient step on
-    that batch. If the model has never seen that text, the batch is, at that moment, unseen data,
-    and its loss measures generalisation just as a validation loss would.
+    **In plain words:** a batch's "training loss" is computed *before* the gradient step updates the parameters on that batch. When an LLM reads a massive corpus only once, each incoming batch is genuinely unseen text at the moment its loss is measured—so the logged training loss behaves just like a held-out validation loss.
 
-    **Step by step**, one training step:
+    **Step by step**, inside a single training step of a one-pass run:
 
-    1. Take the next batch of text, new to the model.
-    2. Compute the loss on it. This is the "training loss" that gets logged.
-    3. Compute the gradient and update the parameters.
-    4. Move on; this batch will not come back.
-
-    Step 2 happens before the model has learned anything from this batch, so the logged number
-    behaves like a held-out loss. Memorising needs repetition, and here there is little.
+    1. **Draw the next batch of text.** Because the model makes one pass over the corpus, it has never seen these passages before.
+    2. **Compute and log the "training loss".** At this exact moment, the model's parameters have never been adjusted using this batch, so the score measures generalisation on unseen text—the exact same thing held-out loss measures.
+    3. **Compute gradients and update the parameters.** Only *after* the loss is recorded does gradient descent learn from the batch.
+    4. **Move on without repeating the batch.** Because the model rarely revisits text it has already updated on, it has little opportunity to memorise specific passages, keeping the logged training loss close to held-out loss throughout pretraining.
 
     **Why the others are tempting:**
 
-    - "Too large to overfit": size gives *more* room to memorise. Researchers have shown that LLMs
-      can reproduce passages that appear many times in their training data.
-    - "Cross-entropy cannot overfit": any loss can be overfitted. A model that memorised its
-      training texts would get a low cross-entropy on them and a higher one on new text.
-    - "Leaked": leakage would also close the gap, but the one-pass setup explains it with no
-      accident needed.
+    - **Models this large cannot overfit:** extra parameters give *more* room to memorise, not less. Researchers have shown that LLMs can memorise and reproduce passages that appear repeatedly in their training data.
+    - **Cross-entropy loss cannot overfit:** *any* loss function can be overfitted. Cross-entropy simply scores how much probability the model puts on the right next token; a memorising model assigns probability near $1$ to repeated training passages (tiny training loss) while staying uncertain on new text (higher held-out loss).
+    - **The held-out text must have leaked into the training data:** data contamination would indeed narrow a train–validation gap, but single-pass training explains the close curves naturally with no leak needed.

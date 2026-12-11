@@ -3,32 +3,32 @@ type: cloze
 content:
   text: 'The power rule: $\dfrac{d}{dx}\, x^n =$ {{c1::$n\,x^{n-1}$}}.'
   explanation: |-
-    **In plain words:** bring the exponent down in front as a factor, then lower the exponent by one.
+    **In plain words:** to differentiate $x$ raised to any fixed number $n$, bring the exponent $n$ down in front as a multiplier, then lower the exponent by $1$. (Read $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$ as "$d$ by $d\,x$ of $x$ to the $n$ equals $n$ times $x$ to the $n$ minus $1$.")
 
-    **Say it:** "d by d x of x to the n equals n times x to the n minus one". $3x^2$ is "three x
-    squared".
+    **Step by step** (why the rule holds for any positive integer $n$):
 
-    **Step by step:**
+    1. **Start from the limit definition of the derivative.** Nudge $x$ by a tiny step $h$ and write rise over run:\
+       $\dfrac{d}{dx}\,x^n = \lim_{h \to 0} \dfrac{(x + h)^n - x^n}{h}$
+    2. **Expand $(x + h)^n$ by counting how many $h$s each term picks.** Multiplying $n$ copies of $(x + h)$ gives one $x^n$ (pick $x$ from every bracket), then $n$ copies of $x^{n-1}h$ (pick $h$ from any one of the $n$ brackets and $x$ from the remaining $n - 1$), plus terms carrying $h^2$ or higher (just like $(x + h)^2 = x^2 + 2xh + h^2$ and $(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3$):\
+       $(x + h)^n = x^n + n\,x^{n-1}h + (\text{terms with } h^2 \text{ and higher})$
+    3. **Subtract $x^n$ and divide every term by $h$.** Subtracting $x^n$ removes the leading term, and dividing by $h$ (valid since $h \neq 0$ inside the limit) cancels the single $h$ in $n\,x^{n-1}h$ while leaving at least one factor of $h$ in all remaining terms:\
+       $\dfrac{(x + h)^n - x^n}{h} = n\,x^{n-1} + (\text{terms still multiplied by } h)$
+    4. **Take the limit as $h \to 0$.** Every term still carrying a factor of $h$ vanishes, leaving the power rule:\
+       $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$
 
-    | $f(x)$ | $n$ | $f'(x) = n\,x^{n-1}$ |
+    The same formula also works when $n$ is zero, negative, or a fraction (such as $\sqrt{x} = x^{1/2}$ or $\frac{1}{x} = x^{-1}$).
+
+    **Putting it together** (remembering that $x^0 = 1$ for $x \neq 0$):
+
+    | $f(x)$ | Exponent $n$ | Derivative $f'(x) = n\,x^{n-1}$ |
     | --- | --- | --- |
     | $x^3$ | $3$ | $3x^2$ |
     | $x^2$ | $2$ | $2x$ |
-    | $x$ | $1$ | $1 \cdot x^0 = 1$ |
-    | $1 = x^0$ | $0$ | $0$ |
+    | $x = x^1$ | $1$ | $1 \cdot x^0 = 1$ |
+    | $1 = x^0$ | $0$ | $0$ (a constant never changes) |
 
-    Check $x^3$ at $x = 2$: the rule says $3 \cdot 2^2 = 12$. A nudge of $h = 0.001$ gives
-    $\frac{2.001^3 - 8}{0.001} \approx 12.006$. Close, and closer as $h$ shrinks.
+    **Check** ($x^3$ at $x = 2$): the power rule predicts $3 \cdot 2^2 = 12$. A tiny nudge $h = 0.001$ gives $\dfrac{2.001^3 - 8}{0.001} \approx 12.006$ (rounded to three decimals), closing in on $12$ as $h$ shrinks.
 
-    **Reading the formula:**
+    **Why it exists:** polynomials, square roots ($x^{1/2}$), and reciprocals ($x^{-1}$) are all powers of $x$, so this one rule covers most algebraic terms you differentiate by hand.
 
-    - $n$: the exponent, any fixed number (also negative or a fraction).
-    - $x^{n-1}$: the new power, one lower.
-
-    **Why it exists:** polynomials, square roots and "one over" terms are all powers of $x$, so this
-    one rule covers most of what you will differentiate by hand.
-
-    **Watch out:** the rule needs $x$ in the base and a fixed exponent. For $2^x$ or $e^x$ the $x$
-    sits in the exponent, and the power rule does not apply.
-
-    > 🔙 **Refresher:** $x^0 = 1$ for every $x \neq 0$.
+    **Watch out:** the power rule needs $x$ in the **base** and a **fixed** exponent $n$. When $x$ sits in the exponent—like $2^x$ or $e^x$—the power rule does *not* apply (so the derivative of $e^x$ is not $x\,e^{x-1}$).

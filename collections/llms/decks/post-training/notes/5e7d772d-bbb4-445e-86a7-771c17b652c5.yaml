@@ -14,24 +14,26 @@ content:
     - text: 'Nothing: SFT repeats pretraining on the same web text'
       isCorrect: false
   explanation: |-
-    **In plain words:** SFT is pretraining on a small, hand-picked kind of document: conversations where an assistant answers well. The model learns to imitate those replies in exactly the way it learned to imitate web text, one next token at a time.
+    **In plain words:** supervised fine-tuning (SFT) keeps the exact same transformer architecture and the exact same next-token cross-entropy loss as pretraining. Only the training data changes—from broad web text to curated prompt–reply conversations—so the model shifts from imitating arbitrary web pages to imitating a helpful assistant.
 
-    **Say it:** $-\log p_\theta$ is "minus log p theta".
+    **Starting point:**
 
-    **Step by step:**
+    - **Next-token cross-entropy loss:** at each target position $t$, the model (with parameters $\theta$) assigns probability $p_\theta(x_t \mid x_{<t})$ to the token that actually came next, and pays the surprise $-\log p_\theta(x_t \mid x_{<t})$ (here $\log$ is the natural log). Gradient descent adjusts $\theta$ to push those probabilities up.
+
+    **What stays the same vs. what changes:**
+
+    - **Same model, starting from pretrained weights.** You keep the identical transformer stack, embeddings, and unembedding head—no new layers—and continue training from the base model's weights so it keeps all the language and world knowledge learned in pretraining.
+    - **Same cross-entropy loss (usually masked to the reply).** Each target token is still graded with $-\log p_\theta(x_t \mid x_{<t})$; the only practical twist is that SFT typically averages the loss over the assistant's reply tokens while leaving the user's prompt as context.
+    - **Different data distribution.** Instead of trillions of mixed web tokens, SFT trains on a much smaller, curated dataset of conversations with high-quality assistant replies, steering the model's existing knowledge into an instruction-following style.
 
     | | Pretraining | SFT |
     | --- | --- | --- |
-    | data | trillions of tokens of web text | many thousands of written conversations, far fewer tokens |
-    | loss | $-\log p_\theta$ of each next token | the same, usually only on the reply tokens |
-    | model | the transformer | the same transformer, same weights to start |
-
-    Here $\log$ is the natural log, and $p_\theta$ is the model's probability of the token that really came next.
+    | Data | trillions of tokens of web text | curated written conversations, far fewer tokens |
+    | Loss | $-\log p_\theta$ of each next token | the same, usually counted only on the reply tokens |
+    | Model | the transformer | the same transformer, starting from pretrained weights |
 
     **Why the others are tempting:**
 
-    - A loss that "checks correctness" sounds like what we want, but nothing in SFT knows the truth; it only rewards matching the written reply.
-    - Behaviour changes so much that new machinery seems needed, yet only the weights move.
-    - The data is what changes, so it cannot be the same web text.
-
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log p$, the surprise at the token that really came next.
+    - **A new loss that checks whether each answer is factually correct:** checking factual accuracy sounds like what an assistant needs, but SFT has no verifier or fact-checker—it only rewards predicting the exact tokens of the written demonstration reply.
+    - **The architecture: a module for following instructions is added:** because a chat model behaves so differently from a base model, it is easy to assume extra machinery was bolted on, yet only the existing weights move.
+    - **Nothing: SFT repeats pretraining on the same web text:** repeating training on the same web text would simply keep a document-completing base model; switching to demonstration conversations is the entire point of SFT.

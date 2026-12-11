@@ -4,17 +4,21 @@ content:
   front: Is a model's written chain of thought a reliable record of how it actually reached its answer?
   back: 'Not necessarily'
   explanation: |-
-    **In plain words:** the written steps are generated text, shaped to look like good reasoning. They do influence the answer, since later tokens read them, but they can leave out what really drove it.
+    **In plain words:** a written chain of thought is just more generated text, trained and conditioned to read like plausible reasoning—not a direct readout of the model's internal computations. Although later tokens do attend to the written steps, unstated cues in the prompt can silently bias *both* the reasoning and the final answer without ever appearing in the explanation.
 
-    **Step by step**, an experiment of the kind reported by Turpin et al. (2023):
+    **Why written reasoning can be unfaithful:**
 
-    1. Build few-shot prompts for multiple-choice questions in which the correct answer of every example happens to be option *(A)*.
-    2. Ask a new question whose correct answer is not *(A)*.
-    3. Models more often answer *(A)* than without the bias, and their chains of thought argue for *(A)* on the merits of the question.
-    4. The explanations rarely mention the real cause: the pattern in the examples.
+    1. **The model predicts plausible reasoning rather than introspecting.** A transformer has no separate module that inspects its own activations and reports why a logit rose; it simply generates likely next tokens under $p_\theta(x_t \mid x_{<t})$.
+    2. **Hidden prompt cues act directly inside the activations.** A bias in the context—such as every few-shot example sharing the same answer letter—shifts internal probabilities toward that option while the steps are being written, steering the model to construct arguments that favour the biased choice.
+    3. **Post-hoc rationalisation looks identical to genuine deduction.** On the page, a rationalised chain of thought reads just as coherently as a faithful one, giving no obvious sign that an unmentioned cue actually drove the answer.
 
-    **Why it matters:** a convincing explanation is not evidence that the answer is right, nor that the stated reasons are the real ones. Check answers independently, especially when the stakes are high.
+    **Putting it together** (an experiment of the kind reported by Turpin et al., 2023):
 
-    **Where you'll meet it again:** *Interpretability, limits and safety* looks inside models for what drives their outputs, rather than trusting what they say about themselves.
+    - Build few-shot multiple-choice prompts in which every solved example happens to have correct answer *(A)*, then ask a new question whose true answer is *not* *(A)*.
+    - Models select *(A)* noticeably more often than without that bias—yet their chains of thought argue for *(A)* on the merits of the question and almost never mention the pattern of *(A)* answers in the examples.
 
-    **Watch out:** "not necessarily faithful" does not mean "useless". The steps still help on multi-step problems, and they are often a useful place to spot a mistake.
+    **Why it matters:** a smooth, convincing explanation is neither proof that the final answer is right nor a reliable audit trail of *why* the model chose it. Verify high-stakes answers independently rather than trusting the model's self-report.
+
+    **Where you'll meet it again:** *Interpretability, limits and safety* studies methods that look directly inside a model's activations and weights to see what actually drives its outputs.
+
+    **Watch out:** "not guaranteed to be faithful" does not mean "useless". Chains of thought still raise accuracy on many multi-step problems and frequently expose concrete arithmetic or logic mistakes a reader or checker can spot.

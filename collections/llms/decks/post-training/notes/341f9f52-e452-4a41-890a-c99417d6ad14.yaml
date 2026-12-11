@@ -14,20 +14,28 @@ content:
     - text: 'It is 0 whenever the two models give the same reward'
       isCorrect: false
   explanation: |-
-    **In plain words:** a KL divergence is an average, weighted by its first distribution. RL already samples responses from the model it is tuning, so every sample doubles as a sample for the penalty.
+    **In plain words:** a KL divergence is a probability-weighted average whose weights come from its *first* distribution. Because RL already draws response samples from the tuned model $p_\theta$ to score with the reward model, putting $p_\theta$ first lets us estimate the KL penalty from those exact same samples without running a second sampling pass from $p_{\text{ref}}$.
 
-    **Say it:** $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}}) = \sum_y p_\theta(y) \log \dfrac{p_\theta(y)}{p_{\text{ref}}(y)}$ is "the KL divergence of p ref from p theta equals the sum over y of p theta of y times log p theta of y over p ref of y". $\log$ is the natural log.
+    **Starting point:**
+
+    - **KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$** ("the KL divergence of $q$ from $p$"): $\sum_y p(y) \log \dfrac{p(y)}{q(y)}$ (with $\log$ the natural log) averages the log-ratio $\log \dfrac{p(y)}{q(y)}$ weighted by the first distribution $p$.
+    - **Tuned policy $p_\theta$ and reference $p_{\text{ref}}$:** $p_\theta(y \mid x)$ is the model being updated (papers often write $\pi_\theta$, "pi theta", and call it the *policy*), and $p_{\text{ref}}(y \mid x)$ is the frozen starting model. Since there are vastly too many possible multi-token responses $y$ to sum over all of them explicitly, RL estimates expectations by sampling.
 
     **Step by step:**
 
-    1. The sum weights each response $y$ by $p_\theta(y)$.
-    2. A weighted average can be estimated by sampling $y$ from the weights, $p_\theta$, and averaging what is inside: the log-ratio.
-    3. Both models can score any given $y$, so the log-ratio is cheap to compute.
+    1. **Write the KL divergence of $p_{\text{ref}}$ from $p_\theta$ as an expectation over $p_\theta$.** Putting $p_\theta$ in the first slot weights every response $y$ by $p_\theta(y \mid x)$:\
+       $D_{\mathrm{KL}}\big(p_\theta \,\|\, p_{\text{ref}}\big) = \sum_y p_\theta(y \mid x) \log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)} = \mathbb{E}_{y \sim p_\theta}\!\left[\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}\right]$
+    2. **Reuse the responses RL already sampled from $p_\theta$.** Every RL step already samples responses $y \sim p_\theta(\cdot \mid x)$ to estimate expected reward $\mathbb{E}_{y \sim p_\theta}[r(x, y)]$. Averaging the log-ratio over those exact same samples gives an unbiased estimate of $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ at zero extra sampling cost.
+    3. **Evaluate both log-probabilities cheaply for each sampled $y$.** Once a concrete sequence $y$ has been generated, both $p_\theta$ and $p_{\text{ref}}$ score its exact probability in a single parallel forward pass (just like computing next-token loss), making $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ fast to compute.
+
+    **Putting it together** (a toy prompt with only two possible responses $y_1, y_2$, where $p_\theta = (0.8, 0.2)$ and $p_{\text{ref}} = (0.5, 0.5)$; rounded to three decimals):
+
+    - **Log-ratios for $p_\theta$ over $p_{\text{ref}}$:** $\log(0.8 / 0.5) \approx 0.470$ for $y_1$, and $\log(0.2 / 0.5) \approx -0.916$ for $y_2$.
+    - **KL divergence of $p_{\text{ref}}$ from $p_\theta$:** weighting by $p_\theta$ gives $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}}) = 0.8 \cdot 0.470 + 0.2 \cdot (-0.916) \approx 0.193$. Sampling many responses from $p_\theta$ (which yields $y_1$ about $80\%$ of the time and $y_2$ about $20\%$) and averaging their log-ratios converges straight to $0.193$.
+    - **Reverse direction (KL divergence of $p_\theta$ from $p_{\text{ref}}$):** swapping the order gives $D_{\mathrm{KL}}(p_{\text{ref}} \,\|\, p_\theta) = 0.5 \log(0.5 / 0.8) + 0.5 \log(0.5 / 0.2) \approx 0.223$, a different number weighted by $p_{\text{ref}}$ instead.
 
     **Why the others are tempting:**
 
-    - KL is *not* symmetric; the two orders give different numbers.
-    - Pretraining minimised $D_{\mathrm{KL}}(p_{\text{data}} \,\|\, p_\theta)$: the data first, the other way round.
-    - Equal rewards say nothing about equal probabilities; the KL compares probabilities, not scores.
-
-    > 🔙 **Refresher:** minimising cross-entropy on training text minimises the KL divergence of the model from the data distribution, $D_{\mathrm{KL}}(p \,\|\, q)$ with the data $p$ first.
+    - **KL divergence is symmetric, so the order does not matter:** KL divergence is *not* symmetric—as the two-response check shows, swapping $p_\theta$ and $p_{\text{ref}}$ changes both the weighting distribution and the numeric value ($0.193$ vs. $0.223$).
+    - **It is the same direction pretraining minimised, so the two losses can be added:** pretraining minimised cross-entropy on training text, which equals minimising $D_{\mathrm{KL}}(p_{\text{data}} \,\|\, p_\theta)$—the KL divergence of the model $p_\theta$ from the fixed data distribution $p_{\text{data}}$, putting $p_\theta$ *second*, the reverse direction from RLHF's $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$.
+    - **It is 0 whenever the two models give the same reward:** KL divergence compares the two models' *probability distributions* over responses, not reward scores; two distinct distributions can easily achieve the same average reward while having a large positive KL divergence.

@@ -14,21 +14,22 @@ content:
     - text: Raise the temperature, so the model explores both labels more evenly
       isCorrect: false
   explanation: |-
-    **In plain words:** the runs differ because each label is *drawn* from the model's distribution. At temperature 1 without truncation, draws follow the probabilities, so 6 in 10 says the model gives *positive* about 0.6. That number is useful information, and the randomness is not.
+    **In plain words:** an LLM outputs a probability distribution over next tokens—not a single hard label—and temperature-$1$ sampling draws randomly from that distribution. Seeing *positive* in about $6$ of $10$ runs tells you the model is genuinely borderline ($P(\text{positive}) \approx 0.6$, $P(\text{negative}) \approx 0.4$), so the fix is how you *decode* that distribution, not treating randomness as a bug.
+
+    **Starting point:**
+
+    - **Sampling vs. greedy decoding:** from *Inference and sampling*, temperature $T$ scales logits before softmax as $\mathrm{softmax}(\mathbf{z} / T)$. At $T = 1$ with no top-$p$ or top-$k$ truncation, tokens are sampled directly from the model's unmodified distribution $p_\theta(x_t \mid x_{<t})$. **Greedy decoding** instead picks the single highest-probability token deterministically every time.
 
     **Step by step:**
 
-    1. After *Sentiment:*, suppose $P(\text{positive}) \approx 0.6$ and $P(\text{negative}) \approx 0.4$.
-    2. Sampling picks *positive* 60 % of the time: unstable labels.
-    3. Greedy decoding always picks *positive*: stable.
-    4. Reading both probabilities gives the label and how sure the model is, $0.6$, which can flag borderline reviews for a human.
-
-    **Why it matters:** for classification and extraction you want the model's best answer, not a random one. Save sampling for tasks where variety helps, such as writing or brainstorming.
+    1. **Read the empirical split as the model's underlying probability.** Because sampling at $T = 1$ without truncation follows $p_\theta(x_t \mid x_{<t})$ faithfully, getting *positive* roughly $6$ times out of $10$ implies $p_\theta(\text{positive} \mid c) \approx 0.6$ and $p_\theta(\text{negative} \mid c) \approx 0.4$ right after `Sentiment:`.
+    2. **Separate decoder randomness from model uncertainty.** The model computes the exact same $0.6 / 0.4$ distribution on every call; the output flips across runs only because the sampler rolls a biased die each time.
+    3. **Switch to greedy decoding or read off token probabilities.** Decoding greedily (or setting $T = 0$) locks in *positive* consistently. Even better, reading both labels' probabilities directly from the API gives you both the top label and the confidence ($0.6$), letting your application flag borderline reviews for human review.
 
     **Why the others are tempting:**
 
-    - Disagreement between runs comes from the decoder, not a fault in the model.
-    - Agreement is not accuracy: greedy decoding agrees with itself every time, right or wrong.
-    - A higher temperature flattens the distribution and makes the flipping worse.
+    - **The model is broken, because a correct classifier never changes its answer:** seeing different answers for the exact same input feels like a malfunction, yet a frozen model's logits are completely deterministic—the changing outputs come purely from sampling at $T = 1$, not from a faulty model.
+    - **Add more examples until all 10 runs agree, since agreement means accuracy:** unanimous runs feel reassuring, but agreement measures only *confidence* (or low temperature), not accuracy. A model can agree with itself $10$ times out of $10$ while being confidently wrong.
+    - **Raise the temperature, so the model explores both labels more evenly:** raising $T$ above $1$ divides logits by a larger number and flattens softmax toward $0.5 / 0.5$ (for instance, raising $T$ from $1$ to $2$ shifts a $0.60 / 0.40$ split to roughly $0.55 / 0.45$). That makes the label flip *more* often, not less.
 
-    > 🔙 **Refresher:** greedy decoding takes the most likely token; sampling at temperature 1 draws each token with the model's own probabilities.
+    **Why it matters:** for classification, extraction, and structured tasks you want the model's best estimate—and ideally its confidence—rather than a random draw. Save sampling with $T > 0$ for tasks where diversity helps, such as creative writing or self-consistency voting.

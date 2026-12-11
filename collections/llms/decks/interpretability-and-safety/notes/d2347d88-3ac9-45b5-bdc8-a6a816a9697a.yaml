@@ -12,19 +12,23 @@ content:
     - text: 'The neuron is broken and should be removed'
       isCorrect: false
   explanation: |-
-    **In plain words:** such a neuron is called *polysemantic*: it has several unrelated "meanings". If neurons were neat one-concept units, you could label them and read the network like a dictionary. Many are not, so the basic units of meaning have to be found some other way.
+    **In plain words:** a neuron that fires for several unrelated topics is called *polysemantic* ("many meanings"). If each neuron stood cleanly for one concept (*monosemantic*), you could label them one by one and read the network like a dictionary—because many neurons do not work that way, neuron-by-neuron inspection breaks down.
 
-    **Step by step**, why this happens, as researchers currently understand it:
+    **Starting point:**
 
-    1. A model seems to need far more concepts than it has neurons.
-    2. It can pack extra concepts in by letting each one use a *combination* of neurons.
-    3. Then each neuron takes part in several concepts and fires for all of them.
+    - **MLP neuron:** a single scalar unit inside a transformer block's MLP layer, computing one weighted sum of its inputs followed by an activation function.
 
-    This packing is called *superposition*, and the core of this deck explains it.
+    **Step by step**, why researchers think polysemantic neurons arise:
+
+    1. **Recognise the capacity bottleneck.** A capable language model tracks vastly more concepts (languages, coding syntax, entities, document styles) than it has individual MLP neurons.
+    2. **Pack concepts into combinations rather than single slots.** Instead of dedicating one neuron per concept, the network can represent each concept as a *direction*—a specific weighted pattern spread across many neurons (an idea called *superposition*, explored in other notes of this deck).
+    3. **Observe one neuron serving multiple concepts.** Because several unrelated concept-directions all place a non-zero weight on this same neuron, it lights up whenever *any* of those concepts appears.
 
     **Why the others are tempting:**
 
-    - A label listing every trigger is possible, but it names no single concept and does not explain the neuron's role.
-    - The neuron is doing useful work for all three; removing it would damage all three.
+    - **It is easy: the neuron simply stands for "citations, Korean and HTTP":** listing every trigger describes *when* the neuron fires, not a coherent meaning. Knowing the neuron fired still does not tell you which of the three is happening without looking at the surrounding pattern of neurons.
+    - **The neuron is broken and should be removed:** sharing one neuron across multiple concepts is a side effect of compressed storage, not a malfunction—the neuron is doing useful work for all three domains, so deleting it would degrade all three.
 
-    **Where you'll meet it again:** *sparse autoencoders*, later in this deck, try to recover the one-concept units that polysemantic neurons mix.
+    **Why it matters:** polysemanticity pushed interpretability research away from treating single neurons as the basic units of meaning, toward finding disentangled directions across populations of neurons—for instance with *sparse autoencoders*, covered in another note of this deck.
+
+    **Where it connects:** *The transformer block* introduced the MLP sublayer inside each block, and *Vectors and the dot product* showed how patterns of numbers act as directions in a shared space.

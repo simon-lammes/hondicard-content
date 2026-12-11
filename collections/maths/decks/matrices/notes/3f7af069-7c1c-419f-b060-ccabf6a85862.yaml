@@ -4,28 +4,27 @@ content:
   front: 'What is $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$?'
   back: '$\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** in a product $AB$, the entry in row $i$ and column $j$ is the dot product of
-    row $i$ of $A$ with column $j$ of $B$. Equivalently: multiply $A$ by each column of $B$ in turn.
+    **In plain words:** in a matrix–matrix product $AB$, every entry pairs one **row of the left matrix $A$** with one **column of the right matrix $B$** using a dot product. Equivalently, you multiply $A$ by each column of $B$ one by one and stand those output columns side by side.
 
-    **Say it:** $AB$ is "A B" or "A times B".
+    **Starting point:**
 
-    **Step by step:** rows of $A$ are $(1, 2)$ and $(3, 4)$; columns of $B$ are $(0, 1)$ and
-    $(1, 0)$.
+    - **Dot product:** multiply matching entries of two equal-length lists and add the products—for example, $(a, b) \cdot (c, d) = ac + bd$.
+    - **Row-times-column rule:** entry $(i, j)$ of $AB$ (row $i$, column $j$) is the dot product of **row $i$ of $A$** with **column $j$ of $B$**.
 
-    | Entry | Row of $A$ · column of $B$ | Value |
-    | --- | --- | --- |
-    | row 1, column 1 | $(1, 2) \cdot (0, 1) = 0 + 2$ | $2$ |
-    | row 1, column 2 | $(1, 2) \cdot (1, 0) = 1 + 0$ | $1$ |
-    | row 2, column 1 | $(3, 4) \cdot (0, 1) = 0 + 4$ | $4$ |
-    | row 2, column 2 | $(3, 4) \cdot (1, 0) = 3 + 0$ | $3$ |
+    **Step by step:** let $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ (rows $(1, 2)$ and $(3, 4)$) and $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ (columns $\begin{pmatrix} 0 \\ 1 \end{pmatrix}$ and $\begin{pmatrix} 1 \\ 0 \end{pmatrix}$).
 
-    Notice what happened: $B$ swapped the two columns of $A$.
+    1. **Check the shape.** Both $A$ and $B$ are $2 \times 2$. Every row of $A$ has $2$ entries and every column of $B$ has $2$ entries, so the inner sizes match and the result is $2 \times 2$.
+    2. **Compute column $1$ of $AB$ using column $1$ of $B$, $(0, 1)$.** Dot each row of $A$ with $(0, 1)$—the $0$ drops the first entry of each row and the $1$ keeps the second:\
+       $(AB)_{11} = (1, 2) \cdot (0, 1) = 1 \cdot 0 + 2 \cdot 1 = 2$\
+       $(AB)_{21} = (3, 4) \cdot (0, 1) = 3 \cdot 0 + 4 \cdot 1 = 4$
+    3. **Compute column $2$ of $AB$ using column $2$ of $B$, $(1, 0)$.** Dot each row of $A$ with $(1, 0)$—now the $1$ keeps the first entry of each row and the $0$ drops the second:\
+       $(AB)_{12} = (1, 2) \cdot (1, 0) = 1 \cdot 1 + 2 \cdot 0 = 1$\
+       $(AB)_{22} = (3, 4) \cdot (1, 0) = 3 \cdot 1 + 4 \cdot 0 = 3$
+    4. **Assemble the four entries into the $2 \times 2$ product:**\
+       $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$
 
-    **Why it exists:** $AB$ is the single matrix that does "first $B$, then $A$":
-    $(AB)\mathbf{x} = A(B\mathbf{x})$ for every vector $\mathbf{x}$. Two transformations become
-    one.
+    Notice what $B$ did: multiplying on the right by $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ swapped the two columns of $A$, because column $1$ of $B$ picks out column $2$ of $A$ and column $2$ of $B$ picks out column $1$ of $A$.
 
-    **Where you'll meet it again:** attention computes all its scores with one matrix product,
-    $QK^\top$, instead of one dot product at a time. In NumPy, `A @ B`.
+    **Why it exists:** $AB$ is defined this way so that multiplying by $AB$ performs "first $B$, then $A$" in one step: $(AB)\mathbf{x} = A(B\mathbf{x})$ for every vector $\mathbf{x}$. Two sequential transformations merge into a single matrix.
 
-    > 🔙 **Refresher:** a dot product multiplies matching entries and adds.
+    **Where you'll meet it again:** attention computes every query–key score at once using one matrix product, $QK^\top$, instead of computing dot products one pair at a time. In NumPy and PyTorch, matrix multiplication is `A @ B`.

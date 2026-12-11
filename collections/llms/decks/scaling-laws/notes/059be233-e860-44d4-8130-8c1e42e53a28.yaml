@@ -14,21 +14,28 @@ content:
     - text: 15 billion parameters on 300 billion tokens
       isCorrect: false
   explanation: |-
-    **In plain words:** keep the budget, fix the ratio $D = 20N$, and solve for $N$. The result is a model about a third of GPT-3's size, trained on more than three times the tokens.
+    **In plain words:** hold GPT-3's compute budget $C = 3.15 \times 10^{23}$ FLOP fixed, enforce the Chinchilla ratio $D = 20N$, and solve for $N$. Because GPT-3 spent far too much of its budget on parameters relative to tokens, rebalancing the exact same budget shrinks the model to less than a third of GPT-3's size while training it on more than three times as many tokens.
 
-    **Say it:** $\sqrt{C / 120}$ is "the square root of C over a hundred and twenty".
+    **Starting point:**
+
+    - **Training compute ($C \approx 6ND$):** $N$ parameters trained on $D$ tokens ($2$ forward + $4$ backward FLOP per parameter per token).
+    - **Chinchilla rule of thumb ($D = 20N$):** from Hoffmann et al. (2022), compute-optimal training pairs each parameter with roughly $20$ tokens.
 
     **Step by step:**
 
-    1. $C = 6N \cdot 20N = 120N^2$.
-    2. $N = \sqrt{3.15 \cdot 10^{23} / 120} = \sqrt{2.625 \cdot 10^{21}} \approx 5.1 \cdot 10^{10}$: about 51 billion.
-    3. $D = 20N \approx 1.02 \cdot 10^{12}$: about 1 trillion tokens.
-    4. Check: $6 \cdot 5.1 \cdot 10^{10} \cdot 1.02 \cdot 10^{12} \approx 3.15 \cdot 10^{23}$.
+    1. **Substitute $D = 20N$ into $C \approx 6ND$.** Replacing $D$ leaves one equation in $N^2$:\
+       $C = 6 \cdot N \cdot (20N) = 120N^2$
+    2. **Solve for $N$ with $C = 3.15 \times 10^{23}$ FLOP.** Divide by $120$ and rewrite $2.625 \times 10^{21} = 26.25 \times 10^{20}$ so the exponent of $10$ is even ($\sqrt{10^{20}} = 10^{10}$):\
+       $N = \sqrt{\dfrac{3.15 \times 10^{23}}{120}} = \sqrt{2.625 \times 10^{21}} = \sqrt{26.25 \times 10^{20}} \approx 5.123 \times 10^{10}$ (rounded)\
+       That is about **$51$ billion parameters**.
+    3. **Find the matching token count from $D = 20N$.** Multiply by $20$:\
+       $D = 20 \times (5.123 \times 10^{10}) \approx 1.025 \times 10^{12}$ (rounded)\
+       That is about **$1$ trillion tokens**.
+    4. **Check the budget.** Plugging both three-decimal values back into $6ND$ recovers GPT-3's compute:\
+       $6 \times (5.123 \times 10^{10}) \times (1.025 \times 10^{12}) \approx 3.15 \times 10^{23}\text{ FLOP}$
 
     **Why the others are tempting:**
 
-    - 175 billion on 3.5 trillion applies the ratio to GPT-3's size, but that needs about 12 times the budget.
-    - 51 billion on 300 billion shrinks the model but forgets to spend the freed compute on more tokens: it uses under a third of the budget.
-    - 15 billion on 300 billion keeps GPT-3's tokens and applies the ratio to them, $300 / 20 = 15$: that uses under a tenth of the budget.
-
-    > 🔙 **Refresher:** training compute is about $6ND$.
+    - **175 billion parameters on 3.5 trillion tokens:** this keeps GPT-3's $175$B parameter count and multiplies by $20$ to get tokens—matching the ratio, but costing $6 \times (175 \times 10^9) \times (3.5 \times 10^{12}) = 3.675 \times 10^{24}$ FLOP, nearly $12$ times GPT-3's budget.
+    - **About 51 billion parameters on 300 billion tokens:** this shrinks the model to $51$B but forgets to reinvest the freed compute into more tokens, using only about $9.2 \times 10^{22}$ FLOP (under a third of the budget) and leaving the ratio near $6$ tokens per parameter.
+    - **15 billion parameters on 300 billion tokens:** this keeps GPT-3's $300$B tokens fixed and divides by $20$ ($300 / 20 = 15$) to hit the ratio, spending only $2.7 \times 10^{22}$ FLOP—under a tenth of the available budget.

@@ -5,34 +5,21 @@ content:
   front: 'For $L = (\mathbf{w} \cdot \mathbf{x} - y)^2$ with $\mathbf{w} = (1, 2)$, $\mathbf{x} = (3, 1)$ and $y = 4$, what is $\nabla_{\mathbf{w}} L$?'
   back: '$(6,\ 2)$'
   explanation: |-
-    **In plain words:** a prediction $\mathbf{w} \cdot \mathbf{x}$, a target $y$, and the squared
-    miss as the loss. The chain rule splits it in two: how the loss reacts to the prediction, times
-    how the prediction reacts to the weights.
-
-    **Say it:** "L equals w dot x minus y, squared". $\nabla_{\mathbf{w}} L$ is "grad of L with
-    respect to w".
+    **In plain words:** read $L = (\mathbf{w} \cdot \mathbf{x} - y)^2$ as a two-stage pipeline: the weights $\mathbf{w}$ make a prediction $\hat{y} = \mathbf{w} \cdot \mathbf{x}$ ("$y$ hat"), and $L$ squares the miss $(\hat{y} - y)$. The chain rule multiplies how fast $L$ reacts to $\hat{y}$ by how fast $\hat{y}$ reacts to $\mathbf{w}$ to give $\nabla_{\mathbf{w}} L$ ("grad of $L$ with respect to $\mathbf{w}$").
 
     **Step by step:**
 
-    1. Prediction: $\hat{y} = \mathbf{w} \cdot \mathbf{x} = 1 \cdot 3 + 2 \cdot 1 = 5$.
-    2. Error: $\hat{y} - y = 5 - 4 = 1$, so $L = 1$.
-    3. Outer link, $L = (\text{error})^2$: $\frac{\partial L}{\partial \hat{y}} = 2 \cdot \text{error} = 2$.
-    4. Inner link, $\hat{y} = \mathbf{w} \cdot \mathbf{x}$: $\nabla_{\mathbf{w}}\, \hat{y} = \mathbf{x} = (3, 1)$.
-    5. Multiply: $2 \cdot (3, 1) = (6, 2)$.
+    1. **Run the forward pass to find the prediction $\hat{y}$ and error $e$.** Expand the dot product $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2$ with $\mathbf{w} = (1, 2)$ and $\mathbf{x} = (3, 1)$, then subtract the target $y = 4$:\
+       $\hat{y} = 1 \cdot 3 + 2 \cdot 1 = 5$\
+       $e = \hat{y} - y = 5 - 4 = 1$\
+       So the loss is $L = e^2 = 1^2 = 1$ (the prediction is $1$ unit too high).
+    2. **Differentiate the outer stage, $L = (\hat{y} - y)^2$, with respect to $\hat{y}$.** Treating the target $y$ as a constant, the inner expression $e = \hat{y} - y$ has derivative $1$ in $\hat{y}$, and the power rule on $e^2$ gives $2e$:\
+       $\dfrac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) \cdot 1 = 2 \cdot 1 = 2$
+    3. **Differentiate the inner stage, $\hat{y} = \mathbf{w} \cdot \mathbf{x}$, with respect to $\mathbf{w}$.** Since $\hat{y} = w_1 x_1 + w_2 x_2$, holding the other weight fixed leaves $\frac{\partial \hat{y}}{\partial w_i} = x_i$—so the gradient of a dot product with respect to $\mathbf{w}$ is simply $\mathbf{x}$:\
+       $\nabla_{\mathbf{w}} \hat{y} = \mathbf{x} = (3, 1)$
+    4. **Multiply the two stages by the chain rule.** Because each weight $w_i$ reaches $L$ solely through $\hat{y}$, $\frac{\partial L}{\partial w_i} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial w_i}$, which scales every entry of $\nabla_{\mathbf{w}} \hat{y}$ by the scalar $\frac{\partial L}{\partial \hat{y}}$:\
+       $\nabla_{\mathbf{w}} L = \dfrac{\partial L}{\partial \hat{y}} \cdot \nabla_{\mathbf{w}} \hat{y} = 2 \cdot (3, 1) = (6, 2)$
 
-    In general $\nabla_{\mathbf{w}} L = 2(\mathbf{w} \cdot \mathbf{x} - y)\,\mathbf{x}$.
+    **Putting it together:** in general, $\nabla_{\mathbf{w}} L = 2(\mathbf{w} \cdot \mathbf{x} - y)\,\mathbf{x}$—the input vector scaled by twice the signed error. Because our prediction was too high (positive error), stepping along $-\nabla_{\mathbf{w}} L = (-6, -2)$ lowers both weights, lowering $w_1$ three times as hard as $w_2$ because $x_1 = 3$ contributed more to the overestimate than $x_2 = 1$. If the prediction hit the target ($\hat{y} = y$), the error would be $0$ and the gradient would vanish: nothing left to fix.
 
-    The gradient is the input scaled by the error. Here the prediction is too high, so the step
-    $-\nabla L$ lowers both weights, most where the input was largest. Zero error would give zero
-    gradient: nothing to fix.
-
-    **Reading the formula:**
-
-    - $\hat{y}$ ("y hat"): the prediction.
-    - $y$: the target.
-    - $\mathbf{w} \cdot \mathbf{x} - y$: the error, positive when the prediction is too high.
-
-    **Where you'll meet it again:** linear regression trains with exactly this gradient, summed over
-    the examples.
-
-    > 🔙 **Refresher:** $\nabla_{\mathbf{w}} (\mathbf{w} \cdot \mathbf{x}) = \mathbf{x}$.
+    **Where you'll meet it again:** linear regression trains with this exact squared-error gradient, averaged across all training examples.

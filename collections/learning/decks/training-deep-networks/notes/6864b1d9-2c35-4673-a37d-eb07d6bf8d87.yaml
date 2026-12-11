@@ -7,25 +7,24 @@ content:
     factor 2 make up for?
   back: 'ReLU setting about half of the values to 0'
   explanation: |-
-    **In plain words:** with weights centred on 0, about half of a layer's sums come out negative,
-    and ReLU turns those into 0. That throws away about half of the signal's strength (its mean
-    square). Doubling the weights' variance puts it back.
+    **In plain words:** with weights drawn symmetrically around $0$, roughly half of a layer's pre-activations come out negative, and ReLU ("rel-you") turns every negative number into $0$. Zeroing out half the signal cuts its average squared strength in half at every layer, so He initialisation doubles the weights' variance from $\frac{1}{n}$ to $\frac{2}{n}$ (giving standard deviation $\sigma = \sqrt{2/n}$) to restore the lost factor of $2$.
 
-    **Say it:** $\sqrt{2/n}$ is "the square root of two over n". ReLU is said "rel-you".
+    **Starting point:**
 
-    **Step by step**, sums $z$ of $-2, -1, 1, 2$:
+    - **ReLU activation:** $a = \mathrm{ReLU}(z) = \max(0, z)$ keeps positive pre-activations $z$ unchanged and replaces negative ones with $0$.
+    - **Variance of a zero-mean product:** when a weight $w_i$ has mean $0$ and variance $\sigma^2$ ("sigma squared") and is independent of its input $a_i$, the product $w_i a_i$ has mean $\mathbb{E}[w_i]\mathbb{E}[a_i] = 0$. Because its mean is $0$, its variance equals its mean square: $\mathrm{Var}(w_i a_i) = \mathbb{E}[w_i^2 a_i^2] = \sigma^2 \mathbb{E}[a_i^2]$. (Note that the **mean square** $\mathbb{E}[a_i^2]$—not $\mathrm{Var}(a_i)$—enters here, even though ReLU outputs $a_i \ge 0$ have a positive mean.)
 
-    1. Their mean square: $(4 + 1 + 1 + 4)/4 = 2.5$.
-    2. After ReLU: $0, 0, 1, 2$.
-    3. Mean square now: $(0 + 0 + 1 + 4)/4 = 1.25$, exactly half.
-    4. The next layer's variance is $n\sigma^2$ times that mean square, so keeping it unchanged
-       needs $n\sigma^2 = 2$, which is $\sigma = \sqrt{2/n}$.
+    **Step by step:**
 
-    With $n = 512$ inputs: $\sigma = \sqrt{2/512} = \sqrt{1/256} = 0.0625$.
+    1. **Relate the ReLU output's mean square to the previous layer's variance.** Before ReLU, weights symmetric around $0$ produce a pre-activation $z$ symmetrically distributed around $0$, so its variance equals its mean square: $\mathrm{Var}(z) = \mathbb{E}[z^2]$. Because ReLU keeps the positive half of that symmetric distribution and replaces the negative half with $0$, the average squared value is cut exactly in half:\
+       $\mathbb{E}[a^2] = \dfrac{1}{2}\,\mathbb{E}[z^2] = \dfrac{1}{2}\,\mathrm{Var}(z)$
+    2. **Compute the next layer's pre-activation variance.** The next neuron sums $n$ independent terms $z_{\text{next}} = \sum_{i=1}^{n} w_i a_i$. Summing the variances of the $n$ terms gives:\
+       $\mathrm{Var}(z_{\text{next}}) = n \sigma^2 \,\mathbb{E}[a^2] = \dfrac{n \sigma^2}{2}\,\mathrm{Var}(z)$
+    3. **Set the variance multiplier to $1$ so the signal stays stable across layers.** To keep $\mathrm{Var}(z_{\text{next}}) = \mathrm{Var}(z)$ instead of shrinking by half at every layer, require $\dfrac{n \sigma^2}{2} = 1$, which gives:\
+       $\sigma^2 = \dfrac{2}{n}$
+    4. **Take the positive square root to get the weight standard deviation.**\
+       $\sigma = \sqrt{\dfrac{2}{n}}$
 
-    **Why it matters:** with $\sqrt{1/n}$, every ReLU layer halves the variance. After 20 layers it
-    is $2^{-20}$ of where it started, and the spread, its square root, is $2^{-10}$, about a
-    thousandth. He and colleagues proposed the fix in 2015 for very deep ReLU networks, and it is
-    still a standard default.
+    **Putting it together:** take four symmetric pre-activations $z \in \{-2, -1, 1, 2\}$. Their mean square is $\dfrac{4 + 1 + 1 + 4}{4} = 2.5$. After ReLU they become $0, 0, 1, 2$, whose mean square is $\dfrac{0 + 0 + 1 + 4}{4} = 1.25$—exactly half. For a ReLU layer with $n = 512$ inputs, He initialisation sets $\sigma = \sqrt{2/512} = \sqrt{1/256} = 0.0625$.
 
-    > 🔙 **Refresher:** ReLU is $\max(0, z)$: positive numbers pass, negative ones become 0.
+    **Why it matters:** using the linear-layer scale $\sigma = \sqrt{1/n}$ instead of $\sqrt{2/n}$ halves the variance at every ReLU layer. After $20$ layers the variance shrinks by $2^{-20} = \frac{1}{1{,}048{,}576}$ (about a millionth), and the standard deviation shrinks by its square root, $2^{-10} = \frac{1}{1{,}024} \approx 0.00098$ (rounded to two significant digits). He and colleagues introduced $\sqrt{2/n}$ in 2015 to make very deep ReLU networks trainable, and it remains a standard default.

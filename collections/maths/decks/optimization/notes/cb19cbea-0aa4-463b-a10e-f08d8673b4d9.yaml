@@ -5,23 +5,24 @@ content:
   front: In machine learning, what does a *loss* measure?
   back: 'How badly the model does, as a single number'
   explanation: |-
-    **In plain words:** to improve something automatically, you need a score that says "worse" or
-    "better". A loss is that score, built so that lower is better and 0 is often perfect.
+    **In plain words:** to improve a model automatically, you need a single score that turns "how wrong is this model?" into a number you can compare and drive down. The **loss** (written $L$) is that error score: smaller means better predictions, and $0$ usually means no error at all.
 
-    **Step by step**, with one common loss, the squared error $L = (y - \hat{y})^2$:
+    **What makes a loss work for training:**
+
+    - **One number, not a vague impression.** A model makes many predictions across a dataset—some close, some far off. Combining every mistake into a single number lets you tell immediately whether changing the parameters made the model better ($L$ dropped) or worse ($L$ rose).
+    - **Lower means better.** Framing the goal as *minimising* an error turns "train the model" into a concrete maths problem: find the parameter settings that make the function $L$ as small as possible.
+    - **Smooth enough to have a slope.** Instead of a bare right/wrong flag, a loss shrinks steadily as predictions get closer to the truth, so derivatives can point out *which way* to nudge the parameters.
+
+    **Putting it together** (one common loss, the squared error $L = (y - \hat{y})^2$, where $y$ is the true value and $\hat{y}$, read "$y$ hat", is the model's prediction):
 
     | True value $y$ | Prediction $\hat{y}$ | Loss $(y - \hat{y})^2$ |
     | --- | --- | --- |
     | $5$ | $3$ | $(5 - 3)^2 = 4$ |
-    | $5$ | $4.5$ | $(0.5)^2 = 0.25$ |
-    | $5$ | $5$ | $0$ |
+    | $5$ | $4.5$ | $(5 - 4.5)^2 = 0.25$ |
+    | $5$ | $5$ | $(5 - 5)^2 = 0$ |
 
-    **Say it:** $\hat{y}$ is "y hat", the model's guess for $y$. $(y - \hat{y})^2$ is "y minus y hat,
-    squared".
+    Squaring ensures that missing high and missing low both produce positive errors, and penalises big misses much more sharply than small ones.
 
-    **Why it exists:** "be a good model" is not something a computer can work towards. "Make this
-    number smaller" is. Training means searching for the parameters that make the loss small.
+    **Why it exists:** "be a good model" is not something a computer can optimise. "Adjust your numbers to make $L$ smaller" is.
 
-    **Where you'll meet it again:** an LLM's loss is the cross-entropy: its average surprise at
-    the token that really came next. Whatever the loss, the method that lowers it is the same:
-    gradient descent.
+    **Where you'll meet it again:** different tasks pick losses matched to their outputs—squared error for predicting numbers, and *cross-entropy* (a measure of how surprised the model was by the true next token) for LLMs. Whatever the loss, the engine that lowers it is the same: gradient descent.

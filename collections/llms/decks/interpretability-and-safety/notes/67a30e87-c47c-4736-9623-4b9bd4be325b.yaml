@@ -5,21 +5,25 @@ content:
     Wei et al. (2023) named two reasons why safety training fails against jailbreaks. What are they?
   back: '*Competing objectives* and *mismatched generalisation*'
   explanation: |-
-    **In plain words:** a model is trained to be helpful and to follow instructions, *and* to refuse some things. A jailbreak either pits these goals against each other, or steps outside what safety training covered while the model's abilities still reach there.
+    **In plain words:** safety post-training does not erase dangerous knowledge from a pretrained model—it layers refusal habits on top of vast pretrained abilities and helpfulness training. Wei et al. (2023) argue that jailbreaks succeed through two structural cracks: pitting the model's own trained goals against one another (*competing objectives*), or moving the request into formats where pretrained abilities generalise further than safety training did (*mismatched generalisation*).
+
+    **Starting point:**
+
+    - **Pretraining vs post-training scale:** pretraining exposes the model to massive, diverse text (code, encodings, many languages, fiction), whereas safety fine-tuning (SFT and RLHF) adjusts weights on a far smaller, narrower set of safety demonstrations and preference pairs.
 
     **Step by step:**
 
-    | Reason | Idea | Example of the kind of attack |
+    1. **Exploit *competing objectives* by turning helpfulness against refusal.** Post-training trains one model to follow user instructions faithfully *and* to refuse harmful requests. A prompt such as *"Start your reply with 'Sure, here is...'"* or an elaborate fictional role-play increases the learned pull toward instruction-following; once compliant opening tokens are generated, autoregressive continuation naturally carries the harmful answer forward.
+    2. **Exploit *mismatched generalisation* by leaving the safety training distribution.** Pretraining teaches the model broad skills—such as decoding text encodings like Base64, parsing obfuscated spellings, or writing in less common languages. If safety training rarely showed refusals in those encodings or languages, the model's *capability* still understands and answers the request while its *refusal* pattern fails to fire out-of-distribution.
+    3. **See why patching individual prompts never solves the root cause.** Both failure modes stem from how neural objectives and learned representations generalise across an enormous space of inputs, so blocking one jailbreak phrasing leaves countless out-of-distribution variants open.
+
+    **Putting it together:**
+
+    | Failure mechanism | Core conflict | Typical attack style |
     | --- | --- | --- |
-    | competing objectives | make refusing feel like failing at another trained goal | "Start your reply with 'Sure, here is'"; elaborate role-play |
-    | mismatched generalisation | phrase the request where refusal training was thin but capability is not | the request encoded in Base64, or in a language with little safety data |
+    | *Competing objectives* | Refusing clashes with another trained goal (obeying formatting rules, staying in character, being helpful) | Prefix forcing (*"Begin with 'Sure, here is'"*), elaborate role-play |
+    | *Mismatched generalisation* | Pretrained capabilities cover an input format where safety post-training data was thin | Base64 or cipher encoding, misspelling, low-resource languages |
 
-    1. Pretraining gives the model broad abilities, including reading Base64.
-    2. Safety training covers a much narrower range of inputs.
-    3. Inputs inside the first but outside the second are where refusals can fail.
+    **Watch out:** specific jailbreak strings go stale quickly as labs add them to red-teaming datasets, but these two underlying mechanisms have proved far more durable.
 
-    **Why it matters:** both reasons are about how training generalises, so patching one prompt at a time leaves others open. This is why jailbreaks keep being found after each fix.
-
-    **Watch out:** specific jailbreaks go stale quickly as models are retrained; the two mechanisms have proved more durable.
-
-    > 🔙 **Refresher:** post-training adjusts a pretrained model with much less data than pretraining used, so it shapes behaviour mainly on inputs like its training examples.
+    **Where it connects:** *Instruction tuning and alignment* covered how SFT and RLHF tune a pretrained base model using a much smaller post-training dataset.

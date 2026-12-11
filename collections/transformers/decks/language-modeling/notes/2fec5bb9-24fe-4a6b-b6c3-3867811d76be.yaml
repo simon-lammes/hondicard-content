@@ -5,22 +5,29 @@ content:
     At one position of a text, next-token prediction is a classification problem. What are its input, its label and its loss?
   back: 'Input: the tokens so far. Label: the true next token. Loss: cross-entropy.'
   explanation: |-
-    **In plain words:** each position of a text is one classification example. The model sees the context, gives a probability to every class, which here means every token, and is scored by the probability it gave the true one. A text of $n$ tokens gives $n$ examples, all scored by the same model.
+    **In plain words:** predicting the next token at position $t$ is a standard multi-class classification problem whose classes are the $\lvert V \rvert$ ("the size of $V$") tokens in the vocabulary. The model reads the tokens so far, assigns a probability to every vocabulary token, and is graded by cross-entropy against the single token that actually came next.
 
-    **Say it:** $-\log p_\theta(x_t \mid x_{<t})$ is "minus log p theta of x t given x before t"; $\log$ is the natural log.
+    **Starting point:**
 
-    **Step by step**, the parts side by side:
+    - With a one-hot target (probability $1$ on the single true class and $0$ on all others), **cross-entropy loss** reduces to the surprise of the true class: $-\log p(\text{true class})$, where $\log$ is the natural logarithm.
+    - A multi-class classifier typically computes one raw score (called a *logit*) per class and passes those scores through *softmax* to turn them into positive probabilities summing to $1$.
 
-    | Image classifier | Next-token prediction |
-    | --- | --- |
-    | an image | the tokens so far, $x_{<t}$ |
-    | classes: cat, dog, … | classes: the $\lvert V \rvert$ tokens |
-    | label: the true class | label: the true next token $x_t$ |
-    | softmax over class scores | softmax over $\lvert V \rvert$ logits |
-    | loss: $-\log$ of the true class's probability | loss: $-\log p_\theta(x_t \mid x_{<t})$ |
+    **How each piece of classification maps to language modeling:**
 
-    **Why it matters:** everything known about softmax classifiers carries over: logits, cross-entropy, its gradient. What is new is the input, a context of any length, which the network must first squeeze into a vector.
+    - **Input:** the context tokens before position $t$, written $x_{<t}$.
+    - **Classes and label:** the classes are all $\lvert V \rvert$ tokens in the vocabulary, and the label is the true next token $x_t$.
+    - **Loss:** $-\log p_\theta(x_t \mid x_{<t})$ ("minus log p theta of $x_t$ given $x$ before $t$"), where $p_\theta$ is the model's probability distribution with parameters $\theta$. A text of $n$ tokens yields $n$ classification examples, all scored by the same model and averaged.
 
-    **Watch out:** unlike most classification tasks, there is often no single right answer. Several tokens fit, so even a perfect model keeps a loss above 0.
+    **Putting it together** (side by side with a standard image classifier):
 
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy is minus the log of the probability given to the correct class.
+    | Role | Image classifier | Next-token prediction |
+    | --- | --- | --- |
+    | Input | an image | the tokens so far, $x_{<t}$ |
+    | Classes | cat, dog, … | all $\lvert V \rvert$ tokens in the vocabulary |
+    | Label | the true class | the true next token $x_t$ |
+    | Probabilities | softmax over class logits | softmax over $\lvert V \rvert$ token logits |
+    | Loss | $-\log p(\text{true class})$ | $-\log p_\theta(x_t \mid x_{<t})$ |
+
+    **Why it matters:** because every position is a $\lvert V \rvert$-way classifier with cross-entropy loss, the standard machinery of softmax classifiers and gradient-based training applies directly (developed in full in the *Linear models and softmax* deck). What is special here is the input: a variable-length sequence of tokens that the model must encode before scoring the vocabulary.
+
+    **Watch out:** unlike labelling a photo of a cat or dog, language rarely has only one valid continuation—after *"I ate an"*, both *apple* and *orange* fit. Even a perfect language model must split probability across plausible continuations, so its cross-entropy loss remains strictly above $0$.

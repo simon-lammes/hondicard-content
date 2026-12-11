@@ -7,23 +7,20 @@ content:
     different half each time. Why can that make the network better on new data?
   back: 'No neuron can rely on any particular other neuron being there'
   explanation: |-
-    **In plain words:** without dropout, neurons can form fragile partnerships: one corrects
-    another's mistakes on the training examples, and together they memorise quirks of exactly those
-    examples. With dropout any partner may vanish at any step, so each neuron has to learn
-    something useful on its own, and what the network knows gets spread over many neurons.
+    **In plain words:** without dropout, neurons in a layer can form fragile partnerships—one neuron latches onto an idiosyncratic quirk of a few training examples while another cancels out its mistakes on the rest. Because dropout randomly silences a different subset of neurons on every training step, fragile partnerships break down, forcing each neuron to learn features that work on their own.
 
-    Picture a team in which a random half of the members is off sick every day. Nobody can be the
-    only one who knows how the printer works, so the knowledge ends up shared.
+    **How the mechanism fights overfitting:**
 
-    **Where the analogy breaks:** at test time dropout is switched off and every neuron works.
-    The team never has a day where everyone shows up; the network does, every time it is used.
+    - **Without dropout (co-adaptation):** neurons can over-specialise together to memorise training examples. Those finely tuned cancellations look great on training data but fail on unseen inputs where the quirks do not match.
+    - **With dropout (forced redundancy):** on every forward pass, each neuron is randomly zeroed out with probability $p$ (here $0.5$). Because any partner might vanish on the next step, the network cannot lean on one narrow pathway—it spreads useful representations across many neurons, effectively training a huge overlapping collection of smaller sub-networks that share weights.
+    - **At test time (all neurons together):** dropout is turned off so every neuron contributes at once (with training-time rescaling keeping the average signal size matched), combining their independent signals smoothly on new data.
 
-    **Why it exists:** dropout is a *regulariser*, something that makes memorising the training
-    data harder so that the model generalises better to data it has not seen.
+    Picture a team where a random half of the members is out sick every day: nobody can be the only person who knows how a critical task works, so knowledge has to be shared across the whole team.
 
-    **Where you'll meet it again:** the original GPT (2018) used dropout. Many large LLMs trained on
-    huge datasets use little or none: they see most of their text only once, so there is little to
-    memorise.
+    **Where the analogy breaks:** the office team never has a day where everyone shows up at once, whereas the trained network uses *all* of its neurons together on every single test input.
 
-    **Watch out:** the rate need not be a half. Rates such as $0.1$ are common, and the right one
-    is found by trying.
+    **Why it exists:** dropout is a *regulariser*—a constraint that makes memorising training noise harder so the model generalises better to unseen data.
+
+    **Where you'll meet it again:** early transformers including the original GPT (2018) used dropout heavily. Many modern LLMs trained on massive web corpora use very low dropout or none at all: when a model sees most text only once, there is far less opportunity to memorise repeated examples.
+
+    **Watch out:** the drop probability $p$ does not have to be $0.5$; smaller rates such as $0.1$ are common in transformers and deep networks, chosen by checking validation performance.

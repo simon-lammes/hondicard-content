@@ -14,21 +14,18 @@ content:
     - text: Ignore the call and return the model's text to the user
       isCorrect: false
   explanation: |-
-    **In plain words:** a tool call is generated text, so it can contain the same slips as any other text. The loop already has a channel for telling the model what happened: the observation. An error message there is information, and models usually correct a call once they read what was wrong.
+    **In plain words:** a tool call is ordinary generated text, so typos happen just as in any other model output. The agent loop already provides a feedback channel—the **observation**—and returning a clear error naming the valid tools lets the model fix its own typo on the next turn, while a retry cap stops an infinite loop if it never recovers.
 
     **Step by step:**
 
-    1. The program looks up `get_wether`: no such tool.
-    2. It appends the observation *Error: unknown tool "get_wether". Available tools: get_weather, search.*
-    3. The model reads it and writes `{"name": "get_weather", "arguments": {"city": "Paris"}}`.
-    4. The call succeeds. A limit, say 3 retries, prevents an endless loop if it never does.
-
-    **Why it matters:** this is the "make errors recoverable" principle. Checking every call against the tool list and its schema, and reporting failures to the model, turns many fatal errors into a single extra turn.
+    1. **Catch the invalid name in host validation.** Before running anything, the host program looks up `get_wether` in its registered tool list and finds no match.
+    2. **Send a specific error back as the observation.** Instead of crashing, the host appends a tool-result message—such as `Error: unknown tool "get_wether". Available tools: get_weather, search.`—back into the prompt so it enters the model's context on the next pass.
+    3. **Let the model retry within a hard limit.** Reading the exact error alongside the valid names, the model typically emits `{"name": "get_weather", "arguments": {"city": "Paris"}}` on the next turn and succeeds. Capping retries (for instance, at $3$ attempts) prevents an infinite loop if the model remains stuck.
 
     **Why the others are tempting:**
 
-    - Stopping is safe but throws away a task that one retry would have saved.
-    - Guessing seems helpful, but silently running something the model did not ask for, especially a tool with side effects, is how quiet mistakes happen.
-    - Returning the raw call leaves the user with JSON and no answer.
+    - **Stop the whole task with an exception:** aborting is safe against bad execution, yet it throws away an entire multi-step task over a trivial spelling slip that one observation turn would have rescued.
+    - **Quietly run the tool whose name is most similar:** fuzzy guessing looks convenient on `get_wether` vs. `get_weather`, yet silently executing an unrequested tool breaks explicit validation—if two tools share similar names (such as `delete_draft` and `delete_account`), a silent guess can trigger an unintended side effect.
+    - **Ignore the call and return the model's text to the user:** dumping raw JSON straight to the user exposes internal plumbing and leaves their question unanswered.
 
-    > 🔙 **Refresher:** in the agent loop, the program runs each call and feeds the result back as an observation.
+    **Why it matters:** validating every tool name and argument schema—and feeding structured errors back as observations—makes step failures **recoverable**. In a multi-step agent loop, recoverable errors stop one minor slip from sinking the whole task, directly countering compounding failure rates (where $k$ unrecoverable independent steps at per-step success probability $p$ succeed end to end only with probability $p^k$).

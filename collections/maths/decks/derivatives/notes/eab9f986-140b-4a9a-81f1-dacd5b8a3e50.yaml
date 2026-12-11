@@ -4,26 +4,26 @@ content:
   front: What is the derivative of $3x^2 + 5x - 4$?
   back: '$6x + 5$'
   explanation: |-
-    **In plain words:** the derivative of a sum is the sum of the derivatives (the *sum rule*). So
-    take the polynomial apart, differentiate each term, and add the results.
+    **In plain words:** when functions are added or subtracted, their tiny changes simply add up—so the derivative of a sum is the sum of the derivatives (the **sum rule**). Split the polynomial into its three terms, differentiate each one, and combine the results.
 
-    **Say it:** $3x^2 + 5x - 4$ is "three x squared plus five x minus four".
+    **Starting point:**
+
+    - **Sum rule:** $\dfrac{d}{dx}\big[f(x) + g(x)\big] = f'(x) + g'(x)$ (a tiny nudge changes $f + g$ by $\Delta f + \Delta g$, so dividing by the step adds the two slopes).
+    - **Basic term rules:** power rule $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$, constant factor rule $\dfrac{d}{dx}\big[c\,f(x)\big] = c\,f'(x)$, and constant rule $\dfrac{d}{dx}(c) = 0$.
 
     **Step by step:**
 
-    | Term | Rule | Derivative |
-    | --- | --- | --- |
-    | $3x^2$ | power rule $x^2 \to 2x$, factor 3 stays | $6x$ |
-    | $5x$ | $x \to 1$, factor 5 stays | $5$ |
-    | $-4$ | a constant | $0$ |
-    | **sum** | | **$6x + 5$** |
+    1. **Differentiate $3x^2$.** Keep the constant factor $3$ in front and apply the power rule to $x^2$ (bring down $2$, lower the exponent to $1$):\
+       $\dfrac{d}{dx}(3x^2) = 3 \cdot 2x^{2-1} = 6x$
+    2. **Differentiate $5x$.** Write $x$ as $x^1$; the power rule gives $1 \cdot x^0 = 1$, and the factor $5$ stays in front:\
+       $\dfrac{d}{dx}(5x) = 5 \cdot 1 = 5$
+    3. **Differentiate $-4$.** A standalone constant never changes as $x$ varies, so its slope is $0$:\
+       $\dfrac{d}{dx}(-4) = 0$
+    4. **Add the term-by-term derivatives (sum rule).** Combining all three pieces gives:\
+       $\dfrac{d}{dx}(3x^2 + 5x - 4) = 6x + 5 + 0 = 6x + 5$
 
-    Check at $x = 1$: the formula gives $11$. A nudge: $f(1) = 4$ and $f(1.01) = 4.1103$, so
-    $\frac{0.1103}{0.01} = 11.03$.
+    **Check** (at $x = 1$): the formula predicts $6(1) + 5 = 11$. Direct evaluation gives $f(1) = 3 + 5 - 4 = 4$ and $f(1.01) = 3(1.01)^2 + 5(1.01) - 4 = 4.1103$, so a nudge of $0.01$ gives $\dfrac{4.1103 - 4}{0.01} = 11.03$, closing in on $11$.
 
-    **Where you'll meet it again:** a training loss is a sum of the losses of many examples, so its
-    derivative is the sum of their derivatives: you can compute them example by example, or batch by
-    batch, and add them up.
+    **Where you'll meet it again:** a training loss is a sum (or average) of losses across many examples. By the sum rule, the derivative of the total loss is the sum of the individual examples' derivatives—letting training compute derivatives example by example (or batch by batch) and add them up.
 
-    **Watch out:** the $-4$ disappears. Shifting a curve up or down does not change how steep it is,
-    so constants added on never matter for the slope.
+    **Watch out:** the $-4$ disappears completely. Adding or subtracting a constant shifts a curve up or down without changing how steep it is anywhere.

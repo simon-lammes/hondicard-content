@@ -3,30 +3,35 @@ type: cloze
 content:
   text: 'The chain rule: $\dfrac{d}{dx}\, f(g(x)) =$ {{c1::$f''(g(x)) \cdot g''(x)$}}.'
   explanation: |-
-    **In plain words:** in a function of a function, rates multiply. If the inner function moves 3
-    times as fast as $x$, and the outer one 8 times as fast as the inner, the whole moves $24$ times
-    as fast as $x$.
+    **In plain words:** in a function of a function, rates of change **multiply**—just like interlocking gears. If the inner function moves $3$ times as fast as $x$, and the outer function moves $8$ times as fast as the inner one, then the whole composition moves $8 \cdot 3 = 24$ times as fast as $x$. (Read $f'(g(x)) \cdot g'(x)$ as "$f$ prime of $g$ of $x$, times $g$ prime of $x$.")
 
-    **Say it:** "f prime of g of x, times g prime of x". With $u = g(x)$ and $y = f(u)$:
-    $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$, "d y d x equals d y d u times d u d x".
+    **Starting point:**
 
-    **Step by step**, with $(3x + 1)^2$ at $x = 1$:
+    - **Function composition:** $f(g(x))$ is a two-stage pipeline—first feed $x$ into the **inner** function $g$ to get an intermediate value $u = g(x)$, then feed $u$ into the **outer** function $f$ to get the final output $y = f(u)$.
+    - **Local straight-line rule:** for a tiny step, any smooth function's output change is roughly its derivative times its input change ($\Delta\text{out} \approx \text{slope} \cdot \Delta\text{in}$).
 
-    1. Inner: $u = 3x + 1$, so $g'(x) = 3$. At $x = 1$, $u = 4$.
-    2. Outer: $f(u) = u^2$, so $f'(u) = 2u$. At $u = 4$, that is $8$.
-    3. Multiply: $8 \cdot 3 = 24$.
+    **Step by step** (tracking a tiny nudge through the two stages):
 
-    Check by expanding: $(3x+1)^2 = 9x^2 + 6x + 1$, with derivative $18x + 6$, which is $24$ at $x = 1$.
+    1. **Nudge $x$ by a tiny $h$ and see how far the inner value $u = g(x)$ moves.** By the local straight-line rule for $g$ at $x$:\
+       $\Delta u \approx g'(x) \cdot h$
+    2. **Pass that change $\Delta u$ into the outer function $y = f(u)$.** Because $f$ is currently sitting at input $u = g(x)$, its local slope is $f'(u) = f'(g(x))$, so the final output moves by:\
+       $\Delta y \approx f'(g(x)) \cdot \Delta u$
+    3. **Substitute Step 1 into Step 2.** Replace $\Delta u$ with $g'(x) \cdot h$:\
+       $\Delta y \approx f'(g(x)) \cdot g'(x) \cdot h$
+    4. **Divide by $h$ and let $h \to 0$.** Dividing out $h$ yields the exact rate of change of $f(g(x))$ with respect to $x$:\
+       $\dfrac{d}{dx}\,f(g(x)) = f'(g(x)) \cdot g'(x)$\
+       In ratio notation (with $u = g(x)$ and $y = f(u)$), this reads $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dx}$ ("$d\,y$ $d\,x$ equals $d\,y$ $d\,u$ times $d\,u$ $d\,x$")—outer slope times inner slope.
 
-    **Reading the formula:**
+    **Putting it together** ($(3x + 1)^2$ at $x = 1$, where $u = g(x) = 3x + 1$ and $f(u) = u^2$):
 
-    - $f'(g(x))$: the outer slope, measured where the inner function has put you.
-    - $g'(x)$: the inner slope.
+    - Inner slope: $g'(x) = 3$, and at $x = 1$ the inner value is $u = 3(1) + 1 = 4$.
+    - Outer slope at $u = 4$: $f'(u) = 2u$, so $f'(4) = 2(4) = 8$.
+    - Multiply: $8 \cdot 3 = 24$.
 
-    **Why it exists:** expanding is rarely possible. The chain rule differentiates any composition
-    piece by piece.
+    **Check** by expanding first: $(3x + 1)^2 = 9x^2 + 6x + 1$, whose derivative is $18x + 6$, which equals $18(1) + 6 = 24$ at $x = 1$.
 
-    **Where you'll meet it again:** a neural network is a long composition of layers;
-    backpropagation is this rule applied layer after layer.
+    **Why it exists:** expanding a composition is rarely possible (for example $e^{-x^2}$ or $\ln(1 + e^x)$). The chain rule differentiates any nested pipeline piece by piece.
 
-    > 🔙 **Refresher:** $f(g(x))$ means: feed $x$ to $g$, then the result to $f$.
+    **Where you'll meet it again:** a neural network feeds its input through one layer after another until it reaches the loss, and **backpropagation** is this exact chain rule applied layer by layer from the loss back to every weight.
+
+    **Watch out:** evaluate the outer derivative $f'$ at the **inner expression** $g(x)$, not at bare $x$. For $(3x + 1)^2$, $f'(u) = 2u$ becomes $2(3x + 1)$ (not $2x$), and multiplying by $g'(x) = 3$ gives $6(3x + 1) = 18x + 6$.

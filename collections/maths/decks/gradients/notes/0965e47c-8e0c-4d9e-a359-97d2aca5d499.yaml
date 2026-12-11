@@ -15,28 +15,35 @@ content:
     - text: $(-4, 2)$
       isCorrect: false
   explanation: |-
-    **In plain words:** the fastest way down is minus the gradient, which only looks at the slope
-    under your feet. In a stretched bowl, that is not the line to the bottom.
+    **In plain words:** the fastest way down at any point is minus the gradient, $-\nabla f$ ("minus grad $f$"). Because $f(x, y) = x^2 + 2y^2$ curves up twice as steeply along $y$ as along $x$, steepest descent cuts harder along $-y$ than the straight line to $(0, 0)$.
 
-    **Say it:** $x^2 + 2y^2$ is "x squared plus two y squared". $-\nabla f$ is "minus grad f".
+    **Starting point:**
+
+    - The gradient $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$ points in the direction of steepest *ascent*, so $-\nabla f$ points in the direction of steepest *descent*.
+    - To compare any candidate direction $\mathbf{d}$ fairly, scale it to a unit vector $\mathbf{u} = \frac{\mathbf{d}}{\lVert \mathbf{d} \rVert}$ (length $1$); the surface's rate of change per unit step is $\nabla f \cdot \mathbf{u}$.
 
     **Step by step:**
 
-    1. Partials: $\frac{\partial f}{\partial x} = 2x$ and $\frac{\partial f}{\partial y} = 4y$.
-    2. At $(1, 1)$: $\nabla f = (2, 4)$, so steepest descent is $-\nabla f = (-2, -4)$.
-    3. Compare rates of change per unit step, $\nabla f \cdot \mathbf{u}$ with $\mathbf{u}$ the
-       direction scaled to length 1 (rounded to two decimals):
+    1. **Find the partial derivatives of $f(x, y) = x^2 + 2y^2$.** Hold $y$ fixed to differentiate in $x$ (so $2y^2$ acts as a constant and drops to $0$), then hold $x$ fixed to differentiate in $y$ (keeping the constant factor $2$ on $y^2$):\
+       $\dfrac{\partial f}{\partial x} = 2x,\quad \dfrac{\partial f}{\partial y} = 2 \cdot 2y = 4y$
+    2. **Evaluate the gradient at $(1, 1)$.** Plug $x = 1$ and $y = 1$ into $\nabla f = (2x, 4y)$:\
+       $\nabla f(1, 1) = (2 \cdot 1,\ 4 \cdot 1) = (2, 4)$
+    3. **Negate the gradient to get steepest descent.** Flip both signs to point directly opposite steepest ascent:\
+       $-\nabla f(1, 1) = (-2, -4)$
 
-    | Direction | Rate |
-    | --- | --- |
-    | $(-2, -4)$ | $\frac{-4 - 16}{\sqrt{20}} \approx -4.47$ |
-    | $(-1, -1)$ | $\frac{-2 - 4}{\sqrt{2}} \approx -4.24$ |
-    | $(2, 4)$ | $\approx +4.47$ |
-    | $(-4, 2)$ | $\frac{-8 + 8}{\sqrt{20}} = 0$ |
+    **Check** (comparing rates of change $\nabla f \cdot \mathbf{u}$ per unit step, rounded to two decimals):
 
-    **Where you'll meet it again:** in long, narrow valleys, gradient descent zig-zags instead of
-    heading straight down. Momentum and Adam, in the optimisation deck, are fixes for this.
+    | Direction $\mathbf{d}$ | Length $\lVert \mathbf{d} \rVert$ | Rate $\nabla f \cdot \mathbf{u}$ |
+    | --- | --- | --- |
+    | $(-2, -4)$ | $\sqrt{20}$ | $\frac{2(-2) + 4(-4)}{\sqrt{20}} = \frac{-20}{\sqrt{20}} \approx -4.47$ |
+    | $(-1, -1)$ | $\sqrt{2}$ | $\frac{2(-1) + 4(-1)}{\sqrt{2}} = \frac{-6}{\sqrt{2}} \approx -4.24$ |
+    | $(2, 4)$ | $\sqrt{20}$ | $\frac{2(2) + 4(4)}{\sqrt{20}} = \frac{20}{\sqrt{20}} \approx +4.47$ |
+    | $(-4, 2)$ | $\sqrt{20}$ | $\frac{2(-4) + 4(2)}{\sqrt{20}} = \frac{0}{\sqrt{20}} = 0$ |
 
-    **Watch out:** $(-1, -1)$ aims at the minimum and does go down, just less
-    steeply; the gradient knows nothing about where the minimum is. $(2, 4)$ is the gradient itself,
-    steepest *up*. $(-4, 2)$ is at right angles to it: no change at all, for a tiny step.
+    **Why the others are tempting:**
+
+    - **$(-1, -1)$, straight towards the minimum:** aiming straight at $(0, 0)$ does take you downhill (rate $\approx -4.24$), which feels like the shortest path—but the gradient only sees the local tilt under your feet, not where the minimum lies. Because the $y$-slope ($4$) is twice the $x$-slope ($2$), tilting harder toward $-y$ drops $f$ faster right here (rate $\approx -4.47$).
+    - **$(2, 4)$:** this is $+\nabla f$, the direction of steepest *ascent* (rate $\approx +4.47$)—going uphill instead of down.
+    - **$(-4, 2)$:** its dot product with $(2, 4)$ is $2(-4) + 4(2) = 0$, meaning it is perpendicular to the gradient—walking along a flat contour with zero initial drop.
+
+    **Where you'll meet it again:** neural-network loss landscapes are full of stretched, narrow valleys just like $x^2 + 2y^2$. Because $-\nabla L$ aims across the steep canyon walls instead of straight down the valley floor, plain gradient descent zig-zags; *momentum* and *Adam* in the Optimisation deck dampen that zig-zagging.

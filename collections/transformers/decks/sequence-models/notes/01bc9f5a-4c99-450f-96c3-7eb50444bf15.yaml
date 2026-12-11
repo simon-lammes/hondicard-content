@@ -6,27 +6,30 @@ content:
 
     The same $W_h$, $W_x$ and $\mathbf{b}$ are used at {{c2::every step}}.
   explanation: |-
-    **In plain words:** mix the memory so far with the new token, each through its own weight matrix, add a bias, and squash the result with tanh so that every entry stays between $-1$ and $1$.
-
-    **Say it:** "h t equals tanh of W h times h t minus one, plus W x times x t, plus b".
+    **In plain words:** an RNN step is an ordinary neural-network layer with one twist: it combines *two* inputs—the previous memory and the new token—through separate weight matrices, adds a bias, and squashes the result with $\tanh$. Reusing the exact same weights at **every step** is what lets a single fixed model read texts of any length.
 
     **Reading the formula:**
 
-    - $\mathbf{h}_{t-1}$: the previous hidden state, the memory so far; $\mathbf{h}_0$ is all zeros.
-    - $\mathbf{x}_t$: the vector of the token read at step $t$.
-    - $W_h$: weights that mix the old memory, shape $d_h \times d_h$, where $d_h$ ("d h") is the hidden size.
-    - $W_x$: weights that bring in the new token, shape $d_h \times d_{\text{in}}$.
+    - $\mathbf{h}_{t-1}$ ("h at $t$ minus one"): the previous hidden state (memory so far), a vector of $d_h$ ("d h") numbers; $\mathbf{h}_0$ starts at all zeros.
+    - $\mathbf{x}_t$ ("x t"): the embedding vector of token $t$, with $d_{\text{in}}$ numbers.
+    - $W_h$ ("W h"): the $d_h \times d_h$ recurrent weight matrix that transforms and mixes the old memory.
+    - $W_x$ ("W x"): the $d_h \times d_{\text{in}}$ input weight matrix that maps the new token into the hidden space.
     - $\mathbf{b}$: a bias vector of $d_h$ numbers.
-    - $\tanh$: the activation, applied to every entry.
+    - $\tanh$ ("tan-h", the hyperbolic tangent): an S-shaped activation applied entry by entry, with $\tanh(0) = 0$ and outputs strictly between $-1$ and $1$.
 
-    **Step by step**, the sizes for $d_{\text{in}} = 3$ and $d_h = 4$:
+    **Step by step:**
 
-    | Term | Shapes | Result |
+    1. **Transform the previous memory and the new token into the same hidden space.** Multiplying $\mathbf{h}_{t-1}$ by $W_h$ ($d_h \times d_h$) and $\mathbf{x}_t$ by $W_x$ ($d_h \times d_{\text{in}}$) turns both into vectors of length $d_h$ so they can be added entry by entry.
+    2. **Add the bias and apply $\tanh$ (first gap).** Adding $\mathbf{b}$ shifts each hidden unit's baseline, and applying $\tanh$ adds non-linearity (so repeated steps cannot collapse into one linear transformation) while preventing hidden values from growing without bound:\
+       $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$
+    3. **Reuse the same $W_h$, $W_x$, and $\mathbf{b}$ at every step (second gap).** Because the weights do not carry a time index $t$, the parameter count never grows with sequence length, the network can handle texts of any length, and a pattern learned at position $2$ transfers automatically to position $200$.
+
+    **Putting it together** (checking matrix shapes for $d_{\text{in}} = 3$ and $d_h = 4$):
+
+    | Term | Shapes | Output |
     | --- | --- | --- |
-    | $W_h \mathbf{h}_{t-1}$ | $(4 \times 4)$ times 4 numbers | 4 numbers |
-    | $W_x \mathbf{x}_t$ | $(4 \times 3)$ times 3 numbers | 4 numbers |
-    | add both and $\mathbf{b}$, then $\tanh$ | | 4 numbers: the new $\mathbf{h}_t$ |
+    | $W_h \mathbf{h}_{t-1}$ | $(4 \times 4)$ times $4$ numbers | $4$ numbers |
+    | $W_x \mathbf{x}_t$ | $(4 \times 3)$ times $3$ numbers | $4$ numbers |
+    | add both and $\mathbf{b}$, then $\tanh$ | $4$ numbers in | $4$ numbers: the new $\mathbf{h}_t$ |
 
-    **Why it exists:** it is an ordinary layer, $\phi(W\mathbf{x} + \mathbf{b})$, with one twist: part of its input is its own previous output. That loop is what makes it *recurrent*, and the shared weights let it read texts of any length.
-
-    > 🔙 **Refresher:** $\tanh(z)$, "tanh of z", is an S-shaped activation whose outputs lie between $-1$ and $1$, with $\tanh(0) = 0$.
+    **Why it exists:** it is just the standard layer $\phi(W\mathbf{x} + \mathbf{b})$ feeding its own previous output back in as part of its next input—that feedback loop is what makes the network *recurrent*.

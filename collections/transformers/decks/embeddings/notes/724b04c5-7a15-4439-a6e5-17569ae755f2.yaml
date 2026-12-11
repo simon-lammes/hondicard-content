@@ -14,23 +14,30 @@ content:
     - text: Between every pair of vocabulary tokens, once per training step
       isCorrect: false
   explanation: |-
-    **In plain words:** the dot product is the network's basic way to score "how well do these two vectors match". It is used wherever the model has to compare, but not where it simply fetches.
+    **In plain words:** a dot product is a neural network's built-in alignment score, so a GPT-style model uses it wherever it must *compare* vectors—scoring how strongly one token position should attend to another, and scoring every vocabulary token at the output layer. Fetching an embedding from a table is direct array indexing by id, not a search, so no dot product happens there.
 
-    **Say it:** $\mathbf{q} \cdot \mathbf{k}$ is "q dot k".
+    **Starting point:**
 
-    **Step by step:**
+    - **Dot product as a match score:** $\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i$ is large and positive when two vectors point in similar directions and have large lengths, making it ideal for scoring "how well do these two vectors match?".
+    - **Logits (raw output scores):** at the end of a language model, the output layer computes one raw score (a *logit*) for every token in the vocabulary $\lvert V \rvert$ before converting those scores into next-token probabilities.
 
-    | Where | What is compared | What comes out |
+    **How each operation works:**
+
+    - **Attention uses dot products.** Each position builds a *query* vector $\mathbf{q}$ ("what information am I looking for?") and a *key* vector $\mathbf{k}$ ("what information do I hold?"). Taking $\mathbf{q} \cdot \mathbf{k}$ ("$q$ dot $k$") scores how much one position should pay attention to another.
+    - **The output layer uses dot products.** To predict the next token, the model dots its final vector for the current position with each vocabulary token's output vector, producing one logit for every token in the vocabulary.
+    - **The embedding lookup does not use dot products.** The token id $k$ is the row number directly—reading row $k$ of the table $E$ is a direct memory fetch with zero comparisons.
+
+    **Comparison across the model:**
+
+    | Stage | What is compared | What comes out |
     | --- | --- | --- |
-    | Attention (a later deck) | query $\mathbf{q}$ of one position with key $\mathbf{k}$ of another, $\mathbf{q} \cdot \mathbf{k}$ | how much to look at that position |
-    | Output layer | final vector with each token's output vector | one logit per token |
-    | Lookup | nothing: the id selects a row directly | the embedding |
-
-    **Where you'll meet it again:** GPT-2 uses its embedding table as the output vectors too (*weight tying*), so the logit of a token is the final vector dotted with that token's own embedding.
+    | Attention (a later deck) | Query $\mathbf{q}$ of one position with key $\mathbf{k}$ of another ($\mathbf{q} \cdot \mathbf{k}$) | Relevance score between positions |
+    | Output layer | Final contextual vector with each vocabulary token's output vector | One logit per vocabulary token ($\lvert V \rvert$ scores) |
+    | Embedding lookup | Nothing—the id directly indexes a row | That token's static embedding vector |
 
     **Why the others are tempting:**
 
-    - "Find the row" sounds like a search, but it is direct indexing: the row number *is* the id.
-    - All pairs of a 50,257-token vocabulary would be $50{,}257^2 \approx 2.5$ billion dot products per step, and nothing in the model asks for them.
+    - **In the embedding lookup, comparing the id with every row to find the closest one:** words like "lookup" or "find the token's row" sound like searching through rows for a match (especially since embeddings are also used for nearest-neighbour search). Inside the model, however, the id *is* the row index, so fetching `E[id]` does no dot products at all.
+    - **Between every pair of vocabulary tokens, once per training step:** because trained embeddings end up giving similar tokens high dot products, it is tempting to assume training explicitly compares every pair of vocabulary tokens. For GPT-2's $50{,}257$-token vocabulary, every pair would mean $50{,}257^2 = 2{,}525{,}766{,}049$ (about $2.53$ billion) dot products *per step*—and nothing in next-token training asks for them, because similarity emerges naturally from shared contexts.
 
-    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i$ is large when the vectors point the same way and are long.
+    **Where you'll meet it again:** GPT-2 reuses its input embedding table $E$ as the output vectors too (*weight tying*, covered in *GPT end to end*), so each token's output logit is literally the final vector dotted with that token's own embedding row.

@@ -11,25 +11,20 @@ content:
     What is $\mathbf{x}^\top E$, where $\mathbf{x} = (0, 1, 0)$ is the one-hot vector of ` dog`?
   back: '$(0.8, 0.3)$'
   explanation: |-
-    **In plain words:** multiplying a one-hot vector into a matrix picks out one row. The 0s wipe out every other row, and the single 1 copies its row through unchanged. So an embedding lookup *is* a matrix multiplication.
+    **In plain words:** multiplying a one-hot row vector into an embedding table selects one row of that table. Every $0$ in $\mathbf{x}$ wipes out its corresponding row, and the single $1$ at index $1$ copies row $1$—` dog`'s embedding $(0.8, 0.3)$—through unchanged.
 
-    **Say it:** $\mathbf{x}^\top E$ is "x transpose E": the one-hot vector, laid on its side as a row, times the matrix.
+    **Starting point:**
 
-    **Step by step**, each entry of the result is $\mathbf{x}$ dotted with one column of $E$:
+    - **Transpose ($^\top$):** writing $\mathbf{x}^\top$ ("$x$ transpose") lays the $3$-entry column vector $\mathbf{x}$ flat as a $1 \times 3$ row vector $(0, 1, 0)$ so it can multiply on the left of the $3 \times 2$ matrix $E$.
+    - **Vector–matrix product:** multiplying a $1 \times m$ row vector by an $m \times p$ matrix requires the inner sizes $m$ to match and yields a $1 \times p$ row vector whose $j$-th entry is the dot product of the row vector with column $j$ of the matrix: $(\mathbf{x}^\top E)_j = \sum_{i} x_i E_{i,j}$.
 
-    | Entry | Computation | Result |
-    | --- | --- | --- |
-    | 1st | $0 \cdot 0.9 + 1 \cdot 0.8 + 0 \cdot 0.1$ | $0.8$ |
-    | 2nd | $0 \cdot 0.2 + 1 \cdot 0.3 + 0 \cdot 0.9$ | $0.3$ |
+    **Step by step:**
 
-    The result $(0.8, 0.3)$ is exactly the second row of $E$, the row of id 1, ` dog`.
+    1. **Check the output shape.** $\mathbf{x}^\top$ has shape $1 \times 3$ and $E$ has shape $3 \times 2$. The inner $3$s match and cancel, leaving a $1 \times 2$ row vector—one $2$-number embedding.
+    2. **Compute the 1st entry by dotting $\mathbf{x}^\top$ with column 1 of $E$.** Column $1$ holds $(0.9, 0.8, 0.1)$:\
+       $(\mathbf{x}^\top E)_1 = 0 \cdot 0.9 + 1 \cdot 0.8 + 0 \cdot 0.1 = 0.8$
+    3. **Compute the 2nd entry by dotting $\mathbf{x}^\top$ with column 2 of $E$.** Column $2$ holds $(0.2, 0.3, 0.9)$:\
+       $(\mathbf{x}^\top E)_2 = 0 \cdot 0.2 + 1 \cdot 0.3 + 0 \cdot 0.9 = 0.3$
+    4. **See why $\mathbf{x}^\top E$ always picks row $k$ in general.** Combining both entries gives $(0.8, 0.3)$, which is identically the row for id $1$ (the second row of $E$, ` dog`). In general, whenever $x_k = 1$ and $x_i = 0$ for every $i \neq k$, every term in $\sum_i x_i E_{i,j}$ vanishes except $i = k$, leaving $1 \cdot E_{k,j} = E_{k,j}$ for every column $j$—reproducing row $k$ verbatim.
 
-    **Reading the formula:**
-
-    - $\mathbf{x}$: the one-hot vector, with one entry per token, here 3.
-    - $E$: the embedding table, one row per token, shape $3 \times 2$.
-    - $\mathbf{x}^\top E$: shapes $(1 \times 3)(3 \times 2) = 1 \times 2$, one embedding.
-
-    **Why it matters:** the embedding layer is an ordinary linear layer without bias, fed one-hot vectors. Everything about training linear layers applies to it.
-
-    > 🔙 **Refresher:** in a vector–matrix product, entry $j$ of the result is the row vector dotted with column $j$ of the matrix, and shapes $(m \times n)(n \times p)$ give $m \times p$.
+    **Why it matters:** because a lookup equals $\mathbf{x}^\top E$, an embedding layer is mathematically just an ordinary linear layer without bias applied to one-hot inputs—so everything about training linear layers by gradient descent applies directly to it.

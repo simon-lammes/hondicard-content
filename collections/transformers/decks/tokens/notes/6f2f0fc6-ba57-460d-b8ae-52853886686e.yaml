@@ -6,25 +6,28 @@ content:
     vocabulary size $|V|$.
   back: 'A bigger embedding table and output layer, and rarer tokens'
   explanation: |-
-    **In plain words:** every token in the vocabulary needs its own vector of learned numbers at
-    the input, and its own score at the output. More tokens mean more of both. And the extra tokens
-    are the rarer ones, each seen less often in training.
+    **In plain words:** raising the vocabulary size $\lvert V \rvert$ ("the size of $V$", always written with bars so it is never confused with a matrix named $V$) buys shorter token sequences, but every added token expands the parameter tables at both ends of the model, slows down every next-token prediction, and appears less often during training.
 
-    **Say it:** $|V|$ is "the size of V", the number of tokens in the vocabulary.
-    $d_{\text{model}}$ is "d model", the length of each token's vector.
+    **Starting point:**
 
-    **Step by step**, the input table of GPT-2's smallest model, $|V| = 50{,}257$ and
-    $d_{\text{model}} = 768$:
+    - At the model's **input**, every token id looks up its own row of learned numbers—a vector of length $d_{\text{model}}$ ("d model")—stored together in the **embedding table**.
+    - At the model's **output**, predicting the next token computes one score for *every* vocabulary entry using another table of size $\lvert V \rvert \times d_{\text{model}}$ (unless the model reuses the input table's weights).
 
-    1. One row of 768 numbers per token.
-    2. $50{,}257 \cdot 768 = 38{,}597{,}376$ numbers, about 38.6 million, in that one table.
-    3. Double $|V|$ and that doubles; the output layer, also $|V| \times d_{\text{model}}$ unless it
-       shares the input table, grows the same way, and computing scores for every token at every
-       step gets slower.
+    **The three main costs of raising $\lvert V \rvert$:**
 
-    **Why it matters:** the gains shrink as $|V|$ grows: the first merges catch very common words,
-    later ones catch rarer and rarer pieces. Each designer picks a balance; modern LLMs use
-    vocabularies from around 32,000 to a few hundred thousand tokens.
+    1. **Both parameter tables grow linearly with $\lvert V \rvert$.** Holding one row of $d_{\text{model}}$ numbers for every token requires $\lvert V \rvert \cdot d_{\text{model}}$ parameters per table, so doubling $\lvert V \rvert$ doubles the memory and parameter count of those tables.
+    2. **Every output step requires more computation.** To predict the next token, the model scores all $\lvert V \rvert$ vocabulary entries and converts those scores into probabilities. A larger $\lvert V \rvert$ means computing and normalising more scores at every single position.
+    3. **Added tokens are rarer and harder to train well.** Because BPE merges pairs from most frequent to least frequent, later tokens occur far less often in the training text—giving gradient descent fewer updates to learn accurate vectors for them while delivering smaller sequence-length savings.
 
-    **Watch out:** a token seen only a few times in training gets a poorly trained vector, so a huge
-    vocabulary can hurt rare words rather than help them.
+    **Putting it together** (GPT-2's smallest model, with $\lvert V \rvert = 50{,}257$ and $d_{\text{model}} = 768$):
+
+    1. **Count parameters in the embedding table.** Multiply the number of tokens by the vector length:\
+       $50{,}257 \cdot 768 = 38{,}597{,}376$
+    2. **See what doubling $\lvert V \rvert$ costs.** That single table already holds about $38.6$ million parameters. Doubling $\lvert V \rvert$ to $100{,}514$ doubles the table to:\
+       $100{,}514 \cdot 768 = 77{,}194{,}752$
+
+    That is about $77.2$ million parameters in the input table alone—and twice that much if the output layer has its own separate table.
+
+    **Why it matters:** the gains from growing $\lvert V \rvert$ taper off quickly (early merges capture everyday words; late merges capture rare pieces), while table size and output compute keep growing steadily. Designers pick a balance; modern LLMs typically use vocabularies from roughly $32{,}000$ to a few hundred thousand tokens.
+
+    **Watch out:** a token seen only a few times across training gets a poorly trained vector, so an oversized vocabulary can actually hurt performance on rare words rather than help.

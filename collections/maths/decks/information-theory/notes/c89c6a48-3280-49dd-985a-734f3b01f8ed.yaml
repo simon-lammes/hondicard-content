@@ -15,26 +15,25 @@ content:
     - text: You cannot tell without flipping them
       isCorrect: false
   explanation: |-
-    **In plain words:** with the bent coin you just guess "heads" and are almost always right. The
-    fair coin keeps you guessing every single time. Unpredictability *on average* is what
-    **entropy** measures.
+    **In plain words:** long-run unpredictability depends on *how often* each surprise actually happens, not on the single most shocking outcome. With the bent coin, guessing "heads" is right $99$ times out of $100$; with the fair coin, every single flip is a genuine $50/50$ toss-up.
 
-    **Say it:** $-\log_2 p$ is "minus log base two of p", the surprise in bits of an outcome with
-    probability $p$.
+    **Starting point:**
 
-    **Step by step:**
+    - **Surprise in bits** for an outcome with probability $p$ is $-\log_2 p$ ("minus log base $2$ of $p$"): a fair $50/50$ outcome carries $-\log_2 0.5 = 1$ bit, while a $1\%$ outcome carries $-\log_2 0.01 \approx 6.644$ bits (rounded to three decimals).
+    - **Average surprise (entropy)** weights each outcome's surprise by its probability—how often that outcome actually occurs.
 
-    | Coin | Surprise at heads | Surprise at tails | Average surprise |
-    | --- | --- | --- | --- |
-    | Fair | 1 bit | 1 bit | 1 bit |
-    | Bent | 0.01 bits | 6.64 bits | 0.08 bits |
+    **Step by step** (surprises rounded to three decimals):
 
-    For the bent coin: $0.99 \cdot 0.01 + 0.01 \cdot 6.64 \approx 0.08$ bits (rounded to two
-    decimals).
+    1. **Find the fair coin's average surprise.** Both heads and tails have probability $0.5$ and surprise $1$ bit, so every flip gives $1$ bit:\
+       $0.5 \cdot 1 + 0.5 \cdot 1 = 1\text{ bit}$
+    2. **Find each side's surprise for the bent coin.** Heads ($p = 0.99$) is nearly certain, so $-\log_2 0.99 \approx 0.014$ bits; tails ($p = 0.01$) is rare and shocking, so $-\log_2 0.01 \approx 6.644$ bits.
+    3. **Weight the bent coin's surprises by how often each side lands.** The huge tails surprise happens only $1\%$ of the time, so the average stays tiny (rounded to two decimals):\
+       $0.99 \cdot 0.014 + 0.01 \cdot 6.644 \approx 0.014 + 0.066 \approx 0.08\text{ bits}$
 
-    **Why the bent coin is tempting:** its tails *is* very surprising, 6.64 bits. But it happens only
-    once in a hundred flips, so it barely moves the average. "Both have two sides" counts outcomes
-    but ignores how likely each one is.
+    **Why the others are tempting:**
 
-    **Where you'll meet it again:** an LLM's next-token distribution is peaked (low entropy) after
-    "The capital of France is", and flat (high entropy) at the start of a story.
+    - **"The bent coin, because its rare tails are so surprising"** confuses *peak* surprise with *average* surprise. Tails is indeed a $6.644$-bit shock, but because it occurs only once in a hundred flips, it adds just $0.066$ bits to the long-run average.
+    - **"Both the same, since both have two sides"** counts the *number* of possible outcomes while ignoring their probabilities. Two outcomes can range from completely predictable ($100\% / 0\%$) to maximally uncertain ($50\% / 50\%$).
+    - **"You cannot tell without flipping them"** treats known probabilities as unknown. Because the true odds ($99\% / 1\%$ vs. $50\% / 50\%$) are already given, the long-run average unpredictability is fixed by the distributions themselves.
+
+    **Where you'll meet it again:** this probability-weighted average surprise is called **entropy**. An LLM's next-token distribution has low entropy (peaked) after "The capital of France is" and high entropy (spread out) at the start of an open-ended story.

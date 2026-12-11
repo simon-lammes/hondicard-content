@@ -4,26 +4,33 @@ content:
   front: Instead of adding a position vector to the input, *RoPE* (rotary position embedding) brings in position how?
   back: 'It rotates each query and key by an angle proportional to its position'
   explanation: |-
-    This card stays at the level of intuition.
+    **In plain words:** picture a 2D query and key as arrows. Rather than adding a position vector to the input embedding, RoPE ("rope") rotates each query at position $i$ by $i\theta$ (where $\theta$, "theta", is a fixed angle) and each key at position $j$ by $j\theta$. Because a dot product depends only on lengths and the angle *between* the two arrows, rotating both shifts that angle strictly by $(i - j)\theta$—so attention scores automatically depend on *relative offset* $i - j$, not on absolute location.
 
-    **In plain words:** picture a query and a key as arrows. RoPE turns the arrow at position $p$ by $p$ times a fixed angle $\theta$. A dot product only cares about the angle *between* two arrows, and after the turning that angle changes by the difference of the two positions. So the score depends on how far apart two tokens are, not on where they sit.
+    **Starting point:**
 
-    **Say it:** RoPE is said "rope". $\theta$ is "theta"; $p\,\theta$ is "p theta".
+    - **Dot product in geometric form:** $\mathbf{q} \cdot \mathbf{k} = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\alpha$, where $\alpha$ ("alpha") is the angle between $\mathbf{q}$ and $\mathbf{k}$.
+    - **Effect of a 2D rotation:** turning a 2D arrow counterclockwise by angle $\phi$ leaves its length $\lVert \mathbf{v} \rVert$ unchanged and adds $\phi$ to its direction angle.
 
-    **Step by step**, $\theta = 30^\circ$, and a query and key that are both $(1, 0)$ before turning (rounded to two decimals):
+    **Step by step** (why the rotated dot product depends only on $i - j$):
 
-    | Query at | Key at | Query turned | Key turned | Dot product |
-    | --- | --- | --- | --- | --- |
-    | 2 | 1 | $(0.5, 0.87)$ | $(0.87, 0.5)$ | $0.87$ |
-    | 5 | 4 | $(-0.87, 0.5)$ | $(-0.5, 0.87)$ | $0.87$ |
-    | 5 | 0 | $(-0.87, 0.5)$ | $(1, 0)$ | $-0.87$ |
+    1. **Write the original angles of $\mathbf{q}$ and $\mathbf{k}$.** Suppose before RoPE, the 2D query $\mathbf{q}$ points at angle $\alpha_q$ and the 2D key $\mathbf{k}$ points at angle $\alpha_k$, so the angle between them starts out as $\alpha_q - \alpha_k$.
+    2. **Rotate each vector by its position times $\theta$.** At position $i$, RoPE turns $\mathbf{q}$ by $i\theta$ to a rotated vector $\mathbf{q}'$ at angle $\alpha_q + i\theta$ (with unchanged length $\lVert \mathbf{q} \rVert$). At position $j$, RoPE turns $\mathbf{k}$ by $j\theta$ to $\mathbf{k}'$ at angle $\alpha_k + j\theta$ (with unchanged length $\lVert \mathbf{k} \rVert$).
+    3. **Find the angle between the rotated arrows.** Subtracting their new direction angles groups the position terms strictly into the difference $i - j$:\
+       $(\alpha_q + i\theta) - (\alpha_k + j\theta) = (\alpha_q - \alpha_k) + (i - j)\theta$
+    4. **Plug into the dot-product formula.** Because lengths are preserved, the rotated attention score uses only the original vectors and their relative distance $i - j$:\
+       $\mathbf{q}' \cdot \mathbf{k}' = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\bigl((\alpha_q - \alpha_k) + (i - j)\theta\bigr)$
+    5. **Scale up to a full head dimension $d_k$.** Real RoPE splits each $d_k$-dimensional query and key into $d_k / 2$ two-dimensional pairs and rotates each pair $m$ at its own speed $\theta_m$ (fast pairs for nearby tokens, slow pairs for distant ones, much like sinusoidal encodings). Because the full dot product is the sum of the pair dot products, every pair—and therefore the whole score—depends only on $i - j$.
 
-    One apart gives the same score wherever the pair sits; five apart gives another.
+    **Putting it together** ($\theta = 30^\circ$, unrotated $\mathbf{q} = \mathbf{k} = (1, 0)$ at $0^\circ$; non-exact coordinates and dot products rounded to two decimals):
 
-    Real RoPE cuts each query and key into pairs of entries and turns every pair at its own speed, like the sine waves of the original transformer.
+    | Query at $i$ | Key at $j$ | Offset $i - j$ | Rotated query | Rotated key | Dot product |
+    | --- | --- | --- | --- | --- | --- |
+    | $2$ ($60^\circ$) | $1$ ($30^\circ$) | $1$ | $(0.5, 0.87)$ | $(0.87, 0.5)$ | $0.87$ |
+    | $5$ ($150^\circ$) | $4$ ($120^\circ$) | $1$ | $(-0.87, 0.5)$ | $(-0.5, 0.87)$ | $0.87$ |
+    | $5$ ($150^\circ$) | $0$ ($0^\circ$) | $5$ | $(-0.87, 0.5)$ | $(1, 0)$ | $-0.87$ |
 
-    **Why it exists:** what usually matters in language is relative distance, "two words back", not the absolute place. RoPE was proposed in 2021 and is used by many recent open models, LLaMA among them.
+    Both pairs $1$ token apart give the exact same dot product ($\cos 30^\circ \approx 0.87$) regardless of where they sit; tokens $5$ apart give $\cos 150^\circ \approx -0.87$.
 
-    **Watch out:** RoPE acts only on queries and keys, inside attention. No position vector is ever added to the residual stream.
+    **Why it exists:** in language, what usually matters is relative distance ("two words back") rather than absolute slot index. Proposed in 2021, RoPE encodes relative offsets directly into dot-product scores with zero extra parameters, and is standard in most modern open LLMs (including LLaMA).
 
-    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\alpha$, where $\alpha$ is the angle between the arrows.
+    **Watch out:** RoPE acts only on queries and keys inside attention. Value vectors are not rotated, and no position vector is ever added to the residual stream.

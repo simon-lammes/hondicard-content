@@ -5,18 +5,16 @@ content:
   front: A recurrent network reads a 100-token text. What must already be computed before it can compute the hidden state $\mathbf{h}_{100}$?
   back: '$\mathbf{h}_1$ to $\mathbf{h}_{99}$, one after another'
   explanation: |-
-    **In plain words:** each hidden state is built from the one before, so the steps form a chain. Step 100 waits for step 99, which waits for step 98, and so on back to the start. No amount of extra hardware lets you skip ahead.
-
-    **Say it:** $\mathbf{h}_{100}$ is "h one hundred", the hidden state after token 100.
+    **In plain words:** each hidden state is built directly from the hidden state right before it, creating an unbreakable chain of dependencies. Even when all $100$ tokens are already sitting in memory, you cannot jump straight to $\mathbf{h}_{100}$ ("h one hundred") because its input $\mathbf{h}_{99}$ does not exist yet—and $\mathbf{h}_{99}$ waits on $\mathbf{h}_{98}$, all the way back to the start.
 
     **Step by step:**
 
-    1. $\mathbf{h}_1$ needs $\mathbf{h}_0$ and token 1.
-    2. $\mathbf{h}_2$ needs $\mathbf{h}_1$, so it can only start once step 1 is done.
-    3. The same holds all the way up: $\mathbf{h}_{100}$ needs $\mathbf{h}_{99}$, so the text takes 100 steps strictly in a row.
+    1. **Start from the initial state.** Computing $\mathbf{h}_1$ requires the empty starting state $\mathbf{h}_0$ and the first token vector $\mathbf{x}_1$.
+    2. **Wait for the previous state at every step.** Computing $\mathbf{h}_2$ takes $\mathbf{h}_1$ and $\mathbf{x}_2$, so step $2$ cannot begin until step $1$ finishes; step $3$ cannot begin until $\mathbf{h}_2$ finishes, and so on.
+    3. **Pay all $100$ steps in strict order.** Reaching $\mathbf{h}_{100}$ therefore requires computing $\mathbf{h}_1, \mathbf{h}_2, \dots, \mathbf{h}_{99}$ strictly one after another—no extra hardware can skip links inside that single chain.
 
-    Picture a bucket chain of 100 people. A thousand extra helpers standing around do not make the bucket arrive any sooner.
+    Picture passing a single bucket down a line of $100$ people: adding a thousand extra helpers standing beside the line does not make that bucket reach person $100$ any sooner. (Extra helpers *can* pass separate buckets down separate lines in parallel—just as an RNN can process a batch of different texts side by side—but every individual text still runs one step at a time.)
 
-    **Why it matters:** a GPU is fast because it does thousands of multiplications at the same moment. An RNN can still process a batch of texts side by side, but the steps within a text must wait in line, so training on long texts is slow.
+    **Why it matters:** GPUs achieve high speed by executing thousands of independent multiplications at once. Because an RNN forces the steps within a text to wait in single file, training on long sequences leaves most of the GPU underused and runs slowly.
 
-    **Where you'll meet it again:** attention computes every position of a text at the same time, a large part of why transformers replaced RNNs.
+    **Where you'll meet it again:** the Attention deck replaces this sequential chain with a mechanism that computes all positions of a training text in parallel—a major reason transformers displaced RNNs.

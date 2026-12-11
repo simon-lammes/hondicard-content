@@ -3,32 +3,23 @@ type: cloze
 content:
   text: 'A linear model with weights $\mathbf{w}$ and bias $b$ predicts from the input $\mathbf{x}$: $\hat{y} =$ {{c1::$\mathbf{w} \cdot \mathbf{x} + b$}}.'
   explanation: |-
-    **In plain words:** each input number gets its own weight saying how much it pushes the
-    prediction up or down. Multiply, add everything up, add a constant: done.
+    **In plain words:** to predict a number from several input features at once, give each feature its own weight saying how much it pushes the prediction up or down, add all those weighted contributions together, and shift the result by a baseline offset.
 
-    **Say it:** "y hat equals w dot x plus b". Bold $\mathbf{w}$ and $\mathbf{x}$ are vectors,
-    lists of numbers.
+    **Reading the formula** ($\hat{y} = \mathbf{w} \cdot \mathbf{x} + b$, read "y hat equals w dot x plus b"):
 
-    **Reading the formula:**
+    - **$\mathbf{x} = (x_1, \dots, x_n)$:** the input vector, a list of $n$ numbers describing one example.
+    - **$\mathbf{w} = (w_1, \dots, w_n)$:** the weight vector, one learned number per input feature measuring how much a $+1$ change in that feature shifts the prediction.
+    - **$\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + \dots + w_n x_n$:** the dot product, which multiplies matching entries and adds them up (for example, $(1, 2) \cdot (3, 4) = 1 \cdot 3 + 2 \cdot 4 = 11$).
+    - **$b$:** the bias, a learned constant that sets the baseline prediction when every input is $0$; without $b$, the model would be forced to predict $0$ whenever $\mathbf{x} = \mathbf{0}$.
+    - **$\hat{y}$ ("y hat"):** the model's predicted value.
 
-    - $\mathbf{x} = (x_1, \dots, x_n)$: the input, $n$ numbers describing one example.
-    - $\mathbf{w} = (w_1, \dots, w_n)$: one weight per input number, learned from data.
-    - $b$: the bias, a learned constant.
-    - $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + \dots + w_n x_n$: the dot product.
-    - $\hat{y}$ ("y hat"): the prediction.
+    **Putting it together** (predicting a flat's monthly rent from its size in $\text{m}^2$ and number of rooms, with $\mathbf{w} = (10, 50)$, $b = 100$, and input $\mathbf{x} = (40, 2)$):
 
-    **Step by step**, predicting a flat's rent from its size in m² and its number of rooms, with
-    $\mathbf{w} = (10, 50)$ and $b = 100$, for $\mathbf{x} = (40, 2)$:
+    1. **Multiply each input by its weight.** Size contributes $10$ € per $\text{m}^2$ and rooms contribute $50$ € per room:\
+       $w_1 x_1 = 10 \cdot 40 = 400,\quad w_2 x_2 = 50 \cdot 2 = 100$
+    2. **Add the weighted contributions and the bias.** Summing the dot product with the $100$ € baseline gives the prediction:\
+       $\hat{y} = 400 + 100 + 100 = 600\text{ €}$
 
-    1. Size: $10 \cdot 40 = 400$.
-    2. Rooms: $50 \cdot 2 = 100$.
-    3. Add them and the bias: $400 + 100 + 100 = 600$ €.
+    **Why it exists:** it is the simplest model that combines many inputs at once, and every parameter is directly interpretable—here, each extra $\text{m}^2$ raises the predicted rent by $10$ €.
 
-    **Why it exists:** it is the simplest model that can weigh several inputs at once, and its
-    weights are easy to read: here each extra m² adds 10 €.
-
-    **Where you'll meet it again:** with many outputs instead of one, $\mathbf{w}$ becomes a matrix
-    $W$, and $W\mathbf{x} + \mathbf{b}$ is a layer of a neural network.
-
-    > 🔙 **Refresher:** the dot product multiplies matching entries and adds:
-    > $(1, 2) \cdot (3, 4) = 1 \cdot 3 + 2 \cdot 4 = 11$.
+    **Where you'll meet it again:** predicting several outputs at once stacks one weight vector per output into a matrix $W$, turning $\mathbf{w} \cdot \mathbf{x} + b$ into $W\mathbf{x} + \mathbf{b}$—the linear core of every neural network layer.

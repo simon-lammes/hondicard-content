@@ -21,24 +21,33 @@ content:
     - text: '`x` is `(5000, 32)`, `v` is `(32,)`'
       isCorrect: false
   explanation: |-
-    **In plain words:** the lookup adds an axis of length 32 to the `(batch, seq)` grid of ids. `mean(dim=1)` then averages over axis 1, the sequence, leaving one 32-number vector per text.
+    **In plain words:** looking up `ids` replaces each token id with its `32`-number row from the table, turning `(4, 10)` into `(4, 10, 32)`. Calling `.mean(dim=1)` then averages across axis `1` (the `10` tokens in each text), collapsing that axis to leave one `32`-number vector per text: `(4, 32)`.
 
-    **Say it:** `dim=1` is "dim one", the second axis, since axes count from 0.
+    **Starting point:**
+
+    - **Embedding lookup shape rule:** `nn.Embedding(vocab, d_model)` swaps every scalar id in its input for a `d_model`-element vector, appending `d_model` as a new axis at the end—so `(batch, seq)` becomes `(batch, seq, d_model)`.
+    - **Averaging along an axis (`dim=k`):** PyTorch numbers axes starting from `0`. Calling `.mean(dim=k)` averages all entries along axis `k` and removes axis `k` from the resulting shape.
 
     **Step by step:**
 
-    | Step | Shape | Axes |
+    1. **Trace the shape of `x = emb(ids)`.** `ids` has shape `(4, 10)` (`4` texts, `10` tokens each). Passing it through `nn.Embedding(5000, 32)` replaces each integer id with a `32`-number vector, appending a trailing axis of size `32`:\
+       `x.shape = (4, 10, 32)` — axes `0` (`batch = 4`), `1` (`seq = 10`), `2` (`d_model = 32`)
+    2. **Identify axis `dim=1`.** Because axis indices start at `0`, `dim=0` is the batch axis (`4`), `dim=1` is the sequence axis (`10`), and `dim=2` is the embedding axis (`32`).
+    3. **Collapse axis `1` to get `v = x.mean(dim=1)`.** For each of the `4` texts and each of the `32` embedding coordinates, PyTorch averages the `10` token values together. Axis `1` disappears, leaving:\
+       `v.shape = (4, 32)` — axes (`batch`, `d_model`)
+
+    **Shape trace at a glance:**
+
+    | Tensor | Shape | Named axes |
     | --- | --- | --- |
-    | `ids` | `(4, 10)` | batch, seq |
-    | `x = emb(ids)` | `(4, 10, 32)` | batch, seq, d_model |
-    | `v = x.mean(dim=1)` | `(4, 32)` | batch, d_model |
-
-    Averaging token vectors like this is a crude but real way to get one vector per text.
-
-    **Watch out:** the average throws away word order. "dog bites man" and "man bites dog" contain the same tokens, so they get exactly the same `v`. The transformer-block deck shows how models put positions back in.
+    | `ids` | `(4, 10)` | `(batch, seq)` |
+    | `x = emb(ids)` | `(4, 10, 32)` | `(batch, seq, d_model)` |
+    | `v = x.mean(dim=1)` | `(4, 32)` | `(batch, d_model)` |
 
     **Why the others are tempting:**
 
-    - 5000 is the number of rows to choose from; it never appears in the output.
-    - `(4, 10)` would average over `dim=2`, the 32 numbers inside each vector, leaving one number per token.
-    - `(5000, 32)` is `emb.weight`, the table itself, not the result of looking things up in it.
+    - **`x` is `(4, 10, 5000)`, `v` is `(4, 5000)`:** mixes up the two arguments of `nn.Embedding(5000, 32)` (or pictures length-`5000` one-hot vectors). `5000` is the vocabulary size—the number of rows to pick from—so it never appears in the lookup output.
+    - **`x` is `(4, 10, 32)`, `v` is `(4, 10)`:** gets `x` right, then collapses the last axis (`dim=2`, the `32` embedding coordinates) instead of `dim=1`. That would collapse each token's vector into a single number instead of averaging tokens across the sequence.
+    - **`x` is `(5000, 32)`, `v` is `(32,)`:** confuses `x = emb(ids)` (the looked-up batch) with `emb.weight` (the lookup table itself, whose shape is `(5000, 32)` and whose mean over axis `0` would be `(32,)`).
+
+    **Watch out:** averaging token embeddings like this (*mean pooling*) is a simple real-world way to get one vector per text, but it erases word order completely: `"dog bites man"` and `"man bites dog"` contain the same tokens and produce the exact same `v`. *The transformer block* deck explains how models put token positions back in.

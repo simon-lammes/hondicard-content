@@ -23,25 +23,38 @@ content:
     - text: '`torch.Size([128, 784])`, then a shape error'
       isCorrect: false
   explanation: |-
-    **In plain words:** `nn.Linear` stores its weight as (outputs, inputs) and computes $XW^\top + \mathbf{b}$, so a batch keeps its first axis and only the last axis changes from layer to layer.
+    **In plain words:** `model[0]` is the first layer, `nn.Linear(784, 128)`, whose weight matrix PyTorch stores as `(out_features, in_features)`—printing `torch.Size([128, 784])`. Passing a batch `x` of shape `(32, 784)` through the model multiplies each layer by $W^\top$ ("$W$ transpose"), preserving the batch size `32` while transforming only the feature axis from `784` to `128` to `10`—printing `torch.Size([32, 10])`.
 
-    **Say it:** `model[0]` is "model zero", the first layer. $XW^\top$ is "X W transpose".
+    **Starting point:**
 
-    **Step by step**, following the shapes:
+    - **PyTorch `nn.Linear(d_in, d_out)` convention:** stores `weight` as `(d_out, d_in)` (one row per output neuron) and computes $XW^\top + \mathbf{b}$ on a batch `X` of shape `(batch, d_in)`.
+    - **Matrix product shape rule:** an $(m \times n)$ matrix times an $(n \times p)$ matrix has shape $(m \times p)$.
 
-    | Step | Shape |
-    | --- | --- |
-    | `x` | `(32, 784)` |
-    | first layer: `(32, 784)` times $W_1^\top$ `(784, 128)` | `(32, 128)` |
-    | ReLU, entry by entry | `(32, 128)` |
-    | second layer: `(32, 128)` times $W_2^\top$ `(128, 10)` | `(32, 10)` |
+    **Step by step:**
 
-    One row of 10 class scores per example.
+    1. **Read line 1 (`model[0].weight.shape`).** Indexing `model[0]` grabs the first layer in `nn.Sequential`, `nn.Linear(784, 128)`. With $d_{\text{in}} = 784$ and $d_{\text{out}} = 128$, its stored weight shape `(d_out, d_in)` is:\
+       `torch.Size([128, 784])`
+    2. **Pass `x` through layer 1 (`nn.Linear(784, 128)`).** PyTorch transposes $W_1$ from `(128, 784)` to $W_1^\top$ of shape `(784, 128)`, multiplies `x` `(32, 784)` by $W_1^\top$, and adds the `(128,)` bias to each row:\
+       $(32 \times 784)(784 \times 128) = (32 \times 128)$
+    3. **Pass through `nn.ReLU()`.** ReLU applies $\max(0, z)$ entry by entry, leaving the shape unchanged at `(32, 128)`.
+    4. **Pass through layer 2 (`nn.Linear(128, 10)`).** Transposing $W_2$ `(10, 128)` gives $W_2^\top$ `(128, 10)`. Multiplying `(32, 128)` by `(128, 10)` and adding the `(10,)` bias gives line 2's shape:\
+       `torch.Size([32, 10])`
 
-    **Where you'll meet it again:** in a GPT, tensors have shape `(batch, seq, d_model)`, and its MLP likewise changes only the last axis, applied to every position at once.
+    **Putting it together:**
+
+    | Step | Operation | Output shape |
+    | --- | --- | --- |
+    | input `x` | $32$ examples, $784$ features each | `(32, 784)` |
+    | `model[0]` (`Linear(784, 128)`) | `(32, 784)` times $W_1^\top$ `(784, 128)` | `(32, 128)` |
+    | `model[1]` (`ReLU()`) | entry-by-entry activation | `(32, 128)` |
+    | `model[2]` (`Linear(128, 10)`) | `(32, 128)` times $W_2^\top$ `(128, 10)` | `(32, 10)` |
+
+    The final tensor holds one row of $10$ class scores for each of the $32$ examples.
 
     **Why the others are tempting:**
 
-    - `[784, 128]` is $W^\top$, the "inputs by outputs" layout some textbooks use. PyTorch stores $W$ as (outputs, inputs).
-    - `[10]` forgets the batch: each of the 32 examples gets its own 10 scores.
-    - A shape error would happen if PyTorch multiplied by $W$ as stored, `(32, 784)` times `(128, 784)`. It multiplies by the transpose.
+    - **`torch.Size([784, 128])`, then `torch.Size([32, 10])`:** uses `(in_features, out_features)`—the shape of $W^\top$ used in some textbooks—whereas PyTorch stores `weight` as `(out_features, in_features)`.
+    - **`torch.Size([128, 784])`, then `torch.Size([10])`:** forgets the batch axis; feeding $32$ examples produces $32$ separate $10$-score rows, not a single $10$-element vector.
+    - **`torch.Size([128, 784])`, then a shape error:** assumes PyTorch multiplies `(32, 784)` directly by the stored `(128, 784)` weight matrix, whose inner dimensions (`784` vs `128`) would mismatch. In reality, `nn.Linear` multiplies by $W^\top$ of shape `(784, 128)`.
+
+    **Where you'll meet it again:** in a GPT, activation tensors have shape `(batch, seq, d_model)`, and its MLP likewise preserves the leading axes `(batch, seq)` and changes only the last axis, running on every token position in parallel.

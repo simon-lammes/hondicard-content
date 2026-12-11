@@ -5,9 +5,15 @@ content:
   front: In prompting, what is a *few-shot* prompt, and what is a *zero-shot* prompt?
   back: 'Few-shot: the prompt shows a few solved examples before the real input; zero-shot: it gives only the instruction'
   explanation: |-
-    **In plain words:** instead of explaining a task in words alone, you *show* it. A few input–output pairs, then the new input with its output left open, and the model continues the pattern.
+    **In plain words:** a zero-shot prompt *tells* the model what to do using only an instruction; a few-shot prompt *shows* it by placing a handful of solved input–output pairs right inside the prompt before the real input. Both steer the same frozen model strictly by conditioning $p_\theta(x_t \mid x_{<t})$—zero-shot leans on the instruction alone, while few-shot gives attention concrete demonstrations to imitate.
 
-    **Step by step**, a two-shot prompt for labelling reviews:
+    **How the two prompting styles work:**
+
+    1. **Zero-shot supplies only the task instruction and new input.** For instance, *Label the sentiment as positive or negative* followed by one review. With zero solved examples ("zero shots"), the model relies entirely on what pretraining and instruction tuning already taught it about that wording.
+    2. **Few-shot prepends solved examples ("shots") in a consistent pattern.** Placing a few input–output pairs before the real input demonstrates the task, tone, and exact output format (one example is *one-shot*, two is *two-shot*, and so on).
+    3. **Autoregressive completion continues the pattern.** The prompt stops at the exact spot where the new answer belongs (such as right after `Sentiment:`), so causal self-attention matches the repeated structure above and concentrates next-token probability on a matching answer—without updating any weights.
+
+    **Putting it together** (a two-shot prompt for labelling reviews):
 
     ```text
     Review: The battery died after a week.
@@ -20,10 +26,8 @@ content:
     Sentiment:
     ```
 
-    1. The first two blocks are the *shots*: solved examples.
-    2. The last block is the real input, ending exactly where the answer should start.
-    3. Remove the two examples and keep an instruction such as *Label the sentiment as positive or negative*, and the prompt is zero-shot.
+    The first two blocks are the two shots; the third block is the real input. Removing the first two blocks and writing a brief instruction instead turns this into a zero-shot prompt.
 
-    **Why it exists:** the GPT-3 paper, *Language Models are Few-Shot Learners* (Brown et al., 2020), showed that large models could pick up many tasks from a handful of examples in the prompt, with no task-specific training.
+    **Why it exists:** the GPT-3 paper, *Language Models are Few-Shot Learners* (Brown et al., 2020), showed that large pretrained language models could perform many tasks from just a few in-prompt examples, with no task-specific fine-tuning.
 
-    **Where you'll meet it again:** later notes show what the examples teach (format, labels, task) and how their order and balance can bias the answer.
+    **Where you'll meet it again:** other notes in this deck examine what examples actually communicate (especially output format and label set), how a frozen forward pass can extract a pattern from them, and how their order and balance can bias predictions.

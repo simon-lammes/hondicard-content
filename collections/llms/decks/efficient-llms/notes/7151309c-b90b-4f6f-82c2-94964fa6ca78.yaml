@@ -4,20 +4,33 @@ content:
   front: 'With *sliding-window attention*, each token attends only to the last $w$ positions. For $n = 32{,}768$ tokens and $w = 4{,}096$, how many scores per head and layer does that need, against full attention''s $n^2$?'
   back: 'About $134$ million against about $1{,}074$ million, 8 times fewer'
   explanation: |-
-    **In plain words:** full attention scores every pair of positions, $n^2$. A window caps each token's look-back at $w$ positions, so the work is about $n \cdot w$: linear in the length.
+    **In plain words:** full self-attention scores every token against every other token, producing an $n \times n$ grid of $n^2$ scores that explodes on long inputs. Sliding-window attention caps each token's look-back at a fixed window of $w$ positions, turning quadratic $n^2$ work into linear $n \cdot w$ work—here cutting scores by a factor of $n / w = 8$.
 
-    **Say it:** $n \cdot w$ is "n times w"; $n^2$ is "n squared".
+    **Starting point:**
 
-    **Step by step** (ignoring the causal mask, which halves both):
+    - **Why full attention costs $n^2$:** each of the $n$ query positions computes one dot-product score against each of the $n$ key positions, filling an $n \times n$ score matrix per attention head and per layer.
+    - **What a sliding window restricts:** each of the $n$ query positions scores only at most $w$ nearby keys instead of all $n$, so the score count grows linearly with $n$ once $w$ is fixed.
 
-    | | Calculation | Scores |
-    | --- | --- | --- |
-    | full | $32{,}768^2$ | $1{,}073{,}741{,}824$ |
-    | window | $32{,}768 \cdot 4{,}096$ | $134{,}217{,}728$ |
-    | ratio | $32{,}768 / 4{,}096$ | $8$ |
+    **Step by step:**
 
-    **Why it matters:** long contexts stop being quadratic. And information still travels further than $w$: a token sees $w$ positions back in layer 1, and what those positions saw in turn, so after $L$ layers its reach is up to about $L \cdot w$ positions, here $8 \cdot 4{,}096 = 32{,}768$ after 8 layers.
+    1. **Count the scores in full attention ($n^2$).** With $n = 32{,}768$ tokens:\
+       $n^2 = 32{,}768^2 = 1{,}073{,}741{,}824 \approx 1{,}074\text{ million}$
+    2. **Count the scores with a sliding window of width $w$ ($n \cdot w$).** Each of the $32{,}768$ tokens attends to $w = 4{,}096$ positions (ignoring the tiny ramp-up on the first $w - 1$ tokens):\
+       $n \cdot w = 32{,}768 \cdot 4{,}096 = 134{,}217{,}728 \approx 134\text{ million}$
+    3. **Take the ratio to see the savings factor.** One factor of $n$ cancels cleanly:\
+       $\dfrac{n^2}{n \cdot w} = \dfrac{n}{w} = \dfrac{32{,}768}{4{,}096} = 8$
 
-    **Watch out:** reach is not recall. Information from far back has to be passed along layer by layer and may fade. Some models therefore mix windowed layers with full-attention layers.
+    **Putting it together:**
 
-    > 🔙 **Refresher:** attention's score matrix has one entry per pair of positions, so it grows with $n^2$.
+    | Attention type | Formula | Exact scores (per head and layer) | Rounded |
+    | --- | --- | --- | --- |
+    | Full attention | $n^2 = 32{,}768^2$ | $1{,}073{,}741{,}824$ | $\approx 1{,}074\text{ million}$ |
+    | Sliding window ($w = 4{,}096$) | $n \cdot w = 32{,}768 \cdot 4{,}096$ | $134{,}217{,}728$ | $\approx 134\text{ million}$ |
+    | Ratio (full / window) | $n / w = 32{,}768 / 4{,}096$ | $8$ | $8\times$ fewer |
+
+    **Why it matters:** sliding-window attention does two things at once. First, it caps attention work at $O(n \cdot w)$ and lets each windowed layer store a fixed-size **rolling KV cache** of just $w$ tokens instead of growing forever with $n$. Second, information can still travel further than $w$ tokens by hopping across stacked layers: a token in layer $2$ sees $w$ tokens back, each of which already saw $w$ tokens back in layer $1$, so across $n_{\text{layers}}$ layers its theoretical reach is up to $n_{\text{layers}} \cdot w$ positions (here $8 \cdot 4{,}096 = 32{,}768$ tokens after $n_{\text{layers}} = 8$ layers).
+
+    **Watch out:** two subtle details matter in real decoders:
+
+    - **Causal masking changes the exact ratio:** full causal attention blanks out future tokens, roughly halving $n^2$ to $n(n + 1)/2 \approx 537\text{ million}$, whereas attending to the *last* $w$ positions is already causal (only the first $w - 1$ tokens see fewer than $w$ keys, giving $nw - w(w - 1)/2 \approx 126\text{ million}$), so the actual causal savings here are roughly $4.3\times$ rather than $8\times$.
+    - **Reach is not sharp recall:** information relayed hop by hop across many layers tends to blur compared with direct attention, which is why modern long-context models often interleave sliding-window layers with occasional full-attention layers.

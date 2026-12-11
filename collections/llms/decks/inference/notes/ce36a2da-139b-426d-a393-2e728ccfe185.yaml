@@ -4,23 +4,27 @@ content:
   front: In LLM inference, what are the *prefill* and the *decode* phase?
   back: 'Prefill runs the whole prompt in one parallel pass and fills the KV cache; decode then adds one token per pass'
   explanation: |-
-    **In plain words:** prefill is reading, decode is writing. Prefill handles all known tokens at once, like a training step without the backward pass, and stores their keys and values. Decode then loops: one new token in, its keys and values appended to the cache, one distribution out.
+    **In plain words:** *prefill* is reading and *decode* is writing. Prefill processes every known prompt token together in one parallel pass while filling the KV cache; decode then loops one new token at a time, appending to that cache and producing one token per pass.
 
-    **Step by step**, a 1,000-token prompt and a 100-token answer:
+    **Starting point:**
+
+    - **KV cache:** under a causal mask, earlier tokens' key and value vectors never change when later tokens are appended. Saving them in GPU memory means each decode step only computes the single newest token's query, key, and value instead of recomputing the whole prompt.
+
+    **How the two phases work:**
+
+    1. **Prefill runs the entire prompt in one parallel pass.** All $n$ prompt tokens are stacked into a matrix of $n$ rows and multiplied by each weight matrix at once—just like a training forward pass without backpropagation. Every layer stores its prompt keys and values in the KV cache, and the final position produces the first output token. Because each loaded weight is reused across $n$ rows, arithmetic is usually what limits speed.
+    2. **Decode generates the reply one token per pass.** Because token $t + 1$ depends on whichever token was chosen for token $t$, each pass feeds a single new token vector (one row) through the model, appends its new key and value to the KV cache, and attends over all cached past keys and values. Every weight matrix must be read from memory just to multiply one row, so memory bandwidth—reading weights and cache—limits speed instead of arithmetic.
+
+    **Putting it together** (a $1{,}000$-token prompt and a $100$-token answer):
 
     | | Prefill | Decode |
     | --- | --- | --- |
-    | passes | 1 | 100 |
-    | tokens per pass | 1,000 | 1 |
-    | big matrix products | many rows at once | a single row |
-    | what limits speed | arithmetic | reading weights and cache from memory |
-    | what the user feels | waiting for the first token | how fast words stream |
+    | Passes | $1$ | $100$ |
+    | Tokens per pass | $1{,}000$ | $1$ |
+    | Big matrix products | many rows at once | a single row |
+    | What limits speed | arithmetic | reading weights and cache from memory |
+    | What the user feels | waiting for the first token | how fast words stream |
 
-    1. Prefill multiplies every weight matrix by 1,000 rows, so each weight that is loaded is used 1,000 times.
-    2. Decode multiplies every weight matrix by a single row, so each weight is loaded for one use only.
+    **Why it matters:** because the two phases hit different hardware bottlenecks, serving systems optimise and report them separately—as *time to first token* (prefill) and *time per output token* (decode).
 
-    **Why it matters:** the two phases are slow for different reasons and are optimised differently. Serving systems often report them separately, as *time to first token* and *time per output token*.
-
-    **Where you'll meet it again:** another note of this deck works out in numbers why decode waits on memory rather than on arithmetic.
-
-    > 🔙 **Refresher:** the KV cache stores each earlier position's keys and values, so a new token needs only its own.
+    **Where you'll meet it again:** another note of this deck works out in numbers why single-user decode waits on memory rather than arithmetic.

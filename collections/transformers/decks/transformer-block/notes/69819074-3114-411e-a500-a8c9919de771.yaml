@@ -13,25 +13,32 @@ content:
     - text: Layer norm, attention, MLP, then a single addition to the stream
       isCorrect: false
   explanation: |-
-    **In plain words:** two rounds of the same pattern: normalise a copy, run a sublayer on it, add the result back. Attention comes first, so that the MLP can work on what attention gathered.
+    **In plain words:** a GPT-2 pre-norm block runs two rounds of the exact same three-step pattern—*normalise a copy, run a sublayer, add the result back onto the stream*—with attention first so the MLP can immediately transform the context that attention just gathered across positions.
 
-    **Say it:** $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$ is "h equals x plus attention of L N one of x"; $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$ is "y equals h plus M L P of L N two of h".
+    **Starting point:**
 
-    **Step by step**, with shapes for GPT-2 small:
+    - **Pre-norm residual step:** $\mathbf{x} \leftarrow \mathbf{x} + f(\mathrm{LN}(\mathbf{x}))$. Layer norm ($\mathrm{LN}$) standardises one position's vector before $f$ sees it, while adding $f$'s result onto the un-normalised $\mathbf{x}$ keeps the main residual stream a clean path of additions.
 
-    | Step | What happens | Shape |
+    **Step by step:**
+
+    1. **Complete the attention round ($\mathrm{LN}_1$, attention, residual add).** Normalise a copy of the incoming vector $\mathbf{x}$ with $\mathrm{LN}_1$, run causal multi-head attention across visible positions, and add the result onto $\mathbf{x}$ to form the intermediate stream $\mathbf{h}$:\
+       $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$
+    2. **Complete the MLP round ($\mathrm{LN}_2$, MLP, residual add).** Normalise a copy of $\mathbf{h}$ with $\mathrm{LN}_2$, run the position-wise MLP ($d_{\text{model}} \to 4 d_{\text{model}} \to d_{\text{model}}$ with GELU) on each position alone, and add the result onto $\mathbf{h}$ to form the block output $\mathbf{y}$:\
+       $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$
+
+    **Putting it together** (the six steps in order, with GPT-2 small tensor shapes):
+
+    | Step | Operation | Shape |
     | --- | --- | --- |
-    | 1 | $\mathrm{LN}_1$ on a copy of $\mathbf{x}$ | `(batch, seq, 768)` |
-    | 2 | causal attention, mixing positions | `(batch, seq, 768)` |
-    | 3 | add to the stream: $\mathbf{h}$ | `(batch, seq, 768)` |
-    | 4 | $\mathrm{LN}_2$ on a copy of $\mathbf{h}$ | `(batch, seq, 768)` |
-    | 5 | MLP, each position alone, 3,072 wide inside | `(batch, seq, 768)` |
-    | 6 | add to the stream: $\mathbf{y}$ | `(batch, seq, 768)` |
+    | $1$ | $\mathrm{LN}_1$ on a copy of $\mathbf{x}$ | `(batch, seq, 768)` |
+    | $2$ | causal multi-head attention (mixing positions) | `(batch, seq, 768)` |
+    | $3$ | add to the stream to get $\mathbf{h}$ | `(batch, seq, 768)` |
+    | $4$ | $\mathrm{LN}_2$ on a copy of $\mathbf{h}$ | `(batch, seq, 768)` |
+    | $5$ | position-wise MLP ($3{,}072$ wide inside) | `(batch, seq, 768)` |
+    | $6$ | add to the stream to get $\mathbf{y}$ | `(batch, seq, 768)` |
 
     **Why the others are tempting:**
 
-    - Normalising after each addition is *post-norm*, the original 2017 design. GPT-2 moved the norms in front of the sublayers.
-    - With the MLP first, the very first sublayer of the model would process tokens before any of them had seen its context. Stacked, the blocks would still alternate, but this is not GPT-2's block.
-    - One addition per block drops a residual connection. GPT-2 has two per block, one around each sublayer. (Some later models run attention and the MLP side by side on the same normalised input and add both; that is a different design again.)
-
-    > 🔙 **Refresher:** layer norm standardises one position's vector; a residual connection adds a sublayer's output to its input.
+    - **Attention, add to the stream, layer norm; then MLP, add to the stream, layer norm:** this is *post-norm* (the original 2017 transformer), which places layer norm *after* each addition directly on the stream; GPT-2 moved both layer norms *before* their sublayers.
+    - **Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream:** putting the MLP first forces block $1$'s first sublayer to process each token before any token has seen its surrounding context; stacked blocks would still alternate, but this is not GPT-2's block order.
+    - **Layer norm, attention, MLP, then a single addition to the stream:** this omits the intermediate residual connection and second layer norm. GPT-2 gives each sublayer its own pre-norm residual wrapper. (Some later architectures run attention and the MLP *in parallel* on the same normalised input and add both outputs, which is still different from chaining them in series behind one shortcut.)

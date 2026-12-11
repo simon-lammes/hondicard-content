@@ -5,27 +5,24 @@ content:
   front: The name *softmax* says it is a "soft" version of which operation?
   back: '*argmax*: picking the position of the largest score'
   explanation: |-
-    **In plain words:** argmax answers "which one is biggest?" and puts everything on that one.
-    Softmax puts *most* on the biggest, but keeps some for the others, in proportion to how close
-    they came.
+    **In plain words:** $\arg\max$ ("arg max", short for "the argument—or position—of the maximum") makes a hard all-or-nothing pick, putting $1$ on the single largest score and $0$ on every other option. Softmax softens that sharp decision into probabilities, giving the largest share to the leader while still rewarding runners-up in proportion to how close their scores came.
 
-    **Say it:** $\arg\max$ is "arg max", short for "the argument (position) of the maximum".
+    **Starting point:**
 
-    **Step by step**, scores *tea* $2$, *cake* $1$, *rain* $0$, rounded to two decimals:
+    - **$\arg\max$ reports *where* the maximum is, not its value.** For scores $(2, 1, 0)$, the maximum *value* is $2$, whereas $\arg\max$ selects position $1$—written as a one-hot probability vector, $(1, 0, 0)$.
+    - **Softmax turns scores into smooth probabilities** by passing each score through $e^z$ (making every entry positive while preserving order) and dividing by the sum of all $e^z$ values.
 
-    | Word | Score | argmax | softmax |
+    **Why we need the "soft" version:**
+
+    - **Hard $\arg\max$ breaks gradient descent.** Start with scores *tea* $2$, *cake* $1$, *rain* $0$: nudging *cake*'s score from $1$ all the way to $1.99$ leaves the $\arg\max$ vector stuck at $(1, 0, 0)$ (zero slope, so no learning signal), and crossing $2$ to $2.01$ flips it discontinuously to $(0, 1, 0)$ (a vertical cliff with no derivative).
+    - **Softmax changes smoothly with every nudge.** Increasing *cake*'s score slightly immediately raises its probability and trims *tea*'s, giving informative, smooth derivatives everywhere so gradient descent knows how to update the weights.
+
+    **Putting it together** (scores *tea* $2$, *cake* $1$, *rain* $0$, softmax rounded to two decimals):
+
+    | Word | Score $z$ | $\arg\max$ (one-hot) | Softmax |
     | --- | --- | --- | --- |
     | *tea* | $2$ | $1$ | $0.67$ |
     | *cake* | $1$ | $0$ | $0.24$ |
     | *rain* | $0$ | $0$ | $0.09$ |
 
-    How softmax gets these numbers is the subject of a later note in this deck.
-
-    **Why it exists:** argmax jumps. Nudge *cake*'s score from $1$ to $1.9$ and its argmax column
-    stays $0$; at $2.1$ it suddenly flips to $1$. Softmax changes smoothly with every nudge, so it
-    has useful derivatives, and gradient descent needs those to learn.
-
-    **Watch out:** "soft max" would really be a smooth *maximum value*. Softmax is a smooth
-    *arg*max: it says *where* the maximum is, as probabilities.
-
-    > 🔙 **Refresher:** $\arg\max_x f(x)$ is the $x$ at which $f$ is largest, not that largest value.
+    **Watch out:** literally, a "soft max" would return a smooth version of the largest *value* ($2$). Despite its name, softmax is a smooth *arg*max: it reports *which* entry is largest, spread smoothly across probabilities.

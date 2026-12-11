@@ -5,18 +5,20 @@ content:
   front: Why does GPT-2 small stack 12 transformer blocks, one after another, rather than use a single very large block?
   back: 'Later blocks can build on what earlier blocks worked out'
   explanation: |-
-    **In plain words:** one block lets every token look around once and think once. In a stack, block 2 reads vectors that already hold block 1's findings and combines them into something new, and so on: processing in steps, each building on the last.
+    **In plain words:** one block gives every token a single round of looking at other tokens (attention) and thinking about what it found (the MLP). Stacking $n_{\text{layers}}$ blocks ("$n$ layers") turns that into sequential steps: block $2$ reads vectors that already hold block $1$'s findings and combines them into higher-level features that no single block could form in one shot.
 
-    **Step by step**, a two-block mechanism that researchers studying trained models have described, used to continue a repeated phrase. The text reads *… Harry Potter … Harry*, and the next token should be *Potter*:
+    **Why depth does what one giant block cannot:**
 
-    1. An early block writes into the stream, at each position, which token came just before it. At *Potter* it records "after *Harry*".
-    2. A later block, at the second *Harry*, uses attention to look for a position marked "after *Harry*", and finds *Potter*.
-    3. It copies *Potter*'s identity into the stream, and the output predicts *Potter*.
+    - **Width buys parallel work within one step.** Making a single block wider—more attention heads or a wider MLP—lets tokens run more lookups *simultaneously* on the raw token-plus-position embeddings, but every head in block $1$ still sees only the initial inputs, never another head's result.
+    - **Depth buys sequential composition.** Just as deeper layers in any neural network build complex features out of simpler ones computed earlier, stacking blocks lets block $\ell$ write intermediate discoveries into the residual stream so block $\ell + 1$ can query and transform those discoveries next.
 
-    Step 2 needs the note that step 1 wrote, so it cannot happen inside a single block.
+    **Putting it together** (a two-block mechanism—an *induction head*—that researchers studying trained models have found when continuing a repeated phrase such as *… Harry Potter … Harry*):
 
-    **Why it matters:** depth buys steps in sequence; width buys more work side by side within a step.
+    1. **An early block marks what came just before each token.** Using attention to look one position back, it writes "preceded by *Harry*" into the residual stream at *Potter*.
+    2. **A later block queries for that newly written note.** At the second *Harry*, an attention head looks for any earlier position marked "preceded by *Harry*", finds *Potter*, and copies *Potter*'s identity into the stream so the model predicts *Potter* next.
 
-    **Watch out:** most of what blocks do has no tidy description; this *induction head* is one of the clearer cases found.
+    Step $2$ depends directly on the note that step $1$ wrote into *Potter*'s vector first, so this two-step lookup cannot happen inside a single block, however large.
 
-    > 🔙 **Refresher:** in a network, deeper layers can build features out of the features computed by earlier ones. $n_{\text{layers}}$ ("n layers") counts the blocks.
+    **Why it matters:** depth ($n_{\text{layers}}$) buys sequential reasoning steps, while width ($d_{\text{model}}$) buys parallel capacity within each step. Real transformers scale both—GPT-2 small stacks $12$ blocks, and much larger LLMs stack dozens to over a hundred.
+
+    **Watch out:** most computations across stacked blocks do not boil down to tidy human-readable stories; the induction head is one of the clearest documented cases.

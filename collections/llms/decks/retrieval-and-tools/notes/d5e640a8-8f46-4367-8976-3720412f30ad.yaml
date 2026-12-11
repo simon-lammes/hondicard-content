@@ -4,16 +4,20 @@ content:
   front: A RAG system gives a wrong answer although the correct passage exists in its documents. Name the three main places where the pipeline can have gone wrong.
   back: 'Retrieval missed the passage, the passage was retrieved but not used, or it was used but misread'
   explanation: |-
-    **In plain words:** the pipeline has two halves, and each fails in its own way. Finding the right text is a search problem; using it is a reading problem. Fixing the wrong half wastes effort, so diagnose first: look at what was actually retrieved.
+    **In plain words:** a RAG pipeline has two halves—**retrieval** (finding the right text) and **generation** (reading and answering from it)—and each fails differently. Always inspect the retrieved chunks first so you diagnose which half broke before changing prompts or rebuilding an index.
 
-    **Step by step**, the questions to ask, in order:
+    **Step by step (diagnosing from upstream to downstream):**
 
-    | Check | If the answer is no | Typical fixes |
+    1. **Check whether retrieval returned the passage at all.** Inspect the exact chunks placed into the prompt. If the right passage is absent, the failure happened upstream in search—due to poor chunking, vocabulary mismatch (needing hybrid keyword + vector search), retrieving too few chunks (too small a cutoff $k$), a weak embedding model, or a **stale index** that was never re-embedded after the source document changed.
+    2. **Check whether the model ignored a retrieved passage.** If the right chunk *is* in the prompt yet the answer omits or contradicts it, generation failed to use the evidence. This happens when the right passage is drowned out by many noisy chunks, buried in the middle of a long prompt, or overridden by strong priors in the model's weights. Sending fewer, cleaner chunks (for instance via a reranker), placing the strongest chunks first, and tightening grounding instructions usually helps.
+    3. **Check whether the model used the passage but misread it.** Sometimes the model draws from the right chunk yet drops a condition (*after the first year*), mixes numbers across two chunks, or summarises inaccurately. Asking for inline citations and short verbatim quotes—or moving to a stronger reader model—addresses reading errors directly.
+
+    **Putting it together:**
+
+    | Check in order | If the answer is no | Targeted fixes |
     | --- | --- | --- |
-    | Is the right passage among the retrieved chunks? | a retrieval failure | better chunking, hybrid search, retrieve more, rerank |
-    | Did the model use it? | ignored, often buried among many chunks or overridden by the model's own beliefs | fewer, better chunks; put the best ones first; instruct it to answer from the sources |
-    | Did it read it right? | misread: dropped a condition, mixed two passages | ask for quotes and citations, check them |
+    | Is the right passage in the retrieved chunks? | retrieval missed it (or index is stale) | refresh stale index, improve chunking, add hybrid search, retrieve more + rerank |
+    | Did the answer draw on that passage? | retrieved, but ignored | send fewer, cleaner chunks; put best chunks first/last; tighten grounding prompt |
+    | Does the answer faithfully match the passage? | used, but misread | require quotes and citations, verify claims, use a stronger reader model |
 
-    **Why it matters:** researchers found that models answered more accurately when the relevant passage stood at the beginning or end of a long input than in its middle (Liu et al., 2023, "Lost in the Middle", for the models they tested). Order and amount of retrieved text matter, not only whether it is there.
-
-    **Watch out:** a fourth cause sits outside both halves: a stale index. If the handbook changed but its chunks were not re-embedded, retrieval faithfully returns last year's rule.
+    **Why it matters:** researchers observed that several LLMs answered more accurately when the relevant passage stood near the start or end of a long input than in its middle (Liu et al., 2023, "Lost in the Middle", for the models they tested)—confirming that how many chunks you pass and where you place them matter alongside whether the right chunk was found.

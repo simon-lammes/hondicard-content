@@ -5,13 +5,24 @@ content:
     The logits behind *mat*, *floor*, *sofa*, *roof*, *moon* are $1.6$, $0.7$, $0.4$, $0$ and $-0.7$; at temperature $T = 1$ they give $0.50$, $0.20$, $0.15$, $0.10$, $0.05$. What probability does *mat* get at $T = 0.5$, and at $T = 2$?
   back: '$\approx 0.77$ at $T = 0.5$; $\approx 0.34$ at $T = 2$'
   explanation: |-
-    **In plain words:** temperature divides every logit by $T$ before the softmax. Below 1 the gaps between logits grow and the leader pulls ahead; above 1 the gaps shrink and the tail catches up.
+    **In plain words:** temperature divides every logit by $T$ before softmax. Because softmax exponentiates the *gaps* between logits, dividing by $T < 1$ stretches those gaps and concentrates probability onto the leader, while dividing by $T > 1$ shrinks the gaps and spreads probability out toward the tail.
 
-    **Say it:** $\mathrm{softmax}(\mathbf{z} / T)$ is "softmax of z over T".
+    **Starting point:**
 
-    **Step by step**, each column computed from the logits, rounded to two decimals:
+    - **Softmax with temperature $T > 0$:** written $\mathrm{softmax}(\mathbf{z} / T)$, it turns raw logits $z_i$ into probabilities by scaling each logit by $1/T$ first: $p_i = \dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$. Because the ratio of two tokens' probabilities is $p_i / p_j = e^{(z_i - z_j) / T}$, changing $T$ scales every logit gap by $1/T$.
 
-    | Token | Logit $z$ | $T = 0.5$, uses $z / 0.5$ | $T = 1$ | $T = 2$, uses $z / 2$ |
+    **Step by step:**
+
+    1. **Rescale the logits for $T = 0.5$.** Dividing $(1.6, 0.7, 0.4, 0, -0.7)$ by $0.5$ doubles every logit—and every gap between them—to $(3.2, 1.4, 0.8, 0, -1.4)$ (the gap from *mat* to *moon* widens from $2.3$ to $4.6$).
+    2. **Exponentiate and normalise at $T = 0.5$.** Computing $e^{z_i / 0.5}$ gives $\approx 24.533, 4.055, 2.226, 1.000, 0.247$ (rounded to three decimals), whose exact sum is $\approx 32.060$. Dividing *mat*'s weight by the sum:\
+       $P_{T=0.5}(\text{mat}) = \dfrac{e^{3.2}}{\sum_j e^{z_j / 0.5}} \approx \dfrac{24.533}{32.060} \approx 0.765 \approx 0.77$ (rounded to two decimals)
+    3. **Rescale the logits for $T = 2$.** Dividing $(1.6, 0.7, 0.4, 0, -0.7)$ by $2$ halves every logit—and every gap—to $(0.8, 0.35, 0.2, 0, -0.35)$ (the gap from *mat* to *moon* shrinks from $2.3$ to $1.15$).
+    4. **Exponentiate and normalise at $T = 2$.** Computing $e^{z_i / 2}$ gives $\approx 2.226, 1.419, 1.221, 1.000, 0.705$ (rounded to three decimals), summing to $6.571$. Dividing *mat*'s weight by the sum:\
+       $P_{T=2}(\text{mat}) = \dfrac{e^{0.8}}{\sum_j e^{z_j / 2}} \approx \dfrac{2.226}{6.571} \approx 0.339 \approx 0.34$ (rounded to two decimals)
+
+    **Putting it together** (full distributions across all three temperatures, rounded to two decimals):
+
+    | Token | Logit $z$ | $T = 0.5$ (uses $z / 0.5$) | $T = 1$ | $T = 2$ (uses $z / 2$) |
     | --- | --- | --- | --- | --- |
     | *mat* | $1.6$ | $0.77$ | $0.50$ | $0.34$ |
     | *floor* | $0.7$ | $0.13$ | $0.20$ | $0.22$ |
@@ -19,10 +30,6 @@ content:
     | *roof* | $0$ | $0.03$ | $0.10$ | $0.15$ |
     | *moon* | $-0.7$ | $0.01$ | $0.05$ | $0.11$ |
 
-    For $T = 0.5$, *mat*'s logit becomes $3.2$ and *moon*'s $-1.4$: a gap of $4.6$ instead of $2.3$.
+    **Why it matters:** temperature is the dial that reshapes the distribution, while top-k and top-p are the scissors that cut off the tail. Standard inference libraries apply temperature first, so $T$ also changes how many tokens survive a top-p cutoff (explored in another note of this deck).
 
-    **Why it matters:** temperature is the dial, top-k and top-p are the scissors. In common libraries temperature is applied first, so it also decides how many tokens the scissors keep, as a mastery note shows.
-
-    **Watch out:** the order of the tokens never changes, so greedy decoding gives the same text at every temperature.
-
-    > 🔙 **Refresher:** *Linear models and softmax* introduced temperature: $p_i = e^{z_i / T} / \sum_j e^{z_j / T}$, with $T$ a positive number.
+    **Watch out:** dividing every logit by the same positive $T$ never flips which logit is larger, so the token *ranking* stays identical—meaning greedy decoding produces the exact same text at every temperature.

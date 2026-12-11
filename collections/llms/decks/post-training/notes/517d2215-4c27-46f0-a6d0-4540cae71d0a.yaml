@@ -6,17 +6,23 @@ content:
     To show a model what good answers look like, why do labs often ask people to *compare* two model answers rather than write the ideal answer themselves?
   back: 'Comparing is faster, cheaper and more consistent than writing'
   explanation: |-
-    **In plain words:** most of us cannot write a prize-winning poem, but we can say which of two poems we like better. Judging is easier than producing, so it can be done more often, by more people, and on answers better than they could write themselves.
+    **In plain words:** most people cannot draft a prize-winning essay or a clean, bug-free program from scratch, yet they can quickly tell which of two drafts is better. Because judging is far easier than authoring, pairwise comparisons let labs collect much more preference signal per dollar with steadier agreement across raters.
 
-    **Step by step**, one prompt, two ways to collect a training signal:
+    **Why comparing beats writing from scratch:**
+
+    - **Faster and cheaper per training example.** Authoring an ideal reply requires researching, structuring, and editing from a blank page; reading two model replies and picking the better one takes a fraction of the time, scaling to far larger datasets.
+    - **More consistent across different raters.** Two writers answering an open-ended prompt will produce very different styles, and two people giving 1–10 ratings calibrate their scales differently. A head-to-head choice ("A or B?") strips away arbitrary rating scales and raises agreement.
+    - **Not limited by the rater's own authoring skill.** A model can generate detailed code, explanations, or translations stronger than an annotator could write unaided, while the annotator can still spot which of two candidate outputs is clearer or more accurate.
+
+    **Putting it together** (two ways to collect a training signal for one prompt):
 
     | | Write the ideal answer | Compare two answers |
     | --- | --- | --- |
-    | what the person does | researches and drafts a full reply | reads two replies, picks one |
-    | skill needed | an expert writer on the topic | someone who can tell better from worse |
-    | what the data says | "answer like this" | "this one is better than that one" |
-    | limit on quality | the writer's own skill | the judge's taste |
+    | What the person does | researches and drafts a full reply | reads two replies, picks one |
+    | Skill needed | an expert writer on the topic | someone who can tell better from worse |
+    | What the data says | "answer like this" | "this one is better than that one" |
+    | Ceiling on quality | the writer's own skill | the judge's taste |
 
-    **Why it matters:** these comparisons are the raw material of *reward models*, *RLHF* and *DPO*, all later in this deck. Written demonstrations are still used, for supervised fine-tuning, but there are far fewer of them.
+    **Why it matters:** pairwise human comparisons are the raw material behind *reward models*, *RLHF*, and *DPO*, all covered in other notes of this deck. Written demonstrations are still used for supervised fine-tuning, but there are typically far fewer of them.
 
-    **Watch out:** a comparison says *which* answer won, not *why*. If people tend to prefer answers that sound confident or agree with them, the data quietly teaches that too.
+    **Watch out:** a comparison tells the model *which* answer won, not *why*. If raters tend to favour confident tone, extra length, or agreement with their views, preference data quietly teaches those habits too.

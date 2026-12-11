@@ -6,16 +6,18 @@ content:
     A chat model receives the whole conversation as one stream of tokens. How does it tell where the user's message ends and its own reply should begin?
   back: 'Special tokens mark the start and end of each turn and who is speaking'
   explanation: |-
-    **In plain words:** a film script writes the speaker's name before every line, so an actor knows when it is their turn. A chat template does the same with *special tokens*: reserved vocabulary entries that ordinary text never produces. They say "a user turn starts", "this turn ends", "the assistant speaks now".
+    **In plain words:** a transformer has no separate "user box" and "assistant box"—it only reads one flat list of token ids. Just as a film script writes the speaker's name before every line so an actor knows when to speak, a chat template inserts *special tokens* to mark where each turn starts, who is speaking, and where the turn ends.
 
-    **Where the analogy breaks:** the model is not handed the script with its part highlighted. It only ever predicts the next token, and it learned from training conversations that after "assistant speaks now" comes a reply, and that a reply ends with the end-of-turn token.
+    **Starting point:**
 
-    **Step by step**, what the markers let the model do:
+    - **Special tokens:** reserved entries in the tokenizer's vocabulary, each with its own dedicated token id that ordinary user text never tokenises into—just like the end-of-text token pretraining uses to separate documents.
 
-    1. Read where the user's words stop, even if the user wrote something that looks like a reply.
-    2. Start writing at the open assistant marker the app adds at the end.
-    3. Produce the end-of-turn token when its reply is done, which tells the app to stop generating.
+    **Step by step** (how those markers turn one token stream into a conversation):
 
-    **Why it exists:** without markers, a conversation is just text, and a model may happily continue the user's message or write the user's next turn too.
+    1. **Frame the user's message with turn markers.** The app wraps the user's text between a turn-start special token (labelled `user`) and a turn-end special token. Even if the user types something that looks like an unfinished sentence or a mock reply, the turn-end token shows the model unambiguously where the user stopped.
+    2. **Open an assistant turn at the end of the prompt.** Right after the user's end marker, the app appends the turn-start token labelled `assistant`. Because every training conversation placed a reply immediately after that marker, the model's next-token distribution switches straight into answering.
+    3. **Stop generating when the model emits the end-of-turn token.** Supervised fine-tuning trains the model to predict the turn-end special token right after the last word of its reply. When the app sees that token generated, it stops decoding and hands the turn back to the user.
 
-    > 🔙 **Refresher:** a language model's vocabulary usually holds a special end-of-text token; predicting it is how the model says "the text ends here".
+    **Where the analogy breaks:** an actor reads a script knowing which character they play; the model still only predicts the next token of one sequence. It respects turn boundaries solely because training conversations consistently put assistant replies after the assistant marker and closed them with the end-of-turn token.
+
+    **Why it exists:** without reserved boundary tokens, a conversation is just plain text, so the model could easily keep continuing the user's message or write the user's next turn right after its own reply.

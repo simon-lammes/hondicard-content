@@ -5,21 +5,30 @@ content:
     One attention head gives weight $0.9$ to token 1, whose value is $0.01$, and weight $0.1$ to token 2, whose value is $5$ (one-number values, for simplicity). Which token contributes more to the head's output?
   back: 'Token 2: $0.5$ against $0.009$'
   explanation: |-
-    **In plain words:** an attention weight says where a head *reads from*, not how much each source *changes* the result. The output is weights times values, so a heavily attended token with a tiny value adds almost nothing.
+    **In plain words:** an attention weight $a_{ij}$ only says how heavily a head *weights* token $j$ in a weighted sum—it ignores how big or small token $j$'s value vector $\mathbf{v}_j$ actually is. A small attention weight multiplied by a large value easily swamps a huge attention weight multiplied by a near-zero value.
 
-    **Say it:** $a_j v_j$ is "a j times v j", the weight times the value.
+    **Starting point:**
+
+    - **Attention head output:** at position $i$, a head combines every attended token's value vector $\mathbf{v}_j$ using attention weights $a_{ij}$ that sum to $1$, computing $\mathbf{o}_i = \sum_j a_{ij} \mathbf{v}_j$ (read "the sum over $j$ of $a_{ij}$ times $\mathbf{v}_j$").
 
     **Step by step:**
 
-    | Token | Weight $a_{j}$ | Value $v_j$ | Contribution $a_j v_j$ |
-    | --- | --- | --- | --- |
-    | 1 | $0.9$ | $0.01$ | $0.009$ |
-    | 2 | $0.1$ | $5$ | $0.5$ |
+    1. **Compute token 1's actual contribution.** Multiply its high attention weight $0.9$ by its tiny value $0.01$:\
+       $a_1 v_1 = 0.9 \cdot 0.01 = 0.009$
+    2. **Compute token 2's actual contribution.** Multiply its low attention weight $0.1$ by its large value $5$:\
+       $a_2 v_2 = 0.1 \cdot 5 = 0.5$
+    3. **Sum the contributions and compare shares.** The head outputs $0.009 + 0.5 = 0.509$. Even though token 1 takes $90\%$ of the attention weight, token 2 accounts for $\frac{0.5}{0.509} \approx 98.2\%$ (rounded) of the output—over $55\times$ as much as token 1's $0.009$.
+    4. **Apply the same principle to real vector-valued heads.** In a full transformer, each $\mathbf{v}_j$ is a vector that also passes through the output projection matrix $W_O$. A heavily attended token still adds almost nothing if $\lVert \mathbf{v}_j \rVert$ is tiny or if $\mathbf{v}_j$ points along a direction $W_O$ shrinks toward zero.
 
-    Output: $0.009 + 0.5 = 0.509$, almost all from token 2, the one an attention map shows as faint.
+    **Putting it together:**
 
-    **Why it matters:** heat-maps of attention weights look like explanations, and are often shown as such. But one head's map leaves out the values, the output projection, the other heads, the MLPs and every later layer. Jain and Wallace (2019), in "Attention is not Explanation", found cases where quite different attention patterns gave much the same predictions; follow-up work disputed how far that goes.
+    | Token | Attention weight $a_j$ | Value $v_j$ | Contribution $a_j v_j$ | Share of output ($0.509$) |
+    | --- | --- | --- | --- | --- |
+    | $1$ | $0.9$ | $0.01$ | $0.009$ | $\approx 1.8\%$ |
+    | $2$ | $0.1$ | $5$ | $0.5$ | $\approx 98.2\%$ |
 
-    **Watch out:** attention patterns are still useful *evidence* about what a head does, especially combined with experiments that change them and watch the output.
+    **Why it matters:** heat-maps of attention weights look visually persuasive as "explanations", yet one head's weights leave out the values $\mathbf{v}_j$, the output projection $W_O$, every other head, the MLPs, the residual stream, and all earlier and later layers. Jain and Wallace (2019), in "Attention is not Explanation", found cases where quite different attention patterns produced nearly the same predictions; follow-up work debated how broadly that critique applies depending on what counts as an explanation.
 
-    > 🔙 **Refresher:** a head's output for token $i$ is $\sum_j a_{ij} \mathbf{v}_j$, its attention weights times the values.
+    **Watch out:** attention maps are still useful *clues* about where a head routes information, especially when paired with causal interventions—such as zeroing or patching a head's output and checking whether the prediction actually changes.
+
+    **Where it connects:** *Attention* derived the weighted-sum head formula $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ (from queries $Q$, keys $K$, values $V$, and key dimension $d_k$), and *The transformer block* showed how head outputs pass through $W_O$ into the shared residual stream.

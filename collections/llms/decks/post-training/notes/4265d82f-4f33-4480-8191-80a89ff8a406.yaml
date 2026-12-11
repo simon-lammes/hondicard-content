@@ -6,9 +6,19 @@ content:
     A *base* model, trained only to predict the next token of web text, is given *What is the capital of France?* and continues with *What is the capital of Germany? What is the capital of Spain?*. Why does it not answer?
   back: 'It continues the text the way such documents tend to go; nothing taught it to answer'
   explanation: |-
-    **In plain words:** pretraining rewards one thing: predicting what comes next in real documents. A question on its own line is often part of a quiz page or a list of exercises, and there the next line is another question. The model has learned what documents look like, not that it is supposed to help anyone.
+    **In plain words:** a pretrained base model is a document completer, not an assistant. Given a bare question, it predicts whatever text most often follows a line like that across web documents—and on quizzes, worksheets, or trivia lists, a standalone question is followed by *more questions*, not an answer.
 
-    **Step by step**, where a line like this shows up on the web, and what follows it there:
+    **Starting point:**
+
+    - **What pretraining optimises:** a base language model predicts a probability distribution $p_\theta(x_t \mid x_{<t})$ over the next token given the preceding tokens, trained purely to minimise cross-entropy loss on real text. Generating text means sampling a token from that distribution, appending it, and repeating.
+
+    **Why a bare question triggers more questions:**
+
+    - **Pretraining never rewarded answering.** Every training step asked "which token actually appeared next in this document?", never "what would help a reader?".
+    - **A standalone question fits many web formats.** Without chat formatting signalling an assistant turn, the model blends every kind of page where such a line appears, weighted by how often each pattern showed up in pretraining.
+    - **Continuing the pattern often beats answering.** Even though the model already stores the fact that the capital of France is Paris, continuing *What is the capital of France?* as item $1$ of a geography quiz is a highly probable web continuation.
+
+    **Putting it together** (where a bare question appears on the web and what follows it there):
 
     | Kind of document | What usually comes next |
     | --- | --- |
@@ -17,10 +27,6 @@ content:
     | a forum post | replies, often off topic |
     | a list of trivia prompts | more prompts |
 
-    A base model mixes all of these, weighted by how common each was in its training text.
+    **Why it exists:** that gap between knowing facts and acting as a helpful assistant is the reason for *post-training*. Fine-tuning on conversations where an assistant answers shifts the distribution so a direct answer becomes the likely continuation.
 
-    **Why it exists:** this gap is the reason for *post-training*. Fine-tuning on conversations in which an assistant answers makes "a helpful answer" the likely continuation.
-
-    **Where you'll meet it again:** *Prompting and in-context learning* shows how to coax a base model anyway, for example by starting the document as a Q&A page.
-
-    > 🔙 **Refresher:** a language model gives a probability to every possible next token, and generating text means picking one, appending it and repeating.
+    **Where you'll meet it again:** *Prompting and in-context learning* shows how to steer even a base model by framing the prompt as a Q&A page, and other notes of this deck cover how chat templates and supervised fine-tuning make answering the default.

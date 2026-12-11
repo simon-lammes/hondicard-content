@@ -13,27 +13,30 @@ content:
     - text: '$3$'
       isCorrect: false
   explanation: |-
-    **In plain words:** for independent random variables, *variances* add, not standard deviations.
-    The two spreads partly cancel: when $X$ lands high, $Y$ is just as likely to land low.
+    **In plain words:** for independent random variables, *variances* add up—not standard deviations. Because $X$ and $Y$ vary independently, a high draw of $X$ is just as likely to pair with a low draw of $Y$ as a high one, so their fluctuations partly offset each other and the combined spread grows slower than $3 + 3 = 6$.
 
-    **Say it:** $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$ is "the variance of X plus
-    Y is the variance of X plus the variance of Y".
+    **Starting point:**
+
+    - **Variance and standard deviation:** with $\mu_X = \mathbb{E}[X]$, $\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu_X)^2\big] = \sigma_X^2$ and $\sigma_X = \sqrt{\mathrm{Var}(X)}$.
+    - **Independent products split:** when $X$ and $Y$ are independent, the expectation of a product splits into the product of expectations: $\mathbb{E}[U \cdot V] = \mathbb{E}[U]\,\mathbb{E}[V]$ for any $U$ depending only on $X$ and $V$ depending only on $Y$.
 
     **Step by step:**
 
-    1. Variance of each: $\sigma^2 = 3^2 = 9$.
-    2. Add the variances: $9 + 9 = 18$.
-    3. Take the square root: $\sqrt{18} \approx 4.24$ (rounded).
+    1. **Write the deviation of $X + Y$ from its mean.** By linearity, the mean of $X + Y$ is $\mu_X + \mu_Y$. Setting $D_X = X - \mu_X$ and $D_Y = Y - \mu_Y$ (both have mean $0$), the combined deviation is:\
+       $(X + Y) - (\mu_X + \mu_Y) = D_X + D_Y$
+    2. **Square the combined deviation and take its expectation.** Expand $(D_X + D_Y)^2 = D_X^2 + 2D_X D_Y + D_Y^2$ and split the sum using linearity of expectation:\
+       $\mathrm{Var}(X + Y) = \mathbb{E}[D_X^2] + 2\,\mathbb{E}[D_X D_Y] + \mathbb{E}[D_Y^2] = \mathrm{Var}(X) + 2\,\mathbb{E}[D_X D_Y] + \mathrm{Var}(Y)$
+    3. **Use independence to drop the cross-term.** Because $X$ and $Y$ are independent, $D_X$ and $D_Y$ are independent too, so $\mathbb{E}[D_X D_Y] = \mathbb{E}[D_X]\,\mathbb{E}[D_Y] = 0 \cdot 0 = 0$. That leaves the sum of variances:\
+       $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$
+    4. **Plug in each variance $\sigma^2 = 3^2 = 9$ and add.** Both variables have variance $9$:\
+       $\mathrm{Var}(X + Y) = 9 + 9 = 18$
+    5. **Take the square root to get the standard deviation.** Converting back from variance to standard deviation gives:\
+       $\sigma_{X+Y} = \sqrt{18} \approx 4.24$ (rounded)
 
     **Why the others are tempting:**
 
-    - $6 = 3 + 3$ adds the standard deviations. That only happens when $X$ and $Y$ always move
-      together, for example $Y = X$: then $X + Y = 2X$, whose spread is $2 \cdot 3 = 6$.
-    - $18$ is the variance. It is the right sum, but the question asks for its square root.
-    - $3$ forgets that adding a second random thing adds spread.
+    - **$6$** adds the standard deviations directly ($3 + 3 = 6$). That only holds when $X$ and $Y$ move in perfect lockstep—for example $Y = X$, where $D_X D_Y = D_X^2$ does *not* vanish, giving $\mathrm{Var}(2X) = 9 + 2(9) + 9 = 36$ and standard deviation $\sqrt{36} = 6$.
+    - **$18$** is the *variance* $\mathrm{Var}(X + Y)$—the right sum, before taking the square root the question asks for.
+    - **$3$** forgets that adding a second independent source of randomness still widens the total spread.
 
-    **Where you'll meet it again:** this is why averaging many independent measurements reduces
-    noise: the spread of a sum of $n$ of them grows only like $\sqrt{n}$, while the sum itself grows
-    like $n$.
-
-    > 🔙 **Refresher:** the standard deviation $\sigma$ is the square root of the variance.
+    **Where you'll meet it again:** this is why averaging $n$ independent measurements reduces noise—the spread of a sum of $n$ independent draws grows only like $\sqrt{n}$, while the sum itself scales with $n$.

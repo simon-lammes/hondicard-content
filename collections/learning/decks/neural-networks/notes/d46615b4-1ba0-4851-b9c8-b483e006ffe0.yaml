@@ -13,24 +13,27 @@ content:
     - text: Since one hidden layer suffices, deeper networks bring no benefit
       isCorrect: false
   explanation: |-
-    **In plain words:** the theorem is a statement of *existence*: the right weights are out there, for a wide enough hidden layer. It is silent on how to find them, how many neurons it takes, and whether that is the best design.
+    **In plain words:** the universal approximation theorem is strictly a statement of **existence**: for any continuous function on a bounded range and any accuracy tolerance, *some* set of weights in a sufficiently wide one-hidden-layer network stays within that tolerance. It is completely silent on how many neurons are required, whether gradient descent will find those weights, or whether one hidden layer is the best design.
 
-    **Step by step**, what the theorem guarantees and what it doesn't:
+    **What the theorem guarantees—and where it stops:**
+
+    - **Existence of suitable weights (guaranteed):** non-linear hidden neurons can be combined into localised bumps—for instance, three ReLU hinges form a triangle "tent", and placing scaled tents side by side connects sample points along any continuous curve. Making the hidden layer wide enough lets some choice of weights hug any continuous target on a bounded range within any error tolerance.
+    - **Neuron count (not guaranteed):** the theorem says a finite width exists, but that width can be astronomically large for wiggly or high-dimensional functions.
+    - **Learning and generalisation (not guaranteed):** proving that good weights *exist* says nothing about whether gradient descent will discover them from finite training data, or how well the trained network will predict unseen inputs.
+    - **Best architecture (not guaranteed):** "one hidden layer is enough in principle" does not mean one hidden layer is efficient in practice.
 
     | Question | Answered by the theorem? |
     | --- | --- |
-    | Do good weights exist? | Yes, for enough hidden neurons |
-    | How many neurons? | No; it can be enormous |
-    | Will training find them? | No |
-    | Will the network do well on new inputs? | No |
+    | Do good weights exist? | Yes, for a wide enough hidden layer |
+    | How many neurons are needed? | No; the count can be enormous |
+    | Will gradient descent find them? | No |
+    | Will the network generalise to new inputs? | No |
     | Is one hidden layer the best design? | No |
-
-    **Why it matters:** it rules out one worry, that MLPs are fundamentally too weak to represent some continuous function. The real questions in practice are about training and data, which is what the rest of this learning path is about.
-
-    > 🔙 **Refresher:** with ReLU, three neurons make a tent shape, and many tents side by side trace a curve.
 
     **Why the others are tempting:**
 
-    - "Gradient descent will find it" confuses *can represent* with *will learn*. Training may stall in a poor solution or need impractically much data.
-    - "A few hundred neurons" sounds plausible for simple curves, but the theorem gives no such bound, and wiggly functions can need vastly more.
-    - "Depth brings no benefit" reads too much into "one layer suffices". Deep networks are widely found to reach the same accuracy with far fewer neurons, and they are what is used in practice.
+    - **Gradient descent will find a network that matches any continuous function:** confuses *can represent* with *will learn*. Existence does not imply optimisability—training can stall in a poor solution, need impractically much data, or overfit noise.
+    - **A few hundred hidden neurons are enough for any continuous function:** sounds plausible for simple 1D curves, but the theorem sets no fixed width cap; complex or high-dimensional functions can demand vastly more neurons.
+    - **Since one hidden layer suffices, deeper networks bring no benefit:** misreads "suffices in principle" as "optimal in practice". Deep networks are widely found to reach the same accuracy with far fewer neurons and parameters, which is why modern networks stack many layers.
+
+    **Why it matters:** the theorem removes one foundational worry—that MLPs might be inherently too weak to represent real-world continuous functions—turning the practical focus to architecture, optimisation, and generalisation from data.

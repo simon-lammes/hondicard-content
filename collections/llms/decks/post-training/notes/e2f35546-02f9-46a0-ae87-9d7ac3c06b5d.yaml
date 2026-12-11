@@ -5,19 +5,23 @@ content:
     What does *direct preference optimization* (DPO) leave out, compared with classic RLHF?
   back: 'The separate reward model and the reinforcement-learning loop'
   explanation: |-
-    **In plain words:** DPO trains the chat model directly on the preference pairs, with a loss that looks like the reward model's loss. The model's own probabilities play the part of the reward.
+    **In plain words:** classic RLHF first trains a separate reward model on human comparisons and then runs a reinforcement-learning loop to optimise the assistant against it. DPO (*direct preference optimization*, Rafailov et al., 2023) mathematically collapses both steps into one: it expresses the reward directly in terms of the language model's own probabilities, so you train $p_\theta$ straight on the preference pairs with ordinary gradient descent.
 
-    **Say it:** $\beta \log \frac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ is "beta times the log of p theta of y given x over p ref of y given x"; $\log$ is the natural log.
+    **Starting point:**
 
-    **Step by step**, the idea of Rafailov et al. (2023):
+    - **Classic RLHF objective:** tune $p_\theta$ (papers often write $\pi_\theta$, "pi theta", and call it the *policy*) to maximise expected reward minus a KL penalty to the frozen reference $p_{\text{ref}}$: $\mathbb{E}_{y \sim p_\theta}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$, where $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ is the KL divergence of $p_{\text{ref}}$ from $p_\theta$ (weighted by $p_\theta$, using $\log$ as the natural log).
+    - **Bradley–Terry preference loss:** a reward model trains on pairs $(y_w, y_l)$ (winner, loser) for prompt $x$ by minimising $-\log \sigma\big(r(x, y_w) - r(x, y_l)\big)$, where $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ is the sigmoid.
 
-    1. The RLHF objective, reward minus a KL penalty to $p_{\text{ref}}$, has a known best solution for any given reward.
-    2. Turned around, that solution says which reward a model "believes in": $\beta \log \frac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$, up to a part that is the same for every response to the prompt.
-    3. Put that implicit reward into the pairwise loss. The unknown part cancels in the difference.
-    4. Train $p_\theta$ on the pairs with ordinary gradient descent.
+    **Step by step** (why DPO can drop both the reward model and RL):
 
-    **Why it exists:** RLHF with PPO juggles several models at once (the one being tuned, a frozen reference, a reward model and usually a value model), samples during training, and is often reported to be finicky to tune. DPO needs only the model, a frozen reference and the pairs.
+    1. **Write the closed-form optimal policy for any fixed reward $r$.** Maximising expected reward minus $\beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$ (the KL divergence of $p_{\text{ref}}$ from $p$) has a known exact optimum $p^*$ that tilts the reference distribution exponentially by $r/\beta$ and renormalises by a prompt-only constant $Z(x) = \sum_{y'} p_{\text{ref}}(y' \mid x)\exp\big(r(x, y')/\beta\big)$:\
+       $p^*(y \mid x) = \dfrac{1}{Z(x)}\, p_{\text{ref}}(y \mid x)\, \exp\!\left(\dfrac{r(x, y)}{\beta}\right)$
+    2. **Invert that equation to express $r(x, y)$ in terms of $p^*$.** Taking the natural log of both sides and multiplying by $\beta$ reveals the implicit reward that $p^*$ encodes:\
+       $r(x, y) = \beta \log \dfrac{p^*(y \mid x)}{p_{\text{ref}}(y \mid x)} + \beta \log Z(x)$
+    3. **Substitute $r$ into the pairwise score difference so $Z(x)$ cancels.** $Z(x)$ sums over all possible responses and is intractable to compute—but because $y_w$ and $y_l$ answer the *same* prompt $x$, both carry the identical $\beta \log Z(x)$ term, which subtracts cleanly to $0$:\
+       $r(x, y_w) - r(x, y_l) = \beta \log \dfrac{p^*(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p^*(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}$
+    4. **Plug that difference into $-\log \sigma(\cdot)$ and train $p_\theta$ directly.** Replacing $p^*$ with the trainable model $p_\theta$ produces a supervised-style pairwise loss over $(x, y_w, y_l)$—eliminating both the separate reward model and the RL sampling loop.
 
-    **Watch out:** DPO learns from a fixed set of pairs, while RL also learns from the model's fresh samples. How the two compare in practice is still studied, and many recipes use both.
+    **Why it exists:** RLHF with PPO juggles up to four models in memory (tuned policy, frozen reference, reward model, and usually a value model), samples new responses during every step, and is widely reported to be finicky to tune. DPO needs only $p_\theta$, a frozen copy of $p_{\text{ref}}$, and the preference pairs.
 
-    > 🔙 **Refresher:** the reward model's loss on a pair is $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$, with $\sigma$ the sigmoid and $\log$ the natural log.
+    **Watch out:** standard DPO trains offline on a fixed set of pairs, while RL also explores fresh samples from the changing model. How the two compare in practice remains actively studied, and many modern pipelines use both.

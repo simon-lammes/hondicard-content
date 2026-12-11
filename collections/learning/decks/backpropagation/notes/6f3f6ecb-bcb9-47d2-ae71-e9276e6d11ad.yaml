@@ -5,23 +5,30 @@ content:
     In the tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$, the forward pass gave $z = 0.5$, $h = 0.5$, $\hat{y} = 1$, with $x = 2$, $y = 2$ and $w_2 = 2$. What is $\frac{\partial L}{\partial w_1}$?
   back: '$-8$'
   explanation: |-
-    **In plain words:** start at the loss and walk back node by node. At each node, multiply the gradient arriving from above (upstream) by the node's local derivative. Every row below uses the result of an earlier row.
-
-    **Say it:** $\frac{\partial L}{\partial w_1}$ is "del L by del w one".
+    **In plain words:** start at the loss $L$ and walk backwards to $w_1$ one node at a time. At each node, multiply the gradient arriving from above (upstream) by that node's local derivative evaluated at the saved forward values.
 
     **Step by step:**
 
-    | Row | Gradient | Local derivative | Upstream | Result |
-    | --- | --- | --- | --- | --- |
-    | 1 | $\frac{\partial L}{\partial \hat{y}}$ | $2(\hat{y} - y) = 2 \cdot (1 - 2) = -2$ | $1$ (start) | $-2$ |
-    | 2 | $\frac{\partial L}{\partial w_2}$ | $\frac{\partial \hat{y}}{\partial w_2} = h = 0.5$ | $-2$ (row 1) | $-1$ |
-    | 3 | $\frac{\partial L}{\partial h}$ | $\frac{\partial \hat{y}}{\partial h} = w_2 = 2$ | $-2$ (row 1) | $-4$ |
-    | 4 | $\frac{\partial L}{\partial z}$ | ReLU slope at $z = 0.5$: $1$ | $-4$ (row 3) | $-4$ |
-    | 5 | $\frac{\partial L}{\partial w_1}$ | $\frac{\partial z}{\partial w_1} = x = 2$ | $-4$ (row 4) | $-8$ |
-    | 6 | $\frac{\partial L}{\partial b_1}$ | $\frac{\partial z}{\partial b_1} = 1$ | $-4$ (row 4) | $-4$ |
+    1. **Differentiate the squared-error loss $L = (\hat{y} - y)^2$ with respect to $\hat{y}$.** Applying the power rule (with inner derivative $\frac{\partial(\hat{y} - y)}{\partial \hat{y}} = 1$) at $\hat{y} = 1$ and $y = 2$ gives the starting upstream gradient:\
+       $\dfrac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = 2(1 - 2) = -2$
+    2. **Step back through the multiply node $\hat{y} = w_2 h$.** For a product, each input's local derivative is the *other* input ($\frac{\partial \hat{y}}{\partial h} = w_2 = 2$, and $\frac{\partial \hat{y}}{\partial w_2} = h = 0.5$). Multiplying by the upstream gradient $-2$ gives:\
+       $\dfrac{\partial L}{\partial h} = \dfrac{\partial L}{\partial \hat{y}} \cdot w_2 = (-2) \cdot 2 = -4$
+    3. **Step back through the ReLU node $h = \mathrm{ReLU}(z)$.** Because the saved forward pre-activation $z = 0.5$ is positive, ReLU acted as $h = z$ with local slope $1$, passing the gradient through unchanged:\
+       $\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial h} \cdot 1 = -4$
+    4. **Step back through $z = w_1 x + b_1$ to reach $w_1$.** Multiplying $w_1 \cdot x$ has local derivative $\frac{\partial z}{\partial w_1} = x = 2$ (while adding $b_1$ has local derivative $1$, giving $\frac{\partial L}{\partial b_1} = -4$ for free). Multiplying by the upstream gradient $-4$ gives $\frac{\partial L}{\partial w_1}$ ("del $L$ by del $w_1$"):\
+       $\dfrac{\partial L}{\partial w_1} = \dfrac{\partial L}{\partial z} \cdot x = (-4) \cdot 2 = -8$
 
-    Check by nudging $w_1$ from $0.5$ to $0.51$: then $z = 0.52$, $h = 0.52$, $\hat{y} = 1.04$, and $L = (1.04 - 2)^2 = 0.9216$. The loss fell by $0.0784$, close to the predicted $8 \cdot 0.01 = 0.08$.
+    **Putting it together** (the full backward pass for every parameter, reusing each earlier row):
 
-    **Why it matters:** the minus sign says raising $w_1$ lowers the loss, which makes sense: the prediction is too low, and a larger $w_1$ raises it. Row 4's $-4$ was computed once and reused for both $w_1$ and $b_1$; that reuse is what makes backprop cheap.
+    | Gradient | Local derivative | Upstream | Result |
+    | --- | --- | --- | --- |
+    | $\frac{\partial L}{\partial \hat{y}}$ | $2(\hat{y} - y) = -2$ | $1$ (start) | $-2$ |
+    | $\frac{\partial L}{\partial w_2}$ | $h = 0.5$ | $-2$ | $-1$ |
+    | $\frac{\partial L}{\partial h}$ | $w_2 = 2$ | $-2$ | $-4$ |
+    | $\frac{\partial L}{\partial z}$ | ReLU slope at $z = 0.5$: $1$ | $-4$ | $-4$ |
+    | $\frac{\partial L}{\partial w_1}$ | $x = 2$ | $-4$ | $-8$ |
+    | $\frac{\partial L}{\partial b_1}$ | $1$ | $-4$ | $-4$ |
 
-    > 🔙 **Refresher:** the forward pass was $z = 0.5 \cdot 2 - 0.5 = 0.5$, $h = 0.5$, $\hat{y} = 2 \cdot 0.5 = 1$, $L = 1$.
+    Check by nudging $w_1$ from $0.5$ to $0.51$ (with $b_1 = -0.5$, since $z = 0.5 \cdot 2 - 0.5 = 0.5$): $z$ becomes $0.52$, $h = 0.52$, $\hat{y} = 1.04$, and $L = (1.04 - 2)^2 = 0.9216$. The loss fell by $0.0784$, closely matching the predicted $-8 \cdot 0.01 = -0.08$.
+
+    **Why it matters:** the minus sign on $-8$ matches intuition—the prediction $\hat{y} = 1$ is too low, so raising $w_1$ raises $\hat{y}$ and lowers the loss. Notice also that $\frac{\partial L}{\partial z} = -4$ was computed once and immediately reused for both $w_1$ and $b_1$; that reuse is why backpropagation is cheap.

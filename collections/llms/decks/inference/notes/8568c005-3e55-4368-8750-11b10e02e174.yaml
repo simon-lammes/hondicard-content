@@ -4,24 +4,37 @@ content:
   front: A 7-billion-parameter model stored in 16-bit runs on a GPU that reads memory at 2 TB/s and computes 300 trillion operations per second. Decoding one token for one user, which takes longer, reading the weights or doing the arithmetic, and by roughly what factor?
   back: 'Reading the weights, about 150 times longer (7 ms against 0.05 ms)'
   explanation: |-
-    **In plain words:** to produce one token, every weight must travel from memory to the compute units, and is then used for just one multiply and one add. The compute units finish long before the next weights arrive.
+    **In plain words:** to decode a single token, every weight must travel from GPU memory to the compute units, only to perform one multiply and one add—about $2N$ floating-point operations (FLOPs) for an $N$-parameter model. Modern GPUs compute vastly faster than they can move bytes from memory, so the arithmetic finishes almost instantly while waiting on the weights to arrive.
 
-    **Say it:** TB/s is "terabytes per second", $10^{12}$ bytes each second. ms is "milliseconds", thousandths of a second.
+    **Starting point:**
 
-    **Step by step** (the GPU figures are illustrative, roughly a data-centre GPU of the early 2020s):
+    - **Why one generated token takes $\approx 2N$ FLOPs:** almost all $N$ parameters of a transformer sit inside linear-layer weight matrices (attention projections, MLPs, and the unembedding matrix). Multiplying an $m \times k$ weight matrix (containing $m \cdot k$ weights) by one token vector computes $m$ dot products of length $k$: each weight takes part in $1$ multiplication and $1$ addition into the running sum ($2$ FLOPs per weight, strictly $m(2k - 1) \approx 2mk$ for large $k$). Summing across all layers gives $\approx 2N$ FLOPs per generated token. (Attention dot products over the KV cache add a smaller extra term proportional to context length.)
+    - **Storage and speed units:** $8\text{ bits} = 1\text{ byte}$, so 16-bit storage takes $2$ bytes per weight; $1\text{ TB/s}$ ("terabyte per second") is $10^{12}$ bytes per second; $1\text{ ms}$ ("millisecond") is $10^{-3}$ seconds (one thousandth of a second).
+
+    **Step by step** (using the question's illustrative GPU figures, in the ballpark of a modern data-centre GPU):
+
+    1. **Find the bytes of weights that must be read.** Each of the $N = 7 \cdot 10^9$ parameters takes $2$ bytes in 16-bit storage:\
+       $7 \cdot 10^9 \cdot 2 = 14 \cdot 10^9\text{ bytes} = 14\text{ GB}$
+    2. **Calculate the time to read all weights from memory.** Dividing $14 \cdot 10^9$ bytes by $2 \cdot 10^{12}$ bytes/s gives:\
+       $\dfrac{14 \cdot 10^9}{2 \cdot 10^{12}} = 0.007\text{ s} = 7\text{ ms}$
+    3. **Calculate the arithmetic needed ($2N$ FLOPs).** One multiply and one add per weight gives:\
+       $2 \cdot 7 \cdot 10^9 = 14 \cdot 10^9\text{ FLOPs}$
+    4. **Calculate the time to run that arithmetic.** Dividing $14 \cdot 10^9$ FLOPs by $300\text{ trillion} = 3 \cdot 10^{14}$ FLOPs/s gives:\
+       $\dfrac{14 \cdot 10^9}{3 \cdot 10^{14}} \approx 0.0000467\text{ s} \approx 0.047\text{ ms}$ (about $0.05\text{ ms}$)
+    5. **Compare the two times.** Dividing memory time by compute time shows reading the weights takes $150$ times longer:\
+       $\dfrac{7\text{ ms}}{0.0467\text{ ms}} \approx 150$ (exact ratio $\dfrac{3 \cdot 10^{14}}{2 \cdot 10^{12}} = 150$: in 16-bit, each weight brings $2$ FLOPs for $2$ bytes—only $1$ FLOP per byte—while this GPU can do $150$ FLOPs per byte read)
+
+    **Putting it together:**
 
     | Quantity | Computation | Result |
     | --- | --- | --- |
-    | bytes of weights | $7 \cdot 10^{9} \cdot 2$ | $14 \cdot 10^{9}$ bytes, 14 GB |
-    | time to read them | $14 \cdot 10^{9} / (2 \cdot 10^{12})$ | $7$ ms |
-    | operations per token | $2 \cdot 7 \cdot 10^{9}$, one multiply and one add per weight | $14 \cdot 10^{9}$ |
-    | time to compute them | $14 \cdot 10^{9} / (3 \cdot 10^{14})$ | $\approx 0.047$ ms |
+    | Bytes of weights | $7 \cdot 10^9 \cdot 2$ | $14 \cdot 10^9$ bytes ($14$ GB) |
+    | Time to read weights | $14 \cdot 10^9 / (2 \cdot 10^{12})$ | $7$ ms |
+    | Operations per token ($2N$) | $2 \cdot 7 \cdot 10^9$ | $14 \cdot 10^9$ FLOPs |
+    | Time to compute them | $14 \cdot 10^9 / (3 \cdot 10^{14})$ | $\approx 0.047$ ms |
 
-    1. Memory sets the pace: at most $1 / 0.007 \approx 143$ tokens per second for this user.
-    2. The arithmetic units sit idle about $99\,\%$ of the time.
+    Memory bandwidth caps this single user at $1 / 0.007 \approx 143$ tokens per second, leaving the arithmetic units idle over $99\%$ of the time ($\approx 99.3\%$).
 
-    **Why it matters:** decode speed at batch 1 follows bytes moved, not operations. That is why storing weights in fewer bits speeds up generation, and why serving many users at once is so effective.
+    **Why it matters:** single-user decode speed tracks *bytes moved*, not operations performed. That is why storing weights in fewer bits speeds up generation directly, and why batching many users together—reusing each fetched weight across multiple tokens—scales throughput so dramatically.
 
-    **Where you'll meet it again:** *Making LLMs efficient* covers quantization, which shrinks those 14 GB.
-
-    > 🔙 **Refresher:** a matrix–vector product with a matrix of $m \cdot n$ weights takes $m \cdot n$ multiplications and about as many additions.
+    **Where you'll meet it again:** *Making LLMs efficient* covers *quantization*, which shrinks those $14\text{ GB}$ of weights to fewer bytes per parameter.

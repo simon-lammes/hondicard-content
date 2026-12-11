@@ -14,21 +14,24 @@ content:
     - text: 'Nothing: a 33-point gap is ordinary noise'
       isCorrect: false
   explanation: |-
-    **In plain words:** the model is far better on exactly those problems it could have seen. That is the fingerprint of contamination: part of its score on old problems comes from memory.
+    **In plain words:** the model scores dramatically higher on exactly the half of the benchmark it could have seen during pretraining, and falls sharply on matched problems published after its data cutoff. That cliff aligned with the training cutoff is the classic fingerprint of *benchmark contamination*.
+
+    **Starting point:**
+
+    - **Contaminated vs. held-out items:** a leaked benchmark problem allows a model to recall its answer from memory (near $100\,\%$ accuracy on memorised items), whereas a genuinely unseen item tests real problem-solving generalisation.
 
     **Step by step:**
 
-    1. Problems published before the data was collected could be in the crawl, with solutions posted online.
-    2. Problems published later cannot be.
-    3. With difficulty matched, real ability should give similar scores on both.
-    4. The gap, $85 - 52 = 33$ points, estimates how much memory added on the old ones.
-
-    Splitting a benchmark by date like this is one of the more convincing contamination checks, because it needs no access to the training data.
+    1. **Identify what could have entered pretraining.** Coding problems published *before* the crawl cutoff—along with blog posts, discussions, and public solutions—sat on the open web and could be swept into the training corpus.
+    2. **Identify what is guaranteed to be held out.** Problems published *after* training data collection ended physically cannot appear in the crawl, so the $52\,\%$ score reflects true unseen problem-solving ability.
+    3. **Compare the two difficulty-matched splits.** Because both halves have similar rated difficulty, pure ability without memorisation should produce roughly similar scores on both sides of the cutoff.
+    4. **Measure the inflation gap.** Subtracting the post-cutoff baseline estimates how much memorisation lifted the older split:\
+       $85\,\% - 52\,\% = 33$ percentage points
 
     **Why the others are tempting:**
 
-    - Newer problems may be a little harder, and that should be checked; but a matched rating makes a 33-point difference hard to explain this way.
-    - A trained model's weights do not change; it cannot decay.
-    - With hundreds of problems, a 33-point gap is far beyond chance.
+    - **The newer problems must be harder, whatever their difficulty rating says:** subtle difficulty drift over time can happen and deserves checking, so a small gap of a few points might reflect harder problems—but with matched difficulty ratings, unmeasured difficulty drift is very unlikely to explain a $33$-point cliff aligned right at the training cutoff.
+    - **The model has got worse since training, because its knowledge decays:** a trained model's weights are frozen after training, so its abilities cannot decay over time. (A model can lack *new* libraries or events after its knowledge cutoff, but on standard algorithmic coding problems that does not cause weights to "forget".)
+    - **Nothing: a 33-point gap is ordinary noise:** even with $100$ problems per split, the standard error of the difference between $85\,\%$ and $52\,\%$ is $\sqrt{\dfrac{0.85 \cdot 0.15}{100} + \dfrac{0.52 \cdot 0.48}{100}} \approx 0.061$ (about $6.1$ percentage points, rounded)—putting a $33$-point gap more than $5$ standard errors away from $0$, and over $7.5$ standard errors at $200$ problems per split, vastly beyond chance.
 
-    > 🔙 **Refresher:** a contaminated benchmark mixes ability with memory: memorised items are answered right whatever the ability.
+    **Why it matters:** splitting a benchmark by publication date is one of the strongest contamination audits available because anyone can run it—even when a model's training dataset is completely private.

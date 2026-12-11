@@ -13,26 +13,36 @@ content:
     - text: MLPs, then attention, then the token embedding table
       isCorrect: false
   explanation: |-
-    **In plain words:** each MLP is twice the size of its block's attention, and twelve MLPs outweigh even the big token table. The table, at 50,257 rows, still beats all twelve attention sublayers.
+    **In plain words:** structurally, each block's MLP holds roughly $8d_{\text{model}}^2$ weights—double the $4d_{\text{model}}^2$ weights in attention—so all $12$ MLPs easily take first place. At GPT-2 small's modest width ($d_{\text{model}} = 768$), the $50{,}257$-row token embedding table still outweighs all $12$ attention sublayers combined.
 
-    **Say it:** $12 \cdot 4{,}722{,}432$ is "twelve times four million seven hundred twenty-two thousand four hundred thirty-two".
+    **Starting point:**
 
-    **Step by step** (shares rounded to one decimal):
+    - GPT-2 small has $d_{\text{model}} = 768$, MLP hidden width $4d_{\text{model}} = 3{,}072$, $n_{\text{layers}} = 12$ blocks, and vocabulary $\lvert V \rvert = 50{,}257$ (with biases in every block linear layer and a tied output head).
 
-    | Part | Calculation | Parameters | Share of 124,439,808 |
+    **Step by step:**
+
+    1. **Count all $12$ MLPs ($\approx 8d_{\text{model}}^2$ per block).** Each MLP has two matrices of sizes $768 \times 3{,}072$ and $3{,}072 \times 768$ plus biases ($3{,}072 + 768$), totalling $4{,}722{,}432$ parameters per block. Across $12$ blocks:\
+       $12 \cdot 4{,}722{,}432 = 56{,}669{,}184$
+    2. **Count the token embedding table ($\lvert V \rvert \cdot d_{\text{model}}$).** One row of width $768$ per vocabulary token (with $0$ extra parameters at the tied output head):\
+       $50{,}257 \cdot 768 = 38{,}597{,}376$
+    3. **Count all $12$ attention sublayers ($\approx 4d_{\text{model}}^2$ per block).** Each attention sublayer holds four $768 \times 768$ matrices ($W_Q, W_K, W_V, W_O$) plus biases ($2{,}304 + 768 = 3{,}072$), totalling $2{,}362{,}368$ per block—half an MLP. Across $12$ blocks:\
+       $12 \cdot 2{,}362{,}368 = 28{,}348{,}416$
+    4. **Rank from most to fewest.** Comparing the three totals gives $56.7\text{M} > 38.6\text{M} > 28.3\text{M}$: MLPs first, then the token embedding table, then attention.
+
+    Full parameter breakdown of GPT-2 small (shares of $124{,}439{,}808$, rounded):
+
+    | Part | Calculation | Parameters | Share |
     | --- | --- | --- | --- |
-    | 12 MLPs | $12 \cdot 4{,}722{,}432$ | $56{,}669{,}184$ | $45.5\,\%$ |
+    | $12$ MLPs | $12 \cdot 4{,}722{,}432$ | $56{,}669{,}184$ | $45.5\,\%$ |
     | token embedding table | $50{,}257 \cdot 768$ | $38{,}597{,}376$ | $31.0\,\%$ |
-    | 12 attention sublayers | $12 \cdot 2{,}362{,}368$ | $28{,}348{,}416$ | $22.8\,\%$ |
+    | $12$ attention sublayers | $12 \cdot 2{,}362{,}368$ | $28{,}348{,}416$ | $22.8\,\%$ |
     | position table | $1{,}024 \cdot 768$ | $786{,}432$ | $0.6\,\%$ |
-    | 25 layer norms | $25 \cdot 1{,}536$ | $38{,}400$ | $0.03\,\%$ |
-
-    **Why it matters:** in bigger models the order shifts further towards the blocks, which grow with $d_{\text{model}}^2$. GPT-3, with 175 billion parameters and $d_{\text{model}} = 12{,}288$, has a token table of about 0.6 billion, well under 1 %.
+    | $25$ layer norms | $25 \cdot 1{,}536$ | $38{,}400$ | $0.031\,\%$ |
 
     **Why the others are tempting:**
 
-    - Attention is the transformer's famous part, but its four $d \times d$ matrices are half the MLP's two $d \times 4d$ ones.
-    - A vocabulary of 50,257 sounds huge, and the table is big, but twelve MLPs are bigger.
-    - MLPs do come first, but one table of 38.6 million beats twelve attention sublayers' 28.3 million.
+    - **Attention, then MLPs, then the token embedding table:** attention is the transformer's headline idea, so it is easy to assume it holds the most weights. In reality, its four $d \times d$ matrices ($4d^2$) are only half the size of the MLP's two $d \times 4d$ matrices ($8d^2$).
+    - **The token embedding table, then MLPs, then attention:** a $50{,}257$-word vocabulary makes the token table huge—nearly a third of the entire model—but stacking $12$ MLPs reaches $56.7$ million and beats it.
+    - **MLPs, then attention, then the token embedding table:** this gets first place right and *is* the order in much larger models, where $d_{\text{model}}^2$ dwarfs $\lvert V \rvert$. At GPT-2 small's width of $768$, however, one $38.6$-million token table still beats $12$ attention sublayers' $28.3$ million.
 
-    > 🔙 **Refresher:** a GPT-2 small block holds $2{,}362{,}368$ parameters in attention and $4{,}722{,}432$ in its MLP.
+    **Why it matters:** as models scale up, the blocks grow with $n_{\text{layers}} \cdot d_{\text{model}}^2$ while the token table grows only linearly with $d_{\text{model}}$. In GPT-3 ($175$ billion parameters, $d_{\text{model}} = 12{,}288$, $\lvert V \rvert = 50{,}257$), the token table is only about $0.62$ billion parameters—roughly $0.35\,\%$ of the model—so attention far outweighs embeddings there.

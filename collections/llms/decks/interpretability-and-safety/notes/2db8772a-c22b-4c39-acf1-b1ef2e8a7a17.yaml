@@ -5,22 +5,30 @@ content:
     A *linear probe* trained on a model's layer-12 activations predicts whether a sentence is negated with 92 % accuracy, against 50 % for guessing. What does that show?
   back: 'That negation can be read out linearly from layer 12, not that the model uses it'
   explanation: |-
-    **In plain words:** a probe is a small classifier, often just logistic regression, trained to predict some property from the activations. Success means the information is *there*, in an easy-to-read form. It does not mean the model relies on it for anything.
+    **In plain words:** a linear probe tests whether an outside observer can easily *read* a property off a layer's activations using a single direction. High accuracy shows that the information is *present* and linearly accessible there—it does not show that downstream layers actually *rely* on it to produce their answers.
 
-    **Step by step**, made-up results for one property at several layers:
+    **Starting point:**
 
-    | Layer | Probe accuracy |
-    | --- | --- |
-    | 1 | 61 % |
-    | 6 | 80 % |
-    | 12 | 92 % |
-    | random-weight model, layer 12 | 70 % |
+    - **Linear probe (logistic regression):** a small linear classifier trained on frozen activation vectors $\mathbf{h}$ from one layer, scoring $\mathbf{h}$ with a learned weight vector $\mathbf{w}$ and bias $b$, then turning that score into a probability via the sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$, giving $P(\text{negated} \mid \mathbf{h}) = \sigma(\mathbf{w} \cdot \mathbf{h} + b)$.
 
-    1. Accuracy rising with depth suggests the model builds the property up layer by layer.
-    2. The random-weight baseline shows how much a probe can find even in an untrained model; only the part above it is credit to training.
+    **Step by step:**
 
-    **Why it matters:** probes are cheap and map where information lives. They are a starting point for questions that need stronger tools.
+    1. **Freeze the LLM and fit only the probe's weights $(\mathbf{w}, b)$.** Run labelled sentences (negated vs non-negated) through the model, collect layer-12 activations $\mathbf{h}$, and train logistic regression to predict the label.
+    2. **Keep the probe *linear* on purpose.** A big multi-layer nonlinear probe could compute negation *itself* from raw token echoes even if the LLM never organised negation cleanly. Restricting the probe to one dot product $\mathbf{w} \cdot \mathbf{h}$ checks whether the model already laid negation out along a single linear direction.
+    3. **Compare against a random-weight baseline.** Even an untrained network with random weights carries forward simple lexical clues (like the token *"not"*), allowing a probe to beat $50\%$ guessing. Only accuracy *above* that baseline is credit to learned representations.
+    4. **Separate extractability (correlation) from causal use.** Even $92\%$ accuracy is purely observational: layer 12 could retain negation as an unused echo of the prompt, or the probe could latch onto a correlated surface cue while later layers compute the model's actual output through a different pathway.
 
-    **Watch out:** to show the model *uses* a feature, you must intervene: remove or change it in the activations and see whether the output changes accordingly.
+    **Putting it together**, made-up probe accuracies across layers illustrate both depth-wise buildup and why a baseline is needed:
 
-    > 🔙 **Refresher:** logistic regression scores an input with a dot product plus a bias and turns the score into a probability with the sigmoid.
+    | Layer | Probe accuracy | What it suggests |
+    | --- | --- | --- |
+    | $1$ | $61\%$ | Weak linear separation; close to raw input cues |
+    | $6$ | $80\%$ | Clearer linear separation emerging mid-network |
+    | $12$ | $92\%$ | Negation is cleanly linearly readable here |
+    | Random-weight model, layer $12$ | $70\%$ | Baseline extractability from surface clues without training |
+
+    **Why it matters:** linear probes are fast and cheap for mapping *where* information becomes linearly accessible across layers, narrowing down where to run heavier causal experiments.
+
+    **Watch out:** to test whether the model actually *uses* the probed direction, you must run a *causal intervention*—remove, flip, or patch that direction in layer 12 during a forward pass and check whether the model's output shifts accordingly.
+
+    **Where it connects:** *Linear models and softmax* introduced logistic regression $\sigma(\mathbf{w} \cdot \mathbf{h} + b)$ as a linear classifier.

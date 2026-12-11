@@ -14,21 +14,29 @@ content:
     - text: The painter's year was removed by deduplication
       isCorrect: false
   explanation: |-
-    **In plain words:** a model learns a fact by being pushed, again and again, to predict it. A fact repeated across thousands of documents gets thousands of pushes; a fact that appears a few times gets a few, competing with everything else. Researchers have reported that models answer questions about an entity more accurately the more often that entity appears in the pretraining data.
+    **In plain words:** a pretrained model stores facts inside the same shared weight matrices it uses for everything else, learned one gradient step at a time. A fact repeated across tens of thousands of independent documents gets reinforced over and over until recall is rock-solid, whereas a fact seen only a handful of times gets drowned out by trillions of unrelated updates competing for the same weights.
 
-    **Step by step**, made-up counts:
+    **Step by step** (why frequency governs factual recall):
 
-    | Fact | Documents stating it | Gradient pushes towards it |
+    1. **Frequent facts receive thousands of independent gradient pushes.** *Paris* follows *The capital of France is* across encyclopedias, news articles, travel sites, and quizzes. Each distinct occurrence nudges the weights to push $p_\theta(\text{Paris} \mid \text{context})$ closer to $1$.
+    2. **Rare facts get overwritten by competing updates.** An obscure painter's birth year may appear only a few times across the entire corpus. Those few tiny gradient nudges compete with billions of other tokens touching the same weights, leaving the exact year unreliable.
+    3. **The surrounding *pattern* is still frequent, producing plausible errors.** Even when the exact year is fuzzy, phrases like "was born in" followed by an 18th-century year occur millions of times—so the model still emits a fluent, confident-looking wrong year rather than hesitating.
+
+    **Putting it together** (illustrative counts):
+
+    | Fact | Distinct documents stating it | Gradient reinforcement |
     | --- | --- | --- |
-    | capital of France | 100,000 | many |
-    | painter's birth year | 3 | few |
+    | Capital of France | $100{,}000$ | very strong |
+    | Obscure painter's birth year | $3$ | weak |
 
-    **Why it matters:** this is one root of *hallucination*: for rare facts the model still produces a fluent, confident-sounding year, because it learned the pattern "born in" + a year far better than the specific year.
-
-    **Where you'll meet it again:** *Interpretability, limits and safety* treats hallucination; *Retrieval, tools and agents* shows how to supply rare facts at question time.
+    Researchers have reported that LLMs answer factual questions about an entity more accurately the more frequently that entity appears in the pretraining corpus.
 
     **Why the others are tempting:**
 
-    - Facts live spread across the weights, learned the same way as everything else; there is no separate table.
-    - Numbers are tokens like any other; they are learned when they are frequent.
-    - Deduplication removes repeated copies of the same document, not every mention of a fact.
+    - **Capitals are stored in a special lookup table inside the model:** a transformer has no separate encyclopedia or fact table—world facts, grammar, and dates all live distributed across the exact same attention and MLP weight matrices, learned through the exact same training loop.
+    - **Numbers cannot be learned by next-token prediction:** digits and years are ordinary tokens just like words. Models recall frequent numbers (such as *1776* or *1969*) reliably whenever they appear often enough in training data.
+    - **The painter's year was removed by deduplication:** deduplication removes repeated copies of the *same* document, not rare facts—and when a common fact appears in thousands of *different* articles (as Paris does), deduplication keeps those distinct documents.
+
+    **Why it matters:** this frequency gap is a major root of **hallucination**—next-token prediction rewards outputting a plausible-looking token even when the weights never solidly retained a rare fact.
+
+    **Where you'll meet it again:** *Interpretability, limits and safety* examines hallucination in depth, and *Retrieval, tools and agents* shows how to fetch rare or current facts at question time instead of relying on weight memory.

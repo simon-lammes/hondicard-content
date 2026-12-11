@@ -5,19 +5,31 @@ content:
     In interpretability, what is *superposition*?
   back: 'A network representing more features than it has dimensions, by giving them nearly perpendicular directions'
   explanation: |-
-    **In plain words:** a space of $d$ numbers has room for only $d$ exactly perpendicular directions. But it has room for vastly more directions that are *almost* perpendicular. If most features are absent most of the time, a network can give each one such a direction and tolerate a little crosstalk when a few are active together.
+    **In plain words:** a $d$-dimensional vector space has room for at most $d$ *exactly* perpendicular directions, but high-dimensional geometry has room for exponentially more directions that are *nearly* perpendicular. When most features are inactive on any given token (*sparse*), a network can assign each feature its own nearly perpendicular direction and tolerate tiny crosstalk among the handful active at once.
 
-    **Step by step**, how "almost perpendicular" grows with dimension: the cosine similarity of two random directions in $d$ dimensions is typically about $\frac{1}{\sqrt{d}}$ in size.
+    **Starting point:**
 
-    | $d$ | Typical $\lvert \cos \rvert$ of two random directions |
-    | --- | --- |
-    | $2$ | $\approx 0.71$: far from perpendicular |
-    | $768$ | $\approx 0.036$: nearly perpendicular |
+    - **Cosine similarity for unit vectors:** for two unit vectors $\mathbf{u}$ and $\mathbf{v}$ ($\lVert \mathbf{u} \rVert = \lVert \mathbf{v} \rVert = 1$), their cosine similarity $\cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \lVert \mathbf{v} \rVert}$ simplifies to the dot product $\mathbf{u} \cdot \mathbf{v}$. Zero means exactly perpendicular (zero crosstalk when reading one feature by taking a dot product).
+    - **Sparsity:** out of thousands of concepts a model tracks, only a tiny subset appear at any single token position.
 
-    **Say it:** $\frac{1}{\sqrt{d}}$ is "one over the square root of d".
+    **Step by step:**
 
-    **Why it matters:** it would explain polysemantic neurons: each neuron takes part in many features' directions, so it fires for several unrelated things. Elhage et al. (2022), in "Toy Models of Superposition", showed small networks doing exactly this when features were sparse.
+    1. **Hit the exact-orthogonality limit.** Requiring zero interference ($\mathbf{u}_i \cdot \mathbf{u}_j = 0$ for every pair $i \neq j$) allows at most $d$ feature directions in a $d$-dimensional space—not nearly enough for all the concepts an LLM needs.
+    2. **Measure how close to perpendicular two random directions are in $d$ dimensions.** Rotate coordinates so the first unit vector is $\mathbf{u} = (1, 0, \dots, 0)$, and pick a random unit vector $\mathbf{v} = (v_1, \dots, v_d)$. Their dot product is just $\mathbf{u} \cdot \mathbf{v} = v_1$. Because $\lVert \mathbf{v} \rVert = 1$, its squared entries sum to $v_1^2 + v_2^2 + \dots + v_d^2 = 1$, and by symmetry each entry has average square $\mathbb{E}[v_1^2] = \frac{1}{d}$. Taking the square root gives a typical (root-mean-square) overlap of:\
+       $\lvert \mathbf{u} \cdot \mathbf{v} \rvert \approx \dfrac{1}{\sqrt{d}}$
+    3. **See why high dimensions hold exponentially many nearly perpendicular directions.** As $d$ grows, almost the entire surface of the unit sphere concentrates in a thin band nearly perpendicular to $\mathbf{u}$—the fraction of directions with $\lvert \mathbf{u} \cdot \mathbf{v} \rvert$ above a small threshold $\varepsilon$ shrinks *exponentially* with $d$. That leaves room to pack *exponentially* many directions in $d$ that all stay pairwise nearly perpendicular.
+    4. **Pay the small overlap cost using sparsity.** When an activation is a sum $\mathbf{h} = \sum_k c_k \mathbf{u}_k$, reading feature $1$ with $\mathbf{h} \cdot \mathbf{u}_1$ returns its strength $c_1$ plus interference $\sum_{k \neq 1} c_k (\mathbf{u}_k \cdot \mathbf{u}_1)$. Because most $c_k = 0$ on any given token, only a few tiny overlap terms contribute, and a nonlinearity such as ReLU can threshold away that small background noise.
 
-    **Watch out:** that superposition happens in toy models is shown; how much of a large LLM's representation works this way is an active research question.
+    **Putting it together**, how typical overlap $\frac{1}{\sqrt{d}}$ shrinks as dimension $d$ grows (rounded):
 
-    > 🔙 **Refresher:** cosine similarity is $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert}$; $0$ means perpendicular.
+    | Dimension $d$ | Typical $\lvert \cos\theta \rvert = 1 / \sqrt{d}$ | Geometry of two random directions |
+    | --- | --- | --- |
+    | $2$ | $\approx 0.71$ | Far from perpendicular—almost no extra room |
+    | $768$ | $\approx 0.036$ | Nearly perpendicular |
+    | $4{,}096$ | $\approx 0.016$ | Very close to perpendicular—vast room for sparse features |
+
+    **Why it matters:** superposition offers a natural explanation for *polysemantic neurons*: when thousands of nearly perpendicular feature directions are tilted across $d$ coordinate axes, each single neuron participates in many unrelated features and fires for all of them. Elhage et al. (2022), in "Toy Models of Superposition", showed small networks spontaneously learning this packing whenever features were sparse and outnumbered the layer's dimensions.
+
+    **Watch out:** superposition is well established in controlled toy networks; how completely a frontier LLM's internal representations follow linear superposition remains an active research question.
+
+    **Where it connects:** *Vectors and the dot product* introduced dot products, norms, and cosine similarity, and *Distributions, expectation and sampling* introduced expectation and standard deviation.

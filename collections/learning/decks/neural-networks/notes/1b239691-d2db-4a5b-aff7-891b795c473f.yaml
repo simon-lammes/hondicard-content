@@ -4,23 +4,28 @@ content:
   front: What does the *universal approximation theorem* say about neural networks?
   back: 'One wide enough hidden layer can approximate any continuous function on a bounded range'
   explanation: |-
-    **In plain words:** whatever continuous input-to-output rule you have in mind, some network with a single hidden layer gets within any tolerance you pick, provided it may have as many hidden neurons as it needs.
+    **In plain words:** whatever continuous input-to-output function you pick over a finite input range, and whatever accuracy tolerance you ask for, there exists *some* neural network with a single hidden layer that stays within that tolerance everywhere on that range—provided the hidden layer is allowed to be wide enough.
 
-    **Say it:** $\mathrm{ReLU}(x - 1)$ is "relu of x minus one". *Continuous*: drawable without lifting the pen. *Bounded range*: inputs within fixed limits, such as $0$ to $10$.
+    **Starting point:**
 
-    **Step by step**, why it is plausible, with ReLU:
+    - A **continuous** function has no sudden jumps (in 1D, you can draw it without lifting the pen).
+    - A **bounded range** confines inputs to fixed limits (such as $0 \le x \le 10$), so finitely many pieces can cover the entire interval.
+    - A hidden ReLU neuron computes a shifted hinge $\mathrm{ReLU}(x - c) = \max(0, x - c)$ ("relu of $x$ minus $c$"): $0$ up to $x = c$, then rising with slope $1$.
 
-    1. Three ReLU neurons make a tent: $\mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$ is $0$, rises to $1$ at $x = 1$, and falls back to $0$ at $x = 2$.
-    2. Shift and scale tents so that each sits on one stretch of the target curve, at its height there.
-    3. Add the tents up: the sum joins the chosen points with straight segments.
-    4. Narrower tents, so more neurons, make the segments hug the curve ever more closely.
+    **Step by step**, why one hidden layer of ReLU neurons can approximate any 1D continuous curve:
 
-    **Why it matters:** it says an MLP is not limited in principle in what it can represent. It holds for most common activations, including ReLU and the sigmoid, though not for linear ones.
+    1. **Build one localised "tent" from three hinges.** Start rising at $x = 0$ with $+\mathrm{ReLU}(x)$ (slope $+1$), turn the slope downward to $-1$ at $x = 1$ by adding $-2\,\mathrm{ReLU}(x - 1)$ ($1 - 2 = -1$), and flatten back to $0$ at $x = 2$ by adding $+\mathrm{ReLU}(x - 2)$ ($1 - 2 + 1 = 0$):\
+       $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$
+    2. **Shift, narrow, and scale tents to match points along the curve.** Moving the three hinges places a narrow tent over any stretch of the input range, and multiplying it by the target curve's height sets its peak height there.
+    3. **Add the tents in the output layer.** Summing adjacent tents connects the chosen sample points with straight line segments—and a weighted sum of hidden hinges is literally a one-hidden-layer MLP.
+    4. **Use narrower tents to beat any tolerance.** Because the target curve is continuous on a bounded range, packing more and narrower tents (more hidden neurons) forces the piecewise-linear segments to hug the curve within whatever error bound you choose.
 
-    **Watch out:** it promises less than it seems to.
+    **Why it matters:** the theorem confirms that MLPs are not fundamentally limited in what functions they can represent. It holds for most common non-linear activations—including ReLU, GELU, sigmoid, and $\tanh$—though never for linear activations (which collapse to a single linear function).
 
-    - It says suitable weights *exist*, not that training will find them.
-    - It says nothing about how many neurons are needed, which can be enormous.
-    - It says nothing about how well the network does on inputs it was not trained on.
+    **Watch out:** the theorem promises less than it often sounds like:
 
-    In practice, deep networks are preferred: they are widely found to need far fewer neurons.
+    - **Existence, not learnability:** it guarantees suitable weights *exist*, not that gradient descent will find them.
+    - **No size guarantee:** it gives no limit on how many hidden neurons are required, and that number can be astronomically large.
+    - **No generalisation guarantee:** matching a function on training points says nothing about unseen inputs.
+
+    In practice, deep networks are preferred because stacking layers is widely found to represent complex functions with far fewer neurons than a single ultra-wide layer.

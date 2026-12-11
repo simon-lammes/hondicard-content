@@ -5,19 +5,21 @@ content:
     An embedding lookup gives the same result as a one-hot vector times the table. Why do libraries copy the row instead of multiplying?
   back: 'It skips the work of multiplying by zeros'
   explanation: |-
-    **In plain words:** in $\mathbf{x}^\top E$ all but one entry of $\mathbf{x}$ is 0, so almost every multiplication adds nothing. Copying the one row gives an identical answer for a tiny share of the work and memory.
+    **In plain words:** in the matrix product $\mathbf{x}^\top E$ ("$x$ transpose $E$"), all but one of the $\lvert V \rvert$ entries in the one-hot vector $\mathbf{x}$ are $0$, so almost every multiplication computes $0$ and adds nothing. Jumping directly to row $k$ skips all that wasted arithmetic and memory while producing the exact same forward vector *and* the exact same training gradients.
 
-    **Say it:** $\mathbf{x}^\top E$ is "x transpose E", the one-hot vector times the table. $\lvert V \rvert$ is "the size of V", the number of tokens.
+    **Step by step** (comparing a full one-hot matrix product against direct indexing for token id $k$):
 
-    **Step by step**, for one token in GPT-2's smallest model, with $\lvert V \rvert = 50{,}257$ tokens and 768 numbers per token:
+    1. **Count the cost of the one-hot matrix product.** Multiplying a $1 \times \lvert V \rvert$ one-hot row $\mathbf{x}^\top$ by the $\lvert V \rvert \times d_{\text{model}}$ table $E$ ($\lvert V \rvert$ is "the size of $V$", the vocabulary size) computes $d_{\text{model}}$ dot products of length $\lvert V \rvert$—a total of $\lvert V \rvert \cdot d_{\text{model}}$ multiplications ($O(\lvert V \rvert d_{\text{model}})$ work per token), plus allocating a $\lvert V \rvert$-entry vector that is almost entirely zeros.
+    2. **Count the cost of a direct row lookup.** Given the integer id $k$, `nn.Embedding` jumps straight to row $k$'s memory address in $O(1)$ time (independent of vocabulary size $\lvert V \rvert$) and copies its $d_{\text{model}}$ numbers—cutting the work by a factor of $\lvert V \rvert$ and never building the one-hot vector at all.
+    3. **Verify that the gradients stay identical.** In the matrix view, the chain rule gives row $i$ a gradient of $x_i \frac{\partial L}{\partial \mathbf{e}}$: zero for every $i \neq k$ and $\frac{\partial L}{\partial \mathbf{e}}$ for $i = k$. The lookup's backward pass routes $\frac{\partial L}{\partial \mathbf{e}}$ straight into row $k$ and never touches the other $\lvert V \rvert - 1$ rows—identical parameter updates with none of the zero work.
 
-    | Method | Work per token |
-    | --- | --- |
-    | One-hot vector times table | $50{,}257 \cdot 768 = 38{,}597{,}376$ multiplications, all but 768 of them by 0 |
-    | Copying the row | 768 numbers copied |
+    **Putting it together** (one token in GPT-2's smallest model, $\lvert V \rvert = 50{,}257$ and $d_{\text{model}} = 768$):
 
-    On top of that, the multiplication needs the one-hot vector itself: $50{,}257$ numbers per token, built only to be thrown away.
+    | Method | Work per token | Extra input memory |
+    | --- | --- | --- |
+    | One-hot matmul ($\mathbf{x}^\top E$) | $50{,}257 \cdot 768 = 38{,}597{,}376$ multiplications ($38{,}596{,}608$ of them by $0$) | $50{,}257$-number one-hot vector |
+    | Direct row lookup (`E[k]`) | $O(1)$ index jump + $768$ numbers copied ($50{,}257\times$ less work) | $1$ integer id |
 
-    **Why it exists:** the matrix view explains what the layer *is*; the lookup is how it is *run*. Training gives the same gradients either way: only the selected row gets a gradient, because every other row was multiplied by 0.
+    **Why it exists:** the matrix product explains what an embedding layer *is* mathematically (an ordinary bias-free linear layer on one-hot inputs), while the lookup is how libraries *execute* it fast.
 
-    **Where you'll meet it again:** the output layer, which scores every token, has a matrix of the same size but no such shortcut: it really needs all $\lvert V \rvert$ scores, one dot product each.
+    **Where you'll meet it again:** at the model's *output* layer, the weight matrix has the exact same size, but no lookup shortcut exists—the model genuinely needs a separate dot-product score for all $\lvert V \rvert$ candidate next tokens.

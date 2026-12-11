@@ -5,15 +5,15 @@ content:
   front: Why do labs train many small models and fit a scaling law before starting one huge training run?
   back: 'To predict the huge run''s loss, and choose its size, before paying for it'
   explanation: |-
-    **In plain words:** a large run can cost millions and take months, and you get one shot. Small runs are cheap. If their losses follow a smooth law, you can extend the law to the big budget and read off the result, and try many choices cheaply on the small scale.
+    **In plain words:** a frontier training run can cost millions of dollars and run for months, so you cannot afford to discover by trial and error that the model was sized poorly or will miss its loss target. Because small runs are vastly cheaper and held-out loss follows a smooth curve as compute grows, labs measure small models first and extrapolate the fitted curve to the big budget.
 
     **Step by step:**
 
-    1. Train, say, 20 small models with budgets from $10^{18}$ to $10^{20}$ FLOP.
-    2. Fit a law through their losses.
-    3. Extend it to the planned $10^{23}$ FLOP to predict the final loss.
-    4. Use the same fits to choose how big the model should be for that budget.
+    1. **Train a sweep of cheap small models.** Run dozens of smaller models across several orders of magnitude of compute—for instance, from $10^{18}$ to $10^{20}$ FLOP (where one FLOP is a single floating-point addition or multiplication)—while holding the architecture, tokenizer, and data pipeline fixed so only scale varies.
+    2. **Fit a scaling law to their held-out losses.** Because next-token loss on unseen text typically falls along a smooth power law in compute, these inexpensive runs pin down the curve's constants.
+    3. **Extrapolate to the planned frontier budget.** Plug the large target budget (for example, $10^{23}$ FLOP) into the fitted formula to forecast the final loss before committing the full cluster.
+    4. **Choose the best size and recipe cheaply.** Comparing sweeps across different parameter counts $N$, token counts $D$, or data-filtering ideas at small scale lets a team predict which configuration will win at large scale without paying to test every candidate at full size.
 
-    **Why it exists:** without it, the only way to know how a big model turns out is to build it. The GPT-4 technical report (OpenAI, 2023) said its final loss had been predicted from runs using a tiny fraction of the compute.
+    **Why it exists:** without scaling laws, the only way to know how a huge run turns out is to pay for it first. For example, OpenAI's GPT-4 technical report (2023) reported accurately predicting the final model's loss from runs using a tiny fraction of its training compute.
 
-    **Watch out:** extrapolating far beyond the data is risky. A law that held over three orders of magnitude may bend outside them, and a bug or a change in data at scale is not in the small runs.
+    **Watch out:** extrapolating several orders of magnitude past your measurements always carries risk. A curve that stayed straight over three orders of magnitude can bend at larger scale—for instance if high-quality data runs low, data composition changes, or a training instability appears only in the huge run.

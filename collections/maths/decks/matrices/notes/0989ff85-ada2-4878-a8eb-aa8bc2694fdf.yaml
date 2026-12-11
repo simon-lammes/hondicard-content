@@ -16,24 +16,25 @@ content:
     - text: None; it needs five separate products
       isCorrect: false
   explanation: |-
-    **In plain words:** a matrix times a vector dots every row with the vector. Put the keys in the
-    rows, and you get one score per key.
+    **In plain words:** multiplying a matrix by a column vector computes the dot product of **every row of the matrix** with that vector. Because the five keys already sit in the rows of $K$, one matrix–vector product scores the query against all five keys together.
+
+    **Starting point:**
+
+    - **Column vector as a matrix:** a $4$-entry column vector $\mathbf{q}$ has shape $4 \times 1$.
+    - **Matrix–vector rule:** for an $m \times n$ matrix $A$ and an $n \times 1$ vector $\mathbf{x}$, the inner sizes ($n$) must match, the output has shape $m \times 1$, and entry $i$ is row $i$ of $A$ dotted with $\mathbf{x}$.
 
     **Step by step:**
 
-    1. $K$ is $5 \times 4$, $\mathbf{q}$ has 4 entries: the inner sizes match.
-    2. $K\mathbf{q}$ has 5 entries, one per row.
-    3. Entry $i$ is row $i$ of $K$ dotted with $\mathbf{q}$: $\mathbf{k}_i \cdot \mathbf{q}$, the
-       score of key $i$.
+    1. **Check that the shapes of $K\mathbf{q}$ line up.** $K$ is $5 \times 4$ ($5$ key rows, $4$ numbers each) and $\mathbf{q}$ is $4 \times 1$. The two inner sizes are both $4$, so the product is defined and produces a $5$-entry vector:\
+       $(5 \times 4)(4 \times 1) = (5 \times 1)$
+    2. **Read off what each entry of $K\mathbf{q}$ computes.** Entry $i$ is row $i$ of $K$ (which is key $\mathbf{k}_i$) dotted with $\mathbf{q}$. Because dot products are symmetric ($\mathbf{k}_i \cdot \mathbf{q} = \mathbf{q} \cdot \mathbf{k}_i$), entry $i$ is key $i$'s score against the query:\
+       $(K\mathbf{q})_i = \mathbf{k}_i \cdot \mathbf{q} = \mathbf{q} \cdot \mathbf{k}_i$
+    3. **Collect all five scores.** Running $i = 1, \ldots, 5$ produces all five dot products $\mathbf{q} \cdot \mathbf{k}_1, \ldots, \mathbf{q} \cdot \mathbf{k}_5$ in a single vector.
 
     **Why the others are tempting:**
 
-    - $K^\top \mathbf{q}$: the transpose reflex from $QK^\top$. But $K^\top$ is $4 \times 5$ and
-      cannot multiply 4 entries.
-    - $KK^\top$ is a valid $5 \times 5$ product, but it scores the keys against each other; the
-      query never appears.
-    - "Five products" is how you would do it by hand, and exactly what a matrix product saves you.
+    - **$K^\top \mathbf{q}$:** a reflex from seeing $QK^\top$ in attention. Here the transpose $K^\top$ ("$K$ transpose") swaps rows and columns from $5 \times 4$ to $4 \times 5$, so $(4 \times 5)(4 \times 1)$ fails—the inner sizes $5$ and $4$ do not match.
+    - **$KK^\top$:** this is a valid $(5 \times 4)(4 \times 5) = 5 \times 5$ product, so it does not cause a shape error, but it dots every key with every other key—the query $\mathbf{q}$ never appears at all.
+    - **None; it needs five separate products:** computing five dot products one by one gives the exact same numbers, but bundling many dot products against one vector into a single operation is precisely what matrix–vector multiplication is built for.
 
-    **Where you'll meet it again:** stack all queries as the rows of $Q$ too and you get
-    $QK^\top$, every query against every key in one go. (Written with $\mathbf{q}$ as a row,
-    $\mathbf{q}K^\top$ gives the same five numbers lying down.)
+    **Where you'll meet it again:** once you stack *many* queries as the rows of a matrix $Q$, each query row needs to dot against every key as a column—giving $QK^\top$, every query scored against every key in one product. (Written lying down as a $1 \times 4$ row vector, $\mathbf{q}^\top K^\top$ gives the exact same five numbers as a $1 \times 5$ row.)

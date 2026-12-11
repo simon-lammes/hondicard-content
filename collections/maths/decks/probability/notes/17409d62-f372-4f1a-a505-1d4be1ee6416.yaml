@@ -4,23 +4,19 @@ content:
   front: 'In Bayes'' rule $P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$, what are $P(A)$ and $P(A \mid B)$ called?'
   back: '$P(A)$ is the *prior*, $P(A \mid B)$ the *posterior*'
   explanation: |-
-    **In plain words:** the *prior* is what you believe about $A$ before seeing the evidence $B$.
-    The *posterior* is what you believe after. Bayes' rule is the recipe for updating one into the
-    other.
+    **In plain words:** the *prior* $P(A)$ is what you believe about hypothesis $A$ *prior* to seeing the evidence $B$; the *posterior* $P(A \mid B)$ ("the probability of $A$ given $B$") is your updated belief *after* seeing $B$. Bayes' rule turns the prior into the posterior by weighting it by how well $A$ predicts the evidence, then rescaling by how common that evidence is overall.
 
-    **Say it:** "prior" as in "prior to the evidence", "posterior" as in "after it".
-    $P(B \mid A)$ is "the probability of B given A", called the *likelihood*.
+    **Reading the formula** ($P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$):
 
-    **Reading the formula**, with $A$ = "cloudy" and $B$ = "it rained":
+    - **$P(A)$ — the *prior*:** your starting probability for $A$ before observing $B$ (its baseline rate).
+    - **$P(B \mid A)$ — the *likelihood*:** how probable the observed evidence $B$ would be *if* $A$ were true—how well $A$ explains the evidence.
+    - **$P(B)$ — the *evidence* (or marginal probability of $B$):** how likely observing $B$ is overall, across all ways $B$ can happen (whether $A$ holds or not). Dividing by $P(B)$ rescales the numerator $P(A, B)$ so the posterior is a proper probability.
+    - **$P(A \mid B)$ — the *posterior*:** your revised probability for $A$ once $B$ is observed.
 
-    - $P(A) = 0.5$: the prior. Before you know anything, half of all days are cloudy.
-    - $P(B \mid A) = 0.6$: the likelihood. How well "cloudy" explains the rain.
-    - $P(B) = 0.4$: how likely the evidence is overall, cloudy or not.
-    - $P(A \mid B) = \dfrac{0.6 \cdot 0.5}{0.4} = 0.75$: the posterior. Having seen rain, you now
-      believe "cloudy" more strongly.
+    **Putting it together** ($A = \text{"cloudy"}$, $B = \text{"it rained"}$): before checking outside, half of all days are cloudy (prior $P(A) = 0.5$). Rain happens on $60\%$ of cloudy days (likelihood $P(B \mid A) = 0.6$), and on $40\%$ of all days overall ($P(B) = 0.4$). Updating gives:\
+    $P(\text{cloudy} \mid \text{rain}) = \dfrac{0.6 \cdot 0.5}{0.4} = \dfrac{0.3}{0.4} = 0.75$\
+    Because rain is $1.5$ times as likely on cloudy days as on a random day ($\frac{0.6}{0.4} = 1.5$), seeing rain multiplies your belief in clouds by $1.5$, from $0.5$ to $0.75$.
 
-    **Why it exists:** naming the parts makes the rule a way of *learning*: start from a prior, see
-    evidence, end up with a posterior, which becomes the prior for the next piece of evidence.
+    **Why it exists:** framing Bayes' rule as updating a prior into a posterior turns probability into a general rule for *learning from evidence*: after seeing one observation, the new posterior becomes the prior for the next piece of evidence.
 
-    **Watch out:** "likelihood" is a technical word here. $P(B \mid A)$ is the probability of the
-    evidence, not of $A$.
+    **Watch out:** in everyday English, "likelihood" and "probability" mean the same thing, but here *likelihood* specifically refers to $P(B \mid A)$—the probability of the **evidence given the hypothesis**, not the probability of $A$ itself.

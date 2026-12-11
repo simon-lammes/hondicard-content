@@ -6,26 +6,26 @@ content:
     In a language model, what is the *embedding table*?
   back: 'A learned table with one row of numbers per token, picked out by the token''s id'
   explanation: |-
-    **In plain words:** the model keeps a table with one row for every token in its vocabulary. Each row is a list of numbers, that token's *embedding*. To bring a token in, the model looks up the row whose number is the token's id, much like finding an entry in a phone book by its name.
+    **In plain words:** the embedding table $E$ holds one row of numbers (a vector) for every token in the vocabulary. When token ids enter the model, the model fetches each token's row directly by using its id as the row number—much like looking up an entry in a numbered directory—and hands those vectors to the rest of the network.
 
-    **Where the analogy breaks:** phone-book entries are written by people. The table's numbers start out random, and training adjusts them.
+    **Step by step** (how a lookup turns ids into vectors):
 
-    **Say it:** $(0.8, 0.3)$ is "the vector zero point eight, zero point three".
+    1. **Receive a sequence of token ids.** The tokenizer maps raw text into whole-number ids—for instance, $[1, 2]$.
+    2. **Index directly into the table $E$ by id.** Id $1$ fetches row $1$, and id $2$ fetches row $2$. No searching is required because each token's id *is* its row number.
+    3. **Compute with the vectors from here on.** Every later layer in the network works exclusively with these number vectors; the original integer ids are never used again.
 
-    **Step by step**, a made-up table with 3 tokens and 2 numbers per token:
+    **Putting it together** (a made-up table with $\lvert V \rvert = 3$ tokens and $d_{\text{model}} = 2$ numbers per token):
 
-    | Id | Token | Its row, the embedding |
+    | Id | Token | Its row (the embedding) |
     | --- | --- | --- |
-    | 0 | ` cat` | $(0.9, 0.2)$ |
-    | 1 | ` dog` | $(0.8, 0.3)$ |
-    | 2 | ` tea` | $(0.1, 0.9)$ |
+    | $0$ | ` cat` | $(0.9, 0.2)$ |
+    | $1$ | ` dog` | $(0.8, 0.3)$ |
+    | $2$ | ` tea` | $(0.1, 0.9)$ |
 
-    1. The ids $[1, 2]$ arrive.
-    2. Id 1 picks row 1: $(0.8, 0.3)$.
-    3. Id 2 picks row 2: $(0.1, 0.9)$.
+    Given the token ids $[1, 2]$, the lookup returns row $1$, $(0.8, 0.3)$, followed by row $2$, $(0.1, 0.9)$.
 
-    From here on the network computes with these vectors; the ids are not used again.
+    **Why it exists:** a bare integer id cannot encode similarity or describe multiple properties at once. A vector of many numbers gives the model room to place related tokens (` cat` and ` dog`) in nearby directions and unrelated ones (` tea`) elsewhere.
 
-    **Why it exists:** a vector of numbers can describe a token in many ways at once, and two vectors can be close or far apart. An id can do neither.
+    **Where the analogy breaks:** unlike a human-written phone book or directory, nobody writes the entries of an embedding table by hand—every number starts out random and is learned automatically during training.
 
-    **Where you'll meet it again:** it is the very first layer of every GPT-style model.
+    **Where you'll meet it again:** the embedding table is the very first layer of every GPT-style language model.

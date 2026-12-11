@@ -22,24 +22,30 @@ content:
     - text: '`c`, `h`, `ug`, `s`'
       isCorrect: false
   explanation: |-
-    **In plain words:** start from letters and apply **every** rule, in the order it was learned,
-    wherever its pair occurs. Each rule sees the word as the earlier rules left it.
+    **In plain words:** tokenizing with BPE starts from single base symbols and replays **every** saved merge rule from first to last against the word's current symbols. Earlier merges build the larger pieces that later rules match, and any letter no rule touches simply remains a token on its own.
 
     **Step by step:**
 
-    | Rule | Applies? | Word afterwards |
-    | --- | --- | --- |
-    | start | | `c h u g s` |
-    | 1: `u` + `g` | yes | `c h ug s` |
-    | 2: `h` + `ug` | yes | `c hug s` |
-    | 3: `b` + `ug` | no `b` | `c hug s` |
-    | 4: `hug` + `s` | yes | `c hugs` |
+    1. **Start from single letters.** Split `chugs` into `c`, `h`, `u`, `g`, `s`.
+    2. **Apply rule 1 (`u` + `g` becomes `ug`).** `u` and `g` stand side by side, so merge them into `ug`: `c`, `h`, `ug`, `s`.
+    3. **Apply rule 2 (`h` + `ug` becomes `hug`).** Because rule 1 just created `ug`, `h` now sits right before `ug`. Merge them into `hug`: `c`, `hug`, `s`.
+    4. **Skip rule 3 (`b` + `ug` becomes `bug`).** Neither `b` nor a standalone `ug` is present, so the sequence stays `c`, `hug`, `s`.
+    5. **Apply rule 4 (`hug` + `s` becomes `hugs`).** Because rule 2 created `hug`, `hug` now sits right before `s`. Merge them to finish with two tokens: `c`, `hugs`.
 
-    Two tokens: `c` and `hugs`. No rule glues `c` to anything, so it stays a single letter.
+    **Trace across all four rules:**
+
+    | Rule | Pair present? | Symbols afterwards |
+    | --- | --- | --- |
+    | Start | — | `c`, `h`, `u`, `g`, `s` |
+    | 1: `u` + `g` becomes `ug` | Yes | `c`, `h`, `ug`, `s` |
+    | 2: `h` + `ug` becomes `hug` | Yes | `c`, `hug`, `s` |
+    | 3: `b` + `ug` becomes `bug` | No | `c`, `hug`, `s` |
+    | 4: `hug` + `s` becomes `hugs` | Yes | `c`, `hugs` |
 
     **Why the others are tempting:**
 
-    - `c`, `hug`, `s` stops after rule 2 and forgets that rule 4 still applies.
-    - `chug` looks like a natural word piece, but no rule ever merged `c` with `hug`: a token only
-      exists if a merge created it.
-    - `c`, `h`, `ug`, `s` applies only the first rule; rule 2 then finds `h` right in front of `ug`.
+    - **`c`, `hug`, `s`:** this stops after rule 2 and forgets to check rule 4. Once `hug` forms, `hug` + `s` appears right in the sequence, so rule 4 must apply too.
+    - **`chug`, `s`:** *chug* + *s* matches English grammar (root + plural ending), so it looks natural—but BPE knows nothing about English grammar. No merge rule ever joined `c` with `hug`, so `chug` is not in the vocabulary and cannot be emitted.
+    - **`c`, `h`, `ug`, `s`:** this stops after rule 1. BPE checks every rule in order, and rule 2 immediately finds `h` standing right in front of the newly formed `ug`.
+
+    **Watch out:** notice that BPE sliced *chugs* into `c` and `hugs`—cutting straight through the real English word *chug*. That is why subword boundaries follow training-corpus frequency rather than textbook word roots.

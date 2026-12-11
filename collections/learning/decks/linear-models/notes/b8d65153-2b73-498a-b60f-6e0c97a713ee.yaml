@@ -30,28 +30,28 @@ content:
     - text: 'Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`'
       isCorrect: false
   explanation: |-
-    **In plain words:** in maths both functions are equal, because softmax ignores a shift. On a
-    computer, $e^{1000}$ is too big to store, so the naive one breaks. Shifting by the largest
-    logit keeps every exponent at 0 or below.
+    **In plain words:** on paper both functions compute the exact same softmax, because softmax is shift-invariant. On a real computer, however, floating-point numbers have a finite ceiling, so $e^{1000}$ overflows to infinity and breaks the naive formula—whereas subtracting the largest logit first keeps every exponent at $0$ or below so overflow can never happen.
 
-    **Say it:** $e^{1000}$ is "e to the one thousand". $\frac{\infty}{\infty}$ is "infinity over
-    infinity". `nan` is said "not a number", or "nan".
+    **Starting point:**
+
+    - **Shift invariance:** subtracting the same constant $c$ from every logit leaves exact softmax unchanged, because the factor $e^{-c}$ cancels between numerator and denominator.
+    - **64-bit float ceiling (`float64`):** standard NumPy floats represent values up to about $1.8 \times 10^{308}$; since its natural log is $\log(1.8 \times 10^{308}) \approx 709.78$ (here $\log$ is $\ln$), any exponent above $709.78$ overflows to `inf`.
 
     **Step by step:**
 
-    1. Line 1: a 64-bit float holds at most about $1.8 \cdot 10^{308}$, and $e^{710}$ already
-       exceeds that. So `np.exp` returns `inf` for both logits (with a warning).
-    2. $\frac{\infty}{\infty}$ is undefined, which NumPy writes as `nan`, "not a number".
-    3. Line 2: `z - z.max()` is $(0, -1)$. Then $e^{0} = 1$, $e^{-1} \approx 0.368$, total
-       $1.368$.
-    4. Shares: $\frac{1}{1.368} \approx 0.731$ and $\frac{0.368}{1.368} \approx 0.269$.
-
-    **Where you'll meet it again:** library functions such as `torch.softmax` and
-    `F.cross_entropy` do this shift for you, which is one reason to use them rather than your own.
+    1. **Trace `softmax_naive(z)` — both exponentials overflow to `inf`.** Both $1000.0$ and $999.0$ far exceed $709.78$, so `np.exp(z)` overflows both entries and returns `[inf, inf]` (emitting a runtime warning).
+    2. **Divide `inf` by `e.sum()` — undefined `nan`.** The sum `inf + inf` is `inf`, and $\frac{\infty}{\infty}$ has no well-defined numerical value, so NumPy writes `nan` ("not a number"), printing `[nan nan]` on line 1.
+    3. **Trace `softmax_stable(z)` — subtract `z.max()` ($1000.0$).** Shift invariance keeps the true probabilities identical while pulling every exponent down to $0$ or below:\
+       $\mathbf{z} - 1000.0 = (0.0,\; -1.0)$
+    4. **Exponentiate safely and sum.** Because every shifted logit is $\le 0$, every exponential lands safely in $(0, 1]$ (overflow is impossible), and because the maximum shifted logit is $0$, at least one entry is $e^0 = 1$ (so the sum is at least $1$ and can never underflow to $0$):\
+       $e^0 = 1.000,\quad e^{-1} \approx 0.368,\quad \text{total} \approx 1.368$
+    5. **Divide each entry by the total (line 2).**\
+       $\dfrac{1.000}{1.368} \approx 0.731 \approx 0.73,\quad \dfrac{0.368}{1.368} \approx 0.269 \approx 0.27$
 
     **Why the others are tempting:**
 
-    - "Both print the same" is right on paper, but it ignores the overflow.
-    - "`[1. 0.]`" for line 1 expects the larger logit simply to win. It never gets that far.
-    - "`[1. 0.]`" for line 2 imagines the shift makes the smaller logit vanish. It only moves it to
-      $-1$, and $e^{-1}$ is far from 0.
+    - **Both print about `[0.73 0.27]`:** true in exact algebra, because softmax ignores constant shifts, but overlooks floating-point overflow when computing $e^{1000}$ directly.
+    - **Line 1 prints `[1. 0.]`, line 2 about `[0.73 0.27]`:** assumes overflow lets the bigger logit win cleanly. Because *both* $e^{1000}$ and $e^{999}$ overflow to `inf`, their difference is lost and `inf / inf` yields `nan`.
+    - **Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`:** mistakes shifting by `z.max()` for driving the smaller logit to zero. Shifting only moves $999.0$ to $-1.0$, and $e^{-1} \approx 0.368$ still claims about $0.27$ of the total.
+
+    **Where you'll meet it again:** library implementations such as `torch.softmax` and `F.cross_entropy` build this max-subtraction trick in automatically, which is a key reason to use them instead of writing naive `exp(z) / exp(z).sum()`.

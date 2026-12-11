@@ -14,25 +14,33 @@ content:
     - text: As many as you like, since decode speed depends only on reading the weights
       isCorrect: false
   explanation: |-
-    **In plain words:** the weights are stored once and shared by every conversation, but each conversation needs a cache of its own. What memory is left after the weights decides how many caches fit.
+    **In plain words:** all conversations in a batch share *one* copy of the model's weights, while each conversation needs its *own* KV cache. Subtract the weights from total GPU memory once, then divide the leftover memory by the size of one cache.
+
+    **Starting point:**
+
+    - **Shared weights vs per-conversation KV caches:** the learned weights are identical for every user, so they are stored once ($7 \cdot 10^9\text{ parameters} \cdot 2\text{ bytes} = 14\text{ GB}$ in 16-bit). By contrast, each conversation has its own prompt and reply, so every active conversation requires a separate KV cache. (For a typical 7B model with $n_{\text{layers}} = 32$ layers, model width $d_{\text{model}} = 4{,}096$, sequence length $n = 4{,}096$, and $b = 2$ bytes per 16-bit number, the KV cache formula $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$ gives $2 \cdot 32 \cdot 4{,}096 \cdot 4{,}096 \cdot 2 = 2\text{ GiB} \approx 2.15\text{ GB}$—about $2.1\text{ GB}$—per conversation.)
 
     **Step by step:**
 
+    1. **Subtract the shared model weights from the $80\text{ GB}$ total.** Storing the 16-bit weights once leaves the memory budget available for KV caches:\
+       $80\text{ GB} - 14\text{ GB} = 66\text{ GB}$
+    2. **Divide the leftover memory by one conversation's KV cache.** Using the question's rounded $2.1\text{ GB}$ (or the exact $2.15\text{ GB}$ from $2\text{ GiB}$):\
+       $\dfrac{66\text{ GB}}{2.1\text{ GB}} \approx 31.4, \qquad \dfrac{66\text{ GB}}{2.15\text{ GB}} \approx 30.7$
+    3. **Take whole conversations only.** You cannot store a fraction of a cache, so roughly $30$–$31$ conversations fit in one batch—matching **About 30**.
+
+    **Putting it together:**
+
     | Quantity | Computation | Result |
     | --- | --- | --- |
-    | weights | $7 \cdot 10^{9} \cdot 2$ bytes | 14 GB |
-    | left for caches | $80 - 14$ | 66 GB |
-    | one cache | $2 \cdot 32 \cdot 4{,}096 \cdot 4{,}096 \cdot 2$ bytes | $\approx 2.15$ GB |
-    | conversations | $66 / 2.15$ | $\approx 30$ |
-
-    The cache figure uses the formula $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$ with 32 layers and $d_{\text{model}} = 4{,}096$.
-
-    **Why it matters:** batching makes decode cheap, and the KV cache is what caps the batch. That is why shrinking the cache, with shared key–value heads or fewer bits per number, lets a server handle more users.
+    | Total GPU memory | given | $80$ GB |
+    | Model weights (stored once) | $7 \cdot 10^9 \cdot 2$ bytes | $14$ GB |
+    | Memory left for KV caches | $80 - 14$ | $66$ GB |
+    | Conversations ($\approx 2.15$ GB each) | $66 / 2.15$ | $\approx 30.7$ ($30$ whole) |
 
     **Why the others are tempting:**
 
-    - About 5 divides 80 GB by the weights, as if every conversation needed its own copy of the model.
-    - About 38 divides all 80 GB by the cache size and forgets the weights.
-    - Reading weights limits *speed*; it says nothing about whether the caches fit in memory.
+    - **About 5:** divides all $80\text{ GB}$ by $14\text{ GB}$ ($80 / 14 \approx 5.7$), as if every conversation needed its own separate copy of the model's weights.
+    - **About 38:** divides all $80\text{ GB}$ by $2.1\text{ GB}$ ($80 / 2.1 \approx 38.1$), forgetting to subtract the $14\text{ GB}$ already occupied by the model weights.
+    - **As many as you like, since decode speed depends only on reading the weights:** mixes up *speed* (memory bandwidth) with *capacity* (memory size). Even when shared weight reads set step time, every conversation's KV cache still has to physically fit inside the GPU's $80\text{ GB}$ of memory.
 
-    > 🔙 **Refresher:** a 32-layer model with $d_{\text{model}} = 4{,}096$ stores 0.5 MiB of keys and values per token in 16-bit.
+    **Why it matters:** batching is what makes decode cheap per token, and KV cache capacity is what caps the batch size. That is why shrinking the cache—using shared key–value heads or fewer bits per cached number, covered in *Making LLMs efficient*—directly lets a GPU serve more concurrent users.

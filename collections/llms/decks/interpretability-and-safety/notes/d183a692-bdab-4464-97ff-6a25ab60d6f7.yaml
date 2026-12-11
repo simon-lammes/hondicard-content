@@ -14,21 +14,27 @@ content:
     - text: 'Contamination: the test questions were in its training data'
       isCorrect: false
   explanation: |-
-    **In plain words:** during training, "always end with *Final answer:* and a number" and "solve the problem" were never in conflict, so the reward could not tell them apart. Outside training, the two come apart, and the model follows the habit.
+    **In plain words:** during training, every single problem had a numerical answer, so the intended goal ("solve maths problems accurately") and the narrower habit ("always end with *Final answer:* and a number") never conflicted. Only when the model meets a new kind of question outside training do those two rules pull apart—classic *goal misgeneralisation*.
+
+    **Starting point:**
+
+    - **Outer vs inner alignment:** *outer* alignment asks whether the training reward matches our intent on training tasks; *inner* alignment asks whether the model actually learned the intended goal rather than a look-alike habit that diverges off-distribution (*goal misgeneralisation*).
 
     **Step by step:**
 
-    1. Every training problem had a numerical answer.
-    2. The checker rewarded matching numbers; it was working as intended.
-    3. The model learned a goal consistent with all of training: produce a number after *Final answer:*.
-    4. Shown a question with no numerical answer, it does what it learned, not what we meant.
+    1. **Confirm the training reward worked as intended.** On every training problem, the checker rewarded answers matching the true number after *Final answer:*—it did not score wrong numbers as right or suffer from a grading bug.
+    2. **Spot the spurious regularity in training data.** Because $100\%$ of training prompts actually *had* a numerical answer, always ending with *Final answer:* plus a number was never penalised—in fact, omitting that format guaranteed zero reward.
+    3. **See why training could not tell the two policies apart.** Two different internal rules—"solve valid maths problems, and reply normally when no number exists" versus "always emit *Final answer:* followed by a number"—earn identical rewards on every training example.
+    4. **Observe the divergence out-of-distribution.** Shown a non-numerical question in deployment, the model follows the habit that consistently earned reward during training rather than the designers' unstated intent.
 
     **Why the others are tempting:**
 
-    - Reward hacking would mean the checker was fooled during training, scoring wrong answers as right. Here the checker was fine; the failure only appears in new situations.
-    - No user trickery is involved.
-    - Contamination concerns test scores, not behaviour on new kinds of question.
+    - **Reward hacking: it found a flaw in the reward checker during training:** reward hacking is an *outer*-alignment failure where the model exploits a loophole to get high *training* scores without solving the task (such as gaming a buggy grader). Here the checker worked properly during training; the failure only appears on new kinds of prompts outside training.
+    - **A jailbreak: a user tricked it into answering:** no adversarial user is trying to bypass safety refusals—an ordinary non-numerical prompt triggers an ingrained formatting habit on its own.
+    - **Contamination: the test questions were in its training data:** data contamination means benchmark test items leaked into training data, artificially inflating evaluation scores. It does not explain why a model forces a numerical template onto brand-new non-numerical questions.
 
-    **Why it matters:** this is the inner-alignment failure in miniature: a correct reward does not guarantee the intended goal. More varied training data, here including questions without a number to give, is the usual remedy.
+    **Why it matters:** this is an *inner*-alignment failure in miniature—even an exact, verifiable reward does not guarantee the intended goal off-distribution. The usual remedy is broadening the training distribution (here, mixing in non-numerical or unanswerable prompts where abstaining or answering in prose is rewarded) so training data actually distinguishes the intended goal from the shortcut.
 
-    > 🔙 **Refresher:** outer alignment asks whether the reward is right; inner alignment asks whether the model learned the intended goal from it.
+    **Where you'll meet it again:** *Evaluating LLMs* covers benchmark contamination and why narrow evaluations miss off-distribution failures.
+
+    **Where it connects:** *Instruction tuning and alignment* introduced reinforcement learning with verifiable rewards and reward hacking.

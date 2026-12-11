@@ -14,21 +14,26 @@ content:
     - text: 'RNN: it grows with every token; transformer: it stays the same size'
       isCorrect: false
   explanation: |-
-    **In plain words:** an RNN carries the past in one fixed-size hidden state, however long the text. A transformer looks back at every earlier token at every step, so it keeps something for each of them: the *keys* and *values* of its attention, stored in a *KV cache* that gains one entry per token in every layer.
+    **In plain words:** an RNN compresses the entire past into one fixed-size hidden state that gets overwritten at every token, so its memory footprint stays constant no matter how long the text becomes. A transformer avoids that bottleneck by looking back directly at every earlier token—which means it must keep a growing cache of past token vectors as the sequence lengthens.
 
-    **Step by step**, per layer, with hidden size $d$:
+    **How the two architectures store past context:**
 
-    | Tokens so far | An RNN keeps | A transformer keeps |
+    - **An RNN keeps constant-size state.** At step $t$, an RNN updates $\mathbf{h}_t$ (and $\mathbf{c}_t$ in an LSTM) from $\mathbf{h}_{t-1}$ and discards $\mathbf{h}_{t-1}$. Whether the text is $10$ tokens or $10{,}000$ tokens long, each layer holds the exact same fixed-size state vector of $d_h$ numbers.
+    - **A transformer appends to a growing cache.** Because attention lets each new token read from *every* earlier position directly, a generating transformer saves two summary vectors per past token—its *key* and *value*—in a *KV cache* so it does not have to recompute earlier positions from scratch. Each newly generated token appends one more key–value pair in every layer, so memory grows linearly with sequence length.
+
+    **Memory kept per layer** (hidden size $d$):
+
+    | Tokens generated so far | RNN keeps | Transformer keeps |
     | --- | --- | --- |
-    | 10 | 1 vector of $d$ numbers | 10 keys and 10 values |
-    | 1,000 | 1 vector of $d$ numbers | 1,000 keys and 1,000 values |
-
-    **Why it matters:** this is the flip side of the bottleneck. The fixed-size state that makes RNNs forget also makes them cheap on very long texts, and some newer architectures revisit recurrent designs for exactly that reason.
+    | $10$ | $1$ state vector of $d$ numbers | $10$ keys and $10$ values |
+    | $1{,}000$ | $1$ state vector of $d$ numbers | $1{,}000$ keys and $1{,}000$ values |
 
     **Why the others are tempting:**
 
-    - "Both stay the same": true for the weights, which never grow, but the cache is data about this text, not weights.
-    - "Both grow": an RNN overwrites its state; it does not append to it.
-    - The reversed option swaps the two designs: the transformer is the one that keeps every past position.
+    - **Both stay the same size:** true for the *model weights*, which never change size during generation—but the question asks about the *memory kept about the text so far*, and a transformer's cache of earlier positions grows with every token.
+    - **Both grow with every token:** overlooks that an RNN overwrites its single hidden state at every step instead of keeping a growing list of past states.
+    - **RNN: it grows with every token; transformer: it stays the same size:** reverses the two designs—the transformer is the model that avoids the fixed-size bottleneck by retaining every earlier position.
 
-    **Where you'll meet it again:** the Attention deck shows why keys and values may be stored and reused, and *Inference and sampling* covers the KV cache.
+    **Why it matters:** this is the flip side of the fixed-size bottleneck. The exact same single-state limit that causes RNNs to forget long-range details also gives them constant, cheap memory on very long texts—which is why newer recurrent and hybrid architectures revisit fixed-size states.
+
+    **Where you'll meet it again:** the Attention deck explains what keys and values are and why past ones can be reused, and *Inference and sampling* covers the exact memory cost of the KV cache.

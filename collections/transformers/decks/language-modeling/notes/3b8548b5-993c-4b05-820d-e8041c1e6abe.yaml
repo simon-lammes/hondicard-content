@@ -6,19 +6,23 @@ content:
     A keyboard app suggests the next word using only the one word you typed last, based on how often each word followed it in a large text. What kind of language model is that?
   back: 'A *bigram* model'
   explanation: |-
-    **In plain words:** a bigram model predicts each word from the single word before it, by counting: after *good*, how often did *morning*, *night* or *idea* come next? An *n-gram* model looks at the last $n - 1$ words; a bigram model is the case $n = 2$, a trigram model $n = 3$.
+    **In plain words:** a *bigram* model predicts the next word using only the single word right before it, turning raw pair counts from a large text directly into next-word probabilities.
 
-    **Say it:** "bigram" is "bye-gram", a pair of words. $n - 1$ is "n minus one".
+    **How $n$-gram naming works:**
 
-    **Step by step**, with made-up counts after *good*:
+    - An **$n$-gram** is a contiguous window of $n$ tokens: a $1$-gram (*unigram*) is $1$ token, a $2$-gram (*bigram*) is a pair of $2$ tokens, and a $3$-gram (*trigram*) is $3$ tokens.
+    - Because the last token of the window is the one being predicted, an **$n$-gram model** conditions on the previous $n - 1$ tokens. A bigram model ($n = 2$) therefore looks back $2 - 1 = 1$ word; a trigram model ($n = 3$) looks back $2$ words.
+    - To estimate $P(\text{next} \mid \text{prev})$ ("the probability of *next* given *prev*"), divide how often the pair (*prev*, *next*) occurred by how often *prev* appeared before any word.
 
-    | Next word | Times after *good* | Estimated probability |
+    **Putting it together** (made-up counts of words following *good*):
+
+    | Next word | Count after *good* | Estimated probability |
     | --- | --- | --- |
-    | morning | 50 | $\frac{50}{100} = 0.5$ |
-    | night | 30 | $\frac{30}{100} = 0.3$ |
-    | idea | 20 | $\frac{20}{100} = 0.2$ |
-    | **total** | **100** | **1** |
+    | morning | $50$ | $\frac{50}{100} = 0.5$ |
+    | night | $30$ | $\frac{30}{100} = 0.3$ |
+    | idea | $20$ | $\frac{20}{100} = 0.2$ |
+    | **total** | **$100$** | **$1$** |
 
-    **Why it exists:** counting is cheap, and it needs no training beyond the counting. N-gram models were the standard language models for decades, before neural networks took over.
+    **Why it exists:** counting adjacent pairs needs no iterative optimisation—just a table of counts—which made $n$-gram models the standard language models in speech recognition and text prediction for decades before neural models took over.
 
-    **Watch out:** "only the last word" is the weakness. After *I'm off to bed, good* it suggests *morning* just as readily as *night*, because it has already forgotten *bed*.
+    **Watch out:** looking only $1$ word back throws away crucial earlier context. After *"I'm off to bed, good"*, a bigram model sees only *good* and suggests *morning* just as readily as *night*, because it has already forgotten *bed*.

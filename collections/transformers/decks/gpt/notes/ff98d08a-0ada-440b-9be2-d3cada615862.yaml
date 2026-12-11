@@ -4,27 +4,30 @@ content:
   text: |-
     A GPT's training loss on a batch averages the cross-entropy over all $n$ positions of all its texts: {{c1::$L = -\dfrac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_{t+1} \mid x_{\le t})$}}
   explanation: |-
-    **In plain words:** every position makes a prediction. Each prediction gets a penalty, the surprise $-\log p$ of the token that really came next, and the loss is the average penalty. One number, built from batch times seq predictions. Here $\log$ is the natural log.
+    **In plain words:** every position in the batch predicts the next token and pays a surprise penalty for how little probability it placed on the token that actually occurred. Averaging those penalties collapses all `batch * seq` predictions into one scalar loss $L$ for backpropagation. Here $\log$ is the natural log.
 
-    **Say it:** "L equals minus one over n, times the sum over t from one to n of log p theta of x t plus one given x up to t".
+    **Reading the formula** (read as "$L$ equals minus one over $n$, times the sum from $t = 1$ to $n$ of $\log p_\theta$ of $x_{t+1}$ given $x$ up to $t$"):
 
-    **Reading the formula:**
+    - $n$: total number of next-token predictions in the batch (`batch * seq`).
+    - $x_{\le t}$: the input tokens up to and including position $t$; $x_{t+1}$ is the true token that follows.
+    - $p_\theta(x_{t+1} \mid x_{\le t})$: the probability the model, with parameters $\theta$, assigns to that true next token.
 
-    - $n$: the number of predictions, batch times seq.
-    - $t$: one position; $x_{\le t}$ is its text up to and including position $t$.
-    - $x_{t+1}$: the token that actually came next.
-    - $p_\theta(x_{t+1} \mid x_{\le t})$: the probability the model, with parameters $\theta$, gave that token.
+    **Step by step:**
 
-    **Step by step**, 4 positions (rounded to two decimals):
+    1. **Score one position with negative log-probability.** Because the true next token is a one-hot target ($1$ on the right token, $0$ on all others), cross-entropy reduces to $-\log p$ of the right answer. Since $0 < p \le 1$, $\log p$ is negative (or $0$ when $p = 1$), so the leading minus sign produces a non-negative penalty that hits $0$ only for a certain, correct prediction and grows rapidly as $p$ approaches $0$.
+    2. **Sum across all $n$ positions.** Summing $-\log p_\theta(x_{t+1} \mid x_{\le t})$ from $t = 1$ to $n$ adds up the surprise across every position of every sequence—which matches taking the negative log of the whole batch's joint probability, because logs turn products into sums.
+    3. **Divide by $n$ to take the average.** Dividing by $n$ keeps the loss per token independent of batch size and sequence length, so learning rates and loss curves stay comparable across different batch shapes.
+
+    **Putting it together** (a batch of $4$ positions, rounded to three decimals):
 
     | Position | $p$ of the true next token | $-\log p$ |
     | --- | --- | --- |
-    | 1 | $0.5$ | $0.69$ |
-    | 2 | $0.25$ | $1.39$ |
-    | 3 | $0.1$ | $2.30$ |
-    | 4 | $0.8$ | $0.22$ |
-    | **mean** | | **$4.61 / 4 \approx 1.15$** |
+    | $1$ | $0.5$ | $0.693$ |
+    | $2$ | $0.25$ | $1.386$ |
+    | $3$ | $0.1$ | $2.303$ |
+    | $4$ | $0.8$ | $0.223$ |
+    | **mean** | | **$4.605 / 4 \approx 1.151$** |
 
-    **Where you'll meet it again:** *Pretraining* minimises exactly this over trillions of tokens; $e^{L}$ is the perplexity from *Language modeling*.
+    Notice how the single confident miss at position $3$ ($p = 0.1$, penalty $2.303$) accounts for half of the entire batch's loss.
 
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy reduces to $-\log p$ of the right answer.
+    **Where you'll meet it again:** *Pretraining* minimises this exact loss over trillions of tokens, and exponentiating it gives perplexity, $e^{L}$ (here $e^{1.151} \approx 3.16$), from *Language modeling*.

@@ -4,26 +4,21 @@ content:
   front: What is a *saddle point* of a loss function?
   back: 'A point with zero gradient that curves up in some directions and down in others'
   explanation: |-
-    **In plain words:** picture a horse's saddle. Along the horse, the middle is the lowest point;
-    across the horse, it is the highest. The ground is flat right at the middle, yet it is neither
-    a minimum nor a maximum.
+    **In plain words:** picture a horse's saddle (or a mountain pass between two peaks). Along the horse's spine, the middle is the lowest point; across the horse's sides, it is the highest. The surface is completely flat right at the centre (zero gradient), yet it is neither a minimum nor a maximum.
 
-    **Say it:** $L(x, y) = x^2 - y^2$ is "L of x and y equals x squared minus y squared".
+    **Starting point:**
 
-    **Step by step**, with $L(x, y) = x^2 - y^2$ at $(0, 0)$:
+    - A partial derivative measures the slope of $L$ along one input while holding all other inputs fixed. A point has zero gradient ($\nabla L = \mathbf{0}$) when every partial derivative is $0$ there.
 
-    1. Partial derivatives: $\frac{\partial L}{\partial x} = 2x = 0$ and
-       $\frac{\partial L}{\partial y} = -2y = 0$. The gradient is zero.
-    2. Walk along $x$: $L(1, 0) = 1 > 0$. Uphill, as from a minimum.
-    3. Walk along $y$: $L(0, 1) = -1 < 0$. Downhill, as from a maximum.
+    **Step by step** (checking that $(0, 0)$ is a saddle point of $L(x, y) = x^2 - y^2$, where $L(0, 0) = 0$):
 
-    **Why it matters:** near a saddle, the gradient is tiny, so gradient descent slows to a crawl
-    before it finds the way down. Intuitively, with millions of parameters there are millions of
-    directions, and a point where the gradient is zero is unlikely to curve upward in *every* one of them, so
-    many such points are saddles rather than minima.
+    1. **Verify that the gradient is zero at $(0, 0)$.** Differentiate in $x$ (treating $y^2$ as a constant) and in $y$ (treating $x^2$ as a constant), then evaluate at $(0, 0)$:\
+       $\dfrac{\partial L}{\partial x} = 2x = 0, \qquad \dfrac{\partial L}{\partial y} = -2y = 0$
+    2. **Move away along $x$ while holding $y = 0$.** Any non-zero $x$ squares to a positive number, so the loss climbs—just like stepping away from a minimum:\
+       $L(x, 0) = x^2 > 0 \quad (\text{for example, } L(1, 0) = 1)$
+    3. **Move away along $y$ while holding $x = 0$.** Any non-zero $y$ makes $-y^2$ negative, so the loss drops—just like stepping off a peak:\
+       $L(0, y) = -y^2 < 0 \quad (\text{for example, } L(0, 1) = -1)$
 
-    **Where you'll meet it again:** mini-batch noise and momentum help push training off saddle
-    points.
+    **Why it matters:** near a saddle point the gradient is tiny, so plain gradient descent slows to a crawl before picking up the downhill escape route. In a neural network with millions of parameters there are millions of directions: for a zero-gradient point to be a true local minimum, *every single one* of those directions must curve upward. If even a handful curve downward, the point is a saddle—so high-dimensional loss landscapes contain far more saddle points than true minima.
 
-    > 🔙 **Refresher:** a partial derivative measures the slope along one input, holding the others
-    > fixed.
+    **Where you'll meet it again:** mini-batch noise and momentum help jolt training off saddle points instead of letting it stall near them.

@@ -13,23 +13,28 @@ content:
     - text: A search engine that returns the most relevant page it has read
       isCorrect: false
   explanation: |-
-    **In plain words:** pretraining teaches one skill: given the start of a document, predict how it goes on. The base model treats whatever you give it as the start of some document, of any kind it has seen, and writes a plausible rest.
+    **In plain words:** pretraining teaches one skill—given a prefix of tokens $x_{\le t}$, predict the next token $x_{t+1}$ of a document. A **base model** therefore treats whatever you type not as a user request to obey, but as the beginning of some plausible document from its training distribution, and continues writing how such a document tends to go.
 
-    **Step by step**, what the start of a text tells it:
+    **How a base model responds to a prompt:**
+
+    1. **Condition on the prompt as a document prefix.** Every token in your prompt simply sets the context for the model's learned next-token distribution $p_\theta(x_{t+1} \mid x_{\le t})$, exactly as if those tokens had been lifted from a web page, book, or source file.
+    2. **Continue in whichever genre matches that prefix.** If the prefix looks like a formal letter, Python code, or a story, continuing the document naturally produces what you want. If the prefix is a lone question, however, web text frequently puts *another* question right after it (as on a quiz sheet or FAQ list), so a base model may happily generate more questions instead of an answer.
+
+    **What different prefixes look like to a base model:**
 
     | Prompt | Likely continuation |
     | --- | --- |
     | *Dear Sir or Madam,* | the body of a formal letter |
     | `def fibonacci(n):` | the body of a Python function |
     | *Once upon a time* | a fairy tale |
-    | a lone question | possibly the answer, possibly more questions, as on a quiz page |
-
-    **Why it matters:** to get something useful from a base model, you write the beginning of a document whose natural continuation is what you want. Turning it into an assistant that answers is the job of post-training.
-
-    **Where you'll meet it again:** *Instruction tuning and alignment* starts from exactly this gap.
+    | A lone question | possibly the answer, or possibly more questions, as on a quiz page |
 
     **Why the others are tempting:**
 
-    - "Assistant without manners" assumes the wish to help is there already; nothing in pretraining rewards it.
-    - The model stores no pages: what it read is compressed into its weights, and it reproduces text word for word only when it saw it often.
-    - It retrieves nothing while it runs; it generates token by token from its weights.
+    - **An assistant that only has not yet learned good manners:** this assumes the base model already knows its role is to answer users and merely lacks politeness. Pretraining never defines "user" and "assistant" roles at all—nothing in next-token prediction rewards being helpful over continuing a document.
+    - **A database of web pages that it looks things up in:** because an LLM recalls many facts from its training corpus, it can feel like it stores raw pages inside. In fact, the training documents are discarded after training; what the model learned is compressed into numerical weight matrices, and text comes out word for word only when heavily repeated or tightly constrained.
+    - **A search engine that returns the most relevant page it has read:** a search engine indexes stored pages and fetches one intact. A base model retrieves nothing at run time—it generates a fresh continuation one token at a time from its learned probabilities.
+
+    **Why it matters:** to get useful output from a base model, you have to phrase your prompt as the start of a document whose natural continuation is what you want.
+
+    **Where you'll meet it again:** *Instruction tuning and alignment* starts from exactly this gap, turning a document-completing base model into an assistant.

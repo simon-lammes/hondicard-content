@@ -7,12 +7,15 @@ content:
     for its training come from?
   back: 'From the text itself: each next token is the answer'
   explanation: |-
-    **In plain words:** cover up the rest of a sentence and the next word becomes a question with
-    a known answer. Any text, read word by word, is a long list of such questions, so no person
-    has to label anything. This is called *self-supervised* learning.
+    **In plain words:** training needs `(input, right answer)` pairs. With plain text, you manufacture those pairs automatically by hiding the rest of a sequence and asking the model to predict the very next token—the text itself already contains the answer, so no person has to label anything.
 
-    **Step by step**, the sentence *the cat sat on the mat* gives these training examples (with one
-    word per token, for simplicity):
+    **How raw text turns into labelled examples:**
+
+    - **Classic supervised training needs human labels.** For tasks like spam detection or image classification, people must tag each example with its answer, which is expensive and limits dataset size.
+    - **Sliding a mask across text creates answers for free.** Show the model the tokens so far as the input, and treat the very next token (roughly a word or word-piece) as the right answer. Move one token forward and repeat: every position after the first becomes another training pair.
+    - **This setup is called *self-supervised learning*.** The supervision (the right answers) is carved straight out of the raw data itself rather than added by hand.
+
+    **Putting it together** (using *the cat sat on the mat*, with one word per token for simplicity):
 
     | Input | Right answer |
     | --- | --- |
@@ -22,11 +25,8 @@ content:
     | *the cat sat on* | *the* |
     | *the cat sat on the* | *mat* |
 
-    Five examples from one six-word sentence.
+    One six-word sentence produces five labelled training examples automatically.
 
-    **Why it matters:** labelled data is expensive, because people must supply each answer. Text
-    with built-in answers exists in enormous amounts, which is what makes training on trillions of
-    tokens possible.
+    **Why it matters:** human-labelled data is costly and scarce, whereas raw text exists at web scale. Built-in next-token answers are what make training on trillions of tokens possible.
 
-    **Where you'll meet it again:** the deck *Language modeling* turns this list of questions into
-    the training loss of every LLM.
+    **Where you'll meet it again:** the deck *Language modeling* turns this list of next-token questions into the cross-entropy training loss used by every LLM.

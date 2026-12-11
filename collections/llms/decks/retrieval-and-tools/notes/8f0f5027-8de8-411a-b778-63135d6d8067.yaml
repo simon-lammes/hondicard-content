@@ -14,20 +14,22 @@ content:
     - text: Results get slightly worse, since both models capture meaning in a similar way
       isCorrect: false
   explanation: |-
-    **In plain words:** a vector's numbers mean something only relative to the model that produced it. Each model arranges its space its own way: which directions stand for what is a by-product of its training. Comparing a vector from A with one from B is like comparing map coordinates from two maps with different origins and orientations.
+    **In plain words:** an embedding vector's numbers have meaning only inside the coordinate system of the model that produced them. Because two separately trained models pick arbitrary, unaligned orientations for their $768$ axes, taking dot products across models runs without crashing—the array shapes match—yet yields near-random rankings.
+
+    **Starting point:**
+
+    - **Embedding axes are arbitrary:** contrastive training only shapes *relative* angles between vectors from the same model. Rotating every vector in a space by the same angle leaves all cosine similarities within that space unchanged, so two models (or even two training runs) settle on completely different coordinate frames.
 
     **Step by step:**
 
-    1. Chunk vectors live in A's space; question vectors in B's.
-    2. Both have 768 numbers, so the dot products compute without any error.
-    3. But "pointing the same way" across the two spaces has no relation to meaning, so the top results are close to random.
-
-    **Why it matters:** the same embedding model must be used for the documents and the questions. Upgrading the model means re-embedding every chunk, which is why indexes record which model built them.
+    1. **Check why no runtime error occurs.** The index stores $768$-number vectors from model A, and the query service computes a $768$-number vector from model B. Because the shapes match—`(n_chunks, 768) @ (768,)`—vector search computes the dot products silently with no crash.
+    2. **Compare coordinates across two unaligned spaces.** Coordinate $i$ in model A has no relationship to coordinate $i$ in model B; the entire space of model B is rotated and warped relative to model A. Multiplying matching entries $q_i c_i$ of a question vector $\mathbf{q}$ and chunk vector $\mathbf{c}$ therefore mixes unrelated directions.
+    3. **Trace the impact on rankings.** Comparing vectors across the two models is like comparing map coordinates from two maps with different origins and orientations—cosine similarity stops tracking semantic relevance, and the top results are close to meaningless.
 
     **Why the others are tempting:**
 
-    - Only shapes are checked by the code, and the shapes match: the bug is silent.
-    - B may well be better, but only when it embeds both sides.
-    - Each model may place *cat* near *dog*, but in different directions; similar structure inside each space does not line up the two spaces.
+    - **The search crashes, because the vectors come from different models:** plain numeric arrays do not know which neural network created them. Unless the index explicitly enforces model-ID metadata, matching vector lengths (`768 == 768`) makes this a silent failure rather than an exception.
+    - **Results improve, because model B is newer:** model B may well build a stronger embedding space, but that improvement only materialises when *both* the document chunks and the queries are embedded with model B.
+    - **Results get slightly worse, since both models capture meaning in a similar way:** both models may place *cat* near *dog* inside their *own* space, yet orient the animal cluster in completely different directions across $768$ dimensions. Similar internal structure does not line up two independent coordinate systems.
 
-    > 🔙 **Refresher:** rotating every vector in a space leaves all similarities within it unchanged, so a model's axes have no fixed meaning.
+    **Why it matters:** the document index and the query encoder must always use the **exact same embedding model** (and version). Upgrading the embedder requires re-embedding every chunk in the index, which is why vector indexes record which model generated their vectors.

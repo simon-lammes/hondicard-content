@@ -4,27 +4,27 @@ content:
   front: 'You have $C = 1.2 \times 10^{22}$ FLOP. Using $C \approx 6ND$ and the Chinchilla rule of thumb of about 20 tokens per parameter, how big should the model be, and how many tokens should it see?'
   back: '$N = 10$ billion parameters, $D = 200$ billion tokens'
   explanation: |-
-    **In plain words:** the rule fixes the ratio $D = 20N$. Put that into the compute formula, and only one unknown is left.
+    **In plain words:** we have two unknowns—model size $N$ and training tokens $D$—and two equations linking them: the compute budget $C \approx 6ND$ and the Chinchilla ratio $D = 20N$. Substituting $D = 20N$ eliminates $D$, leaving a single equation in $N^2$ that solves directly by taking a square root.
 
-    **Say it:** $N = \sqrt{C / 120}$ is "N equals the square root of C over a hundred and twenty".
+    **Starting point:**
+
+    - **Training compute ($C \approx 6ND$):** each of the $N$ parameters performs about $6$ FLOP per token ($2$ in the forward pass and $4$ in the backward pass) across all $D$ training tokens.
+    - **Chinchilla rule of thumb ($D = 20N$):** from Hoffmann et al. (2022), compute-optimal training uses roughly $20$ training tokens per parameter.
 
     **Step by step:**
 
-    | Step | Calculation | Result |
-    | --- | --- | --- |
-    | the rule | $D = 20N$ | |
-    | into $C \approx 6ND$ | $C = 6 \cdot N \cdot 20N$ | $C = 120N^2$ |
-    | solve for $N$ | $N = \sqrt{C / 120}$ | |
-    | insert $C$ | $\sqrt{1.2 \cdot 10^{22} / 120} = \sqrt{10^{20}}$ | $N = 10^{10}$ |
-    | tokens | $20 \cdot 10^{10}$ | $D = 2 \cdot 10^{11}$ |
-    | check | $6 \cdot 10^{10} \cdot 2 \cdot 10^{11}$ | $1.2 \cdot 10^{22}$ |
+    1. **Substitute $D = 20N$ into $C \approx 6ND$.** Replacing $D$ reduces two unknowns to one ($N$):\
+       $C = 6 \cdot N \cdot (20N) = 120N^2$\
+       Here $120 = 6 \times 20$ is the training FLOP per parameter squared under the $20$-tokens-per-parameter rule.
+    2. **Solve for $N$ in terms of $C$.** Divide both sides by $120$ and take the positive square root (this shows why compute-optimal size scales as $N_{\text{opt}} \propto \sqrt{C}$):\
+       $N = \sqrt{\dfrac{C}{120}}$
+    3. **Insert $C = 1.2 \times 10^{22}$ FLOP.** Divide by $120 = 1.2 \times 10^2$ first (subtracting exponents gives $10^{22 - 2} = 10^{20}$), then take the square root (halving the exponent $20 / 2 = 10$):\
+       $N = \sqrt{\dfrac{1.2 \times 10^{22}}{120}} = \sqrt{10^{20}} = 10^{10} = 10\text{ billion parameters}$
+    4. **Recover the training tokens using $D = 20N$.** Because $D$ is a fixed multiple of $N$, it also scales as $D_{\text{opt}} \propto \sqrt{C}$:\
+       $D = 20 \times 10^{10} = 2 \times 10^{11} = 200\text{ billion tokens}$
+    5. **Check the budget.** Plug both numbers back into $C \approx 6ND$:\
+       $6 \times 10^{10} \times (2 \times 10^{11}) = 12 \times 10^{21} = 1.2 \times 10^{22}\text{ FLOP}$
 
-    **Reading the formula:**
+    **Why it matters:** the pair $N_{\text{opt}} \approx \sqrt{C / 120}$ and $D_{\text{opt}} = 20 N_{\text{opt}}$ gives an instant first estimate of "how big a model can I afford to train well?"—and reveals immediately that $4\times$ the compute doubles both $N$ and $D$.
 
-    - $C$: the training compute budget in FLOP.
-    - $N$: the parameters; $D$: the training tokens.
-    - $120 = 6 \cdot 20$: the 6 FLOP per parameter and token, times 20 tokens per parameter.
-
-    **Why it matters:** this is a quick first answer to "how big a model can I afford to train well?".
-
-    **Watch out:** the result is only as good as the rule of thumb, which comes from the Chinchilla paper (Hoffmann et al., 2022).
+    **Watch out:** this formula inherits the assumptions of the Chinchilla rule of thumb (Hoffmann et al., 2022) and optimises *training compute only*; teams that serve a model heavily often choose a smaller $N$ and larger $D$ instead.

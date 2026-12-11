@@ -14,23 +14,26 @@ content:
     - text: About 412 million numbers, about 412 MB
       isCorrect: false
   explanation: |-
-    **In plain words:** the logits hold one score for every vocabulary token, at every position, of every text. Three big numbers multiplied together make a very big one.
+    **In plain words:** during training, the unembedding outputs a full row of $\lvert V \rvert = 50{,}257$ scores for every position of every sequence in the batch. Multiplying all three axes produces over $400$ million floats, and at $4$ bytes per 32-bit float that single tensor takes more than $1.6\text{ GB}$.
 
-    **Say it:** `(8, 1024, 50257)` is "eight by one thousand twenty-four by fifty thousand two hundred fifty-seven".
+    **Starting point:**
+
+    - A GPT's logits tensor has shape `(batch, seq, vocab)`: one vocabulary score per position per text.
+    - GPT-2 small has vocabulary size $\lvert V \rvert = 50{,}257$ (and residual stream width $d_{\text{model}} = 768$).
+    - One 32-bit float (`float32`) takes $32 / 8 = 4$ bytes of memory.
 
     **Step by step:**
 
-    1. Shape: `(batch, seq, vocab)` = `(8, 1024, 50257)`.
-    2. Numbers: $8 \cdot 1{,}024 \cdot 50{,}257 = 411{,}705{,}344$, about 412 million.
-    3. Bytes: $411{,}705{,}344 \cdot 4 = 1{,}646{,}821{,}376$, about 1.6 GB.
-    4. For comparison, the residual stream `(8, 1024, 768)` holds $6{,}291{,}456$ numbers: the logits are about 65 times larger, $50{,}257 / 768 \approx 65$.
-
-    **Why it matters:** the output layer produces one of the largest tensors in a GPT's training step, and the backward pass needs a gradient of the same size. That is why some implementations compute logits only for the last position when generating, where the others are not needed.
+    1. **Write the logits tensor shape.** With `batch = 8`, `seq = 1024`, and `vocab = 50257`, the logits tensor has shape `(8, 1024, 50257)`.
+    2. **Multiply all three axes to count numbers.** Across $8 \cdot 1{,}024 = 8{,}192$ positions, each storing $50{,}257$ logits, the tensor holds:\
+       $8 \cdot 1{,}024 \cdot 50{,}257 = 411{,}705{,}344 \approx 412\text{ million numbers}$
+    3. **Multiply by $4$ bytes per float to find memory.** In decimal gigabytes (or $1{,}646{,}821{,}376 / 1024^3 \approx 1.53\text{ GiB}$ in binary—either way, roughly $1.6\text{ GB}$):\
+       $411{,}705{,}344 \cdot 4 = 1{,}646{,}821{,}376\text{ bytes} \approx 1.65\text{ GB}$
 
     **Why the others are tempting:**
 
-    - $50{,}257$ is a single distribution; the batch has 8,192 positions, each with its own.
-    - $6.3$ million is the size of the stream, $d_{\text{model}}$ wide, before the unembedding.
-    - $412$ MB counts one byte per number; a 32-bit float takes 4.
+    - **50,257 numbers, about 0.2 MB:** counts just one position's distribution ($50{,}257 \cdot 4 = 201{,}028\text{ bytes} \approx 0.20\text{ MB}$), forgetting that training scores all $8 \cdot 1{,}024 = 8{,}192$ positions in parallel.
+    - **About 6.3 million numbers, about 25 MB:** uses the residual stream `(8, 1024, 768)` instead of the logits ($8 \cdot 1{,}024 \cdot 768 = 6{,}291{,}456$ floats $\approx 25.2\text{ MB}$). The unembedding inflates the tensor by a factor of $50{,}257 / 768 \approx 65.4$.
+    - **About 412 million numbers, about 412 MB:** gets the element count right, then counts $1$ byte per number instead of $4$ bytes for a 32-bit float.
 
-    > 🔙 **Refresher:** a GPT outputs one row of $\lvert V \rvert$ logits for every position of every text in the batch.
+    **Why it matters:** the logits tensor is one of the largest activation tensors in a training step—and backpropagation stores a gradient tensor of the exact same size. That is why during generation (where only the final token's prediction is needed), fast implementations slice `x[:, -1:, :]` *before* the unembedding layer instead of computing and discarding logits for every earlier position.

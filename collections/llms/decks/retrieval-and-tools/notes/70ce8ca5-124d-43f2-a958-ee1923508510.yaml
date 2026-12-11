@@ -5,20 +5,22 @@ content:
   front: Why not simply paste a whole 2,000-page handbook into every prompt, instead of searching it first?
   back: 'It would not fit into the context window, and even where it fits, it is slow, costly and buries the relevant lines'
   explanation: |-
-    **In plain words:** a long document is a lot of tokens, every one of them processed for every question. Most of them have nothing to do with the question, and they compete for the model's attention with the few lines that matter.
+    **In plain words:** pasting an entire handbook forces the model to process a huge wall of irrelevant tokens on *every* single question. That runs straight into three bottlenecks: hard context-window limits, heavy per-query compute and KV-cache costs, and lower accuracy when a short answer is buried in massive clutter.
 
-    **Step by step**, assuming roughly 500 tokens per page:
+    **Why pasting everything breaks down:**
+
+    1. **The context window sets a hard ceiling.** From *Inference and sampling*, every transformer processes up to a fixed maximum number of tokens at once. A $2{,}000$-page handbook at roughly $500$ tokens per page is about $1{,}000{,}000$ tokens—more than many models accept at all.
+    2. **Every question pays for reading the whole document.** Even when the handbook fits, prefill must process all $n$ input tokens: self-attention compares pairs of tokens across the prompt (growing quadratically, as $n^2$, in standard attention), and the KV cache stores key and value vectors for every token across every layer (growing linearly with $n$). Unless the serving system reuses a cached KV prefix across questions, every user query repeats that latency and compute bill from scratch.
+    3. **Irrelevant text competes for attention and buries the answer.** Because softmax attention weights across the prompt sum to $1$, hundreds of thousands of unrelated tokens compete with the handful of relevant lines—and researchers have found that models use information less reliably when it sits deep inside a very long input.
+
+    **Putting it together** (estimating roughly $500$ tokens per page):
 
     | Quantity | Value |
     | --- | --- |
-    | handbook | $2{,}000 \cdot 500 = 1{,}000{,}000$ tokens |
-    | relevant passage for one question | perhaps 100 tokens |
-    | share of the prompt that matters | $100 / 1{,}000{,}000 = 0.01\,\%$ |
+    | Whole handbook | $2{,}000 \cdot 500 = 1{,}000{,}000$ tokens |
+    | Relevant passage for one question | roughly $100$ tokens |
+    | Share of the prompt that matters | $100 / 1{,}000{,}000 = 0.01\,\%$ |
 
-    1. Many models' context windows are far smaller than a million tokens.
-    2. Where it fits, every question pays for reading a million tokens: the KV cache alone grows with each one, and attention in the prefill grows faster than linearly.
-    3. Researchers have found that models use information less reliably when it sits deep inside a long input.
+    **Why it matters:** retrieval narrows a huge corpus down to a few relevant passages before the LLM ever runs—yielding a short prompt, a fast and cheap answer, and clean source pointers you can show the user.
 
-    **Why it matters:** retrieval sends the model a few relevant passages instead: a small prompt, a fast answer, and sources you can show.
-
-    **Watch out:** with smaller document sets and long-context models, pasting everything can be the simpler, better choice. It is a trade-off, not a rule.
+    **Watch out:** this is a trade-off, not a universal rule. For smaller document collections that comfortably fit inside a long-context model (especially when the serving system caches the shared document's KV prefix across queries), pasting everything avoids retrieval misses and can be simpler and more accurate.

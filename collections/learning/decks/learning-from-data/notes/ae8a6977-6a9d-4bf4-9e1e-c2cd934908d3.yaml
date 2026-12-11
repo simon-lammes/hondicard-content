@@ -3,32 +3,24 @@ type: cloze
 content:
   text: 'Training looks for the parameters with the lowest loss on the training data: $\theta^* =$ {{c1::$\arg\min_\theta L(\theta)$}}.'
   explanation: |-
-    **In plain words:** a model with parameters, plus a loss that scores them, turns learning into
-    a search: of all possible parameter values, find the ones that make the loss smallest.
+    **In plain words:** combining a model that has adjustable parameters with a loss function turns learning into an optimisation search—out of all possible parameter settings, find the setting that makes the training loss as small as possible.
 
-    **Say it:** $\theta^*$ is "theta star", the best parameters. $\arg\min_\theta L(\theta)$ is "the
-    arg min over theta of L of theta": the $\theta$ at which $L$ is smallest, not that smallest
-    value of $L$ itself.
+    **Reading the formula** ($\theta^* = \arg\min_\theta L(\theta)$, read "theta star equals the arg min over theta of $L$ of theta"):
 
-    **Reading the formula:**
+    - **$\theta$ ("theta"):** all of the model's adjustable parameters grouped into one vector.
+    - **$L(\theta)$:** the training loss produced by parameter setting $\theta$.
+    - **$\arg\min_\theta$ ("arg min over theta"):** the *input* $\theta$ that minimises $L(\theta)$—not the lowest loss value itself. Think of $\min_\theta L(\theta)$ as asking "how low does the valley get?" and $\arg\min_\theta L(\theta)$ as asking "*where* is the bottom of the valley?"
+    - **$\theta^*$ ("theta star"):** the optimal parameter setting found at that minimum.
 
-    - $\theta$ ("theta"): all the model's parameters, as one vector.
-    - $L(\theta)$: the loss on the training data with those parameters.
-    - $\arg\min_\theta$: "the input that makes this smallest", searched over every $\theta$.
+    **Putting it together** (a single-parameter loss $L(\theta) = (\theta - 3)^2 + 1$):
 
-    **Step by step**, with a single parameter and $L(\theta) = (\theta - 3)^2 + 1$:
-
-    | $\theta$ | $L(\theta)$ |
+    | $\theta$ | $L(\theta) = (\theta - 3)^2 + 1$ |
     | --- | --- |
     | $1$ | $(1 - 3)^2 + 1 = 5$ |
     | $2$ | $(2 - 3)^2 + 1 = 2$ |
     | $3$ | $(3 - 3)^2 + 1 = 1$ |
     | $4$ | $(4 - 3)^2 + 1 = 2$ |
 
-    The smallest loss is $1$, and the arg min is $\theta^* = 3$, where it happens.
+    Because any square $(\theta - 3)^2$ is at least $0$ and equals $0$ only when $\theta = 3$, the lowest loss value is $\min_\theta L(\theta) = 1$, while the parameter that achieves it is $\theta^* = \arg\min_\theta L(\theta) = 3$.
 
-    **Why it matters:** with millions of parameters nobody can solve for $\theta^*$ on paper.
-    Gradient descent walks towards it instead, one small step at a time.
-
-    > 🔙 **Refresher:** gradient descent updates $\theta \leftarrow \theta - \eta \nabla L(\theta)$:
-    > a small step against the gradient, downhill on the loss.
+    **Why it matters:** with millions or billions of parameters, nobody can solve for $\theta^*$ in closed form on paper. Instead, training searches toward $\theta^*$ using **gradient descent**, repeatedly updating $\theta \leftarrow \theta - \eta \nabla L(\theta)$—taking small steps of size $\eta$ ("eta") opposite the uphill gradient $\nabla L(\theta)$.

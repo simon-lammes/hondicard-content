@@ -4,17 +4,17 @@ content:
   front: Why do pretraining pipelines remove duplicate and near-duplicate documents?
   back: 'Repeats waste compute and push the model to memorise them word for word'
   explanation: |-
-    **In plain words:** the web is full of copies: mirrored sites, reposted articles, licence texts, templates. A page that appears a thousand times is trained on a thousand times. The model learns little new from each copy, but learns to reproduce that exact text.
+    **In plain words:** public web crawls are full of copies—mirrored websites, syndicated articles, software licences, and boilerplate templates. Leaving a page copied $1{,}000$ times in the training set burns compute on redundant gradient updates while turning that single page into a $1{,}000$-epoch memorisation drill.
 
-    **Step by step**, what one page copied 1,000 times costs:
+    **Step by step** (what one document copied $1{,}000$ times costs a pretraining run):
 
-    1. Compute: 999 of the copies teach almost nothing new.
-    2. Memorisation: repeated text is far more likely to be reproduced verbatim, which matters for privacy and copyright.
-    3. Balance: the copied page gets a thousand times the weight of an ordinary page in the loss.
-    4. Evaluation: copies of test questions spread across the web can leak into training.
+    1. **Wasted compute on redundant tokens.** Training compute scales linearly with tokens processed ($C \approx 6ND$). After the first pass, the remaining $999$ copies teach almost no new language patterns or facts, yet still consume full forward and backward passes.
+    2. **Repeated gradient pushes drive verbatim memorisation.** Every copy generates another gradient step pushing the predicted probability of that exact token sequence toward $1$. Just like overfitting from many epochs in *What it means to learn from data*, the model learns to recite the text word for word—creating privacy and copyright risks.
+    3. **Skewed weighting distorts the corpus.** Because training loss averages across all tokens seen, a page copied $1{,}000$ times gets $1{,}000\times$ the gradient influence of a unique document, pulling capacity toward boilerplate instead of diverse prose.
+    4. **Higher risk of benchmark leakage.** Popular test questions and answers are widely reposted across blogs and forums; keeping duplicates multiplies the chance that evaluation items slip into training and inflate test scores.
 
-    **Why it matters:** researchers reported that deduplicated training data led to models that reproduce memorised text far less often, at equal or better quality (Lee et al., 2021).
+    **Why it matters:** researchers reported that deduplicating pretraining data dramatically cuts verbatim memorisation while achieving equal or better model quality for the same compute (Lee et al., 2021).
 
-    **Where you'll meet it again:** *Evaluating LLMs* deals with test data leaking into training data, called *contamination*.
+    **Where you'll meet it again:** *Evaluating LLMs* covers test examples leaking into training sets, known as *contamination*.
 
-    **Watch out:** exact matching misses copies with a changed date or a different footer. Near-duplicate detection is needed too.
+    **Watch out:** exact byte-for-byte matching misses pages that differ only by a date, ad banner, or footer—which is why pipelines run *near-duplicate* detection (comparing overlapping word chunks) as well.

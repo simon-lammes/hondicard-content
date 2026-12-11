@@ -5,20 +5,25 @@ content:
   front: A language model learns to predict, at every position of a text, the token that comes next. Why must position 3 not be allowed to attend to position 4?
   back: 'Position 4 holds the very token that position 3 must predict'
   explanation: |-
-    **In plain words:** at position 3 the model's job is to guess token 4. If attention could look at token 4, it would simply copy it: a perfect training score, and nothing learned that helps when generating, where token 4 does not exist yet.
+    **In plain words:** at position $3$, the model's job is to predict token $4$ from tokens $1$–$3$ alone. If position $3$ could attend to position $4$, it would simply copy the answer straight out of the input during training—scoring perfectly without learning how to predict during generation, when future tokens do not exist yet.
 
-    **Step by step**, training on *I like green tea*:
+    **Starting point:**
+
+    - An autoregressive **language model** models text token by token via $p_\theta(x_t \mid x_{<t})$ ("p theta of $x_t$ given the tokens before $t$"). During training, the whole sequence is fed in at once so every position $i$ predicts token $i + 1$ in parallel.
+
+    **Why future positions must be hidden:**
+
+    - **Peeking turns prediction into copying.** Because the full training text sits in the input matrix $X$, unrestricted attention at position $3$ would see token $4$'s embedding directly and learn a trivial copy shortcut instead of genuine language patterns.
+    - **The causal mask enforces the arrow of time.** Allowing each position $i$ to attend only to positions $1, \ldots, i$ (itself and earlier tokens) ensures training uses the exact same past-only information available at generation time.
+
+    **Putting it together** (training on *I like green tea*):
 
     | Position | May look at | Must predict |
     | --- | --- | --- |
-    | 1 | *I* | *like* |
-    | 2 | *I like* | *green* |
-    | 3 | *I like green* | *tea* |
+    | $1$ | *I* | *like* |
+    | $2$ | *I like* | *green* |
+    | $3$ | *I like green* | *tea* |
 
-    Each position may attend to itself and to earlier positions only. Hiding everything later is called the *causal mask*.
+    **Why it exists:** with this *causal mask*, a single parallel pass over a text trains every position at once as an honest next-token prediction—no cheating and no token-by-token waiting.
 
-    **Why it exists:** with the mask, one pass over a text trains every position at once, and each of them is an honest next-token prediction.
-
-    **Where you'll meet it again:** the core of this deck shows how the mask is applied: hidden scores become $-\infty$ ("minus infinity") before the softmax, so they get a weight of exactly 0.
-
-    > 🔙 **Refresher:** a language model predicts $p_\theta(x_t \mid x_{<t})$, "p theta of x t given the tokens before t".
+    **Where you'll meet it again:** other notes in this deck show how the mask is implemented mathematically: setting hidden scores to $-\infty$ ("minus infinity") before softmax forces their attention weights to be exactly $0$.

@@ -3,23 +3,32 @@ type: cloze
 content:
   text: 'The **KL divergence** is the extra surprise from predicting with $q$ when the world is $p$: $D_{\mathrm{KL}}(p \,\|\, q) =$ {{c1::$H(p, q) - H(p)$}} $=$ {{c2::$\sum_x p(x) \ln \dfrac{p(x)}{q(x)}$}}.'
   explanation: |-
-    **In plain words:** cross-entropy is the surprise you actually suffer. Entropy is the surprise
-    you could not avoid even with perfect beliefs. The difference is what your wrong beliefs cost.
+    **In plain words:** cross-entropy is the average surprise you actually experience under model $q$, while entropy is the unavoidable surprise you would experience even with the true distribution $p$. Subtracting the two gives $D_{\mathrm{KL}}(p \,\|\, q)$—read **"the KL divergence of $q$ from $p$"** (named after Kullback and Leibler)—the extra surprise caused solely by your model's errors.
 
-    **Say it:** $D_{\mathrm{KL}}(p \,\|\, q)$ is "the KL divergence from q to p", or in short "KL
-    of p and q". KL stands for Kullback and Leibler. The sum is "the sum over x of p of x times log
-    of p of x over q of x".
+    **Starting point:**
+
+    - **Cross-entropy:** $H(p, q) = -\sum_x p(x) \ln q(x)$, where the true distribution $p$ provides the weights.
+    - **Entropy:** $H(p) = -\sum_x p(x) \ln p(x)$.
+    - **Log quotient rule:** $\ln a - \ln b = \ln \dfrac{a}{b}$.
+
+    **Step by step:**
+
+    1. **Subtract unavoidable surprise from actual surprise (first gap).** The extra average surprise paid for predicting with $q$ when the world follows $p$ is:\
+       $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$
+    2. **Expand both formulas and combine them under one sum.** Both sums weight every outcome $x$ by the same true probability $p(x)$, and subtracting a negative adds it:\
+       $D_{\mathrm{KL}}(p \,\|\, q) = -\sum_x p(x) \ln q(x) - \left(-\sum_x p(x) \ln p(x)\right) = \sum_x p(x) \bigl(\ln p(x) - \ln q(x)\bigr)$
+    3. **Combine the two logs into a single ratio (second gap).** Apply $\ln p(x) - \ln q(x) = \ln \dfrac{p(x)}{q(x)}$ ("the sum over $x$ of $p(x)$ times $\ln$ of $p(x)$ over $q(x)$"):\
+       $D_{\mathrm{KL}}(p \,\|\, q) = \sum_x p(x) \ln \dfrac{p(x)}{q(x)}$
 
     **Reading the formula:**
 
-    - $p$: the true distribution; $q$: the model's.
-    - $\ln \frac{p(x)}{q(x)}$: how much more surprised you are by $x$ under $q$ than under $p$, since
-      $-\ln q(x) - (-\ln p(x)) = \ln \frac{p(x)}{q(x)}$.
-    - $p(x)$ in front: weight each $x$ by how often it really happens.
+    - $p$: the true distribution (the first argument, always supplying the weights $p(x)$).
+    - $q$: the model's distribution (the second argument).
+    - $\ln \dfrac{p(x)}{q(x)}$: the extra surprise on outcome $x$ under $q$ compared with $p$, since $(-\ln q(x)) - (-\ln p(x)) = \ln p(x) - \ln q(x) = \ln \dfrac{p(x)}{q(x)}$.
 
-    **Step by step**, for a fair coin $p = (0.5, 0.5)$ and a model $q = (0.8, 0.2)$, rounded:
+    **Putting it together:** for a fair coin $p = (0.5, 0.5)$ and a biased model $q = (0.8, 0.2)$ (in nats, rounded to three decimals):
 
-    1. $H(p, q) \approx 0.916$ and $H(p) = \ln 2 \approx 0.693$, so $D_{\mathrm{KL}} \approx 0.223$.
-    2. Directly: $0.5 \ln \frac{0.5}{0.8} + 0.5 \ln \frac{0.5}{0.2} \approx 0.5 \cdot (-0.470) + 0.5 \cdot 0.916 = 0.223$.
+    - From the first form: $H(p, q) \approx 0.916$ and $H(p) = \ln 2 \approx 0.693$, so $D_{\mathrm{KL}}(p \,\|\, q) \approx 0.916 - 0.693 = 0.223$ nats.
+    - From the second form: $0.5 \ln \frac{0.5}{0.8} + 0.5 \ln \frac{0.5}{0.2} \approx 0.5 \cdot (-0.470) + 0.5 \cdot 0.916 = -0.235 + 0.458 = 0.223$ nats.
 
-    **Why it exists:** it separates what is the model's fault from what is the world's randomness.
+    **Why it exists:** it cleanly separates what is the model's fault ($D_{\mathrm{KL}}(p \,\|\, q)$) from what is the world's irreducible randomness ($H(p)$).

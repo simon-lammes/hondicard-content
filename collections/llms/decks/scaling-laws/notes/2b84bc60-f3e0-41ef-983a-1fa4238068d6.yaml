@@ -4,16 +4,16 @@ content:
   front: GPT-3 (2020) saw only about 1.7 training tokens per parameter. Why did labs at the time not train on many more tokens?
   back: 'An earlier scaling study advised putting most extra compute into parameters'
   explanation: |-
-    **In plain words:** Kaplan et al. (2020) concluded that, as budgets grow, the model should grow much faster than the data. Labs followed that advice, and models got very large while their training data grew little. The Chinchilla paper (Hoffmann et al., 2022) revised it: grow both equally.
+    **In plain words:** an influential earlier scaling study (Kaplan et al., 2020) concluded that as compute budgets grow, almost all extra compute should go into making models larger rather than feeding them more tokens. Under a fixed training budget, putting most of the compute into parameters left comparatively little for tokens—until the Chinchilla study (Hoffmann et al., 2022) revised that advice to scale model size and data equally.
 
     **Step by step:**
 
-    1. GPT-3: 175 billion parameters, about 300 billion tokens.
-    2. Tokens per parameter: $300 / 175 \approx 1.7$.
-    3. The Chinchilla rule of thumb suggests about 20, roughly twelve times more per parameter.
+    1. **Recall the fixed-budget trade-off.** Training compute is roughly $C \approx 6ND$ FLOP for $N$ parameters and $D$ tokens. For a fixed budget $C$, spending more on parameters $N$ directly cuts the number of tokens $D$ you can afford.
+    2. **Follow the 2020 recommendation.** Kaplan et al. (2020) fitted scaling curves suggesting that optimal $N$ should grow much faster than optimal $D$ as $C$ rises. Labs followed that guidance, pushing parameter counts into the hundreds of billions while dataset sizes grew slowly.
+    3. **Check GPT-3's ratio.** GPT-3 had $N = 175$ billion parameters and trained on about $D = 300$ billion tokens, giving:\
+       $\dfrac{D}{N} = \dfrac{300 \times 10^9}{175 \times 10^9} \approx 1.71$ (rounded) tokens per parameter
+    4. **Compare with the Chinchilla revision.** Hoffmann et al. (2022) later found that $N$ and $D$ should scale in equal proportion at roughly $20$ tokens per parameter—about $\dfrac{20}{300/175} = \dfrac{35}{3} \approx 11.67$ (rounded), or nearly $12$ times GPT-3's ratio.
 
-    **Why it matters:** the same compute would likely have bought a clearly better model. It is a reminder that scaling laws are measured, not derived, and a measurement can be revised.
+    **Why it matters:** spending GPT-3's same compute budget on a smaller model with more tokens would likely have produced a noticeably stronger model. The reversal is a classic reminder that scaling laws are *measured empirical fits*, not mathematical proofs, so better experiments can change the numbers.
 
-    **Watch out:** the two studies differed in their setups. One reason Hoffmann et al. gave is that the earlier study used one fixed learning-rate schedule for runs of different lengths, which distorted how much extra tokens seemed to help. The exact causes are still discussed.
-
-    > 🔙 **Refresher:** training compute is about $6ND$, so for a fixed budget, more parameters means fewer tokens.
+    **Watch out:** the two studies differed in important experimental details. One key factor Hoffmann et al. pointed to was that Kaplan et al. used a single fixed learning-rate schedule across runs of different token lengths rather than tuning the decay to each run's end—which handicapped longer runs and made extra tokens look less valuable. Researchers have also noted differences in whether embedding parameters were counted inside $N$; the full mix of causes is still discussed.

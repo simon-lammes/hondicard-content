@@ -5,26 +5,31 @@ content:
     A model reads *The cat sat.* as the 4 tokens `The`, ` cat`, ` sat`, `.` and gives them these probabilities, each given the tokens before it: $0.25$, $0.125$, $0.25$, $0.5$. What are the sentence's log-probability, the loss per token, and the perplexity?
   back: 'Log-probability $\approx -5.55$, loss $\approx 1.39$, perplexity $4$'
   explanation: |-
-    **In plain words:** score the text token by token, add up the log-probabilities, average the surprises to get the loss, and raise $e$ to the loss to get the perplexity. $\log$ is the natural log throughout.
+    **In plain words:** a sentence's probability, log-probability, average loss, and perplexity are four views of the exact same list of next-token probabilities. Taking logs turns the chain-rule product into a sum, negating and averaging gives the cross-entropy loss, and raising $e$ to that loss converts it back into an effective number of choices.
 
-    **Say it:** $\log p_\theta(x_t \mid x_{<t})$ is "log p theta of x t given x before t". $e^{L}$ is "e to the L".
+    **Starting point:**
 
-    **Step by step**, one row per token; every probability is a power of $\frac{1}{2}$, and $\log 2 \approx 0.693$:
+    - By the autoregressive factorisation, $p_\theta(x_1, \dots, x_n) = \prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$ (read *"p theta of $x_t$ given $x$ before $t$"*). Taking the natural logarithm ($\log$) turns that product into a sum: $\log p_\theta(x_1, \dots, x_n) = \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$.
+    - Each probability here is a negative power of $2$ ($0.25 = 2^{-2}$, $0.125 = 2^{-3}$, $0.5 = 2^{-1}$), so $\log(2^{-k}) = -k \log 2$, with $\log 2 \approx 0.693$ (rounded to three decimals).
+
+    **Per-token breakdown:**
 
     | $t$ | Context $x_{<t}$ | Token $x_t$ | $p_\theta(x_t \mid x_{<t})$ | $\log p_\theta(x_t \mid x_{<t})$ |
     | --- | --- | --- | --- | --- |
-    | 1 | (start of text) | `The` | $0.25$ | $-2 \log 2 \approx -1.386$ |
-    | 2 | The | ` cat` | $0.125$ | $-3 \log 2 \approx -2.079$ |
-    | 3 | The cat | ` sat` | $0.25$ | $-2 \log 2 \approx -1.386$ |
-    | 4 | The cat sat | `.` | $0.5$ | $-1 \log 2 \approx -0.693$ |
+    | 1 | (start of text) | `The` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+    | 2 | `The` | ` cat` | $0.125 = 2^{-3}$ | $-3 \log 2 \approx -2.079$ |
+    | 3 | `The cat` | ` sat` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+    | 4 | `The cat sat` | `.` | $0.5 = 2^{-1}$ | $-1 \log 2 \approx -0.693$ |
 
-    1. Probability of the sentence: $0.25 \cdot 0.125 \cdot 0.25 \cdot 0.5 = \frac{1}{256} \approx 0.0039$.
-    2. Log-probability: $-(2 + 3 + 2 + 1) \log 2 = -8 \log 2 \approx -5.545$.
-    3. Loss, the average surprise: $L = \frac{8 \log 2}{4} = 2 \log 2 \approx 1.386$ nats per token.
-    4. Perplexity: $e^{L} = e^{2 \log 2} = 2^2 = 4$.
+    **Step by step:**
 
-    Check: $256 = 4^4$, so the model did as well as choosing among 4 equally likely tokens at every step.
+    1. **Sum the log-probabilities for the whole sentence.** Because the log of a product equals the sum of the logs, add the four entries:\
+       $\log p_\theta(\text{The cat sat.}) = -(2 + 3 + 2 + 1)\log 2 = -8 \log 2 \approx -5.545 \approx -5.55$ (rounded)
+    2. **Negate and divide by $n = 4$ to get the average loss per token.** Cross-entropy loss averages the per-token surprises $-\log p_t$ across the $4$ tokens:\
+       $L = \dfrac{-(-8 \log 2)}{4} = 2 \log 2 \approx 1.386 \approx 1.39$ nats per token (rounded)
+    3. **Exponentiate the loss to get the perplexity.** Raising $e$ to $L$ undoes the natural log; rewriting $e^{2 \log 2} = (e^{\log 2})^{2} = 2^{2}$ gives an exact whole number:\
+       $\mathrm{PPL} = e^{L} = e^{2 \log 2} = 2^{2} = 4$
 
-    **Why it matters:** the loss is what training minimises; perplexity is what papers often report. Both come from the same column of log-probabilities.
+    **Check:** multiplying the raw probabilities gives $0.25 \cdot 0.125 \cdot 0.25 \cdot 0.5 = \frac{1}{256} \approx 0.0039$ (rounded). Because $\frac{1}{256} = \left(\frac{1}{4}\right)^{4}$, the model assigned the exact same overall probability as if it had put $p = \frac{1}{4}$ (choosing evenly among $4$ tokens) at every single position.
 
-    > 🔙 **Refresher:** the surprise of an outcome with probability $p$ is $-\log p$, and the log of a product is the sum of the logs.
+    **Why it matters:** training minimises the loss $L$, while papers often report perplexity $e^{L}$—both come straight from the same column of per-token log-probabilities.

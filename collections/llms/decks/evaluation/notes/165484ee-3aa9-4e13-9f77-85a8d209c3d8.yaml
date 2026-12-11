@@ -5,9 +5,15 @@ content:
     An app asks an LLM to return a JSON object with the fields `name` and `date`. Before paying for an LLM judge, what kind of check should grade this?
   back: 'A plain program: parse the JSON and check the fields'
   explanation: |-
-    **In plain words:** whatever can be checked by code should be. Code is exact, free, fast and never in a mood. Save judges, human or LLM, for what code cannot decide, such as tone or whether an explanation is clear.
+    **In plain words:** never spend money—or add measurement noise—asking a probabilistic LLM judge to check something deterministic code can verify with $100\,\%$ certainty. A JSON parser and schema check are exact, instant, free, and bias-free; save LLM and human judges for subjective qualities that code cannot decide.
 
-    **Step by step**, sorting checks for a booking assistant:
+    **Why code comes first (the grading hierarchy):**
+
+    - **Plain code is exact and reproducible:** parsing JSON and verifying that `name` and `date` exist with valid types gives the exact same true/false verdict every run, with zero API cost and zero position or verbosity bias.
+    - **LLM judges cover rubric-based judgment:** once code checks pass, an LLM judge with clear criteria can evaluate open-ended qualities such as tone or clarity.
+    - **Human experts cover high-stakes ambiguity:** unusual domain edge cases where both code and LLM judges can fail still call for human review.
+
+    **Putting it together** (assigning each requirement of a booking assistant to the right grader):
 
     | Requirement | Checked by |
     | --- | --- |
@@ -18,8 +24,8 @@ content:
     | reply is polite and clear | LLM judge with a rubric |
     | advice is correct for an unusual case | a person who knows the domain |
 
-    **Why it matters:** an LLM judge is itself a model that can be wrong, biased or inconsistent. Every requirement moved to code removes that noise from the measurement.
+    **Why it matters:** an LLM judge is itself a fallible model with its own error rate, cost, and latency. Every requirement moved into plain code strips noise out of your evaluation and lets tests run on every single change.
 
-    **Watch out:** a check that passes is only as good as what it checks. Valid JSON with the wrong date is still wrong; a string search for "sorry" is not a test of empathy.
+    **Watch out:** a passing code check verifies only what it explicitly tests. Valid JSON with the wrong `date` is still a wrong answer, and checking whether a reply contains `"sorry"` does not test genuine empathy.
 
-    **Where you'll meet it again:** the verifiable rewards of *Instruction tuning and alignment* use the same idea for training: a program, not a judge, decides.
+    **Where it connects:** *verifiable rewards* in *Instruction tuning and alignment* apply the exact same principle to training—using deterministic programs (unit tests or format checkers) instead of a learned judge whenever correctness can be checked by code.

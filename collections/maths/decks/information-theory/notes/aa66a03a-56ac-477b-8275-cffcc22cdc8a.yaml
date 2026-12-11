@@ -4,27 +4,34 @@ content:
   front: 'When is the KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$ equal to zero?'
   back: 'Only when $q = p$'
   explanation: |-
-    **In plain words:** KL divergence is the extra average surprise caused by believing $q$ when the
-    truth is $p$. It is never negative, because no wrong belief beats the truth on average, and
-    any mismatch at all costs something.
+    **In plain words:** $D_{\mathrm{KL}}(p \,\|\, q)$—**the KL divergence of $q$ from $p$**—measures the extra average surprise from using model $q$ when the true distribution is $p$ (which provides the weights). Because no wrong belief can beat the true odds on average, KL divergence is always $\ge 0$, and every mismatch adds a strictly positive penalty.
 
-    **Say it:** $D_{\mathrm{KL}}(p \,\|\, q)$ is "KL of p and q", "the KL divergence from q to p".
-    $D_{\mathrm{KL}} \ge 0$ is "KL is at least zero".
+    **Starting point:**
 
-    **Step by step**, with $p = (0.5, 0.5)$ and $D_{\mathrm{KL}} = \sum_x p(x) \ln \frac{p(x)}{q(x)}$,
-    in nats rounded to two decimals:
+    - **KL divergence of $q$ from $p$:** $D_{\mathrm{KL}}(p \,\|\, q) = \sum_x p(x) \ln \dfrac{p(x)}{q(x)}$, where outcomes with $p(x) = 0$ contribute $0$ (by convention $0 \ln 0 = 0$).
+    - **A key logarithm bound:** for every positive number $u > 0$, $\ln u \le u - 1$, with equality *only* when $u = 1$. (This is the same fact as $e^t \ge 1 + t$ with $u = e^t$: for instance, $\ln 2 \approx 0.693 < 2 - 1 = 1$, and $\ln 0.5 \approx -0.693 < 0.5 - 1 = -0.5$.)
 
-    | Model $q$ | $D_{\mathrm{KL}}(p \,\|\, q)$ |
+    **Step by step:**
+
+    1. **Check that matching distributions ($q = p$) give $0$.** When $q(x) = p(x)$ for every outcome, every ratio is $1$, and since $\ln 1 = 0$, every term vanishes:\
+       $D_{\mathrm{KL}}(p \,\|\, p) = \sum_x p(x) \ln 1 = 0$
+    2. **Flip the sign to prove $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$ (Gibbs' inequality).** If $q(x) = 0$ anywhere $p(x) > 0$, the divergence is already $+\infty$ (strictly positive); otherwise every $q(x) > 0$ where $p(x) > 0$, so $-\ln \frac{a}{b} = \ln \frac{b}{a}$ gives:\
+       $-D_{\mathrm{KL}}(p \,\|\, q) = \sum_{p(x) > 0} p(x) \ln \dfrac{q(x)}{p(x)}$
+    3. **Apply $\ln u \le u - 1$ to each ratio $u = \frac{q(x)}{p(x)}$.** Because every weight $p(x) > 0$, multiplying both sides by $p(x)$ preserves the $\le$ direction, and $p(x)$ cancels in $p(x) \cdot \frac{q(x)}{p(x)} = q(x)$:\
+       $-D_{\mathrm{KL}}(p \,\|\, q) \le \sum_{p(x) > 0} p(x) \left(\dfrac{q(x)}{p(x)} - 1\right) = \sum_{p(x) > 0} q(x) - \sum_{p(x) > 0} p(x)$
+    4. **Use the fact that probabilities sum to $1$, then flip the sign back.** The second sum equals $1$, and summing $q(x)$ over just the outcomes where $p(x) > 0$ gives at most $1$, so $-D_{\mathrm{KL}}(p \,\|\, q) \le 1 - 1 = 0$. Multiplying both sides by $-1$ reverses $\le$ to $\ge$:\
+       $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$
+    5. **Check when equality ($0$) can hold.** Reaching $0$ requires *every* $\ln u \le u - 1$ step to be an exact equality, forcing $\frac{q(x)}{p(x)} = 1$—so $q(x) = p(x)$ wherever $p(x) > 0$. Because those probabilities already sum to $1$, $q$ has zero probability left for outcomes where $p(x) = 0$, forcing $q(x) = 0$ there too. Hence $q = p$ everywhere.
+
+    **Putting it together:** for a fair coin $p = (0.5, 0.5)$, as $q$ drifts further from $p$, the KL divergence of $q$ from $p$ climbs steadily (in nats, rounded to two decimals):
+
+    | Model $q$ | KL of $q$ from $p$ (nats) |
     | --- | --- |
-    | $(0.5, 0.5)$ | $0$: every ratio is 1, and $\ln 1 = 0$ |
+    | $(0.5, 0.5)$ | $0$ (every ratio is $1$, and $\ln 1 = 0$) |
     | $(0.6, 0.4)$ | $0.02$ |
     | $(0.8, 0.2)$ | $0.22$ |
     | $(0.99, 0.01)$ | $1.61$ |
 
-    The further $q$ drifts from $p$, the larger the divergence.
+    **Watch out:** individual terms in the sum *can* be negative—for example, with $p = (0.5, 0.5)$ and $q = (0.8, 0.2)$, the heads term is $0.5 \ln \frac{0.5}{0.8} \approx -0.235$—because $q$ guessed higher than $p$ on that one outcome. Only the full sum is guaranteed to be $\ge 0$.
 
-    **Watch out:** single terms of the sum can be negative ($0.5 \ln \frac{0.5}{0.8} \approx -0.24$).
-    Only the total is guaranteed to be $\ge 0$. This guarantee is called *Gibbs' inequality*.
-
-    **Where you'll meet it again:** a model that fits its data perfectly has zero KL divergence to
-    it. Training pushes towards that, and never gets below it.
+    **Where you'll meet it again:** because $D_{\mathrm{KL}}(p \,\|\, q)$ hits its floor of $0$ only when $q = p$, minimising it during training pushes a model toward the exact data distribution and never overshoots below $0$.

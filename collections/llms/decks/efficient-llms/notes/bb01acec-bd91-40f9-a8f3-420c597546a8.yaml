@@ -4,26 +4,32 @@ content:
   front: 'Quantize the weights $(0.5, -1.27, 0.03, 1.0)$ to 8-bit integers with one *absmax* scale: scale $= \max \lvert w \rvert / 127$. What integers are stored?'
   back: '$(50, -127, 3, 100)$, with scale $0.01$'
   explanation: |-
-    **In plain words:** choose the scale so that the largest weight lands exactly on the largest integer, 127. Every weight is divided by the scale and rounded to the nearest integer between $-127$ and $127$.
+    **In plain words:** symmetric *absmax* quantization stretches the group's largest-magnitude weight exactly onto the top integer code $127$ (or $-127$) so that every weight in the group lands safely inside $[-127, 127]$. Dividing each weight by that shared step size $s$ and rounding yields the stored integers.
 
-    **Say it:** $q_i = \mathrm{round}(w_i / s)$ is "q i equals w i over s, rounded". $\max \lvert w \rvert$ is "the largest absolute value of w".
+    **Starting point:**
 
-    **Reading the formula:**
-
-    - $w_i$: an original weight.
-    - $s = \max \lvert w \rvert / 127$: the scale, one number for the whole group.
-    - $q_i$: the stored 8-bit integer; $q_i \cdot s$ gives the weight back, approximately.
+    - **Why $127$ for signed `int8`:** an $8$-bit signed integer spans $-128$ to $+127$ ($256$ values total). *Symmetric* quantization maps real $0$ exactly to integer $0$ and uses the balanced interval $[-127, +127]$ so positive and negative weights have identical reach without storing a separate offset (*zero-point*).
+    - **Quantize and dequantize rules:** for a group of weights $w_i$, set the shared scale $s = \max \lvert w \rvert / 127$ ("the largest absolute weight divided by $127$"), store $q_i = \mathrm{round}(w_i / s)$, and reconstruct each approximate weight as $\hat{w}_i = q_i \cdot s$.
 
     **Step by step:**
 
-    | Weight $w_i$ | $w_i / s$ | Stored $q_i$ | Back: $q_i \cdot s$ |
+    1. **Find the largest absolute weight in the group.** Taking absolute values drops minus signs so the scale covers the farthest weight in either direction:\
+       $\max \lvert w \rvert = \max(0.5,\, 1.27,\, 0.03,\, 1.0) = 1.27$
+    2. **Divide by $127$ to compute the shared scale $s$.** This step size puts $-1.27$ right at the boundary integer $-127$:\
+       $s = \dfrac{1.27}{127} = 0.01$
+    3. **Divide each weight by $s = 0.01$ and round to the nearest integer.** Dividing by $0.01$ is the same as multiplying by $100$:\
+       $q_1 = \mathrm{round}(0.5 / 0.01) = 50, \quad q_2 = \mathrm{round}(-1.27 / 0.01) = -127, \quad q_3 = \mathrm{round}(0.03 / 0.01) = 3, \quad q_4 = \mathrm{round}(1.0 / 0.01) = 100$
+    4. **Check reconstruction error.** Multiplying each stored integer back by $s = 0.01$ recovers $(0.50, -1.27, 0.03, 1.00)$ exactly here because every input happened to be an exact multiple of $0.01$; for general weights, rounding shifts $w_i / s$ by at most $0.5$, so the reconstruction error $\lvert w_i - q_i \cdot s \rvert$ is at most half a step, $s / 2 = 0.005$.
+
+    **Putting it together:**
+
+    | Original weight $w_i$ | Scaled $w_i / 0.01$ | Stored `int8` $q_i$ | Reconstructed $q_i \cdot 0.01$ |
     | --- | --- | --- | --- |
     | $0.5$ | $50$ | $50$ | $0.50$ |
     | $-1.27$ | $-127$ | $-127$ | $-1.27$ |
     | $0.03$ | $3$ | $3$ | $0.03$ |
     | $1.0$ | $100$ | $100$ | $1.00$ |
 
-    1. $\max \lvert w \rvert = 1.27$, so $s = 1.27 / 127 = 0.01$.
-    2. These weights happen to be multiples of $0.01$, so nothing is lost. Usually each one is off by up to half a step, $0.005$.
+    **Why it exists:** symmetric absmax quantization keeps overhead minimal—one scale factor per group of weights—and makes dequantization a single multiplication $q_i \cdot s$ with no offset subtraction.
 
-    **Why it exists:** one scale per group of weights is all the extra storage it needs, and turning integers back into weights is a single multiplication.
+    **Watch out:** two limitations motivate fancier quantizers. First, because one scale stretches to fit $\max \lvert w \rvert$, a single huge *outlier* makes $s$ much larger and crushes small weights in the same group toward $0$. Second, if values are heavily lopsided (such as post-ReLU activations that are all $\ge 0$), symmetric quantization wastes half its integer codes on unused negative numbers, so *asymmetric* (zero-point) quantization adds an integer offset $z$ to map the actual $[\min w, \max w]$ onto all $256$ levels.

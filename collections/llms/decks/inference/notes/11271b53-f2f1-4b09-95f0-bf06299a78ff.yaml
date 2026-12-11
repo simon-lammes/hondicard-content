@@ -5,26 +5,30 @@ content:
     After *The cat sat on the*, a model gives *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With *top-k* sampling and $k = 2$, with which probabilities is the next token drawn?
   back: '*mat* $\approx 0.71$, *floor* $\approx 0.29$, all others $0$'
   explanation: |-
-    **In plain words:** top-k keeps only the $k$ most likely tokens, throws the rest away, and rescales the survivors so that they add up to 1 again. Then it draws as usual.
+    **In plain words:** top-k sampling keeps only the $k$ highest-probability tokens, zeroes out every token below them, and rescales the survivors so their probabilities add up to $1$ again before drawing.
 
-    **Say it:** "top-k" is "top kay"; $\frac{0.50}{0.70}$ is "zero point five over zero point seven".
+    **Starting point:**
 
-    **Step by step**, tokens sorted from most to least likely (rounded to two decimals):
+    - **Renormalising a trimmed distribution:** a valid probability distribution must sum to $1$. After dropping tokens, the survivors sum to less than $1$; dividing every survivor by their subtotal restores a total of $1$ while preserving the exact relative odds between every pair of kept tokens.
+
+    **Step by step:**
+
+    1. **Rank the tokens and keep only the top $k = 2$.** Sorting from highest to lowest probability gives *mat* ($0.50$) and *floor* ($0.20$) as the top $2$. The remaining tokens (*sofa*, *roof*, *moon*) are dropped and assigned probability $0$.
+    2. **Sum the surviving probabilities.** Adding the kept tokens gives the probability mass that survived the cutoff:\
+       $0.50 + 0.20 = 0.70$
+    3. **Divide each survivor by $0.70$ to renormalise.** Rescaling brings the total back to $1$ while keeping *mat* $2.5$ times as likely as *floor* ($0.50 / 0.20 = 2.5$):\
+       $P_{\text{new}}(\text{mat}) = \dfrac{0.50}{0.70} \approx 0.71, \qquad P_{\text{new}}(\text{floor}) = \dfrac{0.20}{0.70} \approx 0.29$ (rounded to two decimals)
+
+    **Putting it together** (tokens sorted most to least likely, rounded to two decimals):
 
     | Rank | Token | Probability | Kept? | Running sum of kept | Renormalised |
     | --- | --- | --- | --- | --- | --- |
-    | 1 | *mat* | $0.50$ | yes | $0.50$ | $0.50 / 0.70 = 0.71$ |
-    | 2 | *floor* | $0.20$ | yes | $0.70$ | $0.20 / 0.70 = 0.29$ |
-    | 3 | *sofa* | $0.15$ | no | | $0$ |
-    | 4 | *roof* | $0.10$ | no | | $0$ |
-    | 5 | *moon* | $0.05$ | no | | $0$ |
+    | $1$ | *mat* | $0.50$ | yes | $0.50$ | $0.50 / 0.70 \approx 0.71$ |
+    | $2$ | *floor* | $0.20$ | yes | $0.70$ | $0.20 / 0.70 \approx 0.29$ |
+    | $3$ | *sofa* | $0.15$ | no | | $0$ |
+    | $4$ | *roof* | $0.10$ | no | | $0$ |
+    | $5$ | *moon* | $0.05$ | no | | $0$ |
 
-    1. Keep the top $k = 2$ tokens.
-    2. Their probabilities add up to $0.70$.
-    3. Divide each kept probability by $0.70$; the dropped ones become $0$.
+    **Why it exists:** over a long reply, sampling from the full vocabulary frequently lands in the long tail of unlikely tokens. Keeping only the top $k$ removes most nonsense while keeping natural variety among the leading candidates.
 
-    **Why it exists:** the long tail of unlikely tokens is drawn surprisingly often over a long answer. Cutting it off removes most nonsense while keeping some variety among the leaders.
-
-    **Watch out:** $k = 1$ is greedy decoding, and $k = \lvert V \rvert$, the whole vocabulary, is plain sampling. Everything in between trades safety against variety, with the same $k$ at every step.
-
-    > 🔙 **Refresher:** a distribution's probabilities must add up to 1, so after dropping some, the rest are divided by their sum.
+    **Watch out:** $k = 1$ collapses into greedy decoding, and $k = \lvert V \rvert$ (the full vocabulary size) is unrestricted sampling. Because $k$ is fixed, top-k always keeps the same number of tokens at every step—whether the model is nearly certain of one answer or split evenly across dozens.

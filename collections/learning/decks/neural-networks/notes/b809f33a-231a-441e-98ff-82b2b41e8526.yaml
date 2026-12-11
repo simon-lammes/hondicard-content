@@ -5,21 +5,31 @@ content:
     A network has hidden neurons $h_1 = \mathrm{ReLU}(x_1 + x_2)$ and $h_2 = \mathrm{ReLU}(x_1 + x_2 - 1)$, and output $\hat{y} = h_1 - 2h_2$. What does it output for the inputs $(0, 0)$, $(0, 1)$, $(1, 0)$ and $(1, 1)$?
   back: '$0, 1, 1, 0$'
   explanation: |-
-    **In plain words:** $h_1$ counts how many inputs are on. $h_2$ only wakes up when both are on. Subtracting $2h_2$ cancels the case "both on", which leaves exactly XOR: $1$ when one input is on, $0$ otherwise.
+    **In plain words:** $h_1$ counts how many inputs are switched on ($0$, $1$, or $2$), while $h_2$ stays silent until *both* inputs are on (giving $1$ only at $(1, 1)$). Subtracting $2h_2$ cancels the "both on" case ($2 - 2 = 0$), leaving **XOR** ($1$ when exactly one input is $1$, and $0$ otherwise).
 
-    **Say it:** $h_1 = \mathrm{ReLU}(x_1 + x_2)$ is "h one equals relu of x one plus x two". $\hat{y}$ is "y hat", the network's prediction.
+    **Starting point:**
 
-    **Step by step:**
+    - **ReLU** ("relu") is $\mathrm{ReLU}(z) = \max(0, z)$: negative inputs become $0$, and non-negative inputs pass unchanged.
+    - **$\hat{y}$** ("$y$ hat") stands for the network's output prediction.
 
-    | $(x_1, x_2)$ | $h_1$ | $h_2$ | $\hat{y} = h_1 - 2h_2$ |
+    **Step by step**, evaluating each input pair:
+
+    1. **At $(0, 0)$:** $x_1 + x_2 = 0$, so $h_1 = \mathrm{ReLU}(0) = 0$ and $h_2 = \mathrm{ReLU}(0 - 1) = \mathrm{ReLU}(-1) = 0$:\
+       $\hat{y} = 0 - 2(0) = 0$
+    2. **At $(0, 1)$ and $(1, 0)$:** both pairs have $x_1 + x_2 = 1$, so $h_1 = \mathrm{ReLU}(1) = 1$ while $h_2 = \mathrm{ReLU}(1 - 1) = \mathrm{ReLU}(0) = 0$:\
+       $\hat{y} = 1 - 2(0) = 1$
+    3. **At $(1, 1)$:** $x_1 + x_2 = 2$, so $h_1 = \mathrm{ReLU}(2) = 2$ and $h_2$ turns on with $h_2 = \mathrm{ReLU}(2 - 1) = \mathrm{ReLU}(1) = 1$:\
+       $\hat{y} = 2 - 2(1) = 0$
+
+    **Putting it together:**
+
+    | $(x_1, x_2)$ | $h_1 = \mathrm{ReLU}(x_1 + x_2)$ | $h_2 = \mathrm{ReLU}(x_1 + x_2 - 1)$ | $\hat{y} = h_1 - 2h_2$ |
     | --- | --- | --- | --- |
-    | $(0, 0)$ | $\mathrm{ReLU}(0) = 0$ | $\mathrm{ReLU}(-1) = 0$ | $0$ |
-    | $(0, 1)$ | $\mathrm{ReLU}(1) = 1$ | $\mathrm{ReLU}(0) = 0$ | $1$ |
-    | $(1, 0)$ | $\mathrm{ReLU}(1) = 1$ | $\mathrm{ReLU}(0) = 0$ | $1$ |
-    | $(1, 1)$ | $\mathrm{ReLU}(2) = 2$ | $\mathrm{ReLU}(1) = 1$ | $2 - 2 = 0$ |
+    | $(0, 0)$ | $0$ | $0$ | $0$ |
+    | $(0, 1)$ | $1$ | $0$ | $1$ |
+    | $(1, 0)$ | $1$ | $0$ | $1$ |
+    | $(1, 1)$ | $2$ | $1$ | $0$ |
 
-    **Why it matters:** no straight line separates XOR, so no linear model can learn it. The hidden layer builds two new features, and in terms of those features the answer is a simple weighted sum. Here the weights were picked by hand; training finds such weights by itself.
+    **Why it matters:** XOR places $(0, 0)$ and $(1, 1)$ in one class and $(0, 1)$, $(1, 0)$ in the other, which no single straight line can separate. The hidden layer transforms the four corners into two new features $(h_1, h_2)$—namely $(0, 0)$, $(1, 0)$, $(1, 0)$, and $(2, 1)$—and in that hidden space a single linear sum $h_1 - 2h_2$ solves XOR cleanly. Here the weights were chosen by hand; during training, gradient descent discovers such hidden features automatically.
 
-    **Watch out:** the ReLU in $h_2$ does the real work. Without it, $h_2 = x_1 + x_2 - 1$ and $\hat{y} = -(x_1 + x_2) + 2$, a flat, tilted plane that gives $2$, $1$, $1$, $0$.
-
-    > 🔙 **Refresher:** XOR puts $(0, 0)$ and $(1, 1)$ in one class and $(0, 1)$, $(1, 0)$ in the other; no single straight line separates them.
+    **Watch out:** the non-linear ReLU in $h_2$ does all the real work. Remove ReLU, and $h_1 - 2h_2 = (x_1 + x_2) - 2(x_1 + x_2 - 1) = 2 - x_1 - x_2$, a flat linear plane that outputs $2, 1, 1, 0$ instead of $0, 1, 1, 0$.

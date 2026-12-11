@@ -3,25 +3,27 @@ type: cloze
 content:
   text: 'As a model gets more flexible, its bias tends to {{c1::fall}} and its variance tends to {{c2::rise}}, so the validation error is often lowest {{c3::at a medium flexibility}}.'
   explanation: |-
-    **In plain words:** a rigid model cannot follow the pattern (bias); a very flexible one follows
-    the noise as well (variance). Turning up flexibility trades the first problem for the second,
-    and the best validation error usually sits somewhere between the two extremes.
+    **In plain words:** a rigid model cannot bend enough to follow the real pattern (high bias), while a very flexible model bends to the random noise in its training sample too (high variance). Turning up flexibility trades the first error for the second, so validation error is usually smallest somewhere in between.
 
-    **Step by step**, fitting curves to noisy points:
+    **Starting point:**
 
-    | Flexibility | Bias | Variance | Typical failure |
+    - **Bias** is systematic error: how far a model's *average* prediction (across different random training sets it could have been given) misses the truth.
+    - **Variance** is sensitivity to the sample: how widely a model's predictions *scatter* when you swap in a different random training set.
+
+    **How each piece moves with flexibility:**
+
+    - **Bias tends to `fall`:** giving a model more flexibility (more parameters or richer curves) lets it match more complex shapes, reducing the systematic gap between its average prediction and the true pattern.
+    - **Variance tends to `rise`:** that same extra freedom lets the model bend around accidental noise in whichever training set it received. Train it on a different sample with different noise and the fitted curve swings elsewhere, widening the scatter.
+    - **Validation error is often lowest `at a medium flexibility`:** error on new data combines bias and variance (plus unavoidable noise in the task). Too little flexibility leaves high bias (underfitting); too much triggers high variance (overfitting). A middle ground balances both, tracing a classic U-shaped validation-error curve.
+
+    **Putting it together** (fitting curves to noisy points):
+
+    | Flexibility | Bias | Variance | Typical outcome |
     | --- | --- | --- | --- |
     | low: a straight line | high | low | underfitting |
-    | medium: a gentle curve | moderate | moderate | often the best on new data |
+    | medium: a gentle curve | moderate | moderate | often lowest error on new data |
     | high: a curve through every point | low | high | overfitting |
 
-    **Why it matters:** it explains why "bigger model" is not automatically better, and why model
-    size is chosen on the validation set.
+    **Why it matters:** this trade-off explains why "a bigger model" is not automatically better, and why model size must be chosen using the validation set rather than the training set.
 
-    **Watch out:** this is an intuition, not a law. Very large neural networks often break the
-    simple U-shape: researchers have observed validation error falling *again* as models grow far
-    past the size where they fit their training data perfectly, which is called *double descent*.
-    Modern LLMs live in that regime, and why they generalise so well is still actively studied.
-
-    > 🔙 **Refresher:** bias is how far a model's average prediction is from the truth; variance is
-    > how much its predictions change with the training set it happened to get.
+    **Watch out:** this U-shape is a helpful intuition, not an unbreakable law. Researchers have observed that very large neural networks often display *double descent*—validation error rises near the threshold where the model barely fits every training example, then falls *again* as the model grows far larger. Modern LLMs operate in that over-parameterised regime, and why they generalise so well is still actively studied.

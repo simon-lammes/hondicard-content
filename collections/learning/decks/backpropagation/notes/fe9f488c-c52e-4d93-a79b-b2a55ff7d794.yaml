@@ -5,21 +5,30 @@ content:
   text: |-
     A layer computes $\mathbf{z} = W\mathbf{x}$ and receives the upstream gradient $\boldsymbol{\delta} = \frac{\partial L}{\partial \mathbf{z} }$. Backprop gives the weight gradient $\dfrac{\partial L}{\partial W} =$ {{c1::$\boldsymbol{\delta}\,\mathbf{x}^\top$}} and the input gradient $\dfrac{\partial L}{\partial \mathbf{x} } =$ {{c2::$W^\top \boldsymbol{\delta}$}}.
   explanation: |-
-    **In plain words:** these are the multiply-node and fan-out rules, for a whole layer at once. Each weight $W_{ij}$ multiplies input $x_j$ into output $z_i$, so its gradient is $\delta_i x_j$. Each input $x_j$ feeds every output $z_i$ through $W_{ij}$, so its gradient sums $W_{ij}\delta_i$ over $i$.
+    **In plain words:** these two matrix formulas are simply the scalar multiply-node and fan-out rules applied to an entire linear layer at once. Each weight $W_{ij}$ feeds only one output $z_i$ (giving an outer product $\boldsymbol{\delta}\,\mathbf{x}^\top$), while each input $x_j$ fans out to every output $z_i$ (summing down column $j$ of $W$—which is row $j$ of $W^\top$—giving $W^\top \boldsymbol{\delta}$).
 
-    **Say it:** $\boldsymbol{\delta}\,\mathbf{x}^\top$ is "delta x transpose"; $W^\top \boldsymbol{\delta}$ is "W transpose delta". $\boldsymbol{\delta}$ is the Greek letter *delta*.
+    **Starting point:**
 
-    **Step by step**, with $W = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$, $\mathbf{x} = (1, 2)$ and $\boldsymbol{\delta} = (3, -1)$:
+    - Let $W$ have shape $m \times d$ ($m$ output neurons, $d$ inputs), so $\mathbf{x}$ is a $d \times 1$ column vector and both $\mathbf{z} = W\mathbf{x}$ and the upstream gradient $\boldsymbol{\delta} = \frac{\partial L}{\partial \mathbf{z}}$ ("delta") are $m \times 1$ column vectors.
+    - Entry $i$ of $\mathbf{z} = W\mathbf{x}$ is the dot product of row $i$ of $W$ with $\mathbf{x}$: $z_i = \sum_{j=1}^{d} W_{ij} x_j$.
+    - Transposing $W$ to $W^\top$ swaps rows and columns, so entry $(j, i)$ of $W^\top$ is $W_{ij}$—meaning row $j$ of $W^\top$ is column $j$ of $W$.
+
+    **Step by step** (deriving both gaps entry by entry):
+
+    1. **Derive the weight gradient $\frac{\partial L}{\partial W}$ (first gap).** Weight $W_{ij}$ appears only in $z_i$, multiplied by $x_j$. By the multiply-node rule ($\frac{\partial z_i}{\partial W_{ij}} = x_j$), its gradient is $\delta_i x_j$. Collecting the grid of all products $\delta_i x_j$ into an $m \times d$ matrix gives the outer product $\boldsymbol{\delta}\,\mathbf{x}^\top$ ("delta $x$ transpose"), whose shape $(m \times 1)(1 \times d) = m \times d$ matches $W$:\
+       $\left(\dfrac{\partial L}{\partial W}\right)_{ij} = \delta_i x_j, \quad \text{so} \quad \dfrac{\partial L}{\partial W} = \boldsymbol{\delta}\,\mathbf{x}^\top$
+    2. **Derive the input gradient $\frac{\partial L}{\partial \mathbf{x}}$ (second gap).** Input $x_j$ fans out to every output $z_1, \dots, z_m$ with weights $W_{1j}, \dots, W_{mj}$ (column $j$ of $W$). Summing all $m$ branches gives $\sum_{i=1}^{m} W_{ij}\delta_i$. Because $W_{ij} = (W^\top)_{ji}$, this sum is the dot product of row $j$ of $W^\top$ with $\boldsymbol{\delta}$, giving $W^\top \boldsymbol{\delta}$ ("$W$ transpose delta"), whose shape $(d \times m)(m \times 1) = d \times 1$ matches $\mathbf{x}$:\
+       $\dfrac{\partial L}{\partial x_j} = \sum_{i=1}^{m} W_{ij}\delta_i = \sum_{i=1}^{m} (W^\top)_{ji}\delta_i, \quad \text{so} \quad \dfrac{\partial L}{\partial \mathbf{x}} = W^\top \boldsymbol{\delta}$
+
+    **Putting it together** (with $W = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$, $\mathbf{x} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}$, and $\boldsymbol{\delta} = \begin{pmatrix} 3 \\ -1 \end{pmatrix}$):
 
     | Gradient | Computation | Result |
     | --- | --- | --- |
-    | $\frac{\partial L}{\partial W}$, row 1 | $\delta_1 \cdot (x_1, x_2) = 3 \cdot (1, 2)$ | $(3, 6)$ |
-    | $\frac{\partial L}{\partial W}$, row 2 | $\delta_2 \cdot (x_1, x_2) = -1 \cdot (1, 2)$ | $(-1, -2)$ |
+    | $\frac{\partial L}{\partial W}$, row $1$ | $\delta_1 \mathbf{x}^\top = 3 \cdot (1, 2)$ | $(3, 6)$ |
+    | $\frac{\partial L}{\partial W}$, row $2$ | $\delta_2 \mathbf{x}^\top = -1 \cdot (1, 2)$ | $(-1, -2)$ |
     | $\frac{\partial L}{\partial x_1}$ | $W_{11}\delta_1 + W_{21}\delta_2 = 1 \cdot 3 + 2 \cdot (-1)$ | $1$ |
     | $\frac{\partial L}{\partial x_2}$ | $W_{12}\delta_1 + W_{22}\delta_2 = 0 \cdot 3 + 1 \cdot (-1)$ | $-1$ |
 
-    Shapes check out: $\boldsymbol{\delta}\,\mathbf{x}^\top$ is $(2 \times 1)(1 \times 2) = 2 \times 2$, the shape of $W$.
+    In matrix form, $\boldsymbol{\delta}\,\mathbf{x}^\top = \begin{pmatrix} 3 & 6 \\ -1 & -2 \end{pmatrix}$ (shape $2 \times 2$, matching $W$) and $W^\top \boldsymbol{\delta} = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 3 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\ -1 \end{pmatrix}$ (shape $2 \times 1$, matching $\mathbf{x}$).
 
-    **Why it matters:** the backward pass of a layer is two matrix products where the forward pass had one. That is one reason a backward pass costs about twice a forward pass.
-
-    > 🔙 **Refresher:** the transpose $W^\top$ swaps rows and columns, so column $j$ of $W$ becomes row $j$ of $W^\top$.
+    **Why it matters:** the forward pass of a linear layer computes **one** matrix product ($W\mathbf{x}$), while the backward pass computes **two** matrix products of the same cost (one for $\frac{\partial L}{\partial W}$, one for $\frac{\partial L}{\partial \mathbf{x}}$). That $2:1$ ratio is why a backward pass costs about twice as much compute as a forward pass, making one training step roughly $3\times$ forward compute ($6ND$ vs. $2ND$ FLOPs).

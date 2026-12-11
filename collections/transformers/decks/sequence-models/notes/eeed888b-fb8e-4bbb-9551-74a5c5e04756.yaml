@@ -4,22 +4,28 @@ content:
   front: Along an LSTM's cell state, the gradient is multiplied by the forget gate at each step. With forget gates of $0.99$, how much of it is left after 100 steps?
   back: '$\approx 0.37$'
   explanation: |-
-    **In plain words:** the cell's direct path back through time multiplies only by the forget gates, with no weight matrix and no tanh in between. The network can learn to hold its forget gates near 1, and then the gradient survives a long trip.
+    **In plain words:** along an LSTM's direct cell path, the gradient travels backward by multiplying only by the forget gate—never by a recurrent weight matrix $W_h$ and never by the shrinking slope of $\tanh$. Because the network can learn to hold a forget gate very close to $1$ (such as $0.99$), more than a third of the gradient still survives a $100$-step trip.
 
-    **Say it:** $0.99^{100}$ is "zero point nine nine to the hundredth".
+    **Starting point:**
 
-    **Step by step**, what is left of a gradient of 1 after $k$ steps (rounded):
+    - An LSTM updates its cell state coordinate by coordinate as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, where $\odot$ is elementwise multiplication and each entry of the forget gate $\mathbf{f}_t$ lies between $0$ and $1$.
 
-    | Steps $k$ | Plain RNN, factor $0.5$ | LSTM cell, forget gate $0.99$ |
+    **Step by step:**
+
+    1. **Read off the one-step local rate along the cell.** Focus on one coordinate $c_t = f_t c_{t-1} + i_t \tilde{c}_t$. Along the direct arrow from $c_{t-1}$ to $c_t$ (treating the gates and candidate as fixed for this direct path), the additive term $i_t \tilde{c}_t$ contributes derivative $0$ and $f_t c_{t-1}$ contributes slope $f_t$:\
+       $\dfrac{\partial c_t}{\partial c_{t-1}}\Big|_{\text{direct}} = f_t$
+    2. **Multiply across $100$ backward steps by the chain rule.** With $f_t = 0.99$ at every step, crossing $100$ steps multiplies the gradient by $0.99$ one hundred times:\
+       $0.99^{100} \approx 0.366 \approx 0.37$ (rounded)
+    3. **Compare with a plain RNN.** In a plain RNN, each step passes through $W_h$ and $\tanh$'s slope (at most $1$), so a typical per-step factor of $0.5$ collapses over $100$ steps to $0.5^{100} \approx 7.9 \times 10^{-31}$—practically zero.
+
+    **Gradient left after $k$ steps** (starting from $1$, rounded):
+
+    | Steps $k$ | Plain RNN (factor $0.5$) | LSTM cell (forget gate $0.99$) |
     | --- | --- | --- |
-    | 10 | $0.001$ | $0.90$ |
-    | 50 | $9 \cdot 10^{-16}$ | $0.61$ |
-    | 100 | $8 \cdot 10^{-31}$ | $0.37$ |
+    | $10$ | $\approx 0.00098$ | $\approx 0.90$ |
+    | $50$ | $\approx 8.9 \times 10^{-16}$ | $\approx 0.61$ |
+    | $100$ | $\approx 7.9 \times 10^{-31}$ | $\approx 0.37$ |
 
-    Why only the forget gate: in $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$, the rate at which $\mathbf{c}_t$ changes with $\mathbf{c}_{t-1}$ along this direct path is just $\mathbf{f}_t$, entry by entry.
+    **Why it matters:** holding forget gates close to $1$ lets gradients reach dozens or hundreds of tokens back, which is why LSTMs learn much longer-range patterns than plain RNNs and became the standard sequence architecture before transformers.
 
-    **Why it matters:** this is why LSTMs learn dependencies over far more steps than plain RNNs, and why they became the usual choice for text before transformers.
-
-    **Watch out:** it helps; it does not cure. Gradients also flow through the gates and the hidden state, where they can still shrink. And an LSTM still reads one token at a time, so it trains just as sequentially.
-
-    > 🔙 **Refresher:** $\odot$ multiplies two vectors entry by entry; $\mathbf{f}_t$ is the forget gate, between 0 and 1 in every entry.
+    **Watch out:** this direct path helps dramatically, but it does not eliminate every RNN limitation. Gradients also flow through the gates and hidden state (where they can still shrink or grow), and an LSTM still computes $\mathbf{c}_t$ and $\mathbf{h}_t$ strictly one token at a time, so training remains sequential.

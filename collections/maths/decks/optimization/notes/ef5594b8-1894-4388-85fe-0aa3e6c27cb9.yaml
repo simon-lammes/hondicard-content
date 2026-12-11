@@ -9,25 +9,29 @@ content:
     - Bias correction: $\hat{m}_t =$ {{c3::$\dfrac{m_t}{1 - \beta_1^t}$}}, and likewise $\hat{v}_t = \dfrac{v_t}{1 - \beta_2^t}$
     - Update: $\theta_t =$ {{c4::$\theta_{t-1} - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$}}
   explanation: |-
-    **In plain words:** Adam keeps two running averages per parameter: of the gradient (momentum)
-    and of the squared gradient (its typical size). It steps along the first, divided by the
-    square root of the second.
+    **In plain words:** for each parameter on its own, Adam keeps two decaying running averages—one of the gradient (momentum) and one of the *squared* gradient (its typical magnitude). It corrects both averages for starting at zero, then steps downhill along the smoothed gradient divided by the square root of the smoothed squared gradient.
 
-    **Say it:** $m_t$ "m t", $\hat{m}_t$ "m hat t", $\beta_1^t$ "beta one to the t". The update is
-    "theta t equals theta t minus one minus eta times m hat t over root v hat t plus epsilon".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **$g_t$:** this single parameter's partial derivative at step $t$ ($t = 1, 2, 3, \dots$).
+    - **$m_0 = 0$ and $v_0 = 0$:** both running averages start at zero before step $1$.
+    - **$\beta_1, \beta_2$ ("beta one", "beta two"):** decay rates between $0$ and $1$ controlling how slowly each average forgets past gradients (typical defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$).
+    - **$\eta$ ("eta"):** the learning rate (PyTorch default $0.001$); **$\epsilon$ ("epsilon"):** a tiny positive constant (default $10^{-8}$) that prevents dividing by zero.
 
-    - $g_t$: this parameter's gradient at step $t$; $g_t^2$ its square.
-    - $m_0 = v_0 = 0$: both averages start at zero.
-    - $\beta_1$, $\beta_2$ ("beta one", "beta two"): how slowly the averages forget; defaults $0.9$
-      and $0.999$.
-    - $1 - \beta^t$: the bias correction, which undoes the pull towards the zero start. It
-      approaches 1 as $t$ grows.
-    - $\epsilon$ ("epsilon"): a tiny number, by default $10^{-8}$, against dividing by zero.
-    - $\eta$: the learning rate, by default $0.001$ in PyTorch.
+    **Step by step** (why each of the four formulas takes its exact form):
 
-    **Why it exists:** dividing by $\sqrt{\hat{v}_t}$, the typical gradient size, gives every
-    parameter a step of about $\eta$, whatever the scale of its gradients.
+    1. **Smooth the gradient with a weighted average (gap 1).** Blending a fraction $\beta_1$ of the previous average $m_{t-1}$ with $(1 - \beta_1)$ of the new gradient $g_t$ creates an exponential moving average whose weights sum to $\beta_1 + (1 - \beta_1) = 1$:\
+       $m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t$\
+       This provides momentum: consistent gradient directions add up while noisy back-and-forth flips cancel.
+    2. **Smooth the *squared* gradient to track typical scale (gap 2).** Squaring $g_t$ removes its sign (so $+3$ and $-3$ both contribute $9$ instead of cancelling), giving a running average of how large this parameter's gradients have been:\
+       $v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2$\
+       Using $\beta_2 = 0.999$ keeps the scale estimate steadier over many steps than the direction estimate $m_t$.
+    3. **Undo the pull toward the zero start with bias correction (gap 3).** Because $m_0 = 0$, after $1$ step $m_1 = (1 - \beta_1)\,g_1$ puts only a $(1 - \beta_1)$ share of the weight on $g_1$ (just $0.1$ when $\beta_1 = 0.9$) and leaves $\beta_1$ on $0$. After $2$ steps, $m_2 = \beta_1(1 - \beta_1)\,g_1 + (1 - \beta_1)\,g_2$, whose real-gradient weights sum to $(1 - \beta_1)(\beta_1 + 1) = 1 - \beta_1^2$; in general, after $t$ steps the real-gradient weights sum to $1 - \beta_1^t$ (leaving $\beta_1^t$ on $m_0 = 0$). Dividing by $1 - \beta_1^t$ rescales the weights so they sum to $1$ again:\
+       $\hat{m}_t = \dfrac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \dfrac{v_t}{1 - \beta_2^t}$\
+       Here $\hat{m}_t$ ("$m$ hat $t$") and $\hat{v}_t$ ("$v$ hat $t$") are the corrected averages. As $t$ grows, $\beta_1^t$ and $\beta_2^t$ shrink toward $0$, so both denominators approach $1$ and the correction fades away naturally.
+    4. **Update the parameter by normalising with the root-mean-square gradient size (gap 4).** Because $\hat{v}_t$ averages *squared* gradients, taking $\sqrt{\hat{v}_t}$ returns to the same units as $\hat{m}_t$. Dividing $\hat{m}_t$ by $\sqrt{\hat{v}_t} + \epsilon$ removes the raw gradient scale (producing a ratio near $\pm 1$ for steady gradients), which $\eta$ scales into the actual downhill step:\
+       $\theta_t = \theta_{t-1} - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$
 
-    **Watch out:** $t$ in $\beta_1^t$ is a power, not an index.
+    **Check** (steady gradient $g_1 = g_2 = 2$, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$): at step $2$, $m_1 = 0.2$ and $m_2 = 0.9(0.2) + 0.1(2) = 0.38$; dividing by $1 - 0.9^2 = 0.19$ recovers $\hat{m}_2 = \frac{0.38}{0.19} = 2$ exactly. Likewise $\hat{v}_2 = 4$, so (ignoring $\epsilon$) the step size is $\eta \cdot \frac{2}{\sqrt{4}} = \eta$.
+
+    **Watch out:** in $1 - \beta_1^t$ and $1 - \beta_2^t$, $t$ is an *exponent* (raise $\beta_1$ to the power $t$), not an index—at step $t = 3$, $\beta_1^3 = 0.9^3 = 0.729$.

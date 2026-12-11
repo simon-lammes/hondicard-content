@@ -4,20 +4,27 @@ content:
   front: During pretraining, about how many times does a model see each token of its data?
   back: 'About once; a few high-quality sources a few times'
   explanation: |-
-    **In plain words:** there is so much text that a run usually ends before it has gone through all of it once. One pass over a dataset is an *epoch*, so most data gets less than one epoch. Small, valuable sources are the exception: they are repeated on purpose.
+    **In plain words:** unlike smaller machine-learning datasets that loop over the same examples dozens of times, a web-scale corpus is so vast that a pretraining run typically finishes after seeing most tokens once—or even less than once. Only small, high-signal sources (like Wikipedia) are repeated a few times on purpose.
 
-    **Step by step**, GPT-3's 300 billion training tokens, with the paper's rounded shares:
+    **Starting point:**
+
+    - **Epoch:** one full pass over a dataset. If a source stores $S$ unique tokens and the run trains on $T$ tokens drawn from it, that source gets $\dfrac{T}{S}$ epochs (under $1$ means some stored tokens are never visited).
+
+    **Step by step** (computing epochs for two sources in GPT-3's $300$-billion-token run, using the paper's rounded shares):
+
+    1. **Find how many training tokens come from each source.** Multiply the $300$-billion-token run length by each source's mixture share:\
+       $\text{Common Crawl: } 0.60 \cdot 300\text{ billion} = 180\text{ billion tokens}$\
+       $\text{Wikipedia: } 0.03 \cdot 300\text{ billion} = 9\text{ billion tokens}$
+    2. **Divide training tokens by stored tokens to get epochs.** Compare each source's training tokens against how many unique tokens sit on disk ($410$ billion for Common Crawl; $3$ billion for Wikipedia):\
+       $\text{Common Crawl epochs} = \dfrac{180}{410} \approx 0.44$ (rounded)\
+       $\text{Wikipedia epochs} = \dfrac{9}{3} = 3$
+    3. **See what single-pass training means for overfitting.** Recall that a batch's training loss is always measured *before* the gradient step updates the weights on that batch. When almost every batch brings unseen text ($\le 1$ epoch), the training loss behaves much like a held-out validation loss, so classic multi-epoch overfitting rarely occurs.
+
+    **Putting it together** (two contrasting sources in GPT-3's $300$-billion-token run):
 
     | Source | Tokens stored | Share | Tokens trained on | Epochs |
     | --- | --- | --- | --- | --- |
-    | Common Crawl | 410 billion | 60 % | 180 billion | about 0.44 |
-    | Wikipedia | 3 billion | 3 % | 9 billion | about 3 |
+    | Common Crawl | $410$ billion | $60\,\%$ | $180$ billion | about $0.44$ |
+    | Wikipedia | $3$ billion | $3\,\%$ | $9$ billion | about $3$ |
 
-    1. Common Crawl: $0.6 \cdot 300 = 180$ billion tokens, out of 410 billion stored: $180 / 410 \approx 0.44$ of an epoch.
-    2. Wikipedia: $0.03 \cdot 300 = 9$ billion tokens, out of 3 billion stored: about 3 passes.
-
-    **Why it matters:** with almost no repetition, overfitting is rarely the issue, and the training loss tracks the loss on held-out text closely.
-
-    **Where you'll meet it again:** *Scaling laws* asks what happens when good data runs short and must be repeated more.
-
-    > 🔙 **Refresher:** a batch's training loss is measured before the step that learns from it, so on unseen text it behaves like a held-out loss.
+    **Where you'll meet it again:** *Scaling laws* asks what happens as runs grow so large that fresh high-quality text runs short and models must repeat data across more epochs.

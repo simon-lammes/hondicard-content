@@ -14,20 +14,18 @@ content:
     - text: The output layer
       isCorrect: false
   explanation: |-
-    **In plain words:** a brain cell collects signals from other cells and fires when they add up to enough. An artificial neuron copies that outline: a weighted sum comes in, and the activation function turns it into an output that is small or zero when the sum is low.
+    **In plain words:** a biological brain cell collects signals from other cells and only "fires" once their combined strength crosses a threshold. An artificial neuron mirrors those two stages: a weighted sum plus bias tallies the incoming evidence, and then the **activation function** decides whether—and how strongly—the neuron sends an output signal onward.
 
-    **Say it:** $z = \mathbf{w} \cdot \mathbf{x} + b$ is "z equals w dot x plus b". $\mathrm{ReLU}(z)$ is "relu of z".
+    **Step by step**, for a neuron using $\mathrm{ReLU}$ ("relu") as its activation:
 
-    **Step by step**, a neuron with the activation ReLU:
-
-    1. Weighted sum plus bias: $z = \mathbf{w} \cdot \mathbf{x} + b$.
-    2. Activation: $\mathrm{ReLU}(z)$ passes $z$ on when it is positive and outputs $0$ otherwise.
-    3. So $z = 2$ gives $2$ ("fired"), and $z = -3$ gives $0$ ("silent").
-
-    **Where the analogy breaks:** real neurons send electrical spikes over time and are far more complicated. The resemblance is a loose inspiration; today's networks are designed for what trains well on computers, not to copy biology.
+    1. **Tally the incoming signals into a single score.** Multiply each input by its weight, add the products (the dot product $\mathbf{w} \cdot \mathbf{x}$), and add the bias $b$ to get the pre-activation $z$:\
+       $z = \mathbf{w} \cdot \mathbf{x} + b$
+    2. **Apply the activation function to make the firing decision.** Passing $z$ through $\mathrm{ReLU}(z) = \max(0, z)$ outputs $z$ when $z > 0$ ("fired") and outputs $0$ when $z \le 0$ ("silent"). For instance, $z = 2$ outputs $2$, whereas $z = -3$ outputs $0$.
 
     **Why the others are tempting:**
 
-    - The weights decide how much each input counts, but they only feed the sum. They never decide to stay silent.
-    - The bias moves the switch-on point: with $b = -1$, the weighted sum must exceed $1$ before ReLU lets anything through. It sets the threshold, but the activation does the switching.
-    - The output layer is a whole layer of neurons, not a part of one neuron.
+    - **The weights:** weights set how strongly each input pushes the score up or down (like synapse strengths), but they only feed into the linear sum $z$—they never apply an on/off cutoff.
+    - **The bias:** the bias shifts *where* the threshold sits—for example, with $b = -1$, the weighted sum $\mathbf{w} \cdot \mathbf{x}$ must exceed $1$ before $z > 0$—so it sets the switch-on point, while the activation function is what actually does the switching.
+    - **The output layer:** the output layer is an entire layer of neurons at the end of a network, not a part inside a single neuron.
+
+    **Where the analogy breaks:** real neurons fire discrete electrical spikes over time with intricate chemical dynamics. The biological picture is only a loose historical inspiration—modern architectures and activations are chosen for what trains fast and reliably on computers, not to mimic biology.

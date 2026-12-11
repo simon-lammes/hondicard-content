@@ -4,30 +4,34 @@ content:
   front: If a logistic regression outputs $p = \sigma(z)$, what is the score $z$ in terms of $p$?
   back: '$z = \log \dfrac{p}{1 - p}$'
   explanation: |-
-    **In plain words:** the score is the log of the *odds*, "how many times likelier yes is than
-    no". The *logit* function is this log of odds, and it lends its name to all raw scores.
+    **In plain words:** solving $p = \sigma(z)$ backwards for $z$ peels off the sigmoid one algebra step at a time. What comes out is the natural log of the *odds*—how many times more likely "yes" is than "no"—which is the *logit* function that gave raw classifier scores their name.
 
-    **Say it:** "z equals log of p over one minus p". $\log$ here is the natural log, $\ln$.
+    **Starting point:**
 
-    **Step by step**, undoing the sigmoid:
+    - **The sigmoid formula** is $p = \sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of $z$"), whose output always satisfies $0 < p < 1$.
+    - **Exponent and logarithm rules:** $e^{-z} = \dfrac{1}{e^z}$, and here $\log$ denotes the natural logarithm ($\ln$, base $e$), which undoes the exponential: $\log(e^z) = z$.
 
-    1. $p = \frac{1}{1 + e^{-z}}$, so $1 + e^{-z} = \frac{1}{p}$, and $e^{-z} = \frac{1 - p}{p}$.
-    2. Flip both sides: $e^{z} = \frac{p}{1 - p}$.
-    3. Take the log: $z = \log \frac{p}{1 - p}$.
+    **Step by step** (inverting $p = \dfrac{1}{1 + e^{-z}}$ to isolate $z$):
 
-    With numbers, rounded to two decimals:
+    1. **Take the reciprocal of both sides.** Because $0 < p < 1$, neither side is zero, so flipping both fractions is valid and brings $e^{-z}$ out of the denominator:\
+       $1 + e^{-z} = \dfrac{1}{p}$
+    2. **Subtract $1$ from both sides to isolate $e^{-z}$.** Rewriting $1$ as $\frac{p}{p}$ combines the right-hand side into a single fraction:\
+       $e^{-z} = \dfrac{1}{p} - 1 = \dfrac{1 - p}{p}$
+    3. **Flip both sides again to turn $e^{-z}$ into $e^z$.** Since $e^{-z} = \frac{1}{e^z}$ and $1 - p > 0$, taking reciprocals removes the minus sign in the exponent:\
+       $e^z = \dfrac{p}{1 - p}$
+    4. **Take the natural log of both sides.** Applying $\log$ undoes $e^z$ on the left:\
+       $z = \log \dfrac{p}{1 - p}$
 
-    | $p$ | Odds $\frac{p}{1 - p}$ | Logit $z$ |
+    **What the formula means:** $\frac{p}{1 - p}$ is the **odds** of "yes" versus "no"—for example, $p = 0.8$ gives odds $\frac{0.8}{0.2} = 4$ ("4 to 1 in favour"). Taking $\log$ turns multiplicative odds into an additive score: every $+1$ added to $z$ multiplies the odds by $e \approx 2.72$.
+
+    **Putting it together** (values rounded to two decimals):
+
+    | Probability $p$ | Odds $\dfrac{p}{1 - p}$ | Logit $z = \log \dfrac{p}{1 - p}$ |
     | --- | --- | --- |
     | $0.5$ | $1$ | $0$ |
     | $0.8$ | $4$ | $1.39$ |
     | $0.2$ | $0.25$ | $-1.39$ |
 
-    **Why it matters:** a score is not a probability, but it has a meaning: every $+1$ multiplies
-    the odds by $e \approx 2.7$. Equal and opposite odds, 4 to 1 and 1 to 4, get equal and opposite
-    logits.
+    Notice that mirror-image odds ($4$ to $1$ and $1$ to $4$) map to equal and opposite logits ($+1.39$ and $-1.39$), because $\log \frac{1}{a} = -\log a$.
 
-    **Where you'll meet it again:** with many classes, the gap between two logits is the log of
-    how many times likelier one class is than the other.
-
-    > 🔙 **Refresher:** $\log$ and $e^x$ undo each other, and $\log \frac{1}{a} = -\log a$.
+    **Where you'll meet it again:** with many classes in softmax, the gap $z_i - z_k$ between any two logits is the log of how many times more likely class $i$ is than class $k$.

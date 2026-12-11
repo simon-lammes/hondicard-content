@@ -5,26 +5,24 @@ content:
     The tokens *the*, *cat*, *sat* have the scaled scores $\begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$ (rounded). With a causal mask, what attention weights does *cat*, the second row, get?
   back: '$(0.20,\ 0.80,\ 0)$'
   explanation: |-
-    **In plain words:** a causal mask lets each token see only itself and earlier tokens. The scores of later tokens are replaced by $-\infty$ before the softmax, and $e^{-\infty} = 0$, so they get a weight of exactly 0. The remaining weights share out the whole 1 among themselves.
+    **In plain words:** a causal mask hides every future position ($j > i$) by setting its score to $-\infty$ ("minus infinity") before softmax. Because $e^{-\infty} = 0$, hidden positions get weight $0$, and softmax redistributes the full weight of $1$ across the visible positions.
 
-    **Say it:** $-\infty$ is "minus infinity"; $e^{-\infty} = 0$ is "e to the minus infinity is zero".
+    **Step by step** (computing *cat*'s row from the given scores, keeping three decimals in intermediate values before rounding the weights to two):
 
-    **Step by step**, the masked scores:
+    1. **Replace every future entry ($j > i$) with $-\infty$.** Token *cat* sits at position $2$, so position $3$ (*sat*) is in the future and becomes $-\infty$, turning *cat*'s row $(0, 1.41, 0.71)$ into:\
+       $(0,\; 1.41,\; -\infty)$
+    2. **Exponentiate every entry in *cat*'s masked row.** Remember $e^0 = 1$ and $e^{-\infty} = 0$:\
+       $e^{0} = 1.000, \quad e^{1.41} \approx 4.096, \quad e^{-\infty} = 0$
+    3. **Sum the exponentials and divide each entry by the row total.** The hidden entry adds $0$ to the sum $1.000 + 4.096 + 0 = 5.096$:\
+       $a_{\text{cat,the}} = \dfrac{1.000}{5.096} \approx 0.20, \quad a_{\text{cat,cat}} = \dfrac{4.096}{5.096} \approx 0.80, \quad a_{\text{cat,sat}} = \dfrac{0}{5.096} = 0$
+
+    *(Using the unrounded score $2/\sqrt{2} \approx 1.414$ gives $e^{1.414} \approx 4.113$ and the exact same two-decimal weights $(0.20, 0.80, 0)$.)*
+
+    **Putting it together** (the full masked score matrix and all three rows compared against unmasked attention, computed from unrounded $QK^\top / \sqrt{2}$ scores and rounded to two decimals):
 
     $$
     \begin{pmatrix} 0.71 & -\infty & -\infty \\ 0 & 1.41 & -\infty \\ 0.71 & 2.83 & 2.12 \end{pmatrix}
     $$
-
-    Row *cat*, computed unrounded, then rounded to two decimals:
-
-    | Looked at | Masked score | $e^{\text{score}}$ | Weight |
-    | --- | --- | --- | --- |
-    | *the* | $0$ | $1.00$ | $1.00 / 5.11 = 0.20$ |
-    | *cat* | $1.41$ | $4.11$ | $4.11 / 5.11 = 0.80$ |
-    | *sat* | $-\infty$ | $0$ | $0$ |
-    | total | | $5.11$ | $1.00$ |
-
-    All three rows, unmasked and masked:
 
     | Row | Without mask | With causal mask |
     | --- | --- | --- |
@@ -32,6 +30,6 @@ content:
     | *cat* | $(0.14, 0.58, 0.28)$ | $(0.20, 0.80, 0)$ |
     | *sat* | $(0.07, 0.62, 0.31)$ | $(0.07, 0.62, 0.31)$ |
 
-    *sat*'s row does not change: it is the last token, so nothing comes after it to hide.
+    Notice that *the* has only one visible score so it puts weight $1$ on itself, while *sat* is the last token so nothing comes after it to hide and its row stays unchanged.
 
-    **Why it exists:** in training, each position predicts the next token. Seeing later tokens would mean seeing the answer.
+    **Why it exists:** during language-model training, every position predicts the next token; zeroing out future weights guarantees no position can peek ahead at its own answer.

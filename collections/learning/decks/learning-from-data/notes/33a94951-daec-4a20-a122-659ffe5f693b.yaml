@@ -7,26 +7,26 @@ content:
     descent?
   back: '$1.8$'
   explanation: |-
-    **In plain words:** one step of training is: predict, measure the loss, ask the derivative
-    which way lowers it, move a little that way. Then repeat.
+    **In plain words:** one step of training runs a simple loop: predict with the current weight, measure the loss, use the derivative to see which direction lowers the loss, and nudge the weight a small step that way.
 
-    **Say it:** $\frac{\partial L}{\partial w}$ is "partial L by partial w", or "d L d w": how fast
-    the loss changes as $w$ moves. $\eta$ is "eta".
+    **Starting point:**
+
+    - **Gradient descent update:** to lower loss $L$, move $w$ opposite to its slope: $w \leftarrow w - \eta \frac{\partial L}{\partial w}$, where $\eta$ ("eta") is the learning rate (step size) and $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") measures how fast $L$ rises when $w$ increases.
+    - **Chain rule:** when a loss wraps an inner expression inside an outer function, $L = f(g(w))$, its derivative multiplies the outer derivative by the inner derivative: $f'(g(w)) \cdot g'(w)$.
 
     **Step by step:**
 
-    1. Predict: $\hat{y} = 1 \cdot 2 = 2$.
-    2. Loss: $(6 - 2)^2 = 16$.
-    3. Derivative: $L = (6 - 2w)^2$, and by the chain rule
-       $\frac{\partial L}{\partial w} = 2 (6 - 2w) \cdot (-2)$. At $w = 1$ that is
-       $2 \cdot 4 \cdot (-2) = -16$.
-    4. Step: $w \leftarrow 1 - 0.05 \cdot (-16) = 1 + 0.8 = 1.8$.
-    5. Check: now $\hat{y} = 1.8 \cdot 2 = 3.6$, and the loss is $(6 - 3.6)^2 = 5.76$, down from 16.
+    1. **Predict with the starting weight ($w = 1$, $x = 2$).** Substitute into the model $\hat{y} = wx$ (where $\hat{y}$, "y hat", is the prediction):\
+       $\hat{y} = 1 \cdot 2 = 2$
+    2. **Compute the current loss.** Plug the true answer $y = 6$ and prediction $\hat{y} = 2$ into squared error $L = (y - \hat{y})^2$:\
+       $L = (6 - 2)^2 = 16$
+    3. **Differentiate the loss with respect to $w$.** Writing $\hat{y} = 2w$ turns the loss into $L(w) = (6 - 2w)^2$. By the chain rule, the outer squaring $(\cdot)^2$ differentiates to $2(\cdot)$ and the inner expression $6 - 2w$ differentiates to $-2$:\
+       $\dfrac{\partial L}{\partial w} = 2(6 - 2w) \cdot (-2)$
+    4. **Evaluate the slope at $w = 1$.** Plugging $w = 1$ in tells us how steep the loss is right where we stand:\
+       $\dfrac{\partial L}{\partial w}\Big|_{w=1} = 2(6 - 2) \cdot (-2) = 2 \cdot 4 \cdot (-2) = -16$
+    5. **Take one downhill step.** Because the slope is negative ($-16$), raising $w$ reduces the loss; subtracting $\eta \frac{\partial L}{\partial w}$ turns the double minus into a positive step:\
+       $w \leftarrow 1 - 0.05 \cdot (-16) = 1 + 0.8 = 1.8$
 
-    The derivative is negative, which says "the loss falls as $w$ grows", so the step raises $w$.
+    **Check:** with the updated weight $w = 1.8$, the prediction moves to $\hat{y} = 1.8 \cdot 2 = 3.6$ (closer to $y = 6$), and the loss drops from $16$ to $(6 - 3.6)^2 = 5.76$.
 
-    **Why it matters:** this loop, run on millions of parameters at once with a gradient in place
-    of one derivative, is how every neural network is trained, LLMs included.
-
-    > 🔙 **Refresher:** the chain rule: the derivative of $f(g(w))$ is $f'(g(w)) \cdot g'(w)$.
-    > Here the outer function squares, the inner one is $6 - 2w$, whose derivative is $-2$.
+    **Why it matters:** this exact predict–measure–differentiate–update loop, applied simultaneously to millions or billions of parameters using a gradient vector in place of one derivative, is how every neural network is trained—LLMs included.

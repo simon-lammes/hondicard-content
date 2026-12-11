@@ -4,17 +4,18 @@ content:
   front: In an RNN encoder–decoder translator without attention, what does the encoder pass to the decoder?
   back: 'Its final hidden state, one fixed-size vector'
   explanation: |-
-    **In plain words:** two RNNs work in turn. The *encoder* reads the source sentence token by token. Its last hidden state, often called the *context vector*, is handed to the *decoder*, which starts from it and writes the translation one token at a time, like a language model.
+    **In plain words:** a basic RNN encoder–decoder runs two recurrent networks back to back. The *encoder* reads the entire source sentence and compresses it into its final hidden state—often called the *context vector*—and passes only that single fixed-size vector to the *decoder* as the starting memory for writing the translation.
 
-    **Step by step**, translating *Ich sehe den Hund* into *I see the dog*:
+    **Step by step:**
 
-    1. The encoder reads *Ich*, *sehe*, *den*, *Hund*, updating its hidden state after each word.
-    2. Its final state, $\mathbf{h}_4$ ("h four"), is the context vector.
-    3. The decoder starts from it and predicts *I*.
-    4. It feeds *I* back in and predicts *see*, then *the*, then *dog*, then an end-of-sentence token.
+    1. **Encode the whole source sentence.** Starting from an empty state $\mathbf{h}_0$, the encoder RNN reads the $n$ source tokens one by one, updating its hidden state at each step. Only its final state $\mathbf{h}_n$ is handed across as the *context vector*.
+    2. **Initialise the decoder from the context vector.** Instead of starting from zeros, the decoder RNN takes $\mathbf{h}_n$ as its initial hidden state—so every detail it ever receives about the source sentence must enter through that one vector.
+    3. **Generate the translation one token at a time.** At each output step, the decoder projects its current hidden state to vocabulary probabilities with a linear layer and softmax, emits the next target token, and feeds that token back in as its next input until it predicts a special end-of-sentence token.
 
-    **Why it exists:** it copes with different lengths and word orders on both sides, because the source is read completely before anything is written. A well-known version is described in *Sequence to Sequence Learning with Neural Networks* (Sutskever, Vinyals and Le, 2014).
+    **Putting it together** (translating *Ich sehe den Hund* into *I see the dog*): the encoder reads *Ich*, *sehe*, *den*, *Hund* and hands only $\mathbf{h}_4$ ("h four") to the decoder. Starting from $\mathbf{h}_4$, the decoder predicts *I*, feeds *I* back in to predict *see*, then *the*, then *dog*, and finally stops at the end-of-sentence token.
 
-    **Watch out:** everything the decoder ever learns about the source has to pass through that one vector. That is the bottleneck, and attention removes it.
+    **Why it exists:** separating reading from writing lets the source and target sentences have completely different lengths and word orders—a landmark architecture presented in *Sequence to Sequence Learning with Neural Networks* (Sutskever, Vinyals, and Le, 2014).
 
-    **Where you'll meet it again:** the decoder writing token after token, each time feeding its own last word back in, is exactly how a GPT generates text.
+    **Watch out:** squeezing an arbitrarily long source sentence through a single fixed-size vector creates the *information bottleneck*—as sentences grow longer, early details get crowded out, which directly motivated adding *attention*.
+
+    **Where you'll meet it again:** generating tokens one by one while feeding each emitted token back in as the next input is the exact same autoregressive loop a GPT uses to produce text.

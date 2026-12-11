@@ -14,20 +14,18 @@ content:
     - text: 'Its vocabulary cannot hold both *are* and *is*'
       isCorrect: false
   explanation: |-
-    **In plain words:** two causes work together. Going forward, the fact "plural subject" has to ride along in the hidden state while every later word writes over it. Going backward in training, the signal that would teach the network to carry it fades with each step.
+    **In plain words:** two problems compound against the plain RNN at the same time. Going forward, the fact "the subject is plural" has to survive every intermediate word rewriting the same fixed-size hidden state. Going backward during training, the gradient that would teach the network to preserve that fact shrinks exponentially with each step back.
 
     **Step by step:**
 
-    1. *keys* enters at step 2; the prediction is made from $\mathbf{h}_7$, after *cabinet*. Five rewrites lie in between, each $\mathbf{h}_t = \tanh(W_h\mathbf{h}_{t-1} + W_x\mathbf{x}_t + \mathbf{b})$.
-    2. Backward, five local rates of about $0.5$ multiply to $0.5^5 \approx 0.03$.
-    3. With thirty words in between, it would be $0.5^{30} \approx 10^{-9}$: the network barely learns that *keys* should decide the verb.
-
-    **Say it:** $0.5^{5}$ is "zero point five to the fifth".
+    1. **Count the forward rewrites between subject and verb.** *keys* enters at step $2$, while the model predicts *are* vs *is* from $\mathbf{h}_7$ after *cabinet*. Five steps sit in between, each pushing the whole state through $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, so *keys* must compete with *to*, *the*, *old*, *wooden*, and *cabinet* inside one fixed-size vector.
+    2. **Follow the gradient backward across those five steps.** By the chain rule, teaching the network that *keys* (rather than the nearby singular noun *cabinet*) decides the verb multiplies one local derivative per step—each combining $W_h$ with $\tanh$'s slope (at most $1$). If a typical step multiplies the signal by $0.5$, five steps shrink it to:\
+       $0.5^5 = 0.03125 \approx 0.03$ (rounded)
+    3. **See what happens as the gap widens.** Separate subject and verb by $30$ words instead of $5$, and the same $0.5$-per-step shrinkage leaves roughly one billionth of the learning signal—so gradient descent barely learns the long-range link and the model defaults to the nearest noun (*cabinet* → *is*):\
+       $0.5^{30} \approx 9.3 \times 10^{-10}$ (rounded)
 
     **Why the others are tempting:**
 
-    - "Only the last few words" describes an n-gram model. An RNN's state can in principle carry anything from any earlier step; the trouble is that in practice it rarely does.
-    - "Late positions get less training": there are no position-specific weights. The same weights serve every step.
-    - Vocabulary: both words are common. The model picks the wrong one; it does not lack it.
-
-    > 🔙 **Refresher:** the gradient back through $k$ steps is a product of $k$ local rates, one per step.
+    - **An RNN only sees the last few words, so *keys* is out of its view:** a hard fixed window describes an *n-gram* model, not an RNN. In principle an RNN's hidden state can preserve information from arbitrarily far back; in practice, repeated rewrites and vanishing gradients make it very hard to keep.
+    - **The weights used at late positions get less training than those at early positions:** an RNN has no position-specific weights—the exact same $W_h$, $W_x$, and $\mathbf{b}$ are reused at every step and receive gradients summed over all positions.
+    - **Its vocabulary cannot hold both *are* and *is*:** both words are among the most common tokens in English and sit in any language model's vocabulary; the model fails by giving *is* higher probability than *are*, not by lacking *are*.

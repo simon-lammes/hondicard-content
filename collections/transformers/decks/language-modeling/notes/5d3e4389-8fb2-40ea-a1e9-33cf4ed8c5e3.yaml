@@ -21,26 +21,34 @@ content:
     - text: Normal training, only one position less per text
       isCorrect: false
   explanation: |-
-    **In plain words:** without the shift, the answer at position $t$ is the token at position $t$, which the model is allowed to see. It only has to learn to copy its current input, which is easy, so the loss drops towards 0. It never learns to predict anything new.
+    **In plain words:** a causal language model at position $t$ is allowed to see input tokens $0$ through $t$ so it can predict token $t + 1$. When you forget to shift the targets, the label at position $t$ is token $t$ itself—which the model is already looking at—so it trivially learns to copy its latest input, driving the loss near $0$ while learning nothing about predicting future tokens.
 
-    **Say it:** $\log \lvert V \rvert$ is "log of the size of V", the natural log of the vocabulary size.
+    **Starting point:**
 
-    **Step by step**, with the ids $[5, 9, 2, 7]$:
+    - In a **causal** language model, position $t$ reads input tokens $0, 1, \dots, t$ (everything up to and including $t$, never future positions).
+    - `logits` holds raw vocabulary scores of shape `(batch, seq, V)` (where $\lvert V \rvert$, "the size of $V$", is the vocabulary size), and `F.cross_entropy` applies softmax to each row and averages $-\log p(\text{target})$ (with $\log$ the natural logarithm) across all flattened positions.
+    - Correct next-token training shifts by $1$: `inputs = ids[:, :-1]` and `targets = ids[:, 1:]`.
 
-    | Position | Model sees | Intended target | Buggy target |
+    **Step by step:**
+
+    1. **Compare what position $t$ sees against its unshifted target.** Passing `ids` as both inputs and targets asks position $t$—which already receives `ids[0], ..., ids[t]`—to predict `ids[t]`, the newest token right in front of it.
+    2. **Follow what minimising cross-entropy learns.** The easiest way to push $p(\text{target}) \to 1$ is simply to copy the current input token straight to the output. Copying earns $p \approx 1$ and loss $-\log 1 = 0$ almost immediately, with no need to learn grammar or facts.
+    3. **Trace what happens when you try to generate text.** Because the model only learned "repeat the last input token", giving it a prompt at inference causes it to echo the prompt's final token over and over instead of writing a continuation.
+
+    **Putting it together** (with `ids = [5, 9, 2, 7]`):
+
+    | Position $t$ | Model sees | Intended target (`ids[t + 1]`) | Buggy target (`ids[t]`) |
     | --- | --- | --- | --- |
-    | 0 | 5 | 9 | 5 |
-    | 1 | 5, 9 | 2 | 9 |
-    | 2 | 5, 9, 2 | 7 | 2 |
+    | 0 | `5` | `9` | `5` |
+    | 1 | `5, 9` | `2` | `9` |
+    | 2 | `5, 9, 2` | `7` | `2` |
 
-    1. Every buggy target is the newest token the model has seen.
-    2. Copying it earns a probability near 1, so a loss near 0.
-    3. Generating, it would just repeat the last token of the prompt.
-
-    **Watch out:** a training loss that falls suspiciously fast and far is a classic sign that the answer has leaked into the input.
+    Every buggy target already appears at the end of the "Model sees" column.
 
     **Why the others are tempting:**
 
-    - $\log \lvert V \rvert$ is the starting loss of an untrained model; here the answer is in plain sight, not hidden.
-    - Both tensors come from `ids`, so the shapes match and nothing complains. The bug is silent.
-    - "One position less" describes the *correct* shift, which loses only the last target of each text.
+    - **"The loss stays near $\log \lvert V \rvert$"** describes a model that can do no better than uniform guessing over all $\lvert V \rvert$ tokens (where $p = \frac{1}{\lvert V \rvert}$ gives loss $-\log \frac{1}{\lvert V \rvert} = \log \lvert V \rvert$). Here the answer is leaked into the input, not hidden.
+    - **"An error, because the targets must be one token shorter"** gets the shape requirement wrong. `F.cross_entropy` only checks that `logits.view(-1, V)` and `targets.view(-1)` have the *same* number of entries; both come from `ids`, so the shapes match and the bug runs without raising any error.
+    - **"Normal training, only one position less per text"** describes the *correct* shift (`ids[:, :-1]` and `ids[:, 1:]`), which genuinely loses $1$ position per text because the last token has nothing after it to predict.
+
+    **Watch out:** in real training runs, a loss that plunges suspiciously fast toward $0$ is a classic red flag for *target leakage*—the answer sneaking into the model's input.

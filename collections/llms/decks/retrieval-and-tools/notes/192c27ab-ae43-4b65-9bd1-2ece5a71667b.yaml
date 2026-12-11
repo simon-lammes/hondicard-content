@@ -4,23 +4,26 @@ content:
   front: How does an *embedding model* used for search differ from the token embedding table at the bottom of an LLM?
   back: 'It turns a whole text into one vector, and is trained so that texts that belong together get nearby vectors'
   explanation: |-
-    **In plain words:** the token table gives each *token* a fixed vector, learned only as a side effect of predicting the next token. A search embedding model reads a whole passage, with every word in context, and squeezes it into *one* vector. It is trained for exactly one job: a question and the passage that answers it should point the same way.
+    **In plain words:** an LLM's token embedding table is just a static dictionary giving each individual token ID one fixed vector, learned as a side effect of next-token prediction. A search embedding model is a full neural network that reads an entire query or passage *in context*, compresses it into *one* vector, and is explicitly trained so that questions and the passages answering them point in nearby directions.
 
-    **Step by step**, one common way to train it, on pairs such as (question, passage that answers it):
+    **Starting point:**
 
-    1. Embed the question and its passage, and also passages that do *not* answer it.
-    2. Raise the cosine similarity of the matching pair.
-    3. Lower it for the non-matching ones.
-    4. Repeat over millions of pairs. This is called *contrastive* training.
+    - **Token embedding table ($E$):** from *Embeddings* and *GPT end to end*, the input layer of an LLM is a matrix $E$ of shape $\lvert V \rvert \times d_{\text{model}}$ (vocabulary size by model width). Looking up a token ID returns one fixed row—identical regardless of surrounding words. Contextual meaning only appears later, inside the transformer's attention layers.
 
-    | | Token embedding table | Search embedding model |
+    **Why search needs a dedicated passage embedding model:**
+
+    1. **Whole-text context replaces isolated token lookups.** Words shift meaning with context (*river bank* vs. *bank account*), and word order changes meaning (*dog bites man* vs. *man bites dog*). A search embedding model runs the entire sequence through contextual layers (commonly a bidirectional transformer so every token attends to both left and right) and pools the resulting token vectors into one vector representing the whole text.
+    2. **The training objective targets search relevance, not next-token prediction.** A question (*How many days off do new hires get?*) and its answer (*New employees receive 25 vacation days per year.*) use different wording and grammatical roles. Instead of predicting the next token, search embedders use *contrastive training* directly on paired queries and passages.
+    3. **Contrastive training aligns matching pairs and separates non-matches.** On millions of training examples—each pairing a query with a passage that answers it alongside many passages that do *not*—gradient updates raise the cosine similarity of the matching pair and push down the cosine similarity of the non-matching pairs.
+
+    **Comparison:**
+
+    | | Token embedding table ($E$) | Search embedding model |
     | --- | --- | --- |
-    | input | one token id | a whole text |
-    | output | one fixed row per token | one vector per text, from context |
-    | trained for | helping next-token prediction | matching related texts |
+    | Input | one token ID | an entire query or passage |
+    | Output | one fixed row of $E$ | one context-aware vector for the whole text |
+    | Trained for | helping next-token prediction | giving high cosine similarity to matching texts |
 
-    **Why it matters:** retrieval only works if "close in vector space" means "relevant to the question". Training on that very goal is what makes the vectors fit for search.
+    **Why it matters:** vector search works only if "close in vector space" reliably means "relevant to this question." Training directly on that matching goal is what makes passage vectors usable for retrieval.
 
-    **Where you'll meet it again:** many such models are transformers that attend in both directions, like the encoder-only models mentioned in *GPT end to end*.
-
-    > 🔙 **Refresher:** a token's row in the embedding table is the same in every context; vectors inside the model are contextual.
+    **Where you'll meet it again:** many search embedding models are encoder-only transformers (attending in both directions without a causal mask), contrasting with the causal decoder-only architecture covered in *GPT end to end*.

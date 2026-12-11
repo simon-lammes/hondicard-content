@@ -5,12 +5,17 @@ content:
   front: Just before an LLM picks its next token, what does its last layer output?
   back: 'One score (logit) for every token in its vocabulary'
   explanation: |-
-    **In plain words:** an LLM does not output a word. Its last layer scores *every* token it
-    knows, and softmax then turns those scores into a probability for each. Picking the next token
-    happens after that.
+    **In plain words:** an LLM never directly emits a single word from its neural network layers. Instead, its final layer produces an unrestricted score (logit) for every possible next piece of text it knows, and two separate steps afterwards turn those scores into probabilities and pick one winner.
 
-    **Step by step**, after *The cat sat on the*, a few of its scores might look like this
-    (made-up numbers):
+    **Starting point:** a **token** is a word or word-piece from the model's fixed **vocabulary**—for example, GPT-2 knows a fixed list of $50{,}257$ tokens.
+
+    **How the end of an LLM chooses the next token:**
+
+    - **Score every token (the last layer).** Everything before the last layer compresses the text so far into one vector of numbers. The last layer takes a dot product of that vector with one learned row of weights per vocabulary token, outputting one raw logit for every token at once ($50{,}257$ logits per position in GPT-2).
+    - **Convert scores to probabilities (softmax).** Softmax turns that list of logits into positive probabilities that add up to $1$, giving a full probability distribution over the vocabulary.
+    - **Select one token (decoding).** Only after probabilities exist does a separate decoding rule choose the actual next token—either always picking the top-probability token or randomly drawing according to the probabilities.
+
+    **Putting it together** (illustrative scores after *The cat sat on the*):
 
     | Token | Logit |
     | --- | --- |
@@ -18,13 +23,8 @@ content:
     | *floor* | $5.3$ |
     | *roof* | $3.0$ |
     | *banana* | $-2.4$ |
-    | … | one logit for each of the other tokens |
+    | … | one logit for every other token in the vocabulary |
 
-    With a vocabulary of 50,257 tokens, as in GPT-2, that is 50,257 logits for every single
-    position.
+    **Why it matters:** seen this way, next-token prediction is a multi-class classification problem with one class per token, so everything this deck builds—logits, softmax, cross-entropy, and temperature—applies to LLMs directly.
 
-    **Why it matters:** seen this way, next-token prediction is a classification problem with one
-    class per token, and everything this deck teaches about classifiers applies to it directly.
-
-    **Where you'll meet it again:** the deck *Inference and sampling* shows the ways of choosing a
-    token from these probabilities: always the top one, or a random draw.
+    **Where you'll meet it again:** *Inference and sampling* covers the decoding strategies used in the final step.

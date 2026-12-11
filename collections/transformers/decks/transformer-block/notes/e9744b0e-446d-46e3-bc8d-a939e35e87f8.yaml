@@ -14,28 +14,39 @@ content:
     - text: '6,497,280'
       isCorrect: false
   explanation: |-
-    **In plain words:** go through the block part by part: each layer norm has a scale and a shift per entry, each linear layer has its weights and biases. GELU, softmax, the mask and the additions have no parameters.
+    **In plain words:** walk through every learnable component of the block—two layer norms, four attention linear projections, and two MLP linear layers—and add up their weights, biases, scales, and shifts. For any GPT-2-style block of width $d = d_{\text{model}}$, the pieces sum to $12 d^2 + 13 d$: $4 d^2$ attention weights, $8 d^2$ MLP weights, and $13 d$ 1D biases and layer-norm parameters.
 
-    **Say it:** $12 d_{\text{model}}^2 + 13 d_{\text{model}}$ is "twelve d model squared plus thirteen d model", the block's count as a formula.
+    **Starting point:**
 
-    **Step by step:**
+    - **Linear layer parameters:** mapping $d_{\text{in}} \to d_{\text{out}}$ with bias uses $d_{\text{in}} \cdot d_{\text{out}}$ weights plus $d_{\text{out}}$ biases ($d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ total).
+    - **Layer norm parameters:** over $d$ entries, learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$ take $2d$ parameters.
+    - **Zero-parameter operations:** attention dot products, scaling by $\sqrt{d_k}$, causal masking, softmax, GELU, and residual additions have $0$ learnable parameters.
+
+    **Step by step** (building $12 d^2 + 13 d$ and evaluating at $d = 768$):
+
+    1. **Count both layer norms ($\mathrm{LN}_1$ and $\mathrm{LN}_2$).** Each takes $2d$ parameters, giving $4d$ total:\
+       $2 \cdot (2 \cdot 768) = 4 \cdot 768 = 3{,}072$
+    2. **Count attention ($W_Q, W_K, W_V, W_O$ with biases).** Four $d \times d$ linear layers give $4 d^2 + 4 d$ parameters (splitting into $12$ heads does not change the count):\
+       $4 \cdot (768^2 + 768) = 4 \cdot 590{,}592 = 2{,}362{,}368$
+    3. **Count the MLP ($d \to 4d \to d$ with biases).** Layer $1$ ($4 d^2 + 4 d$) plus layer $2$ ($4 d^2 + d$) give $8 d^2 + 5 d$ parameters:\
+       $(768 \cdot 3{,}072 + 3{,}072) + (3{,}072 \cdot 768 + 768) = 2{,}362{,}368 + 2{,}360{,}064 = 4{,}722{,}432$
+    4. **Sum all three groups.** Weights total $4 d^2 + 8 d^2 = 12 d^2$ and biases plus norms total $4 d + 4 d + 5 d = 13 d$:\
+       $3{,}072 + 2{,}362{,}368 + 4{,}722{,}432 = 7{,}087{,}872$
+
+    **Putting it together** (part-by-part ledger for GPT-2 small):
 
     | Part | Calculation | Parameters |
     | --- | --- | --- |
-    | layer norm 1: $\boldsymbol{\gamma}$, $\boldsymbol{\beta}$ | $2 \cdot 768$ | $1{,}536$ |
-    | $W_Q$, $W_K$, $W_V$ and biases | $768 \cdot 2{,}304 + 2{,}304$ | $1{,}771{,}776$ |
+    | layer norm $1$ ($\boldsymbol{\gamma}, \boldsymbol{\beta}$) | $2 \cdot 768$ | $1{,}536$ |
+    | $W_Q, W_K, W_V$ and biases | $768 \cdot 2{,}304 + 2{,}304$ | $1{,}771{,}776$ |
     | $W_O$ and bias | $768 \cdot 768 + 768$ | $590{,}592$ |
-    | layer norm 2 | $2 \cdot 768$ | $1{,}536$ |
-    | MLP layer 1 | $768 \cdot 3{,}072 + 3{,}072$ | $2{,}362{,}368$ |
-    | MLP layer 2 | $3{,}072 \cdot 768 + 768$ | $2{,}360{,}064$ |
-    | **total** | | **$7{,}087{,}872$** |
-
-    The weights are $4 \cdot 768^2$ in attention and $8 \cdot 768^2$ in the MLP, $12 \cdot 768^2$ in all; biases and norms add $13 \cdot 768$.
+    | layer norm $2$ ($\boldsymbol{\gamma}, \boldsymbol{\beta}$) | $2 \cdot 768$ | $1{,}536$ |
+    | MLP layer $1$ ($768 \to 3{,}072$) | $768 \cdot 3{,}072 + 3{,}072$ | $2{,}362{,}368$ |
+    | MLP layer $2$ ($3{,}072 \to 768$) | $3{,}072 \cdot 768 + 768$ | $2{,}360{,}064$ |
+    | **total** | **$12 \cdot 768^2 + 13 \cdot 768$** | **$7{,}087{,}872$** |
 
     **Why the others are tempting:**
 
-    - $7{,}077{,}888 = 12 \cdot 768^2$ counts the weight matrices only, without biases and layer norms.
-    - $7{,}084{,}800$ forgets the two layer norms, easy to miss at $3{,}072$ parameters.
-    - $6{,}497{,}280$ forgets the output projection $W_O$, as if the heads' joined output went straight into the stream.
-
-    > 🔙 **Refresher:** a linear layer from $d_{\text{in}}$ to $d_{\text{out}}$ has $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters; layer norm over $d$ numbers has $2d$.
+    - **7,077,888:** this is $12 \cdot 768^2$—it counts only the 2D weight matrices and forgets all $13 \cdot 768 = 9{,}984$ biases and layer-norm parameters.
+    - **7,084,800:** this drops the two layer norms ($7{,}087{,}872 - 3{,}072 = 7{,}084{,}800$), an easy slip because layer norms hold far fewer parameters than linear layers and are often sketched lightly in diagrams.
+    - **6,497,280:** this forgets the output projection $W_O$ and its bias ($7{,}087{,}872 - 590{,}592 = 6{,}497{,}280$), as if the $12$ joined attention heads went straight into the residual stream without passing through $W_O$.

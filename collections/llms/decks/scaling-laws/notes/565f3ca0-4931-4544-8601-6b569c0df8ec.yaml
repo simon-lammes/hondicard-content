@@ -14,18 +14,20 @@ content:
     - text: The irreducible floor $E$ of the text has been lowered
       isCorrect: false
   explanation: |-
-    **In plain words:** a scaling law is a fitted curve for one way of training: one data pipeline, one architecture, one tokenizer. A better recipe shifts the whole curve down, and may change its slope. The *form*, a power law, tends to survive; the constants do not.
+    **In plain words:** a scaling law is an empirical curve fitted to *one* specific training recipe—one architecture, one data pipeline, and one tokenizer—not a universal limit on all possible models. A better recipe simply shifts the curve downward (and may change its slope), so it gets its own fitted constants while keeping the same power-law form.
 
-    **Say it:** $L(C) = E + a\,C^{-\alpha}$ is "L of C equals E plus a times C to the minus alpha".
+    **Starting point:**
+
+    - **Compute scaling law ($L(C) = E + a\,C^{-\alpha}$):** $E$ is the irreducible floor set by the held-out evaluation text and tokenizer, $a > 0$ sets the vertical height (efficiency) of the training recipe, and $\alpha > 0$ ("alpha") controls how steeply reducible loss falls with compute $C$.
 
     **Step by step:**
 
-    1. Old recipe: fitted $a$ and $\alpha$.
-    2. New recipe: a smaller $a$, perhaps a different $\alpha$, over the same range of $C$.
-    3. Both are still straight lines on a log-log plot of the reducible loss; the new one lies lower.
+    1. **Scope what the old scaling law claims.** Fitting $a_{\text{old}}$ and $\alpha_{\text{old}}$ forecasts held-out loss only for runs that keep the *same* architecture, data pipeline, and tokenizer while scaling $C$.
+    2. **See what better data and architecture change in $L(C) = E + a\,C^{-\alpha}$.** Cleaner training data and architectural improvements extract more learning from every FLOP, which lowers the efficiency constant ($a_{\text{new}} < a_{\text{old}}$) and can also alter the exponent $\alpha_{\text{new}}$.
+    3. **Compare the two curves on a log–log plot.** Plotting reducible loss $L - E$ against $C$ on log–log axes still yields a straight downward line for each recipe; the new recipe's line simply sits lower, reaching any target loss with less compute.
 
     **Why the others are tempting:**
 
-    - A law for one recipe makes no promise about another; nothing was disproved.
-    - Better data and architecture are known ways to gain at equal compute; no hidden compute is needed.
-    - $E$ is a property of the text and the tokenizer. Cleaner training data does not make the test text more predictable; the gain comes from the other terms. (A changed test set or tokenizer would change $E$, but then the losses are no longer comparable.)
+    - **Scaling laws have been disproved, since a model beat the predicted loss:** a scaling law fitted to recipe A makes no promise about recipe B. Beating an older curve with better data or architecture is normal progress—teams routinely fit a fresh curve to quantify how much compute a new recipe saves.
+    - **The new recipe must have used more compute than reported:** higher-quality filtering and architectural refinements routinely lower loss at identical FLOP budgets; no hidden compute is needed to beat an older recipe.
+    - **The irreducible floor $E$ of the text has been lowered:** $E$ reflects the inherent unpredictability (entropy) of the *held-out evaluation text* under its tokenizer. Cleaning the *training* data or tweaking the architecture does not make the evaluation text itself more predictable—the improvement comes from shrinking $a\,C^{-\alpha}$. (Changing the evaluation set or tokenizer *would* shift $E$, but then the two recipes' losses could no longer be compared directly.)
