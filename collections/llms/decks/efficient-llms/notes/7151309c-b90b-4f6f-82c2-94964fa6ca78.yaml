@@ -22,6 +22,20 @@ content:
       - title: 'Counting only valid causal scores'
         content: |-
           If a token can only see itself and earlier tokens, full attention uses $1+2+\dots+n$ scores, about $537$ million. Windowed attention also starts with short rows, then stops growing at $w$. That gives $nw-w(w-1)/2$, about $126$ million. Counting only these valid pairs gives a factor of about $4.27$.
+
+          The full causal triangle contains $n(n+1)/2=536{,}887{,}296$ pairs. A window of width $w$ leaves empty slots only at the start. The first row lacks $w-1$ keys, the second lacks $w-2$, and the count falls by one until the window fills. Their sum is $w(w-1)/2$, so subtract that from the full windowed grid of $nw$ slots. For this sequence the result is $125{,}831{,}168$ valid pairs.
+
+          These counts describe the pairs that can actually contribute. The grid sizes in the question count all allocated slots, including masked ones.
       - title: 'How information travels beyond a window'
         content: |-
           A nearby token can already carry information from earlier tokens it attended to in a previous layer. Several layers can therefore pass information farther than one window, even though no single layer directly reads those distant tokens.
+
+          If the current position counts as one slot, each layer extends the reach by at most $w-1$ earlier positions. Eight layers with $w=4{,}096$ can therefore cover up to $1+8\cdot4{,}095=32{,}761$ positions including the current one. Relayed information can lose detail along the way. Some models interleave local and full-attention layers so distant tokens can also interact directly.
+      - title: 'Exact grid sizes and the rolling cache'
+        content: |-
+          | Slots per head and layer | Count |
+          | --- | --- |
+          | Full grid, $n^2$ | $1{,}073{,}741{,}824$ |
+          | Windowed grid, $nw$ | $134{,}217{,}728$ |
+
+          For a fixed window width $w$, doubling the sequence length $n$ doubles the windowed grid and quadruples the full one. Each windowed layer can also keep a **rolling key–value cache** of just $w$ positions, replacing the oldest entry as a new token arrives.

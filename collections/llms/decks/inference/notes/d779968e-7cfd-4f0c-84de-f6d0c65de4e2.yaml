@@ -44,3 +44,25 @@ content:
       - title: 'A two-token example'
         content: |-
           Suppose the draft gives *A* and *B* equal probability, while the large model wants $(0.8,0.2)$. Keep every *A* and accept each proposed *B* with probability $0.2/0.5=0.4$. That leaves $0.5$ of the total probability on *A* and $0.2$ on *B*. Rejected draws account for $0.3$, all of which goes to *A*. The result is $(0.8,0.2)$.
+      - title: 'Why the replacement probabilities add up'
+        content: |-
+          Write $p$ for the target distribution and $q$ for the draft after a fixed prefix. Summing over vocabulary tokens $y$, the total rejection probability is
+
+          $$
+          R=\sum_y\max(0,q(y)-p(y)).
+          $$
+
+          Because both distributions sum to one, their differences sum to zero. The excess therefore equals the total shortfall, $R=\sum_y\max(0,p(y)-q(y))$.
+
+          When $R>0$, the conditional probability of choosing token $x$ on rejection is $\max(0,p(x)-q(x))/R$. Multiply by the chance $R$ of reaching this draw and the denominator cancels. Call the accepted share $a=\min(p(x),q(x))$ and the replacement share $b=\max(0,p(x)-q(x))$. Either $a$ already reaches the target or $b$ fills the gap. In both cases,
+
+          $$
+          a+b=p(x).
+          $$
+
+          If $R=0$, the distributions agree and no replacement is needed.
+      - title: 'What changes when the draft model changes?'
+        content: |-
+          A large model can verify several proposed positions in parallel, reusing one read of its weights. A better draft can yield a longer accepted prefix for the same verification cost. With greedy decoding, the verifier simply keeps matching choices and substitutes its own first disagreement.
+
+          Pruning weights or aggressively reducing their precision can change model predictions. Speculative sampling preserves the target distribution in exact arithmetic. Individual random runs, floating-point results and finite benchmark scores can still differ.

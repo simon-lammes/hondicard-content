@@ -23,3 +23,10 @@ content:
       - title: 'What if the search misses?'
         content: |-
           A passage about public holidays might use some of the same words but leave the vacation question unanswered. The application can show the source and ask the model to flag missing evidence, so the reader has a way to check the reply.
+
+          The open-book exam analogy has a limit. In basic RAG the search program chooses the pages before the model reads the question and passages together. A confident answer can still be wrong if the search left out the decisive page.
+      - title: 'Why a new passage changes the answer'
+        content: |-
+          In retrieval-augmented generation (RAG), described by Lewis et al. (2020), the program places selected text inside the model's context window. At position $t$, causal attention can use that passage among the earlier tokens $x_{<t}$. This changes $p_\theta(x_t\mid x_{<t})$, the probability of next token $x_t$ given those earlier tokens, while the learned parameters $\theta$ stay fixed.
+
+          That makes retrieval useful for private or frequently updated material. Refreshing the index can expose a changed policy immediately and preserve the source text for citations. Retraining for every edit can be costly and still gives no guarantee of exact recall.

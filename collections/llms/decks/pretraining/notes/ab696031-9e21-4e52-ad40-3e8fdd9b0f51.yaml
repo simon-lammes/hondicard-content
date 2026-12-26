@@ -38,3 +38,27 @@ content:
           - **A huge model trained on short sequences** — Short sequences give each query few keys to compare, and wide layers spend a large share of their time applying learned weights.
           - **A model with a very large vocabulary** — A large vocabulary makes the output matrix bigger. Its learned weights are already in the parameter count.
           - **It underestimates every run by the same share** — Doubling the sequence length roughly doubles the omitted comparison work per token while leaving the number of learned weights alone.
+      - title: 'Why the layer count cancels'
+        content: |-
+          In *The transformer block*, a dense block with model width $d$ and a fourfold MLP expansion uses about $12d^2$ weights. Across $n_{\text{layers}}$ blocks, multiplying by two operations per weight gives $24n_{\text{layers}}d^2$ forward operations per token. For a causal sequence of length $n$, compare the extra work with that estimate.
+
+          $$
+          \frac{2n_{\text{layers}}nd}{24n_{\text{layers}}d^2}=\frac{n}{12d}.
+          $$
+
+          Adding blocks multiplies both costs. Increasing width grows the weight work faster, while a longer context adds more query–key pairs without changing the model's parameter count.
+      - title: 'Which attention operations are missing?'
+        content: |-
+          The linear projections that produce queries $Q$, keys $K$ and values $V$ multiply inputs by learned weights. The output projection, MLPs and vocabulary projection also use learned weights. The $6ND$ estimate includes these products.
+
+          By contrast, $QK^\top$ multiplies queries by keys already computed for this input. Combining the values with the resulting attention weights also multiplies intermediate activations. *Attention* explains why these costs grow with the number of position pairs. Across $n_{\text{layers}}$ blocks they cost roughly $2n_{\text{layers}}nd$ forward operations per token in a causal sequence of length $n$ and width $d$.
+      - title: 'How big can the missing term get?'
+        content: |-
+          Take the width and depth of GPT-2 small, $d=768$ and $12$ layers, with about $124.4$ million parameters $N$. Use the forward attention estimate from Kaplan et al. (2020), $2\cdot12\cdot n\cdot768$ operations per token. The long row is a hypothetical extension of the context, keeping the model size fixed. Counts are rounded from exact values.
+
+          | Context $n$ | Extra attention work | Weight work $2N$ | Extra as a share of weight work |
+          | --- | --- | --- | --- |
+          | $1{,}024$ | $18.9$ million | $248.9$ million | About $7.6\%$ |
+          | $32{,}768$ | $604.0$ million | $248.9$ million | About $243\%$ |
+
+          At the longer length, attention alone accounts for over two thirds of the combined estimate. The ratio $n/(12d)$ from the block calculation is only a guide. Using the full model count here also includes weights outside the repeated blocks.

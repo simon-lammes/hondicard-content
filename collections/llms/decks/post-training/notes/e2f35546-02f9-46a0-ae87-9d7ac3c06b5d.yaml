@@ -27,3 +27,31 @@ content:
       - title: 'Why can the log-ratio act as a reward?'
         content: |-
           For a fixed prompt, an ideal policy that trades reward against a drift penalty has probabilities proportional to the reference probabilities times $e^{r(y)/\beta}$, where $r(y)$ is the reward. Taking the natural log of the probability ratio and multiplying by $\beta$ recovers the reward up to a constant shared by all replies to that prompt. Subtracting the two scores cancels that constant.
+
+          To see the cancellation algebraically, let $x$ denote the prompt and $p$ a candidate distribution over replies $y$. The RLHF objective is
+
+          $$
+          \mathbb{E}_{y\sim p}[r(x,y)]-\beta D_{\mathrm{KL}}(p\,\|\,p_{\text{ref}}).
+          $$
+
+          Here $r(x,y)$ is a reward and the penalty uses the KL divergence of the reference from $p$, weighted by $p$. Let $Z(x)$ sum the weights $p_{\text{ref}}(y\mid x)e^{r(x,y)/\beta}$ over all replies. Provided that sum is finite and positive, the optimum over answer distributions is
+
+          $$
+          p^*(y\mid x)=\frac{p_{\text{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}.
+          $$
+
+          Taking logs and rearranging gives
+
+          $$
+          \begin{aligned}
+          r(x,y)&=\beta\log\frac{p^*(y\mid x)}{p_{\text{ref}}(y\mid x)}\\
+          &\quad+\beta\log Z(x).
+          \end{aligned}
+          $$
+
+          The two replies share the prompt, so subtracting their rewards eliminates the expensive sum over replies. DPO replaces $p^*$ with the trainable policy $p_\theta$, often written $\pi_\theta$, in this Bradley–Terry comparison.
+      - title: 'What changes in the training loop?'
+        content: |-
+          Rafailov et al. (2023) introduced DPO. Classic RLHF with proximal policy optimisation (PPO) can involve four roles in memory at once, the policy, a frozen reference, a reward model and a value model that predicts future reward. Generating new replies and coordinating those updates adds cost and tuning choices.
+
+          Standard DPO uses ordinary gradient descent on fixed preference pairs with probabilities from the trainable model and the reference. Reinforcement learning can explore fresh replies from the changing model. The approaches can also be combined, and their relative benefits depend on the setting.

@@ -23,3 +23,22 @@ content:
         result: '$\dfrac{e^2}{2e^2+e}\approx 0.42$'
         reasoning: |-
           Divide the first weight by the sum of all three. The two leaders each get less than half because *tea* also takes a share.
+    supplementary:
+      - title: 'How the other candidates gain probability'
+        content: |-
+          Let $c_i$ count prior occurrences of token $i$ and $\alpha$ be the cost per occurrence. Its adjusted logit is $z'_i=z_i-\alpha c_i$, where $z_i$ is its original logit. For $\alpha=0.5$ the softmax denominator becomes $2e^2+e\approx17.496$. Each probability column is rounded to two decimals from exact values.
+
+          | Token | Count $c_i$ | Original logit | Penalised logit | Probability before | Probability after |
+          | --- | --- | --- | --- | --- | --- |
+          | *cats* | $2$ | $3$ | $2$ | $0.67$ | $0.42$ |
+          | *dogs* | $0$ | $2$ | $2$ | $0.24$ | $0.42$ |
+          | *tea* | $0$ | $1$ | $1$ | $0.09$ | $0.16$ |
+      - title: 'Different ways to discourage repetition'
+        content: |-
+          Predicting from the text so far can reinforce a repeated phrase. Changing logits during decoding can help without retraining.
+
+          - A **frequency penalty** charges for each occurrence, as in this example.
+          - A **presence penalty** charges once per distinct token seen.
+          - A multiplicative penalty can divide positive logits and multiply negative logits by a factor greater than one.
+
+          All three can penalise useful repetitions too, including *the*, a character's name or a variable in code. Strong penalties can make the text awkward.

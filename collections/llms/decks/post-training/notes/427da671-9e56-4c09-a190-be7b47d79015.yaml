@@ -23,3 +23,17 @@ content:
       - title: 'Why keep the reference?'
         content: |-
           The reward model learned from a limited set of comparisons. If the assistant strays too far, it may find patterns the scorer rewards for the wrong reasons. The reference gives training a way to limit that drift.
+      - title: 'Who supplies the data at each stage?'
+        content: |-
+          A raw base model can continue a prompt as if it were web text. Supervised fine-tuning (SFT) gives it practice producing the kind of replies people will compare. The reward model learns a score $r(x,y)$ for response $y$ to prompt $x$.
+
+          | Stage | Data | Result |
+          | --- | --- | --- |
+          | SFT | Human-written prompt–reply examples | An assistant that can imitate the examples |
+          | Reward model | Candidate replies ranked by people | A scorer that predicts preferences |
+          | Reinforcement learning | Fresh prompts and the assistant's own replies | An assistant tuned against the scorer |
+
+          People can rank a fixed comparison dataset. The learned scorer then handles the many new samples that would be expensive for people to grade live.
+      - title: 'How InstructGPT limited updates'
+        content: |-
+          InstructGPT used **proximal policy optimisation (PPO)** for reinforcement learning. A policy is the model's rule for assigning probabilities to replies. PPO discourages overly large changes in a single update. The separate reference penalty discourages drifting far from the original supervised assistant over many updates.

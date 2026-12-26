@@ -51,3 +51,18 @@ content:
       - title: 'Why initialise only one factor to zero?'
         content: |-
           While `B` is zero, a small change in `A` cannot yet change the output. A small change in `B` can, because its input `h` is generally nonzero. If both factors started at zero, neither factor would get a useful gradient through this product.
+
+          By the chain rule, the gradient for `B` depends on `h`, and the gradient reaching `A` depends on `B`. Once `B` moves away from zero, `A` can learn too. This common LoRA initialisation preserves the pretrained output while making $2\cdot4{,}096\cdot8=65{,}536$ trainable parameters available for the task.
+      - title: 'Reading the PyTorch shapes'
+        content: |-
+          A linear layer stores its matrix as `(out, in)`. For token rows, `x @ M.T` multiplies `(tokens, in)` by `(in, out)` and returns `(tokens, out)`.
+
+          | Tensor | Shape | Role |
+          | --- | --- | --- |
+          | `x` | `(16, 4096)` | Input |
+          | `W` | `(4096, 4096)` | Frozen base |
+          | `A` | `(8, 4096)` | Trainable, small random entries |
+          | `h` | `(16, 8)` | Compressed tokens |
+          | `B` | `(4096, 8)` | Trainable, initially zero |
+          | `h @ B.T` | `(16, 4096)` | Initial correction of zero |
+          | `y` | `(16, 4096)` | Base output plus correction |

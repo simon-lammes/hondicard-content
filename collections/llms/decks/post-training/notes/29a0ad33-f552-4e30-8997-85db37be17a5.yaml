@@ -19,3 +19,15 @@ content:
         result: '$-\log \sigma(1.5)\approx 0.20$'
         reasoning: |-
           Here $\log$ is the natural logarithm. The negative log assigns a small loss to a likely outcome. We use the unrounded probability and round the loss to two decimal places.
+    supplementary:
+      - title: 'What a tie or a reversed ranking costs'
+        content: |-
+          With score gap $d=r_{\text{chosen}}-r_{\text{rejected}}$, the sigmoid $\sigma(d)=1/(1+e^{-d})$ gives the predicted chance of the observed choice. In the first row $e^{-1.5}\approx0.223$, making the win probability about $0.818$. The cross-entropy loss measures the surprise of that choice in nats. Each column is rounded to two decimals from exact values.
+
+          | $r_{\text{chosen}}$ | $r_{\text{rejected}}$ | Difference | $\sigma$ | Loss |
+          | --- | --- | --- | --- | --- |
+          | $2.0$ | $0.5$ | $1.5$ | $0.82$ | $0.20$ |
+          | $1.0$ | $1.0$ | $0$ | $0.50$ | $0.69$ |
+          | $0.5$ | $2.0$ | $-1.5$ | $0.18$ | $1.70$ |
+
+          For this pair the loss gradient encourages the chosen score to move up and the rejected score to move down. The push is strongest for a confident prediction in the wrong direction, where the model gives the observed winner very little probability.

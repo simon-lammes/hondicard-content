@@ -34,3 +34,17 @@ content:
       - title: 'What the end marker does'
         content: |-
           It signals a document boundary to the model. By itself it does not block attention across that boundary. A training setup that requires strict separation also needs an attention mask.
+
+          The example uses ID `0` as a stand-in for a special token such as GPT-2's `<|endoftext|>`. In this PyTorch batch the two rows cannot attend to one another. Within the row `[7, 3, 0, 8]`, however, a plain causal mask lets `8` look at `7` and `3`. A document-boundary mask can block those connections.
+      - title: 'What happens to the rest of the stream?'
+        content: |-
+          Packing can fill rectangular batches without padding each short document. The code creates a list of twelve IDs, including the end markers.
+
+          ```python
+          stream = [5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]
+          first = torch.tensor(stream[:8])  # shape (8,)
+          chunk = first.view(2, 4)          # shape (2, 4)
+          remaining = stream[8:]            # [8, 4, 6, 0]
+          ```
+
+          The final document continues in the unused part of the stream. Its first `8` has already filled the second row of this batch.

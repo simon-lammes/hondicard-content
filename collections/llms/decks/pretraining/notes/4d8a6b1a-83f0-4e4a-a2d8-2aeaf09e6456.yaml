@@ -26,3 +26,18 @@ content:
       - title: 'What the estimate leaves out'
         content: |-
           Scoring pairs of positions in attention takes extra work, especially for long sequences. Normalisation, activation functions and optimizer updates also cost operations outside this simple count.
+      - title: 'Following one weight through backpropagation'
+        content: |-
+          In a linear layer, $z$ is one output sum, $w$ a weight and $x$ its input. The upstream gradient $g=\partial L/\partial z$ measures how the loss $L$ changes with that output. The chain rule multiplies $g$ by the local derivative of $wx$.
+
+          | Pass | Computation | FLOP |
+          | --- | --- | --- |
+          | Forward | multiply $w \cdot x$, add into $z$ | $2$ |
+          | Backward (for the weight) | multiply $x \cdot g$, add into $\frac{\partial L}{\partial w}$ | $2$ |
+          | Backward (for the input) | multiply $w \cdot g$, add into $\frac{\partial L}{\partial x}$ | $2$ |
+          | **Total** | | **$6$** |
+
+          The weight gradient tells the optimizer how to update this layer. The input gradient lets earlier layers compute their own weight gradients.
+      - title: 'Why training costs about three forward passes'
+        content: |-
+          *Backpropagation* gives two operations forward and four backward per weight per token. For $N$ parameters over $D$ tokens, that makes training about $6ND$ floating-point operations (FLOP) against $2ND$ for the forward pass alone. *Inference and sampling* uses that forward part, about $2N$ FLOP per generated token.

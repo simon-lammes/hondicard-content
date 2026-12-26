@@ -20,6 +20,39 @@ content:
         reasoning: |-
           “I don't know” always scores zero. The benchmark therefore rewards guessing, even when the model considers a wrong answer much more likely than a right one.
     supplementary:
+      - title: 'Why even a long shot pays'
+        content: |-
+          Suppose the chance of being right is $p$. A correct guess earns one point. A wrong guess and “I don’t know” both earn zero. The expected score for guessing is therefore
+
+          $$
+          p\cdot 1+(1-p)\cdot 0=p.
+          $$
+
+          Any $p>0$ beats the guaranteed zero from abstaining. At $p=0$ the two choices tie. This tells us which answer scores better on the test. A person relying on the answer might care a great deal about the cost of a mistake.
       - title: 'What if a wrong answer costs one point?'
         content: |-
-          The expected score for guessing becomes $0.20-0.80=-0.60$. Abstaining would then score better. The model's confidence has stayed the same, but the scoring rule has changed the incentive.
+          Keep the same $20\%$ chance of being right. Now the $80\%$ chance of being wrong counts against the guess.
+
+          $$
+          0.20\cdot 1+0.80\cdot(-1)=-0.60
+          $$
+
+          A correct answer still earns one point and abstaining still earns zero. Only the penalty changes.
+
+          | Wrong answer | Mean score if guessing | If abstaining | Best choice |
+          | --- | --- | --- | --- |
+          | $0$ | $0.20$ | $0$ | Guess |
+          | $-1$ | $-0.60$ | $0$ | Abstain |
+
+          With this penalty a guess earns $p-(1-p)=2p-1$ points on average. You’d need more than a $50\%$ chance of being right to prefer guessing. At exactly $50\%$ you break even.
+      - title: 'Why it matters'
+        content: |-
+          Imagine two models that know the same facts. When unsure, one admits it and the other guesses. If a leaderboard gives both a wrong answer and an admission of uncertainty zero points, a few lucky guesses can put the second model ahead. The scoring rule rewards bluffing even though the model knows no more. That pressure can arise even when both models have the same architecture.
+
+          In [*Why Language Models Hallucinate*](https://arxiv.org/abs/2509.04664), Kalai et al. (2025) argue that many widely used evaluations reward guessing this way, which helps explain why models keep making confident errors. It can affect which models developers select and which answers they reward during post-training. A separate hallucination test leaves that incentive in place on the main leaderboard. The authors propose changing the grading of the benchmarks themselves so a confident error costs more than admitting uncertainty.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          In *Evaluating LLMs*, look at how a benchmark scores a skipped question before comparing two models’ accuracy. The same choice comes up on human multiple-choice exams. Some deduct points for incorrect answers to discourage blind guessing.
+      - title: 'Where it connects'
+        content: |-
+          In *Distributions, expectation and sampling*, the expected value $\mathbb{E}[X]$ is a probability-weighted average. Here $X$ is the score for one question. Choosing a response means choosing between two distributions of scores, one for guessing and one for abstaining.

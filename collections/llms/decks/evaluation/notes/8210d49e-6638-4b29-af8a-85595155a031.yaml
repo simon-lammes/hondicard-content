@@ -38,3 +38,20 @@ content:
           - **Both are trained by next-token prediction on the winning answers** — Predicting the tokens of a winning answer would train a model to imitate it. The comparison tells us which of two items a person preferred.
           - **Both need people to give each answer a score from 1 to 10** — A vote for one answer over the other supplies the comparison without requiring a numeric grade.
           - **Nothing: ratings are counts of wins, while a reward model is a neural network** — A win against a strong opponent carries different information from one against a weak opponent. The fitted ratings account for this through the score gap.
+      - title: 'What the two systems fit'
+        content: |-
+          In the **Bradley–Terry** model, a win against a strong opponent carries more information than an expected win against a weak one. Let $R_A$ and $R_B$ denote model ratings, and $r(x,y)$ the reward network's score for answer $y$ to prompt $x$. The sigmoid $\sigma$ turns a score gap into a probability.
+
+          | | Preference arena | RLHF reward model |
+          | --- | --- | --- |
+          | Competitors | whole models | individual prompt–answer pairs |
+          | Strength | scalar rating $R$ | network score $r(x, y)$ |
+          | Predicted win chance | $\dfrac{1}{1 + 10^{(R_B - R_A)/400}}$ | $\sigma(r_A - r_B)$ |
+          | Fitted by | matching observed win rates over votes | minimising $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ |
+
+          The Elo conversion factor is $s=(\log 10)/400$, with $\log$ the natural logarithm. Both fits can minimise the average surprise $-\log P(\text{observed winner})$ of human choices. *Instruction tuning and alignment* calls the two answer scores $r_{\text{chosen}}$ and $r_{\text{rejected}}$. Fitting those comparisons teaches the reward network to score new answers.
+
+          Both fits can use the cross-entropy loss $-\log p$, with the natural log and $p$ the predicted probability of the observed winner. A confident prediction in favour of the loser incurs a large penalty.
+      - title: 'Why ask for a pairwise choice?'
+        content: |-
+          Raters may find it easier to choose the better of two answers than to keep a scale from one to ten calibrated across many prompts. Training a model to predict the tokens of the chosen answer would instead be supervised fine-tuning, which uses the winner as a demonstration.

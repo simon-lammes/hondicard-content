@@ -22,3 +22,20 @@ content:
       - title: 'Why the actual model needs more space'
         content: |-
           Quantized weights often share a scale that tells the program how to interpret the stored integers. One 16-bit scale per $64$ weights adds $16/64=0.25$ bits per weight, bringing the 4-bit example to about $3.72$ GB. Generating text also takes memory for intermediate values and the cache of past keys and values.
+      - title: 'Comparing common formats with 32-bit floats'
+        content: |-
+          Multiply the number of parameters $N$ by bytes per weight $b$ to get $Nb$ bytes. With $7$ billion parameters, that is $7b$ decimal GB.
+
+          | Format | Bits | Bytes per weight | Weight memory |
+          | --- | --- | --- | --- |
+          | `fp32` | $32$ | $4$ | $28$ GB |
+          | `fp16` or `bf16` | $16$ | $2$ | $14$ GB |
+          | `int8` | $8$ | $1$ | $7$ GB |
+          | Packed `int4` | $4$ | $0.5$ | $3.5$ GB |
+
+          A device with $16$ GB has only $2$ GB left after loading the 16-bit weights. The packed weights could fit even on an $8$ GB laptop. *Inference and sampling* gives a second reason to count bytes. Reading those weights once per generated token can set the speed limit for a single user.
+      - title: 'How to shrink the cache separately'
+        content: |-
+          The key–value (KV) cache grows with both context length and the number of sequences in the batch. Storing cached keys and values in `int8` instead of 16 bits roughly halves their size.
+
+          **Grouped-query attention (GQA)** shares $n_{\text{kv}}$ sets of keys and values among $n_{\text{heads}}$ query heads. For a fixed head width and precision, divide the usual cache size by $n_{\text{heads}}/n_{\text{kv}}$. **Multi-query attention (MQA)** takes this to the limit. One set serves all the heads, so the cache shrinks by a factor of $n_{\text{heads}}$.

@@ -41,3 +41,14 @@ content:
       - title: 'Removing one direction'
         content: |-
           Let $\mathbf{h}$ be the activation vector and $\mathbf{u}$ a unit vector along the probe's direction. The dot product $\mathbf{h}\cdot\mathbf{u}$ measures how far the activation extends along that direction. Subtracting $(\mathbf{h}\cdot\mathbf{u})\mathbf{u}$ removes that component and leaves perpendicular components unchanged. This operation is called an ablation.
+
+          A linear probe learns weights $\mathbf{w}$ using frozen layer-12 activations. For nonzero weights, dividing by their length gives $\mathbf{u}=\mathbf{w}/\lVert\mathbf{w}\rVert$. This is the unit direction from *Vectors and the dot product*. With that direction, the edited vector is
+
+          $$
+          \mathbf{h}'=\mathbf{h}-(\mathbf{h}\cdot\mathbf{u})\mathbf{u}.
+          $$
+      - title: 'Steering and patching as further tests'
+        content: |-
+          **Steering** shifts or flips the activation along the proposed direction. **Activation patching** can replace that component in the run for *The film was not good* with the corresponding component from *The film was good*. Keep the rest of the forward pass fixed and compare with matched control edits.
+
+          A more powerful nonlinear probe might itself infer negation from clues in the activations. Improved probe accuracy alone still leaves open whether the language model uses that signal.

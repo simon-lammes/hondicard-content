@@ -27,3 +27,13 @@ content:
       - title: 'What sets the precision?'
         content: |-
           With a fixed number of codes, a wider range means larger gaps between possible values. Giving small groups of weights separate scales helps keep one unusually large weight from reducing precision everywhere.
+
+          For a step size of $0.01$, rounding to the nearest point within the grid costs at most half a step, $0.005$. The error $0.0037$ is within that bound.
+      - title: 'How fewer bits save memory and time'
+        content: |-
+          A 32-bit floating-point weight takes four bytes, a 16-bit float takes two and an 8-bit integer code takes one. Two 4-bit codes can share a byte. A group also needs its scale.
+
+          Smaller weights fit on smaller devices and can speed up single-user decoding when reading the weights limits generation. The same idea can compress the keys and values cached for each token, leaving more room for longer contexts or larger batches.
+      - title: 'Where the rounding analogy breaks'
+        content: |-
+          Rounding to a grid is like rounding prices to whole cents. In a network, rounding errors interact across many layers. A few outlier weights or activation channels can matter disproportionately for accuracy. Some quantizers keep those values at higher precision.

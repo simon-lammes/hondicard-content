@@ -29,3 +29,20 @@ content:
       - title: 'When sharing changes the formula'
         content: |-
           Grouped-query attention shares keys and values across several query heads. In that case, use the combined width of the key–value heads in place of $d_{\text{model}}$.
+
+          If each key–value head serves four queries, the cache falls to a quarter of its standard size at the same head width. *Making LLMs efficient* explores this trade-off.
+      - title: 'Why queries have no place in the cache'
+        content: |-
+          A query is needed only while processing its own position. Under a causal mask, appending tokens cannot change an earlier token's keys and values. The new query can reuse those vectors throughout the prompt and the generated answer.
+
+          In standard attention with $n_{\text{heads}}$ heads, key and value widths are $d_k=d_v=d_{\text{model}}/n_{\text{heads}}$. Multiplying by the head count gives the full model width once for keys and once for values.
+      - title: 'A full context in GPT-2 small'
+        content: |-
+          GPT-2 small has $n_{\text{layers}}=12$ layers and model width $d_{\text{model}}=768$. With $n=1{,}024$ prompt and answer tokens combined, the product $2\cdot12\cdot1{,}024\cdot768$ gives $18{,}874{,}368$ numbers in the cache.
+
+          | Precision | Bytes per number $b$ | Total bytes | Cache size |
+          | --- | --- | --- | --- |
+          | 32-bit | $4$ | $75{,}497{,}472$ | $72$ MiB, about $75.5$ MB |
+          | 16-bit | $2$ | $37{,}748{,}736$ | $36$ MiB, about $37.7$ MB |
+
+          One binary MiB is $2^{20}$ bytes and one decimal MB is $10^6$ bytes.

@@ -35,3 +35,25 @@ content:
         result: 'Chunk $1$ at about $0.98$'
         reasoning: |-
           A larger cosine means the two vectors point in more nearly the same direction. The passage about vacation days comes first in this search. The score measures similarity, not the probability that the passage is correct.
+    supplementary:
+      - title: 'Checking every score'
+        content: |-
+          For a question vector $\mathbf{q}$ and chunk vector $\mathbf{c}$, *Vectors and the dot product* gives
+
+          $$
+          \cos(\mathbf{q},\mathbf{c})=
+          \frac{\mathbf{q}\cdot\mathbf{c}}{\lVert\mathbf{q}\rVert\lVert\mathbf{c}\rVert}.
+          $$
+
+          The question length is $\sqrt{0.77}\approx0.877$. Chunk 2 gives $0.40+0.02+0.24=0.66$ in the numerator and chunk 3 gives $0.08+0.18+0.06=0.32$. The lengths and scores below are rounded independently from exact values.
+
+          | Chunk | $\mathbf{q} \cdot \mathbf{c}$ | $\lVert \mathbf{c} \rVert$ (rounded) | Cosine (rounded) | Rank |
+          | --- | --- | --- | --- | --- |
+          | 1 | $0.80$ | $0.927$ | $0.98$ | 1 |
+          | 2 | $0.66$ | $0.949$ | $0.79$ | 2 |
+          | 3 | $0.32$ | $0.927$ | $0.39$ | 3 |
+
+          The cosine is $1$ for the same direction, $0$ for perpendicular directions and $-1$ for opposite directions. These three-dimensional vectors are illustrative. With hundreds of dimensions, normalising every vector to unit length in advance still reduces the calculation to a dot product.
+      - title: 'When a close match misses the answer'
+        content: |-
+          For *How many vacation days do new employees get?*, the public-holidays passage scores about $0.79$ but never states the allowance. Retrieval-augmented generation (RAG) may take a short list such as the top three to ten chunks. A reranker or the answering model still needs to check which passages actually support an answer.

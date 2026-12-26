@@ -22,3 +22,27 @@ content:
         result: '$\dfrac{e}{e^2+e}\approx 0.27$'
         reasoning: |-
           The second expert receives the remaining share. Rounded to two decimal places, the layer mixes about $73\%$ of the first expert's output with $27\%$ of the second.
+    supplementary:
+      - title: 'Checking the mixture two ways'
+        content: |-
+          | Expert | Router score | Kept? | $e^{\text{score}}$ | Mixing weight |
+          | --- | --- | --- | --- | --- |
+          | $1$ | $2.0$ | yes | $7.389$ | $7.389 / 10.107 \approx 0.73$ |
+          | $2$ | $1.0$ | yes | $2.718$ | $2.718 / 10.107 \approx 0.27$ |
+          | $3$ | $0.5$ | no | | $0$ (skipped) |
+          | $4$ | $-1.0$ | no | | $0$ (skipped) |
+
+          The exponentials are rounded to three decimals and the final weights to two, all from exact values. Subtracting $1$ from both kept scores divides every exponential by $e$, which cancels in softmax. The scores $(1,0)$ give the same first weight, $e/(e+1)\approx0.731$.
+
+          For an input $\mathbf{x}$, call the chosen experts' output vectors $\mathbf{v}_1$ and $\mathbf{v}_2$. The layer returns approximately
+
+          $$
+          0.73\mathbf{v}_1+0.27\mathbf{v}_2.
+          $$
+
+          Applying softmax to all experts first and then renormalising the selected weights gives the same result because the common denominator cancels.
+      - title: 'How the router learns and why it can get stuck'
+        content: |-
+          While the selected set stays fixed, the softmax weights change smoothly with the router's scores. Gradients through the weighted outputs can train the linear layer that produces those scores. The discrete choice of which experts enter the set can still change abruptly.
+
+          An expert chosen a little more often may get more updates, improve faster and win even more tokens. Other experts then get little practice. An auxiliary **load-balancing loss** can penalise uneven routing alongside the usual cross-entropy.

@@ -23,3 +23,24 @@ content:
         result: '$\dfrac{5}{7}\approx 0.71$'
         reasoning: |-
           Jaccard similarity is the share of the union that the two sets have in common. This score reflects the five identical pairs while still registering the changed ending.
+    supplementary:
+      - title: 'Checking every two-word shingle'
+        content: |-
+          An overlapping word pair is also called a **shingle** or word **bigram**. Let $A$ and $B$ be the two sets of pairs.
+
+          | Word pair | In first ($A$)? | In second ($B$)? |
+          | --- | --- | --- |
+          | the cat | yes | yes |
+          | cat sat | yes | yes |
+          | sat on | yes | yes |
+          | on the | yes | yes |
+          | the mat | yes | yes |
+          | mat today | yes | no |
+          | mat yesterday | no | yes |
+
+          Jaccard similarity is $J(A,B)=\lvert A\cap B\rvert/\lvert A\cup B\rvert$. The bars count distinct items. For nonempty sets, the score runs from zero for no shared pairs to one for identical sets.
+      - title: 'Finding near-duplicates across a web crawl'
+        content: |-
+          An exact match misses these two near-copies because the final word differs. A pipeline might retain just one copy above a Jaccard threshold such as $0.8$. These two score only about $0.71$, so that particular threshold would still keep both.
+
+          Comparing every pair of billions of pages is expensive. **MinHash** builds compact fingerprints whose agreement estimates Jaccard similarity. Grouping pages that match on parts of these fingerprints can narrow the list of candidates for a full comparison.

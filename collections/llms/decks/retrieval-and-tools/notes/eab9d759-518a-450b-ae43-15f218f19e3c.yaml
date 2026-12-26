@@ -30,3 +30,17 @@ content:
       - title: 'Why set a limit on the loop?'
         content: |-
           A failed attempt can lead to the same call over and over. A time or step limit gives the program a stopping condition even if the model never chooses to stop.
+
+          The weights stay fixed between turns. The host puts observations into the transcript, so each new result can inform the next action. Keeping every result consumes context space and increases the key–value cache used during decoding. Files, test output and web pages can also contain untrusted text. Treat observations as evidence and keep permissions under the host's control.
+      - title: 'Following the tools through one repair'
+        content: |-
+          Yao et al. (2022) popularised the **ReAct** pattern of alternating reasoning, actions and observations. In this example the project expects prices and totals in the same units.
+
+          | Check | Tool request | Observation |
+          | --- | --- | --- |
+          | Reproduce the failure | `run_tests()` | `test_total` expected `30`, got `3` |
+          | Inspect the calculation | `read_file("cart.py")` | `return sum(prices) / 10` |
+          | Remove the extra conversion | `edit_file("cart.py", ...)` | File saved |
+          | Verify the behaviour | `run_tests()` | All tests pass |
+
+          The host validates and executes each request. Once the tests pass the agent can finish with a report of the change and verification.

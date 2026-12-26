@@ -22,3 +22,23 @@ content:
       - title: 'Why train a small model for so long?'
         content: |-
           A team may care about the cost of serving the model after training. Keeping the parameter count small can reduce the work per generated token. Extra training on more data can help make that small model useful enough for the job.
+
+          A training-only scaling law would favour a larger model for the same budget if the goal were the lowest predicted training-run loss. Further tokens can still buy smaller gains for the compact model. The payoff comes later. With roughly $2N$ floating-point operations per generated token for a dense model of $N$ parameters, repeated use can make a smaller model attractive both for arithmetic and for memory.
+      - title: 'What the same training budget could buy'
+        content: |-
+          The Chinchilla rule of thumb from Hoffmann et al. (2022) pairs $N$ parameters with roughly $D=20N$ training tokens. A trillion divided by a billion is $10^{12-9}=1{,}000$. Using $15$ trillion as a round figure, the dense training budget in floating-point operations is
+
+          $$
+          \begin{aligned}
+          C&\approx6(8\cdot10^9)(15\cdot10^{12})\\
+           &=7.2\cdot10^{23}.
+          \end{aligned}
+          $$
+
+          Substituting the Chinchilla ratio into $6ND$ gives $120N^2$. The size suggested by that budget is therefore
+
+          $$
+          N\approx\sqrt{\frac{7.2\cdot10^{23}}{120}}=\sqrt{6\cdot10^{21}}.
+          $$
+
+          That works out to about $77.46$ billion parameters and $1.55$ trillion tokens, rounded from the unrounded root. The model would have nearly ten times as many parameters as Llama 3 8B.

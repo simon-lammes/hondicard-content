@@ -26,3 +26,27 @@ content:
       - title: 'What does the estimate describe?'
         content: |-
           If the original $n$ solutions are independent draws from the same model and sampling setup, a random group of $k$ of those draws behaves like $k$ fresh attempts. A passing solution in that group is enough for success, even if a user would struggle to pick it out without running the tests.
+      - title: 'Three passing programs out of ten'
+        content: |-
+          Suppose $n=10$ programs are sampled for one problem and $c=3$ pass its hidden unit tests. That leaves seven failures. To count unordered groups of $k$ distinct samples, use
+
+          $$
+          \binom{n}{k}=\frac{n!}{k!(n-k)!}.
+          $$
+
+          The factorial $n!$ multiplies the integers from $1$ to $n$, with $0!=1$. When $k>n$ the count is zero. Apply the same rule to the failures.
+
+          | $k$ | All-fail subsets $\binom{7}{k}$ | All subsets $\binom{10}{k}$ | $P(\text{all } k \text{ fail})$ | $\text{pass@}k$ |
+          | --- | --- | --- | --- | --- |
+          | $1$ | $\binom{7}{1} = 7$ | $\binom{10}{1} = 10$ | $\dfrac{7}{10} = 0.70$ | $1 - 0.70 = 0.30$ |
+          | $5$ | $\binom{7}{5} = 21$ | $\binom{10}{5} = 252$ | $\dfrac{21}{252} = \dfrac{1}{12} \approx 0.083$ | $\dfrac{11}{12} \approx 0.92$ (rounded) |
+
+          A benchmark averages the per-problem estimates across its problems.
+      - title: 'Why average over subsets?'
+        content: |-
+          Chen et al. (2021) introduced this estimator with HumanEval. Trying only $k$ programs once gives a noisy yes or no. With $n>k$ independent draws from a fixed setup, each subset is a valid trial. Averaging the outcomes uses more of the data and remains unbiased even though the subsets overlap.
+
+          Plugging the observed pass rate into $1-(1-c/n)^k$ treats the estimate as an exact probability. For $k>1$ that shortcut tends to underestimate pass@k.
+      - title: 'How many attempts does the workflow allow?'
+        content: |-
+          Pass@1 measures single-shot reliability. Pass@5 or pass@100 rewards a workflow that can test many candidates and keep a success. Compare models at the same $k$ and sampling settings. *Inference and sampling* explains how temperature can trade single-shot accuracy for greater variety across attempts.

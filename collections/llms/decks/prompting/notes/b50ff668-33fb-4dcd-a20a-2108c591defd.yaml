@@ -27,3 +27,20 @@ content:
       - title: 'What does the constraint guarantee?'
         content: |-
           It guarantees a digit at this position. It cannot tell whether three stars or four stars is the right rating for the review.
+      - title: 'The masked softmax in numbers'
+        content: |-
+          Without a mask, the quote has the highest probability, about $0.46$. A quoted string could be legal JSON but would violate the numeric schema here. As a logit tends to $-\infty$, its exponential tends to zero, removing it from both the numerator and the denominator.
+
+          | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
+          | --- | --- | --- | --- | --- |
+          | `"` | no | $-\infty$ | $0$ | $0$ |
+          | `3` | yes | $1.5$ | $4.482$ | $0.73$ |
+          | `}` | no | $-\infty$ | $0$ | $0$ |
+          | `4` | yes | $0.5$ | $1.649$ | $0.27$ |
+
+          The surviving weights sum to about $6.130$. The exponentials and probabilities are rounded independently from exact values, so adding the displayed weights can differ in the last digit.
+      - title: 'How this connects to attention and tool calls'
+        content: |-
+          In *Linear models and softmax*, the exponential of each score is divided by the sum of all the exponentials. Masking a score before this division removes its weight from the sum too.
+
+          *Attention* applies the same negative-infinity mask before softmax to hide future positions. In the loop from *Inference and sampling*, a grammar can instead hide next tokens that cannot lead to a valid completion. *Retrieval, tools and agents* uses this idea for structured arguments to functions. A complete call must also satisfy the tool's requirements for the actual values.

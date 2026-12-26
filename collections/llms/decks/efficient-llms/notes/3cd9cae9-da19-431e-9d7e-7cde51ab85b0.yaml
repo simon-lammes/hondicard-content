@@ -22,3 +22,20 @@ content:
       - title: 'What happens to nearby words?'
         content: |-
           Two tokens four places apart now have the angular separation that neighbours used to have. Fine-tuning on longer sequences can help the model adjust to that closer spacing.
+
+          Chen et al. (2023) paired position interpolation with brief fine-tuning on long sequences. Uniform scaling slows even the fastest rotations, which help distinguish neighbouring tokens. Approaches such as NTK-aware scaling and YaRN stretch the slower rotations more and preserve more local detail.
+      - title: 'Why fractional positions work'
+        content: |-
+          Consider one pair of coordinates in a query at position $m$ and the corresponding pair in a key at position $j$. If the rotation per position is $\theta$, their rotations differ by $(m-j)\theta$. That difference determines the positional part of their dot product. The sines and cosines that implement the rotations also work for fractional inputs.
+
+          | Token index | Position used for rotation |
+          | --- | --- |
+          | $0$ | $0$ |
+          | $1$ | $0.25$ |
+          | $4{,}000$ | $1{,}000$ |
+          | $8{,}191$ | $2{,}047.75$ |
+
+          Training exposed the model to separations up to $2{,}047$. Extrapolating all the way to $8{,}000$ can produce unexpected spikes in attention scores. Interpolation maps that separation to $2{,}000$, much closer to what the model saw in training.
+      - title: 'What a longer window still costs'
+        content: |-
+          With $n$ tokens, full attention still takes $O(n^2)$ work to process the prompt, and the key–value cache takes $O(n)$ space. A model may accept $8{,}192$ tokens yet struggle to retrieve a fact from partway through them. Training and testing on long examples still matter.

@@ -26,3 +26,20 @@ content:
       - title: 'Why a different setup can cost less'
         content: |-
           When LoRA freezes the base weights, the optimizer only needs to track the trainable adapters. The base weights still occupy memory, but their gradients and Adam averages can be omitted.
+
+          A frozen base weight needs no master copy for updates. Skipping the gradient, master copy and both Adam averages saves $14$ of the $16$ bytes in this setup. LoRA keeps the base at working precision and QLoRA stores a quantized base. The small trainable adapters still need their own training state.
+      - title: 'What the five tensors cost'
+        content: |-
+          | Stored quantity | Format | Bytes per parameter | Total for $7\text{B}$ |
+          | --- | --- | --- | --- |
+          | Working weight (forward/backward) | `bf16` / `fp16` | $2$ | $14\text{ GB}$ |
+          | Gradient | `bf16` / `fp16` | $2$ | $14\text{ GB}$ |
+          | Master copy of the weight | `fp32` | $4$ | $28\text{ GB}$ |
+          | Adam's first moment | `fp32` | $4$ | $28\text{ GB}$ |
+          | Adam's second moment | `fp32` | $4$ | $28\text{ GB}$ |
+          | **Total (before activations)** | | **$16$** | **$112\text{ GB}$** |
+
+          The first moment acts like momentum, averaging recent gradients. The second averages their squares to adjust the update size for each parameter. Even a useful update may be smaller than the spacing between adjacent 16-bit values. The 32-bit master copy lets those updates accumulate before casting back to 16 bits for the next pass.
+      - title: 'What can change the 112 GB estimate?'
+        content: |-
+          Accumulating gradients in `fp32` adds $2$ bytes per parameter. That gives $18$ bytes each, or $126$ GB in total. Distributed methods such as ZeRO can split optimizer states across GPUs to lower the cost per device. Activations saved for backpropagation also take space, which grows with batch size and sequence length.

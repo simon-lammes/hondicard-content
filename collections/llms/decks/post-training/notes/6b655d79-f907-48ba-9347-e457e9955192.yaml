@@ -50,3 +50,31 @@ content:
       - title: 'A numerical check'
         content: |-
           At the reference, both log-ratios are zero and the loss is $-\log(0.5)\approx 0.69$. With $\beta=0.1$ and log-ratios of $2$ for the winner and $-1$ for the loser, the gap becomes $0.1\cdot(2-(-1))=0.3$. The loss falls to about $0.55$.
+
+          For $\beta=0.1$, each probability and loss below is rounded to two decimals from exact values.
+
+          | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | $\sigma(\cdot)$ | Loss |
+          | --- | --- | --- | --- | --- | --- |
+          | start ($p_\theta = p_{\text{ref}}$) | $0$ | $0$ | $0$ | $0.50$ | $0.69$ |
+          | improved | $2.0$ | $-1.0$ | $0.3$ | $0.57$ | $0.55$ |
+          | reversed | $-2.0$ | $1.0$ | $-0.3$ | $0.43$ | $0.85$ |
+
+          If the model moves the wrong way, the score gap becomes $-0.3$. The predicted probability falls below one half and the loss climbs above its starting value.
+      - title: 'Scoring complete answers from token probabilities'
+        content: |-
+          Papers often call the trainable model the **policy** and write it as $\pi_\theta$. For a reply $y$ of $n$ tokens, let $y_t$ denote token $t$ and $y_{<t}$ the preceding tokens. The probability chain rule gives the full reply's log-probability $\log p_\theta(y\mid x)$ as a sum over tokens,
+
+          $$
+          \sum_{t=1}^n\log p_\theta(y_t\mid x,y_{<t}).
+          $$
+
+          Apply the same sum to the reference and subtract to get the log-ratio for that reply. The subscripts $w$ and $l$ stand for “won” and “lost”.
+      - title: 'From reward differences to DPO'
+        content: |-
+          Reinforcement learning from human feedback (RLHF) uses a reward with a penalty for drift. The Bradley–Terry loss for scores $r(x,y_w)$ and $r(x,y_l)$ is $-\log\sigma(r(x,y_w)-r(x,y_l))$. The optimal distribution for a fixed reward reweights each reference probability by $e^{r(x,y)/\beta}$. The normalising constant $Z(x)$ is the sum
+
+          $$
+          \sum_{y'}p_{\text{ref}}(y'\mid x)e^{r(x,y')/\beta},
+          $$
+
+          where $y'$ ranges over possible replies. This sum would be expensive to compute. Its log contributes the same $\beta\log Z(x)$ to both rewards and cancels in their difference. That leaves a scaled difference of log-ratios, which DPO evaluates with the trainable model. The same $\beta$ controls the cost of drift in the original reinforcement-learning objective.

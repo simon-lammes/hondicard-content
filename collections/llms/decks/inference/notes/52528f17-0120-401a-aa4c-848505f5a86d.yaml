@@ -36,3 +36,11 @@ content:
       - title: 'When would two tokens survive?'
         content: |-
           If the two highest probabilities were $0.03$ and $0.025$, the first would fall short and the two together would reach $0.055$. Both would be eligible. A small value of $p$ alone does not guarantee greedy decoding.
+      - title: 'A second example with five words'
+        content: |-
+          For a different prefix, *The cat sat on the*, suppose the probabilities are *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With $p=0.05$, *mat* alone covers the threshold. Rescaling gives it probability $0.50/0.50=1$, and the other four get zero.
+
+          Even with $50{,}000$ vocabulary entries, this cutoff asks for $5\%$ of the probability mass. Keeping $5\%$ of the entries would mean keeping $2{,}500$ tokens regardless of their probabilities.
+      - title: 'Other routes to greedy decoding'
+        content: |-
+          With a unique most likely token, greedy decoding picks that maximum (the **argmax**). Top-k with $k=1$ also keeps just that token. As temperature $T$ approaches zero from above, the probability of a unique maximum approaches one. With tied maxima, the limiting distribution can still split its mass. Repeatedly choosing the most likely token can trap a decoder in a repetitive loop.

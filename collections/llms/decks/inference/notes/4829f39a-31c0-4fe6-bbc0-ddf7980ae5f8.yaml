@@ -26,6 +26,20 @@ content:
       - title: 'When does it help?'
         content: |-
           If the first guess is often rejected, drafting can cost more than it saves. If the entire draft matches, the large model can even supply one more token after it.
+
+          Ordinary single-user decoding can leave arithmetic units idle while weights travel from GPU memory. Verifying four guesses resembles a short prefill, the parallel pass over a prompt. A single weight read can serve all four positions. In a bandwidth-limited setting this pass may take little more time than checking one token, although the four small-model passes still cost time.
       - title: 'What if we sample?'
         content: |-
           With random sampling, simply demanding matching tokens would distort the probabilities. Speculative sampling uses a probability-based acceptance test and draws a corrected replacement on rejection.
+
+          With the correct acceptance and replacement rules, the resulting distribution matches that of the large model. Independent groups proposed this approach in 2022 and 2023.
+      - title: 'Following the draft after “The cat sat”'
+        content: |-
+          | Position | Draft proposes | Large model's own choice | Result |
+          | --- | --- | --- | --- |
+          | $1$ | `on` | `on` | accept |
+          | $2$ | `the` | `the` | accept |
+          | $3$ | `mat` | `mat` | accept |
+          | $4$ | `and` | `,` | replace with `,` |
+
+          The rejected token and anything after it must also be removed from the key–value cache. If the first guess fails, the large model still supplies one token. If all four match, its final prediction can supply a fifth token.

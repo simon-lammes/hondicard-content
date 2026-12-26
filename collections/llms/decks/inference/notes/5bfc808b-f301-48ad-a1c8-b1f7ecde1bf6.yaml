@@ -41,3 +41,29 @@ content:
       - title: 'Checking the first cutoff'
         content: |-
           For $T=0.5$, the five scaled logits are $(3.2,1.4,0.8,0,-1.4)$. Their exponentials sum to about $32.060$. Dividing the first two exponentials together by that sum gives $(e^{3.2}+e^{1.4})/32.060\approx 0.892$.
+      - title: 'Probability of each word before the cutoff'
+        content: |-
+          Apply softmax to the logits divided by temperature $T$. The columns are rounded independently to three decimals from exact values.
+
+          | Token | $T=0.5$ | $T=1$ | $T=2$ |
+          | --- | --- | --- | --- |
+          | *mat* | $0.765$ | $0.498$ | $0.339$ |
+          | *floor* | $0.126$ | $0.202$ | $0.216$ |
+          | *sofa* | $0.069$ | $0.150$ | $0.186$ |
+          | *roof* | $0.031$ | $0.100$ | $0.152$ |
+          | *moon* | $0.008$ | $0.050$ | $0.107$ |
+
+          Adding rounded values can shift the last digit. For example, $0.765+0.126=0.891$, while the exact probabilities sum to about $0.892$.
+      - title: 'How the running totals cross the threshold'
+        content: |-
+          The cumulative probabilities are rounded to two decimals from exact values. Each column stops when its total first reaches or exceeds $0.8$.
+
+          | Rank | Token | $T = 0.5$ | $T = 1$ | $T = 2$ |
+          | --- | --- | --- | --- | --- |
+          | $1$ | *mat* | $0.77$ | $0.50$ | $0.34$ |
+          | $2$ | *floor* | $0.89$, reached | $0.70$ | $0.55$ |
+          | $3$ | *sofa* | | $0.85$, reached | $0.74$ |
+          | $4$ | *roof* | | | $0.89$, reached |
+          | Nucleus | | $2$ tokens | $3$ tokens | $4$ tokens |
+
+          Applying temperature first changes variety in two ways. Raising it flattens the probabilities among surviving tokens and can also let more words into the nucleus. Top-k would keep the same names at every positive temperature here.

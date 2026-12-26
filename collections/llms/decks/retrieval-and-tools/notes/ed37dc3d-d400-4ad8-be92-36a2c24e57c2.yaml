@@ -22,3 +22,16 @@ content:
       - title: 'What would a retry change?'
         content: |-
           The calculation assumes every step has to go right on the first attempt. If the agent can detect and repair an error, a successful task may include failed attempts. That is a different event from twenty consecutive successes.
+
+          One early failure can also contaminate the context and make later mistakes more likely. To reduce the number of uncertain decisions, bundle routine actions into a tool or deterministic code. To make mistakes recoverable, validate tool arguments, return useful error messages and run tests after edits. These changes alter the assumptions behind the simple product.
+      - title: 'How step reliability changes the whole run'
+        content: |-
+          From *Probability*, $k$ independent steps with success probability $p$ all succeed with probability $p^k$. Each column below is rounded to two decimals from exact values.
+
+          | Per-step success ($p$) | 5 steps ($p^5$) | 20 steps ($p^{20}$) |
+          | --- | --- | --- |
+          | $0.99$ | $0.95$ | $0.82$ |
+          | $0.95$ | $0.77$ | $0.36$ |
+          | $0.90$ | $0.59$ | $0.12$ |
+
+          Raising per-step success from $0.95$ to $0.99$ more than doubles the chance of a clean twenty-step run. Slipping to $0.90$ leaves only about $12\%$.

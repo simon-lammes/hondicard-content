@@ -30,3 +30,29 @@ content:
       - title: 'Starting from raw logits'
         content: |-
           Softmax probabilities satisfy $\log p_i=z_i-\log\sum_j e^{z_j}$. The second term is the same for every token. Adding that constant back only introduces a common factor when exponentiating, and it cancels in the final division.
+
+          For an explicit check, let $Z=\sum_j e^{z_j}$ sum the exponentials of all original logits. Then $p_i=e^{z_i}/Z$ and $z_i=\log p_i+\log Z$. With the same temperature on every score, the weight is
+
+          $$
+          e^{z_i/T}=p_i^{1/T}Z^{1/T}.
+          $$
+
+          The factor $Z^{1/T}$ appears in every term, so dividing by their sum removes it.
+      - title: 'What squaring does to five probabilities'
+        content: |-
+          Take the probabilities in the second column as exact. For $T=0.5$ the exponent $1/T$ is $2$. Squaring gives weights that sum to $0.325$. The last column is rounded to three decimals.
+
+          | Token | $p_i$ | $p_i^2$ | Renormalised (divided by $0.325$) |
+          | --- | --- | --- | --- |
+          | *mat* | $0.50$ | $0.2500$ | $0.769$ |
+          | *floor* | $0.20$ | $0.0400$ | $0.123$ |
+          | *sofa* | $0.15$ | $0.0225$ | $0.069$ |
+          | *roof* | $0.10$ | $0.0100$ | $0.031$ |
+          | *moon* | $0.05$ | $0.0025$ | $0.008$ |
+
+          *Moon* keeps less than a sixth of its original share, while *mat* gains probability. Taking square roots at $T=2$ helps the smaller probabilities instead.
+      - title: 'What happens at extreme temperatures?'
+        content: |-
+          As $T$ approaches zero from above, $1/T$ grows without bound. Divide all weights by the largest one. Every smaller probability ratio raised to that power tends to zero, leaving only the maximum. A unique maximum gives greedy decoding, while tied maxima split the mass.
+
+          As $T$ grows without bound, $1/T$ approaches zero. Every positive probability raised to that power tends to one, so normalising gives a uniform distribution over the original positive probabilities.
