@@ -68,12 +68,45 @@ part they missed.
 - Explain the specific choice or rule in `reasoning`. Define unfamiliar symbols when they first
   appear. Someone who opens only this step should be able to understand it from the visible rows
   and this explanation. Use the same Markdown, code and KaTeX conventions as elsewhere.
-- Use the optional `supplementary` list for material a learner can skip without losing the thread.
-  Each entry has a short, descriptive `title` and Markdown `content`. For quizzes, put **Why the
-  others are tempting** first and address every wrong option. For clozes, explain every gap in the
-  steps themselves. Omit the list when there’s nothing useful to add.
+- Use `supplementary` for the full background a learner can explore after following the steps.
+  The app presents each entry separately, collapsed by default. For quizzes, put **Why the
+  others are tempting** first and address every wrong option, including the reasoning or
+  calculation that would lead someone to choose it. For clozes, explain every gap in the steps.
 - Keep the existing note type, prompt and answer separate from the explanation. The logarithm
   example below shows the complete form.
+
+**Preserving depth**
+
+- **Keep the background comprehensive.** A learner should be free to skip it or read all of it.
+  There is no word limit or target number of sections. Keep the answer quick to check and the
+  visible steps easy to scan. Use the expandable sections to give detailed explanations room.
+- **Put each idea where a learner needs it.** Keep a prerequisite or condition needed to justify
+  a step in that step’s `reasoning`. Use `supplementary` for deeper intuition, a second solution,
+  a worked check, a proof, the origins of a method, a counterexample or a practical application.
+  A detailed example can include its intermediate arithmetic, table, code, output and interpretation.
+  Give readers the assumptions, units and rounding conventions needed to reproduce it.
+- **Give each independent question its own entry.** Use a short, plain-text `title` that tells
+  the reader what they can learn, such as “Bits and nats” or “What if a wrong answer costs one
+  point?”. In `content` use Markdown, math, tables and fenced code as needed. Readers may open
+  these sections in any order. Restate any inputs they need and avoid references to another
+  closed section. Keep a table and its interpretation together. Combine overlapping explanations
+  when that helps the reader, preserving the distinct details of both.
+- **Explain why it matters and make the connections explicit.** Keep useful warnings, limits of
+  analogies, named sources and links, and the links between ideas across the learning path.
+  “Where you’ll meet it again” points to a later or parallel deck. “Where it connects” recalls an
+  earlier one. Name the concept and explain how it applies here. For example, a note about
+  guessing on a benchmark can show how a penalty changes the expected score, explain why a
+  leaderboard might reward bluffing, cite the research and connect the example to both
+  expectation and model evaluation. Use only the sections that teach something on this note.
+- **Compare revisions with the original note.** Account for every useful detail, including
+  examples inside numbered steps, definitions, reasoning about wrong options and paragraphs
+  without headings. Reuse good explanations. Correct errors and qualify claims that depend on
+  assumptions. Move useful material out of the visible path before considering any deletion.
+  Omit `supplementary` only when there really is no further useful context. If the format can’t
+  express an important distinction, flag it for the app team and preserve the material.
+- For a Markdown explanation, keep the same depth under descriptive **bold paragraph labels**.
+  These labels are ordinary text. They do not create expandable sections. Keep the prose form
+  when the note has no natural sequence of steps.
 
 **Teaching principles for both forms**
 
@@ -124,16 +157,10 @@ part they missed.
 - **Multi-gap clozes:** when a cloze tests more than one gap, explicitly explain *every* gap and
   rule it tests, not just the first one. Refer to gaps in learner-facing terms (`first gap`,
   `second gap`), never raw YAML markup (`` `c1` ``, `` `c2` ``).
-- **Optional deeper context at the bottom:** include **Why it exists**, **Why it matters**,
-  **Where you'll meet it again** (for downstream or parallel decks), **Where it connects** (for
-  callbacks to already-completed prerequisite decks), **Watch out**, or **Where the analogy breaks**
-  *only* when it adds genuine value—never as required boilerplate. When there is rich background
-  worth sharing (such as why both bits and nats exist in ML), give the curious learner room to keep
-  reading; since it sits at the bottom, readers who only wanted the solution can stop earlier.
 
 ### Validation checklist
 
-Read every explanation back against four tests before considering it done:
+Read every explanation back against six tests before considering it done:
 
 1. **2–3 steps behind test:** can a learner who forgot 1–3 layers of prerequisites follow every step
    from top to bottom and genuinely understand the solution?
@@ -145,6 +172,12 @@ Read every explanation back against four tests before considering it done:
    *why* it fails.)
 4. **2-second skip test:** can a learner spot the step they missed by scanning just the actions
    and results of a derivation or the lead-ins of a Markdown explanation?
+5. **Depth check.** Can a curious learner find the intuition, limits, worked examples and
+   connections? When revising, compare the two versions side by side. Where did each useful
+   detail go, including the sources and the examples embedded in the old steps?
+6. **Independent reading.** Can a learner follow the solution with every section closed, then
+   open any single reason or background topic and understand it? Read tables, formulas and code
+   at phone width. Split long expressions at meaningful points and keep all the reasoning.
 
 ### The kinds of notes
 
@@ -259,15 +292,36 @@ content:
     supplementary:
       - title: 'Bits and nats'
         content: |-
-          **Bits** measure information using base $2$. A yes-or-no answer gives you one bit when both outcomes are equally likely.
+          Imagine picking one of eight equally likely cards. A yes-or-no question that splits the possibilities evenly gives you **one bit** of information, just like learning the result of a fair coin flip. Three such answers narrow eight cards down to four, then two, then one. That’s $\log_2 8=3$ bits. Bits make it easy to relate information to binary decisions and compression.
 
-          **Nats** measure the same information using base $e$. Many machine learning models use powers of $e$ to turn scores into probabilities. Natural logs undo those powers, which makes the math simpler.
+          **Nats** measure the same information using base $e$. In *Surprise, entropy and cross-entropy*, you’ll meet surprise (how unexpected one outcome is), entropy (average surprise) and cross-entropy (average surprise under a prediction). You can express all three in either unit.
 
           $$
-          \text{bits} = \dfrac{\text{nats}}{\ln 2}
+          \text{bits}=\dfrac{\text{nats}}{\ln 2}
           $$
 
-          The same change of base converts one nat to about $1.44$ bits. Only the unit changes.
+          One bit is $\ln 2\approx 0.693$ nats. One nat is about $1.44$ bits. So learning which card was picked gives you $\ln 8\approx 2.079$ nats, the same three bits as before.
+      - title: 'Why training losses often use nats'
+        content: |-
+          The natural log works especially well with calculus. The slope of $\ln x$ is simply $1/x$, while the slope of $\log_2 x$ has an extra factor of $1/\ln 2$. And the slope of $e^x$ is $e^x$ itself.
+
+          Softmax, the function that turns model scores into probabilities, uses powers of $e$. Taking a natural log undoes that exponential, since $\ln(e^z)=z$. This is one reason libraries such as PyTorch use natural logs for cross-entropy loss.
+
+          Changing the whole loss from nats to bits multiplies every value by the same positive constant. The same models minimise it. The slopes also scale, though, so the same learning rate can give different training steps.
+      - title: 'Try it on a calculator'
+        content: |-
+          For $x=8$, enter $\ln 8$ and divide by $\ln 2$. To three decimal places the two logs are $2.079$ and $0.693$. Their ratio is $3$. Check by raising $2$ to that power. You get $2^3=8$.
+
+          Two familiar rules explain why the calculator trick works. Just as $2^{\log_2 8}=8$, the natural log gives $e^{\ln 2}=2$, with $e\approx 2.718$. And $(10^2)^3=10^{2\cdot 3}$ illustrates why we multiply the exponents in step 3.
+      - title: 'Can I use another base?'
+        content: |-
+          Replace $2$ throughout by a base $b$. For $x>0$ and $b>0$ with $b\ne 1$, the same argument gives
+
+          $$
+          \log_b x=\dfrac{\ln x}{\ln b}.
+          $$
+
+          Base $1$ fails for two related reasons. Every power of $1$ is $1$, so there’s no unique exponent to recover, and $\ln 1=0$ would make us divide by zero.
 ```
 
 ### Workflow for agents
@@ -278,9 +332,9 @@ content:
    where a concept is already taught and to avoid duplicates.
 2. Write new notes as files in the deck's `notes/` directory, one note each, any file name.
 3. Run `node .hondicard/validate.mjs --assign-ids` and fix every error and warning.
-4. Read every note back against the four validation tests above (2–3 steps behind, no magic moves,
-   delete-the-example, 2-second skip) and verify that the short answer stays short. Then read it as
-   the expert: is every claim and computed number correct, precise, and worth a review?
+4. Read every note back against the six validation tests above, including the original note when
+   revising. Verify that the short answer stays short, every claim and computed number is
+   accurate, and the full background is there for readers who want it.
 
 <!-- hondicard:begin -->
 
