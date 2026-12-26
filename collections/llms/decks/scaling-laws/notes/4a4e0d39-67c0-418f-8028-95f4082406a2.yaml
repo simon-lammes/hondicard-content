@@ -3,31 +3,18 @@ type: flashcard
 content:
   front: 'With $L(N, D) = E + \dfrac{A}{N^{\alpha}} + \dfrac{B}{D^{\beta}}$, a model of fixed size $N$ is trained on ever more tokens. What does its loss approach?'
   back: '$E + \dfrac{A}{N^{\alpha}}$'
-  explanation: |-
-    **In plain words:** feeding a fixed-size model more and more tokens shrinks only the finite-data penalty $\dfrac{B}{D^{\beta}}$. Once that data penalty vanishes, the model's limited capacity—captured by $\dfrac{A}{N^{\alpha}}$—still sits on top of the irreducible floor $E$, so extra tokens can never push the loss past $E + \dfrac{A}{N^{\alpha}}$.
-
-    **Starting point:**
-
-    - **The three parts of $L(N, D)$:** $E$ is the irreducible text floor, $\dfrac{A}{N^{\alpha}}$ is the penalty for having $N$ parameters, and $\dfrac{B}{D^{\beta}}$ is the penalty for seeing $D$ tokens, with positive fitted constants $A, B, \alpha, \beta > 0$ ($\alpha$ "alpha", $\beta$ "beta").
-    - **Reciprocal of a growing power:** for any positive exponent $\beta > 0$, making $D$ arbitrarily large makes $D^{\beta}$ arbitrarily large, so dividing a fixed constant $B$ by $D^{\beta}$ shrinks the fraction toward $0$.
-
-    **Step by step:**
-
-    1. **Hold the model-dependent terms fixed.** Because $N$ does not change (and $E, A, \alpha$ are fixed constants), neither $E$ nor $\dfrac{A}{N^{\alpha}}$ changes as $D$ grows.
-    2. **Send the token count $D$ toward infinity.** With $B > 0$ and $\beta > 0$, the denominator $D^{\beta}$ grows without bound, driving the data term to zero:\
-       $\dfrac{B}{D^{\beta}} \to 0$
-    3. **Sum what remains.** Substituting $0$ for the vanishing data term gives the model's asymptotic loss:\
-       $L(N, D) \to E + \dfrac{A}{N^{\alpha}} + 0 = E + \dfrac{A}{N^{\alpha}}$
-
-    **Putting it together** (made-up values $E = 1.70$ and fixed model penalty $\dfrac{A}{N^{\alpha}} = 0.40$):
-
-    | Tokens $D$ | Data penalty $\dfrac{B}{D^{\beta}}$ | Total loss $L$ |
-    | --- | --- | --- |
-    | Small | $0.60$ | $2.70$ |
-    | Larger | $0.20$ | $2.30$ |
-    | Huge | $0.02$ | $2.12$ |
-    | Unlimited ($D \to \infty$) | $0.00$ | $2.10$ |
-
-    Even with unlimited tokens, this model can never improve past $1.70 + 0.40 = 2.10$.
-
-    **Why it matters:** the exact same logic works in reverse—an infinitely large model ($N \to \infty$) trained on fixed data $D$ stalls at $E + \dfrac{B}{D^{\beta}}$. Whichever resource is held fixed caps the loss, which is why compute-optimal training scales both $N$ and $D$ together, and why overtraining a small model brings steadily smaller gains as it nears $E + \dfrac{A}{N^{\alpha}}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Hold the parameter count fixed'
+        result: '$E+\dfrac{A}{N^\alpha}$ stays constant'
+        reasoning: |-
+          The term $E$ is the loss floor in this model. The term $A/N^\alpha$ depends on the size $N$. With $N$ fixed, neither term changes when the number of training tokens $D$ grows.
+      - action: 'Follow the data term'
+        result: '$\dfrac{B}{D^\beta}\to 0$'
+        reasoning: |-
+          The fitted constants $A,B,\alpha,\beta$ are positive. As $D$ increases, its positive power $D^\beta$ grows without bound, so dividing a fixed $B$ by it gives a quantity ever closer to zero.
+      - action: 'Keep the terms that remain'
+        result: '$L(N,D)\to E+\dfrac{A}{N^\alpha}$'
+        reasoning: |-
+          Under this scaling law, more tokens can reduce the data term as much as we like. The size term remains positive for a fixed finite model, so the limiting loss is still above $E$.

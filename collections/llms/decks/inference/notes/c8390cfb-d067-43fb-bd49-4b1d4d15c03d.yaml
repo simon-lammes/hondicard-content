@@ -3,30 +3,22 @@ type: flashcard
 content:
   front: Decoding is limited by how fast the weights can be read from memory. Why does serving 32 users in one batch take hardly longer per step than serving one?
   back: 'The weights are read once per step and used for all 32 users'' tokens'
-  explanation: |-
-    **In plain words:** during single-user decode, fetching the weight matrices from GPU memory takes well over a hundred times longer than multiplying by them. Batching $32$ users together reads every weight *once* and multiplies it by all $32$ users' token vectors before moving on—leaving weight memory traffic unchanged while only the tiny arithmetic cost grows $32$-fold.
-
-    **Starting point:**
-
-    - **Why single-user decode is memory-bound:** on one decode step, every parameter must travel from main GPU memory to the compute units, where it does just $2$ operations (one multiply and one add, $\approx 2N$ FLOPs total for an $N$-parameter model). Because GPUs compute much faster than they read memory, the arithmetic units sit idle almost the whole step.
-
-    **Step by step:**
-
-    1. **Stack all $32$ users' current token vectors into one batch matrix.** Instead of multiplying each weight matrix $W$ by a single row of shape `(1, d_model)` (a matrix–vector product), the GPU multiplies $W$ by a batch of $32$ rows with shape `(32, d_model)` (a matrix–matrix product).
-    2. **Load each weight once and reuse it across all $32$ rows.** While a block of weights sits in fast on-chip memory, the GPU multiplies it against every user in the batch before discarding it. Bytes of weights read from main GPU memory stay $1\times$, not $32\times$.
-    3. **Only the small arithmetic bill scales up by $32$.** Multiplying a tiny compute time by $32$ still leaves it well below the time spent reading the weights—so the step finishes in roughly the same wall-clock time while producing $32$ tokens instead of $1$.
-
-    **Putting it together** (illustrative 7-billion-parameter model in 16-bit—$14\text{ GB}$ of weights—on a GPU reading $2\text{ TB/s}$ and computing $300\text{ trillion FLOPs/s}$, ignoring KV-cache reads):
-
-    | | $1$ user | $32$ users |
-    | --- | --- | --- |
-    | Weights read per step | $14$ GB ($7$ ms) | $14$ GB ($7$ ms) |
-    | Arithmetic per step ($2N$ vs $32 \cdot 2N$ FLOPs) | $\approx 0.047$ ms | $\approx 1.49$ ms |
-    | Time per step (weight-read limited) | $\approx 7$ ms | $\approx 7$ ms |
-    | Tokens per second, all users combined | $\approx 143$ | $\approx 4{,}570$ |
-
-    Because $1.49\text{ ms}$ is still far below $7\text{ ms}$, reading the weights still sets the pace; arithmetic only overtakes weight reading past $150$ users ($150 \cdot 0.0467\text{ ms} \approx 7\text{ ms}$, matching the GPU's exact ratio of $150$ FLOPs per byte read).
-
-    **Why it matters:** batching is why hosted LLM APIs are far cheaper per token than dedicating a GPU to one person. Production servers keep the batch full by swapping finished requests out and new requests in at every single step, a technique called *continuous batching*.
-
-    **Watch out:** weights are shared across users, but every user's *KV cache* is distinct and must still be read from memory on every step. Very long conversations add heavy per-user KV-cache traffic and memory demand, making batching less of a free lunch.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Stack the current token vectors'
+        result: 'One matrix of shape `(32, d_model)`'
+        reasoning: |-
+          Each conversation contributes one row with `d_model` entries, the width of the model. All rows go through the same layer.
+      - action: 'Reuse each block of weights'
+        result: 'One read serves $32$ rows'
+        reasoning: |-
+          The GPU can hold a block of the weight matrix in fast memory while multiplying it by the different rows. In the ideal case it reads roughly the same amount of weight data as for a single user.
+      - action: 'Count the tokens generated per step'
+        result: '$32$ outputs for one pass'
+        reasoning: |-
+          There is about $32$ times as much arithmetic, but the question assumes the limiting cost is reading the weights. If the arithmetic fits within that read time, the batch can advance all $32$ conversations in nearly the same time as one.
+    supplementary:
+      - title: 'What stops this from scaling forever?'
+        content: |-
+          Each user still has a separate cache of keys and values. Reading all those caches takes time, especially with long conversations. At a large enough batch size, the arithmetic can also take longer than the weight read.

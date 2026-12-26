@@ -13,34 +13,31 @@ content:
       isCorrect: false
     - text: The group needs 16 bits from now on
       isCorrect: false
-  explanation: |-
-    **In plain words:** absmax quantization uses one shared ruler of $127$ equal ticks stretching from $0$ out to the group's largest-magnitude weight. Adding a single $10\times$ larger outlier forces every tick to become $10\times$ wider, leaving $90\%$ of the integer codes unused between the normal weights and the outlier while crushing the small weights into just a few ticks—or straight to zero.
-
-    **Starting point:**
-
-    - **Symmetric absmax `int8` rule:** for a group of weights $w_i$, the shared scale is $s = \max \lvert w \rvert / 127$. Each weight is stored as the integer $q_i = \mathrm{round}(w_i / s) \in [-127, 127]$ and later reconstructed as $q_i \cdot s$, so any weight with $\lvert w_i \rvert < s / 2$ rounds to $0$.
-
-    **Step by step:**
-
-    1. **Recompute the shared scale with the outlier $12.7$ included.** The maximum absolute weight jumps from $1.27$ to $12.7$:\
-       $s_{\text{new}} = \dfrac{12.7}{127} = 0.1$
-    2. **Divide each weight by the wider scale $0.1$ and round to the nearest integer.** The outlier lands cleanly on $127$, while the small weights lose tenfold resolution:\
-       $0.5 / 0.1 = 5 \to 5, \quad -1.27 / 0.1 = -12.7 \to -13, \quad 0.03 / 0.1 = 0.3 \to 0, \quad 12.7 / 0.1 = 127 \to 127$
-    3. **Inspect the damage to the small weights.** Because $0.03 < s_{\text{new}} / 2 = 0.05$, $0.03$ collapses completely to $0$; $-1.27$ shifts to $-13 \cdot 0.1 = -1.30$ (error $0.03$); and $0.5$ drops from $50$ grid steps of resolution down to only $5$.
-
-    **Putting it together:**
-
-    | Weight $w_i$ | Old stored ($s = 0.01$) | New stored ($s = 0.1$) | Reconstructed ($q_i \cdot 0.1$) |
-    | --- | --- | --- | --- |
-    | $0.5$ | $50$ | $5$ | $0.5$ |
-    | $-1.27$ | $-127$ | $-13$ | $-1.3$ |
-    | $0.03$ | $3$ | $0$ | $0$ |
-    | $12.7$ | | $127$ | $12.7$ |
-
-    **Why the others are tempting:**
-
-    - **Nothing; only the outlier is rounded more coarsely:** backwards—the outlier sets the scale $s = 12.7 / 127$, so the outlier itself lands *exactly* on $127$ with zero error while every other weight in the group pays the price of the $10\times$ coarser grid.
-    - **The outlier is clipped to $1.27$, and the others stay exact:** clipping outliers is a real technique in some quantizers, but *absmax* quantization never clips—it always expands the scale to $\max \lvert w \rvert$, and blindly clipping an important outlier feature can itself wreck model quality.
-    - **The group needs 16 bits from now on:** the integer storage format stays `int8` ($8$ bits per weight); only the shared floating-point scale $s$ changes from $0.01$ to $0.1$.
-
-    **Why it matters:** large LLMs develop systematic outlier values—especially in specific activation channels—that are crucial for accuracy. Practical quantizers limit this blast radius by using small groups (e.g. $64$ or $128$ weights per scale), keeping outlier channels in higher precision, or rescaling channels before quantization so outliers are smoothed out.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the new step size'
+        result: '$12.7/127 = 0.1$'
+        reasoning: |-
+          In symmetric 8-bit absmax quantization, the largest magnitude in the group sets the scale. The positive end of the grid has $127$ steps. With the new weight, each step covers ten times as much ground.
+      - action: 'Count steps for the original weights'
+        result: '$(5,-12.7,0.3)$'
+        reasoning: |-
+          Divide each weight by $0.1$. The first weight, $0.5$, now spans just $5$ steps instead of $50$.
+      - action: 'Round to integer codes'
+        result: '$(5,-13,0)$'
+        reasoning: |-
+          Each weight gets the nearest grid point. A weight smaller in magnitude than half a step, here $0.05$, rounds to zero.
+      - action: 'Recover the three weights'
+        result: '$(0.5,-1.3,0)$'
+        reasoning: |-
+          Multiply each code by $0.1$. The first weight still falls exactly on the grid, the second shifts by $0.03$, and the third disappears.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Nothing; only the outlier is rounded more coarsely** — A large weight might seem hardest to store. Here it sets the scale and lands exactly on code $127$.
+          - **The outlier is clipped to $1.27$, and the others stay exact** — Clipping would preserve the old grid. Absmax adjusts the grid to include the new maximum.
+          - **The group needs 16 bits from now on** — The integers still fit in 8 bits. Their shared scale changes what each code means.
+      - title: 'Why quantize in groups?'
+        content: |-
+          Giving each small group its own scale limits the effect of an outlier to the weights in that group. The trade-off is a little extra storage for the scales.

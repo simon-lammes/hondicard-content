@@ -3,31 +3,34 @@ type: flashcard
 content:
   front: List the steps of a retrieval-augmented generation (RAG) pipeline, from a pile of documents to an answer.
   back: 'Chunk the documents, embed the chunks, embed the question, find the closest chunks, put them into the prompt, generate the answer'
-  explanation: |-
-    **In plain words:** a RAG pipeline divides cleanly into two phases—an **offline indexing phase** run once as documents arrive (chunking and embedding them), and a **query-time phase** run on every user question (embedding the question, searching for top chunks, assembling the prompt, and generating the grounded answer).
-
-    **Step by step (the six stages and why each is needed):**
-
-    1. **Chunk the documents (offline, once).** Split long documents into focused pieces of a few hundred tokens so each vector represents one clear topic and only concise passages enter the prompt.
-    2. **Embed the chunks and store them in an index (offline, once).** Run every chunk through a search embedding model to turn it into a vector, and save those vectors alongside their text in a vector (or hybrid) index so they do not have to be recomputed per query.
-    3. **Embed the question (per question).** Turn the user's question into a query vector with the **exact same embedding model** used in step 2, so the query and chunks share one aligned vector space.
-    4. **Find the closest chunks (per question).** Score chunks against the query vector using cosine similarity (often combined with keyword search and an optional reranker) and take the top $k$ chunks (for instance, the $3$ to $10$ closest matches).
-    5. **Put the retrieved chunks into the prompt (per question).** Combine grounding instructions, the numbered top chunks (with source labels), and the user's question into one augmented prompt.
-    6. **Generate the answer (per question).** Run the LLM on that prompt so self-attention conditions every generated token directly on the retrieved evidence.
-
-    **Putting it together** (a tiny 3-sentence handbook and the question *How many days off do new staff get?*):
-
-    | Step | Phase | What happens |
-    | --- | --- | --- |
-    | 1. Chunk | offline | split the handbook into pieces (here one sentence each) |
-    | 2. Embed chunks | offline | chunk 1 (*New employees receive 25 vacation days per year.*) becomes $(0.9, 0.1, 0.2)$; the other chunks get vectors too and all are indexed |
-    | 3. Embed question | per question | the question becomes $(0.8, 0.2, 0.3)$ using the *same* embedding model |
-    | 4. Search | per question | cosine similarities $0.98$, $0.79$, $0.39$ (rounded): chunk 1 wins |
-    | 5. Build prompt | per question | *Answer from the sources. [1] New employees receive 25 vacation days per year. Question: How many days off do new staff get?* |
-    | 6. Generate | per question | *New staff get 25 vacation days per year [1].* |
-
-    Notice that the question and chunk 1 share almost no words (*days off* vs. *vacation days*, *staff* vs. *employees*), yet their vectors still match closely.
-
-    **Why it exists:** RAG supplies fresh, private, or rapidly changing facts without retraining the model's weights, while letting every claim link back to its source (Lewis et al., 2020).
-
-    **Watch out:** every stage is a link in the chain—stale indexing, poor chunking, or missed retrieval in step 4 means step 6 never receives the passage needed to answer correctly.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Split the documents'
+        result: 'Short passages with source references'
+        reasoning: |-
+          Each chunk should contain enough context to be useful on its own. A question about one policy can then retrieve the relevant paragraph without including an entire handbook.
+      - action: 'Embed and index the chunks'
+        result: 'One searchable vector per passage'
+        reasoning: |-
+          An embedding model maps each passage to a list of numbers. Store the vector with a link back to the original text so a search can recover the words. These first two steps can happen before any question arrives.
+      - action: 'Embed the question'
+        result: 'A query vector'
+        reasoning: |-
+          Use an embedding model compatible with the document vectors. Otherwise the coordinates can have different meanings even if both vectors have the same length.
+      - action: 'Retrieve the closest matches'
+        result: 'A short list of candidate passages'
+        reasoning: |-
+          Compare the question vector with the indexed vectors. Similarity helps find relevant passages even when the question uses different wording.
+      - action: 'Build the prompt'
+        result: 'Question plus selected source text'
+        reasoning: |-
+          The language model needs access to what the passages say. Insert the text and source labels into its context so it can use and cite them.
+      - action: 'Generate the answer'
+        result: 'A reply supported by the retrieved passages'
+        reasoning: |-
+          Ask the model to answer using the evidence and to say when it is insufficient. A search result can be related to the topic without actually answering the question.
+    supplementary:
+      - title: 'Where to look when an answer is wrong'
+        content: |-
+          First check whether the source made it into the index. Then inspect the exact chunks sent to the model. If the answer was present there, investigate how the model used those passages. If it was absent, focus on indexing or retrieval.

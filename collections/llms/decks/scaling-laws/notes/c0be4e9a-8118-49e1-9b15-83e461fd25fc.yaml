@@ -3,31 +3,26 @@ type: flashcard
 content:
   front: 'A made-up scaling law says $L(C) = a\,C^{-0.1}$. You train with 10 times the compute. By what factor does the loss change?'
   back: 'It is multiplied by $10^{-0.1} \approx 0.79$'
-  explanation: |-
-    **In plain words:** in a power law, multiplying compute by $10$ always multiplies the loss by $10^{-\alpha}$, regardless of the constant $a$ or the starting compute $C$. With $\alpha = 0.1$, that factor is $10^{-0.1} \approx 0.79$—keeping about $79\,\%$ of the loss, or cutting it by about $21\,\%$.
-
-    **Starting point:**
-
-    - **Exponent rules:** raising a product to a power distributes over the factors, $(xy)^m = x^m y^m$, and stacking exponents multiplies them, $(x^m)^n = x^{m \cdot n}$. A negative exponent means reciprocal: $10^{-0.1} = \dfrac{1}{10^{0.1}}$.
-
-    **Step by step:**
-
-    1. **Evaluate the loss at $10$ times the compute.** Replace $C$ with $10C$ in $L(C) = a\,C^{-0.1}$:\
-       $L(10C) = a\,(10C)^{-0.1}$
-    2. **Separate the $10$ from $C$.** Apply $(xy)^m = x^m y^m$ so the compute multiplier sits on its own:\
-       $L(10C) = 10^{-0.1} \cdot a\,C^{-0.1}$
-    3. **Divide by the original loss $L(C) = a\,C^{-0.1}$.** Both $a$ and $C^{-0.1}$ cancel cleanly, leaving a factor that does not depend on where you started:\
-       $\dfrac{L(10C)}{L(C)} = 10^{-0.1} \approx 0.794 \approx 0.79$ (rounded)
-    4. **See how repeated tenfold jumps compound.** For $10^m$ times the compute, the multiplier is $(10^m)^{-0.1} = 10^{-0.1m}$. At $1{,}000\times = 10^3\times$ compute, the multiplier is $10^{-0.3} \approx 0.50$ (rounded)—so halving the loss with $\alpha = 0.1$ takes roughly a thousandfold jump in compute.
-
-    **Putting it together** (loss multipliers for $\alpha = 0.1$, rounded to two decimals):
-
-    | Compute increase | Multiplier on loss | Rounded |
-    | --- | --- | --- |
-    | $10\times$ | $10^{-0.1}$ | $0.79$ |
-    | $100\times$ | $(10^2)^{-0.1} = 10^{-0.2}$ | $0.63$ |
-    | $1{,}000\times$ | $(10^3)^{-0.1} = 10^{-0.3}$ | $0.50$ |
-
-    **Why it matters:** empirical scaling exponents for language models are small—Kaplan et al. (2020) reported exponents below $0.1$ for parameters, data, and compute alike. Small exponents mean steady, predictable gains, yet steep costs: cutting the loss substantially requires orders of magnitude more compute.
-
-    **Watch out:** this simplified formula $a\,C^{-0.1}$ has no floor and would drift toward $0$. Real text loss cannot reach $0$, so fuller scaling laws add an irreducible constant $E$ ($L(C) = E + a\,C^{-\alpha}$), and the factor $10^{-\alpha}$ applies to the reducible part $L - E$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Replace the budget $C$ by $10C$'
+        result: '$L(10C)=a(10C)^{-0.1}$'
+        reasoning: |-
+          The function $L$ gives loss at a particular compute budget. Only the budget changes, so the scale factor $a$ and the exponent stay fixed.
+      - action: 'Split the product inside the power'
+        result: '$L(10C)=10^{-0.1}aC^{-0.1}$'
+        reasoning: |-
+          A power of a product equals the product of those powers. The factor involving the old budget now looks exactly like the starting loss.
+      - action: 'Divide by the starting loss'
+        result: '$\dfrac{L(10C)}{L(C)}=10^{-0.1}$'
+        reasoning: |-
+          The common factor $aC^{-0.1}$ cancels. A ratio tells us the multiplier between new loss and old loss.
+      - action: 'Evaluate the negative power'
+        result: '$1/10^{0.1}\approx 0.79$'
+        reasoning: |-
+          A negative exponent gives the reciprocal. About $79\%$ of the original loss remains, so the drop is about $21\%$.
+    supplementary:
+      - title: 'What if compute grows a hundredfold?'
+        content: |-
+          Two tenfold increases multiply the loss by $10^{-0.1}\cdot10^{-0.1}=10^{-0.2}\approx 0.63$. The second percentage cut applies to the smaller remaining loss.

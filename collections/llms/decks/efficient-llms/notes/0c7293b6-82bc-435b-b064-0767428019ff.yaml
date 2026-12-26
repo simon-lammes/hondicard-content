@@ -13,34 +13,27 @@ content:
       isCorrect: false
     - text: Less memory, because experts that are not chosen are never loaded
       isCorrect: false
-  explanation: |-
-    **In plain words:** in a mixture-of-experts (MoE) model, *compute* per token follows the parameters one token actually runs through ($N_{\text{active}}$), whereas *weight memory* follows every parameter in the model ($N_{\text{total}}$)—because any future token can route to any expert, so all experts must sit ready in GPU memory.
-
-    **Starting point:**
-
-    - **Per-token decode compute:** from *Inference and sampling*, generating one token costs roughly $2N$ floating-point operations (FLOPs) for the $N$ parameters that token passes through.
-    - **Weight memory:** storing $N_{\text{total}}$ weights at the same precision (say $16$-bit, $2\text{ bytes/parameter}$) scales strictly linearly with $N_{\text{total}}$.
-
-    **Step by step:**
-
-    1. **Compare per-token compute using active parameters.** Mixtral 8x7B activates $12.9\text{ billion}$ parameters per token, almost identical to the dense $13\text{B}$ model:\
-       Mixtral: $2 \cdot 12.9 \cdot 10^9 = 2.58 \cdot 10^{10}\text{ FLOPs/token}$; Dense 13B: $2 \cdot 13 \cdot 10^9 = 2.60 \cdot 10^{10}\text{ FLOPs/token}$
-    2. **Compare weight memory using total parameters.** Every expert must stay resident in GPU memory so the router can pick any pair of experts for the next token (at $16$-bit, that is $93.4\text{ GB}$ vs $26\text{ GB}$). Taking the ratio of total parameters gives:\
-       $\dfrac{46.7\text{ billion}}{13\text{ billion}} \approx 3.59 \approx 3.6$ (rounded to one decimal)
-
-    **Putting it together** (at identical weight precision, illustrated with $16$-bit):
-
-    | Cost | Governed by | Mixtral 8x7B | Dense 13B | Ratio |
-    | --- | --- | --- | --- | --- |
-    | Compute per token ($\approx 2N_{\text{active}}$) | Active parameters | $\approx 2.58 \cdot 10^{10}\text{ FLOPs}$ | $\approx 2.60 \cdot 10^{10}\text{ FLOPs}$ | $\approx 1.0\times$ |
-    | Weight memory ($N_{\text{total}} \cdot b$) | Total parameters | $46.7\text{B}$ ($93.4\text{ GB}$) | $13\text{B}$ ($26\text{ GB}$) | $\approx 3.6\times$ |
-
-    **Why the others are tempting:**
-
-    - **Similar compute and similar memory, since only 12.9 billion are used:** $12.9\text{ billion}$ is the active slice for *one* token, not one fixed slice for the whole conversation—different tokens route to different experts, so all $46.7\text{ billion}$ weights must stay loaded in memory.
-    - **About 3.6 times the compute and the memory:** total parameters do not all execute on each token; the router skips the unselected experts, keeping per-token compute right beside the dense $13\text{B}$ model.
-    - **Less memory, because experts that are not chosen are never loaded:** you never know which experts the next token will pick until its hidden vector reaches each layer; streaming experts on demand from CPU RAM or disk is orders of magnitude too slow for normal serving.
-
-    **Why it matters:** MoE trades extra memory capacity for higher model quality at a fixed compute budget per token. It shines on multi-GPU servers where memory is abundant and compute throughput is the constraint, whereas on a memory-tight laptop, holding all experts in RAM is often the first wall you hit.
-
-    **Watch out:** for a single user (batch size $1$), even though all $46.7\text{B}$ weights must *sit* in VRAM, generating one token only *reads* the $12.9\text{B}$ active weights across memory bandwidth—so single-user decode latency also tracks the $13\text{B}$ model (while large batches activate almost every expert and stream all $46.7\text{B}$).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare the active weights'
+        result: '$12.9/13 \approx 0.99$'
+        reasoning: |-
+          For one token, the router selects a subset of experts. A rough estimate of the arithmetic in the weight matrices is one multiplication and one addition per active weight. The two models therefore do about the same work per token.
+      - action: 'Compare all the stored weights'
+        result: '$46.7/13 \approx 3.59$'
+        reasoning: |-
+          Different tokens can select different experts, so we need to keep all their weights available. At the same precision, the ratio of the total parameter counts gives the ratio of storage sizes.
+      - action: 'Check with 16-bit weights'
+        result: '$93.4$ GB vs $26$ GB'
+        reasoning: |-
+          A 16-bit weight takes $2$ bytes. Each billion weights takes $2$ GB, so the two totals are $46.7 \cdot 2$ and $13 \cdot 2$ GB. Mixtral needs about $3.6$ times as much weight storage.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Similar compute and similar memory, since only 12.9 billion are used** — The active count describes one token. A later token can need a different set of experts.
+          - **About 3.6 times the compute and the memory** — The storage ratio is right. Applying it to compute would mean running every expert for each token.
+          - **Less memory, because experts that are not chosen are never loaded** — Experts skipped on one token still need to be stored somewhere. Loading them on demand can slow down generation.
+      - title: 'Will the two models run equally fast?'
+        content: |-
+          Similar arithmetic counts alone cannot predict latency. Routing tokens, moving weights and exchanging data between devices all take time. Different tokens in a batch can also select different experts.

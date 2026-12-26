@@ -4,28 +4,26 @@ content:
   front: |-
     In RLHF, a sampled response $y$ to a prompt $x$ is scored $r(x, y) - \beta \log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$, with $\beta = 0.1$. Response A has reward $2.0$ and log-ratio $0.5$; response B has reward $2.6$ and log-ratio $8.0$. Which scores higher?
   back: 'A, with $1.95$ against $1.8$'
-  explanation: |-
-    **In plain words:** the log-ratio measures how much more probable the tuned model makes a response than the frozen starting model did. Response B earns a higher raw reward, but it is nearly $3{,}000$ times more unusual relative to the reference model—so its drift penalty wipes out its reward lead, and response A wins.
-
-    **Starting point:**
-
-    - **Tuned policy $p_\theta$ and reference $p_{\text{ref}}$:** $p_\theta(y \mid x)$ is the probability the model being tuned assigns to response $y$ given prompt $x$ (papers often write $\pi_\theta$, "pi theta"), and $p_{\text{ref}}(y \mid x)$ is the probability from the frozen starting model.
-    - **Log-ratio as drift:** $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)} = \log p_\theta(y \mid x) - \log p_{\text{ref}}(y \mid x)$, where $\log$ is the natural log. It equals $0$ when both models assign the same probability to $y$, and a log-ratio of $k$ means $p_\theta$ makes $y$ $e^k$ times as likely as $p_{\text{ref}}$ did.
-    - **Link to KL divergence:** averaging $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ over responses $y$ drawn from $p_\theta$ equals $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$—the KL divergence of $p_{\text{ref}}$ from $p_\theta$, where the trained model $p_\theta$ provides the weights. Subtracting $\beta$ ("beta") times each sample's log-ratio is how RLHF applies the KL penalty sample by sample.
-
-    **Step by step:**
-
-    1. **Compute response A's penalised score.** A's log-ratio is $0.5$ ($p_\theta$ made A about $e^{0.5} \approx 1.65$ times as likely as $p_{\text{ref}}$ did), so multiplying by $\beta = 0.1$ gives a small penalty of $0.05$:\
-       $2.0 - 0.1 \cdot 0.5 = 2.0 - 0.05 = 1.95$
-    2. **Compute response B's penalised score.** B's log-ratio is $8.0$ ($p_\theta$ made B about $e^8 \approx 2{,}981$ times as likely—far outside what $p_{\text{ref}}$ used to write), so multiplying by $\beta = 0.1$ subtracts $0.80$:\
-       $2.6 - 0.1 \cdot 8.0 = 2.6 - 0.80 = 1.80$
-    3. **Compare the two final scores.** Although B led A in raw reward by $0.6$ ($2.6$ vs. $2.0$), B's drift penalty was $0.75$ larger ($0.80$ vs. $0.05$), leaving A ahead at $1.95$ against $1.80$.
-
-    **Putting it together:**
-
-    | Response | Reward | Log-ratio | Penalty ($0.1 \cdot \text{log-ratio}$) | Final score |
-    | --- | --- | --- | --- | --- |
-    | A | $2.0$ | $0.5$ | $0.05$ | $1.95$ |
-    | B | $2.6$ | $8.0$ | $0.80$ | $1.80$ |
-
-    **Why it exists:** responses that $p_{\text{ref}}$ considered thousands of times less likely lie far from the examples the reward model trained on, where its errors are largest. Charging for the log-ratio makes extreme drift too expensive before reward hacking can take over.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find A''s penalty'
+        result: '$0.1\cdot 0.5=0.05$'
+        reasoning: |-
+          The coefficient $\beta$ scales the natural log of the probability ratio. That ratio compares the tuned model $p_\theta$ with the frozen reference $p_{\text{ref}}$ on the same response $y$ to prompt $x$. A's log-ratio is already given.
+      - action: 'Find B''s penalty'
+        result: '$0.1\cdot 8.0=0.8$'
+        reasoning: |-
+          B has a much larger positive log-ratio. The tuned model has raised B's probability more, relative to the reference, so B loses more of its reward.
+      - action: 'Subtract from each reward'
+        result: 'A scores $1.95$ and B scores $1.80$'
+        reasoning: |-
+          The raw reward $r(x,y)$ for A becomes $2.0-0.05$. For B it becomes $2.6-0.8$. We subtract each response's own penalty.
+      - action: 'Compare the adjusted scores'
+        result: 'A leads by $0.15$'
+        reasoning: |-
+          B started with a reward advantage of $0.60$, but its penalty was $0.75$ larger. That more than erased the advantage.
+    supplementary:
+      - title: 'Can a single penalty be negative?'
+        content: |-
+          Yes. A response that the tuned model makes less likely than the reference has a negative log-ratio. Averaging the log-ratio over responses from the tuned model gives the KL divergence of the reference from the tuned model, which is nonnegative.

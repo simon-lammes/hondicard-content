@@ -4,24 +4,26 @@ content:
   front: |-
     What does *direct preference optimization* (DPO) leave out, compared with classic RLHF?
   back: 'The separate reward model and the reinforcement-learning loop'
-  explanation: |-
-    **In plain words:** classic RLHF first trains a separate reward model on human comparisons and then runs a reinforcement-learning loop to optimise the assistant against it. DPO (*direct preference optimization*, Rafailov et al., 2023) mathematically collapses both steps into one: it expresses the reward directly in terms of the language model's own probabilities, so you train $p_\theta$ straight on the preference pairs with ordinary gradient descent.
-
-    **Starting point:**
-
-    - **Classic RLHF objective:** tune $p_\theta$ (papers often write $\pi_\theta$, "pi theta", and call it the *policy*) to maximise expected reward minus a KL penalty to the frozen reference $p_{\text{ref}}$: $\mathbb{E}_{y \sim p_\theta}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$, where $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ is the KL divergence of $p_{\text{ref}}$ from $p_\theta$ (weighted by $p_\theta$, using $\log$ as the natural log).
-    - **Bradley–Terry preference loss:** a reward model trains on pairs $(y_w, y_l)$ (winner, loser) for prompt $x$ by minimising $-\log \sigma\big(r(x, y_w) - r(x, y_l)\big)$, where $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ is the sigmoid.
-
-    **Step by step** (why DPO can drop both the reward model and RL):
-
-    1. **Write the closed-form optimal policy for any fixed reward $r$.** Maximising expected reward minus $\beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$ (the KL divergence of $p_{\text{ref}}$ from $p$) has a known exact optimum $p^*$ that tilts the reference distribution exponentially by $r/\beta$ and renormalises by a prompt-only constant $Z(x) = \sum_{y'} p_{\text{ref}}(y' \mid x)\exp\big(r(x, y')/\beta\big)$:\
-       $p^*(y \mid x) = \dfrac{1}{Z(x)}\, p_{\text{ref}}(y \mid x)\, \exp\!\left(\dfrac{r(x, y)}{\beta}\right)$
-    2. **Invert that equation to express $r(x, y)$ in terms of $p^*$.** Taking the natural log of both sides and multiplying by $\beta$ reveals the implicit reward that $p^*$ encodes:\
-       $r(x, y) = \beta \log \dfrac{p^*(y \mid x)}{p_{\text{ref}}(y \mid x)} + \beta \log Z(x)$
-    3. **Substitute $r$ into the pairwise score difference so $Z(x)$ cancels.** $Z(x)$ sums over all possible responses and is intractable to compute—but because $y_w$ and $y_l$ answer the *same* prompt $x$, both carry the identical $\beta \log Z(x)$ term, which subtracts cleanly to $0$:\
-       $r(x, y_w) - r(x, y_l) = \beta \log \dfrac{p^*(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p^*(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}$
-    4. **Plug that difference into $-\log \sigma(\cdot)$ and train $p_\theta$ directly.** Replacing $p^*$ with the trainable model $p_\theta$ produces a supervised-style pairwise loss over $(x, y_w, y_l)$—eliminating both the separate reward model and the RL sampling loop.
-
-    **Why it exists:** RLHF with PPO juggles up to four models in memory (tuned policy, frozen reference, reward model, and usually a value model), samples new responses during every step, and is widely reported to be finicky to tune. DPO needs only $p_\theta$, a frozen copy of $p_{\text{ref}}$, and the preference pairs.
-
-    **Watch out:** standard DPO trains offline on a fixed set of pairs, while RL also explores fresh samples from the changing model. How the two compare in practice remains actively studied, and many modern pipelines use both.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with a human preference'
+        result: 'A winning reply $y_w$ and a losing reply $y_l$'
+        reasoning: |-
+          Both answer the same prompt $x$. Classic reinforcement learning from human feedback first uses many such comparisons to train a separate model that scores replies.
+      - action: 'Score replies without a reward network'
+        result: '$s(y)=\beta\log\dfrac{p_\theta(y\mid x)}{p_{\text{ref}}(y\mid x)}$'
+        reasoning: |-
+          Direct preference optimization uses the trainable model $p_\theta$ and a frozen reference $p_{\text{ref}}$ to score each recorded reply $y$. Here $\log$ is the natural logarithm and $\beta$ is a positive scale factor. The score rises as the model assigns the reply more probability relative to the reference.
+      - action: 'Compare the scores'
+        result: '$d=s(y_w)-s(y_l)$'
+        reasoning: |-
+          A positive gap $d$ means the model has shifted the relative odds toward the preferred answer. This difference plays the role of a reward comparison, so a separate reward network is unnecessary.
+      - action: 'Train on pairs without a sampling loop'
+        result: '$L=-\log\sigma(d)$'
+        reasoning: |-
+          The sigmoid $\sigma(d)=1/(1+e^{-d})$ predicts the chance of the observed preference. Minimising its negative log encourages a larger lead for the winner. We can compute this loss on the stored pair directly, without a reinforcement-learning loop that repeatedly generates and scores new replies.
+    supplementary:
+      - title: 'Why can the log-ratio act as a reward?'
+        content: |-
+          For a fixed prompt, an ideal policy that trades reward against a drift penalty has probabilities proportional to the reference probabilities times $e^{r(y)/\beta}$, where $r(y)$ is the reward. Taking the natural log of the probability ratio and multiplying by $\beta$ recovers the reward up to a constant shared by all replies to that prompt. Subtracting the two scores cancels that constant.

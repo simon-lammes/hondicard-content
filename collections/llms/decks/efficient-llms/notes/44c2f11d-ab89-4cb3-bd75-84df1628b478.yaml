@@ -3,34 +3,26 @@ type: flashcard
 content:
   front: Full fine-tuning with Adam in mixed precision is often budgeted at about 16 bytes per parameter. How much memory is that for a 7-billion-parameter model, before activations?
   back: 'About 112 GB'
-  explanation: |-
-    **In plain words:** inference only has to store the model's weights, whereas full training with Adam in mixed precision must keep *five* pieces of state per parameter—working weights, gradients, a high-precision master copy of the weights, and Adam's two running averages—totaling $16$ bytes per parameter, or eight times the size of $16$-bit weights alone.
-
-    **Starting point:**
-
-    - **What Adam stores:** for every trainable parameter $w$, Adam tracks two running averages: the **first moment** (exponential moving average of gradients, acting like momentum) and the **second moment** (exponential moving average of squared gradients, setting a per-parameter step size).
-    - **Why mixed precision needs a 32-bit master copy:** forward and backward passes run in $16$-bit (`bf16` or `fp16`) for speed, but a single weight update $-\eta \frac{\partial L}{\partial w}$ with a small learning rate is often smaller than the gap between adjacent $16$-bit numbers and would round away to $0$. Keeping a $32$-bit (`fp32`) *master weight* lets tiny updates accumulate accurately before being cast back to $16$-bit for the next pass.
-
-    **Step by step:**
-
-    1. **Count the 16-bit working tensors (4 bytes per parameter).** Each parameter needs $2$ bytes for the $16$-bit weight used in forward/backward passes plus $2$ bytes for its $16$-bit gradient:\
-       $2 + 2 = 4\text{ bytes}$
-    2. **Add the 32-bit optimizer and master states (12 bytes per parameter).** The `fp32` master weight ($4$ bytes), Adam's `fp32` first moment ($4$ bytes), and Adam's `fp32` second moment ($4$ bytes) keep numerical precision high during updates:\
-       $4 + 4 + 4 = 12\text{ bytes}$
-    3. **Sum the per-parameter budget and multiply by $7$ billion parameters.** Adding both pieces gives $4 + 12 = 16\text{ bytes/parameter}$; multiplying by $N = 7 \cdot 10^9$ yields:\
-       $7 \cdot 10^9 \cdot 16\text{ bytes} = 112 \cdot 10^9\text{ bytes} = 112\text{ GB}$
-
-    **Putting it together** (typical per-parameter mixed-precision Adam budget):
-
-    | Stored quantity | Format | Bytes per parameter | Total for $7\text{B}$ |
-    | --- | --- | --- | --- |
-    | Working weight (forward/backward) | `bf16` / `fp16` | $2$ | $14\text{ GB}$ |
-    | Gradient | `bf16` / `fp16` | $2$ | $14\text{ GB}$ |
-    | Master copy of the weight | `fp32` | $4$ | $28\text{ GB}$ |
-    | Adam's first moment | `fp32` | $4$ | $28\text{ GB}$ |
-    | Adam's second moment | `fp32` | $4$ | $28\text{ GB}$ |
-    | **Total (before activations)** | | **$16$** | **$112\text{ GB}$** |
-
-    **Why it matters:** this $8\times$ jump—from $14\text{ GB}$ of $16$-bit weights to $112\text{ GB}$—is exactly the bill that parameter-efficient methods like LoRA and QLoRA sidestep. When base weights are frozen, those frozen parameters drop the $14$ bytes of gradients, master copies, and Adam states; only the tiny trainable adapters pay the full $16$-byte training overhead.
-
-    **Watch out:** exact budgets vary by implementation—some frameworks accumulate gradients in `fp32` ($18$ bytes/parameter, $126\text{ GB}$ for $7\text{B}$), while distributed setups shard optimizer states across GPUs (such as ZeRO). On top of all of this, **activations** saved for the backward pass add substantial memory that grows with batch size and sequence length.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the weight and its gradient'
+        result: '$2+2=4$ bytes'
+        reasoning: |-
+          In this mixed-precision scheme, the working weight and the gradient used to update it each occupy $16$ bits. Dividing by $8$ converts bits to bytes.
+      - action: 'Count the higher-precision values'
+        result: '$3\cdot 4=12$ bytes'
+        reasoning: |-
+          A 32-bit copy of the weight keeps tiny updates from rounding away too soon. Adam also tracks two 32-bit moving averages, one of the gradients and one of their squares. Each of these three values takes $4$ bytes.
+      - action: 'Combine the two costs'
+        result: '$4+12=16$ bytes per weight'
+        reasoning: |-
+          Full fine-tuning updates every weight, so every parameter needs the full set of values under these assumptions.
+      - action: 'Scale up to the whole model'
+        result: '$7\cdot 16=112$ GB'
+        reasoning: |-
+          Each billion parameters costs $16$ billion bytes, or $16$ GB. The estimate still leaves out activations saved for the backward pass.
+    supplementary:
+      - title: 'Why a different setup can cost less'
+        content: |-
+          When LoRA freezes the base weights, the optimizer only needs to track the trainable adapters. The base weights still occupy memory, but their gradients and Adam averages can be omitted.

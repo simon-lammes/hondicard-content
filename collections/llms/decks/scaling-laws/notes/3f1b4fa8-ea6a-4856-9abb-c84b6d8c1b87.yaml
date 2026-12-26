@@ -5,31 +5,26 @@ content:
   gaps:
     - number: 1
       hint: a constant times compute to a negative power
-  explanation: |-
-    **In plain words:** a power law is the exact relationship where multiplying compute by any factor $k$ always multiplies the loss by the fixed factor $k^{-\alpha}$, no matter where you start. That scale-free behaviour is what turns a power law into a straight line on log–log axes.
-
-    **Reading the formula:**
-
-    - **$L(C)$:** the held-out cross-entropy loss of a model trained with compute $C$.
-    - **$C$:** total training compute, in FLOP (floating-point additions and multiplications).
-    - **$a > 0$:** a fitted constant setting the overall vertical scale of the curve.
-    - **$\alpha > 0$ ("alpha"):** the scaling exponent controlling how steeply loss falls as compute grows—a larger $\alpha$ means faster improvement.
-
-    **Starting point:**
-
-    - **Negative exponents:** $C^{-\alpha} = \dfrac{1}{C^{\alpha}}$, so for $\alpha > 0$, increasing $C$ enlarges the denominator and makes $L(C)$ fall toward $0$.
-    - **Product-to-a-power rule:** raising a product to an exponent raises each factor separately: $(xy)^m = x^m y^m$.
-
-    **Step by step** (why multiplying $C$ by any positive factor $k$ multiplies $L(C)$ by $k^{-\alpha}$):
-
-    1. **Evaluate the formula at $kC$.** Replace $C$ with $kC$ to find the loss after scaling compute by $k$:\
-       $L(kC) = a\,(kC)^{-\alpha}$
-    2. **Distribute the exponent across the product.** Using $(xy)^m = x^m y^m$, split $(kC)^{-\alpha}$ into $k^{-\alpha} C^{-\alpha}$:\
-       $L(kC) = a\,k^{-\alpha} C^{-\alpha}$
-    3. **Factor out $k^{-\alpha}$ and recognise $L(C)$.** Multiplication can be reordered, leaving $a\,C^{-\alpha} = L(C)$:\
-       $L(kC) = k^{-\alpha}\,(a\,C^{-\alpha}) = k^{-\alpha} L(C)$\
-       Because $C$ disappears from the multiplier $k^{-\alpha}$, a tenfold jump from $10^{18}$ to $10^{19}$ FLOP cuts the loss by the exact same percentage as a tenfold jump from $10^{22}$ to $10^{23}$ FLOP.
-
-    **Putting it together** (made-up exponent $\alpha = 0.5$): multiplying compute by $k = 4$ multiplies the loss by $4^{-0.5} = \dfrac{1}{\sqrt{4}} = 0.5$, halving the loss every time compute quadruples.
-
-    **Where you'll meet it again:** Kaplan et al. (2020) fitted power laws of this form in parameters, data, and compute; fuller laws in another note of this deck add an irreducible floor $E$ ($L(C) = E + a\,C^{-\alpha}$) because real text loss can never reach zero.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with the loss at compute $C$'
+        result: '$L(C)=aC^{-\alpha}$'
+        reasoning: |-
+          This is the power law in the gap. The constant $a$ sets the scale. With $\alpha>0$, the negative exponent means we divide by $C^\alpha$, so increasing compute lowers the loss.
+      - action: 'Multiply compute by $k$'
+        result: '$L(kC)=a(kC)^{-\alpha}$'
+        reasoning: |-
+          Let $k>1$ be a budget multiplier. The training setup stays the same, so the fitted constants stay the same too.
+      - action: 'Split the power of a product'
+        result: '$L(kC)=k^{-\alpha}aC^{-\alpha}$'
+        reasoning: |-
+          Raising a product to a power applies that power to each factor. Separating the factor involving $k$ leaves a familiar expression.
+      - action: 'Identify the original loss'
+        result: '$L(kC)=k^{-\alpha}L(C)$'
+        reasoning: |-
+          The remaining $aC^{-\alpha}$ is exactly the starting loss. The multiplier depends on the budget ratio and the exponent, so the same percentage gain repeats at different starting budgets.
+    supplementary:
+      - title: 'Which part of the loss follows the law?'
+        content: |-
+          When a fitted curve includes an irreducible floor, apply the multiplier to the amount of loss above that floor. Repeatedly multiplying the whole loss by a fraction would eventually take it below the floor.

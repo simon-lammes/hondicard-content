@@ -4,27 +4,22 @@ content:
   front: |-
     *Self-consistency* samples five chains of thought for the same question at a temperature above 0. Their final answers are $408$, $408$, $398$, $408$ and $418$. Which answer does it return?
   back: '$408$'
-  explanation: |-
-    **In plain words:** any single chain of thought can slip on an intermediate step, and greedy decoding locks you into that one path. *Self-consistency* (Wang et al., 2022) samples several independent reasoning chains at temperature $T > 0$ and returns the **majority vote** over their final answers—because accidental slips tend to scatter across different wrong numbers, while distinct valid reasoning paths converge on the same right answer.
-
-    **Starting point:**
-
-    - **Sampling at temperature $T > 0$:** from *Inference and sampling*, scaling logits as $\mathrm{softmax}(\mathbf{z} / T)$ with $T > 0$ and drawing randomly lets the same prompt produce multiple diverse continuations instead of identical copies.
-
-    **Step by step:**
-
-    1. **Sample several independent chains at $T > 0$.** Run the same chain-of-thought prompt $5$ times (for example at $T = 0.7$) so the model explores different intermediate paths.
-    2. **Extract only the final answer from each chain.** Ignore the differing step-by-step prose and collect the five final answers: $408$, $408$, $398$, $408$, and $418$.
-    3. **Take the majority vote.** Count how many chains landed on each distinct answer: $408$ receives $3$ of $5$ votes, beating $398$ ($1$ vote) and $418$ ($1$ vote), so self-consistency returns $408$.
-
-    **Putting it together:**
-
-    | Final answer | Votes |
-    | --- | --- |
-    | $408$ | $3$ |
-    | $398$ | $1$ |
-    | $418$ | $1$ |
-
-    **Why it exists:** self-consistency trades inference compute (here $5\times$ the generated tokens) for higher accuracy without any extra training. It works cleanest when final answers can be compared for exact agreement—such as numbers, yes/no judgements, or multiple-choice options.
-
-    **Watch out:** two failure modes limit it. First, it requires sampling randomness: at $T = 0$ (greedy decoding), all five runs produce the exact same chain, so the vote merely counts one answer five times. Second, majority voting only cancels *independent* slips—if the model systematically repeats the same misconception on every path, that wrong answer wins the vote.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Group equal final answers'
+        result: '$408$, $398$, $418$'
+        reasoning: |-
+          A positive temperature allows different continuations. For this vote, each sampled solution contributes its final answer, even if it reached that answer by a different route.
+      - action: 'Count the votes'
+        result: '$408$ gets $3$, the others $1$ each'
+        reasoning: |-
+          The first, second and fourth attempts agree. The third and fifth each support a different answer.
+      - action: 'Choose the most frequent result'
+        result: '$408$ with $3$ of $5$ votes'
+        reasoning: |-
+          Self-consistency uses the most common final answer. Averaging the numbers would ignore the agreement between solutions.
+    supplementary:
+      - title: 'When can the vote be wrong?'
+        content: |-
+          If several attempts make the same mistake, their agreement can reinforce it. A majority tells us what the model produced most often. We still need a separate check to know whether it is correct.

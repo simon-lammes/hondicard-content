@@ -4,31 +4,26 @@ content:
   front: |-
     A benchmark has 200 questions. A model truly solves 50 % of questions it has never seen, but 40 of these 200 were in its training data and it has memorised their answers. What score does it report?
   back: '60 %'
-  explanation: |-
-    **In plain words:** a benchmark score averages over every question in the test. Because memorised items score $100\,\%$ regardless of real problem-solving ability, they pull the reported average upward above what the model gets on genuinely unseen questions—mixing skill with memory.
-
-    **Starting point:**
-
-    - **Why held-out data matters:** from *What it means to learn from data*, only questions unseen during training test *generalisation*; seen questions test recall.
-
-    **Step by step:**
-
-    1. **Split the benchmark into memorised and unseen subsets.** Out of $200$ total questions, $40$ were memorised from training, leaving the truly held-out portion:\
-       $200 - 40 = 160$ unseen questions
-    2. **Count correct answers on each subset.** The model answers all $40$ memorised questions right ($100\,\%$) and solves $50\,\%$ of the $160$ unseen questions:\
-       $40 + 0.50 \cdot 160 = 40 + 80 = 120$ right answers
-    3. **Divide by all $200$ questions to get the reported score.** The benchmark grades both subsets together:\
-       $\dfrac{120}{200} = 0.60 = 60\,\%$
-    4. **Isolate the contamination inflation.** Comparing the reported $60\,\%$ with the model's real $50\,\%$ ability on fresh questions shows a $10$-point lift caused purely by memorisation.
-
-    **Putting it together:**
-
-    | Subset | Questions | Accuracy | Right answers |
-    | --- | --- | --- | --- |
-    | Memorised (leaked) | $40$ | $100\,\%$ | $40$ |
-    | Unseen (held-out) | $160$ | $50\,\%$ | $80$ |
-    | **All questions** | **$200$** | **$60\,\%$** | **$120$** |
-
-    **Why it matters:** in general, if a fraction $f$ of a benchmark is memorised and unseen accuracy is $p$, the reported score becomes $f \cdot 1 + (1 - f) \cdot p = p + f(1 - p)$. Two models ranked on a contaminated benchmark may differ only in how much of the test leaked into their crawls—a larger or newer web crawl can raise scores with zero gain in real ability.
-
-    **Watch out:** contamination need not be word-for-word copies. A paraphrase, a translation, or a worked solution posted online can inflate scores almost as much while slipping past exact-overlap checks.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the unseen questions'
+        result: '$200-40=160$'
+        reasoning: |-
+          Separate the questions the model has memorised from the ones that test its ability to solve a new problem.
+      - action: 'Apply the unseen success rate'
+        result: '$0.5\cdot 160=80$'
+        reasoning: |-
+          The $50\%$ rate applies only to the unseen group. Applying it to the whole test would ignore the memorised answers.
+      - action: 'Add the memorised answers'
+        result: '$80+40=120$ correct'
+        reasoning: |-
+          The model gets all $40$ familiar items right under the assumption in the question. The benchmark gives those answers the same credit as fresh solutions.
+      - action: 'Divide by the full test size'
+        result: '$120/200=60\%$'
+        reasoning: |-
+          The reported score uses all $200$ questions. It is ten percentage points higher than the model's success rate on new questions.
+    supplementary:
+      - title: 'Where did the extra points come from?'
+        content: |-
+          On $40$ fresh questions the model would solve about $20$. Memorising all $40$ therefore adds about $20$ correct answers, worth $20/200=10\%$ of the test.

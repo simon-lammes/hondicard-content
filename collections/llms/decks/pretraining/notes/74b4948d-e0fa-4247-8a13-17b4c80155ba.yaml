@@ -4,20 +4,26 @@ content:
   front: |-
     A model with 1 billion parameters is trained on 20 billion tokens. Your hardware sustains $4 \times 10^{14}$ FLOP/s in practice. About how long does training take?
   back: 'About 83 hours'
-  explanation: |-
-    **In plain words:** estimating training time is a two-step bridge: first compute the total arithmetic work in FLOP using $C \approx 6ND$, then divide that total work by the sustained hardware speed in FLOP/s ("flop per second") to get seconds, and convert seconds to hours.
-
-    **Step by step:**
-
-    1. **Write $N$ and $D$ in scientific notation.** One billion is $10^{9}$, so:\
-       $N = 10^{9}\text{ parameters} \quad \text{and} \quad D = 20 \cdot 10^{9} = 2 \cdot 10^{10}\text{ tokens}$
-    2. **Compute total training FLOP with $C \approx 6ND$.** Multiply the leading numbers ($6 \cdot 1 \cdot 2 = 12$) and add the exponents ($9 + 10 = 19$), then rewrite $12 \cdot 10^{19}$ as $1.2 \cdot 10^{20}$:\
-       $C \approx 6 \cdot 10^{9} \cdot (2 \cdot 10^{10}) = 12 \cdot 10^{19} = 1.2 \cdot 10^{20}\text{ FLOP}$
-    3. **Divide total FLOP by sustained FLOP/s to get seconds.** Divide the leading numbers ($\frac{1.2}{4} = 0.3$) and subtract the exponents ($20 - 14 = 6$):\
-       $t = \dfrac{1.2 \cdot 10^{20}\text{ FLOP}}{4 \cdot 10^{14}\text{ FLOP/s}} = 0.3 \cdot 10^{6}\text{ s} = 3 \cdot 10^{5}\text{ s} = 300{,}000\text{ s}$
-    4. **Convert seconds into hours.** Divide by $3{,}600$ seconds per hour:\
-       $\dfrac{300{,}000}{3{,}600} \approx 83.33\text{ hours}$ (rounded), about three and a half days ($3.47$ days).
-
-    **Why it matters:** this calculation is how teams plan a run before launching it, turning a cluster rental budget (dollars per accelerator-hour) into a compute budget in FLOP.
-
-    **Watch out:** notice the prompt specifies sustained speed *in practice*. Hardware almost never achieves its advertised peak FLOP/s because chips spend time waiting on memory transfers and syncing gradients across machines. The fraction of peak speed a run truly sustains is called its **utilisation** (often well below $50\,\%$); plugging in advertised peak speed makes your duration estimate far too short.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the work per token'
+        result: '$6\cdot 10^9$ FLOP'
+        reasoning: |-
+          For a dense model, estimate two floating-point operations per weight for the forward pass and four for the backward pass. There are a billion weights.
+      - action: 'Count the work for all tokens'
+        result: '$6\cdot10^9\cdot 2\cdot10^{10}=1.2\cdot10^{20}$ FLOP'
+        reasoning: |-
+          Twenty billion tokens is $2\cdot10^{10}$ tokens. Multiplying the cost per token by this count estimates the entire run.
+      - action: 'Divide by the sustained rate'
+        result: '$\dfrac{1.2\cdot10^{20}}{4\cdot10^{14}}=300{,}000$ s'
+        reasoning: |-
+          A rate in FLOP per second tells us how many operations fit into each second of training. Dividing the operation count by this rate leaves seconds.
+      - action: 'Convert seconds to hours'
+        result: '$300{,}000/3{,}600\approx 83.33$ h'
+        reasoning: |-
+          Each hour contains $60\cdot 60$ seconds. The input cost is approximate, so about $83$ hours is a useful estimate.
+    supplementary:
+      - title: 'Which hardware rate belongs here?'
+        content: |-
+          Use throughput sustained by this training workload. If the advertised peak rate assumes every arithmetic unit is busy all the time, dividing by it can make the run look too short.

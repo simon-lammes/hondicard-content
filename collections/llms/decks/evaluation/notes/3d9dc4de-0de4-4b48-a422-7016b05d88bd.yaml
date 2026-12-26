@@ -13,28 +13,31 @@ content:
       isCorrect: false
     - text: 'The old prompt is better, because the change was small'
       isCorrect: false
-  explanation: |-
-    **In plain words:** a pass rate measured on only $50$ test cases is a noisy estimate of the prompt's true performance. With $n = 50$, the typical statistical wobble (*standard error*) is nearly $6$ percentage points—larger than the entire $4$-point jump from $80\,\%$ to $84\,\%$—so a $2$-case swing cannot establish a real improvement.
-
-    **Starting point:**
-
-    - **Single-case variance:** from *Distributions, expectation and sampling*, a binary pass/fail test that equals $1$ with probability $p$ and $0$ with probability $1 - p$ has variance $p(1 - p)$ and standard deviation $\sqrt{p(1 - p)}$.
-    - **Standard error of a pass rate:** averaging $n$ independent test cases divides that standard deviation by $\sqrt{n}$, giving $\mathrm{SE} = \sqrt{\dfrac{p(1 - p)}{n}}$ ("the square root of $p$ times one minus $p$, over $n$").
-
-    **Step by step** (measuring the uncertainty around $p = 0.80$ with $n = 50$ cases):
-
-    1. **Compute the single-case variance $p(1 - p)$.** At the $40/50 = 0.80$ baseline, each test case has variance:\
-       $p(1 - p) = 0.80 \cdot 0.20 = 0.16$
-    2. **Divide by $n = 50$ and take the square root to get the standard error.** This gives the typical margin of error of a $50$-case pass rate:\
-       $\mathrm{SE} = \sqrt{\dfrac{0.16}{50}} = \sqrt{0.0032} \approx 0.057$ (rounded, about $5.7$ percentage points)
-    3. **Form a rough $95\,\%$ confidence interval ($\pm 1.96\,\mathrm{SE}$).** Using the bell-curve multiplier $1.96$ gives the plausible range around $80\,\%$:\
-       $1.96 \cdot \sqrt{0.0032} \approx 0.111$ (rounded, about $\pm 11$ percentage points)
-    4. **Compare the new score against that uncertainty.** The new $84\,\%$ sits comfortably inside $80\,\% \pm 11$ percentage points ($69\,\%$ to $91\,\%$). Flipping just $2$ cases out of $50$ is easily explained by which $50$ cases happen to be in the suite or by random token sampling from run to run.
-
-    **Why the others are tempting:**
-
-    - **The new prompt is 4 points better:** $4$ percentage points ($84\,\% - 80\,\%$) is the *observed* difference on these $50$ cases, not evidence of a real $4$-point gain on future users. Treating noisy fluctuations as real leads teams to chase luck.
-    - **The new prompt is 5 % better, since $42 / 40 = 1.05$:** computing $42 / 40 = 1.05$ simply expresses the exact same $2$-case difference as a relative ratio instead of percentage points—re-stating the same tiny sample adds zero statistical certainty.
-    - **The old prompt is better, because the change was small:** inconclusive evidence is not evidence *against* the new prompt either; the data simply lacks the precision to separate them.
-
-    **Why it matters:** because standard error shrinks only as $1/\sqrt{n}$, cutting uncertainty in half takes $4\times$ as many test cases (reaching a $1$-point standard error at $p = 0.80$ takes $n = 1{,}600$ cases). On small suites, expand the test set, run each case multiple times to average out sampling randomness, and inspect the exact cases whose verdicts changed between versions.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the net change'
+        result: '$42-40=2$ more passes'
+        reasoning: |-
+          Each case accounts for $1/50$ of the score, or two percentage points. The observed four-point rise comes from a net gain of two cases.
+      - action: 'Check what could give a net gain of two'
+        result: '$2-0=4-2=2$'
+        reasoning: |-
+          Two new passes with no losses would give the same net change as four new passes and two regressions. With the same test cases, we need to see which cases switched in each direction to compare the prompts fairly.
+      - action: 'Could two gains happen by chance?'
+        result: '$(1/2)^2=0.25$'
+        reasoning: |-
+          Suppose only two cases changed and both favoured the new prompt. If each change could just as easily favour either version and the changes were independent, both would favour the new one a quarter of the time.
+      - action: 'Decide what the scores support'
+        result: 'A small gain here, uncertain gains elsewhere'
+        reasoning: |-
+          Even that favourable split is quite plausible by chance. Check the changed cases, then test on more representative examples. Repeating runs also helps if sampling can change the verdict.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **The new prompt is 4 points better** — Four points is the increase on these cases. We still need evidence that it carries over to new cases.
+          - **The new prompt is 5 % better, since $42 / 40 = 1.05$** — The ratio describes the same two extra passes as a relative change. It gives no extra evidence about future performance.
+          - **The old prompt is better, because the change was small** — Uncertainty about whether the new prompt is better also leaves open the possibility that it really did help.
+      - title: 'How noisy is one pass rate?'
+        content: |-
+          As a rough guide, suppose the cases are independent and each passes with probability $p=0.8$. A pass counts as $1$, a failure as $0$, so a single verdict has variance $p(1-p)=0.16$. For the mean of $50$ verdicts, the standard error is $\sqrt{0.16/50}\approx 0.057$, or about $5.7$ percentage points. This measures uncertainty in one rate. A comparison of the two prompts on the same cases needs the paired outcomes above.

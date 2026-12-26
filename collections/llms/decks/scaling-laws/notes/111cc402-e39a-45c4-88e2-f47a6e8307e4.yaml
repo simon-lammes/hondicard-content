@@ -2,26 +2,22 @@ id: 111cc402-e39a-45c4-88e2-f47a6e8307e4
 type: cloze
 content:
   text: 'The Chinchilla paper fitted the loss of a model with $N$ parameters trained on $D$ tokens as {{c1::$L(N, D) = E + \dfrac{A}{N^{\alpha} } + \dfrac{B}{D^{\beta} }$}}.'
-  explanation: |-
-    **In plain words:** the Chinchilla loss law splits total loss into three additive parts: an unavoidable floor $E$ built into the text, a power-law penalty for having finite parameters, and a power-law penalty for seeing finite tokens. Because the two penalties *add* rather than multiply, growing only one resource leaves the other penalty behind as a bottleneck.
-
-    **Reading the formula:**
-
-    - **$L(N, D)$:** predicted held-out cross-entropy loss (in *nats* per token, where a nat is surprise measured using the natural logarithm $\log$) for $N$ parameters trained on $D$ tokens.
-    - **$E$:** the *irreducible loss*—the floor remaining even with infinite parameters and infinite data, coming from the inherent unpredictability (entropy) of real text.
-    - **$\dfrac{A}{N^{\alpha}}$:** the finite-model penalty, with positive fitted constants $A$ and $\alpha$ ("alpha"). As $N$ grows, $N^{\alpha}$ grows and this penalty shrinks toward $0$.
-    - **$\dfrac{B}{D^{\beta}}$:** the finite-data penalty, with positive fitted constants $B$ and $\beta$ ("beta"). As $D$ grows, $D^{\beta}$ grows and this penalty shrinks toward $0$.
-
-    **Why the additive structure matters:**
-
-    - **Growing only parameters hits a data wall.** Sending $N \to \infty$ drives $\dfrac{A}{N^{\alpha}} \to 0$, but leaves $\dfrac{B}{D^{\beta}}$ untouched, capping the loss at $E + \dfrac{B}{D^{\beta}}$.
-    - **Growing only tokens hits a capacity wall.** Sending $D \to \infty$ drives $\dfrac{B}{D^{\beta}} \to 0$, but leaves $\dfrac{A}{N^{\alpha}}$ untouched, capping the loss at $E + \dfrac{A}{N^{\alpha}}$.
-    - **Only growing both approaches the floor $E$.** Pushing total loss down toward $E$ requires shrinking both penalties at the same time.
-
-    **Putting it together** (made-up values $E = 1.7$, model penalty $\dfrac{A}{N^{\alpha}} = 0.4$, data penalty $\dfrac{B}{D^{\beta}} = 0.3$):
-
-    1. **Add all three parts.** The model's loss is $L = 1.7 + 0.4 + 0.3 = 2.4$ nats per token.
-    2. **Scale only the model.** Even an infinitely large model can at best eliminate the $0.4$, leaving $L = 1.7 + 0 + 0.3 = 2.0$ nats per token.
-    3. **Scale both model and data.** Shrinking both $0.4$ and $0.3$ together is the only way to move $L$ down toward the floor $1.7$.
-
-    **Why it matters:** Hoffmann et al. (2022) minimised this equation subject to the compute constraint $C \approx 6ND$ to derive how to split a fixed budget optimally between parameters $N$ and tokens $D$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with the fitted floor'
+        result: '$E$'
+        reasoning: |-
+          The loss $L(N,D)$ describes how surprising fresh text is to a model trained with $N$ parameters on $D$ tokens. Even a very good predictor faces some uncertainty. The fitted constant $E$ estimates the loss that remains when both resources are very large.
+      - action: 'Add the cost of finite model size'
+        result: '$E+\dfrac{A}{N^\alpha}$'
+        reasoning: |-
+          The fitted constants $A$ and $\alpha$ are positive. As the model gets larger, $N^\alpha$ increases and this contribution shrinks. It stays above zero at a fixed finite size.
+      - action: 'Add the cost of finite data'
+        result: '$L(N,D)=E+\dfrac{A}{N^\alpha}+\dfrac{B}{D^\beta}$'
+        reasoning: |-
+          The data term has its own positive constants $B$ and $\beta$. More tokens shrink this term. The formula in the gap adds the two penalties, so shrinking only one leaves the other in place.
+    supplementary:
+      - title: 'Why grow both?'
+        content: |-
+          Suppose the floor is $1.7$ nats per token, the size penalty is $0.4$ and the data penalty is $0.3$. The model's predicted loss is $2.4$. Even with unlimited model size, the data penalty would leave $2.0$. With unlimited data but the original size, the limit would be $2.1$. Both penalties have to shrink to approach $1.7$.

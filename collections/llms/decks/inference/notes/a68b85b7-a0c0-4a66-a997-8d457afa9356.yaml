@@ -4,37 +4,29 @@ stage: mastery
 content:
   front: If the logits are the log-probabilities, $z_i = \log p_i$, what does softmax with temperature $T$ do to each probability $p_i$?
   back: 'It raises it to the power $1/T$ and renormalises: $p_i^{1/T} / \sum_j p_j^{1/T}$'
-  explanation: |-
-    **In plain words:** dividing a log by $T$ is the same as taking a $1/T$ power before exponentiating—so when the exponential in softmax undoes the log, each probability $p_i$ comes out raised to the power $1/T$, and softmax rescales those powers to add up to $1$. Setting $T = 0.5$ literally squares every probability; setting $T = 2$ takes square roots.
-
-    **Starting point:**
-
-    - **Natural logarithm ($\log$):** here $\log$ is the natural logarithm (base $e$), the exact inverse of $e^x$, so $e^{\log x} = x$ for every $x > 0$.
-    - **Stacked-exponent rule:** multiplying in the exponent turns into raising a power to a power: $e^{a \cdot b} = (e^a)^b$ (just as $10^{2 \cdot 3} = (10^2)^3$).
-    - **Softmax with temperature $T > 0$:** divides every logit $z_i$ by $T$, exponentiates, and divides by the sum across all tokens: $\dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$.
-
-    **Step by step:**
-
-    1. **Substitute $z_i = \log p_i$ into the numerator $e^{z_i / T}$.** Rewriting division by $T$ as multiplication by $1/T$ separates the two factors in the exponent:\
-       $e^{z_i / T} = e^{(\log p_i) / T} = e^{(\log p_i) \cdot (1/T)}$
-    2. **Turn the product in the exponent into a stacked power.** Applying $e^{a \cdot b} = (e^a)^b$ isolates $e^{\log p_i}$ inside the parentheses:\
-       $e^{(\log p_i) \cdot (1/T)} = \left(e^{\log p_i}\right)^{1/T}$
-    3. **Cancel $e$ and $\log$.** Because $e^{\log p_i} = p_i$, the unnormalised weight becomes $p_i$ raised to the power $1/T$:\
-       $\left(e^{\log p_i}\right)^{1/T} = p_i^{1/T}$
-    4. **Normalise across the vocabulary.** Dividing by the sum of all tokens' unnormalised weights restores a distribution that sums to $1$:\
-       $\dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}} = \dfrac{p_i^{1/T}}{\sum_j p_j^{1/T}}$
-    5. **See why this holds for *any* raw logits, not just $z_i = \log p_i$.** At $T = 1$, $p_i = e^{z_i} / Z$ where $Z = \sum_k e^{z_k}$, so taking $\log$ gives $\log p_i = z_i - \log Z$. Because every token's raw logit $z_i$ differs from $\log p_i$ by the exact same constant $\log Z$—and adding a constant to all logits cancels out of softmax—temperature *always* acts by raising the $T = 1$ probabilities to $1/T$ and renormalising.
-
-    **Putting it together** ($p = (0.50, 0.20, 0.15, 0.10, 0.05)$ at $T = 0.5$, where $1/T = 2$ squares every probability, rounded to three decimals):
-
-    | Token | $p_i$ | $p_i^2$ | Renormalised (divided by $0.325$) |
-    | --- | --- | --- | --- |
-    | *mat* | $0.50$ | $0.2500$ | $0.769$ |
-    | *floor* | $0.20$ | $0.0400$ | $0.123$ |
-    | *sofa* | $0.15$ | $0.0225$ | $0.069$ |
-    | *roof* | $0.10$ | $0.0100$ | $0.031$ |
-    | *moon* | $0.05$ | $0.0025$ | $0.008$ |
-
-    Squaring punishes small probabilities far more harshly than large ones: *moon* falls from $0.050$ to $0.008$ (less than a sixth of its share), while *mat* climbs from $0.500$ to $0.769$. Conversely, $T = 2$ takes square roots ($1/T = \frac{1}{2}$), lifting small probabilities much more than large ones and flattening the distribution.
-
-    **Why it matters:** viewing temperature as $p_i^{1/T}$ gives instant intuition for every extreme—as $T \to 0$, $1/T \to \infty$ crushes every runner-up to $0$ (greedy decoding), and as $T \to \infty$, $1/T \to 0$ turns every non-zero $p_i^0$ into $1$ (a uniform distribution).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Scale the logit'
+        result: '$\dfrac{z_i}{T}=\dfrac{\log p_i}{T}$'
+        reasoning: |-
+          Here $p_i$ is the original positive probability of token $i$, and $\log$ is the natural logarithm. Temperature divides every logit by the same positive number $T$ before softmax.
+      - action: 'Exponentiate the scaled score'
+        result: '$e^{(\log p_i)/T}=(e^{\log p_i})^{1/T}$'
+        reasoning: |-
+          Softmax turns scores into positive weights. Raising a power to a second power multiplies the exponents, so dividing the exponent by $T$ is the same as raising the original exponential to $1/T$.
+      - action: 'Undo the logarithm'
+        result: '$(e^{\log p_i})^{1/T}=p_i^{1/T}$'
+        reasoning: |-
+          The exponential and natural logarithm are inverse functions. The new weight for token $i$ is therefore a power of its old probability.
+      - action: 'Divide by the total weight'
+        result: '$\dfrac{p_i^{1/T}}{\sum_j p_j^{1/T}}$'
+        reasoning: |-
+          The powered probabilities may no longer sum to one. The denominator adds the new weights over all tokens $j$ so that the resulting probabilities do.
+    supplementary:
+      - title: 'What happens to the odds?'
+        content: |-
+          At $T=0.5$ we square the probabilities. A token twice as likely as another becomes four times as likely. At $T=2$ we take square roots, so the gap shrinks. Normalising leaves these ratios unchanged.
+      - title: 'Starting from raw logits'
+        content: |-
+          Softmax probabilities satisfy $\log p_i=z_i-\log\sum_j e^{z_j}$. The second term is the same for every token. Adding that constant back only introduces a common factor when exponentiating, and it cancels in the final division.

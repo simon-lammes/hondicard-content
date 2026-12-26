@@ -4,29 +4,18 @@ content:
   front: |-
     A reward model scores the answer people preferred $r_{\text{chosen}} = 2.0$ and the other one $r_{\text{rejected}} = 0.5$. What is its loss $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ on this pair?
   back: '$\approx 0.20$'
-  explanation: |-
-    **In plain words:** this loss asks "how surprised is the reward model that people picked the chosen answer?". Because the chosen answer already leads by $1.5$, the model predicts a high probability that it wins and incurs a small loss.
-
-    **Starting point:**
-
-    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, turning any real score difference $z$ into a win probability between $0$ and $1$.
-    - **Natural log:** here $\log$ is the natural log (base $e$), so $-\log p$ is the cross-entropy surprise (in nats) when an outcome with predicted probability $p$ occurs.
-
-    **Step by step** (keeping three decimals mid-calculation so rounding stays exact):
-
-    1. **Subtract the rejected score from the chosen score.** The pairwise loss depends only on the margin in favour of the chosen answer:\
-       $r_{\text{chosen}} - r_{\text{rejected}} = 2.0 - 0.5 = 1.5$
-    2. **Pass the margin through the sigmoid to get the predicted win probability.** Using $e^{-1.5} \approx 0.223$, plug $z = 1.5$ into $\sigma(z) = \dfrac{1}{1 + e^{-z}}$:\
-       $\sigma(1.5) = \dfrac{1}{1 + e^{-1.5}} \approx 0.818$
-    3. **Take $-\log$ of that probability to compute the loss.** Because the chosen answer actually won, the surprise is $-\log(0.818)$:\
-       $L = -\log(0.818) \approx 0.201 \approx 0.20$
-
-    **Putting it together** (how the loss responds across right, tied, and backwards rankings; each column rounded to two decimals from exact values):
-
-    | $r_{\text{chosen}}$ | $r_{\text{rejected}}$ | Difference | $\sigma$ | Loss |
-    | --- | --- | --- | --- | --- |
-    | $2.0$ | $0.5$ | $1.5$ | $0.82$ | $0.20$ |
-    | $1.0$ | $1.0$ | $0$ | $0.50$ | $0.69$ |
-    | $0.5$ | $2.0$ | $-1.5$ | $0.18$ | $1.70$ |
-
-    **Why it matters:** gradient descent on this loss raises $r_{\text{chosen}}$ and lowers $r_{\text{rejected}}$, pulling hardest on pairs the model currently gets wrong (the bottom row) where the predicted win probability is small and the surprise is steep.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the preferred answer''s lead'
+        result: '$2.0-0.5=1.5$'
+        reasoning: |-
+          Subtract the rejected answer's score from the chosen answer's score. A positive lead means the model ranks the pair in the same order as the human judge.
+      - action: 'Turn the lead into a probability'
+        result: '$\sigma(1.5)=\dfrac{1}{1+e^{-1.5}}\approx 0.818$'
+        reasoning: |-
+          The sigmoid $\sigma$ maps a score difference to a number between zero and one. Equal scores would give one half. This lead gives the preferred answer a win probability of about $0.818$.
+      - action: 'Measure the surprise of that win'
+        result: '$-\log \sigma(1.5)\approx 0.20$'
+        reasoning: |-
+          Here $\log$ is the natural logarithm. The negative log assigns a small loss to a likely outcome. We use the unrounded probability and round the loss to two decimal places.

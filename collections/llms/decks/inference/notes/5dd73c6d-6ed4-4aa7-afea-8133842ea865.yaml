@@ -4,32 +4,22 @@ content:
   front: |-
     After *I like cats. I like cats. I like*, the logits are *cats* $3$, *dogs* $2$, *tea* $1$. A repetition penalty subtracts $0.5$ from a token's logit for every time the token already appears in the text. What probability does *cats* get after the penalty?
   back: '$\approx 0.42$'
-  explanation: |-
-    **In plain words:** a repetition penalty adjusts the logits *before* softmax, deducting points from tokens that have already appeared in the text. Because softmax depends only on the gaps between logits, cutting *cats*'s lead shrinks its probability and gives unused tokens a fair shot.
-
-    **Starting point:**
-
-    - **Frequency-based repetition penalty:** updates each token's logit as $z'_i = z_i - \alpha \cdot c_i$, where $\alpha$ ("alpha") is the penalty per occurrence and $c_i$ is how many times token $i$ already appears in the text.
-    - **Softmax:** converts logits into probabilities via $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$. Lowering the leading logit narrows its gap over every runner-up, shifting probability mass away from it.
-
-    **Step by step:**
-
-    1. **Count how many times each candidate token already appeared.** In *I like cats. I like cats. I like*, *cats* appears twice ($c_{\text{cats}} = 2$), while *dogs* and *tea* have not appeared ($c_{\text{dogs}} = c_{\text{tea}} = 0$).
-    2. **Apply the penalty $z'_i = z_i - 0.5 \cdot c_i$ to each logit.** *cats* loses $0.5 \cdot 2 = 1$, wiping out its lead and tying it with *dogs*:\
-       $z'_{\text{cats}} = 3 - 0.5 \cdot 2 = 2, \qquad z'_{\text{dogs}} = 2, \qquad z'_{\text{tea}} = 1$
-    3. **Exponentiate the penalised logits and sum them.** Computing $e^{z'_i}$ to three decimals so the arithmetic check matches cleanly:\
-       $e^2 + e^2 + e^1 \approx 7.389 + 7.389 + 2.718 = 17.496$
-    4. **Divide *cats*'s exponential weight by the total.**\
-       $P_{\text{after}}(\text{cats}) = \dfrac{e^2}{e^2 + e^2 + e^1} \approx \dfrac{7.389}{17.496} \approx 0.422 \approx 0.42$ (rounded to two decimals)
-
-    **Putting it together** (comparing probabilities before and after the penalty, rounded to two decimals):
-
-    | Token | Count $c_i$ | Original logit | Penalised logit | Probability before | Probability after |
-    | --- | --- | --- | --- | --- | --- |
-    | *cats* | $2$ | $3$ | $2$ | $0.67$ | $0.42$ |
-    | *dogs* | $0$ | $2$ | $2$ | $0.24$ | $0.42$ |
-    | *tea* | $0$ | $1$ | $1$ | $0.09$ | $0.16$ |
-
-    **Why it exists:** autoregressive models tend to reinforce their own repetitions, and penalising logits at decoding time is a lightweight fix that requires no retraining. Common variants apply a flat *presence penalty* once per unique token, a count-scaled *frequency penalty* as above, or divide positive logits (and multiply negative ones) by a factor greater than $1$.
-
-    **Watch out:** the penalty is blind to meaning—it equally punishes words that *should* repeat, such as *the*, a character's name, or a variable in code, so overly strong penalties make text stiff or unnatural.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count earlier appearances'
+        result: '*cats* $2$, *dogs* $0$, *tea* $0$'
+        reasoning: |-
+          Count the tokens already in the text. Only *cats* has appeared among the three candidates.
+      - action: 'Subtract $0.5$ per appearance'
+        result: '$(3-2\cdot 0.5,2,1)=(2,2,1)$'
+        reasoning: |-
+          The penalty changes the raw scores before softmax. It costs *cats* one full point, leaving it tied with *dogs*.
+      - action: 'Turn scores into positive weights'
+        result: '$(e^2,e^2,e)$'
+        reasoning: |-
+          Softmax raises $e$ to each adjusted score. Both tied tokens get the same weight. The lower score for *tea* still gives it a positive chance.
+      - action: 'Find the share for *cats*'
+        result: '$\dfrac{e^2}{2e^2+e}\approx 0.42$'
+        reasoning: |-
+          Divide the first weight by the sum of all three. The two leaders each get less than half because *tea* also takes a share.

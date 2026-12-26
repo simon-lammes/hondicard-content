@@ -12,35 +12,26 @@ content:
 
     Which chunk does cosine-similarity search rank first, and with what score?
   back: 'Chunk 1, $\approx 0.98$'
-  explanation: |-
-    **In plain words:** cosine-similarity search scores each chunk by how closely its vector direction matches the question vector's direction—ignoring vector lengths—and ranks the chunks from highest score to lowest. These 3D vectors are made up for arithmetic; real embeddings have hundreds of dimensions, but the calculation is identical.
-
-    **Starting point:**
-
-    - **Cosine similarity:** from *Vectors and the dot product*, for a question vector $\mathbf{q}$ and chunk vector $\mathbf{c}$, $\cos(\mathbf{q}, \mathbf{c}) = \dfrac{\mathbf{q} \cdot \mathbf{c}}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{c} \rVert}$ ("$\mathbf{q}$ dot $\mathbf{c}$ divided by the length of $\mathbf{q}$ times the length of $\mathbf{c}$"). Dividing by both lengths removes scale so only direction counts: $1$ means the exact same direction, $0$ means perpendicular, and $-1$ means opposite.
-    - **Dot product and length (norm):** multiply matching entries and sum them for $\mathbf{q} \cdot \mathbf{c}$; take the square root of the sum of squared entries for any vector's length $\lVert \mathbf{v} \rVert$.
-
-    **Step by step:**
-
-    1. **Compute the question vector's length $\lVert \mathbf{q} \rVert$.** It appears in every chunk's denominator, so compute it once (keeping three decimal places for intermediate values):\
-       $\lVert \mathbf{q} \rVert = \sqrt{0.8^2 + 0.2^2 + 0.3^2} = \sqrt{0.64 + 0.04 + 0.09} = \sqrt{0.77} \approx 0.877$ (rounded)
-    2. **Score Chunk 1, $\mathbf{c}_1 = (0.9, 0.1, 0.2)$.** Compute its dot product with $\mathbf{q}$ and its length, then divide:\
-       $\mathbf{q} \cdot \mathbf{c}_1 = 0.8 \cdot 0.9 + 0.2 \cdot 0.1 + 0.3 \cdot 0.2 = 0.72 + 0.02 + 0.06 = 0.80$\
-       $\lVert \mathbf{c}_1 \rVert = \sqrt{0.9^2 + 0.1^2 + 0.2^2} = \sqrt{0.86} \approx 0.927$ (rounded)\
-       $\cos(\mathbf{q}, \mathbf{c}_1) \approx \dfrac{0.80}{0.877 \cdot 0.927} \approx 0.98$ (rounded)
-    3. **Score Chunk 2, $\mathbf{c}_2 = (0.5, 0.1, 0.8)$, and Chunk 3, $\mathbf{c}_3 = (0.1, 0.9, 0.2)$, the same way.**\
-       $\mathbf{q} \cdot \mathbf{c}_2 = 0.40 + 0.02 + 0.24 = 0.66$, $\lVert \mathbf{c}_2 \rVert = \sqrt{0.90} \approx 0.949$, so $\cos(\mathbf{q}, \mathbf{c}_2) \approx 0.79$ (rounded)\
-       $\mathbf{q} \cdot \mathbf{c}_3 = 0.08 + 0.18 + 0.06 = 0.32$, $\lVert \mathbf{c}_3 \rVert = \sqrt{0.86} \approx 0.927$, so $\cos(\mathbf{q}, \mathbf{c}_3) \approx 0.39$ (rounded)
-    4. **Rank from highest to lowest score.** Chunk 1 ($0.98$) beats Chunk 2 ($0.79$) and Chunk 3 ($0.39$), so Chunk 1 ranks first.
-
-    **Putting it together:**
-
-    | Chunk | $\mathbf{q} \cdot \mathbf{c}$ | $\lVert \mathbf{c} \rVert$ (rounded) | Cosine (rounded) | Rank |
-    | --- | --- | --- | --- | --- |
-    | 1 | $0.80$ | $0.927$ | $0.98$ | 1 |
-    | 2 | $0.66$ | $0.949$ | $0.79$ | 2 |
-    | 3 | $0.32$ | $0.927$ | $0.39$ | 3 |
-
-    **Why it matters:** this ranking is the "R" in RAG—the top few chunks (often $3$ to $10$) are placed into the LLM's prompt. In practice, systems pre-normalise vectors to length $1$ so cosine similarity simplifies to a plain dot product.
-
-    **Watch out:** a high rank is not a guarantee of relevance. Chunk 2 scores a respectable $0.79$ because public holidays are semantically close to vacation days, even though it never answers the question—which is why systems keep only the top few chunks and still rely on the LLM (or a reranker) to judge them.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the question''s length'
+        result: '$\lVert\mathbf{q}\rVert=\sqrt{0.77}$'
+        reasoning: |-
+          A vector's length is the square root of the sum of its squared coordinates. For the question, $0.8^2+0.2^2+0.3^2=0.77$. We will reuse this length for all three comparisons.
+      - action: 'Take each dot product'
+        result: '$(0.80,0.66,0.32)$'
+        reasoning: |-
+          Multiply corresponding entries and add. For chunk 1, multiply $0.8$ by $0.9$, $0.2$ by $0.1$ and $0.3$ by $0.2$. The sum is $0.72+0.02+0.06=0.80$. Repeat with each of the other rows in the table, keeping the results in chunk order.
+      - action: 'Measure the three chunk lengths'
+        result: '$\sqrt{0.86},\sqrt{0.90},\sqrt{0.86}$'
+        reasoning: |-
+          The first and third chunks have the same coordinates in different orders, so their squared lengths agree. The second has squared length $0.5^2+0.1^2+0.8^2=0.90$.
+      - action: 'Divide by both vector lengths'
+        result: 'Cosines of $0.983$, $0.793$, $0.393$'
+        reasoning: |-
+          Dividing the dot product by the product of the lengths measures the angle between vectors without rewarding length alone. For chunk 1 this gives $0.80/(\sqrt{0.77}\sqrt{0.86})$. All three scores are rounded to three decimals.
+      - action: 'Choose the highest cosine'
+        result: 'Chunk $1$ at about $0.98$'
+        reasoning: |-
+          A larger cosine means the two vectors point in more nearly the same direction. The passage about vacation days comes first in this search. The score measures similarity, not the probability that the passage is correct.

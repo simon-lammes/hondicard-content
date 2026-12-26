@@ -3,40 +3,26 @@ type: cloze
 content:
   text: |-
     Arena-style leaderboards give each model a rating $R$ on the Elo scale, where the chance that model A beats model B is {{c1::$P(\text{A wins}) = \dfrac{1}{1 + 10^{(R_B - R_A)/400} }$}}.
-  explanation: |-
-    **In plain words:** only the *gap* between two models' ratings matters—adding $500$ points to every model changes no predicted win rate. The Elo formula is simply a sigmoid curve written in base $10$ with a $400$-point scale, chosen so that every extra $400$ points multiplies a model's odds of winning by $10$.
-
-    **Starting point:**
-
-    - **Sigmoid curve:** from *Linear models and softmax*, $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ smoothly maps any difference $z$ into a probability in $(0, 1)$, giving $0.5$ at $z = 0$ and rising toward $1$ as $z$ grows.
-    - **Odds of winning:** for a win probability $p$, the *odds* are $\dfrac{p}{1 - p}$—how many times more likely A is to win than lose.
-
-    **Step by step** (seeing how the Elo formula works from its algebra):
-
-    1. **Check the sign of the exponent $R_B - R_A$.** Writing $R_B - R_A = -(R_A - R_B)$ puts a minus sign in front of A's lead, just like $e^{-z}$ in the sigmoid. When A is ahead ($R_A > R_B$), the exponent is negative, so $10^{(R_B - R_A)/400}$ shrinks below $1$ and $\dfrac{1}{1 + 10^{(R_B - R_A)/400}}$ ("one over one plus ten to the $R_B$ minus $R_A$ over $400$") climbs toward $1$.
-    2. **Check equal ratings ($R_A = R_B$).** The difference is $0$ and $10^0 = 1$, giving an even coin flip:\
-       $P(\text{A wins}) = \dfrac{1}{1 + 10^0} = \dfrac{1}{2} = 0.50$
-    3. **Derive the $400$-point odds rule.** Letting $p = P(\text{A wins})$, we have $1 - p = \dfrac{10^{(R_B - R_A)/400}}{1 + 10^{(R_B - R_A)/400}}$. Dividing $p$ by $1 - p$ cancels the shared denominator:\
-       $\dfrac{p}{1 - p} = \dfrac{1}{10^{(R_B - R_A)/400}} = 10^{(R_A - R_B)/400}$
-    4. **Read off the scale constant $400$.** Each extra $400$ points in $R_A - R_B$ adds $1$ to the exponent, multiplying A's odds of winning by $10^1 = 10$—so at a $+400$ lead, A's odds are $10$-to-$1$, meaning $P(\text{A wins}) = \dfrac{10}{11} \approx 0.91$ (rounded).
-
-    **Reading the formula:**
-
-    - $R_A$, $R_B$: the scalar Elo ratings of models A and B.
-    - $R_B - R_A$: how far B leads A (negative whenever A is stronger).
-    - $400$: a scaling constant fixed by convention, inherited from chess ratings.
-
-    **Putting it together** (predicted win rates for several leads $R_A - R_B$, rounded to three decimals mid-calculation and two decimals for $P(\text{A wins})$):
-
-    | $R_A - R_B$ | $10^{(R_B - R_A)/400}$ | $P(\text{A wins})$ |
-    | --- | --- | --- |
-    | $0$ | $1$ | $0.50$ |
-    | $100$ | $0.562$ | $0.64$ |
-    | $200$ | $0.316$ | $0.76$ |
-    | $400$ | $0.1$ | $0.91$ |
-
-    **Why it exists:** one rating per model summarises thousands of pairwise human votes—and compares two models even if they never met directly, through shared opponents. Leaderboards fit all ratings jointly (the *Bradley–Terry* model) so predicted win rates match observed vote outcomes as closely as possible.
-
-    **Watch out:** small gaps translate to tiny win-rate edges: a $10$-point lead is only $51.4\,\%$ wins, and a $20$-point lead is $52.9\,\%$ (rounded). With limited votes, such gaps are often sampling noise, which is why leaderboards report confidence intervals.
-
-    **Where it connects:** the reward model's $\sigma(r_A - r_B)$ in *Instruction tuning and alignment* is the exact same Bradley–Terry curve in base $e$ instead of base $10$: using $10^u = e^{u \log 10}$ (where $\log$ is the natural logarithm), Elo simply rescales the strength difference by $\dfrac{\log 10}{400}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure A''s rating lead'
+        result: '$\Delta=R_A-R_B$'
+        reasoning: |-
+          The Elo ratings $R_A$ and $R_B$ describe the two models on a common scale. A positive gap means A is favoured. Equal ratings give a gap of zero.
+      - action: 'Turn the lead into win odds'
+        result: '$o=10^{\Delta/400}$'
+        reasoning: |-
+          In this Elo convention, each $400$ points of advantage multiplies the odds by ten. Odds compare A's chance of winning with B's. Equal ratings give odds of one to one.
+      - action: 'Convert odds to probability'
+        result: '$P(\text{A wins})=\dfrac{o}{1+o}$'
+        reasoning: |-
+          If A wins $o$ times as often as B, A gets $o$ parts of a total of $1+o$ parts. Here we are modelling a choice between A and B.
+      - action: 'Divide top and bottom by $o$'
+        result: '$\dfrac{1}{1+10^{(R_B-R_A)/400}}$'
+        reasoning: |-
+          The reciprocal of $10^{\Delta/400}$ is $10^{-\Delta/400}$. Reversing the subtraction gives the exponent in the gap. A higher rating for A makes the denominator smaller and A more likely to win.
+    supplementary:
+      - title: 'Check the sign'
+        content: |-
+          Equal ratings give $1/(1+1)=0.5$. With a $400$-point lead, A has odds of $10$ to $1$, so its chance is $10/11\approx 0.91$. If B leads by the same amount, A's chance falls to $1/11\approx 0.09$.

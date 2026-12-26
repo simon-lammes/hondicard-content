@@ -2,7 +2,7 @@ id: 52528f17-0120-401a-aa4c-848505f5a86d
 type: quiz
 stage: mastery
 content:
-  question: Someone sets top-p sampling to $p = 0.05$, at temperature 1. What does generation become?
+  question: At temperature 1, the most likely token has probability $0.12$ at every step. With top-p sampling set to $p = 0.05$, what does generation become?
   choices:
     - text: Greedy decoding, apart from exact ties
       isCorrect: true
@@ -12,27 +12,27 @@ content:
       isCorrect: false
     - text: Sampling that is a bit more random than with $p = 0.9$
       isCorrect: false
-  explanation: |-
-    **In plain words:** top-p keeps adding the highest-probability tokens until their combined probability reaches at least $p$. When $p = 0.05$ (just $5\%$ of the probability mass), the single most likely token almost always exceeds $0.05$ on its own—so the candidate set shrinks to that one token, turning sampling into greedy decoding.
-
-    **Starting point:**
-
-    - **Top-p (nucleus) sampling:** sorts tokens from highest to lowest probability and keeps the smallest set $S$ whose probabilities satisfy $\sum_{x \in S} P(x) \ge p$, then rescales those kept tokens to sum to $1$. Crucially, the token whose addition first reaches or crosses $p$ is *kept*, so the nucleus is never empty.
-    - **Greedy decoding:** deterministically chooses the single highest-probability token ($\arg\max$) at every step, with no randomness.
-
-    **Step by step:**
-
-    1. **Compare the top token's probability against the $0.05$ threshold.** In ordinary text generation, the single most likely next token almost always carries well over $5\%$ of the probability mass (often anywhere from $20\%$ to $99\%$).
-    2. **Stop after token 1.** Because the running sum is already $\ge 0.05$ after just the first token, top-p immediately halts and zeroes out every other token in the vocabulary.
-    3. **Renormalise the single survivor.** Dividing that sole token's probability by itself gives probability $1$, so drawing from the nucleus picks the top token with certainty—identical to greedy decoding.
-    4. **Note the edge cases.** If two leading tokens tie exactly for first place (each $\ge 0.05$), tie-breaking decides which one wins. Only on an unusually flat distribution where even the top token has probability below $0.05$ (possible over tens of thousands of tokens, though rare in normal text) would a second token enter the nucleus.
-
-    **Putting it together** (illustrative distribution after *The cat sat on the*: *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$, *moon* $0.05$): the first token *mat* already gives a running sum of $0.50 \ge 0.05$, so top-p stops after $1$ token, drops the other four, and renormalises *mat* to $0.50 / 0.50 = 1$.
-
-    **Why the others are tempting:**
-
-    - **Sampling among the most likely 5 % of the vocabulary:** mistakes a share of *probability mass* for a share of *vocabulary entries*. Five percent of a 50,000-token vocabulary would be $2{,}500$ tokens, whereas $5\%$ of the probability mass is almost always just $1$ token.
-    - **An error, because no token is left:** assumes tokens whose individual probability exceeds $p$ are thrown out. Top-p always keeps the token that crosses the threshold, guaranteeing at least one token survives for any $p > 0$.
-    - **Sampling that is a bit more random than with $p = 0.9$:** reverses the direction of $p$. A *smaller* $p$ sets a tighter probability budget and discards *more* candidate tokens, making output less random, not more.
-
-    **Why it matters:** top-p near $0$, top-k equal to $1$, and temperature $T \to 0$ all collapse into the same greedy decoding—along with its tendency to get trapped in repetitive loops.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare the leader with the cutoff'
+        result: '$0.12>0.05$'
+        reasoning: |-
+          Top-p takes the highest-probability tokens first and stops as soon as their combined probability reaches $p$. Here the first token alone clears the threshold.
+      - action: 'Keep the smallest qualifying set'
+        result: 'One token'
+        reasoning: |-
+          The token that crosses the threshold stays in the set. Since we have already crossed it, every later token drops out.
+      - action: 'Rescale the remaining probability'
+        result: '$0.12/0.12=1$'
+        reasoning: |-
+          Dividing by the total probability kept makes the leading token certain. With the same condition at every step, this gives greedy decoding. If several tokens tie for first place, the result can depend on how the tie is broken.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Sampling among the most likely 5 % of the vocabulary** — The cutoff refers to a share of the probability. It says nothing about what fraction of the vocabulary must be kept.
+          - **An error, because no token is left** — The first token to reach the cutoff is included, so the set cannot be empty.
+          - **Sampling that is a bit more random than with $p = 0.9$** — Lowering the threshold can only shrink the set or leave it unchanged. Here just one token survives.
+      - title: 'When would two tokens survive?'
+        content: |-
+          If the two highest probabilities were $0.03$ and $0.025$, the first would fall short and the two together would reach $0.055$. Both would be eligible. A small value of $p$ alone does not guarantee greedy decoding.
