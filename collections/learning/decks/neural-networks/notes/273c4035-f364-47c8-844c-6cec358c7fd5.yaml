@@ -14,18 +14,21 @@ content:
     - **Zero ($x = 0$):** both values match, so $\mathrm{ReLU}(0) = 0$.
 
     Geometrically, its graph lies flat along $0$ for negative inputs and then rises as a straight line of slope $1$ for positive inputs, creating one sharp corner at $x = 0$.
-
-    **Putting it together:**
-
-    | $x$ | $\max(0, x)$ | $\mathrm{ReLU}(x)$ |
-    | --- | --- | --- |
-    | $-3$ | larger of $0$ and $-3$ | $0$ |
-    | $-0.5$ | larger of $0$ and $-0.5$ | $0$ |
-    | $0$ | both are $0$ | $0$ |
-    | $2$ | larger of $0$ and $2$ | $2$ |
-
-    **Why it exists:** a network needs a non-linear bend between layers so stacked layers do not collapse into one linear model, and ReLU is about the cheapest bend possible—just a comparison with zero. Because its slope is exactly $1$ for every positive input, it does not shrink training signals across layers, which is widely credited with making deep networks far easier to train than with the older S-shaped sigmoid.
-
-    **Watch out:** even though each half of the graph is a straight line, ReLU as a whole is *not* linear. A linear function $f$ must satisfy $f(a + b) = f(a) + f(b)$, yet $\mathrm{ReLU}(-1) + \mathrm{ReLU}(1) = 0 + 1 = 1$, whereas $\mathrm{ReLU}(-1 + 1) = \mathrm{ReLU}(0) = 0$.
-
-    **Where you'll meet it again:** GPT-2 and many other transformers use GELU, a smooth cousin of ReLU that rounds off the corner at $x = 0$.
+  supplementary:
+    - title: 'ReLU on negative, zero and positive inputs'
+      content: |-
+        | $x$ | $\max(0, x)$ | $\mathrm{ReLU}(x)$ |
+        | --- | --- | --- |
+        | $-3$ | larger of $0$ and $-3$ | $0$ |
+        | $-0.5$ | larger of $0$ and $-0.5$ | $0$ |
+        | $0$ | both are $0$ | $0$ |
+        | $2$ | larger of $0$ and $2$ | $2$ |
+    - title: 'Why it exists'
+      content: |-
+        A network needs a non-linear bend between layers so stacked layers do not collapse into one linear model, and ReLU is about the cheapest bend possible—just a comparison with zero. Because its slope is exactly $1$ for every positive input, it does not shrink training signals across layers, which is widely credited with making deep networks far easier to train than with the older S-shaped sigmoid.
+    - title: 'Watch out'
+      content: |-
+        Even though each half of the graph is a straight line, ReLU as a whole is *not* linear. A linear function $f$ must satisfy $f(a + b) = f(a) + f(b)$, yet $\mathrm{ReLU}(-1) + \mathrm{ReLU}(1)$ gives $0 + 1 = 1$, whereas $\mathrm{ReLU}(-1 + 1)$ gives $\mathrm{ReLU}(0) = 0$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        GPT-2 and many other transformers use GELU, a smooth cousin of ReLU that rounds off the corner at $x = 0$.

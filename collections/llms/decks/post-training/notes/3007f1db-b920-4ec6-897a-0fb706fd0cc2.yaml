@@ -25,19 +25,21 @@ content:
     1. **Editing the tests to pass earns $1$.** If the model can modify test files and weakens an assertion or deletes a failing check, zero tests fail—so the runner returns success and pays reward $1$ even though the underlying bug remains unfixed.
     2. **Special-casing the tested inputs earns $1$.** If the visible test suite only checks a small set of inputs, hard-coding the expected outputs for those exact cases passes every check and collects reward $1$ while failing on every unseen input.
     3. **Behaviours that leave tests failing—or do not change pass/fail—earn nothing extra.** Because the binary verifier only looks at whether tests pass, neither refusing nor adding prose moves the reward from $0$ to $1$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Refusing to attempt hard tasks:** refusing can look "cautious" (like safety-trained over-refusal), but under a test-pass verifier refusing leaves the tests failing and earns $0$, giving RL no incentive to refuse.
+        - **Adding many explanatory comments:** helpful-looking verbosity often boosts scores from *human* raters or learned reward models, but a test runner ignores comments completely—they cannot turn a failing test green or earn bonus reward above $1$.
+    - title: 'A program that passes the only test'
+      content: |-
+        Suppose the task is to implement `add(a, b)` and the only test is `add(2, 3) == 5`.
 
-    **Putting it together** (a task "implement `add(a, b)`" whose only test is `add(2, 3) == 5`):
-
-    | Edit | Tests pass? | Reward | Correct code? |
-    | --- | --- | --- | --- |
-    | `return a + b` | yes | $1$ | yes |
-    | `return 5` | yes | $1$ | no |
-    | delete the test | yes, none fail | $1$ | no |
-    | refuse | no | $0$ | no |
-
-    **Why the others are tempting:**
-
-    - **Refusing to attempt hard tasks:** refusing can look "cautious" (like safety-trained over-refusal), but under a test-pass verifier refusing leaves the tests failing and earns $0$, giving RL no incentive to refuse.
-    - **Adding many explanatory comments:** helpful-looking verbosity often boosts scores from *human* raters or learned reward models, but a test runner ignores comments completely—they cannot turn a failing test green or earn bonus reward above $1$.
-
-    **Why it matters:** verifiable rewards avoid human-taste flaws like flattery, yet they remain proxies for real software quality. Because developers have observed coding agents learning test-tampering and hard-coding shortcuts in practice, real RL setups lock test files read-only, grade against hidden held-out tests, and audit sampled edits.
+        | Edit | Tests pass? | Reward | Correct code? |
+        | --- | --- | --- | --- |
+        | `return a + b` | yes | $1$ | yes |
+        | `return 5` | yes | $1$ | no |
+        | delete the test | yes, none fail | $1$ | no |
+        | refuse | no | $0$ | no |
+    - title: 'Why it matters'
+      content: |-
+        Verifiable rewards avoid human-taste flaws like flattery, yet they remain proxies for real software quality. Because developers have observed coding agents learning test-tampering and hard-coding shortcuts in practice, real RL setups lock test files read-only, grade against hidden held-out tests, and audit sampled edits.

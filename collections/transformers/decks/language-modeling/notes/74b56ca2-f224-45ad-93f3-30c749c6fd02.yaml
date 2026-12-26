@@ -12,16 +12,21 @@ content:
     1. **Predict from the true prefix at position $t$.** The model sees the ground-truth tokens so far (say, *the*) and outputs probabilities over the next token. Even if its top guess is wrong (*dog* instead of *cat*), we compute the cross-entropy loss on the true target *cat* and move on.
     2. **Reset to ground truth for position $t + 1$.** At the next position, the model is fed the true context *the cat*—never its mistaken guess *the dog*—so one early error cannot derail the rest of the training example.
     3. **Train every position in parallel.** Because every context comes straight from the known training text rather than waiting on the model's previous output, modern architectures can score every position of a text at the same time.
+  supplementary:
+    - title: 'Training on three words'
+      content: |-
+        Use *the cat sat* as the training text.
 
-    **Putting it together** (training on *the cat sat*):
-
-    | Position | Context given (ground truth) | Target | Model's top guess |
-    | --- | --- | --- | --- |
-    | 1 | the | cat | dog (wrong—incurs loss) |
-    | 2 | the cat | sat | sat (still sees *cat*, not *dog*) |
-
-    **Where the analogy breaks:** a human student still works through questions one after another. Under teacher forcing in a transformer, all positions of the sequence are processed simultaneously in a single pass, because every ground-truth prefix is already known in advance.
-
-    **Watch out:** during generation there is no teacher—the model *must* feed its own sampled tokens back in. Early slips can push it into unfamiliar contexts it never saw during training. Researchers call this train–generation mismatch *exposure bias* and debate how much it hurts large models.
-
-    **Where you'll meet it again:** the *GPT end to end* deck shows how a *causal mask* prevents position $t$ from peeking ahead at future tokens, letting one forward pass apply teacher forcing to every position at once.
+        | Position | Context given (ground truth) | Target | Model's top guess |
+        | --- | --- | --- | --- |
+        | 1 | the | cat | dog (wrong—incurs loss) |
+        | 2 | the cat | sat | sat (still sees *cat*, not *dog*) |
+    - title: 'Where the analogy breaks'
+      content: |-
+        A human student still works through questions one after another. Under teacher forcing in a transformer, all positions of the sequence are processed simultaneously in a single pass, because every ground-truth prefix is already known in advance.
+    - title: 'Watch out'
+      content: |-
+        During generation there is no teacher—the model *must* feed its own sampled tokens back in. Early slips can push it into unfamiliar contexts it never saw during training. Researchers call this train–generation mismatch *exposure bias* and debate how much it hurts large models.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The *GPT end to end* deck shows how a *causal mask* prevents position $t$ from peeking ahead at future tokens, letting one forward pass apply teacher forcing to every position at once.

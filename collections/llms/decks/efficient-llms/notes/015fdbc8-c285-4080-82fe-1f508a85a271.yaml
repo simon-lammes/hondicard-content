@@ -15,26 +15,31 @@ content:
     **Step by step:**
 
     1. **Divide each bit width by $8$ to convert bits to bytes.** Each step down halves the memory per number (for 4-bit integers, two values are packed into a single byte, giving $0.5$ bytes each):\
-       $32 / 8 = 4\text{ bytes}, \qquad 16 / 8 = 2\text{ bytes}, \qquad 8 / 8 = 1\text{ byte}, \qquad 4 / 8 = 0.5\text{ bytes}$
+       $32 / 8 = 4$ bytes\
+       $16 / 8 = 2$ bytes\
+       $8 / 8 = 1$ byte\
+       $4 / 8 = 0.5$ bytes
     2. **Check the trade-off in representable values.** Each halving of bits dramatically shrinks the count of distinct patterns ($2^k$), moving from roughly $4.29$ billion patterns in `fp32` down to just $16$ levels in `int4`—which is why integer formats need careful scaling to represent real-valued weights.
+  supplementary:
+    - title: 'Bits and bytes by number format'
+      content: |-
+        | Format | Bits | Bytes | Distinct bit patterns ($2^k$) |
+        | --- | --- | --- | --- |
+        | `fp32` (32-bit float) | $32$ | $4$ | $2^{32} \approx 4.29 \cdot 10^9$ |
+        | `fp16` / `bf16` (16-bit float) | $16$ | $2$ | $2^{16} = 65{,}536$ |
+        | `int8` (8-bit integer) | $8$ | $1$ | $2^{8} = 256$ |
+        | `int4` (4-bit integer) | $4$ | $0.5$ | $2^{4} = 16$ |
+    - title: 'Watch out'
+      content: |-
+        The two 16-bit floating-point formats split their $16$ bits differently between **sign**, **exponent** (which sets the largest and smallest magnitudes—the *dynamic range*), and **mantissa** (which sets how many significant digits of *precision* fit):
 
-    **Putting it together:**
+        | Float format | Sign | Exponent | Mantissa | Largest finite value | Approx. decimal digits |
+        | --- | --- | --- | --- | --- | --- |
+        | `fp32` | $1$ | $8$ | $23$ | $\approx 3.40 \cdot 10^{38}$ | $\approx 7$ |
+        | `fp16` | $1$ | $5$ | $10$ | $65{,}504$ | $\approx 3$ |
+        | `bf16` | $1$ | $8$ | $7$ | $\approx 3.39 \cdot 10^{38}$ | $\approx 2$–$3$ |
 
-    | Format | Bits | Bytes | Distinct bit patterns ($2^k$) |
-    | --- | --- | --- | --- |
-    | `fp32` (32-bit float) | $32$ | $4$ | $2^{32} \approx 4.29 \cdot 10^9$ |
-    | `fp16` / `bf16` (16-bit float) | $16$ | $2$ | $2^{16} = 65{,}536$ |
-    | `int8` (8-bit integer) | $8$ | $1$ | $2^{8} = 256$ |
-    | `int4` (4-bit integer) | $4$ | $0.5$ | $2^{4} = 16$ |
-
-    **Watch out:** the two 16-bit floating-point formats split their $16$ bits differently between **sign**, **exponent** (which sets the largest and smallest magnitudes—the *dynamic range*), and **mantissa** (which sets how many significant digits of *precision* fit):
-
-    | Float format | Sign | Exponent | Mantissa | Largest finite value | Approx. decimal digits |
-    | --- | --- | --- | --- | --- | --- |
-    | `fp32` | $1$ | $8$ | $23$ | $\approx 3.40 \cdot 10^{38}$ | $\approx 7$ |
-    | `fp16` | $1$ | $5$ | $10$ | $65{,}504$ | $\approx 3$ |
-    | `bf16` | $1$ | $8$ | $7$ | $\approx 3.39 \cdot 10^{38}$ | $\approx 2$–$3$ |
-
-    Because `fp16` has only $5$ exponent bits, activations or gradients above $65{,}504$ overflow to infinity and small gradients below roughly $6 \cdot 10^{-8}$ underflow to $0$, forcing training runs to add *loss scaling* (multiplying the loss up before backprop and dividing gradients back down). *bfloat16* (`bf16`, "brain float 16") copies `fp32`'s full $8$-bit exponent by giving up $3$ mantissa bits, so it matches `fp32`'s huge range and trains stably without loss scaling.
-
-    **Why it matters:** an LLM consists of billions of weights, so choosing between $4$, $2$, $1$, and $0.5$ bytes per number directly determines which hardware can hold the model and how many bytes must stream from memory for every generated token.
+        Because `fp16` has only $5$ exponent bits, activations or gradients above $65{,}504$ overflow to infinity and small gradients below roughly $6 \cdot 10^{-8}$ underflow to $0$, forcing training runs to add *loss scaling* (multiplying the loss up before backprop and dividing gradients back down). *bfloat16* (`bf16`, "brain float 16") copies `fp32`'s full $8$-bit exponent by giving up $3$ mantissa bits, so it matches `fp32`'s huge range and trains stably without loss scaling.
+    - title: 'Why it matters'
+      content: |-
+        An LLM consists of billions of weights, so choosing between $4$, $2$, $1$, and $0.5$ bytes per number directly determines which hardware can hold the model and how many bytes must stream from memory for every generated token.

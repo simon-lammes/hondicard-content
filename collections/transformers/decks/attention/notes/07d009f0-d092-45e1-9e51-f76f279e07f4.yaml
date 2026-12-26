@@ -16,15 +16,17 @@ content:
     - **No single memory bottleneck.** Every earlier position keeps its own vector rather than being overwritten into one fixed-size slot, so the memory available to read grows with the text.
     - **One direct hop to any past token.** Token $100$ reads directly from token $1$ in a single step rather than through $99$ sequential rewrites, preventing both information and training gradients from fading along a long chain.
     - **Blended by relevance.** Instead of averaging the past blindly, token $100$ computes a relevance weight for every earlier position (and itself) and outputs a weighted mixture of their values.
-
-    **Comparing what token $100$ can work with:**
-
-    | | RNN | Attention |
-    | --- | --- | --- |
-    | What it can read | one summary $\mathbf{h}_{99}$ | all $99$ earlier positions, plus itself |
-    | Steps between token $1$ and token $100$ | $99$ sequential rewrites | $1$ direct look |
-    | Room for the past | fixed by hidden size | grows with sequence length |
-
-    **Why it exists:** removing the fixed-size bottleneck and the sequential chain solves both core weaknesses of RNNs at once—and because no position has to wait for the previous hidden state, a GPU can process every position in a text in parallel.
-
-    **Where you'll meet it again:** the trade-off is that every position compares itself against every other position, so the number of pairwise scores grows with the *square* of the text length—explored in another note of this deck.
+  supplementary:
+    - title: 'What can the hundredth token see?'
+      content: |-
+        | | RNN | Attention |
+        | --- | --- | --- |
+        | What it can read | one summary $\mathbf{h}_{99}$ | all $99$ earlier positions, plus itself |
+        | Steps between token $1$ and token $100$ | $99$ sequential rewrites | $1$ direct look |
+        | Room for the past | fixed by hidden size | grows with sequence length |
+    - title: 'Why it exists'
+      content: |-
+        Removing the fixed-size bottleneck and the sequential chain solves both core weaknesses of RNNs at once—and because no position has to wait for the previous hidden state, a GPU can process every position in a text in parallel.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The trade-off is that every position compares itself against every other position, so the number of pairwise scores grows with the *square* of the text length—explored in another note of this deck.

@@ -12,17 +12,22 @@ content:
     - **Common words usually get one token each.** Everyday words such as `The` or ` cat` (often with the leading space attached) appear so frequently that the tokenizer gives each its own entry, keeping ordinary sentences compact.
     - **Rarer or longer words split into subword pieces.** A less common word is broken into smaller pieces that *are* on the list, so the model can still represent unfamiliar or newly coined words without giving up.
     - **Punctuation, digits, and whitespace are tokens too.** Exclamation marks, commas, numbers, spaces, and line breaks are all characters in the input, so the tokenizer turns them into tokens (alone or glued to a word) just like letters.
+  supplementary:
+    - title: 'Three possible tokenisations'
+      content: |-
+        Here’s one way a subword tokenizer might split three snippets. The exact boundaries depend on the tokenizer.
 
-    **Putting it together** (one way a subword tokenizer *might* split three snippets; exact boundaries vary by tokenizer):
-
-    | Text | Possible tokens | Count |
-    | --- | --- | --- |
-    | `The cat` | `The`, ` cat` | 2 |
-    | `unbelievable` | `un`, `believ`, `able` | 3 |
-    | `42!` | `42`, `!` | 2 |
-
-    **Why it matters:** a model's **context window** (how much text it can hold at once), API pricing, and generation speed are all measured in tokens rather than words or characters, because tokens are the actual units the model processes one position at a time.
-
-    **Watch out:** people use "token" in two closely related senses—a distinct entry in the vocabulary, and one *position* in a sequence of text. "A context of 4,096 tokens" means 4,096 positions in a row, with common tokens like ` the` repeated many times.
-
-    **Where you'll meet it again:** an LLM generates text one token at a time, so every "next-token prediction" is a choice over all the pieces in its vocabulary.
+        | Text | Possible tokens | Count |
+        | --- | --- | --- |
+        | `The cat` | `The`, ` cat` | 2 |
+        | `unbelievable` | `un`, `believ`, `able` | 3 |
+        | `42!` | `42`, `!` | 2 |
+    - title: 'Why it matters'
+      content: |-
+        A model's **context window** (how much text it can hold at once), API pricing, and generation speed are all measured in tokens rather than words or characters, because tokens are the actual units the model processes one position at a time.
+    - title: 'Watch out'
+      content: |-
+        People use "token" in two closely related senses—a distinct entry in the vocabulary, and one *position* in a sequence of text. "A context of 4,096 tokens" means 4,096 positions in a row, with common tokens like ` the` repeated many times.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        An LLM generates text one token at a time, so every "next-token prediction" is a choice over all the pieces in its vocabulary.

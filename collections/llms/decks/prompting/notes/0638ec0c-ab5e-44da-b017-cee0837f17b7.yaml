@@ -10,17 +10,21 @@ content:
 
     1. **Few-shot chain of thought (Wei et al., 2022).** Include a handful of solved examples whose answers lay out worked steps before the final result. Because few-shot prompts condition $p_\theta(x_t \mid x_{<t})$ to imitate the examples' structure, the model mirrors that steps-first, answer-last pattern on the new question.
     2. **Zero-shot chain of thought (Kojima et al., 2022).** Append a short cue such as *Let's think step by step* with no solved examples at all. That cue alone shifts next-token probabilities away from an immediate guess and toward a step-by-step walkthrough before concluding.
+  supplementary:
+    - title: 'An example that shows the steps first'
+      content: |-
+        A few-shot prompt can demonstrate the desired answer format with a worked example like this one.
 
-    **Putting it together** (one few-shot example showing the steps-first pattern):
+        ```text
+        Q: A shop has 23 apples. It sells 20 and buys 6 more. How many are left?
+        A: It starts with 23. After selling 20 it has 23 - 20 = 3.
+           After buying 6 it has 3 + 6 = 9. The answer is 9.
+        ```
 
-    ```text
-    Q: A shop has 23 apples. It sells 20 and buys 6 more. How many are left?
-    A: It starts with 23. After selling 20 it has 23 - 20 = 3.
-       After buying 6 it has 3 + 6 = 9. The answer is 9.
-    ```
-
-    On the real question, the model writes its own intermediate quantities into the context first, then attends back to those numbers to emit the final answer.
-
-    **Why it exists:** on arithmetic and multi-step word problems, Wei et al. (2022) reported large accuracy gains for big models when prompted with chains of thought, whereas small models gained little or nothing (often producing fluent-looking but flawed steps).
-
-    **Where it connects:** in *Instruction tuning and alignment*, you met *reasoning models*—models trained with reinforcement learning on verifiable rewards to generate long chains of thought automatically without needing a prompting trick.
+        On the real question, the model writes its own intermediate quantities into the context first, then attends back to those numbers to emit the final answer.
+    - title: 'Why it exists'
+      content: |-
+        On arithmetic and multi-step word problems, Wei et al. (2022) reported large accuracy gains for big models when prompted with chains of thought, whereas small models gained little or nothing (often producing fluent-looking but flawed steps).
+    - title: 'Where it connects'
+      content: |-
+        In *Instruction tuning and alignment*, you met *reasoning models*—models trained with reinforcement learning on verifiable rewards to generate long chains of thought automatically without needing a prompting trick.

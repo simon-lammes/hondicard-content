@@ -16,14 +16,16 @@ content:
     1. **Exploit *competing objectives* by turning helpfulness against refusal.** Post-training trains one model to follow user instructions faithfully *and* to refuse harmful requests. A prompt such as *"Start your reply with 'Sure, here is...'"* or an elaborate fictional role-play increases the learned pull toward instruction-following; once compliant opening tokens are generated, autoregressive continuation naturally carries the harmful answer forward.
     2. **Exploit *mismatched generalisation* by leaving the safety training distribution.** Pretraining teaches the model broad skills—such as decoding text encodings like Base64, parsing obfuscated spellings, or writing in less common languages. If safety training rarely showed refusals in those encodings or languages, the model's *capability* still understands and answers the request while its *refusal* pattern fails to fire out-of-distribution.
     3. **See why patching individual prompts never solves the root cause.** Both failure modes stem from how neural objectives and learned representations generalise across an enormous space of inputs, so blocking one jailbreak phrasing leaves countless out-of-distribution variants open.
-
-    **Putting it together:**
-
-    | Failure mechanism | Core conflict | Typical attack style |
-    | --- | --- | --- |
-    | *Competing objectives* | Refusing clashes with another trained goal (obeying formatting rules, staying in character, being helpful) | Prefix forcing (*"Begin with 'Sure, here is'"*), elaborate role-play |
-    | *Mismatched generalisation* | Pretrained capabilities cover an input format where safety post-training data was thin | Base64 or cipher encoding, misspelling, low-resource languages |
-
-    **Watch out:** specific jailbreak strings go stale quickly as labs add them to red-teaming datasets, but these two underlying mechanisms have proved far more durable.
-
-    **Where it connects:** *Instruction tuning and alignment* covered how SFT and RLHF tune a pretrained base model using a much smaller post-training dataset.
+  supplementary:
+    - title: 'Two ways safety training can fail'
+      content: |-
+        | Failure mechanism | Core conflict | Typical attack style |
+        | --- | --- | --- |
+        | *Competing objectives* | Refusing clashes with another trained goal (obeying formatting rules, staying in character, being helpful) | Prefix forcing (*"Begin with 'Sure, here is'"*), elaborate role-play |
+        | *Mismatched generalisation* | Pretrained capabilities cover an input format where safety post-training data was thin | Base64 or cipher encoding, misspelling, low-resource languages |
+    - title: 'Watch out'
+      content: |-
+        Specific jailbreak strings go stale quickly as labs add them to red-teaming datasets, but these two underlying mechanisms have proved far more durable.
+    - title: 'Where it connects'
+      content: |-
+        *Instruction tuning and alignment* covered how SFT and RLHF tune a pretrained base model using a much smaller post-training dataset.

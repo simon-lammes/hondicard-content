@@ -23,7 +23,9 @@ content:
 
     1. **Map the two arguments to rows and columns.** The first argument (`50257`) sets the number of rows—one row for each token id from `0` to `50256`—and the second (`768`) sets the number of columns (the vector length per token), giving shape `(50257, 768)`.
     2. **Count the learnable parameters in the table.** Multiplying rows by columns gives the total number of weights in `emb.weight`:\
-       $50{,}257 \cdot 768 = 38{,}597{,}376 \approx 38.6\text{ million parameters}$
+       $50{,}257 \cdot 768 = 38{,}597{,}376$, or about $38.6$ million parameters
     3. **Trace how those entries are initialised and trained.** PyTorch starts `emb.weight` with random draws from a standard normal distribution (mean $0$, standard deviation $1$), and gradient descent adjusts whichever rows are looked up during each training batch.
-
-    **Watch out:** PyTorch's linear layer `nn.Linear(in_features, out_features)` stores its weight *reversed* as `(out_features, in_features)`. Conveniently, an output layer turning a `768`-number hidden vector into `50257` token scores—`nn.Linear(768, 50257)`—therefore *also* has weight shape `(50257, 768)`. That matching shape is what lets GPT-2 share one matrix between its first and last layers (*weight tying*, covered in *GPT end to end*).
+  supplementary:
+    - title: 'Watch out'
+      content: |-
+        PyTorch's linear layer `nn.Linear(in_features, out_features)` stores its weight *reversed* as `(out_features, in_features)`. Conveniently, an output layer turning a `768`-number hidden vector into `50257` token scores—`nn.Linear(768, 50257)`—therefore *also* has weight shape `(50257, 768)`. That matching shape is what lets GPT-2 share one matrix between its first and last layers (*weight tying*, covered in *GPT end to end*).

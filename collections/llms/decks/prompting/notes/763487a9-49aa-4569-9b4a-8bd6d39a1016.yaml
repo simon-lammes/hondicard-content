@@ -15,13 +15,17 @@ content:
     1. **Define the expected fields and types.** The prompt (and often a structured-output API option) specifies the exact keys and types—for example, `sentiment` must be `"positive"` or `"negative"`, and `stars` must be an integer from $1$ to $5$.
     2. **Parse and validate the reply in code.** When generation finishes, the program parses the JSON text and checks it against the schema, retrying or raising a clean error if a field is missing or has the wrong type.
     3. **Read typed values directly downstream.** Once parsed into `result`, the program uses `result["stars"]` as the integer `2` to update a database, fill a dashboard, or call another API.
+  supplementary:
+    - title: 'Returning a review as JSON'
+      content: |-
+        Here’s a review analysis expressed as a JSON object with two fields.
 
-    **Putting it together** (a review analysis returned as two-field JSON):
-
-    ```json
-    {"sentiment": "negative", "stars": 2}
-    ```
-
-    **Why it matters:** structured output turns an LLM from a chat partner into a dependable software component. Tool calling, covered in *Retrieval, tools and agents*, builds directly on this by having the model emit a structured function name and argument object.
-
-    **Watch out:** asking nicely in the prompt does *not* guarantee valid JSON—models still occasionally add conversational prose around it or miss a closing brace. Production libraries and APIs offer **constrained decoding**, which masks invalid tokens during generation so syntax errors become impossible; another note in this deck shows how that masking works.
+        ```json
+        {"sentiment": "negative", "stars": 2}
+        ```
+    - title: 'Why it matters'
+      content: |-
+        Structured output turns an LLM from a chat partner into a dependable software component. Tool calling, covered in *Retrieval, tools and agents*, builds directly on this by having the model emit a structured function name and argument object.
+    - title: 'Watch out'
+      content: |-
+        Asking nicely in the prompt does *not* guarantee valid JSON—models still occasionally add conversational prose around it or miss a closing brace. Production libraries and APIs offer **constrained decoding**, which masks invalid tokens during generation so syntax errors become impossible; another note in this deck shows how that masking works.

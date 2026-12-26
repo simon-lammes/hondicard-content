@@ -13,7 +13,10 @@ content:
     2. **See what compute-optimal training optimises.** A compute-optimal model (following the Chinchilla rule of thumb of about $20$ tokens per parameter) reaches a target loss with the smallest *training* budget $6ND$, using a relatively large $N$.
     3. **Trade extra training compute for a smaller $N$.** Because loss continues to fall—slowly—as you feed a fixed small model more tokens, you can reach roughly the same quality with a model several times smaller by training it on far more tokens. That raises the one-time training bill.
     4. **Add up the lifetime bill.** Because the smaller model has a fraction of the parameters $N$, every token it ever generates is several times cheaper (and faster, and fits on smaller hardware). Once the model serves billions or trillions of tokens to users, those ongoing serving savings dwarf the extra training cost.
-
-    **Why it matters:** this trade-off explains why many widely used open-weight models are intentionally small for their capability level and trained on far more than $20$ tokens per parameter—a practice called **overtraining** (training beyond the compute-optimal point).
-
-    **Watch out:** "overtraining" here is **not** the *overfitting* of earlier decks (memorising a small dataset so validation loss gets worse). Overtrained LLMs still see vast amounts of mostly fresh text and keep lowering their held-out loss; they simply go past the training-only optimum to buy a smaller model at serving time.
+  supplementary:
+    - title: 'Why it matters'
+      content: |-
+        This trade-off explains why many widely used open-weight models are intentionally small for their capability level and trained on far more than $20$ tokens per parameter—a practice called **overtraining** (training beyond the compute-optimal point).
+    - title: 'Watch out'
+      content: |-
+        "Overtraining" here is **not** the *overfitting* of earlier decks (memorising a small dataset so validation loss gets worse). Overtrained LLMs still see vast amounts of mostly fresh text and keep lowering their held-out loss; they simply go past the training-only optimum to buy a smaller model at serving time.

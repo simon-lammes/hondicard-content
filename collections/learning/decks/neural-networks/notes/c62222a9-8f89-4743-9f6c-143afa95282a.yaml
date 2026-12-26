@@ -9,19 +9,22 @@ content:
 
     **Step by step**, what a neuron computes from an input vector $\mathbf{x}$:
 
-    1. **Take a weighted sum of the inputs.** Multiply each input entry $x_i$ by its learned weight $w_i$ and add the products—the dot product $\mathbf{w} \cdot \mathbf{x}$ (for example, $(0.5, -1) \cdot (3, 1) = 0.5 \cdot 3 + (-1) \cdot 1 = 0.5$).
+    1. **Take a weighted sum of the inputs.** Multiply each input entry $x_i$ by its learned weight $w_i$ and add the products—the dot product $\mathbf{w} \cdot \mathbf{x}$ (for example, $(0.5, -1) \cdot (3, 1)$ gives $0.5 \cdot 3 + (-1) \cdot 1 = 0.5$).
     2. **Add the bias $b$ to form the pre-activation $z$.** The learned offset $b$ shifts the score up or down even when all inputs are zero:\
        $z = \mathbf{w} \cdot \mathbf{x} + b$
     3. **Pass $z$ through the activation function $\phi$ ("phi").** Applying a fixed non-linear function—such as $\mathrm{ReLU}(z) = \max(0, z)$ ("relu of $z$"), which keeps positive numbers and turns negative ones into $0$—produces the neuron's output:\
        $a = \phi(z)$
+  supplementary:
+    - title: 'One neuron with two inputs'
+      content: |-
+        Use weights $\mathbf{w}=(0.5,-1)$, bias $b=1$ and the ReLU activation.
 
-    **Putting it together** (weights $\mathbf{w} = (0.5, -1)$, bias $b = 1$, activation $\mathrm{ReLU}$):
+        | Inputs $\mathbf{x}$ | Weighted sum $\mathbf{w} \cdot \mathbf{x}$ | Plus bias: $z$ | Output $\mathrm{ReLU}(z)$ |
+        | --- | --- | --- | --- |
+        | $(3, 1)$ | $0.5 \cdot 3 + (-1) \cdot 1 = 0.5$ | $0.5 + 1 = 1.5$ | $1.5$ |
+        | $(1, 2)$ | $0.5 \cdot 1 + (-1) \cdot 2 = -1.5$ | $-1.5 + 1 = -0.5$ | $0$ |
 
-    | Inputs $\mathbf{x}$ | Weighted sum $\mathbf{w} \cdot \mathbf{x}$ | Plus bias: $z$ | Output $\mathrm{ReLU}(z)$ |
-    | --- | --- | --- | --- |
-    | $(3, 1)$ | $0.5 \cdot 3 + (-1) \cdot 1 = 0.5$ | $0.5 + 1 = 1.5$ | $1.5$ |
-    | $(1, 2)$ | $0.5 \cdot 1 + (-1) \cdot 2 = -1.5$ | $-1.5 + 1 = -0.5$ | $0$ |
-
-    The first input switches the neuron on; the second leaves it silent.
-
-    **Why it exists:** the weighted sum plus bias alone is what a linear model already computes. The activation function is the non-linear ingredient that gives a network bends—without it, even a whole stack of neurons collapses back into a single linear model (proven in other notes of this deck).
+        The first input switches the neuron on; the second leaves it silent.
+    - title: 'Why it exists'
+      content: |-
+        The weighted sum plus bias alone is what a linear model already computes. The activation function is the non-linear ingredient that gives a network bends—without it, even a whole stack of neurons collapses back into a single linear model (proven in other notes of this deck).

@@ -15,16 +15,20 @@ content:
 
     - **Every sublayer communicates through one shared vector.** At a given position, the stream starts as the token's embedding plus its position vector. Block $1$'s attention reads it and adds a vector; block $1$'s MLP reads the updated sum and adds another; block $2$ reads *that*, and so on up through all $n_{\text{layers}}$ blocks.
     - **It serves as both a workspace and a gradient highway.** Forward, notes written by early blocks remain available to every later block unless actively cancelled. Backward, because every update is an addition whose derivative along the stream carries a $+1$ term, gradients flow straight down to the earliest blocks without vanishing.
+  supplementary:
+    - title: 'Tracking the residual stream'
+      content: |-
+        Follow one position with $d_{\text{model}}=3$. The sublayer updates are illustrative.
 
-    **Putting it together** (one position with $d_{\text{model}} = 3$ and made-up sublayer updates):
-
-    | Step | Added update | Residual stream afterwards |
-    | --- | --- | --- |
-    | input (embedding + position) | | $(1, 0, 2)$ |
-    | attention, block $1$ | $(0, 1, 0)$ | $(1, 1, 2)$ |
-    | MLP, block $1$ | $(0.5, 0, -1)$ | $(1.5, 1, 1)$ |
-    | attention, block $2$ | $(0, 0, 0.5)$ | $(1.5, 1, 1.5)$ |
-
-    **Where the analogy breaks:** notes on a real whiteboard sit in separate corners, whereas sublayer outputs are summed into the *same* $d_{\text{model}}$ coordinates—a later sublayer sees only their running sum. Interpretability researchers have argued that in high dimensions (such as $d_{\text{model}} = 768$), sublayers can still avoid overwriting each other by writing along nearly perpendicular directions that later sublayers read apart with dot products.
-
-    **Where you'll meet it again:** interpretability research frequently inspects the residual stream between blocks to trace what a model has worked out so far on its way to predicting the next token.
+        | Step | Added update | Residual stream afterwards |
+        | --- | --- | --- |
+        | input (embedding + position) | | $(1, 0, 2)$ |
+        | attention, block $1$ | $(0, 1, 0)$ | $(1, 1, 2)$ |
+        | MLP, block $1$ | $(0.5, 0, -1)$ | $(1.5, 1, 1)$ |
+        | attention, block $2$ | $(0, 0, 0.5)$ | $(1.5, 1, 1.5)$ |
+    - title: 'Where the analogy breaks'
+      content: |-
+        Notes on a real whiteboard sit in separate corners, whereas sublayer outputs are summed into the *same* $d_{\text{model}}$ coordinates—a later sublayer sees only their running sum. Interpretability researchers have argued that in high dimensions (such as $d_{\text{model}} = 768$), sublayers can still avoid overwriting each other by writing along nearly perpendicular directions that later sublayers read apart with dot products.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Interpretability research frequently inspects the residual stream between blocks to trace what a model has worked out so far on its way to predicting the next token.

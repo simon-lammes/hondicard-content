@@ -26,11 +26,12 @@ content:
     2. **The grammar walks the model through the required keys.** At every position, only tokens matching `{"invoice_number": <string>, "total": <number>}` remain unmasked.
     3. **Renormalisation forces invented values.** Inside each required value slot, softmax renormalises strictly over legal tokens, so the model picks whatever string and number seem likeliest—a made-up invoice number and total.
     4. **The parser accepts valid fiction.** Downstream code receives cleanly formatted JSON with no syntax error to warn it that the fields are fabricated.
-
-    **Why the others are tempting:**
-
-    - **An error, because constrained decoding detects that the document is no invoice:** constrained decoding checks only formal output grammar over tokens; it has no semantic awareness of whether the input photo is an invoice or a cat.
-    - **Empty fields, because the model has nothing to extract:** leaving a field empty or `null` is only possible if the schema explicitly permits it; a required `<number>` slot cannot legally be blank in JSON, so the mask forces digits.
-    - **Invalid JSON, because the model refuses to answer:** writing a prose refusal would break the JSON grammar, which is precisely what $-\infty$ logit masking prevents—tokens outside the grammar have probability $0$ and can never be emitted.
-
-    **Why it matters:** always design extraction schemas with an explicit escape hatch for missing or invalid inputs—such as nullable fields (`"total": null`), optional keys, or a boolean flag (`"is_invoice": false`)—and check that flag in application code before trusting extracted numbers.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **An error, because constrained decoding detects that the document is no invoice:** constrained decoding checks only formal output grammar over tokens; it has no semantic awareness of whether the input photo is an invoice or a cat.
+        - **Empty fields, because the model has nothing to extract:** leaving a field empty or `null` is only possible if the schema explicitly permits it; a required `<number>` slot cannot legally be blank in JSON, so the mask forces digits.
+        - **Invalid JSON, because the model refuses to answer:** writing a prose refusal would break the JSON grammar, which is precisely what $-\infty$ logit masking prevents—tokens outside the grammar have probability $0$ and can never be emitted.
+    - title: 'Why it matters'
+      content: |-
+        Always design extraction schemas with an explicit escape hatch for missing or invalid inputs—such as nullable fields (`"total": null`), optional keys, or a boolean flag (`"is_invoice": false`)—and check that flag in application code before trusting extracted numbers.

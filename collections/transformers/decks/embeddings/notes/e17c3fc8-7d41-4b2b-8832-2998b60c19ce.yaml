@@ -13,19 +13,24 @@ content:
     1. **Receive a sequence of token ids.** The tokenizer maps raw text into whole-number ids—for instance, $[1, 2]$.
     2. **Index directly into the table $E$ by id.** Id $1$ fetches row $1$, and id $2$ fetches row $2$. No searching is required because each token's id *is* its row number.
     3. **Compute with the vectors from here on.** Every later layer in the network works exclusively with these number vectors; the original integer ids are never used again.
+  supplementary:
+    - title: 'A three-token embedding table'
+      content: |-
+        Suppose the vocabulary contains $\lvert V\rvert=3$ tokens and each row has $d_{\text{model}}=2$ numbers.
 
-    **Putting it together** (a made-up table with $\lvert V \rvert = 3$ tokens and $d_{\text{model}} = 2$ numbers per token):
+        | Id | Token | Its row (the embedding) |
+        | --- | --- | --- |
+        | $0$ | ` cat` | $(0.9, 0.2)$ |
+        | $1$ | ` dog` | $(0.8, 0.3)$ |
+        | $2$ | ` tea` | $(0.1, 0.9)$ |
 
-    | Id | Token | Its row (the embedding) |
-    | --- | --- | --- |
-    | $0$ | ` cat` | $(0.9, 0.2)$ |
-    | $1$ | ` dog` | $(0.8, 0.3)$ |
-    | $2$ | ` tea` | $(0.1, 0.9)$ |
-
-    Given the token ids $[1, 2]$, the lookup returns row $1$, $(0.8, 0.3)$, followed by row $2$, $(0.1, 0.9)$.
-
-    **Why it exists:** a bare integer id cannot encode similarity or describe multiple properties at once. A vector of many numbers gives the model room to place related tokens (` cat` and ` dog`) in nearby directions and unrelated ones (` tea`) elsewhere.
-
-    **Where the analogy breaks:** unlike a human-written phone book or directory, nobody writes the entries of an embedding table by hand—every number starts out random and is learned automatically during training.
-
-    **Where you'll meet it again:** the embedding table is the very first layer of every GPT-style language model.
+        Given the token ids $[1, 2]$, the lookup returns row $1$, $(0.8, 0.3)$, followed by row $2$, $(0.1, 0.9)$.
+    - title: 'Why it exists'
+      content: |-
+        A bare integer id cannot encode similarity or describe multiple properties at once. A vector of many numbers gives the model room to place related tokens (` cat` and ` dog`) in nearby directions and unrelated ones (` tea`) elsewhere.
+    - title: 'Where the analogy breaks'
+      content: |-
+        Unlike a human-written phone book or directory, nobody writes the entries of an embedding table by hand—every number starts out random and is learned automatically during training.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The embedding table is the very first layer of every GPT-style language model.

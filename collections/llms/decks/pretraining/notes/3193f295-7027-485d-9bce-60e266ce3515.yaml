@@ -21,11 +21,12 @@ content:
     1. **Contrast single-seen vs. repeated documents.** Recall from *What it means to learn from data* that overfitting happens when a model fits specific training examples by heart rather than the general pattern behind them, which requires repeated exposure. A document seen once contributes a single small gradient step and is rarely memorised verbatim.
     2. **Follow what $10{,}000$ copies do to the weights.** Seeing the exact same article $10{,}000$ times pushes the probability of each next token in that article steadily toward $1$. Because the opening sentence is a very specific context that rarely conflicts with other documents, the weights can specialize to map that prefix straight to the rest of the text.
     3. **Predict the model's behaviour at generation time.** Once prompted with the article's first sentence, the highest-probability continuation is the memorised rest of the article—often verbatim.
-
-    **Why the others are tempting:**
-
-    - **Nothing special, because the loss averages over trillions of tokens:** those $10{,}000$ copies barely shift the *global* average loss curve, which makes them look harmless from afar. Locally, however, the article's opening sentence is a distinct cue; $10{,}000$ gradient updates conditioned on that exact prefix dominate what the model predicts whenever it sees it.
-    - **It refuses to talk about the article's topic:** pretraining has no refusal mechanism—minimizing next-token cross-entropy always pushes the model *toward* reproducing whatever text appears in its training data. Refusals are learned later, in post-training.
-    - **It knows the article's facts no better than those of any article seen once:** repetition strongly increases how reliably a model retains both facts and phrasing from a document—verbatim memorisation is the extreme end of that same effect.
-
-    **Why it matters:** accidental verbatim memorisation creates privacy and copyright risks while wasting compute on redundant gradient steps—which is why pretraining pipelines deduplicate corpora before training.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing special, because the loss averages over trillions of tokens:** those $10{,}000$ copies barely shift the *global* average loss curve, which makes them look harmless from afar. Locally, however, the article's opening sentence is a distinct cue; $10{,}000$ gradient updates conditioned on that exact prefix dominate what the model predicts whenever it sees it.
+        - **It refuses to talk about the article's topic:** pretraining has no refusal mechanism—minimizing next-token cross-entropy always pushes the model *toward* reproducing whatever text appears in its training data. Refusals are learned later, in post-training.
+        - **It knows the article's facts no better than those of any article seen once:** repetition strongly increases how reliably a model retains both facts and phrasing from a document—verbatim memorisation is the extreme end of that same effect.
+    - title: 'Why it matters'
+      content: |-
+        Accidental verbatim memorisation creates privacy and copyright risks while wasting compute on redundant gradient steps—which is why pretraining pipelines deduplicate corpora before training.

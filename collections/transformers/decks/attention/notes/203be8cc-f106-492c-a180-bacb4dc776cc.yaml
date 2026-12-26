@@ -11,16 +11,20 @@ content:
 
     - **Context determines which earlier token matters.** Five earlier words could look like nouns or pronouns (*Anna*, *Tom*, *her*, *bike*, *he*), and *returned* sits right next to *it*, yet only *bike* is an object that can be lent and returned.
     - **Every earlier position gets a relevance weight.** Attention assigns *it* a set of positive weights summing to $1$ across all earlier tokens, putting most of the weight on *bike* while still drawing smaller cues from words like *returned* and *Tom*—and the same mechanism lets *he* point back to *Tom*.
+  supplementary:
+    - title: 'Which word does “it” refer to?'
+      content: |-
+        In “Anna lent Tom her bike, and he returned it”, suppose *it* gives these attention weights to the earlier tokens. They sum to $1$.
 
-    **Putting it together** (illustrative weights a trained model might give earlier tokens from *it*, summing to $1$):
-
-    | Earlier word | Weight |
-    | --- | --- |
-    | *bike* | $0.70$ |
-    | *Tom* | $0.10$ |
-    | *returned* | $0.10$ |
-    | all other earlier words combined | $0.10$ |
-
-    **Why it exists:** a recurrent network (RNN) reads one token at a time and keeps only a single fixed-size summary of the past (its hidden state), so *bike* would have to survive four later rewrites (*and*, *he*, *returned*, plus punctuation). Attention skips that relay race: *it* accesses *bike* directly in one step, however far back it sits.
-
-    **Where you'll meet it again:** these weights are computed dynamically from the tokens themselves—not looked up in a fixed table—using dot products and softmax, built step by step in other notes of this deck.
+        | Earlier word | Weight |
+        | --- | --- |
+        | *bike* | $0.70$ |
+        | *Tom* | $0.10$ |
+        | *returned* | $0.10$ |
+        | all other earlier words combined | $0.10$ |
+    - title: 'Why it exists'
+      content: |-
+        A recurrent network (RNN) reads one token at a time and keeps only a single fixed-size summary of the past (its hidden state), so *bike* would have to survive four later rewrites (*and*, *he*, *returned*, plus punctuation). Attention skips that relay race: *it* accesses *bike* directly in one step, however far back it sits.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        These weights are computed dynamically from the tokens themselves—not looked up in a fixed table—using dot products and softmax, built step by step in other notes of this deck.

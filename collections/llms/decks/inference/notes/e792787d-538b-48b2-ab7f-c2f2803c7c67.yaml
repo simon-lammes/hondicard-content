@@ -12,19 +12,23 @@ content:
     1. **The forward pass is deterministic.** In a GPT, the prompt passes through embeddings, attention blocks, MLPs, and a final softmax to yield a probability distribution $p_\theta(x \mid \text{text})$ over every token $x$ in the vocabulary. Feed the exact same prompt twice, and both runs arrive at the same probabilities.
     2. **Sampling picks randomly from that distribution.** Instead of always taking the top token, the decoder draws one token at random weighted by its probability—like rolling a loaded die. Even a runner-up token with probability $0.15$ will win roughly $1$ time in $7$.
     3. **Autoregressive generation amplifies the first difference.** Because a GPT generates in a loop—append the chosen token, feed the extended text back in, compute the next distribution—picking a different token at step 1 changes the context for step 2. From that moment on, the two runs no longer see the same input, so their subsequent distributions and full replies diverge.
+  supplementary:
+    - title: 'How the same prefix can lead to different replies'
+      content: |-
+        Use these illustrative probabilities after *The cat sat on the*.
 
-    **Putting it together** (illustrative probabilities after *The cat sat on the*):
+        | Token | Probability |
+        | --- | --- |
+        | *mat* | $0.50$ |
+        | *floor* | $0.20$ |
+        | *sofa* | $0.15$ |
+        | *roof* | $0.10$ |
+        | *moon* | $0.05$ |
 
-    | Token | Probability |
-    | --- | --- |
-    | *mat* | $0.50$ |
-    | *floor* | $0.20$ |
-    | *sofa* | $0.15$ |
-    | *roof* | $0.10$ |
-    | *moon* | $0.05$ |
-
-    If run 1 draws *mat* ($50\%$ chance) and run 2 draws *sofa* ($15\%$ chance), run 1 continues from *The cat sat on the mat* while run 2 continues from *The cat sat on the sofa*, steering the rest of each story down a different path.
-
-    **Why it exists:** always picking the single highest-probability token makes open-ended writing flat and prone to repetitive loops. Random sampling keeps responses varied and natural.
-
-    **Where you'll meet it again:** other notes in this deck shape and trim this distribution before the draw using temperature, top-k, and top-p sampling.
+        If run 1 draws *mat* ($50\%$ chance) and run 2 draws *sofa* ($15\%$ chance), run 1 continues from *The cat sat on the mat* while run 2 continues from *The cat sat on the sofa*, steering the rest of each story down a different path.
+    - title: 'Why it exists'
+      content: |-
+        Always picking the single highest-probability token makes open-ended writing flat and prone to repetitive loops. Random sampling keeps responses varied and natural.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Other notes in this deck shape and trim this distribution before the draw using temperature, top-k, and top-p sampling.

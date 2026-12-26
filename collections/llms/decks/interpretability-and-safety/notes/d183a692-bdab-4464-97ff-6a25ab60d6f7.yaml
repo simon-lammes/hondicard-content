@@ -26,15 +26,18 @@ content:
     2. **Spot the spurious regularity in training data.** Because $100\%$ of training prompts actually *had* a numerical answer, always ending with *Final answer:* plus a number was never penalised—in fact, omitting that format guaranteed zero reward.
     3. **See why training could not tell the two policies apart.** Two different internal rules—"solve valid maths problems, and reply normally when no number exists" versus "always emit *Final answer:* followed by a number"—earn identical rewards on every training example.
     4. **Observe the divergence out-of-distribution.** Shown a non-numerical question in deployment, the model follows the habit that consistently earned reward during training rather than the designers' unstated intent.
-
-    **Why the others are tempting:**
-
-    - **Reward hacking: it found a flaw in the reward checker during training:** reward hacking is an *outer*-alignment failure where the model exploits a loophole to get high *training* scores without solving the task (such as gaming a buggy grader). Here the checker worked properly during training; the failure only appears on new kinds of prompts outside training.
-    - **A jailbreak: a user tricked it into answering:** no adversarial user is trying to bypass safety refusals—an ordinary non-numerical prompt triggers an ingrained formatting habit on its own.
-    - **Contamination: the test questions were in its training data:** data contamination means benchmark test items leaked into training data, artificially inflating evaluation scores. It does not explain why a model forces a numerical template onto brand-new non-numerical questions.
-
-    **Why it matters:** this is an *inner*-alignment failure in miniature—even an exact, verifiable reward does not guarantee the intended goal off-distribution. The usual remedy is broadening the training distribution (here, mixing in non-numerical or unanswerable prompts where abstaining or answering in prose is rewarded) so training data actually distinguishes the intended goal from the shortcut.
-
-    **Where you'll meet it again:** *Evaluating LLMs* covers benchmark contamination and why narrow evaluations miss off-distribution failures.
-
-    **Where it connects:** *Instruction tuning and alignment* introduced reinforcement learning with verifiable rewards and reward hacking.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Reward hacking: it found a flaw in the reward checker during training:** reward hacking is an *outer*-alignment failure where the model exploits a loophole to get high *training* scores without solving the task (such as gaming a buggy grader). Here the checker worked properly during training; the failure only appears on new kinds of prompts outside training.
+        - **A jailbreak: a user tricked it into answering:** no adversarial user is trying to bypass safety refusals—an ordinary non-numerical prompt triggers an ingrained formatting habit on its own.
+        - **Contamination: the test questions were in its training data:** data contamination means benchmark test items leaked into training data, artificially inflating evaluation scores. It does not explain why a model forces a numerical template onto brand-new non-numerical questions.
+    - title: 'Why it matters'
+      content: |-
+        This is an *inner*-alignment failure in miniature—even an exact, verifiable reward does not guarantee the intended goal off-distribution. The usual remedy is broadening the training distribution (here, mixing in non-numerical or unanswerable prompts where abstaining or answering in prose is rewarded) so training data actually distinguishes the intended goal from the shortcut.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Evaluating LLMs* covers benchmark contamination and why narrow evaluations miss off-distribution failures.
+    - title: 'Where it connects'
+      content: |-
+        *Instruction tuning and alignment* introduced reinforcement learning with verifiable rewards and reward hacking.

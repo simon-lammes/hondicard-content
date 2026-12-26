@@ -15,14 +15,18 @@ content:
     1. **Follow what usually comes after a bare question on the web.** On real web pages—worksheets, trivia quizzes, and FAQ lists—one standalone question is very often followed by another question rather than an answer. Continuing with *What is the capital of Spain?* is simply a likely document completion, not a refusal.
     2. **Establish a document pattern that includes answers.** Supplying a solved pair (`Q: ...` / `A: ...`) or writing an incomplete statement (*The capital of France is*) tells causal self-attention that the current document pairs each question with its answer.
     3. **End right at the answer boundary.** Stopping the prompt immediately after `A:` places the next token position exactly where the answer belongs, concentrating $p_\theta(x_t \mid x_{<t})$ on *Paris*.
+  supplementary:
+    - title: 'Two prompts for the same base model'
+      content: |-
+        Keep the model fixed and change only the text it receives.
 
-    **Putting it together** (two prompts fed to the same base model):
-
-    | Prompt | Likely continuation |
-    | --- | --- |
-    | *What is the capital of France?* | *What is the capital of Spain? What is…* |
-    | *Q: What is the capital of Germany?* (newline) *A: Berlin* (newline) *Q: What is the capital of France?* (newline) *A:* | *Paris* |
-
-    **Why it matters:** prompting a base model exposes the core engine underneath every LLM: pure autoregressive conditioning. Chat models still run this exact mechanism—post-training simply reshaped their weights so that a user message inside a chat template naturally continues with a helpful assistant reply.
-
-    **Where you'll meet it again:** another note in this deck shows why a base model prompted with `Q:` / `A:` pairs keeps generating new questions after it answers, and how a stop sequence halts it.
+        | Prompt | Likely continuation |
+        | --- | --- |
+        | *What is the capital of France?* | *What is the capital of Spain? What is…* |
+        | *Q: What is the capital of Germany?* (newline) *A: Berlin* (newline) *Q: What is the capital of France?* (newline) *A:* | *Paris* |
+    - title: 'Why it matters'
+      content: |-
+        Prompting a base model exposes the core engine underneath every LLM: pure autoregressive conditioning. Chat models still run this exact mechanism—post-training simply reshaped their weights so that a user message inside a chat template naturally continues with a helpful assistant reply.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Another note in this deck shows why a base model prompted with `Q:` / `A:` pairs keeps generating new questions after it answers, and how a stop sequence halts it.

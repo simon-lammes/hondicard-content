@@ -15,15 +15,19 @@ content:
 
     - **Up to about $4$ epochs—nearly full value:** training hundreds of models on repeated data at fixed compute budgets, Muennighoff et al. found that repeating unique tokens up to roughly $4$ epochs reached almost the same held-out loss as training on completely fresh tokens.
     - **Beyond $4$ epochs—rapidly decaying value:** each additional pass teaches the model less new structure and pushes it closer to memorising the existing corpus. After many epochs, the effective number of fresh tokens saturates, and pouring more compute into extra repeats moves held-out loss almost nowhere.
+  supplementary:
+    - title: 'When training revisits the same text'
+      content: |-
+        Suppose the run will process $D=10$ trillion tokens in total. Vary how much unique text is available.
 
-    **Putting it together** (a run aiming for $D = 10$ trillion total training tokens with different amounts of unique text):
-
-    | Unique tokens $U$ | Epochs ($D / U$) | Expected value of the repeated tokens |
-    | --- | --- | --- |
-    | $10$ trillion | $1$ | Full value (all tokens fresh) |
-    | $2.5$ trillion | $4$ | Close to full value |
-    | $0.5$ trillion | $20$ | Heavily diminished returns; much extra compute wasted |
-
-    **Why it matters:** the public stock of high-quality human-written text is finite, and frontier runs already use much of it. Controlled repetition, stricter quality filtering, code, multilingual corpora, and synthetic data are the main ways teams stretch limited data—and how far each scales remains an open research question.
-
-    **Watch out:** "about $4$ epochs" is an empirical finding for one study's setup, not a hard universal law. In practice, teams often repeat small, unusually high-value subsets (such as curated reference texts) more than $4$ times while training on noisier web crawl text for only $1$ epoch.
+        | Unique tokens $U$ | Epochs ($D / U$) | Expected value of the repeated tokens |
+        | --- | --- | --- |
+        | $10$ trillion | $1$ | Full value (all tokens fresh) |
+        | $2.5$ trillion | $4$ | Close to full value |
+        | $0.5$ trillion | $20$ | Heavily diminished returns; much extra compute wasted |
+    - title: 'Why it matters'
+      content: |-
+        The public stock of high-quality human-written text is finite, and frontier runs already use much of it. Controlled repetition, stricter quality filtering, code, multilingual corpora, and synthetic data are the main ways teams stretch limited data—and how far each scales remains an open research question.
+    - title: 'Watch out'
+      content: |-
+        "About $4$ epochs" is an empirical finding for one study's setup, not a hard universal law. In practice, teams often repeat small, unusually high-value subsets (such as curated reference texts) more than $4$ times while training on noisier web crawl text for only $1$ epoch.

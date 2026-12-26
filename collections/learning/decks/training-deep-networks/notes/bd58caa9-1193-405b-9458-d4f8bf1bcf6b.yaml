@@ -14,9 +14,13 @@ content:
     2. **Construct a matching deeper network by adding identity layers.** Stack $36$ extra layers on top, setting each extra layer to the *identity function* $f(\mathbf{x}) = \mathbf{x}$ (passing its input through unchanged).
     3. **Compare the two networks' training losses.** Because the $36$ extra layers do nothing to the signal, this $56$-layer network computes the exact same function as the $20$-layer one and achieves the exact same training loss $L_{20}$—proving that a solution at least as good as $L_{20}$ *exists* in the $56$-layer weight space.
     4. **Contrast with what training from scratch actually finds.** In practice, plain $56$-layer networks trained with gradient descent ended with a *higher* training loss than $20$-layer ones: vanishing/degraded gradients and the difficulty of learning identity mappings through stacked non-linearities kept the optimiser from even reaching the constructed solution.
-
-    **Why it exists:** He and colleagues highlighted this exact $20$- vs. $56$-layer *degradation problem* in the 2015 paper that introduced residual networks (ResNets). Wrapping each block as $\mathbf{y} = \mathbf{x} + f(\mathbf{x})$ flips the default: setting $f$'s weights near $0$ makes the block compute the identity $\mathbf{y} = \mathbf{x}$ effortlessly, while the shortcut creates a direct gradient highway across all layers.
-
-    **Watch out:** do not confuse this with *overfitting*. Overfitting means a **low** training loss paired with a high validation loss; here the *training* loss itself was worse, which rules out memorisation as the cause.
-
-    **Where you'll meet it again:** transformers adopted residual connections for the exact same reason—they are what make it possible to train GPT-style models stacked dozens of blocks deep.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        He and colleagues highlighted this exact $20$- vs. $56$-layer *degradation problem* in the 2015 paper that introduced residual networks (ResNets). Wrapping each block as $\mathbf{y} = \mathbf{x} + f(\mathbf{x})$ flips the default: setting $f$'s weights near $0$ makes the block compute the identity $\mathbf{y} = \mathbf{x}$ effortlessly, while the shortcut creates a direct gradient highway across all layers.
+    - title: 'Watch out'
+      content: |-
+        Do not confuse this with *overfitting*. Overfitting means a **low** training loss paired with a high validation loss; here the *training* loss itself was worse, which rules out memorisation as the cause.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Transformers adopted residual connections for the exact same reason—they are what make it possible to train GPT-style models stacked dozens of blocks deep.

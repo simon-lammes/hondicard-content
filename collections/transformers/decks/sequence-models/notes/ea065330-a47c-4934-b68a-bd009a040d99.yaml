@@ -13,19 +13,23 @@ content:
     - **Word order shifts across languages.** An early target word can correspond to a word near the end of the source sentence, or depend on grammatical cues (such as negation, tense, or gender) that only appear later.
     - **Lengths do not match one-to-one.** A single word in one language may translate into two or three words in another (or vice versa), so aligning position $t$ of the input directly to position $t$ of the output breaks down.
     - **Reading everything first decouples input order from output order.** Once the entire source sentence has been read, the model has access to late source words before writing even the first target word.
+  supplementary:
+    - title: 'When the word order changes'
+      content: |-
+        Compare *Ich habe den Hund gesehen* with its English translation, *I have seen the dog*.
 
-    **Putting it together** (aligning German *Ich habe den Hund gesehen* with English *I have seen the dog*):
+        | Position | German | English |
+        | --- | --- | --- |
+        | $1$ | *Ich* | *I* |
+        | $2$ | *habe* | *have* |
+        | $3$ | *den* | *seen* |
+        | $4$ | *Hund* | *the* |
+        | $5$ | *gesehen* | *dog* |
 
-    | Position | German | English |
-    | --- | --- | --- |
-    | $1$ | *Ich* | *I* |
-    | $2$ | *habe* | *have* |
-    | $3$ | *den* | *seen* |
-    | $4$ | *Hund* | *the* |
-    | $5$ | *gesehen* | *dog* |
-
-    To write English word $3$ (*seen*), the translator needs German word $5$ (*gesehen*); translating strictly word by word in order would produce the broken phrasing *I have the dog seen*.
-
-    **Why it exists:** this mismatch led to the *encoder–decoder* (or *sequence-to-sequence*) design of the mid-2010s: an *encoder* reads the entire source sentence first, and a *decoder* then writes the translation one token at a time.
-
-    **Where you'll meet it again:** how the encoder hands the source sentence over to the decoder turned out to be the architecture's weak spot—squeezing everything into one fixed vector—and solving that handover gave birth to attention.
+        To write English word $3$ (*seen*), the translator needs German word $5$ (*gesehen*); translating strictly word by word in order would produce the broken phrasing *I have the dog seen*.
+    - title: 'Why it exists'
+      content: |-
+        This mismatch led to the *encoder–decoder* (or *sequence-to-sequence*) design of the mid-2010s: an *encoder* reads the entire source sentence first, and a *decoder* then writes the translation one token at a time.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        How the encoder hands the source sentence over to the decoder turned out to be the architecture's weak spot—squeezing everything into one fixed vector—and solving that handover gave birth to attention.

@@ -16,17 +16,21 @@ content:
     1. **Each result conditions the next decision.** Because every tool output re-enters the context window, the model chooses its next action based on live evidence rather than following a hard-coded sequence.
     2. **Observations let the plan branch dynamically.** If a tool returns unexpected data, partial results, or an error, the model can adapt—calling a different tool or trying a follow-up query—instead of failing immediately.
     3. **The loop continues until the task finishes (or hits a cap).** The host repeats the cycle of model action and returned result until the model stops requesting tools and writes a final response, or reaches a safety limit on turns.
+  supplementary:
+    - title: 'Planning a meeting one turn at a time'
+      content: |-
+        Watch how the result on turn 2 determines what the application can do on turn 3.
 
-    **Putting it together** (planning a meeting—notice that turn 3 exists only because of what turn 2 returned):
-
-    | Turn | Actor | Action or returned result |
-    | --- | --- | --- |
-    | 1 | Model | searches the calendar for free slots next week |
-    | 2 | Program | returns: Tuesday 10:00 and Thursday 14:00 |
-    | 3 | Model | checks meeting-room availability for both slots |
-    | 4 | Program | returns: only Thursday 14:00 is free |
-    | 5 | Model | drafts the Thursday 14:00 invite and stops to ask the user to confirm |
-
-    **Why it matters:** many real tasks—fixing a software bug, researching a topic, or coordinating a schedule—require a sequence of steps that cannot be known in advance; a loop lets the model steer its own workflow.
-
-    **Watch out:** every extra turn of the loop adds another opportunity for an error, and mistakes can compound across long chains (or trap an unguarded agent in an infinite loop). Another note of this deck puts numbers on compounding error rates.
+        | Turn | Actor | Action or returned result |
+        | --- | --- | --- |
+        | 1 | Model | searches the calendar for free slots next week |
+        | 2 | Program | returns: Tuesday 10:00 and Thursday 14:00 |
+        | 3 | Model | checks meeting-room availability for both slots |
+        | 4 | Program | returns: only Thursday 14:00 is free |
+        | 5 | Model | drafts the Thursday 14:00 invite and stops to ask the user to confirm |
+    - title: 'Why it matters'
+      content: |-
+        Many real tasks—fixing a software bug, researching a topic, or coordinating a schedule—require a sequence of steps that cannot be known in advance; a loop lets the model steer its own workflow.
+    - title: 'Watch out'
+      content: |-
+        Every extra turn of the loop adds another opportunity for an error, and mistakes can compound across long chains (or trap an unguarded agent in an infinite loop). Another note of this deck puts numbers on compounding error rates.

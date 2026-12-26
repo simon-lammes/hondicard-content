@@ -11,16 +11,20 @@ content:
     1. **Dense vectors compress topic, not arbitrary identifiers.** *Error E-4012* and *Error E-4013* sit in nearly identical semantic contexts ("disk error code"), and an embedding model trained on general language has little reason to push two rare code strings far apart. Minor phrasing differences elsewhere in the chunk can easily give `E-4013` a slightly higher cosine similarity.
     2. **Keyword search indexes exact tokens and rewards rarity.** Classic lexical methods such as **BM25** match exact query terms (via an inverted index) and weight rare words that appear in only one document far more heavily than common words like *what* or *error*. Because `E-4012` appears on the `E-4012` page and nowhere on the `E-4013` page, keyword search ranks `E-4012` decisively first.
     3. **Hybrid search combines both rankings.** Running embedding search and keyword search in parallel and merging their ranked lists (for example by combining rank positions or weighted scores) lets a page win whether it matches by meaning or by exact identifier.
+  supplementary:
+    - title: 'Searching for an exact error code'
+      content: |-
+        Take the query “What does error E-4012 mean?” The similarity scores are illustrative.
 
-    **Putting it together** (made-up scores for the query *What does error E-4012 mean?*):
+        | Page | Embedding similarity | Contains `E-4012`? | Vector rank | Keyword rank |
+        | --- | --- | --- | --- | --- |
+        | *E-4012: disk quota exceeded* | $0.91$ | yes | 2 | 1 |
+        | *E-4013: disk not found* | $0.92$ | no | 1 | not matched |
 
-    | Page | Embedding similarity | Contains `E-4012`? | Vector rank | Keyword rank |
-    | --- | --- | --- | --- | --- |
-    | *E-4012: disk quota exceeded* | $0.91$ | yes | 2 | 1 |
-    | *E-4013: disk not found* | $0.92$ | no | 1 | not matched |
-
-    Vector search alone misses by $0.01$; adding keyword search puts *E-4012* cleanly at the top.
-
-    **Why it matters:** error codes, product SKUs, function names, legal citations, and people's names are among the most common real user queries—and exactly where pure embedding search is least reliable.
-
-    **Watch out:** keyword search has the mirror-image weakness, synonyms—it misses *automobile* when asked for *car*. Those complementary blind spots are why production RAG combines both in hybrid search instead of swapping one for the other.
+        Vector search alone misses by $0.01$; adding keyword search puts *E-4012* cleanly at the top.
+    - title: 'Why it matters'
+      content: |-
+        Error codes, product SKUs, function names, legal citations, and people's names are among the most common real user queries—and exactly where pure embedding search is least reliable.
+    - title: 'Watch out'
+      content: |-
+        Keyword search has the mirror-image weakness, synonyms—it misses *automobile* when asked for *car*. Those complementary blind spots are why production RAG combines both in hybrid search instead of swapping one for the other.

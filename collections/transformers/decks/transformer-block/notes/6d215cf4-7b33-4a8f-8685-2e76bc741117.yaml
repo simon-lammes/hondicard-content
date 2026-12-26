@@ -11,14 +11,18 @@ content:
 
     - **Width buys parallel work within one step.** Making a single block wider—more attention heads or a wider MLP—lets tokens run more lookups *simultaneously* on the raw token-plus-position embeddings, but every head in block $1$ still sees only the initial inputs, never another head's result.
     - **Depth buys sequential composition.** Just as deeper layers in any neural network build complex features out of simpler ones computed earlier, stacking blocks lets block $\ell$ write intermediate discoveries into the residual stream so block $\ell + 1$ can query and transform those discoveries next.
+  supplementary:
+    - title: 'How a model continues a repeated phrase'
+      content: |-
+        Suppose the text contains *… Harry Potter … Harry*. Researchers studying trained models have found a two-block mechanism that can help predict the repeated continuation. The attention head that retrieves it is called an *induction head*.
 
-    **Putting it together** (a two-block mechanism—an *induction head*—that researchers studying trained models have found when continuing a repeated phrase such as *… Harry Potter … Harry*):
+        1. **An early block marks what came just before each token.** Using attention to look one position back, it writes "preceded by *Harry*" into the residual stream at *Potter*.
+        2. **A later block queries for that newly written note.** At the second *Harry*, an attention head looks for any earlier position marked "preceded by *Harry*", finds *Potter*, and copies *Potter*'s identity into the stream so the model predicts *Potter* next.
 
-    1. **An early block marks what came just before each token.** Using attention to look one position back, it writes "preceded by *Harry*" into the residual stream at *Potter*.
-    2. **A later block queries for that newly written note.** At the second *Harry*, an attention head looks for any earlier position marked "preceded by *Harry*", finds *Potter*, and copies *Potter*'s identity into the stream so the model predicts *Potter* next.
-
-    Step $2$ depends directly on the note that step $1$ wrote into *Potter*'s vector first, so this two-step lookup cannot happen inside a single block, however large.
-
-    **Why it matters:** depth ($n_{\text{layers}}$) buys sequential reasoning steps, while width ($d_{\text{model}}$) buys parallel capacity within each step. Real transformers scale both—GPT-2 small stacks $12$ blocks, and much larger LLMs stack dozens to over a hundred.
-
-    **Watch out:** most computations across stacked blocks do not boil down to tidy human-readable stories; the induction head is one of the clearest documented cases.
+        Step $2$ depends directly on the note that step $1$ wrote into *Potter*'s vector first, so this two-step lookup cannot happen inside a single block, however large.
+    - title: 'Why it matters'
+      content: |-
+        Depth ($n_{\text{layers}}$) buys sequential reasoning steps, while width ($d_{\text{model}}$) buys parallel capacity within each step. Real transformers scale both—GPT-2 small stacks $12$ blocks, and much larger LLMs stack dozens to over a hundred.
+    - title: 'Watch out'
+      content: |-
+        Most computations across stacked blocks do not boil down to tidy human-readable stories; the induction head is one of the clearest documented cases.

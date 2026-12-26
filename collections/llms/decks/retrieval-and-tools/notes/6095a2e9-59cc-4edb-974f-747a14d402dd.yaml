@@ -16,17 +16,21 @@ content:
     1. **Plain word matching checks only literal overlap.** It asks which exact query words appear on each page. Because *car* $\neq$ *automobile* and *insurance* $\neq$ *coverage*, *Automobile coverage explained* shares zero words with *car insurance*, whereas an unrelated page sharing the word *car* scores higher.
     2. **An embedding model maps whole texts into one meaning space.** Rather than matching spelling, a search embedding model reads a query or page and produces a vector trained so that paraphrases and related ideas point the same way.
     3. **Cosine similarity ranks by directional closeness.** Comparing the query vector with each page vector places *Automobile coverage explained* first because its vector points almost the same way as *car insurance*, despite sharing no words.
+  supplementary:
+    - title: 'Two pages and one search query'
+      content: |-
+        Score two pages against the query $\mathbf{q}=(0.9,0.4)$. The two-dimensional vectors are illustrative. Cosine similarities are rounded to two decimals.
 
-    **Putting it together** (made-up 2D vectors for two pages scored against the query $\mathbf{q} = (0.9, 0.4)$, cosine rounded to two decimals):
+        | Text | Shared words with query | Vector | Cosine with $\mathbf{q}$ |
+        | --- | --- | --- | --- |
+        | *car insurance* (query) | — | $(0.9, 0.4)$ | $1.00$ |
+        | *Automobile coverage explained* | none | $(0.85, 0.5)$ | $0.99$ |
+        | *Car park opening hours* | *car* | $(0.2, 0.95)$ | $0.59$ |
 
-    | Text | Shared words with query | Vector | Cosine with $\mathbf{q}$ |
-    | --- | --- | --- | --- |
-    | *car insurance* (query) | — | $(0.9, 0.4)$ | $1.00$ |
-    | *Automobile coverage explained* | none | $(0.85, 0.5)$ | $0.99$ |
-    | *Car park opening hours* | *car* | $(0.2, 0.95)$ | $0.59$ |
-
-    Word matching ranks the car-park page first because it contains *car*; vector search ranks the insurance page first ($0.99$ vs. $0.59$) because its direction nearly matches the query's.
-
-    **Why it matters:** people naturally phrase questions in their own words rather than the document's exact vocabulary, and *semantic search* bridges that gap.
-
-    **Where you'll meet it again:** another note of this deck shows that exact word matching still beats embeddings on identifiers such as error codes or product numbers, which is why many search systems combine both.
+        Word matching ranks the car-park page first because it contains *car*; vector search ranks the insurance page first ($0.99$ vs. $0.59$) because its direction nearly matches the query's.
+    - title: 'Why it matters'
+      content: |-
+        People naturally phrase questions in their own words rather than the document's exact vocabulary, and *semantic search* bridges that gap.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Another note of this deck shows that exact word matching still beats embeddings on identifiers such as error codes or product numbers, which is why many search systems combine both.

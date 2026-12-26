@@ -25,11 +25,12 @@ content:
     1. **The model sees a plain text prefix with no turn boundary.** Without the user-end and open-assistant markers, the token stream looks like an excerpt from a regular document ending in a question.
     2. **Pretraining continuations take over.** Because assistant replies were trained to follow the assistant-start token, the highest-probability continuation of bare text often reverts to whatever followed bare questions in pretraining—such as writing more questions or rambling prose.
     3. **Stopping breaks even if it does answer.** The model learned to emit its end-of-turn special token specifically to close a templated assistant turn. Without the template, it may keep generating past the answer—even inventing fake follow-up user messages—until it hits a length limit.
-
-    **Why the others are tempting:**
-
-    - **It raises an error, because special tokens are required:** a transformer has no input-format validator—it runs its forward pass on any valid sequence of token ids from its vocabulary and outputs next-token probabilities.
-    - **It answers exactly as usual, since the words are the same:** the words match, but next-token probabilities depend on the *entire* token prefix; removing the turn markers removes the exact conditioning cue that activates assistant behaviour.
-    - **It answers better, since special tokens are only noise:** the special tokens are not clutter—they are the structural boundary markers that separate instructions from replies and tell the app when to stop decoding.
-
-    **Where you'll meet it again:** model libraries bundle each model's chat template inside its tokeniser configuration so applications format prompts identically to how the model was post-trained.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It raises an error, because special tokens are required:** a transformer has no input-format validator—it runs its forward pass on any valid sequence of token ids from its vocabulary and outputs next-token probabilities.
+        - **It answers exactly as usual, since the words are the same:** the words match, but next-token probabilities depend on the *entire* token prefix; removing the turn markers removes the exact conditioning cue that activates assistant behaviour.
+        - **It answers better, since special tokens are only noise:** the special tokens are not clutter—they are the structural boundary markers that separate instructions from replies and tell the app when to stop decoding.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Model libraries bundle each model's chat template inside its tokeniser configuration so applications format prompts identically to how the model was post-trained.

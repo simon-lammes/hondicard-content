@@ -13,7 +13,10 @@ content:
     1. **Produce one raw score per vocabulary token.** From the context so far, the model outputs a list of $\lvert V \rvert$ unnormalised numbers (called *logits*), one for each token in $V$.
     2. **Convert scores into a probability distribution.** A function called *softmax* turns those $\lvert V \rvert$ scores into strictly positive numbers that sum to $1$ while preserving their ranking—so higher scores become higher probabilities.
     3. **Score the prediction on the true next token.** During training, we look up the probability $p$ assigned to the single token that actually came next and compute its cross-entropy loss $-\log p$ (where $\log$ is the natural logarithm).
-
-    **Why it matters:** casting next-token prediction as $\lvert V \rvert$-way classification means language models use the exact same cross-entropy and softmax-classifier setup as any multi-class classifier (developed in detail in the *Linear models and softmax* deck)—just with tens of thousands of classes instead of a few.
-
-    **Watch out:** the $\lvert V \rvert$ options are *tokens*, not dictionary words. Subword pieces, punctuation marks, special tokens, and even the same word with versus without a leading space (such as `cat` and ` cat`) are separate options in $V$.
+  supplementary:
+    - title: 'Why it matters'
+      content: |-
+        Casting next-token prediction as $\lvert V \rvert$-way classification means language models use the exact same cross-entropy and softmax-classifier setup as any multi-class classifier (developed in detail in the *Linear models and softmax* deck)—just with tens of thousands of classes instead of a few.
+    - title: 'Watch out'
+      content: |-
+        The $\lvert V \rvert$ options are *tokens*, not dictionary words. Subword pieces, punctuation marks, special tokens, and even the same word with versus without a leading space (such as `cat` and ` cat`) are separate options in $V$.

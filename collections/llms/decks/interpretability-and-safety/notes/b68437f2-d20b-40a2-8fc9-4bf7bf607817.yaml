@@ -19,17 +19,22 @@ content:
        $\lvert \mathbf{u} \cdot \mathbf{v} \rvert \approx \dfrac{1}{\sqrt{d}}$
     3. **See why high dimensions hold exponentially many nearly perpendicular directions.** As $d$ grows, almost the entire surface of the unit sphere concentrates in a thin band nearly perpendicular to $\mathbf{u}$—the fraction of directions with $\lvert \mathbf{u} \cdot \mathbf{v} \rvert$ above a small threshold $\varepsilon$ shrinks *exponentially* with $d$. That leaves room to pack *exponentially* many directions in $d$ that all stay pairwise nearly perpendicular.
     4. **Pay the small overlap cost using sparsity.** When an activation is a sum $\mathbf{h} = \sum_k c_k \mathbf{u}_k$, reading feature $1$ with $\mathbf{h} \cdot \mathbf{u}_1$ returns its strength $c_1$ plus interference $\sum_{k \neq 1} c_k (\mathbf{u}_k \cdot \mathbf{u}_1)$. Because most $c_k = 0$ on any given token, only a few tiny overlap terms contribute, and a nonlinearity such as ReLU can threshold away that small background noise.
+  supplementary:
+    - title: 'How overlap changes with dimension'
+      content: |-
+        The typical overlap is about $1/\sqrt{d}$ in $d$ dimensions. Here are rounded values.
 
-    **Putting it together**, how typical overlap $\frac{1}{\sqrt{d}}$ shrinks as dimension $d$ grows (rounded):
-
-    | Dimension $d$ | Typical $\lvert \cos\theta \rvert = 1 / \sqrt{d}$ | Geometry of two random directions |
-    | --- | --- | --- |
-    | $2$ | $\approx 0.71$ | Far from perpendicular—almost no extra room |
-    | $768$ | $\approx 0.036$ | Nearly perpendicular |
-    | $4{,}096$ | $\approx 0.016$ | Very close to perpendicular—vast room for sparse features |
-
-    **Why it matters:** superposition offers a natural explanation for *polysemantic neurons*: when thousands of nearly perpendicular feature directions are tilted across $d$ coordinate axes, each single neuron participates in many unrelated features and fires for all of them. Elhage et al. (2022), in "Toy Models of Superposition", showed small networks spontaneously learning this packing whenever features were sparse and outnumbered the layer's dimensions.
-
-    **Watch out:** superposition is well established in controlled toy networks; how completely a frontier LLM's internal representations follow linear superposition remains an active research question.
-
-    **Where it connects:** *Vectors and the dot product* introduced dot products, norms, and cosine similarity, and *Distributions, expectation and sampling* introduced expectation and standard deviation.
+        | Dimension $d$ | Typical $\lvert \cos\theta \rvert = 1 / \sqrt{d}$ | Geometry of two random directions |
+        | --- | --- | --- |
+        | $2$ | $\approx 0.71$ | Far from perpendicular—almost no extra room |
+        | $768$ | $\approx 0.036$ | Nearly perpendicular |
+        | $4{,}096$ | $\approx 0.016$ | Very close to perpendicular—vast room for sparse features |
+    - title: 'Why it matters'
+      content: |-
+        Superposition offers a natural explanation for *polysemantic neurons*: when thousands of nearly perpendicular feature directions are tilted across $d$ coordinate axes, each single neuron participates in many unrelated features and fires for all of them. Elhage et al. (2022), in "Toy Models of Superposition", showed small networks spontaneously learning this packing whenever features were sparse and outnumbered the layer's dimensions.
+    - title: 'Watch out'
+      content: |-
+        Superposition is well established in controlled toy networks; how completely a frontier LLM's internal representations follow linear superposition remains an active research question.
+    - title: 'Where it connects'
+      content: |-
+        *Vectors and the dot product* introduced dot products, norms, and cosine similarity, and *Distributions, expectation and sampling* introduced expectation and standard deviation.

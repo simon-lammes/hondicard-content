@@ -29,11 +29,12 @@ content:
     2. **Learning rate cut by $10\times$ at step $60{,}000$.** Replacing $\eta$ with $\eta / 10$ instantly shrinks every random kick $-\eta \varepsilon$ to a tenth of its previous size.
     3. **Rapid drop from $2.0$ to $1.8$.** With much less jitter kicking the parameters up the walls, the gentle downhill pull near the bottom can finally move them deeper into the narrower floor of the valley.
     4. **New plateau around $1.8$.** Eventually the smaller kicks $-\frac{\eta}{10}\varepsilon$ reach a new, lower balance against the gentler slopes near the bottom, and the curve flattens again.
-
-    **Why the others are tempting:**
-
-    - **A smaller learning rate computes each gradient more precisely:** the gradient $\hat{g}$ depends only on the model weights and the mini-batch—the learning rate $\eta$ only multiplies $\hat{g}$ *after* it has been computed, so it never makes the gradient estimate itself less noisy.
-    - **The model started to overfit, which always lowers the training loss:** overfitting is diagnosed by a widening gap where *validation* loss rises while training loss falls. Here you only observe the training loss dropping right on cue when $\eta$ is cut, which is an optimisation effect rather than sudden memorisation.
-    - **The model had stopped learning; the drop is a measurement artefact:** an abrupt drop that begins at the exact step the learning rate is divided by $10$—and then settles cleanly at a lower level—is a direct causal response to the schedule change, not a logging glitch.
-
-    **Where you'll meet it again:** cutting the learning rate in discrete steps creates the classic "staircase" loss curve seen in older vision training runs. Modern LLM schedules such as *cosine decay* shrink $\eta$ continuously so the same settling happens smoothly rather than in sudden jumps.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A smaller learning rate computes each gradient more precisely:** the gradient $\hat{g}$ depends only on the model weights and the mini-batch—the learning rate $\eta$ only multiplies $\hat{g}$ *after* it has been computed, so it never makes the gradient estimate itself less noisy.
+        - **The model started to overfit, which always lowers the training loss:** overfitting is diagnosed by a widening gap where *validation* loss rises while training loss falls. Here you only observe the training loss dropping right on cue when $\eta$ is cut, which is an optimisation effect rather than sudden memorisation.
+        - **The model had stopped learning; the drop is a measurement artefact:** an abrupt drop that begins at the exact step the learning rate is divided by $10$—and then settles cleanly at a lower level—is a direct causal response to the schedule change, not a logging glitch.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Cutting the learning rate in discrete steps creates the classic "staircase" loss curve seen in older vision training runs. Modern LLM schedules such as *cosine decay* shrink $\eta$ continuously so the same settling happens smoothly rather than in sudden jumps.

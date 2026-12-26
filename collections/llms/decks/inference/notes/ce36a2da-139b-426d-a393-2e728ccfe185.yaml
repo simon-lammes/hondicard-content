@@ -14,17 +14,21 @@ content:
 
     1. **Prefill runs the entire prompt in one parallel pass.** All $n$ prompt tokens are stacked into a matrix of $n$ rows and multiplied by each weight matrix at once—just like a training forward pass without backpropagation. Every layer stores its prompt keys and values in the KV cache, and the final position produces the first output token. Because each loaded weight is reused across $n$ rows, arithmetic is usually what limits speed.
     2. **Decode generates the reply one token per pass.** Because token $t + 1$ depends on whichever token was chosen for token $t$, each pass feeds a single new token vector (one row) through the model, appends its new key and value to the KV cache, and attends over all cached past keys and values. Every weight matrix must be read from memory just to multiply one row, so memory bandwidth—reading weights and cache—limits speed instead of arithmetic.
+  supplementary:
+    - title: 'Prefill and decoding side by side'
+      content: |-
+        Compare the two phases for a $1{,}000$-token prompt and a $100$-token answer.
 
-    **Putting it together** (a $1{,}000$-token prompt and a $100$-token answer):
-
-    | | Prefill | Decode |
-    | --- | --- | --- |
-    | Passes | $1$ | $100$ |
-    | Tokens per pass | $1{,}000$ | $1$ |
-    | Big matrix products | many rows at once | a single row |
-    | What limits speed | arithmetic | reading weights and cache from memory |
-    | What the user feels | waiting for the first token | how fast words stream |
-
-    **Why it matters:** because the two phases hit different hardware bottlenecks, serving systems optimise and report them separately—as *time to first token* (prefill) and *time per output token* (decode).
-
-    **Where you'll meet it again:** another note of this deck works out in numbers why single-user decode waits on memory rather than arithmetic.
+        | | Prefill | Decode |
+        | --- | --- | --- |
+        | Passes | $1$ | $100$ |
+        | Tokens per pass | $1{,}000$ | $1$ |
+        | Big matrix products | many rows at once | a single row |
+        | What limits speed | arithmetic | reading weights and cache from memory |
+        | What the user feels | waiting for the first token | how fast words stream |
+    - title: 'Why it matters'
+      content: |-
+        Because the two phases hit different hardware bottlenecks, serving systems optimise and report them separately—as *time to first token* (prefill) and *time per output token* (decode).
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Another note of this deck works out in numbers why single-user decode waits on memory rather than arithmetic.

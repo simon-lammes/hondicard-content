@@ -25,11 +25,12 @@ content:
     1. **Read the empirical split as the model's underlying probability.** Because sampling at $T = 1$ without truncation follows $p_\theta(x_t \mid x_{<t})$ faithfully, getting *positive* roughly $6$ times out of $10$ implies $p_\theta(\text{positive} \mid c) \approx 0.6$ and $p_\theta(\text{negative} \mid c) \approx 0.4$ right after `Sentiment:`.
     2. **Separate decoder randomness from model uncertainty.** The model computes the exact same $0.6 / 0.4$ distribution on every call; the output flips across runs only because the sampler rolls a biased die each time.
     3. **Switch to greedy decoding or read off token probabilities.** Decoding greedily (or setting $T = 0$) locks in *positive* consistently. Even better, reading both labels' probabilities directly from the API gives you both the top label and the confidence ($0.6$), letting your application flag borderline reviews for human review.
-
-    **Why the others are tempting:**
-
-    - **The model is broken, because a correct classifier never changes its answer:** seeing different answers for the exact same input feels like a malfunction, yet a frozen model's logits are completely deterministic—the changing outputs come purely from sampling at $T = 1$, not from a faulty model.
-    - **Add more examples until all 10 runs agree, since agreement means accuracy:** unanimous runs feel reassuring, but agreement measures only *confidence* (or low temperature), not accuracy. A model can agree with itself $10$ times out of $10$ while being confidently wrong.
-    - **Raise the temperature, so the model explores both labels more evenly:** raising $T$ above $1$ divides logits by a larger number and flattens softmax toward $0.5 / 0.5$ (for instance, raising $T$ from $1$ to $2$ shifts a $0.60 / 0.40$ split to roughly $0.55 / 0.45$). That makes the label flip *more* often, not less.
-
-    **Why it matters:** for classification, extraction, and structured tasks you want the model's best estimate—and ideally its confidence—rather than a random draw. Save sampling with $T > 0$ for tasks where diversity helps, such as creative writing or self-consistency voting.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The model is broken, because a correct classifier never changes its answer:** seeing different answers for the exact same input feels like a malfunction, yet a frozen model's logits are completely deterministic—the changing outputs come purely from sampling at $T = 1$, not from a faulty model.
+        - **Add more examples until all 10 runs agree, since agreement means accuracy:** unanimous runs feel reassuring, but agreement measures only *confidence* (or low temperature), not accuracy. A model can agree with itself $10$ times out of $10$ while being confidently wrong.
+        - **Raise the temperature, so the model explores both labels more evenly:** raising $T$ above $1$ divides logits by a larger number and flattens softmax toward $0.5 / 0.5$ (for instance, raising $T$ from $1$ to $2$ shifts a $0.60 / 0.40$ split to roughly $0.55 / 0.45$). That makes the label flip *more* often, not less.
+    - title: 'Why it matters'
+      content: |-
+        For classification, extraction, and structured tasks you want the model's best estimate—and ideally its confidence—rather than a random draw. Save sampling with $T > 0$ for tasks where diversity helps, such as creative writing or self-consistency voting.

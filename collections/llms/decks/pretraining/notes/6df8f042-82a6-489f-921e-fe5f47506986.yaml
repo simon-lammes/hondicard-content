@@ -28,11 +28,12 @@ content:
     1. **Establish the document pattern with a finished example.** The first line (`sea otter => loutre de mer`) cues the model that the document is a bilingual list pairing an English phrase, an arrow separator, and its French translation.
     2. **Open the next entry in the exact same format.** Writing `cheese =>` leaves the translation slot open, tightly constraining which continuations match the document structure.
     3. **Predict the highest-probability continuation.** Because pretraining already taught the model English–French vocabulary across multilingual web text, *fromage* fits the established pattern far better than unrelated prose and receives high probability—no instruction tuning required.
-
-    **Why the others are tempting:**
-
-    - **Nothing useful, because without instruction tuning it cannot translate:** this confuses *lacking a skill* with *lacking an instruction-following habit*. Multilingual pretraining already builds translation capability into the weights; instruction tuning only makes it respond to plain commands such as "Translate cheese to French."
-    - **A paragraph explaining what translation is:** a vague prompt like *Translate to French:* might indeed continue like an essay or blog post, because headings on web pages are often followed by prose. Here, the concrete `word => translation` example pins down the expected format.
-    - **"*loutre de mer* again, because it copies the last answer it saw":** tiny or undertrained models do sometimes fall into copying loops, but a capable base model attends to *cheese* on the second line and assigns far higher probability to *fromage* than to repeating *loutre de mer*.
-
-    **Where you'll meet it again:** *Prompting and in-context learning* calls this *few-shot prompting*; the GPT-3 paper made it famous using this exact *sea otter / cheese* example.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing useful, because without instruction tuning it cannot translate:** this confuses *lacking a skill* with *lacking an instruction-following habit*. Multilingual pretraining already builds translation capability into the weights; instruction tuning only makes it respond to plain commands such as "Translate cheese to French."
+        - **A paragraph explaining what translation is:** a vague prompt like *Translate to French:* might indeed continue like an essay or blog post, because headings on web pages are often followed by prose. Here, the concrete `word => translation` example pins down the expected format.
+        - **"*loutre de mer* again, because it copies the last answer it saw":** tiny or undertrained models do sometimes fall into copying loops, but a capable base model attends to *cheese* on the second line and assigns far higher probability to *fromage* than to repeating *loutre de mer*.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Prompting and in-context learning* calls this *few-shot prompting*; the GPT-3 paper made it famous using this exact *sea otter / cheese* example.

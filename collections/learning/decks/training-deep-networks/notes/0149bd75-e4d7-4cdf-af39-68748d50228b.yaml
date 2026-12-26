@@ -18,9 +18,13 @@ content:
     2. **The learning rate scales every step—including the noise.** Substituting $\hat{g} \approx \varepsilon$ into the update rule gives the size of each random parameter jump $\Delta \theta$ ("delta theta"):\
        $\Delta \theta = -\eta \hat{g} \approx -\eta \varepsilon$
     3. **Shrinking $\eta$ shrinks the jitter radius.** Even when the random errors average out to $0$ over many batches, each individual step still kicks $\theta$ by $\eta \varepsilon$. Reducing $\eta$ pulls that random bounce closer to $0$, letting the parameters settle deeper into the valley floor.
-
-    **Putting it together:** suppose $\theta$ is already near the minimum where $g_{\text{true}} \approx 0$, and each random mini-batch gives $\hat{g} = +1$ or $-1$. With $\eta = 0.1$, every step jumps $\theta$ by $\pm 0.1$; lowering the learning rate to $\eta = 0.001$ shrinks every jump to $\pm 0.001$, a hundred times smaller.
-
-    **Where the analogy breaks:** a parked car stops completely, whereas parameters keep jittering slightly for as long as the learning rate stays above $0$.
-
-    **Why it matters:** early in training, a large learning rate covers ground quickly; late in training, a small learning rate refines the solution. Schedules such as *cosine decay* smoothly transition from big steps to tiny ones, and the final low-rate stretch often produces a last visible drop in the loss.
+  supplementary:
+    - title: 'What happens near the minimum?'
+      content: |-
+        Suppose $\theta$ is already near the minimum where $g_{\text{true}} \approx 0$, and each random mini-batch gives $\hat{g} = +1$ or $-1$. With $\eta = 0.1$, every step jumps $\theta$ by $\pm 0.1$; lowering the learning rate to $\eta = 0.001$ shrinks every jump to $\pm 0.001$, a hundred times smaller.
+    - title: 'Where the analogy breaks'
+      content: |-
+        A parked car stops completely, whereas parameters keep jittering slightly for as long as the learning rate stays above $0$.
+    - title: 'Why it matters'
+      content: |-
+        Early in training, a large learning rate covers ground quickly; late in training, a small learning rate refines the solution. Schedules such as *cosine decay* smoothly transition from big steps to tiny ones, and the final low-rate stretch often produces a last visible drop in the loss.

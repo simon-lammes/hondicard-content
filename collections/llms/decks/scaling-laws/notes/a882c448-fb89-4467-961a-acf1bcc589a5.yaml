@@ -24,14 +24,15 @@ content:
     **Step by step:**
 
     1. **Write the total lifetime compute.** Sum the one-time training bill and the ongoing serving bill:\
-       $C_{\text{total}} \approx 6ND + 2N D_{\text{serve}} = N\,(6D + 2D_{\text{serve}})$
+       $\begin{aligned}C_{\text{total}} &\approx 6ND + 2N D_{\text{serve}}\\ &= N\,(6D + 2D_{\text{serve}})\end{aligned}$
     2. **Identify the dominant term at huge deployment scale.** When millions of users generate tokens for years ($D_{\text{serve}}$ reaches tens or hundreds of trillions of tokens), $2N D_{\text{serve}}$ dwarfs $6ND$, so shrinking $N$ has the largest impact on total compute.
     3. **Keep quality high by raising $D$ past $20N$.** Scaling laws show that even for a fixed small $N$, loss keeps falling slowly as training tokens $D$ increase well beyond the Chinchilla $20N$ point. Spending extra one-time training compute buys back quality while locking in low per-token serving cost ($2N$) for years.
-
-    **Why the others are tempting:**
-
-    - **The compute-optimal model, since it gives the lowest loss for the training budget:** compute-optimal (Chinchilla) minimises *training* compute $6ND$ alone. Here serving $2N D_{\text{serve}}$ is the much larger bill, so a larger compute-optimal model ends up far costlier over its lifetime.
-    - **The largest model the training budget allows, trained on few tokens:** this loses on both counts—it is undertrained (worse quality than a balanced split at the same training budget) *and* has the largest $N$, making it the most expensive model to serve.
-    - **A smaller model trained on fewer tokens, to save on both training and serving:** cutting both $N$ and $D$ saves compute, but leaves both the finite-model penalty and finite-data penalty large—yielding a weak model that will not meet product quality targets.
-
-    **Watch out:** in real deployment, reading all $N$ weights from GPU memory on every generated token (memory bandwidth) is often an even tighter bottleneck than arithmetic FLOP—and that memory cost also scales with $N$, making smaller overtrained models even more valuable.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The compute-optimal model, since it gives the lowest loss for the training budget:** compute-optimal (Chinchilla) minimises *training* compute $6ND$ alone. Here serving $2N D_{\text{serve}}$ is the much larger bill, so a larger compute-optimal model ends up far costlier over its lifetime.
+        - **The largest model the training budget allows, trained on few tokens:** this loses on both counts—it is undertrained (worse quality than a balanced split at the same training budget) *and* has the largest $N$, making it the most expensive model to serve.
+        - **A smaller model trained on fewer tokens, to save on both training and serving:** cutting both $N$ and $D$ saves compute, but leaves both the finite-model penalty and finite-data penalty large—yielding a weak model that will not meet product quality targets.
+    - title: 'Watch out'
+      content: |-
+        In real deployment, reading all $N$ weights from GPU memory on every generated token (memory bandwidth) is often an even tighter bottleneck than arithmetic FLOP—and that memory cost also scales with $N$, making smaller overtrained models even more valuable.

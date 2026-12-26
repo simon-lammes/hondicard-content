@@ -13,13 +13,17 @@ content:
 
     - **The sign tells you the direction.** Over a tiny weight nudge $\Delta w$, the error changes by roughly $(\text{derivative}) \cdot \Delta w$. If the derivative is **negative**, increasing the weight lowers the error (so nudge it up); if it is **positive**, increasing the weight raises the error (so nudge it down).
     - **The size (magnitude) tells you the strength.** A derivative of $-20$ means the error is $10$ times more sensitive to this weight than to one with derivative $-2$. A derivative near $0$ means nudging this weight barely affects the error right now.
+  supplementary:
+    - title: 'Nudging a weight with a negative slope'
+      content: |-
+        Consider one weight whose error derivative is $-2$.
 
-    **Putting it together** (a single weight whose error derivative is $-2$):
-
-    1. **Apply a small positive nudge.** Increase the weight by $\Delta w = +0.01$:\
-       $\Delta \text{error} \approx (-2) \cdot (+0.01) = -0.02$
-    2. **Decide how to update the weight.** Because the error dropped by about $0.02$, **increasing** this weight helps. Had the derivative been $+2$ instead, increasing the weight would have raised the error by $+0.02$, telling you to **decrease** it.
-
-    **Why it exists:** without derivatives, you would have to adjust weights blindly—nudge one weight, run the whole network to measure the error, undo it, and repeat millions of times. Calculus gives the direction and sensitivity for *every* weight from a single coordinated calculation.
-
-    **Where you'll meet it again:** stepping every weight opposite its derivative is **gradient descent**, the way every LLM is trained. The algorithm that computes all of those derivatives at once is **backpropagation**—the chain rule from this deck applied layer after layer.
+        1. **Apply a small positive nudge.** Increase the weight by $\Delta w = +0.01$:\
+           $\begin{aligned}\Delta \text{error} &\approx (-2) \cdot (+0.01)\\ &= -0.02\end{aligned}$
+        2. **Decide how to update the weight.** Because the error dropped by about $0.02$, **increasing** this weight helps. Had the derivative been $+2$ instead, increasing the weight would have raised the error by $+0.02$, telling you to **decrease** it.
+    - title: 'Why it exists'
+      content: |-
+        Without derivatives, you would have to adjust weights blindly—nudge one weight, run the whole network to measure the error, undo it, and repeat millions of times. Calculus gives the direction and sensitivity for *every* weight from a single coordinated calculation.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Stepping every weight opposite its derivative is **gradient descent**, the way every LLM is trained. The algorithm that computes all of those derivatives at once is **backpropagation**—the chain rule from this deck applied layer after layer.

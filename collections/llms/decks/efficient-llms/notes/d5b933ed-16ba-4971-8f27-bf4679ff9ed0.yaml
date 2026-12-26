@@ -17,9 +17,13 @@ content:
     2. **Score every expert with the router.** A small linear layer multiplies $\mathbf{x}$ to produce $8$ scalar scores—one per expert—and selects only the top $2$ experts with the highest scores.
     3. **Run only the chosen experts.** The remaining $6$ experts are skipped completely for this token, saving their compute; only the $2$ selected MLPs process $\mathbf{x}$.
     4. **Mix the outputs and add back to the residual stream.** Applying softmax to the kept scores turns them into positive mixing weights that sum to $1$; the weighted sum of the $2$ expert outputs is added to the residual stream (letting gradients flow back through those weights so the router learns alongside the experts).
-
-    **Why it exists:** total parameter count drives how much knowledge a model can store, while active parameters per token drive compute cost. Routing each token through only a slice of the experts lets the model hold far more parameters without paying the compute of a dense model of the same total size.
-
-    **Where the analogy breaks:** the router is like hospital triage sending each patient to two specialists rather than every doctor on staff. Unlike human specialists, however, MoE experts are not assigned clean human topics by design—what each expert handles emerges automatically during training and often splits by syntax, formatting, or subtle token patterns rather than neat subjects.
-
-    **Watch out:** without a nudge during training, a router can collapse into sending nearly every token to the same one or two experts, leaving the rest untrained; MoE training therefore adds an auxiliary *load-balancing* loss that rewards spreading tokens evenly across experts.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        Total parameter count drives how much knowledge a model can store, while active parameters per token drive compute cost. Routing each token through only a slice of the experts lets the model hold far more parameters without paying the compute of a dense model of the same total size.
+    - title: 'Where the analogy breaks'
+      content: |-
+        The router is like hospital triage sending each patient to two specialists rather than every doctor on staff. Unlike human specialists, however, MoE experts are not assigned clean human topics by design—what each expert handles emerges automatically during training and often splits by syntax, formatting, or subtle token patterns rather than neat subjects.
+    - title: 'Watch out'
+      content: |-
+        Without a nudge during training, a router can collapse into sending nearly every token to the same one or two experts, leaving the rest untrained; MoE training therefore adds an auxiliary *load-balancing* loss that rewards spreading tokens evenly across experts.

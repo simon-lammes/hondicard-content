@@ -25,16 +25,18 @@ content:
     1. **Restrict the allowed label vocabulary.** Showing only `negative` and `positive` after `Sentiment:` signals that synonyms such as `bad`, `unhappy`, or a star rating are off-pattern.
     2. **Fix casing, punctuation, and brevity.** Both solved blocks output a single lowercase word with no chatty preamble (*Sure! The sentiment is...*) and no trailing punctuation.
     3. **Align the output slot and stopping boundary.** Because each example places the label immediately after `Sentiment:` followed by a blank line, causal self-attention matches the final `Sentiment:` cue and concentrates probability on one of the two label tokens, then a newline.
-
-    **What the two examples pin down at a glance:**
-
-    | Question left open by an instruction | What the examples show |
-    | --- | --- |
-    | Which labels exist | `positive` and `negative` only |
-    | How they are formatted | one lowercase word, no punctuation |
-    | Where the answer goes | immediately after `Sentiment:` |
-    | When to stop | right after the label, before a blank line |
-
-    **Why it matters:** even when a model already understands a task zero-shot, few-shot examples are widely used to lock down the output format and label space so downstream code can parse answers reliably. Researchers studying few-shot prompting have even argued that demonstrating the label space and format often accounts for a large share of few-shot gains on classification benchmarks.
-
-    **Watch out:** examples communicate accidental quirks just as readily as intended ones. If both examples happen to be very short, or share the same label, the model can pick up those patterns too—another note in this deck examines how label balance and example order bias few-shot predictions.
+  supplementary:
+    - title: 'What two labelled examples tell the model'
+      content: |-
+        | Question left open by an instruction | What the examples show |
+        | --- | --- |
+        | Which labels exist | `positive` and `negative` only |
+        | How they are formatted | one lowercase word, no punctuation |
+        | Where the answer goes | immediately after `Sentiment:` |
+        | When to stop | right after the label, before a blank line |
+    - title: 'Why it matters'
+      content: |-
+        Even when a model already understands a task zero-shot, few-shot examples are widely used to lock down the output format and label space so downstream code can parse answers reliably. Researchers studying few-shot prompting have even argued that demonstrating the label space and format often accounts for a large share of few-shot gains on classification benchmarks.
+    - title: 'Watch out'
+      content: |-
+        Examples communicate accidental quirks just as readily as intended ones. If both examples happen to be very short, or share the same label, the model can pick up those patterns too—another note in this deck examines how label balance and example order bias few-shot predictions.

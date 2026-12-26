@@ -15,17 +15,20 @@ content:
     **Step by step**, why one hidden layer of ReLU neurons can approximate any 1D continuous curve:
 
     1. **Build one localised "tent" from three hinges.** Start rising at $x = 0$ with $+\mathrm{ReLU}(x)$ (slope $+1$), turn the slope downward to $-1$ at $x = 1$ by adding $-2\,\mathrm{ReLU}(x - 1)$ ($1 - 2 = -1$), and flatten back to $0$ at $x = 2$ by adding $+\mathrm{ReLU}(x - 2)$ ($1 - 2 + 1 = 0$):\
-       $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$
+       $\begin{aligned}t(x) &= \mathrm{ReLU}(x)\\ &\quad - 2\,\mathrm{ReLU}(x - 1)\\ &\quad + \mathrm{ReLU}(x - 2)\end{aligned}$
     2. **Shift, narrow, and scale tents to match points along the curve.** Moving the three hinges places a narrow tent over any stretch of the input range, and multiplying it by the target curve's height sets its peak height there.
     3. **Add the tents in the output layer.** Summing adjacent tents connects the chosen sample points with straight line segments—and a weighted sum of hidden hinges is literally a one-hidden-layer MLP.
     4. **Use narrower tents to beat any tolerance.** Because the target curve is continuous on a bounded range, packing more and narrower tents (more hidden neurons) forces the piecewise-linear segments to hug the curve within whatever error bound you choose.
+  supplementary:
+    - title: 'Why it matters'
+      content: |-
+        The theorem confirms that MLPs are not fundamentally limited in what functions they can represent. It holds for most common non-linear activations—including ReLU, GELU, sigmoid, and $\tanh$—though never for linear activations (which collapse to a single linear function).
+    - title: 'Watch out'
+      content: |-
+        The theorem promises less than it often sounds like:
 
-    **Why it matters:** the theorem confirms that MLPs are not fundamentally limited in what functions they can represent. It holds for most common non-linear activations—including ReLU, GELU, sigmoid, and $\tanh$—though never for linear activations (which collapse to a single linear function).
+        - **Existence, not learnability:** it guarantees suitable weights *exist*, not that gradient descent will find them.
+        - **No size guarantee:** it gives no limit on how many hidden neurons are required, and that number can be astronomically large.
+        - **No generalisation guarantee:** matching a function on training points says nothing about unseen inputs.
 
-    **Watch out:** the theorem promises less than it often sounds like:
-
-    - **Existence, not learnability:** it guarantees suitable weights *exist*, not that gradient descent will find them.
-    - **No size guarantee:** it gives no limit on how many hidden neurons are required, and that number can be astronomically large.
-    - **No generalisation guarantee:** matching a function on training points says nothing about unseen inputs.
-
-    In practice, deep networks are preferred because stacking layers is widely found to represent complex functions with far fewer neurons than a single ultra-wide layer.
+        In practice, deep networks are preferred because stacking layers is widely found to represent complex functions with far fewer neurons than a single ultra-wide layer.

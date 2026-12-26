@@ -12,13 +12,16 @@ content:
     - **The first weight matrix freezes the input length.** An MLP (*multilayer perceptron*) transforms its input vector $\mathbf{x}$ through a layer $\phi(W\mathbf{x} + \mathbf{b})$ (an activation $\phi$ applied to a weighted sum plus bias). The matrix–vector product $W\mathbf{x}$ is only defined when $W$ has exactly one column per entry of $\mathbf{x}$, so a $10$-input MLP cannot directly accept a $2$-number or $40$-number vector.
     - **Padding and cutting both break down.** Short texts have to be padded with dummy zeros up to the fixed width (wasting computation on empty slots), while longer texts get chopped off (losing everything beyond the cutoff). Because real language models represent each token as a whole embedding vector of hundreds of numbers, a fixed concatenated input would also have to be enormous.
     - **Different slots use separate weights.** Even when a sentence fits inside the fixed window, input slot $2$ and input slot $7$ multiply completely different columns of $W$. Whatever the network learns about *cat* in slot $2$ does not automatically transfer to *cat* in slot $7$—it has to relearn the same word at every position.
+  supplementary:
+    - title: 'Fitting sentences into ten inputs'
+      content: |-
+        To keep the widths easy to see, represent each word by one number in place of its full embedding vector.
 
-    **Putting it together** (pretending each word is $1$ number instead of a full embedding vector):
-
-    | Text | Words | Forced into $10$ inputs |
-    | --- | --- | --- |
-    | *Hi there* | $2$ | $8$ slots padded with zeros |
-    | *the cat sat on the mat* | $6$ | $4$ slots padded with zeros |
-    | a $40$-word paragraph | $40$ | $30$ words cut off and lost |
-
-    **Why it matters:** both the rigid length limit and the unshared position weights disappear if a network reads one token at a time and reuses the exact same weights at every step—which is the core idea of a recurrent neural network (RNN).
+        | Text | Words | Forced into $10$ inputs |
+        | --- | --- | --- |
+        | *Hi there* | $2$ | $8$ slots padded with zeros |
+        | *the cat sat on the mat* | $6$ | $4$ slots padded with zeros |
+        | a $40$-word paragraph | $40$ | $30$ words cut off and lost |
+    - title: 'Why it matters'
+      content: |-
+        Both the rigid length limit and the unshared position weights disappear if a network reads one token at a time and reuses the exact same weights at every step—which is the core idea of a recurrent neural network (RNN).

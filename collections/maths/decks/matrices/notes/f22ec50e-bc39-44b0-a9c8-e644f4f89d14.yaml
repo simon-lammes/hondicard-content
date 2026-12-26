@@ -11,17 +11,21 @@ content:
 
     - **Parallel compute:** a GPU has thousands of small arithmetic units built to run multiply-adds side by side. One small vector leaves most of those units idle; a $32$-row matrix feeds them work in parallel.
     - **Memory reuse:** fetching the layer's weight matrix $W$ from GPU memory is often slower than the multiplication itself. Running $32$ separate matrix–vector products loads $W$ from memory $32$ times, whereas one batched matrix–matrix product loads each chunk of $W$ once and reuses it across all $32$ inputs.
+  supplementary:
+    - title: 'One input and a batch of 32'
+      content: |-
+        Take a layer mapping an input of three numbers to an output of two.
 
-    **How the packaging changes** (for a layer mapping $3$-number inputs to $2$-number outputs):
+        | | One input | A batch of 32 |
+        | --- | --- | --- |
+        | Input | a vector of $3$ numbers | a $32 \times 3$ matrix, one input per row |
+        | Output | a vector of $2$ numbers | a $32 \times 2$ matrix, one output per row |
+        | Operations for 32 inputs | $32$ matrix–vector products | $1$ matrix–matrix product |
 
-    | | One input | A batch of 32 |
-    | --- | --- | --- |
-    | Input | a vector of $3$ numbers | a $32 \times 3$ matrix, one input per row |
-    | Output | a vector of $2$ numbers | a $32 \times 2$ matrix, one output per row |
-    | Operations for 32 inputs | $32$ matrix–vector products | $1$ matrix–matrix product |
-
-    Every input stays completely independent: row $5$ of the $32 \times 2$ output matrix is the exact result you would get by running input $5$ on its own.
-
-    **Why it exists:** training and running LLMs require billions of multiply-adds; grouping inputs into batches is what makes GPU compute fast enough to train models in days instead of years and serve many users at once.
-
-    **Where you'll meet it again:** tensor shapes in PyTorch and LLM code almost always begin with a batch axis, as in `(batch, seq, d_model)`.
+        Every input stays completely independent: row $5$ of the $32 \times 2$ output matrix is the exact result you would get by running input $5$ on its own.
+    - title: 'Why it exists'
+      content: |-
+        Training and running LLMs require billions of multiply-adds; grouping inputs into batches is what makes GPU compute fast enough to train models in days instead of years and serve many users at once.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Tensor shapes in PyTorch and LLM code almost always begin with a batch axis, as in `(batch, seq, d_model)`.

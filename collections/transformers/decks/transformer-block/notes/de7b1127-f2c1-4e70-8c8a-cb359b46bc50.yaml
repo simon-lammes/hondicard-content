@@ -12,11 +12,14 @@ content:
 
     **Step by step:**
 
-    1. **Count one GPT-2 small block.** Summing its two layer norms, four attention projections, and two MLP layers gives $12 d_{\text{model}}^2 + 13 d_{\text{model}} = 7{,}087{,}872$ parameters for $d_{\text{model}} = 768$.
+    1. **Count one GPT-2 small block.** Summing its two layer norms, four attention projections, and two MLP layers gives $12 d_{\text{model}}^2 + 13 d_{\text{model}}$ parameters. That’s $7{,}087{,}872$ parameters for $d_{\text{model}} = 768$.
     2. **Multiply across $12$ independent blocks.** Because no weights are reused across depth (shared weights would keep the entire stack at $7{,}087{,}872$ parameters applied $12$ times), the $12$ separate blocks hold roughly $68\%$ of GPT-2 small's $124$ million parameters:\
        $12 \cdot 7{,}087{,}872 = 85{,}054{,}464$
     3. **See what separate weights enable.** Giving block $1$ and block $10$ independent matrices lets them perform completely different operations—for instance, early blocks writing local syntactic cues into the stream while deeper blocks query those cues to resolve long-range meaning.
-
-    **Why it matters:** researchers studying trained language models report that separate weights allow depth-wise specialisation—earlier blocks tend to handle local, surface-level patterns, whereas later blocks build more abstract features and refine the final next-token prediction.
-
-    **Watch out:** weight sharing *does* happen in a transformer, just along the *sequence* axis rather than across *depth*. Within any single block, every token position shares the same $W_Q, W_K, W_V, W_O$ and MLP weights. Sharing weights across layers has been tried in specialised models (such as ALBERT to reduce memory), but standard GPT-style models give every block its own parameters.
+  supplementary:
+    - title: 'Why it matters'
+      content: |-
+        Researchers studying trained language models report that separate weights allow depth-wise specialisation—earlier blocks tend to handle local, surface-level patterns, whereas later blocks build more abstract features and refine the final next-token prediction.
+    - title: 'Watch out'
+      content: |-
+        Weight sharing *does* happen in a transformer, just along the *sequence* axis rather than across *depth*. Within any single block, every token position shares the same $W_Q, W_K, W_V, W_O$ and MLP weights. Sharing weights across layers has been tried in specialised models (such as ALBERT to reduce memory), but standard GPT-style models give every block its own parameters.

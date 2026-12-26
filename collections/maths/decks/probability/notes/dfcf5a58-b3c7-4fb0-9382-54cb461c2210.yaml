@@ -24,17 +24,19 @@ content:
     **Step by step:**
 
     1. **Write Bayes' rule for the probability asked.** Set $A = \text{"player"}$ and $B = \text{"tall"}$:\
-       $P(\text{player} \mid \text{tall}) = \dfrac{P(\text{tall} \mid \text{player})\,P(\text{player})}{P(\text{tall})}$
+       $P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$
     2. **Compare the size of each term.** $P(\text{tall} \mid \text{player})$ is near $1$ (almost every pro player exceeds $1.80\text{ m}$). Meanwhile, the prior $P(\text{player})$—the share of all people who play pro basketball—is tiny, while $P(\text{tall})$—the share of all people taller than $1.80\text{ m}$—is a sizeable fraction of the population.
     3. **Combine the magnitudes.** Multiplying near-$1$ by a tiny prior $P(\text{player})$ and dividing by a sizeable $P(\text{tall})$ boosts the prior by only a modest factor (roughly $\frac{1}{P(\text{tall})}$), leaving the posterior tiny:\
-       $P(\text{player} \mid \text{tall}) = \dfrac{(\text{near } 1) \cdot (\text{tiny})}{\text{sizeable}} \quad \text{(still very small)}$
-
-    **Putting it together** (illustrative numbers): if $P(\text{player}) = 0.00001$ ($1$ in $100{,}000$), $P(\text{tall} \mid \text{player}) = 0.99$, and $P(\text{tall}) = 0.20$, then $P(\text{player} \mid \text{tall}) = \dfrac{0.99 \cdot 0.00001}{0.20} \approx 0.000050$ (rounded to two significant digits)—roughly $5$ times higher than before, yet still only about $1$ in $20{,}000$.
-
-    **Why the others are tempting:**
-
-    - **"Very likely, since nearly all players are that tall"** swaps the two sides of the bar, confusing $P(\text{tall} \mid \text{player})$ with $P(\text{player} \mid \text{tall})$. In general $P(A \mid B) \neq P(B \mid A)$ whenever the base rates $P(A)$ and $P(B)$ differ.
-    - **"About 50 %, since they either do or they don't"** assumes two outcomes must split probability equally. Counting possibilities without weighting how common each one is fails whenever one outcome is far rarer than the other.
-    - **"Exactly as likely as for a short stranger"** overcorrects in the opposite direction. Being over $1.80\text{ m}$ *is* genuine evidence—it raises the chance severalfold over a random stranger (and vastly over a short stranger, since almost no pro players are under $1.80\text{ m}$)—it just cannot overcome a tiny base rate.
-
-    **Watch out:** reversing $P(A \mid B)$ and $P(B \mid A)$ is so common in courtrooms that it has a name: the *prosecutor's fallacy*, mistaking $P(\text{matching evidence} \mid \text{innocent})$ (very small) for $P(\text{innocent} \mid \text{matching evidence})$ (which can still be large if a huge population was searched).
+       $P(A \mid B) \approx \dfrac{P(A)}{P(B)}$
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **"Very likely, since nearly all players are that tall"** swaps the two sides of the bar, confusing $P(\text{tall} \mid \text{player})$ with $P(\text{player} \mid \text{tall})$. When the events can occur together, different base rates $P(A)$ and $P(B)$ give different conditional probabilities.
+        - **"About 50 %, since they either do or they don't"** assumes two outcomes must split probability equally. Counting possibilities without weighting how common each one is fails whenever one outcome is far rarer than the other.
+        - **"Exactly as likely as for a short stranger"** overcorrects in the opposite direction. Being over $1.80\text{ m}$ *is* genuine evidence—it raises the chance severalfold over a random stranger (and vastly over a short stranger, since almost no pro players are under $1.80\text{ m}$)—it just cannot overcome a tiny base rate.
+    - title: 'Turning a conditional probability around'
+      content: |-
+        Use these illustrative probabilities to see what changes when we reverse the condition. If $P(\text{player}) = 0.00001$ ($1$ in $100{,}000$), $P(\text{tall} \mid \text{player}) = 0.99$, and $P(\text{tall}) = 0.20$, then the chance that the tall stranger is a pro player is $\dfrac{0.99 \cdot 0.00001}{0.20} \approx 0.000050$ (rounded to two significant digits)—roughly $5$ times higher than before, yet still only about $1$ in $20{,}000$.
+    - title: 'Watch out'
+      content: |-
+        In court, reversing the condition can lead to the *prosecutor’s fallacy*. An innocent person might have a very small chance of matching the evidence, $P(\text{match} \mid \text{innocent})$. That alone doesn’t tell us the probability that a person who matches is innocent, $P(\text{innocent} \mid \text{match})$. If the search covered a huge population, many innocent people could match by chance.

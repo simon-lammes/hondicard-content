@@ -18,7 +18,10 @@ content:
     2. **Replace the unembedding layer with a scalar head.** Drop the linear layer mapping $d_{\text{model}} \to \lvert V \rvert$ next-token logits, and attach a linear layer mapping $d_{\text{model}} \to 1$.
     3. **Read the score at the final token of prompt plus response.** Feed the concatenated sequence $(x, y)$ through the model and take the scalar output at the very last token position. Because causal attention lets the final token attend to every preceding token in both prompt $x$ and response $y$, its hidden vector summarises the entire pair, yielding $r(x, y)$.
     4. **Train on human pairwise preferences.** Update the weights on pairs of answers to the same prompt so that preferred responses earn higher scores than rejected ones.
-
-    **Why it exists:** reinforcement learning needs scores for vast numbers of newly sampled responses during training—far more than human raters could ever read in real time.
-
-    **Watch out:** $r(x, y)$ has no physical unit and no absolute zero point—only *differences* between scores for the same prompt carry meaning. Because the reward model only approximates human raters, heavy RL optimisation can still discover and exploit its blind spots.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        Reinforcement learning needs scores for vast numbers of newly sampled responses during training—far more than human raters could ever read in real time.
+    - title: 'Watch out'
+      content: |-
+        $r(x, y)$ has no physical unit and no absolute zero point—only *differences* between scores for the same prompt carry meaning. Because the reward model only approximates human raters, heavy RL optimisation can still discover and exploit its blind spots.

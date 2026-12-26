@@ -15,15 +15,19 @@ content:
 
     - **Peeking turns prediction into copying.** Because the full training text sits in the input matrix $X$, unrestricted attention at position $3$ would see token $4$'s embedding directly and learn a trivial copy shortcut instead of genuine language patterns.
     - **The causal mask enforces the arrow of time.** Allowing each position $i$ to attend only to positions $1, \ldots, i$ (itself and earlier tokens) ensures training uses the exact same past-only information available at generation time.
+  supplementary:
+    - title: 'Which tokens can each position see?'
+      content: |-
+        Use *I like green tea* as the training text.
 
-    **Putting it together** (training on *I like green tea*):
-
-    | Position | May look at | Must predict |
-    | --- | --- | --- |
-    | $1$ | *I* | *like* |
-    | $2$ | *I like* | *green* |
-    | $3$ | *I like green* | *tea* |
-
-    **Why it exists:** with this *causal mask*, a single parallel pass over a text trains every position at once as an honest next-token prediction—no cheating and no token-by-token waiting.
-
-    **Where you'll meet it again:** other notes in this deck show how the mask is implemented mathematically: setting hidden scores to $-\infty$ ("minus infinity") before softmax forces their attention weights to be exactly $0$.
+        | Position | May look at | Must predict |
+        | --- | --- | --- |
+        | $1$ | *I* | *like* |
+        | $2$ | *I like* | *green* |
+        | $3$ | *I like green* | *tea* |
+    - title: 'Why it exists'
+      content: |-
+        With this *causal mask*, a single parallel pass over a text trains every position at once as an honest next-token prediction—no cheating and no token-by-token waiting.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Other notes in this deck show how the mask is implemented mathematically: setting hidden scores to $-\infty$ ("minus infinity") before softmax forces their attention weights to be exactly $0$.

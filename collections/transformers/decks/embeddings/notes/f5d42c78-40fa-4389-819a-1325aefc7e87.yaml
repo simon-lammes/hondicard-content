@@ -26,10 +26,11 @@ content:
        $\mathbf{v} = \mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}}$
     2. **Score vocabulary words by cosine similarity to $\mathbf{v}$.** Compare $\mathbf{v}$ against the rest of the vocabulary to find which word points closest to the same direction.
     3. **Filter out the three input words (*king*, *man*, *woman*).** Because $\mathbf{v}$ starts at $\mathbf{v}_{\text{king}}$ and adds a relatively small shift, *king* itself often remains the single closest word to $\mathbf{v}$ unless it is explicitly skipped—an important detail behind why the headline example looks so clean.
-
-    **Why the others are tempting:**
-
-    - **It shows that one entry of the embedding stores gender:** because "gender" is one concept, it is natural to picture a single dedicated "gender coordinate". In reality, a *direction* in $d_{\text{model}}$-dimensional space is a combination spread across many entries—nothing pushes the difference vector $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}}$ to align with a single axis.
-    - **The same arithmetic works about equally well for every kind of relation between words:** the *king*–*queen* example is so memorable that it is easy to assume linear offsets hold uniformly across language. Researchers evaluating analogy benchmarks have reported wide variation across relation types—some grammatical or capital–country pairs score well, while many other semantic relations fail much more often.
-
-    **Watch out:** the exact same vector arithmetic also surfaces social stereotypes absorbed from the training text, which researchers have documented for professions and gender.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It shows that one entry of the embedding stores gender:** because "gender" is one concept, it is natural to picture a single dedicated "gender coordinate". In reality, a *direction* in $d_{\text{model}}$-dimensional space is a combination spread across many entries—nothing pushes the difference vector $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}}$ to align with a single axis.
+        - **The same arithmetic works about equally well for every kind of relation between words:** the *king*–*queen* example is so memorable that it is easy to assume linear offsets hold uniformly across language. Researchers evaluating analogy benchmarks have reported wide variation across relation types—some grammatical or capital–country pairs score well, while many other semantic relations fail much more often.
+    - title: 'Watch out'
+      content: |-
+        The exact same vector arithmetic also surfaces social stereotypes absorbed from the training text, which researchers have documented for professions and gender.

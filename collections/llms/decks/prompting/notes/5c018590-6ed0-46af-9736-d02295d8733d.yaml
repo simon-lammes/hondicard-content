@@ -25,18 +25,20 @@ content:
     1. **Check what sits in context when the answer is predicted.** With reasoning first, intermediate results (such as $17 \cdot 20 = 340$ and $17 \cdot 4 = 68$) are already in $x_{<t}$ and cached in the KV cache before the final number is chosen. With answer first, none of those tokens exist yet.
     2. **Check the computation budget before the answer.** Emitting `Answer:` first gives the model only the same fixed $n_{\text{layers}}$-layer pass per token as a direct-answer prompt—yielding none of chain of thought's extra serial passes before the number is locked in.
     3. **See what trailing reasoning actually does.** Once the answer is written, the `Reasoning:` tokens can only attend *back* to that fixed number—often producing a fluent rationalisation for a wrong guess instead of improving the answer.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The same benefit, because the model still writes out all the steps:** both orders generate the exact same *amount* of reasoning text, making them look equivalent at a glance. Under causal masking, however, only tokens *preceding* the answer can inform it—steps written afterwards are invisible when the number is chosen.
+        - **A larger benefit, because the model commits early and then checks itself:** committing to an answer and double-checking works for a person who can erase and rewrite line 1. An autoregressive decoder cannot reach back to edit earlier tokens—even if the trailing steps spot an error, the printed answer stays fixed.
+        - **An error, because the model cannot write reasoning after an answer:** the model will happily generate fluent reasoning in any order you request; the penalty is worse accuracy on the answer, not a decoding error.
+    - title: 'What the model can read before it answers'
+      content: |-
+        Compare two orders for writing out the calculation $17\cdot24=408$.
 
-    **Putting it together** (what the answer token can read on $17 \cdot 24 = 408$):
-
-    | Order | Tokens written before the answer | Partial results the answer can read |
-    | --- | --- | --- |
-    | Answer first | none | none |
-    | Reasoning first | the steps, e.g. $17 \cdot 20 = 340$, $17 \cdot 4 = 68$ | $340$ and $68$ |
-
-    **Why the others are tempting:**
-
-    - **The same benefit, because the model still writes out all the steps:** both orders generate the exact same *amount* of reasoning text, making them look equivalent at a glance. Under causal masking, however, only tokens *preceding* the answer can inform it—steps written afterwards are invisible when the number is chosen.
-    - **A larger benefit, because the model commits early and then checks itself:** committing to an answer and double-checking works for a person who can erase and rewrite line 1. An autoregressive decoder cannot reach back to edit earlier tokens—even if the trailing steps spot an error, the printed answer stays fixed.
-    - **An error, because the model cannot write reasoning after an answer:** the model will happily generate fluent reasoning in any order you request; the penalty is worse accuracy on the answer, not a decoding error.
-
-    **Why it matters:** token order determines what information is available when a decision is made. Whenever an app or JSON schema wants the answer displayed first, generate the reasoning *before* the answer (for example, putting a `"reasoning"` field ahead of `"answer"` in the schema) and reorder the fields afterwards in code.
+        | Order | Tokens written before the answer | Partial results the answer can read |
+        | --- | --- | --- |
+        | Answer first | none | none |
+        | Reasoning first | the steps, e.g. $17 \cdot 20 = 340$, $17 \cdot 4 = 68$ | $340$ and $68$ |
+    - title: 'Why it matters'
+      content: |-
+        Token order determines what information is available when a decision is made. Whenever an app or JSON schema wants the answer displayed first, generate the reasoning *before* the answer (for example, putting a `"reasoning"` field ahead of `"answer"` in the schema) and reorder the fields afterwards in code.

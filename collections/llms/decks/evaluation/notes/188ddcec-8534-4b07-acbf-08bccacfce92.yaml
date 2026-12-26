@@ -17,17 +17,21 @@ content:
     - **Predictability is not truth:** widespread myths, clichés, and plausible-sounding boilerplate are highly predictable on the web, so putting high probability on them *lowers* perplexity even when they are factually false.
     - **Per-token averaging hides critical tokens:** because $L$ averages $-\log p$ equally over every token in a passage, predicting $99$ routine words ("the", "of", "and") well easily masks assigning tiny probability to the single decisive fact, sign, or refusal that makes an assistant answer right or safe.
     - **Different tokenizers break comparison:** because $L$ is averaged *per token*, a tokenizer that splits text into shorter, easier-to-predict pieces can report a lower per-token perplexity than another tokenizer on the exact same passage, even when both models assign the same probability to the full text.
+  supplementary:
+    - title: 'What can held-out web text tell us?'
+      content: |-
+        Consider which questions perplexity on held-out web text can answer.
 
-    **Putting it together** (what held-out web-text perplexity can and cannot answer):
-
-    | Question | Does perplexity answer it? |
-    | --- | --- |
-    | How well does it model this kind of text? | yes |
-    | Is it a better *base* model than another with the same tokenizer? | roughly, yes |
-    | Does it answer the question it was asked? | no |
-    | Is its answer true? | no: common myths are very predictable text |
-    | Is it pleasant, concise, safe? | no |
-
-    **Why it matters:** during pretraining, held-out loss and perplexity are the main gauge because lower pretraining loss broadly tracks stronger underlying knowledge and representations. After post-training, task benchmarks, code checkers, and human or LLM judgments take over because they directly test assistant behaviour.
-
-    **Watch out:** perplexities are comparable *only* on the exact same evaluation text using the exact same tokenizer (to compare across tokenizers, convert loss to a tokenizer-independent unit such as bits per byte).
+        | Question | Does perplexity answer it? |
+        | --- | --- |
+        | How well does it model this kind of text? | yes |
+        | Is it a better *base* model than another with the same tokenizer? | roughly, yes |
+        | Does it answer the question it was asked? | no |
+        | Is its answer true? | no: common myths are very predictable text |
+        | Is it pleasant, concise, safe? | no |
+    - title: 'Why it matters'
+      content: |-
+        During pretraining, held-out loss and perplexity are the main gauge because lower pretraining loss broadly tracks stronger underlying knowledge and representations. After post-training, task benchmarks, code checkers, and human or LLM judgments take over because they directly test assistant behaviour.
+    - title: 'Watch out'
+      content: |-
+        Perplexities are comparable *only* on the exact same evaluation text using the exact same tokenizer (to compare across tokenizers, convert loss to a tokenizer-independent unit such as bits per byte).

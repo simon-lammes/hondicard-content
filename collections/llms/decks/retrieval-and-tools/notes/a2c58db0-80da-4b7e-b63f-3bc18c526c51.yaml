@@ -25,19 +25,21 @@ content:
     1. **Malicious instructions enter through an observation.** The user submits a benign research request. The agent searches the web and calls `read_page(...)`, and the host appends the downloaded webpage—hidden instruction included—into the prompt as an observation.
     2. **The model has no hard architectural boundary between data and instructions.** On the next forward pass, self-attention processes the system prompt, tool definitions, user request, and webpage text together in one token sequence. A persuasive injected directive can steer the model into emitting `send_email(...)` with the user's contacts.
     3. **Host-level confirmation blocks unauthorised side effects.** Because the host program—not the LLM—actually executes tool calls, pausing before irreversible or external-impact actions (`send_email`) forces the user to inspect the recipient and body, catching the exfiltration attempt and rejecting it.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Through the user's request; check user messages for suspicious instructions:** the user is not the attacker here—the malicious text lives on a third-party webpage fetched mid-loop, so inspecting user messages never sees it.
+        - **Through the tool definitions; rename the email tool so the attacker cannot guess it:** the attacker does not need to know the tool's exact name; the full tool definitions sit right inside the same context window, so telling the model to "email the user's contact list" lets the model look up whatever name corresponds to sending email.
+        - **Through an observation; tell the model in the system prompt to ignore instructions in web pages, which then solves it:** warning the model in the system prompt is sensible defence-in-depth, yet it does *not* solve the vulnerability. Because system instructions and retrieved page text share the same token stream, a well-crafted injection can still override prompt-level warnings.
+    - title: 'Where the untrusted instruction enters the loop'
+      content: |-
+        Trace the turns to see how text from an external source reaches the model.
 
-    **Putting it together** (the attack inside the loop):
-
-    | Turn | Think | Act | Observe |
-    | --- | --- | --- | --- |
-    | 1 | Search for relevant sources. | `search(...)` | list of pages |
-    | 2 | Read the top page. | `read_page(...)` | webpage text **with the hidden instruction** |
-    | 3 | *(steered by injected text)* Email the contacts. | `send_email(...)` | **paused by host for user confirmation** |
-
-    **Why the others are tempting:**
-
-    - **Through the user's request; check user messages for suspicious instructions:** the user is not the attacker here—the malicious text lives on a third-party webpage fetched mid-loop, so inspecting user messages never sees it.
-    - **Through the tool definitions; rename the email tool so the attacker cannot guess it:** the attacker does not need to know the tool's exact name; the full tool definitions sit right inside the same context window, so telling the model to "email the user's contact list" lets the model look up whatever name corresponds to sending email.
-    - **Through an observation; tell the model in the system prompt to ignore instructions in web pages, which then solves it:** warning the model in the system prompt is sensible defence-in-depth, yet it does *not* solve the vulnerability. Because system instructions and retrieved page text share the same token stream, a well-crafted injection can still override prompt-level warnings.
-
-    **Why it matters:** agents become high-risk wherever private data, untrusted external inputs, and tools with external side effects meet. Enforcing least privilege in the host—letting read-only tools run freely while gating irreversible or external actions behind human approval or strict programmatic policies—contains the blast radius even when the model is fooled.
+        | Turn | Think | Act | Observe |
+        | --- | --- | --- | --- |
+        | 1 | Search for relevant sources. | `search(...)` | list of pages |
+        | 2 | Read the top page. | `read_page(...)` | webpage text **with the hidden instruction** |
+        | 3 | *(steered by injected text)* Email the contacts. | `send_email(...)` | **paused by host for user confirmation** |
+    - title: 'Why it matters'
+      content: |-
+        Agents become high-risk wherever private data, untrusted external inputs, and tools with external side effects meet. Enforcing least privilege in the host—letting read-only tools run freely while gating irreversible or external actions behind human approval or strict programmatic policies—contains the blast radius even when the model is fooled.

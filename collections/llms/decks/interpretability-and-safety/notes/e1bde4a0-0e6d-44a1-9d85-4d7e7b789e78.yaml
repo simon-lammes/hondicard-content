@@ -13,17 +13,22 @@ content:
     1. **Separate the written architecture from the learned parameters.** Engineers write the architecture and the training loss, not rules for answering questions. Nothing in the Python code says *"the capital of France is Paris"* or *"refuse dangerous requests"*.
     2. **Let optimisation fill in the weights.** During training, gradient descent nudges millions or billions of parameters across huge text corpora to reduce next-token cross-entropy loss; no human picks individual values or labels what role each weight plays.
     3. **Trace an answer through dense matrix products.** Answering a single prompt multiplies vectors through dozens of dense weight matrices across every layer, so the decision emerges from vast numerical combinations rather than inspectable `if/else` branches.
+  supplementary:
+    - title: 'The scale of a GPT-2 small model'
+      content: |-
+        Use a model the size of GPT-2 small to estimate how much there is to inspect.
 
-    **Putting it together**, for a GPT-2-small-sized model:
-
-    | Part | Scale | Where it comes from |
-    | --- | --- | --- |
-    | Model source code | A few hundred lines | Written by people |
-    | Learned weights | About $124$ million numbers (billions in larger LLMs) | Adjusted automatically by training |
-    | Model behaviour | Answers to any prompt | Emerges from running inputs through both |
-
-    **Why it exists:** this gap between readable code and opaque weights is the motivation for *interpretability* research—trying to reverse-engineer what learned parameters actually compute, much like disassembling a compiled binary without its source.
-
-    **Why it matters:** if we cannot inspect *why* a model produced an answer, we have to rely on black-box behavioural testing, which can always miss failure modes on prompts nobody thought to test.
-
-    **Where it connects:** *What it means to learn from data* introduced the shift from hand-coded rules to learned parameters, and *GPT end to end* showed how a compact forward pass holds roughly $124$ million weights even at GPT-2 small scale.
+        | Part | Scale | Where it comes from |
+        | --- | --- | --- |
+        | Model source code | A few hundred lines | Written by people |
+        | Learned weights | About $124$ million numbers (billions in larger LLMs) | Adjusted automatically by training |
+        | Model behaviour | Answers to any prompt | Emerges from running inputs through both |
+    - title: 'Why it exists'
+      content: |-
+        This gap between readable code and opaque weights is the motivation for *interpretability* research—trying to reverse-engineer what learned parameters actually compute, much like disassembling a compiled binary without its source.
+    - title: 'Why it matters'
+      content: |-
+        If we cannot inspect *why* a model produced an answer, we have to rely on black-box behavioural testing, which can always miss failure modes on prompts nobody thought to test.
+    - title: 'Where it connects'
+      content: |-
+        *What it means to learn from data* introduced the shift from hand-coded rules to learned parameters, and *GPT end to end* showed how a compact forward pass holds roughly $124$ million weights even at GPT-2 small scale.

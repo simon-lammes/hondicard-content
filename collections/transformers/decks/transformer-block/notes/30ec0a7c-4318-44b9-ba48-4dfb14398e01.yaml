@@ -11,12 +11,16 @@ content:
 
     - **Attention moves information *between* positions.** Attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$: each position compares its query against the keys of the positions it may see, turns those dot-product scores into weights that sum to $1$, and outputs a weighted average of their value vectors. Because position $i$'s output directly blends vectors from other positions $j$, information flows sideways across the sequence.
     - **The MLP works on each position *alone*.** The MLP (*multilayer perceptron*) runs the exact same small two-layer network—$W_2\,\phi(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$, where $\phi$ is a non-linear activation such as GELU—independently on each position's vector $\mathbf{x}$. Its matrix multiplications mix entries only *within* that single vector; no number from any other position ever enters the calculation.
+  supplementary:
+    - title: 'Following one token through a block'
+      content: |-
+        Take the phrase *the cat sat* and follow the vector at *sat*.
 
-    **Putting it together** (*the cat sat*, following the vector at *sat*):
-
-    1. **Attention gathers context across tokens.** At *sat*, attention scores *the*, *cat*, and *sat*, then pulls in a weighted mix of their value vectors—recording, for example, that the one sitting is a *cat*.
-    2. **The MLP processes that mix locally.** The updated vector at *sat* passes through the MLP on its own, with no view of *the* or *cat*, turning the gathered context into richer non-linear features.
-
-    **Where the analogy breaks:** in a GPT, causal masking makes the meeting one-way—each token only hears from earlier tokens and itself, never from future ones. And meeting followed by desk work repeats in every stacked block ($12$ times in GPT-2 small).
-
-    **Why it matters:** attention alone only blends vectors that are already there, while the MLP alone can never see surrounding words. Alternating them block after block lets the model both gather context across the sequence and compute new features from it.
+        1. **Attention gathers context across tokens.** At *sat*, attention scores *the*, *cat*, and *sat*, then pulls in a weighted mix of their value vectors—recording, for example, that the one sitting is a *cat*.
+        2. **The MLP processes that mix locally.** The updated vector at *sat* passes through the MLP on its own, with no view of *the* or *cat*, turning the gathered context into richer non-linear features.
+    - title: 'Where the analogy breaks'
+      content: |-
+        In a GPT, causal masking makes the meeting one-way—each token only hears from earlier tokens and itself, never from future ones. And meeting followed by desk work repeats in every stacked block ($12$ times in GPT-2 small).
+    - title: 'Why it matters'
+      content: |-
+        Attention alone only blends vectors that are already there, while the MLP alone can never see surrounding words. Alternating them block after block lets the model both gather context across the sequence and compute new features from it.

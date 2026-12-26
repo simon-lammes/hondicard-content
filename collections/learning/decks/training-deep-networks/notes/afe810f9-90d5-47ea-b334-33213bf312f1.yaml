@@ -27,11 +27,12 @@ content:
     1. **Erratic gradients meet uncalibrated step scaling.** At step $0$, random weights yield large, noisy gradients while Adam's running averages rest on only a handful of batches—so its per-parameter denominator has high variance and cannot reliably tame spikes.
     2. **Full-size steps overshoot into unstable territory.** Multiplying those early gradients by the full peak rate $\eta_{\max}$ throws weights far across the loss landscape into steep or saturated regions, triggering even larger gradients on the next step.
     3. **The loss spikes or diverges within the first few hundred steps.** Once activations or gradients overflow to `nan`, no later step can undo the damage. (You could avoid the crash by cutting $\eta_{\max}$ across the whole run, but then training crawls everywhere else—warm-up lets you keep a fast peak rate safely.)
-
-    **Why the others are tempting:**
-
-    - **Training reaches the same loss sooner, since the warm-up steps were wasted:** on a learning-rate plot the warm-up looks like holding the throttle back, but those cautious steps buy the stability that lets you safely run a much higher peak learning rate for the remaining thousands of steps.
-    - **Nothing changes, because Adam already adapts every parameter's step size:** Adam's adaptation relies on running averages of past gradients; during the very first steps those averages have seen too few samples to be reliable, which is one reason Adam still benefits from a warm-up.
-    - **The final loss ends up lower, because the model learns more in its first steps:** big early steps only make fast progress when the gradient direction is trustworthy; on noisy step-$0$ gradients they overshoot instead of descending cleanly.
-
-    **Watch out:** sensitivity to skipping warm-up depends on architecture and peak learning rate. Researchers have argued that transformers placing layer norm *before* each sublayer (*pre-norm*) tolerate a missing warm-up better than the original *post-norm* design—yet warm-up remains standard practice because it is cheap insurance against early divergence.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Training reaches the same loss sooner, since the warm-up steps were wasted:** on a learning-rate plot the warm-up looks like holding the throttle back, but those cautious steps buy the stability that lets you safely run a much higher peak learning rate for the remaining thousands of steps.
+        - **Nothing changes, because Adam already adapts every parameter's step size:** Adam's adaptation relies on running averages of past gradients; during the very first steps those averages have seen too few samples to be reliable, which is one reason Adam still benefits from a warm-up.
+        - **The final loss ends up lower, because the model learns more in its first steps:** big early steps only make fast progress when the gradient direction is trustworthy; on noisy step-$0$ gradients they overshoot instead of descending cleanly.
+    - title: 'Watch out'
+      content: |-
+        Sensitivity to skipping warm-up depends on architecture and peak learning rate. Researchers have argued that transformers placing layer norm *before* each sublayer (*pre-norm*) tolerate a missing warm-up better than the original *post-norm* design—yet warm-up remains standard practice because it is cheap insurance against early divergence.

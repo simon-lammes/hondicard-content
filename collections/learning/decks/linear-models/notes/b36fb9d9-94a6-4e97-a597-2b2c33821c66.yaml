@@ -14,14 +14,17 @@ content:
     - **Represent every candidate line with two parameters.** A straight line has the form $\hat{y} = wx + b$, where $\hat{y}$ ("y hat") is the predicted value, $w$ is the slope (how much $\hat{y}$ rises per unit of $x$), and $b$ is the vertical offset at $x = 0$.
     - **Measure each vertical miss and square it.** At each data point $(x, y)$, the vertical miss is $y - \hat{y}$. Squaring it gives $(y - \hat{y})^2$, which ensures positive and negative misses cannot cancel out and makes large misses cost much more than small ones.
     - **Minimise the total squared miss.** Summing $(y - \hat{y})^2$ across all points assigns one loss number to each line $(w, b)$. Linear regression chooses the slope $w$ and offset $b$ that make this total smallest, trading off misses across every point rather than chasing any single point.
+  supplementary:
+    - title: 'Which line fits the points better?'
+      content: |-
+        Compare two candidate lines on the three points $(1,2)$, $(2,4)$ and $(3,5)$.
 
-    **Putting it together** (three points $(1, 2)$, $(2, 4)$, and $(3, 5)$, comparing two candidate lines):
+        | Line | Predictions $\hat{y}$ | Vertical misses $y - \hat{y}$ | Total squared miss |
+        | --- | --- | --- | --- |
+        | $\hat{y} = 2x$ | $2, 4, 6$ | $0, 0, -1$ | $0^2 + 0^2 + (-1)^2 = 1$ |
+        | $\hat{y} = x + 1.5$ | $2.5, 3.5, 4.5$ | $-0.5, 0.5, 0.5$ | $0.25 + 0.25 + 0.25 = 0.75$ |
 
-    | Line | Predictions $\hat{y}$ | Vertical misses $y - \hat{y}$ | Total squared miss |
-    | --- | --- | --- | --- |
-    | $\hat{y} = 2x$ | $2, 4, 6$ | $0, 0, -1$ | $0^2 + 0^2 + (-1)^2 = 1$ |
-    | $\hat{y} = x + 1.5$ | $2.5, 3.5, 4.5$ | $-0.5, 0.5, 0.5$ | $0.25 + 0.25 + 0.25 = 0.75$ |
-
-    Even though $\hat{y} = 2x$ hits two points exactly, its single miss of $-1$ squares to $1$, so $\hat{y} = x + 1.5$ beats it with three small misses totalling $0.75$. The best possible straight line for these three points, $\hat{y} = 1.5x + 0.67$ (offset rounded to two decimals), cuts the total squared miss all the way down to about $0.17$.
-
-    **Where you'll meet it again:** every layer of a neural network starts with the same kind of weighted sum plus offset, $W\mathbf{x} + \mathbf{b}$, scaled up to many inputs and many outputs at once.
+        Even though $\hat{y} = 2x$ hits two points exactly, its single miss of $-1$ squares to $1$, so $\hat{y} = x + 1.5$ beats it with three small misses totalling $0.75$. The best possible straight line for these three points, $\hat{y} = 1.5x + 0.67$ (offset rounded to two decimals), cuts the total squared miss all the way down to about $0.17$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Every layer of a neural network starts with the same kind of weighted sum plus offset, $W\mathbf{x} + \mathbf{b}$, scaled up to many inputs and many outputs at once.

@@ -18,15 +18,19 @@ content:
     1. **Encode each word as raw UTF-8 bytes.** Byte-level tokenizers avoid unknown tokens by starting from raw bytes—so a $5$-letter English word starts as $5$ bytes, a $5$-character Russian word starts as $10$ bytes, and a $6$-character Hindi word starts as $18$ bytes.
     2. **Apply the tokenizer's learned merges.** On English, frequent merges collapse everyday words like `hello` down to a single token. On an under-represented language, almost none of its multi-byte sequences were seen often enough to merge.
     3. **Fall back to tiny fragments or raw bytes.** With few applicable merges, a single word in that language can cost roughly one token per character—or even one token per $1$ to $2$ bytes—multiplying its token count relative to the same sentence in English.
+  supplementary:
+    - title: 'UTF-8 byte lengths across languages'
+      content: |-
+        Count the UTF-8 bytes before the tokenizer merges any of them.
 
-    **Putting it together** (UTF-8 byte lengths before any merges):
-
-    | Word | Language | Unicode characters | UTF-8 bytes |
-    | --- | --- | --- | --- |
-    | `hello` | English | $5$ | $5$ ($1$ byte each) |
-    | `кошка` ("cat") | Russian | $5$ | $10$ ($2$ bytes each) |
-    | `नमस्ते` ("hello") | Hindi | $6$ | $18$ ($3$ bytes each) |
-
-    **Why it matters:** because context windows, API pricing, and generation speed are measured in tokens rather than words, a high token-per-word ratio means the exact same content costs more per request, fits less text in the context window, generates more slowly, and can hurt quality. Researchers have measured that the same text can need several times as many tokens in under-represented languages as in English.
-
-    **Where you'll meet it again:** tokenizers for multilingual models narrow this gap by training on more balanced multilingual text and using larger vocabularies $\lvert V \rvert$ so non-English scripts earn merges of their own.
+        | Word | Language | Unicode characters | UTF-8 bytes |
+        | --- | --- | --- | --- |
+        | `hello` | English | $5$ | $5$ ($1$ byte each) |
+        | `кошка` ("cat") | Russian | $5$ | $10$ ($2$ bytes each) |
+        | `नमस्ते` ("hello") | Hindi | $6$ | $18$ ($3$ bytes each) |
+    - title: 'Why it matters'
+      content: |-
+        Because context windows, API pricing, and generation speed are measured in tokens rather than words, a high token-per-word ratio means the exact same content costs more per request, fits less text in the context window, generates more slowly, and can hurt quality. Researchers have measured that the same text can need several times as many tokens in under-represented languages as in English.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Tokenizers for multilingual models narrow this gap by training on more balanced multilingual text and using larger vocabularies $\lvert V \rvert$ so non-English scripts earn merges of their own.

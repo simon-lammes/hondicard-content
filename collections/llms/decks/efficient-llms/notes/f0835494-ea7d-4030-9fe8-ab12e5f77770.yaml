@@ -12,14 +12,18 @@ content:
     1. **Compare full fine-tuning with a structured change.** Changing every entry of a $d \times d$ weight matrix $W$ independently requires learning $d^2$ new numbers (an arbitrary update matrix $\Delta W$).
     2. **Restrict $\Delta W$ to a low-rank bottleneck.** Empirical studies found that task-specific weight updates have low *intrinsic rank*: instead of needing all $d$ independent directions, the adjustment lies close to a small $r$-dimensional subspace (for example $r = 8$ or $16$). Writing $\Delta W = BA$ as the product of a $d \times r$ matrix and an $r \times d$ matrix captures any rank-$r$ change using only $2dr$ trainable numbers instead of $d^2$.
     3. **Freeze $W$ so training memory collapses.** Because the pretrained matrix $W$ never updates, it needs no gradients and no optimizer state (such as Adam's running averages)—only the tiny add-on matrices $B$ and $A$ pay training memory.
+  supplementary:
+    - title: 'Counting the trainable LoRA parameters'
+      content: |-
+        Take one $4{,}096\times4{,}096$ weight matrix and use LoRA rank $r=8$.
 
-    **Putting it together** (one $4{,}096 \times 4{,}096$ weight matrix with LoRA rank $r = 8$):
-
-    | Approach | Formula | Trainable numbers |
-    | --- | --- | --- |
-    | Full fine-tuning | $d^2 = 4{,}096^2$ | $16{,}777{,}216$ |
-    | LoRA (rank $r = 8$) | $2dr = 2 \cdot 4{,}096 \cdot 8$ | $65{,}536$ ($\approx 0.39\%$) |
-
-    **Why it exists:** full fine-tuning demands several times the model's weight memory for gradients and optimizer states and produces a multi-gigabyte copy of the entire model for every task. LoRA cuts trainable parameters below $1\%$ and produces tiny, megabyte-sized adapters that can be swapped on top of one shared base model—or merged directly back into $W$ for zero extra inference cost.
-
-    **Watch out:** "a low-rank nudge suffices" is an empirical finding that works very well for adapting style, format, and domain tasks. Teaching a model vast amounts of brand-new factual knowledge or a new language can exceed what a tiny low-rank adapter can hold, pushing practitioners toward higher rank or full fine-tuning.
+        | Approach | Formula | Trainable numbers |
+        | --- | --- | --- |
+        | Full fine-tuning | $d^2 = 4{,}096^2$ | $16{,}777{,}216$ |
+        | LoRA (rank $r = 8$) | $2dr = 2 \cdot 4{,}096 \cdot 8$ | $65{,}536$ ($\approx 0.39\%$) |
+    - title: 'Why it exists'
+      content: |-
+        Full fine-tuning demands several times the model's weight memory for gradients and optimizer states and produces a multi-gigabyte copy of the entire model for every task. LoRA cuts trainable parameters below $1\%$ and produces tiny, megabyte-sized adapters that can be swapped on top of one shared base model—or merged directly back into $W$ for zero extra inference cost.
+    - title: 'Watch out'
+      content: |-
+        "A low-rank nudge suffices" is an empirical finding that works very well for adapting style, format, and domain tasks. Teaching a model vast amounts of brand-new factual knowledge or a new language can exceed what a tiny low-rank adapter can hold, pushing practitioners toward higher rank or full fine-tuning.

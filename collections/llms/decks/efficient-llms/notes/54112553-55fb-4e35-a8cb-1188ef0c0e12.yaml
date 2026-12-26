@@ -23,19 +23,22 @@ content:
 
     1. **Check whether the outputs change.** Because every query–key pair is still scored and combined with exact rescaling, the mathematical result is identical to standard attention. The only differences come from floating-point rounding: computer addition is not perfectly associative ($(a + b) + c$ can differ from $a + (b + c)$ in the last bits), so reordering sums across tiles shifts outputs only by tiny rounding noise.
     2. **Check how attention memory scales with sequence length $n$.** Standard attention writes the full $n \times n$ score and probability matrices to HBM—for one head at $4$ bytes per score, doubling $n$ from $4{,}096$ to $8{,}192$ quadruples memory from $4{,}096^2 \cdot 4 \approx 67.11\text{ MB}$ to $8{,}192^2 \cdot 4 \approx 268.44\text{ MB}$. FlashAttention keeps fixed-size tiles in SRAM and stores only the output plus two summary numbers per row in HBM (used for the backward pass), so memory scales linearly as $O(n)$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The model must be retrained, because the weights were fitted to the old attention:** retraining is only needed when you *approximate* attention (for example dropping far-away keys). Because FlashAttention is algebraically exact, pretrained weights behave identically without any retraining.
+        - **It needs fewer arithmetic operations, because it skips most of the scores:** FlashAttention does *not* skip any query–key pairs—its forward pass performs the same $O(n^2)$ score dot products, and its backward pass actually performs *more* arithmetic because it recomputes score tiles on the fly instead of storing them. Its speedup comes purely from slashing slow HBM memory traffic.
+    - title: 'How much memory does one score matrix need?'
+      content: |-
+        Estimate how much high-bandwidth memory (HBM) one head’s attention scores occupy at four bytes per score.
 
-    **Putting it together** (one attention head's score-matrix footprint in HBM at $4\text{ bytes/score}$):
-
-    | Sequence length $n$ | Standard attention ($n^2 \cdot 4\text{ bytes}$) | FlashAttention in HBM |
-    | --- | --- | --- |
-    | $4{,}096$ | $\approx 67.11\text{ MB}$ | Fixed SRAM tiles + $O(n)$ per-row stats |
-    | $8{,}192$ | $\approx 268.44\text{ MB}$ ($4\times$ larger) | Same SRAM tiles + $2\times$ as many row stats |
-
-    **Why the others are tempting:**
-
-    - **The model must be retrained, because the weights were fitted to the old attention:** retraining is only needed when you *approximate* attention (for example dropping far-away keys). Because FlashAttention is algebraically exact, pretrained weights behave identically without any retraining.
-    - **It needs fewer arithmetic operations, because it skips most of the scores:** FlashAttention does *not* skip any query–key pairs—its forward pass performs the same $O(n^2)$ score dot products, and its backward pass actually performs *more* arithmetic because it recomputes score tiles on the fly instead of storing them. Its speedup comes purely from slashing slow HBM memory traffic.
-
-    **Why it matters:** exact drop-in compatibility is why FlashAttention spread across nearly every modern LLM codebase almost immediately—giving both faster training/prefill and much longer context lengths with zero loss in accuracy.
-
-    **Watch out:** "up to tiny floating-point rounding differences" is literal: when comparing outputs token by token, especially at greedy temperature $0$ where two candidate tokens have almost tied logits, a last-bit rounding nudge can occasionally flip a tie.
+        | Sequence length $n$ | Standard attention ($n^2 \cdot 4\text{ bytes}$) | FlashAttention in HBM |
+        | --- | --- | --- |
+        | $4{,}096$ | $\approx 67.11\text{ MB}$ | Fixed SRAM tiles + $O(n)$ per-row stats |
+        | $8{,}192$ | $\approx 268.44\text{ MB}$ ($4\times$ larger) | Same SRAM tiles + $2\times$ as many row stats |
+    - title: 'Why it matters'
+      content: |-
+        Exact drop-in compatibility is why FlashAttention spread across nearly every modern LLM codebase almost immediately—giving both faster training/prefill and much longer context lengths with zero loss in accuracy.
+    - title: 'Watch out'
+      content: |-
+        "Up to tiny floating-point rounding differences" is literal: when comparing outputs token by token, especially at greedy temperature $0$ where two candidate tokens have almost tied logits, a last-bit rounding nudge can occasionally flip a tie.

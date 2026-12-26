@@ -15,15 +15,17 @@ content:
     1. **Whole documents blur many topics into one vague vector.** A 50-page handbook covers vacation policy, expense reports, security rules, and parental leave together. Averaging all of those topics into one vector leaves it pointing weakly at everything and strongly at nothing—and even if retrieved, dumping 50 pages into the prompt wastes tokens and buries the relevant paragraph.
     2. **Single sentences lose the context that makes them usable.** A lone sentence like *This rises to 30 days after five years* produces a crisp vector for its few words, yet without the preceding sentence (*New employees receive 25 vacation days per year*), neither the embedder nor the LLM knows what *This* refers to.
     3. **Paragraph-scale chunks (a few hundred tokens) keep one topic and its context intact.** Splitting along headings or paragraph breaks aligns chunks with the document's natural structure, and prepending lightweight metadata (such as document title and section heading) to each chunk sharpens both its embedding vector and the LLM's comprehension.
-
-    **Comparison:**
-
-    | Chunk size | Resulting vector | Retrieved text sent to the LLM |
-    | --- | --- | --- |
-    | Whole document | blurs many topics; matches specific questions weakly | huge, mostly irrelevant clutter |
-    | A few hundred tokens | focused on roughly one topic | a paragraph or two, coherent and on topic |
-    | One sentence | narrow, missing pronouns or conditions | fragments that may be ambiguous on their own |
-
-    **Why it matters:** chunking is decided offline before any question is asked, yet it sets a ceiling on every future answer—a rule and its exception split across separate chunks may never be retrieved together.
-
-    **Watch out:** there is no single universally best chunk size. The sweet spot depends on document structure, question length, and the embedding model's input limit, so it is worth testing on real queries.
+  supplementary:
+    - title: 'Comparing chunk sizes'
+      content: |-
+        | Chunk size | Resulting vector | Retrieved text sent to the LLM |
+        | --- | --- | --- |
+        | Whole document | blurs many topics; matches specific questions weakly | huge, mostly irrelevant clutter |
+        | A few hundred tokens | focused on roughly one topic | a paragraph or two, coherent and on topic |
+        | One sentence | narrow, missing pronouns or conditions | fragments that may be ambiguous on their own |
+    - title: 'Why it matters'
+      content: |-
+        Chunking is decided offline before any question is asked, yet it sets a ceiling on every future answer—a rule and its exception split across separate chunks may never be retrieved together.
+    - title: 'Watch out'
+      content: |-
+        There is no single universally best chunk size. The sweet spot depends on document structure, question length, and the embedding model's input limit, so it is worth testing on real queries.

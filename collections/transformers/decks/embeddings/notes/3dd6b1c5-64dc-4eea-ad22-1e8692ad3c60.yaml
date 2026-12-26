@@ -18,7 +18,10 @@ content:
     2. **Nudge *cat* toward predicting its next token.** When a training sentence reads "the **cat** chased the ball", the loss measures how much probability the model missed on *chased*, and gradient descent nudges *cat*'s row in a direction that makes the downstream network assign higher probability to *chased*.
     3. **Apply a matching nudge to *dog*.** When another sentence reads "the **dog** chased the ball", the exact same downstream layers need the exact same prediction (*chased*), so *dog*'s row receives a very similar gradient push.
     4. **Accumulate shared pushes over millions of contexts.** Across thousands of overlapping contexts (*fed the …*, *the … slept*, *a stray …*), both rows are repeatedly pulled toward the same region of embedding space and drift close together. A token with completely different contexts, such as *invoice* (*paid the …*, *overdue …*), receives different nudges and settles elsewhere.
-
-    **Why it matters:** similarity in embedding space comes for free from raw unlabelled text, reflecting how words are actually *used* rather than hand-written definitions.
-
-    **Watch out:** this is a tendency about *usage*, not strict synonymy. Opposites such as *hot* and *cold* fit almost the exact same sentences ("the water is …", "a … day") and often end up close together too.
+  supplementary:
+    - title: 'Why it matters'
+      content: |-
+        Similarity in embedding space comes for free from raw unlabelled text, reflecting how words are actually *used* rather than hand-written definitions.
+    - title: 'Watch out'
+      content: |-
+        This is a tendency about *usage*, not strict synonymy. Opposites such as *hot* and *cold* fit almost the exact same sentences ("the water is …", "a … day") and often end up close together too.

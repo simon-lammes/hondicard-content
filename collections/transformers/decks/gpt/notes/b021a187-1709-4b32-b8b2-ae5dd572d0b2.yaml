@@ -13,17 +13,21 @@ content:
     2. **Check the one layer that mixes positions: attention.** Attention is the only operation where position $t$ can read other positions. The causal mask sets raw attention scores for all future keys ($j > t$) to $-\infty$, forcing their softmax weights to $0$ so position $t$ attends only to positions $1$ through $t$.
     3. **Conclude prefix equivalence through the full stack.** By induction across all $n_{\text{layers}}$ transformer blocks, position $t$'s final logits depend strictly on tokens $1$ through $t$—identical to running a separate forward pass on that $t$-token prefix alone, with zero cheating from tokens $t + 1$ onward.
     4. **Measure the compute savings.** Running $n$ separate prefix passes would process $1 + 2 + \dots + n = \frac{n(n + 1)}{2}$ positions. For $n = 1{,}024$, one combined pass processes just $1{,}024$ positions instead of $524{,}800$—a $512.5\times$ reduction in position work, all packed into dense GPU matrix multiplies:\
-       $\dfrac{1{,}024 \cdot 1{,}025}{2} = 524{,}800\text{ positions}$
+       $\dfrac{1{,}024 \cdot 1{,}025}{2} = 524{,}800$ positions
+  supplementary:
+    - title: 'Four prefixes in one forward pass'
+      content: |-
+        One pass over *the cat sat on* processes $4$ positions. Running each of the four prefixes separately would process $1+2+3+4=10$.
 
-    **Putting it together** (how one $4$-token pass over *the cat sat on* replaces $4$ separate prefix passes, processing $4$ positions instead of $1 + 2 + 3 + 4 = 10$):
-
-    | Separate run | Prefix input | Matched by position in one pass |
-    | --- | --- | --- |
-    | $1$ | *the* | $1$ |
-    | $2$ | *the cat* | $2$ |
-    | $3$ | *the cat sat* | $3$ |
-    | $4$ | *the cat sat on* | $4$ |
-
-    **Why it matters:** grading all $n$ positions in parallel—together with having no step-by-step hidden-state recurrence—is why transformers saturate GPUs and train far faster than recurrent networks.
-
-    **Watch out:** a single leak anywhere in the pipeline—such as a broken causal mask or an unshifted target tensor—destroys prefix independence, giving a deceptively tiny training loss and a model that cannot generate coherent text.
+        | Separate run | Prefix input | Matched by position in one pass |
+        | --- | --- | --- |
+        | $1$ | *the* | $1$ |
+        | $2$ | *the cat* | $2$ |
+        | $3$ | *the cat sat* | $3$ |
+        | $4$ | *the cat sat on* | $4$ |
+    - title: 'Why it matters'
+      content: |-
+        Grading all $n$ positions in parallel—together with having no step-by-step hidden-state recurrence—is why transformers saturate GPUs and train far faster than recurrent networks.
+    - title: 'Watch out'
+      content: |-
+        A single leak anywhere in the pipeline—such as a broken causal mask or an unshifted target tensor—destroys prefix independence, giving a deceptively tiny training loss and a model that cannot generate coherent text.

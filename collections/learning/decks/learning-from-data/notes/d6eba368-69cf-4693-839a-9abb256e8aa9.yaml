@@ -11,19 +11,23 @@ content:
     - **Measure validation loss after each *epoch*.** An epoch is one full pass through the training set. Whenever validation loss hits a new low, you save a copy (*checkpoint*) of the model's parameters.
     - **Catch the turn from learning to memorising.** Early on, strong shared patterns drive both training and validation loss downward. Once those broad patterns are learned, further steps keep lowering training loss by chasing sample-specific noise—causing validation loss to bottom out and turn upward.
     - **Wait through brief wobbles, then roll back.** Because validation loss can bounce slightly from epoch to epoch, you normally wait a few extra epochs (*patience*) to be sure the climb is real, then stop training and restore the checkpoint from the minimum.
+  supplementary:
+    - title: 'When should training stop?'
+      content: |-
+        Measure training and validation loss after every epoch.
 
-    **Putting it together** (losses measured after every epoch):
+        | Epoch | Training loss | Validation loss |
+        | --- | --- | --- |
+        | 1 | $1.20$ | $1.25$ |
+        | 2 | $0.80$ | $0.90$ |
+        | 3 | $0.55$ | $0.78$ |
+        | 4 | $0.40$ | $0.80$ |
+        | 5 | $0.30$ | $0.86$ |
 
-    | Epoch | Training loss | Validation loss |
-    | --- | --- | --- |
-    | 1 | $1.20$ | $1.25$ |
-    | 2 | $0.80$ | $0.90$ |
-    | 3 | $0.55$ | $0.78$ |
-    | 4 | $0.40$ | $0.80$ |
-    | 5 | $0.30$ | $0.86$ |
-
-    Both losses improve through epoch 3, where validation loss bottoms out at $0.78$. From epoch 4 onward, training loss keeps falling ($0.40$, $0.30$) while validation loss climbs ($0.80$, $0.86$), signalling overfitting—so you keep the parameters saved after epoch 3.
-
-    **Why it exists:** early stopping brakes overfitting without altering the model or loss function, using only the validation set you already monitor.
-
-    **Watch out:** because the stopping epoch was chosen using the validation set, the validation loss at that checkpoint is mildly flattering. Report final performance on the untouched **test set**.
+        Both losses improve through epoch 3, where validation loss bottoms out at $0.78$. From epoch 4 onward, training loss keeps falling ($0.40$, $0.30$) while validation loss climbs ($0.80$, $0.86$), signalling overfitting—so you keep the parameters saved after epoch 3.
+    - title: 'Why it exists'
+      content: |-
+        Early stopping brakes overfitting without altering the model or loss function, using only the validation set you already monitor.
+    - title: 'Watch out'
+      content: |-
+        Because the stopping epoch was chosen using the validation set, the validation loss at that checkpoint is mildly flattering. Report final performance on the untouched **test set**.

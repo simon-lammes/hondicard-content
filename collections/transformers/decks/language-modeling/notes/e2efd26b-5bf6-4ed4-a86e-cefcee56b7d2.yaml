@@ -18,20 +18,23 @@ content:
 
     **Starting point:**
 
-    - An unsmoothed **bigram model** estimates $P(\text{purrs} \mid \text{kitten}) = \dfrac{\text{count}(\text{kitten purrs})}{\text{count}(\text{kitten})}$ ("P of *purrs* given *kitten*") strictly from exact adjacent pairs in the training corpus.
+    - An unsmoothed **bigram model** estimates $P(\text{purrs} \mid \text{kitten})$ ("P of *purrs* given *kitten*") from the fraction of occurrences of *kitten* followed by *purrs*:\
+      $\dfrac{\text{count}(\text{kitten purrs})}{\text{count}(\text{kitten})}$ (counting exact adjacent pairs in the training corpus).
     - In an **embedding table**, words that appear in similar contexts elsewhere in training (such as *the cat sleeps* and *the kitten sleeps*) learn nearby vectors in embedding space.
 
     **Step by step:**
 
     1. **Check the bigram model on the unseen pair.** Because *kitten purrs* never occurred in training, its numerator count is $0$, so an unsmoothed bigram model gives:\
-       $P(\text{purrs} \mid \text{kitten}) = \dfrac{0}{\text{count}(\text{kitten})} = 0$
+       $P(\text{purrs} \mid \text{kitten})$\
+       $= \dfrac{0}{\text{count}(\text{kitten})} = 0$
     2. **Look up the embeddings in the neural language model.** Both *cat* and *kitten* appear in many shared contexts in the training data, so training places their embedding vectors close together.
     3. **Pass the nearby vector through the model's smooth mapping.** A neural language model maps context embedding vectors through a smooth learned function to raw scores and then probabilities (via softmax). Feeding a vector very close to *cat*'s embedding produces nearly the same output distribution—giving *purrs* a fair probability even though *kitten purrs* was never seen verbatim.
-
-    **Why the others are tempting:**
-
-    - **"A bigram model, because it has counted *purrs* many times"** forgets that a bigram table conditions on the *exact* preceding word. All counts of *purrs* sit in the *cat* row; the *kitten* row has zero counts for *purrs* and cannot borrow from *cat*.
-    - **"Neither, because a pair never seen in training always gets probability 0"** treats unsmoothed counting as a rule for every language model. Neural models generalise smoothly across nearby embeddings (and softmax exponentiates every score with $e^{z_i} > 0$, never outputting exact $0$), and even count-based models can avoid $0$ with smoothing—though smoothing alone still would not know that *kitten* favours *purrs* over *barks*.
-    - **"Both equally, because both use the chain rule of probability"** confuses the factorisation with how each factor is estimated. The chain rule splits any sentence into $P(x_t \mid x_{<t})$, but whether each factor comes from exact lookup or a smooth function over embeddings is what determines generalisation.
-
-    **Why it matters:** sharing statistical strength across similar words through learned embeddings—a central insight of Bengio and colleagues' 2003 neural language model paper—is a major reason neural language models escape the data-sparsity wall of $n$-grams.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **"A bigram model, because it has counted *purrs* many times"** forgets that a bigram table conditions on the *exact* preceding word. All counts of *purrs* sit in the *cat* row; the *kitten* row has zero counts for *purrs* and cannot borrow from *cat*.
+        - **"Neither, because a pair never seen in training always gets probability 0"** treats unsmoothed counting as a rule for every language model. Neural models generalise smoothly across nearby embeddings (and softmax exponentiates every score with $e^{z_i} > 0$, never outputting exact $0$), and even count-based models can avoid $0$ with smoothing—though smoothing alone still would not know that *kitten* favours *purrs* over *barks*.
+        - **"Both equally, because both use the chain rule of probability"** confuses the factorisation with how each factor is estimated. The chain rule splits any sentence into $P(x_t \mid x_{<t})$, but whether each factor comes from exact lookup or a smooth function over embeddings is what determines generalisation.
+    - title: 'Why it matters'
+      content: |-
+        Sharing statistical strength across similar words through learned embeddings—a central insight of Bengio and colleagues' 2003 neural language model paper—is a major reason neural language models escape the data-sparsity wall of $n$-grams.

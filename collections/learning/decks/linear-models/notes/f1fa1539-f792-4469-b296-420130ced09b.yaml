@@ -14,15 +14,19 @@ content:
     - **Unrestricted range:** weighted sums like $\mathbf{w} \cdot \mathbf{x} + b$ can land anywhere on the number line—negative, zero, or well above $1$—whereas every probability must sit between $0$ and $1$.
     - **Arbitrary sum:** raw scores across classes can add up to any number (including $0$ or a negative total), whereas probabilities over mutually exclusive classes must sum to exactly $1$.
     - **Order already carries meaning:** higher scores still indicate more likely classes, so the conversion step only needs to rescale them into valid probabilities without changing their ranking.
+  supplementary:
+    - title: 'Are these scores valid probabilities?'
+      content: |-
+        Take the scores $3.1$ for *cat*, $-0.4$ for *dog* and $0.2$ for *fish*.
 
-    **Putting it together** (for the scores *cat* $3.1$, *dog* $-0.4$, *fish* $0.2$):
-
-    | Property | Logits here | Probabilities require |
-    | --- | --- | --- |
-    | range | $-0.4$ is negative; $3.1$ exceeds $1$ | every value between $0$ and $1$ |
-    | total | $3.1 - 0.4 + 0.2 = 2.9$ | a total of exactly $1$ |
-    | order | *cat* highest, *dog* lowest | preserved by the conversion |
-
-    **Why it exists:** letting every layer compute unrestricted real numbers avoids awkward range constraints inside the model; converting once at the very end keeps the rest of the architecture simple.
-
-    **Where you'll meet it again:** an LLM's last layer outputs one logit for every token in its vocabulary. The name comes from the *logit* function of logistic regression, which another note in this deck shows is the log of the odds.
+        | Property | Logits here | Probabilities require |
+        | --- | --- | --- |
+        | range | $-0.4$ is negative; $3.1$ exceeds $1$ | every value between $0$ and $1$ |
+        | total | $3.1 - 0.4 + 0.2 = 2.9$ | a total of exactly $1$ |
+        | order | *cat* highest, *dog* lowest | preserved by the conversion |
+    - title: 'Why it exists'
+      content: |-
+        Letting every layer compute unrestricted real numbers avoids awkward range constraints inside the model; converting once at the very end keeps the rest of the architecture simple.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        An LLM's last layer outputs one logit for every token in its vocabulary. The name comes from the *logit* function of logistic regression, which another note in this deck shows is the log of the odds.

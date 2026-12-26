@@ -15,16 +15,20 @@ content:
     1. **Take queries from the decoder (the side doing the looking).** Each target position needs relevant context from the source sentence, so the decoder's vectors are projected into $Q$ ($n_{\text{target}} \times d_k$).
     2. **Take keys and values from the encoder (the side holding the source content).** Each source position supplies a key $\mathbf{k}_j$ so decoder queries can score its relevance, and a value $\mathbf{v}_j$ holding the source meaning to pass back—giving $K$ ($n_{\text{source}} \times d_k$) and $V$ ($n_{\text{source}} \times d_v$).
     3. **Check the resulting score matrix shape.** Multiplying $Q$ by $K^\top$ yields a rectangular score matrix with one row per target token and one column per source token:\
-       $(n_{\text{target}} \times d_k)(d_k \times n_{\text{source}}) = n_{\text{target}} \times n_{\text{source}}$
-
-    **Comparing self-attention and cross-attention:**
-
-    | | Self-attention | Cross-attention |
-    | --- | --- | --- |
-    | Queries from | the sequence itself | the decoder (translation so far) |
-    | Keys and values from | the same sequence | the encoder (source sentence) |
-    | Score matrix shape | $n \times n$ | $n_{\text{target}} \times n_{\text{source}}$ |
-
-    **Putting it together:** translating *Ich sehe den Hund* ($4$ source tokens) into *I see the dog* plus an end token ($5$ target tokens) builds a $5 \times 4$ score matrix—one row per word written, one column per word read—so row $4$ (*dog*) can put high weight on column $4$ (*Hund*).
-
-    **Why it matters:** the original 2017 transformer used both kinds: self-attention inside the encoder and decoder, and cross-attention connecting them. Decoder-only LLMs like GPT drop the encoder and cross-attention, keeping only causal self-attention.
+       $Q$ has shape $n_{\text{target}} \times d_k$.\
+       $K^\top$ has shape $d_k \times n_{\text{source}}$.\
+       The two $d_k$ dimensions match, so $QK^\top$ has shape $n_{\text{target}} \times n_{\text{source}}$.
+  supplementary:
+    - title: 'Self-attention and cross-attention compared'
+      content: |-
+        | | Self-attention | Cross-attention |
+        | --- | --- | --- |
+        | Queries from | the sequence itself | the decoder (translation so far) |
+        | Keys and values from | the same sequence | the encoder (source sentence) |
+        | Score matrix shape | $n \times n$ | $n_{\text{target}} \times n_{\text{source}}$ |
+    - title: 'From four source tokens to five targets'
+      content: |-
+        Translating *Ich sehe den Hund* ($4$ source tokens) into *I see the dog* plus an end token ($5$ target tokens) builds a $5 \times 4$ score matrix—one row per word written, one column per word read—so row $4$ (*dog*) can put high weight on column $4$ (*Hund*).
+    - title: 'Why it matters'
+      content: |-
+        The original 2017 transformer used both kinds: self-attention inside the encoder and decoder, and cross-attention connecting them. Decoder-only LLMs like GPT drop the encoder and cross-attention, keeping only causal self-attention.

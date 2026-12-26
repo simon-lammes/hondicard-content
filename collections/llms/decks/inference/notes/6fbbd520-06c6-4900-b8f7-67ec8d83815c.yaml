@@ -16,14 +16,18 @@ content:
     1. **Reading the prompt (*prefill*) runs all positions in parallel.** Because every prompt token is already fixed, one matrix–matrix forward pass processes all $n$ prompt tokens simultaneously, fills the KV cache with their keys and values, and predicts the first answer token.
     2. **Writing the answer (*decode*) is strictly sequential.** Autoregressive generation means token $2$ of the answer depends on whichever token was chosen for token $1$, so token $2$ cannot even start until token $1$ finishes—forcing one full pass per output token.
     3. **Sharing weight reads makes parallel passes vastly faster per token.** Fetching the model's weights from GPU memory is slow; prefill pays that transfer cost once across all prompt tokens, whereas decode pays it all over again for every single generated token.
+  supplementary:
+    - title: 'Counting passes for a prompt and reply'
+      content: |-
+        Take a $1{,}000$-token prompt and a $100$-token answer.
 
-    **Putting it together** (a $1{,}000$-token prompt and a $100$-token answer):
-
-    | Phase | Tokens | Passes through the model |
-    | --- | --- | --- |
-    | Reading the prompt (*prefill*) | $1{,}000$ | $1$ |
-    | Writing the answer (*decode*) | $100$ | $100$, one per token |
-
-    **Why it matters:** this split explains the familiar chat rhythm—a short pause before the first word appears, then words streaming out at a steady pace. The two phases hit different hardware bottlenecks, which another note of this deck works out in numbers.
-
-    **Where the analogy breaks:** a person slows down on hard words and speeds up on easy ones. A standard LLM runs the exact same computation on every decode pass, whether the next token is hard or trivial.
+        | Phase | Tokens | Passes through the model |
+        | --- | --- | --- |
+        | Reading the prompt (*prefill*) | $1{,}000$ | $1$ |
+        | Writing the answer (*decode*) | $100$ | $100$, one per token |
+    - title: 'Why it matters'
+      content: |-
+        This split explains the familiar chat rhythm—a short pause before the first word appears, then words streaming out at a steady pace. The two phases hit different hardware bottlenecks, which another note of this deck works out in numbers.
+    - title: 'Where the analogy breaks'
+      content: |-
+        A person slows down on hard words and speeds up on easy ones. A standard LLM runs the exact same computation on every decode pass, whether the next token is hard or trivial.

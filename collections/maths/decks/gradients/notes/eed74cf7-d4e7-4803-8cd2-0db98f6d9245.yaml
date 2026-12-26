@@ -16,7 +16,10 @@ content:
     1. **Count the scalar weight inputs in $W$.** A `(3, 4)` grid contains $3 \cdot 4 = 12$ separate numbers, each acting as one input to the scalar loss $L$.
     2. **Take one partial derivative per weight.** Each entry $W_{ij}$ gets its own partial derivative $\frac{\partial L}{\partial W_{ij}}$—how fast $L$ moves when you nudge $W_{ij}$ alone and hold the other $11$ weights fixed—giving $12$ numbers in total.
     3. **Store them in the matching grid layout.** Putting $\frac{\partial L}{\partial W_{ij}}$ into row $i$, column $j$ produces a table with the exact same dimensions as $W$: $3$ rows and $4$ columns, shape `(3, 4)`.
-
-    **Why it exists:** matching shapes make the gradient-descent update a clean entry-by-entry subtraction, $W \leftarrow W - \eta \frac{\partial L}{\partial W}$, where each weight is updated by the partial derivative sitting in the same slot. In PyTorch, `W.grad` always has the exact same shape as `W`.
-
-    **Where you'll meet it again:** because every parameter produces one matching gradient entry, training a 7-billion-parameter LLM computes $7$ billion partial derivatives on every step. Storing those gradients alongside the weights (plus optimiser states) is a major reason training requires far more GPU memory than running inference.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        Matching shapes make the gradient-descent update a clean entry-by-entry subtraction, $W \leftarrow W - \eta \frac{\partial L}{\partial W}$, where each weight is updated by the partial derivative sitting in the same slot. In PyTorch, `W.grad` always has the exact same shape as `W`.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Because every parameter produces one matching gradient entry, training a 7-billion-parameter LLM computes $7$ billion partial derivatives on every step. Storing those gradients alongside the weights (plus optimiser states) is a major reason training requires far more GPU memory than running inference.

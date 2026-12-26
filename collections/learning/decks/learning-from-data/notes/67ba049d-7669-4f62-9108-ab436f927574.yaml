@@ -14,19 +14,23 @@ content:
     - **Classic supervised training needs human labels.** For tasks like spam detection or image classification, people must tag each example with its answer, which is expensive and limits dataset size.
     - **Sliding a mask across text creates answers for free.** Show the model the tokens so far as the input, and treat the very next token (roughly a word or word-piece) as the right answer. Move one token forward and repeat: every position after the first becomes another training pair.
     - **This setup is called *self-supervised learning*.** The supervision (the right answers) is carved straight out of the raw data itself rather than added by hand.
+  supplementary:
+    - title: 'Training pairs from a single sentence'
+      content: |-
+        Use *the cat sat on the mat* with one word per token for simplicity.
 
-    **Putting it together** (using *the cat sat on the mat*, with one word per token for simplicity):
+        | Input | Right answer |
+        | --- | --- |
+        | *the* | *cat* |
+        | *the cat* | *sat* |
+        | *the cat sat* | *on* |
+        | *the cat sat on* | *the* |
+        | *the cat sat on the* | *mat* |
 
-    | Input | Right answer |
-    | --- | --- |
-    | *the* | *cat* |
-    | *the cat* | *sat* |
-    | *the cat sat* | *on* |
-    | *the cat sat on* | *the* |
-    | *the cat sat on the* | *mat* |
-
-    One six-word sentence produces five labelled training examples automatically.
-
-    **Why it matters:** human-labelled data is costly and scarce, whereas raw text exists at web scale. Built-in next-token answers are what make training on trillions of tokens possible.
-
-    **Where you'll meet it again:** the deck *Language modeling* turns this list of next-token questions into the cross-entropy training loss used by every LLM.
+        One six-word sentence produces five labelled training examples automatically.
+    - title: 'Why it matters'
+      content: |-
+        Human-labelled data is costly and scarce, whereas raw text exists at web scale. Built-in next-token answers are what make training on trillions of tokens possible.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The deck *Language modeling* turns this list of next-token questions into the cross-entropy training loss used by every LLM.

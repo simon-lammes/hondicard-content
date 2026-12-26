@@ -18,11 +18,16 @@ content:
     2. **Read the feature's strength with one dot product.** Given an activation vector $\mathbf{h}$ at some position and a unit feature direction $\mathbf{u}$, the scalar strength $s$ is:\
        $s = \mathbf{h} \cdot \mathbf{u}$
     3. **Adjust the feature by vector addition.** Because the residual stream is a sum of writes from attention heads and MLPs, adding a multiple $\alpha\mathbf{u}$ (for any scalar $\alpha$) shifts that feature's readout by $\alpha$ (since $(\mathbf{h} + \alpha\mathbf{u}) \cdot \mathbf{u} = \mathbf{h} \cdot \mathbf{u} + \alpha$, using $\mathbf{u} \cdot \mathbf{u} = 1$) while leaving every direction perpendicular to $\mathbf{u}$ unchanged.
-
-    **Putting it together:** with made-up 3-dimensional vectors, take unit direction $\mathbf{u} = (0.6, 0.8, 0)$ (norm $\sqrt{0.6^2 + 0.8^2 + 0^2} = 1$) and activation $\mathbf{h} = (2, 1, 5)$. Their dot product is $\mathbf{h} \cdot \mathbf{u} = 2(0.6) + 1(0.8) + 5(0) = 1.2 + 0.8 + 0 = 2.0$—the concept has strength $2.0$ even though it is spread across coordinates $1$ and $2$ rather than sitting on one neuron.
-
-    **Why it matters:** if concepts live along linear directions, linear tools—such as linear probes and sparse autoencoders—can locate them, and researchers can test whether the model actually uses a concept by adding or subtracting that direction during a forward pass.
-
-    **Watch out:** this is a working *hypothesis* with strong empirical support across many concepts, not a universal law—researchers have also found multidimensional or nonlinear representations (such as circular structures for cyclic concepts like days of the week) that do not reduce to a single 1D direction.
-
-    **Where it connects:** *Embeddings* showed an earlier instance of meaningful directions (*king − man + woman $\approx$ queen*), and *The transformer block* introduced the residual stream as a shared vector workspace that every sublayer reads and writes.
+  supplementary:
+    - title: 'Measuring a feature in three dimensions'
+      content: |-
+        With made-up 3-dimensional vectors, take unit direction $\mathbf{u} = (0.6, 0.8, 0)$ (norm $\sqrt{0.6^2 + 0.8^2 + 0^2} = 1$) and activation $\mathbf{h} = (2, 1, 5)$. Their dot product is $2(0.6) + 1(0.8) + 5(0)$. Adding the terms gives $\mathbf{h} \cdot \mathbf{u} = 1.2 + 0.8 + 0 = 2.0$—the concept has strength $2.0$ even though it is spread across coordinates $1$ and $2$ rather than sitting on one neuron.
+    - title: 'Why it matters'
+      content: |-
+        If concepts live along linear directions, linear tools—such as linear probes and sparse autoencoders—can locate them, and researchers can test whether the model actually uses a concept by adding or subtracting that direction during a forward pass.
+    - title: 'Watch out'
+      content: |-
+        This is a working *hypothesis* with strong empirical support across many concepts, not a universal law—researchers have also found multidimensional or nonlinear representations (such as circular structures for cyclic concepts like days of the week) that do not reduce to a single 1D direction.
+    - title: 'Where it connects'
+      content: |-
+        *Embeddings* showed an earlier instance of meaningful directions (*king − man + woman $\approx$ queen*), and *The transformer block* introduced the residual stream as a shared vector workspace that every sublayer reads and writes.
