@@ -49,17 +49,42 @@ note, and do not impose a word cap. Take the space needed so every logical step 
 and keep the layout easy to scan so a learner who understands most of it can skip straight to the
 part they missed.
 
-**Core principles:**
+**Choose the form that best teaches this answer.**
+
+- Keep `explanation` as a Markdown string for definitions, comparisons, a single observation or a
+  short explanation that reads best in one go. A numbered list alone is no reason to change it.
+- Use `type: derivation` when following a sequence of moves helps the learner reach the answer.
+  A calculation, a proof, a trace through code or a sequence of tensor shapes can all qualify.
+  If you have to invent intermediate results to fill the rows, keep the explanation in prose.
+
+**Writing a derivation**
+
+- Give each entry in `steps` a short `action`, its immediate `result` and the `reasoning` behind it.
+  The learner sees the actions and results together and can open any reason independently.
+  First read just the visible rows. Can you follow the calculation all the way to the answer?
+- Start the action with a verb. Show the resulting expression, value, shape or observation in
+  `result`. Leave enough space for fractions on a phone. Split a long chain at a useful intermediate
+  result. The app supplies the numbers and the control for opening each step.
+- Explain the specific choice or rule in `reasoning`. Define unfamiliar symbols when they first
+  appear. Someone who opens only this step should be able to understand it from the visible rows
+  and this explanation. Use the same Markdown, code and KaTeX conventions as elsewhere.
+- Use the optional `supplementary` list for material a learner can skip without losing the thread.
+  Each entry has a short, descriptive `title` and Markdown `content`. For quizzes, put **Why the
+  others are tempting** first and address every wrong option. For clozes, explain every gap in the
+  steps themselves. Omit the list when there’s nothing useful to add.
+- Keep the existing note type, prompt and answer separate from the explanation. The logarithm
+  example below shows the complete form.
+
+**Teaching principles for both forms**
 
 - **Take 1–3 steps back, right where the prerequisite is needed.** Never bury prerequisites in a
   callout at the bottom (do not use `> 🔙 Refresher`). Instead, place each needed definition or rule
   where the learner first relies on it:
   - **Inline in the step that uses it (the flexible default):** ideal when different prerequisites
     enter at different points in a chain (for example, a causal mechanism or multi-stage calculation).
-  - **Upfront under `**Starting point:**`:** ideal when the reasoning depends on 1–2 definitions or
-    facts before step 1 even begins (for example, refreshing what $\log_2 x$ and $\ln x$ mean before
-    deriving change of base). Someone 2–3 steps behind gets them in order; someone who already knows
-    them skips the whole **Starting point** block in one glance.
+  - **At the start of a Markdown explanation** when the reader needs one or two definitions before
+    the argument begins. Put them under **Starting point** so a reader who knows them can skip
+    straight to the argument.
 - **Explain the logic, not just a numeric check.** Never substitute plugging numbers into an
   unexplained formula for explaining *why* the answer holds. Every logical step must state both
   **the move** and **why it is valid or why we make it**, with no unexplained leaps.
@@ -70,7 +95,7 @@ part they missed.
     finished formula or mechanism works as a whole.
   - When the card itself asks to compute a specific case (such as $9^{1/2}$ or tensor shapes for
     concrete dimensions), walking through that case *is* the step-by-step chain.
-- **Make every explanation easy to scan:**
+- **Make Markdown explanations easy to scan:**
   - Start with **In plain words:**—one or two sentences giving the big-picture intuition or strategy
     (a roadmap, not an unexplained abstract conclusion).
   - In **Step by step:**, use a numbered list where each step begins with a short **bold action or
@@ -92,8 +117,8 @@ part they missed.
     explicit spoken reading only when genuinely unfamiliar symbols or notation appear (such as
     $\nabla L$, $\sum$, $\prod$, $D_{\mathrm{KL}}(p \,\|\, q)$, or $\sigma(z)$).
 - **Quizzes:** end the core explanation with **Why the others are tempting** (keep the same heading
-  even on multi-select quizzes with one wrong option), starting each bullet with the bolded wrong
-  option—the misconception that makes it look right and why it fails. Place it right *before* any
+  even on multi-select quizzes with one wrong option). Start each bullet with the bolded wrong
+  option and explain what makes it look right and why it fails. Place it right *before* any
   optional bottom context (**Watch out**, **Why it matters**, **Where you'll meet it again**,
   **Where it connects**).
 - **Multi-gap clozes:** when a cloze tests more than one gap, explicitly explain *every* gap and
@@ -118,8 +143,8 @@ Read every explanation back against four tests before considering it done:
    still explain *why* the answer is true? (Exception: for "Is X always true? → No" cards, a
    concrete counterexample *is* a valid proof of "No"—still pair it with structural intuition for
    *why* it fails.)
-4. **2-second skip test:** by scanning only the bold step lead-ins (and **Starting point** if
-   present), can a learner who already knows most of it jump straight to the step they missed?
+4. **2-second skip test:** can a learner spot the step they missed by scanning just the actions
+   and results of a derivation or the lead-ins of a Markdown explanation?
 
 ### The kinds of notes
 
@@ -199,39 +224,50 @@ Every deck uses all three stages, and its new cards come in that order:
   together. Keep Markdown tables outside numbered lists (e.g. after the list or under **Putting it
   together**) so they do not split list numbering.
 
-### A note in this repository's style
+### A worked derivation
 
 ```yaml
 type: flashcard
 content:
   front: How do you compute $\log_2 x$ if your calculator only has $\ln$?
   back: '$\log_2 x = \dfrac{\ln x}{\ln 2}$'
-  explanation: |-
-    **In plain words:** we want an exponent in base $2$, but the calculator only gives exponents in base $e$. The strategy is to rewrite $2$ as a power of $e$, turning the whole problem into base $e$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Call the exponent $y$'
+        result: '$2^y = x$'
+        reasoning: |-
+          $\log_2 x$ asks which power of $2$ gives $x$. Calling that power $y$ turns the question into an equation. This works for any $x > 0$.
+      - action: 'Write $2$ as a power of $e$'
+        result: '$(e^{\ln 2})^y = x$'
+        reasoning: |-
+          The $\ln$ key tells us which power of $e$ gives a number. For $2$, that power is $\ln 2$. So $e^{\ln 2}$ is just $2$ written in the calculator’s base.
+      - action: 'Multiply the exponents'
+        result: '$e^{y\,\cdot\,\ln 2} = x$'
+        reasoning: |-
+          Raising a power to another power multiplies the exponents. Here we multiply $\ln 2$ by $y$. We can write the two factors in either order.
 
-    **Starting point:**
+          $(a^m)^n = a^{m\,\cdot\,n}$
+      - action: 'Identify the exponent'
+        result: '$y \cdot \ln 2 = \ln x$'
+        reasoning: |-
+          The previous line says that raising $e$ to $y \cdot \ln 2$ gives $x$. Only one exponent does that, and by definition it’s $\ln x$.
+      - action: 'Divide both sides by $\ln 2$'
+        result: '$y = \dfrac{\ln x}{\ln 2}$'
+        reasoning: |-
+          Since $\ln 2$ is nonzero, we can divide by it to undo the multiplication. That leaves $y$ on its own, and we know from step 1 that $y = \log_2 x$.
+    supplementary:
+      - title: 'Bits and nats'
+        content: |-
+          **Bits** measure information using base $2$. A yes-or-no answer gives you one bit when both outcomes are equally likely.
 
-    - **$\log_2 x$** ("log base $2$ of $x$") is the power you raise $2$ to in order to get $x$. Calling that unknown power $y$ gives $2^y = x$.
-    - **$\ln x$** ("the natural log of $x$") asks the same question for the fixed base $e \approx 2.718$. Because $\ln 2$ is the power on $e$ that gives $2$, raising $e$ to $\ln 2$ gives $2$ back: $2 = e^{\ln 2}$ (just as $2^{\log_2 8} = 2^3 = 8$).
+          **Nats** measure the same information using base $e$. Many machine learning models use powers of $e$ to turn scores into probabilities. Natural logs undo those powers, which makes the math simpler.
 
-    **Step by step:**
+          $$
+          \text{bits} = \dfrac{\text{nats}}{\ln 2}
+          $$
 
-    1. **Substitute $2 = e^{\ln 2}$ into $2^y = x$.** Replacing $2$ puts the equation in base $e$, which the calculator understands:\
-       $(e^{\ln 2})^y = x$
-    2. **Combine the stacked exponents.** Raising a power to another power multiplies the exponents (just like $(10^2)^3 = 10^{2 \cdot 3}$):\
-       $e^{y \cdot \ln 2} = x$
-    3. **Read off the exponent as $\ln x$.** The line above says raising $e$ to $y \cdot \ln 2$ gives $x$. By definition, the power on $e$ that gives $x$ is $\ln x$, so those two exponents must be equal:\
-       $y \cdot \ln 2 = \ln x$
-    4. **Solve for $y$.** Divide both sides by $\ln 2$, and recall that $y = \log_2 x$:\
-       $\log_2 x = \dfrac{\ln x}{\ln 2}$
-
-    **Putting it together** ($x = 8$): $\ln 8 \approx 2.079$ and $\ln 2 \approx 0.693$, so $\dfrac{2.079}{0.693} = 3$—matching $2^3 = 8$. Nothing in these steps is special to base $2$; for any base $b$, $\log_b x = \dfrac{\ln x}{\ln b}$.
-
-    **Where you'll meet it again:** in information theory and LLMs, surprise, entropy, and cross-entropy are measured in either **bits** (using $\log_2$) or **nats** (using $\ln$), and both exist for good reasons:
-
-    - **Bits ($\log_2$) are built for intuition and binary choices.** One bit is the information in a single fair coin flip, or one yes/no question that halves the remaining possibilities. Identifying $1$ of $8$ equally likely options takes $\log_2 8 = 3$ yes/no questions—$3$ bits. That is why papers, compression, and human explanations often report entropy in bits.
-    - **Nats ($\ln$, base $e$) are built for calculus and training.** The derivative of $\ln x$ is simply $\frac{1}{x}$ (and the derivative of $e^x$ is $e^x$), whereas differentiating $\log_2 x$ drags along an extra $\frac{1}{\ln 2}$ factor everywhere. On top of that, softmax builds probabilities with $e^x$, which $\ln$ cancels cleanly without extra constants. That is why ML libraries like PyTorch compute cross-entropy loss in nats.
-    - **Switching between them is just one constant.** Our formula $\log_2 x = \frac{\ln x}{\ln 2}$ means converting nats to bits divides by $\ln 2 \approx 0.693$ (equivalently multiplies by $\frac{1}{\ln 2} \approx 1.44$, so $1\text{ nat} \approx 1.44\text{ bits}$). Because every loss scales by the exact same positive constant, training in nats and training in bits find the exact same model—only the unit changes.
+          The same change of base converts one nat to about $1.44$ bits. Only the unit changes.
 ```
 
 ### Workflow for agents
