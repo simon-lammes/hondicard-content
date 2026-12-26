@@ -24,13 +24,13 @@ content:
         result: '$C\approx 6ND$'
         reasoning: |-
           Multiplying by the number of token positions processed gives the total operation count $C$ in the gap. A token seen in two training passes counts twice.
-    supplementary:
-      - title: 'When the estimate is less reliable'
-        content: |-
-          The estimate focuses on dense weight matrices. Attention also compares positions with each other, which can add a substantial cost for long sequences. A model that runs only a few experts per token also needs a different count of active weights.
-      - title: 'A one-billion-parameter training run'
-        content: |-
-          With $N=10^9$ parameters and $D=2\cdot10^{10}$ tokens, the product is $ND=2\cdot10^{19}$. Multiplying by six gives $C\approx1.2\cdot10^{20}$ floating-point operations. Doubling either count alone doubles the estimate. *Scaling laws* asks which split between parameters and tokens gives the lowest loss for a fixed budget.
-      - title: 'Why the backward pass has two products'
-        content: |-
-          In *Backpropagation*, a layer computes $\mathbf{z}=W\mathbf{x}$ from weights $W$ and input $\mathbf{x}$. For loss $L$, one backward matrix product finds the weight gradient $\partial L/\partial W$ and another finds the input gradient $\partial L/\partial\mathbf{x}$. Both have about the same arithmetic cost as the forward product. *Inference and sampling* needs only the forward computation, roughly $2N$ operations per token.
+  supplementary:
+    - title: 'When the estimate is less reliable'
+      content: |-
+        The estimate focuses on dense weight matrices. Attention also compares positions with each other, which can add a substantial cost for long sequences. A model that runs only a few experts per token also needs a different count of active weights.
+    - title: 'A one-billion-parameter training run'
+      content: |-
+        With $N=10^9$ parameters and $D=2\cdot10^{10}$ tokens, the product is $ND=2\cdot10^{19}$. Multiplying by six gives $C\approx1.2\cdot10^{20}$ floating-point operations. Doubling either count alone doubles the estimate. *Scaling laws* asks which split between parameters and tokens gives the lowest loss for a fixed budget.
+    - title: 'Why the backward pass has two products'
+      content: |-
+        In *Backpropagation*, a layer computes $\mathbf{z}=W\mathbf{x}$ from weights $W$ and input $\mathbf{x}$. For loss $L$, one backward matrix product finds the weight gradient $\partial L/\partial W$ and another finds the input gradient $\partial L/\partial\mathbf{x}$. Both have about the same arithmetic cost as the forward product. *Inference and sampling* needs only the forward computation, roughly $2N$ operations per token.

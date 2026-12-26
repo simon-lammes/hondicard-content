@@ -23,24 +23,24 @@ content:
         result: '$\dfrac{e^{0.8}}{6.571}\approx 0.34$'
         reasoning: |-
           The five exponentials now sum to about $6.571$. The first is about $2.226$. In both calculations the intermediate values are rounded to three decimal places and the final probability to two.
-    supplementary:
-      - title: 'How the full distribution changes'
-        content: |-
-          In token order, the exponentials at $T=0.5$ are approximately $24.533$, $4.055$, $2.226$, $1.000$ and $0.247$. At $T=2$ they are approximately $2.226$, $1.419$, $1.221$, $1.000$ and $0.705$. Each probability column is rounded to two decimals from exact values.
+  supplementary:
+    - title: 'How the full distribution changes'
+      content: |-
+        In token order, the exponentials at $T=0.5$ are approximately $24.533$, $4.055$, $2.226$, $1.000$ and $0.247$. At $T=2$ they are approximately $2.226$, $1.419$, $1.221$, $1.000$ and $0.705$. Each probability column is rounded to two decimals from exact values.
 
-          | Token | Logit $z$ | $T = 0.5$ (uses $z / 0.5$) | $T = 1$ | $T = 2$ (uses $z / 2$) |
-          | --- | --- | --- | --- | --- |
-          | *mat* | $1.6$ | $0.77$ | $0.50$ | $0.34$ |
-          | *floor* | $0.7$ | $0.13$ | $0.20$ | $0.22$ |
-          | *sofa* | $0.4$ | $0.07$ | $0.15$ | $0.19$ |
-          | *roof* | $0$ | $0.03$ | $0.10$ | $0.15$ |
-          | *moon* | $-0.7$ | $0.01$ | $0.05$ | $0.11$ |
-      - title: 'Why temperature changes the odds but keeps the order'
-        content: |-
-          For logits $z_i$ and $z_j$ of tokens $i$ and $j$, the softmax probabilities $p_i$ and $p_j$ share a denominator. Dividing them cancels it.
+        | Token | Logit $z$ | $T = 0.5$ (uses $z / 0.5$) | $T = 1$ | $T = 2$ (uses $z / 2$) |
+        | --- | --- | --- | --- | --- |
+        | *mat* | $1.6$ | $0.77$ | $0.50$ | $0.34$ |
+        | *floor* | $0.7$ | $0.13$ | $0.20$ | $0.22$ |
+        | *sofa* | $0.4$ | $0.07$ | $0.15$ | $0.19$ |
+        | *roof* | $0$ | $0.03$ | $0.10$ | $0.15$ |
+        | *moon* | $-0.7$ | $0.01$ | $0.05$ | $0.11$ |
+    - title: 'Why temperature changes the odds but keeps the order'
+      content: |-
+        For logits $z_i$ and $z_j$ of tokens $i$ and $j$, the softmax probabilities $p_i$ and $p_j$ share a denominator. Dividing them cancels it.
 
-          $$
-          \frac{p_i}{p_j}=e^{(z_i-z_j)/T}.
-          $$
+        $$
+        \frac{p_i}{p_j}=e^{(z_i-z_j)/T}.
+        $$
 
-          The gap from *mat* to *moon* is $2.3$ at $T=1$, $4.6$ at $T=0.5$ and $1.15$ at $T=2$. Positive temperature preserves the ranking, so a greedy decoder with the same tie rule chooses the same token. Applying temperature before a top-p cutoff can change how many candidates survive, even though top-k would keep the same names.
+        The gap from *mat* to *moon* is $2.3$ at $T=1$, $4.6$ at $T=0.5$ and $1.15$ at $T=2$. Positive temperature preserves the ranking, so a greedy decoder with the same tie rule chooses the same token. Applying temperature before a top-p cutoff can change how many candidates survive, even though top-k would keep the same names.

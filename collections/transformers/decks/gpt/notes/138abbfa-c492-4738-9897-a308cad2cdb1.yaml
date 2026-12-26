@@ -50,21 +50,21 @@ content:
         result: '$38{,}597{,}376$ additional parameters'
         reasoning: |-
           The output weight created by `nn.Linear` now stays independent. It contributes a second full table. The output layer has no bias, so that one extra table accounts for the entire change.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **It stays the same, because the line only copied values into a matrix that was already counted** — Assignment makes both layers refer to the same `nn.Parameter`. Copying its current values with `.copy_()` into a separate parameter would leave two objects that could then change independently.
-          - **It doubles** — The two tables together double in size, but the transformer blocks and all other parameters keep their original counts.
-          - **It shrinks by 38,597,376** — The marked line creates the sharing. Deleting it leaves both tables in the model.
-      - title: 'Reading the model from embeddings to logits'
-        content: |-
-          - `self.tok_emb` and `self.pos_emb` — learned lookup tables of shapes `(50257, 768)` and `(1024, 768)`.
-          - `self.blocks` and `self.ln_f` — $12$ pre-norm transformer blocks followed by the final `LayerNorm(768)`. Each block and the final norm preserve `(batch, seq, 768)`.
-          - `self.head = nn.Linear(d, vocab, bias=False)` — stores its weight as `(d_out, d_in) = (50257, 768)` because `nn.Linear` computes $X W^\top$. That matches `self.tok_emb.weight` exactly, so tying requires no transpose.
-          - `forward(self, idx)` — receives token IDs `(batch, seq)`, builds `pos = torch.arange(seq, device=idx.device)` (`(seq,)`, on the same device as `idx`), broadcasts `tok_emb(idx) + pos_emb(pos)` to `(batch, seq, 768)`, runs the $12$ blocks and `ln_f`, and projects via `self.head(x)` to logits `(batch, seq, 50257)`.
-          - `sum(p.numel() for p in model.parameters())` — sums `p.numel()` (short for "number of elements") across every distinct parameter tensor registered on `model`.
-      - title: 'How tying affects gradients and totals'
-        content: |-
-          Both the input lookup and the output projection contribute to the same `.grad` during backpropagation. The parameter iterator counts the shared object once, even though the model uses it in both places.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It stays the same, because the line only copied values into a matrix that was already counted** — Assignment makes both layers refer to the same `nn.Parameter`. Copying its current values with `.copy_()` into a separate parameter would leave two objects that could then change independently.
+        - **It doubles** — The two tables together double in size, but the transformer blocks and all other parameters keep their original counts.
+        - **It shrinks by 38,597,376** — The marked line creates the sharing. Deleting it leaves both tables in the model.
+    - title: 'Reading the model from embeddings to logits'
+      content: |-
+        - `self.tok_emb` and `self.pos_emb` — learned lookup tables of shapes `(50257, 768)` and `(1024, 768)`.
+        - `self.blocks` and `self.ln_f` — $12$ pre-norm transformer blocks followed by the final `LayerNorm(768)`. Each block and the final norm preserve `(batch, seq, 768)`.
+        - `self.head = nn.Linear(d, vocab, bias=False)` — stores its weight as `(d_out, d_in) = (50257, 768)` because `nn.Linear` computes $X W^\top$. That matches `self.tok_emb.weight` exactly, so tying requires no transpose.
+        - `forward(self, idx)` — receives token IDs `(batch, seq)`, builds `pos = torch.arange(seq, device=idx.device)` (`(seq,)`, on the same device as `idx`), broadcasts `tok_emb(idx) + pos_emb(pos)` to `(batch, seq, 768)`, runs the $12$ blocks and `ln_f`, and projects via `self.head(x)` to logits `(batch, seq, 50257)`.
+        - `sum(p.numel() for p in model.parameters())` — sums `p.numel()` (short for "number of elements") across every distinct parameter tensor registered on `model`.
+    - title: 'How tying affects gradients and totals'
+      content: |-
+        Both the input lookup and the output projection contribute to the same `.grad` during backpropagation. The parameter iterator counts the shared object once, even though the model uses it in both places.
 
-          Untying just this matrix changes the count from $124{,}439{,}808$ to $163{,}037{,}184$, an increase of $38{,}597{,}376$. That is about $31\%$ more. The position table, blocks and layer norms stay the same size.
+        Untying just this matrix changes the count from $124{,}439{,}808$ to $163{,}037{,}184$, an increase of $38{,}597{,}376$. That is about $31\%$ more. The position table, blocks and layer norms stay the same size.

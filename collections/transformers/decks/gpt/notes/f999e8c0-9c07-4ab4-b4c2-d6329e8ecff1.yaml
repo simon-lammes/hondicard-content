@@ -31,20 +31,20 @@ content:
         result: 'Next-token probabilities'
         reasoning: |-
           Exponentiating and dividing by the total turns each score row into probabilities that sum to one. The final position's row predicts what comes after the entire input.
-    supplementary:
-      - title: 'One token through GPT-2 small'
-        content: |-
-          Follow *cat* at one position. The model width is $d_{\text{model}}=768$ and the vocabulary size is $\lvert V\rvert=50{,}257$. In each pre-norm block, attention and the MLP read normalised copies of the residual stream. Their additions can change its scale, which is why the model normalises the accumulated vector before scoring.
+  supplementary:
+    - title: 'One token through GPT-2 small'
+      content: |-
+        Follow *cat* at one position. The model width is $d_{\text{model}}=768$ and the vocabulary size is $\lvert V\rvert=50{,}257$. In each pre-norm block, attention and the MLP read normalised copies of the residual stream. Their additions can change its scale, which is why the model normalises the accumulated vector before scoring.
 
-          | Stage | What happens | Numbers at this position |
-          | --- | --- | --- |
-          | token ID | the tokenizer's integer for *cat* | $1$ |
-          | token embedding | the row for *cat* in the embedding table | $768$ |
-          | plus position | the position's vector is added | $768$ |
-          | $12$ blocks | causal attention and MLP add to the residual stream | $768$ |
-          | final layer norm | the vector is standardised | $768$ |
-          | unembedding | dot product with all $\lvert V \rvert = 50{,}257$ token vectors (logits) | $50{,}257$ |
-          | softmax | logits become probabilities that sum to $1$ | $50{,}257$ |
-      - title: 'From probabilities to the next token'
-        content: |-
-          The same stages can be traced in PyTorch by tracking tensor shapes and counting the weights used at each stage. In *Inference and sampling*, a decoding rule picks the next token from that final row of $50{,}257$ probabilities.
+        | Stage | What happens | Numbers at this position |
+        | --- | --- | --- |
+        | token ID | the tokenizer's integer for *cat* | $1$ |
+        | token embedding | the row for *cat* in the embedding table | $768$ |
+        | plus position | the position's vector is added | $768$ |
+        | $12$ blocks | causal attention and MLP add to the residual stream | $768$ |
+        | final layer norm | the vector is standardised | $768$ |
+        | unembedding | dot product with all $\lvert V \rvert = 50{,}257$ token vectors (logits) | $50{,}257$ |
+        | softmax | logits become probabilities that sum to $1$ | $50{,}257$ |
+    - title: 'From probabilities to the next token'
+      content: |-
+        The same stages can be traced in PyTorch by tracking tensor shapes and counting the weights used at each stage. In *Inference and sampling*, a decoding rule picks the next token from that final row of $50{,}257$ probabilities.

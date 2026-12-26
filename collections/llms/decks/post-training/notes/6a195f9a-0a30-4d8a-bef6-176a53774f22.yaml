@@ -23,20 +23,20 @@ content:
         result: 'A leads by $0.15$'
         reasoning: |-
           B started with a reward advantage of $0.60$, but its penalty was $0.75$ larger. That more than erased the advantage.
-    supplementary:
-      - title: 'Can a single penalty be negative?'
-        content: |-
-          Yes. A response that the tuned model makes less likely than the reference has a negative log-ratio. Averaging the log-ratio over responses from the tuned model gives the KL divergence of the reference from the tuned model, which is nonnegative.
-      - title: 'How much more likely are the replies?'
-        content: |-
-          The trained policy $p_\theta$ is often written $\pi_\theta$. The log-ratio is $\log p_\theta(y\mid x)-\log p_{\text{ref}}(y\mid x)$, using natural logs. It is zero when the probabilities match. A log-ratio of $k$ means the policy gives the reply $e^k$ times the reference probability.
+  supplementary:
+    - title: 'Can a single penalty be negative?'
+      content: |-
+        Yes. A response that the tuned model makes less likely than the reference has a negative log-ratio. Averaging the log-ratio over responses from the tuned model gives the KL divergence of the reference from the tuned model, which is nonnegative.
+    - title: 'How much more likely are the replies?'
+      content: |-
+        The trained policy $p_\theta$ is often written $\pi_\theta$. The log-ratio is $\log p_\theta(y\mid x)-\log p_{\text{ref}}(y\mid x)$, using natural logs. It is zero when the probabilities match. A log-ratio of $k$ means the policy gives the reply $e^k$ times the reference probability.
 
-          For A the factor is $e^{0.5}\approx1.65$. For B it is $e^8\approx2{,}981$, rounded to the nearest whole number.
+        For A the factor is $e^{0.5}\approx1.65$. For B it is $e^8\approx2{,}981$, rounded to the nearest whole number.
 
-          | Response | Reward | Log-ratio | Penalty ($0.1 \cdot \text{log-ratio}$) | Final score |
-          | --- | --- | --- | --- | --- |
-          | A | $2.0$ | $0.5$ | $0.05$ | $1.95$ |
-          | B | $2.6$ | $8.0$ | $0.80$ | $1.80$ |
-      - title: 'Why charge for drift?'
-        content: |-
-          The reward model learned from a limited set of answers. Far from those examples it may overrate odd or repetitive text. Charging for drift can reduce the incentive to exploit these errors, a behaviour called **reward hacking**. A large log-ratio by itself cannot tell us whether a reply is good or bad.
+        | Response | Reward | Log-ratio | Penalty ($0.1 \cdot \text{log-ratio}$) | Final score |
+        | --- | --- | --- | --- | --- |
+        | A | $2.0$ | $0.5$ | $0.05$ | $1.95$ |
+        | B | $2.6$ | $8.0$ | $0.80$ | $1.80$ |
+    - title: 'Why charge for drift?'
+      content: |-
+        The reward model learned from a limited set of answers. Far from those examples it may overrate odd or repetitive text. Charging for drift can reduce the incentive to exploit these errors, a behaviour called **reward hacking**. A large log-ratio by itself cannot tell us whether a reply is good or bad.

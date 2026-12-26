@@ -18,18 +18,18 @@ content:
         result: 'Pre-norm keeps a direct factor of 1'
         reasoning: |-
           The chain rule multiplies the sensitivities along a path. Successive plain additions give a path of ones through the stack, which can make early training easier. Gradients through the learned branches also contribute, so the total gradient can still change.
-    supplementary:
-      - title: 'The chain rule on each path'
-        content: |-
-          For a scalar residual update $y=x+g(x)$ the sum rule gives $dy/dx=1+g'(x)$. With vectors the direct term becomes the identity matrix $I$. Write $J$ for a Jacobian, the matrix of output derivatives with respect to the input coordinates.
+  supplementary:
+    - title: 'The chain rule on each path'
+      content: |-
+        For a scalar residual update $y=x+g(x)$ the sum rule gives $dy/dx=1+g'(x)$. With vectors the direct term becomes the identity matrix $I$. Write $J$ for a Jacobian, the matrix of output derivatives with respect to the input coordinates.
 
-          - **Pre-norm.** The branch $g$ contains layer norm and the sublayer $F$. The whole update has derivative $I+J_g$.
-          - **Post-norm.** Layer norm acts on the sum $\mathbf{x}+F(\mathbf{x})$. By the chain rule the derivative is $J_{\mathrm{LN}}(I+J_F)$, with the layer norm derivative evaluated at that sum. Even the shortcut passes through $J_{\mathrm{LN}}$.
-      - title: 'Compounding over 24 sublayers'
-        content: |-
-          Imagine a post-norm stack as deep as GPT-2 small, with $12$ blocks and $2$ sublayers each. If each normalisation reduced a gradient along the direct path by a factor of $0.9$, that path would retain $0.9^{24}\approx0.08$ (rounded), less than a tenth. A real layer norm can change direction as well as size. In pre-norm the direct path keeps a factor of $1$.
-      - title: 'Warm-up and the final layer norm'
-        content: |-
-          Researchers have found that pre-norm can keep gradient sizes more balanced across depth at initialisation. It can reduce sensitivity to learning-rate warm-up, the practice of starting with small updates and increasing them gradually. Many GPT-style models still use warm-up.
+        - **Pre-norm.** The branch $g$ contains layer norm and the sublayer $F$. The whole update has derivative $I+J_g$.
+        - **Post-norm.** Layer norm acts on the sum $\mathbf{x}+F(\mathbf{x})$. By the chain rule the derivative is $J_{\mathrm{LN}}(I+J_F)$, with the layer norm derivative evaluated at that sum. Even the shortcut passes through $J_{\mathrm{LN}}$.
+    - title: 'Compounding over 24 sublayers'
+      content: |-
+        Imagine a post-norm stack as deep as GPT-2 small, with $12$ blocks and $2$ sublayers each. If each normalisation reduced a gradient along the direct path by a factor of $0.9$, that path would retain $0.9^{24}\approx0.08$ (rounded), less than a tenth. A real layer norm can change direction as well as size. In pre-norm the direct path keeps a factor of $1$.
+    - title: 'Warm-up and the final layer norm'
+      content: |-
+        Researchers have found that pre-norm can keep gradient sizes more balanced across depth at initialisation. It can reduce sensitivity to learning-rate warm-up, the practice of starting with small updates and increasing them gradually. Many GPT-style models still use warm-up.
 
-          Inside a pre-norm stack the stream’s magnitude can grow with depth. GPT-2 uses one final layer norm before computing the logits.
+        Inside a pre-norm stack the stream’s magnitude can grow with depth. GPT-2 uses one final layer norm before computing the logits.

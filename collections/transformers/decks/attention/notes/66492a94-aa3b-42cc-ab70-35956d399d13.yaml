@@ -27,18 +27,18 @@ content:
         result: '$\mathbf{o}_1=1\cdot\mathbf{v}_1$'
         reasoning: |-
           The head's first output $\mathbf{o}_1$ uses only its own value vector $\mathbf{v}_1$. All other values get weight zero.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **A zero vector, since there is nothing earlier to look at** — The diagonal stays visible. The first query can look at its own position.
-          - **The average of all the value vectors** — An average across the entire sequence would require every position to be visible with an equal score. Here future tokens are hidden.
-          - **It depends on how well the first query matches the other keys** — The mask rules out all those other keys before normalisation.
-      - title: 'What changes when more tokens arrive?'
-        content: |-
-          Even if the first query and key give a negative score $s$, its exponential is positive. The masked row $(s,-\infty,\dots,-\infty)$ gives weights $(1,0,\dots,0)$. For $n$ values, the output is therefore
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A zero vector, since there is nothing earlier to look at** — The diagonal stays visible. The first query can look at its own position.
+        - **The average of all the value vectors** — An average across the entire sequence would require every position to be visible with an equal score. Here future tokens are hidden.
+        - **It depends on how well the first query matches the other keys** — The mask rules out all those other keys before normalisation.
+    - title: 'What changes when more tokens arrive?'
+      content: |-
+        Even if the first query and key give a negative score $s$, its exponential is positive. The masked row $(s,-\infty,\dots,-\infty)$ gives weights $(1,0,\dots,0)$. For $n$ values, the output is therefore
 
-          $$
-          \mathbf{o}_1=1\mathbf{v}_1+0\mathbf{v}_2+\dots+0\mathbf{v}_n.
-          $$
+        $$
+        \mathbf{o}_1=1\mathbf{v}_1+0\mathbf{v}_2+\dots+0\mathbf{v}_n.
+        $$
 
-          The same causal rule keeps any earlier position independent of later tokens. This lets a decoder store earlier keys and values in a *KV cache* and reuse them as it appends tokens without changing earlier positions.
+        The same causal rule keeps any earlier position independent of later tokens. This lets a decoder store earlier keys and values in a *KV cache* and reuse them as it appends tokens without changing earlier positions.

@@ -28,32 +28,32 @@ content:
         result: 'About 31% for GPT-2 small, 2% for the larger model'
         reasoning: |-
           For each model, divide the table count by the sum of the table and block counts. This estimate counts the table once and ignores smaller terms such as biases. The larger model's extra blocks and greater width make its table a much smaller share.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **The larger one, because its table holds more than three times as many numbers** — A larger table can still be a smaller fraction of a much larger model.
-          - **About the same in both, because both tables grow with $d_{\text{model}}$** — The table grows in proportion to width, but a block grows with width squared. The larger model also has more blocks.
-          - **Neither matters, the table is always under 1 %** — In the small model, the table alone holds nearly half as many numbers as all its blocks together.
-      - title: 'Both models side by side'
-        content: |-
-          Here $\lvert V\rvert$ is the vocabulary size, $d_{\text{model}}$ the width and $n_{\text{layers}}$ the number of blocks. Each column is rounded from exact counts under the approximation in the question.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The larger one, because its table holds more than three times as many numbers** — A larger table can still be a smaller fraction of a much larger model.
+        - **About the same in both, because both tables grow with $d_{\text{model}}$** — The table grows in proportion to width, but a block grows with width squared. The larger model also has more blocks.
+        - **Neither matters, the table is always under 1 %** — In the small model, the table alone holds nearly half as many numbers as all its blocks together.
+    - title: 'Both models side by side'
+      content: |-
+        Here $\lvert V\rvert$ is the vocabulary size, $d_{\text{model}}$ the width and $n_{\text{layers}}$ the number of blocks. Each column is rounded from exact counts under the approximation in the question.
 
-          | Component | Smaller model ($12$ blocks, $d_{\text{model}} = 768$) | Larger model ($32$ blocks, $d_{\text{model}} = 4{,}096$) |
-          | --- | --- | --- |
-          | Embedding table ($\lvert V \rvert \cdot d_{\text{model}}$) | $\approx 38.6$ million | $\approx 131.1$ million |
-          | Transformer blocks ($n_{\text{layers}} \cdot 12\, d_{\text{model}}^2$) | $\approx 84.9$ million | $\approx 6{,}442$ million |
-          | Table's share of total | $\approx 31\,\%$ | $\approx 2\,\%$ |
+        | Component | Smaller model ($12$ blocks, $d_{\text{model}} = 768$) | Larger model ($32$ blocks, $d_{\text{model}} = 4{,}096$) |
+        | --- | --- | --- |
+        | Embedding table ($\lvert V \rvert \cdot d_{\text{model}}$) | $\approx 38.6$ million | $\approx 131.1$ million |
+        | Transformer blocks ($n_{\text{layers}} \cdot 12\, d_{\text{model}}^2$) | $\approx 84.9$ million | $\approx 6{,}442$ million |
+        | Table's share of total | $\approx 31\,\%$ | $\approx 2\,\%$ |
 
-          The larger table holds about $3.4$ times as many numbers. Its stack of blocks is nearly $76$ times as large.
-      - title: 'Why depth and width both matter'
-        content: |-
-          Write $d=d_{\text{model}}$. Cancelling one factor of $d$ in the ratio of table parameters to block parameters gives
+        The larger table holds about $3.4$ times as many numbers. Its stack of blocks is nearly $76$ times as large.
+    - title: 'Why depth and width both matter'
+      content: |-
+        Write $d=d_{\text{model}}$. Cancelling one factor of $d$ in the ratio of table parameters to block parameters gives
 
-          $$
-          \frac{\lvert V\rvert d}{12n_{\text{layers}}d^2}
-          =\frac{\lvert V\rvert}{12n_{\text{layers}}d}.
-          $$
+        $$
+        \frac{\lvert V\rvert d}{12n_{\text{layers}}d^2}
+        =\frac{\lvert V\rvert}{12n_{\text{layers}}d}.
+        $$
 
-          The table’s share of the total uses the table *plus* the blocks in the denominator. Both measures shrink as width or depth grows at fixed vocabulary size. Some large models spend under $1\%$ on the token table. For a small model, vocabulary size can still be a major budget decision.
+        The table’s share of the total uses the table *plus* the blocks in the denominator. Both measures shrink as width or depth grows at fixed vocabulary size. Some large models spend under $1\%$ on the token table. For a small model, vocabulary size can still be a major budget decision.
 
-          *The transformer block* derives the estimate by counting roughly $4d^2$ attention weights and $8d^2$ weights in the feed-forward network (MLP).
+        *The transformer block* derives the estimate by counting roughly $4d^2$ attention weights and $8d^2$ weights in the feed-forward network (MLP).

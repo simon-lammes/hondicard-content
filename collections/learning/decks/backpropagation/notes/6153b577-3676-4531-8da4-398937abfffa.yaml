@@ -19,22 +19,22 @@ content:
         result: '$w_{1,\text{new}}=0.5+0.08=0.58$'
         reasoning: |-
           The gradient describes a rate, and the scaled change tells us how far to move. The updated value starts from the old weight $0.5$.
-    supplementary:
-      - title: 'Updating the whole network'
-        content: |-
-          Apply $-\eta$ times each partial derivative to its own parameter, using the same learning rate $\eta=0.01$ and slopes from the same forward pass.
+  supplementary:
+    - title: 'Updating the whole network'
+      content: |-
+        Apply $-\eta$ times each partial derivative to its own parameter, using the same learning rate $\eta=0.01$ and slopes from the same forward pass.
 
-          | Parameter | Old value | Gradient | Update ($-\eta \cdot \text{grad}$) | New value |
-          | --- | --- | --- | --- | --- |
-          | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
-          | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
-          | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
-      - title: 'Did the step help?'
-        content: |-
-          These gradients arise in a network with input $x=2$, target $y=2$, hidden score $z=w_1x+b_1$, activation $h=\mathrm{ReLU}(z)$, prediction $\hat y=w_2h$ and loss $L=(\hat y-y)^2$.
+        | Parameter | Old value | Gradient | Update ($-\eta \cdot \text{grad}$) | New value |
+        | --- | --- | --- | --- | --- |
+        | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
+        | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
+        | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
+    - title: 'Did the step help?'
+      content: |-
+        These gradients arise in a network with input $x=2$, target $y=2$, hidden score $z=w_1x+b_1$, activation $h=\mathrm{ReLU}(z)$, prediction $\hat y=w_2h$ and loss $L=(\hat y-y)^2$.
 
-          - **Before the update.** $z=0.5\cdot2-0.5=0.5$, so $h=0.5$, $\hat y=2\cdot0.5=1$ and $L=(1-2)^2=1$.
-          - **After updating all three parameters.** $z=0.58\cdot2-0.46=0.7$, so $h=0.7$, $\hat y=2.01\cdot0.7=1.407$ and $L=(1.407-2)^2\approx0.35$.
-      - title: 'How this scales to an LLM'
-        content: |-
-          Forward pass, backward pass, and parameter update together form one complete training step. Training an LLM repeats this exact cycle across billions of parameters, substituting an adaptive optimiser such as Adam for the plain update rule.
+        - **Before the update.** $z=0.5\cdot2-0.5=0.5$, so $h=0.5$, $\hat y=2\cdot0.5=1$ and $L=(1-2)^2=1$.
+        - **After updating all three parameters.** $z=0.58\cdot2-0.46=0.7$, so $h=0.7$, $\hat y=2.01\cdot0.7=1.407$ and $L=(1.407-2)^2\approx0.35$.
+    - title: 'How this scales to an LLM'
+      content: |-
+        Forward pass, backward pass, and parameter update together form one complete training step. Training an LLM repeats this exact cycle across billions of parameters, substituting an adaptive optimiser such as Adam for the plain update rule.

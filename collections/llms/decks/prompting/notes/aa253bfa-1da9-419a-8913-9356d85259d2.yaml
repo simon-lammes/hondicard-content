@@ -22,18 +22,18 @@ content:
         result: '$\displaystyle\prod_{t=1}^{m}p_\theta(y_t\mid c,y_{<t})$'
         reasoning: |-
           Read $\prod$ as “multiply over”. The product runs from the first token to the last and gives $p_\theta(y\mid c)$, the probability in the gap. If we also require generation to stop there, include the end token in the sequence being scored.
-    supplementary:
-      - title: 'Scoring “Paris” followed by a full stop'
-        content: |-
-          Suppose the prompt is *The capital of France is* and the answer has two tokens. Position $t$ counts from the start of the answer.
+  supplementary:
+    - title: 'Scoring “Paris” followed by a full stop'
+      content: |-
+        Suppose the prompt is *The capital of France is* and the answer has two tokens. Position $t$ counts from the start of the answer.
 
-          | $t$ | Conditioned on | Token | Probability |
-          | --- | --- | --- | --- |
-          | 1 | prompt | `Paris` | $0.9$ |
-          | 2 | prompt, `Paris` | `.` | $0.5$ |
-          | | | **answer** | $0.9 \cdot 0.5 = 0.45$ |
+        | $t$ | Conditioned on | Token | Probability |
+        | --- | --- | --- | --- |
+        | 1 | prompt | `Paris` | $0.9$ |
+        | 2 | prompt, `Paris` | `.` | $0.5$ |
+        | | | **answer** | $0.9 \cdot 0.5 = 0.45$ |
 
-          The first token has probability $0.9$ given the prompt. The second has probability $0.5$ given the prompt **and** `Paris`. These illustrative probabilities give the chance of that two-token continuation before any additional stopping requirement.
-      - title: 'What prompting changes and what decoding changes'
-        content: |-
-          Causal attention lets each new position use the prompt and the answer prefix within the context window. Choosing prompt $c$ changes the conditional probabilities assigned by the fixed parameters $\theta$. *Inference and sampling* describes how the decoder then selects tokens. Greedy decoding takes a maximum. Temperature reshapes the probabilities, and top-k or top-p can remove candidates before drawing.
+        The first token has probability $0.9$ given the prompt. The second has probability $0.5$ given the prompt **and** `Paris`. These illustrative probabilities give the chance of that two-token continuation before any additional stopping requirement.
+    - title: 'What prompting changes and what decoding changes'
+      content: |-
+        Causal attention lets each new position use the prompt and the answer prefix within the context window. Choosing prompt $c$ changes the conditional probabilities assigned by the fixed parameters $\theta$. *Inference and sampling* describes how the decoder then selects tokens. Greedy decoding takes a maximum. Temperature reshapes the probabilities, and top-k or top-p can remove candidates before drawing.

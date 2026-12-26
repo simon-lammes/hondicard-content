@@ -19,21 +19,21 @@ content:
         result: 'About $0.25\%$ gets through'
         reasoning: |-
           Backpropagation multiplies the arriving gradient by this local slope. Multiplying the surviving fraction by $100$ converts it to a percentage.
-    supplementary:
-      - title: 'Why the sigmoid flattens'
-        content: |-
-          Differentiating $\sigma(z)=1/(1+e^{-z})$ gives $e^{-z}/(1+e^{-z})^2$. You can factor this into $\sigma(z)(1-\sigma(z))$. Near either endpoint one factor is tiny. Even a noticeable change in the input then barely affects the output.
-      - title: 'How much survives at three scores'
-        content: |-
-          Each column is rounded from exact values. The slope $\sigma'(z)$ (“sigma prime of $z$”) is the fraction of the incoming gradient that passes through this activation.
+  supplementary:
+    - title: 'Why the sigmoid flattens'
+      content: |-
+        Differentiating $\sigma(z)=1/(1+e^{-z})$ gives $e^{-z}/(1+e^{-z})^2$. You can factor this into $\sigma(z)(1-\sigma(z))$. Near either endpoint one factor is tiny. Even a noticeable change in the input then barely affects the output.
+    - title: 'How much survives at three scores'
+      content: |-
+        Each column is rounded from exact values. The slope $\sigma'(z)$ (“sigma prime of $z$”) is the fraction of the incoming gradient that passes through this activation.
 
-          | $z$ | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ | Share of gradient passed |
-          | --- | --- | --- | --- |
-          | $0$ | $0.500$ | $0.25$ | $25\,\%$ |
-          | $2$ | $0.881$ | $0.105$ | $10.5\,\%$ |
-          | $6$ | $0.9975$ | $0.0025$ | $0.25\,\%$ |
-      - title: 'A small slope can hide a large error'
-        content: |-
-          A sigmoid is *saturated* when the curve is almost flat. The incoming gradient can still be large. At $z=6$ the sigmoid alone shrinks it roughly $400$-fold. For a hidden neuron, this can leave its incoming weights learning very slowly even if the prediction is poor.
+        | $z$ | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ | Share of gradient passed |
+        | --- | --- | --- | --- |
+        | $0$ | $0.500$ | $0.25$ | $25\,\%$ |
+        | $2$ | $0.881$ | $0.105$ | $10.5\,\%$ |
+        | $6$ | $0.9975$ | $0.0025$ | $0.25\,\%$ |
+    - title: 'A small slope can hide a large error'
+      content: |-
+        A sigmoid is *saturated* when the curve is almost flat. The incoming gradient can still be large. At $z=6$ the sigmoid alone shrinks it roughly $400$-fold. For a hidden neuron, this can leave its incoming weights learning very slowly even if the prediction is poor.
 
-          Large initial weights or unscaled inputs can push activations into those flat tails. Careful initialisation can help. ReLU has slope one everywhere on its positive side, so it avoids that particular problem there.
+        Large initial weights or unscaled inputs can push activations into those flat tails. Careful initialisation can help. ReLU has slope one everywhere on its positive side, so it avoids that particular problem there.

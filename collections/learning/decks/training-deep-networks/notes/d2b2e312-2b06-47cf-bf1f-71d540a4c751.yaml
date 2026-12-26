@@ -24,12 +24,12 @@ content:
         result: '$k=1/0.8=1.25$'
         reasoning: |-
           Dividing by the survival probability compensates for the values set to zero. This convention is called inverted dropout.
-    supplementary:
-      - title: 'Five activations by hand'
-        content: |-
-          With a $20\%$ dropout rate, take $(1,1,1,1,1)$, with sum $5$ at test time. Suppose the third activation drops out. Without rescaling, $(1,1,0,1,1)$ sums to $4$. With the multiplier $1.25$, the sum becomes $4\cdot1.25=5$.
+  supplementary:
+    - title: 'Five activations by hand'
+      content: |-
+        With a $20\%$ dropout rate, take $(1,1,1,1,1)$, with sum $5$ at test time. Suppose the third activation drops out. Without rescaling, $(1,1,0,1,1)$ sums to $4$. With the multiplier $1.25$, the sum becomes $4\cdot1.25=5$.
 
-          A particular mask might drop more or fewer entries. It’s the average over masks that matches the original value. A zero input stays zero either way.
-      - title: 'Why scale during training?'
-        content: |-
-          For dropout probability $0\leq p<1$, surviving values get multiplied by $1/(1-p)$. This *inverted dropout* convention leaves no extra rescaling to do at inference. In PyTorch, `model.train()` enables the random masking and rescaling in `nn.Dropout`. With `model.eval()`, the layer passes each value through unchanged.
+        A particular mask might drop more or fewer entries. It’s the average over masks that matches the original value. A zero input stays zero either way.
+    - title: 'Why scale during training?'
+      content: |-
+        For dropout probability $0\leq p<1$, surviving values get multiplied by $1/(1-p)$. This *inverted dropout* convention leaves no extra rescaling to do at inference. In PyTorch, `model.train()` enables the random masking and rescaling in `nn.Dropout`. With `model.eval()`, the layer passes each value through unchanged.

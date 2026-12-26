@@ -18,23 +18,23 @@ content:
         result: 'Twice the work for the MLPs'
         reasoning: |-
           The feed-forward network, or MLP, processes each token's vector independently. Each extra token adds one more application with the same cost, so total work grows in proportion to text length.
-    supplementary:
-      - title: 'What stays linear inside attention'
-        content: |-
-          For $n$ token rows in $X$, the learned projections $Q=XW_Q$, $K=XW_K$ and $V=XW_V$ form queries, keys and values independently per token. These and the output projection $W_O$ take twice the work at twice the length, like the MLP.
+  supplementary:
+    - title: 'What stays linear inside attention'
+      content: |-
+        For $n$ token rows in $X$, the learned projections $Q=XW_Q$, $K=XW_K$ and $V=XW_V$ form queries, keys and values independently per token. These and the output projection $W_O$ take twice the work at twice the length, like the MLP.
 
-          The pairwise part behaves differently. Forming $QK^\top$, applying row-wise softmax and multiplying the resulting weights by $V$ all use a grid of $n^2$ pairs per head. The grid grows by $(2n)^2/n^2=4$ when length doubles.
-      - title: 'One head at 8,192 tokens'
-        content: |-
-          Count score pairs for one head and MLP applications for one layer. The MLP is shared across positions.
+        The pairwise part behaves differently. Forming $QK^\top$, applying row-wise softmax and multiplying the resulting weights by $V$ all use a grid of $n^2$ pairs per head. The grid grows by $(2n)^2/n^2=4$ when length doubles.
+    - title: 'One head at 8,192 tokens'
+      content: |-
+        Count score pairs for one head and MLP applications for one layer. The MLP is shared across positions.
 
-          | Tokens $n$ | Attention score pairs $n^2$ | MLP token passes $n$ |
-          | --- | --- | --- |
-          | $1{,}000$ | $1{,}000{,}000$ | $1{,}000$ |
-          | $2{,}000$ | $4{,}000{,}000$ | $2{,}000$ |
-          | $8{,}192$ | $67{,}108{,}864$ | $8{,}192$ |
+        | Tokens $n$ | Attention score pairs $n^2$ | MLP token passes $n$ |
+        | --- | --- | --- |
+        | $1{,}000$ | $1{,}000{,}000$ | $1{,}000$ |
+        | $2{,}000$ | $4{,}000{,}000$ | $2{,}000$ |
+        | $8{,}192$ | $67{,}108{,}864$ | $8{,}192$ |
 
-          If stored in $4$-byte floats, a single $8{,}192 \times 8{,}192$ score matrix takes $67{,}108{,}864 \times 4$ bytes, or $268{,}435{,}456$ bytes. That is $256\text{ MiB}$ (about $268\text{ MB}$) for just *one* head in *one* layer.
-      - title: 'What FlashAttention saves'
-        content: |-
-          For short inputs, large per-token projections and MLPs can dominate the arithmetic. As the context gets longer the quadratic term can take over. *Making LLMs efficient* introduces FlashAttention, which computes the exact same mathematical output in tiles without ever storing the full $n \times n$ score matrix in GPU memory.
+        If stored in $4$-byte floats, a single $8{,}192 \times 8{,}192$ score matrix takes $67{,}108{,}864 \times 4$ bytes, or $268{,}435{,}456$ bytes. That is $256\text{ MiB}$ (about $268\text{ MB}$) for just *one* head in *one* layer.
+    - title: 'What FlashAttention saves'
+      content: |-
+        For short inputs, large per-token projections and MLPs can dominate the arithmetic. As the context gets longer the quadratic term can take over. *Making LLMs efficient* introduces FlashAttention, which computes the exact same mathematical output in tiles without ever storing the full $n \times n$ score matrix in GPU memory.

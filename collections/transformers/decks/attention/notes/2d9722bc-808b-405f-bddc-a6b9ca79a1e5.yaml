@@ -32,30 +32,30 @@ content:
         result: 'Often very small gradients'
         reasoning: |-
           A weight $a$ changes with its own score at rate $a(1-a)$. When almost every weight is near zero or one, this rate is tiny. It can be hard for training to change which position gets attention.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Nothing changes, because softmax ignores constants** — Adding a constant $c$ multiplies every exponential by $e^c$, which cancels. Dividing scores by the square root of the key width changes their gaps, like adjusting temperature.
-          - **The weights become nearly uniform, so every token averages all positions** — An excessively large divisor would flatten the weights by compressing scores toward zero. Omitting the divisor lets large gaps sharpen the distribution.
-          - **The code stops with an error, because the shapes no longer match** — Dividing by a single number leaves all dimensions unchanged. Omitting it affects values alone.
-      - title: 'Why each product has variance one'
-        content: |-
-          For independent entries $q_m$ and $k_m$ with zero means and unit variances, their product has mean zero. Its variance is therefore its second moment. Independence gives
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing changes, because softmax ignores constants** — Adding a constant $c$ multiplies every exponential by $e^c$, which cancels. Dividing scores by the square root of the key width changes their gaps, like adjusting temperature.
+        - **The weights become nearly uniform, so every token averages all positions** — An excessively large divisor would flatten the weights by compressing scores toward zero. Omitting the divisor lets large gaps sharpen the distribution.
+        - **The code stops with an error, because the shapes no longer match** — Dividing by a single number leaves all dimensions unchanged. Omitting it affects values alone.
+    - title: 'Why each product has variance one'
+      content: |-
+        For independent entries $q_m$ and $k_m$ with zero means and unit variances, their product has mean zero. Its variance is therefore its second moment. Independence gives
 
-          $$
-          \mathbb E[q_m^2 k_m^2]=\mathbb E[q_m^2]\mathbb E[k_m^2]=1.
-          $$
+        $$
+        \mathbb E[q_m^2 k_m^2]=\mathbb E[q_m^2]\mathbb E[k_m^2]=1.
+        $$
 
-          The dot product adds $256$ such independent terms in this approximation, giving variance $256$ and standard deviation $16$.
-      - title: 'A gap of sixteen compared with one'
-        content: |-
-          Take scores $(16,0)$ and compare with $(1,0)$ after scaling. Let $p$ be the first softmax weight. Each column is rounded from exact values.
+        The dot product adds $256$ such independent terms in this approximation, giving variance $256$ and standard deviation $16$.
+    - title: 'A gap of sixteen compared with one'
+      content: |-
+        Take scores $(16,0)$ and compare with $(1,0)$ after scaling. Let $p$ be the first softmax weight. Each column is rounded from exact values.
 
-          | Quantity | Without scaling | With scaling ($\div 16$) |
-          | --- | --- | --- |
-          | Typical score spread | $\sqrt{256} = 16$ | $16 / 16 = 1$ |
-          | Weight ratio for a one-spread gap | $e^{16} \approx 8{,}886{,}111$ | $e^{1} \approx 2.72$ |
-          | Two-score slope $p(1 - p)$ | $\approx 1.1 \times 10^{-7}$ | $\approx 0.20$ |
-          | In this example | nearly one-hot | smooth blends |
+        | Quantity | Without scaling | With scaling ($\div 16$) |
+        | --- | --- | --- |
+        | Typical score spread | $\sqrt{256} = 16$ | $16 / 16 = 1$ |
+        | Weight ratio for a one-spread gap | $e^{16} \approx 8{,}886{,}111$ | $e^{1} \approx 2.72$ |
+        | Two-score slope $p(1 - p)$ | $\approx 1.1 \times 10^{-7}$ | $\approx 0.20$ |
+        | In this example | nearly one-hot | smooth blends |
 
-          The unscaled top weight is about $0.9999999$, compared with $0.73$ after scaling. The slope with respect to the corresponding softmax input is more than a million times larger in the scaled example. The rate for another weight $p_j$ is $-p\,p_j$. When one entry dominates, these cross-derivatives also approach zero. By the chain rule, that weakens the signal reaching the query and key projections $W_Q$ and $W_K$.
+        The unscaled top weight is about $0.9999999$, compared with $0.73$ after scaling. The slope with respect to the corresponding softmax input is more than a million times larger in the scaled example. The rate for another weight $p_j$ is $-p\,p_j$. When one entry dominates, these cross-derivatives also approach zero. By the chain rule, that weakens the signal reaching the query and key projections $W_Q$ and $W_K$.

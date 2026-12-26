@@ -19,12 +19,12 @@ content:
         result: '$e^L=50{,}257$'
         reasoning: |-
           Perplexity counts the number of equally likely options that would give the same average loss. In this case the model actually guesses uniformly, so the count is exactly the vocabulary size.
-    supplementary:
-      - title: 'A baseline at the start of training'
-        content: |-
-          In this calculation each observed token is the target. Its contribution to cross-entropy is the negative log of its predicted probability. With uniform predictions this contribution is the same at every position.
+  supplementary:
+    - title: 'A baseline at the start of training'
+      content: |-
+        In this calculation each observed token is the target. Its contribution to cross-entropy is the negative log of its predicted probability. With uniform predictions this contribution is the same at every position.
 
-          When initial logits are close together, softmax assigns nearly equal probabilities. For a vocabulary of size $\lvert V\rvert=50{,}257$ the natural log gives a baseline loss $\log\lvert V\rvert\approx10.82$ nats (rounded). As predictions improve, perplexity can fall from around $50{,}000$ to tens or even single digits. This effective number of choices is sometimes called the *effective branching factor*.
-      - title: 'Can perplexity exceed the vocabulary size?'
-        content: |-
-          A distribution over $\lvert V\rvert$ tokens has entropy at most $\log\lvert V\rvert$ nats. Test perplexity uses the probabilities of the tokens that actually occurred. Those can be much smaller than the uniform probability. On a one-token test, a confidently wrong model that puts $p = 10^{-6}$ on the true token pays loss $-\log(10^{-6}) \approx 13.82$ nats (rounded) and has perplexity $1{,}000{,}000$—far worse than uniform guessing.
+        When initial logits are close together, softmax assigns nearly equal probabilities. For a vocabulary of size $\lvert V\rvert=50{,}257$ the natural log gives a baseline loss $\log\lvert V\rvert\approx10.82$ nats (rounded). As predictions improve, perplexity can fall from around $50{,}000$ to tens or even single digits. This effective number of choices is sometimes called the *effective branching factor*.
+    - title: 'Can perplexity exceed the vocabulary size?'
+      content: |-
+        A distribution over $\lvert V\rvert$ tokens has entropy at most $\log\lvert V\rvert$ nats. Test perplexity uses the probabilities of the tokens that actually occurred. Those can be much smaller than the uniform probability. On a one-token test, a confidently wrong model that puts $p = 10^{-6}$ on the true token pays loss $-\log(10^{-6}) \approx 13.82$ nats (rounded) and has perplexity $1{,}000{,}000$—far worse than uniform guessing.

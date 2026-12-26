@@ -19,32 +19,32 @@ content:
         result: 'Unused rows get zero from the lookup'
         reasoning: |-
           There is no path from those rows to the loss through these inputs. Only the rows used in the batch can receive a nonzero gradient this way. Even for a used row, contributions can cancel.
-    supplementary:
-      - title: 'All five rows for a batch of three IDs'
-        content: |-
-          The IDs are `[2, 0, 2]`, with positions counted from zero. The table shows contributions from the input lookup alone.
+  supplementary:
+    - title: 'All five rows for a batch of three IDs'
+      content: |-
+        The IDs are `[2, 0, 2]`, with positions counted from zero. The table shows contributions from the input lookup alone.
 
-          | Row (token ID) | Times looked up | Gradient in this step |
-          | --- | --- | --- |
-          | $0$ | Once (position $1$) | Gradient from $1$ position |
-          | $1$ | Never | $0$ |
-          | $2$ | Twice (positions $0$ and $2$) | Sum of the gradients from both positions |
-          | $3$ | Never | $0$ |
-          | $4$ | Never | $0$ |
+        | Row (token ID) | Times looked up | Gradient in this step |
+        | --- | --- | --- |
+        | $0$ | Once (position $1$) | Gradient from $1$ position |
+        | $1$ | Never | $0$ |
+        | $2$ | Twice (positions $0$ and $2$) | Sum of the gradients from both positions |
+        | $3$ | Never | $0$ |
+        | $4$ | Never | $0$ |
 
-          Common tokens have many chances to learn. Rare tokens get fewer contributions through this path and can end up with poorly trained rows.
-      - title: 'The chain rule for a repeated ID'
-        content: |-
-          At position $t$, let $x_{t,i}$ be $1$ if the token is $i$ and $0$ otherwise. These indicators form a one-hot vector. The embedding is $\mathbf{e}_t=\sum_i x_{t,i}E_{i,:}$, where $E_{i,:}$ is row $i$ of the table. The coefficient $x_{t,i}$ is the local derivative for each coordinate of that row.
+        Common tokens have many chances to learn. Rare tokens get fewer contributions through this path and can end up with poorly trained rows.
+    - title: 'The chain rule for a repeated ID'
+      content: |-
+        At position $t$, let $x_{t,i}$ be $1$ if the token is $i$ and $0$ otherwise. These indicators form a one-hot vector. The embedding is $\mathbf{e}_t=\sum_i x_{t,i}E_{i,:}$, where $E_{i,:}$ is row $i$ of the table. The coefficient $x_{t,i}$ is the local derivative for each coordinate of that row.
 
-          For loss $L$, sum the incoming gradients over positions.
+        For loss $L$, sum the incoming gradients over positions.
 
-          $$
-          \frac{\partial L}{\partial E_{i,:}}
-          =\sum_t x_{t,i}\frac{\partial L}{\partial\mathbf{e}_t}.
-          $$
+        $$
+        \frac{\partial L}{\partial E_{i,:}}
+        =\sum_t x_{t,i}\frac{\partial L}{\partial\mathbf{e}_t}.
+        $$
 
-          Changing an unused row cannot alter any of these lookups. Its derivative through the lookup is therefore zero.
-      - title: 'When the output shares the table'
-        content: |-
-          With **weight tying**, the same rows also score possible next tokens. Every candidate can affect the output probabilities, so the output layer can send gradients to rows that were never looked up in this batch.
+        Changing an unused row cannot alter any of these lookups. Its derivative through the lookup is therefore zero.
+    - title: 'When the output shares the table'
+      content: |-
+        With **weight tying**, the same rows also score possible next tokens. Every candidate can affect the output probabilities, so the output layer can send gradients to rows that were never looked up in this batch.

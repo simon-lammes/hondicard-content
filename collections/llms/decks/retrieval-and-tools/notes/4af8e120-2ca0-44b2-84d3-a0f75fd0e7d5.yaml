@@ -44,23 +44,23 @@ content:
         result: '`top` is `[0 1]` with shape `(2,)`'
         reasoning: |-
           The slice `[:2]` takes the two highest-ranked row indices. The print statement displays the entire score vector followed by these two indices.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`(3, 2)` and `(2,)`; it prints the three rows scaled by `q`, then `[0 1]`** — Scaling each coordinate separately would preserve both axes. The `@` operation sums over the coordinate axis.
-          - **`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`** — That order would come from taking the smallest scores first. The minus sign reverses it.
-          - **`(2,)` and `(2,)`; the product runs over the chunks** — The query has two features. They match the two columns, so the three rows survive the product.
-      - title: 'Why a single matrix product gives cosine scores'
-        content: |-
-          For vectors $\mathbf{a}$ and $\mathbf{b}$, divide their dot product by both lengths to get the cosine similarity. Here the first row and query each have length $\sqrt{0.6^2+0.8^2}=1$, and the other rows are unit vectors too. Dividing by $1\cdot1$ leaves the dot product unchanged.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(3, 2)` and `(2,)`; it prints the three rows scaled by `q`, then `[0 1]`** — Scaling each coordinate separately would preserve both axes. The `@` operation sums over the coordinate axis.
+        - **`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`** — That order would come from taking the smallest scores first. The minus sign reverses it.
+        - **`(2,)` and `(2,)`; the product runs over the chunks** — The query has two features. They match the two columns, so the three rows survive the product.
+    - title: 'Why a single matrix product gives cosine scores'
+      content: |-
+        For vectors $\mathbf{a}$ and $\mathbf{b}$, divide their dot product by both lengths to get the cosine similarity. Here the first row and query each have length $\sqrt{0.6^2+0.8^2}=1$, and the other rows are unit vectors too. Dividing by $1\cdot1$ leaves the dot product unchanged.
 
-          | Row | Dot product with the query |
-          | --- | --- |
-          | `0` | $0.48+0.48=0.96$ |
-          | `1` | $0.8+0=0.8$ |
-          | `2` | $0+0.6=0.6$ |
+        | Row | Dot product with the query |
+        | --- | --- |
+        | `0` | $0.48+0.48=0.96$ |
+        | `1` | $0.8+0=0.8$ |
+        | `2` | $0+0.6=0.6$ |
 
-          Elementwise `chunks * q` would broadcast the query across rows and keep both columns. The `@` operation also sums across those columns. With negated scores `[-0.96, -0.8, -0.6]`, ascending order now places the best match first.
-      - title: 'Scaling up to a million chunks'
-        content: |-
-          The same matrix–vector product from *Matrices* performs exact search over a larger collection. With a million unit-normalised vectors of width $768$, `chunks` has shape `(1000000, 768)`, `q` has shape `(768,)` and `chunks @ q` returns `(1000000,)`. Each score is still one dot product.
+        Elementwise `chunks * q` would broadcast the query across rows and keep both columns. The `@` operation also sums across those columns. With negated scores `[-0.96, -0.8, -0.6]`, ascending order now places the best match first.
+    - title: 'Scaling up to a million chunks'
+      content: |-
+        The same matrix–vector product from *Matrices* performs exact search over a larger collection. With a million unit-normalised vectors of width $768$, `chunks` has shape `(1000000, 768)`, `q` has shape `(768,)` and `chunks @ q` returns `(1000000,)`. Each score is still one dot product.

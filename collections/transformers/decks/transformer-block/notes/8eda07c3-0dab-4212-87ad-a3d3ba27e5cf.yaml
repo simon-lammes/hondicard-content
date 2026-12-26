@@ -19,23 +19,23 @@ content:
         result: '$4\cdot590{,}592=2{,}362{,}368$'
         reasoning: |-
           Queries, keys, values and the output each have their own projection. Splitting the projected coordinates into heads only rearranges these numbers.
-    supplementary:
-      - title: 'Packing three projections together'
-        content: |-
-          GPT-2 small computes queries, keys and values together in one $768\times2{,}304$ projection for speed. The output projection stays separate.
+  supplementary:
+    - title: 'Packing three projections together'
+      content: |-
+        GPT-2 small computes queries, keys and values together in one $768\times2{,}304$ projection for speed. The output projection stays separate.
 
-          | Part | Weights | Biases | Parameters |
-          | --- | --- | --- | --- |
-          | $W_Q$, $W_K$, $W_V$ combined | $768 \cdot 2{,}304 = 1{,}769{,}472$ | $2{,}304$ | $1{,}771{,}776$ |
-          | $W_O$ | $768 \cdot 768 = 589{,}824$ | $768$ | $590{,}592$ |
-          | **total** | **$2{,}359{,}296$** | **$3{,}072$** | **$2{,}362{,}368$** |
-      - title: 'Where the head count goes'
-        content: |-
-          Each query matrix can be viewed as $12$ groups of $64$ columns. The product $12\cdot768\cdot64=768^2$ counts exactly the same weights. The same holds for keys and values. With fixed total width $d_{\text{model}}$, four full projections and their biases give $4d_{\text{model}}^2+4d_{\text{model}}$ parameters.
+        | Part | Weights | Biases | Parameters |
+        | --- | --- | --- | --- |
+        | $W_Q$, $W_K$, $W_V$ combined | $768 \cdot 2{,}304 = 1{,}769{,}472$ | $2{,}304$ | $1{,}771{,}776$ |
+        | $W_O$ | $768 \cdot 768 = 589{,}824$ | $768$ | $590{,}592$ |
+        | **total** | **$2{,}359{,}296$** | **$3{,}072$** | **$2{,}362{,}368$** |
+    - title: 'Where the head count goes'
+      content: |-
+        Each query matrix can be viewed as $12$ groups of $64$ columns. The product $12\cdot768\cdot64=768^2$ counts exactly the same weights. The same holds for keys and values. With fixed total width $d_{\text{model}}$, four full projections and their biases give $4d_{\text{model}}^2+4d_{\text{model}}$ parameters.
 
-          Scaled dot products, causal masking, softmax and the weighted sum of values use no learned numbers of their own.
+        Scaled dot products, causal masking, softmax and the weighted sum of values use no learned numbers of their own.
 
-          Many newer LLMs drop biases from these linear layers (leaving a clean $4 d_{\text{model}}^2$), and variants such as grouped-query attention shrink $W_K$ and $W_V$—covered later in *Making LLMs efficient*.
-      - title: 'Attention versus the MLP'
-        content: |-
-          The entire attention sublayer matches the first MLP layer alone, $768\cdot3{,}072+3{,}072$, or $2{,}362{,}368$ parameters. The full MLP has $4{,}722{,}432$, nearly twice as many. Counting just weights gives $4d_{\text{model}}^2$ for attention and $8d_{\text{model}}^2$ for the MLP, a one-third to two-thirds split.
+        Many newer LLMs drop biases from these linear layers (leaving a clean $4 d_{\text{model}}^2$), and variants such as grouped-query attention shrink $W_K$ and $W_V$—covered later in *Making LLMs efficient*.
+    - title: 'Attention versus the MLP'
+      content: |-
+        The entire attention sublayer matches the first MLP layer alone, $768\cdot3{,}072+3{,}072$, or $2{,}362{,}368$ parameters. The full MLP has $4{,}722{,}432$, nearly twice as many. Counting just weights gives $4d_{\text{model}}^2$ for attention and $8d_{\text{model}}^2$ for the MLP, a one-third to two-thirds split.

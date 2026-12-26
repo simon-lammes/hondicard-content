@@ -27,23 +27,23 @@ content:
         result: '$0.99^{50}\approx0.61$'
         reasoning: |-
           Over the same distance, about 61% now survives on that path. An LSTM gives the model a way to learn such a path, though it still has to learn when to use it.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Clip the gradient to a maximum length** — Clipping limits large gradients. A gradient already near zero stays near zero.
-          - **Raise the learning rate tenfold** — Multiplying the learning rate by $10$ only takes the distant contribution from roughly $8.9\times10^{-16}$ to $8.9\times10^{-15}$ in this example. Nearby updates also grow tenfold and can destabilise training.
-          - **Double the hidden size** — More coordinates give the model room to store information, but they do not guarantee a path that carries the learning signal back.
-      - title: 'The direct route through the cell'
-        content: |-
-          For one LSTM memory coordinate at time $t$, the forget gate $f_t$ scales the old cell $c_{t-1}$ and the input gate $i_t$ scales the candidate $\tilde c_t$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Clip the gradient to a maximum length** — Clipping limits large gradients. A gradient already near zero stays near zero.
+        - **Raise the learning rate tenfold** — Multiplying the learning rate by $10$ only takes the distant contribution from roughly $8.9\times10^{-16}$ to $8.9\times10^{-15}$ in this example. Nearby updates also grow tenfold and can destabilise training.
+        - **Double the hidden size** — More coordinates give the model room to store information, but they do not guarantee a path that carries the learning signal back.
+    - title: 'The direct route through the cell'
+      content: |-
+        For one LSTM memory coordinate at time $t$, the forget gate $f_t$ scales the old cell $c_{t-1}$ and the input gate $i_t$ scales the candidate $\tilde c_t$.
 
-          $$
-          c_t=f_t c_{t-1}+i_t\tilde c_t
-          $$
+        $$
+        c_t=f_t c_{t-1}+i_t\tilde c_t
+        $$
 
-          Holding gates and candidate fixed along the direct connection leaves derivative $f_t$. A plain RNN instead passes the signal through the recurrent matrix $W_h$ and the slope of $\tanh$ at each step. These illustrative factors show how the difference compounds. Start at $1$ and round the surviving fractions.
+        Holding gates and candidate fixed along the direct connection leaves derivative $f_t$. A plain RNN instead passes the signal through the recurrent matrix $W_h$ and the slope of $\tanh$ at each step. These illustrative factors show how the difference compounds. Start at $1$ and round the surviving fractions.
 
-          | Per-step factor | Surviving fraction after $50$ steps |
-          | --- | --- |
-          | $0.5$ (plain RNN step) | $\approx 8.9 \times 10^{-16}$ |
-          | $0.99$ (LSTM forget gate) | $\approx 0.61$ |
+        | Per-step factor | Surviving fraction after $50$ steps |
+        | --- | --- |
+        | $0.5$ (plain RNN step) | $\approx 8.9 \times 10^{-16}$ |
+        | $0.99$ (LSTM forget gate) | $\approx 0.61$ |

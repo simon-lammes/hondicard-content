@@ -22,27 +22,27 @@ content:
         result: '$\dfrac{n_{\text{heads}}}{n_{\text{kv}}}$'
         reasoning: |-
           The vector widths, number of tokens, layer count and storage precision stay the same. Those factors cancel, leaving the number of query heads that share each key–value head.
-    supplementary:
-      - title: 'From 32 heads to 8 groups'
-        content: |-
-          With $32$ query heads and $8$ key–value heads, each group has $4$ queries. The cache takes a quarter of its previous space. Sharing one key–value head across every query is the limiting case, called multi-query attention.
+  supplementary:
+    - title: 'From 32 heads to 8 groups'
+      content: |-
+        With $32$ query heads and $8$ key–value heads, each group has $4$ queries. The cache takes a quarter of its previous space. Sharing one key–value head across every query is the limiting case, called multi-query attention.
 
-          | Attention | Key–value heads | Queries per group | Fraction of standard cache |
-          | --- | --- | --- | --- |
-          | Standard multi-head (MHA) | $32$ | $1$ | $1$ |
-          | Grouped-query (GQA) | $8$ | $4$ | $1/4$ |
-          | Multi-query (MQA) | $1$ | $32$ | $1/32$ |
+        | Attention | Key–value heads | Queries per group | Fraction of standard cache |
+        | --- | --- | --- | --- |
+        | Standard multi-head (MHA) | $32$ | $1$ | $1$ |
+        | Grouped-query (GQA) | $8$ | $4$ | $1/4$ |
+        | Multi-query (MQA) | $1$ | $32$ | $1/32$ |
 
-          Sharing a single pair can hurt quality or make training less stable. GQA offers a middle ground. Distinct queries can still look for different relationships such as grammatical structure or which noun a pronoun refers to.
-      - title: 'The full cache in bytes'
-        content: |-
-          In *Inference and sampling*, each head has width $d_k=d_{\text{model}}/n_{\text{heads}}$, where $d_{\text{model}}$ is the model width. For $n$ tokens in one sequence, $n_{\text{layers}}$ layers and $b$ bytes per number, the standard cache takes
+        Sharing a single pair can hurt quality or make training less stable. GQA offers a middle ground. Distinct queries can still look for different relationships such as grammatical structure or which noun a pronoun refers to.
+    - title: 'The full cache in bytes'
+      content: |-
+        In *Inference and sampling*, each head has width $d_k=d_{\text{model}}/n_{\text{heads}}$, where $d_{\text{model}}$ is the model width. For $n$ tokens in one sequence, $n_{\text{layers}}$ layers and $b$ bytes per number, the standard cache takes
 
-          $$
-          2n_{\text{layers}}\,n\,d_{\text{model}}\,b
-          $$
+        $$
+        2n_{\text{layers}}\,n\,d_{\text{model}}\,b
+        $$
 
-          bytes. Multiply this by $n_{\text{kv}}/n_{\text{heads}}$ for grouped-query attention.
-      - title: 'What gets faster and what stays the same?'
-        content: |-
-          The projections $W_K$ and $W_V$ that produce keys and values get smaller. Every query head still scores the entire visible history. The benefit in decoding comes from fetching fewer cached bytes for those scores and weighted sums. That can leave room for longer contexts or more users per batch.
+        bytes. Multiply this by $n_{\text{kv}}/n_{\text{heads}}$ for grouped-query attention.
+    - title: 'What gets faster and what stays the same?'
+      content: |-
+        The projections $W_K$ and $W_V$ that produce keys and values get smaller. Every query head still scores the entire visible history. The benefit in decoding comes from fetching fewer cached bytes for those scores and weighted sums. That can leave room for longer contexts or more users per batch.

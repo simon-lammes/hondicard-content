@@ -56,27 +56,27 @@ content:
         result: '`out` has shape `(10, 64)`'
         reasoning: |-
           The `(10, 10)` weights mix the ten rows of `V`. Each query gets one weighted sum of 64-number vectors, preserving the value width.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Every column of `weights` adds up to 1** — Each query has its own distribution over keys. In exact arithmetic with finite visible scores, column 0 gets weight 1 from row 0 and positive contributions from rows 1 through 9. Its sum exceeds 1.
-          - **Leaving out `- scores.max(...)` would change the weights mathematically** — Subtracting a constant from all scores in a row scales every exponential by the same factor, which cancels on division. In floating-point arithmetic the subtraction helps avoid overflow.
-      - title: 'Reading the NumPy operations'
-        content: |-
-          - `Q = X @ W_q` (and likewise `K`, `V`) — `(10, 768) @ (768, 64)` produces `(10, 64)`—one $64$-number vector per token.
-          - `scores = Q @ K.T / np.sqrt(Q.shape[-1])` — `(10, 64) @ (64, 10)` computes the `(10, 10)` pairwise scores (`K.T` is $K^\top$), scaled by $\sqrt{64} = 8$.
-          - `future = np.triu(..., k=1)` and `np.where(future, -np.inf, scores)` — flags every entry strictly above the main diagonal ($j > i$) as `True` and sets its score to $-\infty$.
-          - `weights = np.exp(scores - scores.max(axis=-1, keepdims=True))` then `/ weights.sum(axis=-1, keepdims=True)` — numerically stable row-wise softmax along the last axis (`axis=-1`), so every *row* sums to $1$.
-          - `return weights @ V` — `(10, 10) @ (10, 64)` returns **`(10, 64)`**.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Every column of `weights` adds up to 1** — Each query has its own distribution over keys. In exact arithmetic with finite visible scores, column 0 gets weight 1 from row 0 and positive contributions from rows 1 through 9. Its sum exceeds 1.
+        - **Leaving out `- scores.max(...)` would change the weights mathematically** — Subtracting a constant from all scores in a row scales every exponential by the same factor, which cancels on division. In floating-point arithmetic the subtraction helps avoid overflow.
+    - title: 'Reading the NumPy operations'
+      content: |-
+        - `Q = X @ W_q` (and likewise `K`, `V`) — `(10, 768) @ (768, 64)` produces `(10, 64)`—one $64$-number vector per token.
+        - `scores = Q @ K.T / np.sqrt(Q.shape[-1])` — `(10, 64) @ (64, 10)` computes the `(10, 10)` pairwise scores (`K.T` is $K^\top$), scaled by $\sqrt{64} = 8$.
+        - `future = np.triu(..., k=1)` and `np.where(future, -np.inf, scores)` — flags every entry strictly above the main diagonal ($j > i$) as `True` and sets its score to $-\infty$.
+        - `weights = np.exp(scores - scores.max(axis=-1, keepdims=True))` then `/ weights.sum(axis=-1, keepdims=True)` — numerically stable row-wise softmax along the last axis (`axis=-1`), so every *row* sums to $1$.
+        - `return weights @ V` — `(10, 10) @ (10, 64)` returns **`(10, 64)`**.
 
-          For the first row, subtracting its only visible score gives $(0,-\infty,\dots,-\infty)$. Exponentiation gives $(1,0,\dots,0)$, so the first output is exactly the first value vector.
-      - title: 'Why subtracting the maximum works'
-        content: |-
-          Let $M$ be the largest finite score in a row and $z_j$ the score for key $j$. Every exponential gains the same factor $e^{-M}$. Summing over keys $m$,
+        For the first row, subtracting its only visible score gives $(0,-\infty,\dots,-\infty)$. Exponentiation gives $(1,0,\dots,0)$, so the first output is exactly the first value vector.
+    - title: 'Why subtracting the maximum works'
+      content: |-
+        Let $M$ be the largest finite score in a row and $z_j$ the score for key $j$. Every exponential gains the same factor $e^{-M}$. Summing over keys $m$,
 
-          $$
-          \frac{e^{-M}e^{z_j}}{e^{-M}\sum_m e^{z_m}}
-          =\frac{e^{z_j}}{\sum_m e^{z_m}}.
-          $$
+        $$
+        \frac{e^{-M}e^{z_j}}{e^{-M}\sum_m e^{z_m}}
+        =\frac{e^{z_j}}{\sum_m e^{z_m}}.
+        $$
 
-          The common factor cancels. In code each shifted score is at most zero, protecting `np.exp` from overflow. The `keepdims=True` reductions produce one maximum and one total per row, each shaped `(10, 1)` for broadcasting.
+        The common factor cancels. In code each shifted score is at most zero, protecting `np.exp` from overflow. The `keepdims=True` reductions produce one maximum and one total per row, each shaped `(10, 1)` for broadcasting.

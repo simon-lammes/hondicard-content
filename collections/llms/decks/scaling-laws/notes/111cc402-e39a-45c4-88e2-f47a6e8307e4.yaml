@@ -17,12 +17,12 @@ content:
         result: '$L(N,D)=E+\dfrac{A}{N^\alpha}+\dfrac{B}{D^\beta}$'
         reasoning: |-
           The data term has its own positive constants $B$ and $\beta$. More tokens shrink this term. The formula in the gap adds the two penalties, so shrinking only one leaves the other in place.
-    supplementary:
-      - title: 'Why grow both?'
-        content: |-
-          Suppose the floor is $1.7$ nats per token, the size penalty is $0.4$ and the data penalty is $0.3$. The model's predicted loss is $2.4$. Even with unlimited model size, the data penalty would leave $2.0$. With unlimited data but the original size, the limit would be $2.1$. Both penalties have to shrink to approach $1.7$.
-      - title: 'How the fitted law guides a training run'
-        content: |-
-          This fit predicts held-out cross-entropy, the average surprise on fresh text. With $\log$ the natural logarithm, the unit is nats per token. The floor $E$ estimates the uncertainty inherent in predicting the text from the available context.
+  supplementary:
+    - title: 'Why grow both?'
+      content: |-
+        Suppose the floor is $1.7$ nats per token, the size penalty is $0.4$ and the data penalty is $0.3$. The model's predicted loss is $2.4$. Even with unlimited model size, the data penalty would leave $2.0$. With unlimited data but the original size, the limit would be $2.1$. Both penalties have to shrink to approach $1.7$.
+    - title: 'How the fitted law guides a training run'
+      content: |-
+        This fit predicts held-out cross-entropy, the average surprise on fresh text. With $\log$ the natural logarithm, the unit is nats per token. The floor $E$ estimates the uncertainty inherent in predicting the text from the available context.
 
-          At fixed data count $D$, unlimited model size leaves $E+B/D^\beta$. At fixed parameter count $N$, unlimited data leaves $E+A/N^\alpha$. Here $A,B$ set the sizes of the two penalties and $\alpha,\beta$ control how fast they shrink. Hoffmann et al. (2022) minimised the fitted law subject to the approximate training budget $C\approx6ND$ to study how much of each resource to buy.
+        At fixed data count $D$, unlimited model size leaves $E+B/D^\beta$. At fixed parameter count $N$, unlimited data leaves $E+A/N^\alpha$. Here $A,B$ set the sizes of the two penalties and $\alpha,\beta$ control how fast they shrink. Hoffmann et al. (2022) minimised the fitted law subject to the approximate training budget $C\approx6ND$ to study how much of each resource to buy.

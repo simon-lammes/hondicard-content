@@ -22,36 +22,36 @@ content:
         result: '$s\approx 0.503+1.050\approx 1.55$'
         reasoning: |-
           We now have the sum of all four exponentials relative to $m=3$. The contributions are shown to three decimal places and the final sum to two.
-    supplementary:
-      - title: 'Why FlashAttention can discard the scores'
-        content: |-
-          The same rescaling works for the running sum of value vectors weighted by the exponentials. At the end, dividing that vector sum by $s$ gives the attention output. Earlier scores never need to be read again during this pass.
+  supplementary:
+    - title: 'Why FlashAttention can discard the scores'
+      content: |-
+        The same rescaling works for the running sum of value vectors weighted by the exponentials. At the end, dividing that vector sum by $s$ gives the attention output. Earlier scores never need to be read again during this pass.
 
-          FlashAttention processes blocks of keys and values in fast on-chip memory (SRAM). For scores $z_j$, corresponding value vectors $\mathbf{v}_j$ and current maximum $m$, the running vector is $\sum_j e^{z_j-m}\mathbf{v}_j$. Updating it alongside the denominator gives the same attention calculation without writing the full score row to GPU main memory.
-      - title: 'Why one multiplier updates all earlier scores'
-        content: |-
-          For an earlier score $z_j$, the old and new maxima are $m_{\text{old}}$ and $m_{\text{new}}$. Split the exponent to get
+        FlashAttention processes blocks of keys and values in fast on-chip memory (SRAM). For scores $z_j$, corresponding value vectors $\mathbf{v}_j$ and current maximum $m$, the running vector is $\sum_j e^{z_j-m}\mathbf{v}_j$. Updating it alongside the denominator gives the same attention calculation without writing the full score row to GPU main memory.
+    - title: 'Why one multiplier updates all earlier scores'
+      content: |-
+        For an earlier score $z_j$, the old and new maxima are $m_{\text{old}}$ and $m_{\text{new}}$. Split the exponent to get
 
-          $$
-          e^{z_j-m_{\text{new}}}
-          =e^{z_j-m_{\text{old}}}e^{m_{\text{old}}-m_{\text{new}}}.
-          $$
+        $$
+        e^{z_j-m_{\text{new}}}
+        =e^{z_j-m_{\text{old}}}e^{m_{\text{old}}-m_{\text{new}}}.
+        $$
 
-          The last factor is the same for every $j$, so it can multiply the whole earlier sum. Calling that sum $s_{\text{old}}$ and the new scores' indices $J$, the online update is
+        The last factor is the same for every $j$, so it can multiply the whole earlier sum. Calling that sum $s_{\text{old}}$ and the new scores' indices $J$, the online update is
 
-          $$
-          \begin{aligned}
-          s_{\text{new}}&=s_{\text{old}}e^{m_{\text{old}}-m_{\text{new}}}\\
-          &\quad+\sum_{j\in J}e^{z_j-m_{\text{new}}}.
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        s_{\text{new}}&=s_{\text{old}}e^{m_{\text{old}}-m_{\text{new}}}\\
+        &\quad+\sum_{j\in J}e^{z_j-m_{\text{new}}}.
+        \end{aligned}
+        $$
 
-          If the maximum stays put, the multiplier is $e^0=1$. Subtracting a maximum $m$ multiplies both the numerator and denominator of softmax by $e^{-m}$. The factor cancels and the exponentials stay at most one, preventing overflow.
-      - title: 'Checking all four scores at once'
-        content: |-
-          Subtract $3$ from each score in $(1,2,3,0)$ and add the exponentials. The entries below are rounded to three decimals from exact values.
+        If the maximum stays put, the multiplier is $e^0=1$. Subtracting a maximum $m$ multiplies both the numerator and denominator of softmax by $e^{-m}$. The factor cancels and the exponentials stay at most one, preventing overflow.
+    - title: 'Checking all four scores at once'
+      content: |-
+        Subtract $3$ from each score in $(1,2,3,0)$ and add the exponentials. The entries below are rounded to three decimals from exact values.
 
-          | Method | Contributions | Sum |
-          | --- | --- | --- |
-          | By chunk | $0.503+1.050$ | $1.553$ |
-          | By score | $0.135+0.368+1.000+0.050$ | $1.553$ |
+        | Method | Contributions | Sum |
+        | --- | --- | --- |
+        | By chunk | $0.503+1.050$ | $1.553$ |
+        | By score | $0.135+0.368+1.000+0.050$ | $1.553$ |

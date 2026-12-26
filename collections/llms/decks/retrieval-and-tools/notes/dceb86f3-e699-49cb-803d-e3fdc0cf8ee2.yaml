@@ -18,15 +18,15 @@ content:
         result: 'A smaller set of promising candidates'
         reasoning: |-
           An approximate nearest-neighbour index organises vectors in advance. For example, a graph can link nearby chunks so a search moves toward better matches without scoring every row. It can miss a true nearest neighbour in exchange for less work.
-    supplementary:
-      - title: 'How much data does a full scan touch?'
-        content: |-
-          At four bytes per coordinate, the vectors alone occupy $768\cdot 10^6\cdot 4$ bytes, or about $3.07$ GB. Reading them for every question can take longer than the arithmetic.
-      - title: 'How an index skips most comparisons'
-        content: |-
-          For a unit-length query $\mathbf{q}$ and chunk $\mathbf{c}$ with $d$ coordinates, the cosine score is $\mathbf{q}\cdot\mathbf{c}=\sum_{i=1}^d q_i c_i$. Each additional chunk in a full scan adds another $d$ multiply-adds and another row to read.
+  supplementary:
+    - title: 'How much data does a full scan touch?'
+      content: |-
+        At four bytes per coordinate, the vectors alone occupy $768\cdot 10^6\cdot 4$ bytes, or about $3.07$ GB. Reading them for every question can take longer than the arithmetic.
+    - title: 'How an index skips most comparisons'
+      content: |-
+        For a unit-length query $\mathbf{q}$ and chunk $\mathbf{c}$ with $d$ coordinates, the cosine score is $\mathbf{q}\cdot\mathbf{c}=\sum_{i=1}^d q_i c_i$. Each additional chunk in a full scan adds another $d$ multiply-adds and another row to read.
 
-          An approximate nearest-neighbour (ANN) index does work in advance. A cluster index groups nearby vectors and searches only the groups closest to the question. A graph index follows links toward progressively better matches. Vector databases and retrieval libraries can build these structures when the documents are indexed.
-      - title: 'Measuring what the shortcut misses'
-        content: |-
-          For a requested count $k$, **recall** is the fraction of the exact top $k$ chunks that the approximate search returns. Searching fewer clusters or following fewer graph links can save time but miss a true best match. Comparing results with an exact scan on representative queries helps choose a speed and recall trade-off.
+        An approximate nearest-neighbour (ANN) index does work in advance. A cluster index groups nearby vectors and searches only the groups closest to the question. A graph index follows links toward progressively better matches. Vector databases and retrieval libraries can build these structures when the documents are indexed.
+    - title: 'Measuring what the shortcut misses'
+      content: |-
+        For a requested count $k$, **recall** is the fraction of the exact top $k$ chunks that the approximate search returns. Searching fewer clusters or following fewer graph links can save time but miss a true best match. Comparing results with an exact scan on representative queries helps choose a speed and recall trade-off.

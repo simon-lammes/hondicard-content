@@ -38,34 +38,34 @@ content:
         result: '$100\%$ accuracy on this test set'
         reasoning: |-
           Every test message really is spam. This score tells us nothing about how many legitimate messages the filter would discard.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Nothing, an 80/20 split is standard** — The split sizes are conventional. The trouble is that the list is sorted by label.
-          - **The training set contains no spam** — The cut comes 2,000 messages into the spam block, so the training set includes both classes.
-          - **The test set is too small to be useful** — Even a much larger test set of spam alone would tell us nothing about normal mail.
-      - title: 'Making the split representative'
-        content: |-
-          For independent emails, split each class in the same proportion. Holding out $20\%$ of each gives 1,200 normal emails and 800 spam emails for testing. If the task is to predict future mail, keep the time order and check what the later period contains.
-      - title: 'What the slices contain'
-        content: |-
-          The full list is $60\%$ normal mail and $40\%$ spam. The training slice covers indices `0` through `7999`, and the test slice covers `8000` through `9999`.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing, an 80/20 split is standard** — The split sizes are conventional. The trouble is that the list is sorted by label.
+        - **The training set contains no spam** — The cut comes 2,000 messages into the spam block, so the training set includes both classes.
+        - **The test set is too small to be useful** — Even a much larger test set of spam alone would tell us nothing about normal mail.
+    - title: 'Making the split representative'
+      content: |-
+        For independent emails, split each class in the same proportion. Holding out $20\%$ of each gives 1,200 normal emails and 800 spam emails for testing. If the task is to predict future mail, keep the time order and check what the later period contains.
+    - title: 'What the slices contain'
+      content: |-
+        The full list is $60\%$ normal mail and $40\%$ spam. The training slice covers indices `0` through `7999`, and the test slice covers `8000` through `9999`.
 
-          | Split | Normal emails | Spam | Share of spam |
-          | --- | --- | --- | --- |
-          | `train` (first 8,000) | 6,000 | 2,000 | 25 % |
-          | `test` (last 2,000) | 0 | 2,000 | 100 % |
+        | Split | Normal emails | Spam | Share of spam |
+        | --- | --- | --- | --- |
+        | `train` (first 8,000) | 6,000 | 2,000 | 25 % |
+        | `test` (last 2,000) | 0 | 2,000 | 100 % |
 
-          The training set is now $75\%$ normal mail and $25\%$ spam. An always-spam filter gets every test case right but would discard every legitimate message. On the full list it would be right only $40\%$ of the time.
-      - title: 'A reproducible shuffle in Python'
-        content: |-
-          For independent emails, shuffle before slicing. Setting a seed makes the same initial list shuffle reproducibly. Keep each label with its message.
+        The training set is now $75\%$ normal mail and $25\%$ spam. An always-spam filter gets every test case right but would discard every legitimate message. On the full list it would be right only $40\%$ of the time.
+    - title: 'A reproducible shuffle in Python'
+      content: |-
+        For independent emails, shuffle before slicing. Setting a seed makes the same initial list shuffle reproducibly. Keep each label with its message.
 
-          ```python
-          import random
-          random.seed(0)
-          random.shuffle(emails)
-          train, test = emails[:8000], emails[8000:]
-          ```
+        ```python
+        import random
+        random.seed(0)
+        random.shuffle(emails)
+        train, test = emails[:8000], emails[8000:]
+        ```
 
-          Both slices now sample the original mix, though a random split can miss the exact proportions. If the task is to predict later events from earlier ones, shuffling across time can leak future information. For examples such as dated news, hold out the most recent period.
+        Both slices now sample the original mix, though a random split can miss the exact proportions. If the task is to predict later events from earlier ones, shuffling across time can leak future information. For examples such as dated news, hold out the most recent period.

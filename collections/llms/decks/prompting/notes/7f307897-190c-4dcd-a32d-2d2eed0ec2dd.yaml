@@ -19,20 +19,20 @@ content:
         result: '$408$ with $3$ of $5$ votes'
         reasoning: |-
           Self-consistency uses the most common final answer. Averaging the numbers would ignore the agreement between solutions.
-    supplementary:
-      - title: 'When can the vote be wrong?'
-        content: |-
-          If several attempts make the same mistake, their agreement can reinforce it. A majority tells us what the model produced most often. We still need a separate check to know whether it is correct.
+  supplementary:
+    - title: 'When can the vote be wrong?'
+      content: |-
+        If several attempts make the same mistake, their agreement can reinforce it. A majority tells us what the model produced most often. We still need a separate check to know whether it is correct.
 
-          A deterministic greedy decoder, often selected by setting temperature to zero, can repeat the very same solution five times. Those identical copies provide no independent check. Even with random sampling, a shared misconception can win the vote.
-      - title: 'Why sample several solutions?'
-        content: |-
-          Wang et al. (2022) proposed **self-consistency**. In the notation of *Inference and sampling*, draw from $\mathrm{softmax}(\mathbf{z}/T)$, where $\mathbf{z}$ is the vector of next-token logits and $T$ a positive temperature such as $0.7$. Independent draws can explore different paths. An accidental slip may lead to one of many wrong numbers, while several valid routes can converge on the same result.
+        A deterministic greedy decoder, often selected by setting temperature to zero, can repeat the very same solution five times. Those identical copies provide no independent check. Even with random sampling, a shared misconception can win the vote.
+    - title: 'Why sample several solutions?'
+      content: |-
+        Wang et al. (2022) proposed **self-consistency**. In the notation of *Inference and sampling*, draw from $\mathrm{softmax}(\mathbf{z}/T)$, where $\mathbf{z}$ is the vector of next-token logits and $T$ a positive temperature such as $0.7$. Independent draws can explore different paths. An accidental slip may lead to one of many wrong numbers, while several valid routes can converge on the same result.
 
-          | Final answer | Votes |
-          | --- | --- |
-          | $408$ | $3$ |
-          | $398$ | $1$ |
-          | $418$ | $1$ |
+        | Final answer | Votes |
+        | --- | --- |
+        | $408$ | $3$ |
+        | $398$ | $1$ |
+        | $418$ | $1$ |
 
-          The comparison is easiest for numeric, yes/no or multiple-choice answers. Five solutions of similar length cost about five times the generated tokens of one, with no extra training.
+        The comparison is easiest for numeric, yes/no or multiple-choice answers. Five solutions of similar length cost about five times the generated tokens of one, with no extra training.

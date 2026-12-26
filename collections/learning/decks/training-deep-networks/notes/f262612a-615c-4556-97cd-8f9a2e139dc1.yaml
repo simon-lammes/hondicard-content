@@ -33,29 +33,29 @@ content:
         result: '`model.eval()` disables dropout'
         reasoning: |-
           Call it before validation, keeping `torch.no_grad()` to save memory. Use `model.train()` again before resuming training.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **No difference, because dropout only acts during the backward pass** — Dropout changes the forward computation, so it affects predictions even when no gradients are calculated.
-          - **An error, because dropout cannot run inside `torch.no_grad()`** — Choosing a random mask and multiplying entries require no gradient tracking. The forward pass still runs.
-          - **A better validation loss, because dropout regularises** — Dropout can improve the weights learned during training. Adding random noise while scoring fixed weights serves a different purpose and can hurt the score.
-      - title: 'Two modes of the same dropout layer'
-        content: |-
-          Each entry has a $10\%$ chance of being dropped in training mode. The actual fraction varies from pass to pass. A dropped entry also passes back zero gradient along that path.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **No difference, because dropout only acts during the backward pass** — Dropout changes the forward computation, so it affects predictions even when no gradients are calculated.
+        - **An error, because dropout cannot run inside `torch.no_grad()`** — Choosing a random mask and multiplying entries require no gradient tracking. The forward pass still runs.
+        - **A better validation loss, because dropout regularises** — Dropout can improve the weights learned during training. Adding random noise while scoring fixed weights serves a different purpose and can hurt the score.
+    - title: 'Two modes of the same dropout layer'
+      content: |-
+        Each entry has a $10\%$ chance of being dropped in training mode. The actual fraction varies from pass to pass. A dropped entry also passes back zero gradient along that path.
 
-          | Mode | Switched on by | What `nn.Dropout(p=0.1)` does |
-          | --- | --- | --- |
-          | Training | `model.train()` (the default) | Drops each entry with probability $0.1$, scales survivors by $\frac{1}{0.9} \approx 1.11$ |
-          | Evaluation | `model.eval()` | Every activation passes through unchanged |
-      - title: 'A validation pass in PyTorch'
-        content: |-
-          In a newly created model, `model.training` is `True`. Calling `model.eval()` switches dropout off. It also makes batch norm layers such as `nn.BatchNorm1d` use their stored running statistics when those are enabled. Without that switch, batch norm can keep using and updating batch statistics during validation. `torch.no_grad()` separately saves the work and memory of recording a graph for backpropagation.
+        | Mode | Switched on by | What `nn.Dropout(p=0.1)` does |
+        | --- | --- | --- |
+        | Training | `model.train()` (the default) | Drops each entry with probability $0.1$, scales survivors by $\frac{1}{0.9} \approx 1.11$ |
+        | Evaluation | `model.eval()` | Every activation passes through unchanged |
+    - title: 'A validation pass in PyTorch'
+      content: |-
+        In a newly created model, `model.training` is `True`. Calling `model.eval()` switches dropout off. It also makes batch norm layers such as `nn.BatchNorm1d` use their stored running statistics when those are enabled. Without that switch, batch norm can keep using and updating batch statistics during validation. `torch.no_grad()` separately saves the work and memory of recording a graph for backpropagation.
 
-          ```python
-          model.eval()
-          with torch.no_grad():
-              val_loss = loss_fn(model(x_val), y_val)
-          model.train()  # resume training
-          ```
+        ```python
+        model.eval()
+        with torch.no_grad():
+            val_loss = loss_fn(model(x_val), y_val)
+        model.train()  # resume training
+        ```
 
-          Here `x_val` and `y_val` are validation inputs and targets, and `loss_fn` scores the predictions.
+        Here `x_val` and `y_val` are validation inputs and targets, and `loss_fn` scores the predictions.

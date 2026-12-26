@@ -28,18 +28,18 @@ content:
         result: '$\boldsymbol{\gamma}\odot\hat{\mathbf{x}}+\boldsymbol{\beta}$'
         reasoning: |-
           Here $\hat{\mathbf{x}}$ collects the standardised entries. The symbol $\odot$ means entry-by-entry multiplication. The network learns one scale $\gamma_i$ and one offset $\beta_i$ for each feature, shared across vectors.
-    supplementary:
-      - title: 'Reading the scale and shift'
-        content: |-
-          The mean $\mu$ (“mu”) and variance $\sigma^2$ (“sigma squared”) are two numbers computed from the current vector, unlike batch norm’s statistics across examples. A typical safeguard is $\epsilon=10^{-5}$ (“epsilon”). The learned vectors $\boldsymbol\gamma$ (“gamma”) and $\boldsymbol\beta$ (“beta”) each have $d$ entries. They commonly start at all ones and all zeros respectively, leaving the standardised values unchanged.
-      - title: 'A four-feature example'
-        content: |-
-          Take $\mathbf x=(1,1,5,5)$ with scales $(1,1,1,1)$ and shifts $(0,0,0,0)$.
+  supplementary:
+    - title: 'Reading the scale and shift'
+      content: |-
+        The mean $\mu$ (“mu”) and variance $\sigma^2$ (“sigma squared”) are two numbers computed from the current vector, unlike batch norm’s statistics across examples. A typical safeguard is $\epsilon=10^{-5}$ (“epsilon”). The learned vectors $\boldsymbol\gamma$ (“gamma”) and $\boldsymbol\beta$ (“beta”) each have $d$ entries. They commonly start at all ones and all zeros respectively, leaving the standardised values unchanged.
+    - title: 'A four-feature example'
+      content: |-
+        Take $\mathbf x=(1,1,5,5)$ with scales $(1,1,1,1)$ and shifts $(0,0,0,0)$.
 
-          - The mean is $\mu=(1+1+5+5)/4=3$.
-          - Subtracting it gives $(-2,-2,2,2)$.
-          - The variance is $(4+4+4+4)/4=4$, so the standard deviation is $2$.
-          - The output is $(-1,-1,1,1)$ if we ignore the tiny effect of $\epsilon$.
-      - title: 'Where GPT uses layer norm'
-        content: |-
-          In a *pre-norm* GPT block, layer norm acts on each position’s vector before attention, which mixes information across positions, and before the MLP, which transforms one position at a time. Because the statistics come from that vector alone, the same calculation works in training and single-example generation.
+        - The mean is $\mu=(1+1+5+5)/4=3$.
+        - Subtracting it gives $(-2,-2,2,2)$.
+        - The variance is $(4+4+4+4)/4=4$, so the standard deviation is $2$.
+        - The output is $(-1,-1,1,1)$ if we ignore the tiny effect of $\epsilon$.
+    - title: 'Where GPT uses layer norm'
+      content: |-
+        In a *pre-norm* GPT block, layer norm acts on each position’s vector before attention, which mixes information across positions, and before the MLP, which transforms one position at a time. Because the statistics come from that vector alone, the same calculation works in training and single-example generation.

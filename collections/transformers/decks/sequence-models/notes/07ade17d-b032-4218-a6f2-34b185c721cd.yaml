@@ -28,24 +28,24 @@ content:
         result: 'Five factors multiply'
         reasoning: |-
           The chain rule multiplies local sensitivities along the path. If each update passes back only half the signal, the fraction reaching *keys* is $0.5^5=1/32$. The exact factors vary, but repeated shrinking makes long-distance connections hard to learn.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **An RNN only sees the last few words, so “keys” is out of its view** — A fixed window describes an *n-gram* model. An RNN can in principle carry information from the beginning, but it has to preserve it through repeated updates.
-          - **The weights used at late positions get less training than those at early positions** — Every position uses the same learned matrices and bias. Their gradient contributions add across positions, even though a contribution from a long path can be tiny.
-          - **Its vocabulary cannot hold both “are” and “is”** — Both verb forms can be available. The difficulty is knowing which one fits the distant subject.
-      - title: 'What changes between positions 2 and 7?'
-        content: |-
-          From the state $\mathbf{h}_2$ after *keys* to $\mathbf{h}_7$ after *cabinet*, each step updates the same memory.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **An RNN only sees the last few words, so “keys” is out of its view** — A fixed window describes an *n-gram* model. An RNN can in principle carry information from the beginning, but it has to preserve it through repeated updates.
+        - **The weights used at late positions get less training than those at early positions** — Every position uses the same learned matrices and bias. Their gradient contributions add across positions, even though a contribution from a long path can be tiny.
+        - **Its vocabulary cannot hold both “are” and “is”** — Both verb forms can be available. The difficulty is knowing which one fits the distant subject.
+    - title: 'What changes between positions 2 and 7?'
+      content: |-
+        From the state $\mathbf{h}_2$ after *keys* to $\mathbf{h}_7$ after *cabinet*, each step updates the same memory.
 
-          $$
-          \begin{aligned}
-          \mathbf{z}_t&=W_h\mathbf{h}_{t-1}+W_x\mathbf{x}_t+\mathbf{b}\\
-          \mathbf{h}_t&=\tanh(\mathbf{z}_t)
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        \mathbf{z}_t&=W_h\mathbf{h}_{t-1}+W_x\mathbf{x}_t+\mathbf{b}\\
+        \mathbf{h}_t&=\tanh(\mathbf{z}_t)
+        \end{aligned}
+        $$
 
-          Here $\mathbf{z}_t$ is the input to the activation. The matrix $W_h$ mixes the previous state, $W_x$ maps the current token vector $\mathbf{x}_t$ into the same space and $\mathbf{b}$ adds a bias. The plural cue competes with new information in the forward pass. During training the signal going back depends on $W_h$ and the slope of $\tanh$, which is at most $1$.
-      - title: 'A gap of thirty words'
-        content: |-
-          With a factor of $0.5$ per step, five steps leave $0.5^5=0.03125$ of the signal. Thirty leave $0.5^{30}\approx9.3\times10^{-10}$ (rounded), about one billionth. That makes it hard to learn the distant link, and a nearby singular noun can favour the wrong verb.
+        Here $\mathbf{z}_t$ is the input to the activation. The matrix $W_h$ mixes the previous state, $W_x$ maps the current token vector $\mathbf{x}_t$ into the same space and $\mathbf{b}$ adds a bias. The plural cue competes with new information in the forward pass. During training the signal going back depends on $W_h$ and the slope of $\tanh$, which is at most $1$.
+    - title: 'A gap of thirty words'
+      content: |-
+        With a factor of $0.5$ per step, five steps leave $0.5^5=0.03125$ of the signal. Thirty leave $0.5^{30}\approx9.3\times10^{-10}$ (rounded), about one billionth. That makes it hard to learn the distant link, and a nearby singular noun can favour the wrong verb.

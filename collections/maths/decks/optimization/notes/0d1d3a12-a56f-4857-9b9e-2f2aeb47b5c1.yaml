@@ -40,35 +40,35 @@ content:
         result: 'Adam receives $g_1+\cdots+g_t$ on batch $t$'
         reasoning: |-
           Each backward pass adds one more contribution. This sum includes gradients from earlier weights, on top of Adam's own running averages.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Nothing, PyTorch clears the gradients automatically after each step** — The optimiser reads `.grad` but leaves it in place. PyTorch supports deliberately accumulating gradients over several batches.
-          - **`loss.backward()` raises an error on the second batch** — Reusing a freed graph can cause an error. Each call to `model(x)` builds a fresh graph here.
-          - **The parameters are reset to zero before every step** — Clearing gradients would affect `.grad` alone. Even that operation is missing here.
-      - title: 'One update per batch'
-        content: |-
-          Call `optimizer.zero_grad()` at the start of each iteration. This clears gradients while keeping the learned weights and Adam's running averages.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing, PyTorch clears the gradients automatically after each step** — The optimiser reads `.grad` but leaves it in place. PyTorch supports deliberately accumulating gradients over several batches.
+        - **`loss.backward()` raises an error on the second batch** — Reusing a freed graph can cause an error. Each call to `model(x)` builds a fresh graph here.
+        - **The parameters are reset to zero before every step** — Clearing gradients would affect `.grad` alone. Even that operation is missing here.
+    - title: 'One update per batch'
+      content: |-
+        Call `optimizer.zero_grad()` at the start of each iteration. This clears gradients while keeping the learned weights and Adam's running averages.
 
-          The call `torch.optim.Adam(model.parameters(), lr=1e-3)` gives Adam the model’s parameters and sets its learning rate to $10^{-3}$. For a batch of inputs `x` and targets `y`, a complete iteration looks like this.
+        The call `torch.optim.Adam(model.parameters(), lr=1e-3)` gives Adam the model’s parameters and sets its learning rate to $10^{-3}$. For a batch of inputs `x` and targets `y`, a complete iteration looks like this.
 
-          ```python
-          optimizer.zero_grad()          # clear any old gradients
-          loss = loss_fn(model(x), y)    # predict and score this batch
-          loss.backward()                 # add its gradients to .grad
-          optimizer.step()                # update the parameters
-          ```
+        ```python
+        optimizer.zero_grad()          # clear any old gradients
+        loss = loss_fn(model(x), y)    # predict and score this batch
+        loss.backward()                 # add its gradients to .grad
+        optimizer.step()                # update the parameters
+        ```
 
-          The same sequence works for a small model or a large language model.
-      - title: 'Three batches in one gradient buffer'
-        content: |-
-          Suppose one parameter receives gradients $2$, $3$ and $1$ in succession. Hold those contributions fixed to isolate what the buffer does. In actual training the two runs can also visit different weights.
+        The same sequence works for a small model or a large language model.
+    - title: 'Three batches in one gradient buffer'
+      content: |-
+        Suppose one parameter receives gradients $2$, $3$ and $1$ in succession. Hold those contributions fixed to isolate what the buffer does. In actual training the two runs can also visit different weights.
 
-          | Batch | This batch's gradient | Stored `.grad` without `zero_grad()` | Stored `.grad` with `zero_grad()` |
-          | --- | --- | --- | --- |
-          | 1 | $2$ | $2$ | $2$ |
-          | 2 | $3$ | $2 + 3 = 5$ | $3$ |
-          | 3 | $1$ | $5 + 1 = 6$ | $1$ |
-      - title: 'When accumulation is intentional'
-        content: |-
-          If a whole batch won’t fit in GPU memory, split it into smaller *micro-batches*. Clear the gradients once, run `backward()` for each piece at the same weights, then call `optimizer.step()` once. For equal-sized pieces with a mean loss per piece, divide each loss by the number of pieces before backpropagating so the stored sum represents a mean. Updating the weights between pieces would mix gradients evaluated at different points.
+        | Batch | This batch's gradient | Stored `.grad` without `zero_grad()` | Stored `.grad` with `zero_grad()` |
+        | --- | --- | --- | --- |
+        | 1 | $2$ | $2$ | $2$ |
+        | 2 | $3$ | $2 + 3 = 5$ | $3$ |
+        | 3 | $1$ | $5 + 1 = 6$ | $1$ |
+    - title: 'When accumulation is intentional'
+      content: |-
+        If a whole batch won’t fit in GPU memory, split it into smaller *micro-batches*. Clear the gradients once, run `backward()` for each piece at the same weights, then call `optimizer.step()` once. For equal-sized pieces with a mean loss per piece, divide each loss by the number of pieces before backpropagating so the stored sum represents a mean. Updating the weights between pieces would mix gradients evaluated at different points.

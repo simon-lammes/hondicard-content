@@ -23,21 +23,21 @@ content:
         result: '$\dfrac{\partial L}{\partial w_1}=-4\cdot2=-8$'
         reasoning: |-
           In $z=w_1x+b_1$, the coefficient of $w_1$ is $x=2$. This gives the last factor in the chain. Increasing the weight a little would reduce the loss.
-    supplementary:
-      - title: 'The full backward pass'
-        content: |-
-          The initial upstream factor is $1$ because the derivative of the loss with respect to itself is one. At each row, multiply the arriving gradient by the local derivative.
+  supplementary:
+    - title: 'The full backward pass'
+      content: |-
+        The initial upstream factor is $1$ because the derivative of the loss with respect to itself is one. At each row, multiply the arriving gradient by the local derivative.
 
-          | Gradient | Local derivative | Upstream | Result |
-          | --- | --- | --- | --- |
-          | $\frac{\partial L}{\partial \hat{y}}$ | $2(\hat{y} - y) = -2$ | $1$ (start) | $-2$ |
-          | $\frac{\partial L}{\partial w_2}$ | $h = 0.5$ | $-2$ | $-1$ |
-          | $\frac{\partial L}{\partial h}$ | $w_2 = 2$ | $-2$ | $-4$ |
-          | $\frac{\partial L}{\partial z}$ | ReLU slope $1$ at $z = 0.5$ | $-4$ | $-4$ |
-          | $\frac{\partial L}{\partial w_1}$ | $x = 2$ | $-4$ | $-8$ |
-          | $\frac{\partial L}{\partial b_1}$ | $1$ | $-4$ | $-4$ |
+        | Gradient | Local derivative | Upstream | Result |
+        | --- | --- | --- | --- |
+        | $\frac{\partial L}{\partial \hat{y}}$ | $2(\hat{y} - y) = -2$ | $1$ (start) | $-2$ |
+        | $\frac{\partial L}{\partial w_2}$ | $h = 0.5$ | $-2$ | $-1$ |
+        | $\frac{\partial L}{\partial h}$ | $w_2 = 2$ | $-2$ | $-4$ |
+        | $\frac{\partial L}{\partial z}$ | ReLU slope $1$ at $z = 0.5$ | $-4$ | $-4$ |
+        | $\frac{\partial L}{\partial w_1}$ | $x = 2$ | $-4$ | $-8$ |
+        | $\frac{\partial L}{\partial b_1}$ | $1$ | $-4$ | $-4$ |
 
-          The gradient at $z$ is computed once and reused for $w_1$ and $b_1$. The same reuse across many branches makes backpropagation efficient.
-      - title: 'Checking the sign and size'
-        content: |-
-          Choose $w_1=0.5$ and $b_1=-0.5$ to give the stated $z=0.5$. Raise $w_1$ alone to $0.51$. Now $z=0.52$, $h=0.52$, $\hat y=1.04$ and $L=(1.04-2)^2=0.9216$. The prediction was too low, so this increase helps. The loss falls by $0.0784$, close to the drop of $0.08$ predicted by $-8\cdot0.01$.
+        The gradient at $z$ is computed once and reused for $w_1$ and $b_1$. The same reuse across many branches makes backpropagation efficient.
+    - title: 'Checking the sign and size'
+      content: |-
+        Choose $w_1=0.5$ and $b_1=-0.5$ to give the stated $z=0.5$. Raise $w_1$ alone to $0.51$. Now $z=0.52$, $h=0.52$, $\hat y=1.04$ and $L=(1.04-2)^2=0.9216$. The prediction was too low, so this increase helps. The loss falls by $0.0784$, close to the drop of $0.08$ predicted by $-8\cdot0.01$.

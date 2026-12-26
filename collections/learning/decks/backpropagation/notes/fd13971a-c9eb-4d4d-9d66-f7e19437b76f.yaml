@@ -32,27 +32,27 @@ content:
         result: 'The first layers usually change slowest'
         reasoning: |-
           With comparable inputs, learning rates and ordinary weight scales, earlier layers tend to receive much smaller gradients. This is the vanishing gradient problem. The exact update also depends on the weights and how paths combine.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **The last layers, closest to the loss** — The last hidden layer has the shortest route back from the loss, with the fewest sigmoid factors.
-          - **All layers equally, since they share one loss** — Sharing the same loss does not give each parameter the same influence on that loss.
-          - **The middle layers** — The middle layers face more shrinkage than the last layers, but the earliest layers cross still more activations.
-      - title: 'How much the sigmoids alone can pass'
-        content: |-
-          A sigmoid reaches its maximum slope at input $z=0$, where its output is $0.5$. Suppose every activation on one path is at this steepest point. Here $k$ counts the sigmoids crossed going backwards. Small factors are rounded to two significant digits.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The last layers, closest to the loss** — The last hidden layer has the shortest route back from the loss, with the fewest sigmoid factors.
+        - **All layers equally, since they share one loss** — Sharing the same loss does not give each parameter the same influence on that loss.
+        - **The middle layers** — The middle layers face more shrinkage than the last layers, but the earliest layers cross still more activations.
+    - title: 'How much the sigmoids alone can pass'
+      content: |-
+        A sigmoid reaches its maximum slope at input $z=0$, where its output is $0.5$. Suppose every activation on one path is at this steepest point. Here $k$ counts the sigmoids crossed going backwards. Small factors are rounded to two significant digits.
 
-          | Sigmoids crossed ($k$) | Best-case factor $0.25^k$ |
-          | --- | --- |
-          | $1$ (layer $10$) | $0.25$ |
-          | $3$ (layer $8$) | $\approx 0.016$ |
-          | $5$ (layer $6$) | $\approx 0.00098$ |
-          | $10$ (layer $1$) | $\approx 0.00000095$ |
+        | Sigmoids crossed ($k$) | Best-case factor $0.25^k$ |
+        | --- | --- |
+        | $1$ (layer $10$) | $0.25$ |
+        | $3$ (layer $8$) | $\approx 0.016$ |
+        | $5$ (layer $6$) | $\approx 0.00098$ |
+        | $10$ (layer $1$) | $\approx 0.00000095$ |
 
-          Compared with the last hidden layer, the first has nine extra sigmoid factors. Those alone contribute at most $0.25^9\approx3.8\times10^{-6}$.
-      - title: 'Can larger weights compensate?'
-        content: |-
-          Weight matrices also multiply the gradient and can amplify it. But large weights can push the sigmoid input $z$ into the nearly flat tails, where the slope drops towards zero. That can worsen the shrinkage. With a fixed learning rate $\eta$, plain gradient descent moves a weight $w$ by $-\eta\,\partial L/\partial w$, so a tiny gradient means a tiny update.
-      - title: 'How to keep early layers learning'
-        content: |-
-          Later layers build on the features learned near the input. If those early weights barely move, the rest of the model has less to work with. *Training deep networks* explores ReLU-family activations, careful initialisation, normalisation and residual connections that give gradients shorter paths through the stack.
+        Compared with the last hidden layer, the first has nine extra sigmoid factors. Those alone contribute at most $0.25^9\approx3.8\times10^{-6}$.
+    - title: 'Can larger weights compensate?'
+      content: |-
+        Weight matrices also multiply the gradient and can amplify it. But large weights can push the sigmoid input $z$ into the nearly flat tails, where the slope drops towards zero. That can worsen the shrinkage. With a fixed learning rate $\eta$, plain gradient descent moves a weight $w$ by $-\eta\,\partial L/\partial w$, so a tiny gradient means a tiny update.
+    - title: 'How to keep early layers learning'
+      content: |-
+        Later layers build on the features learned near the input. If those early weights barely move, the rest of the model has less to work with. *Training deep networks* explores ReLU-family activations, careful initialisation, normalisation and residual connections that give gradients shorter paths through the stack.

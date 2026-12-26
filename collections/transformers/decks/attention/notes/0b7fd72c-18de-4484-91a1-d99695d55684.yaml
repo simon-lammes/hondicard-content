@@ -32,24 +32,24 @@ content:
         result: 'Output `(2, 10, 768)`'
         reasoning: |-
           Move the head axis next to the 64 coordinates and join the two axes. The resulting $12\cdot64=768$ numbers per position also match the width of the final output projection.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`** — A row of weights assigns one number per key position. The 64 coordinates belong to each value vector.
-          - **Weights `(2, 10, 10)`, output `(2, 10, 64)`** — These shapes describe just one head. All twelve heads compute their own weights and contribute to the final width.
-          - **Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`** — The `(64, 64)` grid would compare features by computing $Q^\top K$. The query and key matrices $Q,K$ should instead give $QK^\top$, comparing positions. The proposed output also stops before joining the heads.
-      - title: 'Every tensor in multi-head attention'
-        content: |-
-          The $768\times768$ projections each preserve width. After splitting, `@` multiplies the last two axes, leaving $2\cdot12=24$ independent query-by-key products. The key transpose has shape `(2, 12, 64, 10)`. Dividing scores by $\sqrt{64}=8$ and applying row-wise softmax preserve their shape.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`** — A row of weights assigns one number per key position. The 64 coordinates belong to each value vector.
+        - **Weights `(2, 10, 10)`, output `(2, 10, 64)`** — These shapes describe just one head. All twelve heads compute their own weights and contribute to the final width.
+        - **Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`** — The `(64, 64)` grid would compare features by computing $Q^\top K$. The query and key matrices $Q,K$ should instead give $QK^\top$, comparing positions. The proposed output also stops before joining the heads.
+    - title: 'Every tensor in multi-head attention'
+      content: |-
+        The $768\times768$ projections each preserve width. After splitting, `@` multiplies the last two axes, leaving $2\cdot12=24$ independent query-by-key products. The key transpose has shape `(2, 12, 64, 10)`. Dividing scores by $\sqrt{64}=8$ and applying row-wise softmax preserve their shape.
 
-          | Tensor / operation | Shape |
-          | --- | --- |
-          | input `x` | `(2, 10, 768)` |
-          | `q`, `k`, `v` after projections | `(2, 10, 768)` each |
-          | `q.view(2, 10, 12, 64).transpose(1, 2)` | `(2, 12, 10, 64)` |
-          | scores `q @ k.transpose(-2, -1)`, then weights | `(2, 12, 10, 10)` |
-          | `weights @ v` | `(2, 12, 10, 64)` |
-          | heads concatenated back side by side | `(2, 10, 768)` |
-          | after output projection $W_O$ | `(2, 10, 768)` |
+        | Tensor / operation | Shape |
+        | --- | --- |
+        | input `x` | `(2, 10, 768)` |
+        | `q`, `k`, `v` after projections | `(2, 10, 768)` each |
+        | `q.view(2, 10, 12, 64).transpose(1, 2)` | `(2, 12, 10, 64)` |
+        | scores `q @ k.transpose(-2, -1)`, then weights | `(2, 12, 10, 10)` |
+        | `weights @ v` | `(2, 12, 10, 64)` |
+        | heads concatenated back side by side | `(2, 10, 768)` |
+        | after output projection $W_O$ | `(2, 10, 768)` |
 
-          Before joining heads, transpose back to `(2, 10, 12, 64)`. The learned output projection $W_O$ mixes the $768$ resulting coordinates.
+        Before joining heads, transpose back to `(2, 10, 12, 64)`. The learned output projection $W_O$ mixes the $768$ resulting coordinates.

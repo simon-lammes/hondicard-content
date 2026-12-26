@@ -27,36 +27,36 @@ content:
         result: 'Passages that activate the same feature'
         reasoning: |-
           Look for a common pattern among passages that give a particular entry of $\mathbf{f}$ a high value. This suggests an interpretation. Changing the feature and measuring the model's response can test whether it plays the proposed role.
-    supplementary:
-      - title: 'One way to encourage sparsity'
-        content: |-
-          A common loss combines squared reconstruction error $\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2$ with a penalty $\lambda\sum_k |f_k|$ on the magnitudes of feature strengths $f_k$. With decoder directions kept at unit length, increasing the positive coefficient $\lambda$ makes it more costly to use many features.
+  supplementary:
+    - title: 'One way to encourage sparsity'
+      content: |-
+        A common loss combines squared reconstruction error $\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2$ with a penalty $\lambda\sum_k |f_k|$ on the magnitudes of feature strengths $f_k$. With decoder directions kept at unit length, increasing the positive coefficient $\lambda$ makes it more costly to use many features.
 
-          Putting both terms together gives the loss on one activation,
+        Putting both terms together gives the loss on one activation,
 
-          $$
-          L=\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2+\lambda\sum_k\lvert f_k\rvert.
-          $$
+        $$
+        L=\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2+\lambda\sum_k\lvert f_k\rvert.
+        $$
 
-          Training adjusts the encoder, decoder and biases while the language model stays frozen. With $\lambda=0$ a wide network has many ways to copy the input using dense, entangled features. With only the penalty, switching every feature off would minimise the loss.
-      - title: 'Is there only one right set of features?'
-        content: |-
-          Different choices of width and penalty can split a pattern across several features or merge several patterns into one. A feature found by an autoencoder is a candidate explanation that still needs testing.
+        Training adjusts the encoder, decoder and biases while the language model stays frozen. With $\lambda=0$ a wide network has many ways to copy the input using dense, entangled features. With only the penalty, switching every feature off would minimise the loss.
+    - title: 'Is there only one right set of features?'
+      content: |-
+        Different choices of width and penalty can split a pattern across several features or merge several patterns into one. A feature found by an autoencoder is a candidate explanation that still needs testing.
 
-          Reconstruction can also leave a residual $\mathbf{h}-\hat{\mathbf{h}}$ that the dictionary misses. Whether the learned directions correspond to the units the model actually computes with remains an open question.
-      - title: 'Inside the encoder and decoder'
-        content: |-
-          In a superposition model, many candidate features can share a space of width $d$ by using nearly perpendicular directions. A sparse autoencoder (SAE) can use $m$ feature slots with $m\gg d$. For an activation $\mathbf{h}$, one encoder uses the ReLU from *Neural networks*,
+        Reconstruction can also leave a residual $\mathbf{h}-\hat{\mathbf{h}}$ that the dictionary misses. Whether the learned directions correspond to the units the model actually computes with remains an open question.
+    - title: 'Inside the encoder and decoder'
+      content: |-
+        In a superposition model, many candidate features can share a space of width $d$ by using nearly perpendicular directions. A sparse autoencoder (SAE) can use $m$ feature slots with $m\gg d$. For an activation $\mathbf{h}$, one encoder uses the ReLU from *Neural networks*,
 
-          $$
-          \mathbf{f}=\mathrm{ReLU}(W_{\text{enc}}\mathbf{h}+\mathbf{b}_{\text{enc}}).
-          $$
+        $$
+        \mathbf{f}=\mathrm{ReLU}(W_{\text{enc}}\mathbf{h}+\mathbf{b}_{\text{enc}}).
+        $$
 
-          The encoder matrix $W_{\text{enc}}$ maps $d$ inputs to $m$ scores, the bias $\mathbf{b}_{\text{enc}}$ shifts them and ReLU sets negative entries to zero. As in *Matrices*, multiplying the decoder matrix by the strengths $\mathbf{f}$ gives a weighted sum of its columns $\mathbf{d}_k$. With decoder bias $\mathbf{b}$, the reconstruction is
+        The encoder matrix $W_{\text{enc}}$ maps $d$ inputs to $m$ scores, the bias $\mathbf{b}_{\text{enc}}$ shifts them and ReLU sets negative entries to zero. As in *Matrices*, multiplying the decoder matrix by the strengths $\mathbf{f}$ gives a weighted sum of its columns $\mathbf{d}_k$. With decoder bias $\mathbf{b}$, the reconstruction is
 
-          $$
-          \hat{\mathbf{h}}=\mathbf{b}+\sum_{k=1}^m f_k\mathbf{d}_k.
-          $$
-      - title: 'An experiment with the Golden Gate Bridge'
-        content: |-
-          In *Scaling Monosemanticity* (Templeton et al., 2024), Anthropic researchers trained sparse autoencoders on Claude 3 Sonnet and reported millions of features. One responded to the Golden Gate Bridge. Amplifying it led the model to bring up the bridge in unrelated answers. The intervention gave evidence that changing this direction could influence the output.
+        $$
+        \hat{\mathbf{h}}=\mathbf{b}+\sum_{k=1}^m f_k\mathbf{d}_k.
+        $$
+    - title: 'An experiment with the Golden Gate Bridge'
+      content: |-
+        In *Scaling Monosemanticity* (Templeton et al., 2024), Anthropic researchers trained sparse autoencoders on Claude 3 Sonnet and reported millions of features. One responded to the Golden Gate Bridge. Amplifying it led the model to bring up the bridge in unrelated answers. The intervention gave evidence that changing this direction could influence the output.

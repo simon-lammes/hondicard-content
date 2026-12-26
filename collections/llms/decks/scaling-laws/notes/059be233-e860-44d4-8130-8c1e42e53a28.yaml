@@ -32,33 +32,33 @@ content:
         result: '$D\approx 1.02$ trillion tokens'
         reasoning: |-
           Multiplying the unrounded parameter count by $20$ gives just over a trillion tokens. Rounding both quantities gives the choice of about $51$ billion parameters on about a trillion tokens.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **175 billion parameters on 3.5 trillion tokens** — Keeping the original model and increasing its token count to match the ratio would exceed the original compute budget.
-          - **About 51 billion parameters on 300 billion tokens** — The new parameter count is close, but keeping just $300$ billion tokens would leave much of the budget unused.
-          - **15 billion parameters on 300 billion tokens** — Those counts give twenty tokens per parameter, but their product is too small to use the available compute.
-      - title: 'Taking the square root in scientific notation'
-        content: |-
-          Hoffmann et al. (2022) motivate the approximate Chinchilla ratio. The dense training estimate counts two forward operations and four backward operations per parameter per token. Combining the estimates gives
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **175 billion parameters on 3.5 trillion tokens** — Keeping the original model and increasing its token count to match the ratio would exceed the original compute budget.
+        - **About 51 billion parameters on 300 billion tokens** — The new parameter count is close, but keeping just $300$ billion tokens would leave much of the budget unused.
+        - **15 billion parameters on 300 billion tokens** — Those counts give twenty tokens per parameter, but their product is too small to use the available compute.
+    - title: 'Taking the square root in scientific notation'
+      content: |-
+        Hoffmann et al. (2022) motivate the approximate Chinchilla ratio. The dense training estimate counts two forward operations and four backward operations per parameter per token. Combining the estimates gives
 
-          $$
-          \begin{aligned}
-          N^2&\approx \frac{3.15\cdot10^{23}}{120}\\
-          &=2.625\cdot10^{21}\\
-          &=26.25\cdot10^{20}.
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        N^2&\approx \frac{3.15\cdot10^{23}}{120}\\
+        &=2.625\cdot10^{21}\\
+        &=26.25\cdot10^{20}.
+        \end{aligned}
+        $$
 
-          The even exponent makes the root convenient. Take $\sqrt{26.25}$ times $10^{10}$ to get roughly $51.23$ billion parameters. That is less than a third of GPT-3's size, while the new token count is more than triple the original.
-      - title: 'Checking the budgets of the other splits'
-        content: |-
-          The same rule $C\approx6ND$ checks each choice. Here the two counts are in billions, so multiplying them contributes $10^{18}$ to the operation count.
+        The even exponent makes the root convenient. Take $\sqrt{26.25}$ times $10^{10}$ to get roughly $51.23$ billion parameters. That is less than a third of GPT-3's size, while the new token count is more than triple the original.
+    - title: 'Checking the budgets of the other splits'
+      content: |-
+        The same rule $C\approx6ND$ checks each choice. Here the two counts are in billions, so multiplying them contributes $10^{18}$ to the operation count.
 
-          | Parameters | Tokens | Tokens per parameter | Estimated FLOP |
-          | --- | --- | --- | --- |
-          | $175$ | $3{,}500$ | $20$ | $3.675\cdot10^{24}$ |
-          | $51$ | $300$ | $\approx5.88$ | $9.18\cdot10^{22}$ |
-          | $15$ | $300$ | $20$ | $2.7\cdot10^{22}$ |
+        | Parameters | Tokens | Tokens per parameter | Estimated FLOP |
+        | --- | --- | --- | --- |
+        | $175$ | $3{,}500$ | $20$ | $3.675\cdot10^{24}$ |
+        | $51$ | $300$ | $\approx5.88$ | $9.18\cdot10^{22}$ |
+        | $15$ | $300$ | $20$ | $2.7\cdot10^{22}$ |
 
-          The first costs nearly twelve times the available budget. The other two spend under a third and under a tenth respectively. The balanced solution uses the whole budget because $6N(20N)=120N^2$.
+        The first costs nearly twelve times the available budget. The other two spend under a third and under a tenth respectively. The balanced solution uses the whole budget because $6N(20N)=120N^2$.

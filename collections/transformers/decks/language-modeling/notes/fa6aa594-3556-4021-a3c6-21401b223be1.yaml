@@ -32,24 +32,24 @@ content:
         result: 'More information is needed'
         reasoning: |-
           The question gives neither token count. Knowing the vocabulary size alone cannot tell us how many pieces A uses for this particular text.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **B, because its perplexity is lower** — B predicts a shorter piece at each step. A low cost per step may still add up over many more steps. Use the same tokenization or convert both scores to a common unit such as bits per byte.
-          - **A, because its vocabulary is larger** — Vocabulary size alone tells us neither the token count on this particular text nor the probability of its tokens.
-          - **Neither, perplexity does not depend on the tokenizer, so they are equally good** — Perplexity is independent of the logarithm base when converted correctly. The tokenizer still determines how much text one prediction covers.
-      - title: 'Two possible outcomes'
-        content: |-
-          If each A token covers two characters on average, B pays $2\log3=\log9$ nats for the same amount of text. That beats A's $\log20$. With three characters per A token, B pays $3\log3=\log27$ nats and A wins.
-      - title: 'Comparing two 600-character texts'
-        content: |-
-          Model A uses $n_A$ subwords while B uses $n_B$ characters. Using natural logs, A spends $\log20\approx2.996$ nats per subword and B spends $\log3\approx1.099$ nats per character. Each column is rounded from exact values.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **B, because its perplexity is lower** — B predicts a shorter piece at each step. A low cost per step may still add up over many more steps. Use the same tokenization or convert both scores to a common unit such as bits per byte.
+        - **A, because its vocabulary is larger** — Vocabulary size alone tells us neither the token count on this particular text nor the probability of its tokens.
+        - **Neither, perplexity does not depend on the tokenizer, so they are equally good** — Perplexity is independent of the logarithm base when converted correctly. The tokenizer still determines how much text one prediction covers.
+    - title: 'Two possible outcomes'
+      content: |-
+        If each A token covers two characters on average, B pays $2\log3=\log9$ nats for the same amount of text. That beats A's $\log20$. With three characters per A token, B pays $3\log3=\log27$ nats and A wins.
+    - title: 'Comparing two 600-character texts'
+      content: |-
+        Model A uses $n_A$ subwords while B uses $n_B$ characters. Using natural logs, A spends $\log20\approx2.996$ nats per subword and B spends $\log3\approx1.099$ nats per character. Each column is rounded from exact values.
 
-          | Text type | A tokens ($n_A$) | A total loss ($n_A \log 20$) | B chars ($n_B$) | B total loss ($n_B \log 3$) | Better model |
-          | --- | --- | --- | --- | --- | --- |
-          | Illustrative English ($\approx 4.6$ chars/token) | $130$ | $\approx 389.45$ nats | $600$ | $\approx 659.17$ nats | **A** |
-          | Hard-to-tokenize text ($2$ chars/token) | $300$ | $\approx 898.72$ nats | $600$ | $\approx 659.17$ nats | **B** |
+        | Text type | A tokens ($n_A$) | A total loss ($n_A \log 20$) | B chars ($n_B$) | B total loss ($n_B \log 3$) | Better model |
+        | --- | --- | --- | --- | --- | --- |
+        | Illustrative English ($\approx 4.6$ chars/token) | $130$ | $\approx 389.45$ nats | $600$ | $\approx 659.17$ nats | **A** |
+        | Hard-to-tokenize text ($2$ chars/token) | $300$ | $\approx 898.72$ nats | $600$ | $\approx 659.17$ nats | **B** |
 
-          Because either outcome is possible depending on $n_A$, the two per-token perplexities alone cannot decide which model is better.
+        Because either outcome is possible depending on $n_A$, the two per-token perplexities alone cannot decide which model is better.
 
-          An English passage might average four or five characters per subword. Random strings, unfamiliar scripts or dense code can push that average below $2.73$. The comparison depends on the text and the tokenizer.
+        An English passage might average four or five characters per subword. Random strings, unfamiliar scripts or dense code can push that average below $2.73$. The comparison depends on the text and the tokenizer.

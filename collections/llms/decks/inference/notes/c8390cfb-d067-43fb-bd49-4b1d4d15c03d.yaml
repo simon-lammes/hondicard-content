@@ -18,22 +18,22 @@ content:
         result: '$32$ outputs for one pass'
         reasoning: |-
           There is about $32$ times as much arithmetic, but the question assumes the limiting cost is reading the weights. If the arithmetic fits within that read time, the batch can advance all $32$ conversations in nearly the same time as one.
-    supplementary:
-      - title: 'What stops this from scaling forever?'
-        content: |-
-          Each user still has a separate cache of keys and values. Reading all those caches takes time, especially with long conversations. At a large enough batch size, the arithmetic can also take longer than the weight read.
-      - title: 'A 7-billion-parameter example'
-        content: |-
-          Assume $N=7$ billion weights at $16$ bits each, a read rate of $2$ TB/s and a peak rate of $300$ trillion floating-point operations (FLOPs) per second. A multiply and an add per weight give roughly $2N$ FLOPs per token. Ignore cache reads and assume computation can overlap weight reads. Each displayed time and rate is rounded separately from exact values.
+  supplementary:
+    - title: 'What stops this from scaling forever?'
+      content: |-
+        Each user still has a separate cache of keys and values. Reading all those caches takes time, especially with long conversations. At a large enough batch size, the arithmetic can also take longer than the weight read.
+    - title: 'A 7-billion-parameter example'
+      content: |-
+        Assume $N=7$ billion weights at $16$ bits each, a read rate of $2$ TB/s and a peak rate of $300$ trillion floating-point operations (FLOPs) per second. A multiply and an add per weight give roughly $2N$ FLOPs per token. Ignore cache reads and assume computation can overlap weight reads. Each displayed time and rate is rounded separately from exact values.
 
-          | | $1$ user | $32$ users |
-          | --- | --- | --- |
-          | Weights read per step | $14$ GB ($7$ ms) | $14$ GB ($7$ ms) |
-          | Arithmetic per step ($2N$ vs $32 \cdot 2N$ FLOPs) | $\approx 0.047$ ms | $\approx 1.49$ ms |
-          | Time per step (weight-read limited) | $\approx 7$ ms | $\approx 7$ ms |
-          | Tokens per second, all users combined | $\approx 143$ | $\approx 4{,}571$ |
+        | | $1$ user | $32$ users |
+        | --- | --- | --- |
+        | Weights read per step | $14$ GB ($7$ ms) | $14$ GB ($7$ ms) |
+        | Arithmetic per step ($2N$ vs $32 \cdot 2N$ FLOPs) | $\approx 0.047$ ms | $\approx 1.49$ ms |
+        | Time per step (weight-read limited) | $\approx 7$ ms | $\approx 7$ ms |
+        | Tokens per second, all users combined | $\approx 143$ | $\approx 4{,}571$ |
 
-          The batch replaces a single token row with a matrix of rows, turning a matrix–vector product into a matrix–matrix product. The arithmetic time is still below the $7$ ms read time. In this idealisation they meet at about $150$ users because the GPU can do $150$ FLOPs for each byte read and each user needs one FLOP per byte of weights.
-      - title: 'How continuous batching works'
-        content: |-
-          Sharing each weight read can lower the cost per output token. With **continuous batching**, a server can replace finished requests with new ones at each decoding step. A short conversation frees its slot without waiting for the longest one to finish.
+        The batch replaces a single token row with a matrix of rows, turning a matrix–vector product into a matrix–matrix product. The arithmetic time is still below the $7$ ms read time. In this idealisation they meet at about $150$ users because the GPU can do $150$ FLOPs for each byte read and each user needs one FLOP per byte of weights.
+    - title: 'How continuous batching works'
+      content: |-
+        Sharing each weight read can lower the cost per output token. With **continuous batching**, a server can replace finished requests with new ones at each decoding step. A short conversation frees its slot without waiting for the longest one to finish.

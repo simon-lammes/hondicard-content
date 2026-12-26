@@ -24,23 +24,23 @@ content:
         result: '$\mathbf{h}_t=\mathbf{o}_t\odot\tanh(\mathbf{c}_t)$'
         reasoning: |-
           The second gap gives the hidden state. First $\tanh$ bounds each cell entry between $-1$ and $1$. Then the output gate $\mathbf{o}_t$ controls how much reaches the hidden state. A memory can stay in the cell even when very little of it is visible.
-    supplementary:
-      - title: 'How gates and candidates are made'
-        content: |-
-          At step $t$ the LSTM uses the current input $\mathbf{x}_t$ and previous hidden state $\mathbf{h}_{t-1}$ to compute three sigmoid gates and a candidate from a $\tanh$ layer. A sigmoid gives a number strictly between $0$ and $1$. The candidate $\tilde{\mathbf{c}}_t$ (“c tilde”) has entries between $-1$ and $1$.
+  supplementary:
+    - title: 'How gates and candidates are made'
+      content: |-
+        At step $t$ the LSTM uses the current input $\mathbf{x}_t$ and previous hidden state $\mathbf{h}_{t-1}$ to compute three sigmoid gates and a candidate from a $\tanh$ layer. A sigmoid gives a number strictly between $0$ and $1$. The candidate $\tilde{\mathbf{c}}_t$ (“c tilde”) has entries between $-1$ and $1$.
 
-          The symbol $\odot$ means elementwise multiplication. Each gate acts on its matching coordinate without summing across the vector. The long-term cell itself can grow beyond these bounds by accumulating updates. The output gate controls how much of its squashed value reaches the hidden state.
-      - title: 'Keep, replace or blend one memory'
-        content: |-
-          Start one cell coordinate at $c_{t-1}=2$ with candidate $\tilde c_t=-1$. Treat the endpoints $0$, $1$ and $-1$ as idealised limits of the gates and candidate.
+        The symbol $\odot$ means elementwise multiplication. Each gate acts on its matching coordinate without summing across the vector. The long-term cell itself can grow beyond these bounds by accumulating updates. The output gate controls how much of its squashed value reaches the hidden state.
+    - title: 'Keep, replace or blend one memory'
+      content: |-
+        Start one cell coordinate at $c_{t-1}=2$ with candidate $\tilde c_t=-1$. Treat the endpoints $0$, $1$ and $-1$ as idealised limits of the gates and candidate.
 
-          | Forget $f_t$ | Input $i_t$ | $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ | Effect on the cell |
-          | --- | --- | --- | --- |
-          | $1$ | $0$ | $1 \cdot 2 + 0 \cdot (-1) = 2$ | old memory kept unchanged |
-          | $0$ | $1$ | $0 \cdot 2 + 1 \cdot (-1) = -1$ | old memory overwritten by candidate |
-          | $0.5$ | $0.5$ | $0.5 \cdot 2 + 0.5 \cdot (-1) = 0.5$ | blend of old and new |
+        | Forget $f_t$ | Input $i_t$ | $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ | Effect on the cell |
+        | --- | --- | --- | --- |
+        | $1$ | $0$ | $1 \cdot 2 + 0 \cdot (-1) = 2$ | old memory kept unchanged |
+        | $0$ | $1$ | $0 \cdot 2 + 1 \cdot (-1) = -1$ | old memory overwritten by candidate |
+        | $0.5$ | $0.5$ | $0.5 \cdot 2 + 0.5 \cdot (-1) = 0.5$ | blend of old and new |
 
-          For $c_t=2$, $\tanh(2)\approx0.96$ (rounded). A closed output gate $o_t=0$ gives hidden value $0$ while the cell keeps $2$. An open gate $o_t=1$ reveals about $0.96$.
-      - title: 'How memory survives many steps'
-        content: |-
-          With forget gate near $1$ and input gate near $0$, the old value can carry forward without a repeated matrix multiplication or $\tanh$ on that direct path. The same path can carry gradients back through many steps, even hundreds if the forget factors stay sufficiently close to one.
+        For $c_t=2$, $\tanh(2)\approx0.96$ (rounded). A closed output gate $o_t=0$ gives hidden value $0$ while the cell keeps $2$. An open gate $o_t=1$ reveals about $0.96$.
+    - title: 'How memory survives many steps'
+      content: |-
+        With forget gate near $1$ and input gate near $0$, the old value can carry forward without a repeated matrix multiplication or $\tanh$ on that direct path. The same path can carry gradients back through many steps, even hundreds if the forget factors stay sufficiently close to one.

@@ -32,17 +32,17 @@ content:
         result: 'A higher score for *Dursley* next'
         reasoning: |-
           The value at the matched position can carry information about *Dursley* itself. Adding it to the current representation can raise the model's next-token score for that word.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **It attends to the earlier *Mrs* itself, because the query matches the identical token best** — Finding the same word is only part of the task. The next-token clue is at its successor's position.
-          - **It looks up *Dursley* in the weights, where the model stored the name during pretraining** — The model might also know this name from training, but this circuit can copy a pattern introduced in the current prompt.
-          - **It changes the model's weights so that *Dursley* becomes more likely from now on** — The prompt changes the activations available to attention. The learned weights stay fixed during this prediction.
-      - title: 'How the heads communicate'
-        content: |-
-          The shared residual stream carries the earlier head's information about *Mrs* into the representation at *Dursley*. In the notation from *Attention*, a later query $\mathbf{q}$ at the second *Mrs* aligns with a key $\mathbf{k}$ at *Dursley*. A large dot product $\mathbf{q}\cdot\mathbf{k}$ relative to competing scores gives its value vector $\mathbf{v}$ more weight. The key can advertise a predecessor while the value carries the successor's identity.
-      - title: 'Why an invented pattern is a useful test'
-        content: |-
-          A familiar name can also be predicted from training. Try a novel pairing of tokens A and B in the pattern *A B … A*. Copying B would be useful even if the pair had never appeared together before. The pattern is available through the prompt's activations without changing any weights.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It attends to the earlier *Mrs* itself, because the query matches the identical token best** — Finding the same word is only part of the task. The next-token clue is at its successor's position.
+        - **It looks up *Dursley* in the weights, where the model stored the name during pretraining** — The model might also know this name from training, but this circuit can copy a pattern introduced in the current prompt.
+        - **It changes the model's weights so that *Dursley* becomes more likely from now on** — The prompt changes the activations available to attention. The learned weights stay fixed during this prediction.
+    - title: 'How the heads communicate'
+      content: |-
+        The shared residual stream carries the earlier head's information about *Mrs* into the representation at *Dursley*. In the notation from *Attention*, a later query $\mathbf{q}$ at the second *Mrs* aligns with a key $\mathbf{k}$ at *Dursley*. A large dot product $\mathbf{q}\cdot\mathbf{k}$ relative to competing scores gives its value vector $\mathbf{v}$ more weight. The key can advertise a predecessor while the value carries the successor's identity.
+    - title: 'Why an invented pattern is a useful test'
+      content: |-
+        A familiar name can also be predicted from training. Try a novel pairing of tokens A and B in the pattern *A B … A*. Copying B would be useful even if the pair had never appeared together before. The pattern is available through the prompt's activations without changing any weights.
 
-          Olsson et al. (2022) presented evidence linking induction heads to in-context learning. Related mechanisms may match more abstract patterns too. This simple two-head example illustrates one possible circuit.
+        Olsson et al. (2022) presented evidence linking induction heads to in-context learning. Related mechanisms may match more abstract patterns too. This simple two-head example illustrates one possible circuit.

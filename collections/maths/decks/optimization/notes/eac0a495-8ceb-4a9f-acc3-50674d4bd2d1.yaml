@@ -33,29 +33,29 @@ content:
         result: '$\eta\dfrac{2}{\sqrt{4}}=\eta$'
         reasoning: |-
           Adam divides the corrected gradient by the square root of the corrected squared gradient, ignoring $\epsilon$ here. The ratio is one. Since the gradient is positive, the parameter decreases by one learning rate $\eta$.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **About $2\eta$** — Plain gradient descent would multiply the learning rate by the raw gradient $2$.
-          - **About $3.16\,\eta$** — Skipping bias correction gives $0.2/\sqrt{0.004}\approx3.16$. The two averages start with different amounts of weight on zero, so their biases do not cancel.
-          - **About $0.2\,\eta$** — This uses the first raw average alone and skips both bias correction and the division by the gradient scale.
-      - title: 'What if the first gradient is negative?'
-        content: |-
-          For any nonzero first gradient $g_1$, ignoring $\epsilon$ gives the ratio $g_1/\sqrt{g_1^2}=g_1/\lvert g_1\rvert$. A negative gradient reverses the direction while leaving the size of this first step unchanged.
-      - title: 'Adam’s rule beyond the first step'
-        content: |-
-          At step $t$, let $g_t$ be this parameter’s gradient, and let $\beta_1,\beta_2$ specify how much of each previous average to keep. Adam updates two quantities.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About $2\eta$** — Plain gradient descent would multiply the learning rate by the raw gradient $2$.
+        - **About $3.16\,\eta$** — Skipping bias correction gives $0.2/\sqrt{0.004}\approx3.16$. The two averages start with different amounts of weight on zero, so their biases do not cancel.
+        - **About $0.2\,\eta$** — This uses the first raw average alone and skips both bias correction and the division by the gradient scale.
+    - title: 'What if the first gradient is negative?'
+      content: |-
+        For any nonzero first gradient $g_1$, ignoring $\epsilon$ gives the ratio $g_1/\sqrt{g_1^2}=g_1/\lvert g_1\rvert$. A negative gradient reverses the direction while leaving the size of this first step unchanged.
+    - title: 'Adam’s rule beyond the first step'
+      content: |-
+        At step $t$, let $g_t$ be this parameter’s gradient, and let $\beta_1,\beta_2$ specify how much of each previous average to keep. Adam updates two quantities.
 
-          - Signed gradient average $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$.
-          - Squared gradient average $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$.
+        - Signed gradient average $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$.
+        - Squared gradient average $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$.
 
-          To remove the weight left on their initial zeros, use $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$. The hats mark the corrected averages. With learning rate $\eta$, the new parameter is
+        To remove the weight left on their initial zeros, use $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$. The hats mark the corrected averages. With learning rate $\eta$, the new parameter is
 
-          $$
-          \theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.
-          $$
+        $$
+        \theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.
+        $$
 
-          The small positive $\epsilon$ prevents division by zero. Once there’s a history of different gradients, the two averages need no longer describe the same single observation.
-      - title: 'Where the factor of 3.16 comes from'
-        content: |-
-          The first raw average $m_1$ keeps $1-0.9=0.1$ of the gradient. The second, $v_1$, keeps only $1-0.999=0.001$ of its square. That makes the numerator $10$ times smaller and the denominator $\sqrt{1000}\approx31.62$ times smaller. Before bias correction their ratio is therefore too large by a factor of $\sqrt{1000}/10=\sqrt{10}\approx3.16$, ignoring $\epsilon$.
+        The small positive $\epsilon$ prevents division by zero. Once there’s a history of different gradients, the two averages need no longer describe the same single observation.
+    - title: 'Where the factor of 3.16 comes from'
+      content: |-
+        The first raw average $m_1$ keeps $1-0.9=0.1$ of the gradient. The second, $v_1$, keeps only $1-0.999=0.001$ of its square. That makes the numerator $10$ times smaller and the denominator $\sqrt{1000}\approx31.62$ times smaller. Before bias correction their ratio is therefore too large by a factor of $\sqrt{1000}/10=\sqrt{10}\approx3.16$, ignoring $\epsilon$.

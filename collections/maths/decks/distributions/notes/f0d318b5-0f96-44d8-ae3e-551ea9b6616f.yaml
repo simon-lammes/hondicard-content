@@ -36,21 +36,21 @@ content:
         result: 'Line 2 prints a value near `0.3`'
         reasoning: |-
           The mean counts true as one and false as zero, so it’s the fraction of draws equal to two. Over 10,000 draws that fraction should be close to the given probability, with some random variation.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Line 1 prints `0.6`, line 2 prints a number close to `0.3`** — The largest value is $0.6$. The function asks where that value occurs.
-          - **Line 1 prints `1`, line 2 prints exactly `0.3`** — Sampling can give slightly more or fewer than 3,000 matches. The expected fraction is no guarantee for a particular run.
-          - **Line 1 prints `1`, line 2 prints `0.0`** — The sampler can pick any of the three indices. Only the first line chooses the maximum.
-      - title: 'How much can the printed fraction vary?'
-        content: |-
-          The law of large numbers explains why the observed fraction tends towards $0.3$ as the sample grows. The comparison `samples == 2` turns each draw into a truth value. NumPy averages these as ones and zeros. With $10{,}000$ independent draws and probability $0.3$ of a two, the fraction has standard deviation
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Line 1 prints `0.6`, line 2 prints a number close to `0.3`** — The largest value is $0.6$. The function asks where that value occurs.
+        - **Line 1 prints `1`, line 2 prints exactly `0.3`** — Sampling can give slightly more or fewer than 3,000 matches. The expected fraction is no guarantee for a particular run.
+        - **Line 1 prints `1`, line 2 prints `0.0`** — The sampler can pick any of the three indices. Only the first line chooses the maximum.
+    - title: 'How much can the printed fraction vary?'
+      content: |-
+        The law of large numbers explains why the observed fraction tends towards $0.3$ as the sample grows. The comparison `samples == 2` turns each draw into a truth value. NumPy averages these as ones and zeros. With $10{,}000$ independent draws and probability $0.3$ of a two, the fraction has standard deviation
 
-          $$
-          \sqrt{\frac{0.3\cdot0.7}{10{,}000}}\approx0.0046.
-          $$
+        $$
+        \sqrt{\frac{0.3\cdot0.7}{10{,}000}}\approx0.0046.
+        $$
 
-          A result within $0.01$ of $0.3$ is common. Getting exactly $3{,}000$ twos is much rarer. The binomial probability of that exact count is about $0.87\%$.
-      - title: 'Where you’ll meet it again'
-        content: |-
-          These two lines correspond to the two basic next-token decoding strategies in an LLM—greedy decoding (`np.argmax`) and random sampling (`np.random.choice`).
+        A result within $0.01$ of $0.3$ is common. Getting exactly $3{,}000$ twos is much rarer. The binomial probability of that exact count is about $0.87\%$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        These two lines correspond to the two basic next-token decoding strategies in an LLM—greedy decoding (`np.argmax`) and random sampling (`np.random.choice`).

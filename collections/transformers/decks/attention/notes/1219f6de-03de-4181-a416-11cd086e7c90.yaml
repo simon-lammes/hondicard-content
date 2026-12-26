@@ -22,29 +22,29 @@ content:
         result: 'Multiply the joined rows by $W_O$'
         reasoning: |-
           The second part of the gap uses the learned matrix $W_O$ to mix the head outputs. Its columns determine how the heads contribute to each coordinate of the next representation.
-    supplementary:
-      - title: 'What the split costs'
-        content: |-
-          When key and value widths are equal, $d_k=d_v=d_{\text{model}}/n_{\text{heads}}$. With $n_{\text{heads}}$ heads, each query matrix has shape $d_{\text{model}}\times d_k$. The combined count is
+  supplementary:
+    - title: 'What the split costs'
+      content: |-
+        When key and value widths are equal, $d_k=d_v=d_{\text{model}}/n_{\text{heads}}$. With $n_{\text{heads}}$ heads, each query matrix has shape $d_{\text{model}}\times d_k$. The combined count is
 
-          $$
-          n_{\text{heads}}d_{\text{model}}d_k=d_{\text{model}}^2.
-          $$
+        $$
+        n_{\text{heads}}d_{\text{model}}d_k=d_{\text{model}}^2.
+        $$
 
-          The same calculation holds for keys and values. Multiple attention patterns fit within the projection weight budget of a single wide head.
-      - title: 'Joining the heads in GPT-2 small'
-        content: |-
-          For $n$ tokens, let $X$ contain the input rows and $Q,K,V$ the queries, keys and values. At width $768$, each of $12$ heads gets $64$ coordinates.
+        The same calculation holds for keys and values. Multiple attention patterns fit within the projection weight budget of a single wide head.
+    - title: 'Joining the heads in GPT-2 small'
+      content: |-
+        For $n$ tokens, let $X$ contain the input rows and $Q,K,V$ the queries, keys and values. At width $768$, each of $12$ heads gets $64$ coordinates.
 
-          | Stage | Shape |
-          | --- | --- |
-          | input $X$ | $n \times 768$ |
-          | per head: $Q$, $K$, $V$ | $n \times 64$ each |
-          | per head: scores and weights | $n \times n$ |
-          | per head: output | $n \times 64$ |
-          | $12$ head outputs concatenated side by side | $n \times 768$ |
-          | multiplied by $W_O$ ($768 \times 768$) | $n \times 768$ |
+        | Stage | Shape |
+        | --- | --- |
+        | input $X$ | $n \times 768$ |
+        | per head: $Q$, $K$, $V$ | $n \times 64$ each |
+        | per head: scores and weights | $n \times n$ |
+        | per head: output | $n \times 64$ |
+        | $12$ head outputs concatenated side by side | $n \times 768$ |
+        | multiplied by $W_O$ ($768 \times 768$) | $n \times 768$ |
 
-          Concatenation places vectors side by side, just as $(1,2)$ and $(3,4)$ become $(1,2,3,4)$. Only the output projection $W_O$ mixes these separate slices in the final step.
+        Concatenation places vectors side by side, just as $(1,2)$ and $(3,4)$ become $(1,2,3,4)$. Only the output projection $W_O$ mixes these separate slices in the final step.
 
-          The original 2017 transformer used $d_{\text{model}} = 512$ with $8$ heads—also $d_k = 64$. In *The transformer block*, this $n \times d_{\text{model}}$ output is added back onto the input $X$, which is another reason the final shape must match $n \times d_{\text{model}}$.
+        The original 2017 transformer used $d_{\text{model}} = 512$ with $8$ heads—also $d_k = 64$. In *The transformer block*, this $n \times d_{\text{model}}$ output is added back onto the input $X$, which is another reason the final shape must match $n \times d_{\text{model}}$.

@@ -32,24 +32,24 @@ content:
         result: '$4\,722\,432$ parameters'
         reasoning: |-
           Both linear layers have their own parameters. Add $2\,362\,368$ and $2\,360\,064$ once each for the MLP in a single block.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **4,718,592** — This counts both weight matrices and skips their biases.
-          - **2,362,368** — This counts the expansion layer alone. The projection back to 768 features has its own weights and biases.
-          - **4,724,736** — Doubling the first count gives both layers 3,072 biases. The second layer only has 768 outputs.
-      - title: 'Separating weights from biases'
-        content: |-
-          The MLP expands each token’s vector to four times its original width, applies GELU, then projects back. Both matrices contain the same number of weights. The bias counts follow the output widths.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **4,718,592** — This counts both weight matrices and skips their biases.
+        - **2,362,368** — This counts the expansion layer alone. The projection back to 768 features has its own weights and biases.
+        - **4,724,736** — Doubling the first count gives both layers 3,072 biases. The second layer only has 768 outputs.
+    - title: 'Separating weights from biases'
+      content: |-
+        The MLP expands each token’s vector to four times its original width, applies GELU, then projects back. Both matrices contain the same number of weights. The bias counts follow the output widths.
 
-          | Part | Weights | Biases | Parameters |
-          | --- | --- | --- | --- |
-          | $768 \to 3{,}072$ | $768 \cdot 3{,}072 = 2{,}359{,}296$ | $3{,}072$ | $2{,}362{,}368$ |
-          | GELU | — | — | $0$ |
-          | $3{,}072 \to 768$ | $3{,}072 \cdot 768 = 2{,}359{,}296$ | $768$ | $2{,}360{,}064$ |
-          | **total** | **$4{,}718{,}592$** | **$3{,}840$** | **$4{,}722{,}432$** |
-      - title: 'How much of GPT-2 small is in the MLPs?'
-        content: |-
-          GPT-2 small stacks $12$ transformer blocks (each with width $d_{\text{model}} = 768$), so its $12$ MLPs alone hold $12 \cdot 4{,}722{,}432 = 56{,}669{,}184$ (about $56.7$ million) parameters—nearly half of GPT-2 small's roughly $124$ million total. Attention mixes information across token positions, while the MLP processes each position independently and carries much of a transformer's capacity.
+        | Part | Weights | Biases | Parameters |
+        | --- | --- | --- | --- |
+        | $768 \to 3{,}072$ | $768 \cdot 3{,}072 = 2{,}359{,}296$ | $3{,}072$ | $2{,}362{,}368$ |
+        | GELU | — | — | $0$ |
+        | $3{,}072 \to 768$ | $3{,}072 \cdot 768 = 2{,}359{,}296$ | $768$ | $2{,}360{,}064$ |
+        | **total** | **$4{,}718{,}592$** | **$3{,}840$** | **$4{,}722{,}432$** |
+    - title: 'How much of GPT-2 small is in the MLPs?'
+      content: |-
+        GPT-2 small stacks $12$ transformer blocks (each with width $d_{\text{model}} = 768$), so its $12$ MLPs alone hold $12 \cdot 4{,}722{,}432 = 56{,}669{,}184$ (about $56.7$ million) parameters—nearly half of GPT-2 small's roughly $124$ million total. Attention mixes information across token positions, while the MLP processes each position independently and carries much of a transformer's capacity.
 
-          *The transformer block* counts the other parameters in each block, including those used for attention.
+        *The transformer block* counts the other parameters in each block, including those used for attention.

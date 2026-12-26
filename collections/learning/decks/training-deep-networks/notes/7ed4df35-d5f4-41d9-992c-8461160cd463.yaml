@@ -33,25 +33,25 @@ content:
         result: 'Training can stall or become unstable'
         reasoning: |-
           Tiny gradients leave the earliest weights barely changing. Huge gradients can cause erratic updates. The scalar example illustrates the risk of removing all shortcuts while keeping the same training settings.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Little changes, because attention already connects every position to every other** — Attention lets positions exchange information inside a block. Residual connections carry information and gradients across the depth of the network.
-          - **Training gets faster, because each block saves an addition** — Saving a few additions does little to reduce the cost of the large matrix products. Difficult optimisation can cost many more steps.
-          - **The model overfits more, because removing the shortcuts adds parameters** — Adding the input directly requires no learned parameters. Removing that addition leaves the parameter count unchanged.
-      - title: 'Comparing 48 multiplications'
-        content: |-
-          In one dimension a plain block contributes a derivative $f'(x)$. Adding the input gives $1+f'(x)$. For illustration, suppose the factor stays fixed through all $48$ blocks. Small values are rounded to two significant digits and larger ones to two decimals.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Little changes, because attention already connects every position to every other** — Attention lets positions exchange information inside a block. Residual connections carry information and gradients across the depth of the network.
+        - **Training gets faster, because each block saves an addition** — Saving a few additions does little to reduce the cost of the large matrix products. Difficult optimisation can cost many more steps.
+        - **The model overfits more, because removing the shortcuts adds parameters** — Adding the input directly requires no learned parameters. Removing that addition leaves the parameter count unchanged.
+    - title: 'Comparing 48 multiplications'
+      content: |-
+        In one dimension a plain block contributes a derivative $f'(x)$. Adding the input gives $1+f'(x)$. For illustration, suppose the factor stays fixed through all $48$ blocks. Small values are rounded to two significant digits and larger ones to two decimals.
 
-          | Per-block derivative factor | Combined factor after $48$ blocks |
-          | --- | --- |
-          | $0.9$ (plain) | $0.9^{48} \approx 0.0064$ |
-          | $1.1$ (plain) | $1.1^{48} \approx 97.02$ |
-          | $1 + 0.01 = 1.01$ (with residual) | $1.01^{48} \approx 1.61$ |
+        | Per-block derivative factor | Combined factor after $48$ blocks |
+        | --- | --- |
+        | $0.9$ (plain) | $0.9^{48} \approx 0.0064$ |
+        | $1.1$ (plain) | $1.1^{48} \approx 97.02$ |
+        | $1 + 0.01 = 1.01$ (with residual) | $1.01^{48} \approx 1.61$ |
 
-          Even a $10\%$ decrease per block shrinks the gradient more than $150$-fold. A $10\%$ increase per block amplifies it nearly $100$-fold. The residual row illustrates a small correction. Its factor can also vary.
-      - title: 'Can the plain network still represent a good solution?'
-        content: |-
-          Yes. A model can have enough capacity but be hard to optimise. If even the training loss stays high, the problem may be getting a useful gradient to early layers. This echoes the *degradation problem* seen when adding layers made plain networks harder to train before ResNets introduced residual blocks.
+        Even a $10\%$ decrease per block shrinks the gradient more than $150$-fold. A $10\%$ increase per block amplifies it nearly $100$-fold. The residual row illustrates a small correction. Its factor can also vary.
+    - title: 'Can the plain network still represent a good solution?'
+      content: |-
+        Yes. A model can have enough capacity but be hard to optimise. If even the training loss stays high, the problem may be getting a useful gradient to early layers. This echoes the *degradation problem* seen when adding layers made plain networks harder to train before ResNets introduced residual blocks.
 
-          For vectors, the shortcut contributes an identity matrix, which passes a gradient through unchanged along that path. Other paths can reinforce or cancel it, so a shortcut alone gives no guarantee of a stable total gradient.
+        For vectors, the shortcut contributes an identity matrix, which passes a gradient through unchanged along that path. Other paths can reinforce or cancel it, so a shortcut alone gives no guarantee of a stable total gradient.

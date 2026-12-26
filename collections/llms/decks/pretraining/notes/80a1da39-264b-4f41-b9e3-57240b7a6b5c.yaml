@@ -18,15 +18,15 @@ content:
         result: 'About $19{,}000$ steps'
         reasoning: |-
           The question asks for a rough count. To process at least the stated budget using only full batches, round the unrounded quotient up to $19{,}074$ steps.
-    supplementary:
-      - title: 'What if gradients accumulate?'
-        content: |-
-          If one optimizer update combines several of these batches, each update covers more tokens. Multiply by the number of batches per update before dividing the token budget.
-      - title: 'Why training batches are counted in tokens'
-        content: |-
-          In *GPT end to end*, causal masking lets each position predict its next token in parallel with the other positions. With a target at every position, a batch gives $512\cdot2{,}048=2^9\cdot2^{11}=2^{20}$ predictions. Counting documents would obscure how many token positions contribute.
+  supplementary:
+    - title: 'What if gradients accumulate?'
+      content: |-
+        If one optimizer update combines several of these batches, each update covers more tokens. Multiply by the number of batches per update before dividing the token budget.
+    - title: 'Why training batches are counted in tokens'
+      content: |-
+        In *GPT end to end*, causal masking lets each position predict its next token in parallel with the other positions. With a target at every position, a batch gives $512\cdot2{,}048=2^9\cdot2^{11}=2^{20}$ predictions. Counting documents would obscure how many token positions contribute.
 
-          An optimizer step can combine slices computed on many accelerators. Even with many machines processing different tokens in parallel, their gradients must be synchronised before the shared update. When the warm-up and decay schedules from *Training deep networks* are specified in steps, changing the tokens per update also changes how much text the model sees during warm-up.
-      - title: 'Why keep the batch from growing indefinitely?'
-        content: |-
-          Averaging gradients across more tokens can reduce noise. Beyond a problem-dependent **critical batch size**, extra tokens in one update may improve its direction very little. For the same total tokens, a larger batch also buys fewer opportunities to update the weights.
+        An optimizer step can combine slices computed on many accelerators. Even with many machines processing different tokens in parallel, their gradients must be synchronised before the shared update. When the warm-up and decay schedules from *Training deep networks* are specified in steps, changing the tokens per update also changes how much text the model sees during warm-up.
+    - title: 'Why keep the batch from growing indefinitely?'
+      content: |-
+        Averaging gradients across more tokens can reduce noise. Beyond a problem-dependent **critical batch size**, extra tokens in one update may improve its direction very little. For the same total tokens, a larger batch also buys fewer opportunities to update the weights.

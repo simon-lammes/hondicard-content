@@ -19,33 +19,33 @@ content:
         result: 'Variance $=1+N$'
         reasoning: |-
           Count the initial unit of variance once and add one unit per sublayer. The standard deviation, which measures a typical distance from the mean, is therefore $\sqrt{1+N}$.
-    supplementary:
-      - title: 'Adding independent random variables'
-        content: |-
-          Focus on one coordinate. Let $X_0$ be its initial value, $U_k$ the update at sublayer $k$, and $Y=X_0+\sum_{k=1}^N U_k$ the final value. Independent random variables have zero covariance, so the cross terms in the variance vanish.
+  supplementary:
+    - title: 'Adding independent random variables'
+      content: |-
+        Focus on one coordinate. Let $X_0$ be its initial value, $U_k$ the update at sublayer $k$, and $Y=X_0+\sum_{k=1}^N U_k$ the final value. Independent random variables have zero covariance, so the cross terms in the variance vanish.
 
-          $$
-          \begin{aligned}
-          \mathrm{Var}(Y)&=\mathrm{Var}(X_0)\\
-          &\quad+\sum_{k=1}^N\mathrm{Var}(U_k)\\
-          &=1+N\cdot1.
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        \mathrm{Var}(Y)&=\mathrm{Var}(X_0)\\
+        &\quad+\sum_{k=1}^N\mathrm{Var}(U_k)\\
+        &=1+N\cdot1.
+        \end{aligned}
+        $$
 
-          With correlated updates the cross terms can increase or decrease the total.
-      - title: 'Controlling the growth'
-        content: |-
-          From *Distributions, expectation and sampling*, multiplying a random variable $X$ by $c$ multiplies its standard deviation by $\lvert c\rvert$ and its variance by $c^2$.
+        With correlated updates the cross terms can increase or decrease the total.
+    - title: 'Controlling the growth'
+      content: |-
+        From *Distributions, expectation and sampling*, multiplying a random variable $X$ by $c$ multiplies its standard deviation by $\lvert c\rvert$ and its variance by $c^2$.
 
-          Scaling each update by $1/\sqrt{N}$ would multiply its variance by $1/N$. The $N$ independent updates would then contribute a total variance of one, for a final variance of two including the input. Actual trained sublayers can be correlated, so the calculation describes the simplified model in the question.
-      - title: 'Variance in a 12-block example'
-        content: |-
-          GPT-2 small has $12$ blocks with two updates each, so $N=24$. Use the independent, unit-variance assumptions of the question. The last column takes the square root of the total variance, rounded where needed.
+        Scaling each update by $1/\sqrt{N}$ would multiply its variance by $1/N$. The $N$ independent updates would then contribute a total variance of one, for a final variance of two including the input. Actual trained sublayers can be correlated, so the calculation describes the simplified model in the question.
+    - title: 'Variance in a 12-block example'
+      content: |-
+        GPT-2 small has $12$ blocks with two updates each, so $N=24$. Use the independent, unit-variance assumptions of the question. The last column takes the square root of the total variance, rounded where needed.
 
-          | Sublayer outputs | Variance per addition | Stream variance after $24$ | Standard deviation |
-          | --- | --- | --- | --- |
-          | unscaled | $1$ | $1 + 24 = 25$ | $5$ |
-          | scaled by $\dfrac{1}{\sqrt{24}}$ | $\dfrac{1}{24}$ | $1 + 24 \cdot \dfrac{1}{24} = 2$ | $\approx 1.41$ |
-      - title: 'Initialisation in GPT-2'
-        content: |-
-          The GPT-2 paper scales the initial weights of the residual projection layers (each attention's $W_O$ and each MLP's second layer $W_2$, which write directly into the stream) by $\dfrac{1}{\sqrt{N}}$, where $N = 2 n_{\text{layers}}$ is the total number of residual layers. This helps keep the initial stream at roughly the same scale whether the model has $12$ blocks or $48$. In practice even at initialisation, updates can be correlated and can have different variances.
+        | Sublayer outputs | Variance per addition | Stream variance after $24$ | Standard deviation |
+        | --- | --- | --- | --- |
+        | unscaled | $1$ | $1 + 24 = 25$ | $5$ |
+        | scaled by $\dfrac{1}{\sqrt{24}}$ | $\dfrac{1}{24}$ | $1 + 24 \cdot \dfrac{1}{24} = 2$ | $\approx 1.41$ |
+    - title: 'Initialisation in GPT-2'
+      content: |-
+        The GPT-2 paper scales the initial weights of the residual projection layers (each attention's $W_O$ and each MLP's second layer $W_2$, which write directly into the stream) by $\dfrac{1}{\sqrt{N}}$, where $N = 2 n_{\text{layers}}$ is the total number of residual layers. This helps keep the initial stream at roughly the same scale whether the model has $12$ blocks or $48$. In practice even at initialisation, updates can be correlated and can have different variances.

@@ -17,31 +17,31 @@ content:
         result: '$L=-\dfrac1T\sum_{t=1}^T\ln p_t$'
         reasoning: |-
           Add the losses and divide by the number of predictions. Replacing $p_t$ with the conditional probability above gives the formula in the gap, in nats per token.
-    supplementary:
-      - title: 'Reading the formula'
-        content: |-
-          - $T$: the total number of tokens in the text; $t$: the current position ($1$ through $T$).
-          - $x_t$: the true token at position $t$; $x_{<t}$: all tokens before position $t$ (at $t = 1$, there is no prior context).
-          - $p_\theta$: the model's probability distribution, determined by its parameters $\theta$.
-      - title: 'A three-token example'
-        content: |-
-          With a one-hot target, only the observed token contributes to the cross-entropy at each position. Suppose a model gives the three actual tokens the probabilities below. Surprise is $-\ln p_\theta(x_t\mid x_{<t})$ in nats, rounded to three decimals.
+  supplementary:
+    - title: 'Reading the formula'
+      content: |-
+        - $T$: the total number of tokens in the text; $t$: the current position ($1$ through $T$).
+        - $x_t$: the true token at position $t$; $x_{<t}$: all tokens before position $t$ (at $t = 1$, there is no prior context).
+        - $p_\theta$: the model's probability distribution, determined by its parameters $\theta$.
+    - title: 'A three-token example'
+      content: |-
+        With a one-hot target, only the observed token contributes to the cross-entropy at each position. Suppose a model gives the three actual tokens the probabilities below. Surprise is $-\ln p_\theta(x_t\mid x_{<t})$ in nats, rounded to three decimals.
 
-          | Position | Probability | Surprise |
-          | --- | --- | --- |
-          | $1$ | $0.5$ | $0.693$ |
-          | $2$ | $0.25$ | $1.386$ |
-          | $3$ | $0.8$ | $0.223$ |
+        | Position | Probability | Surprise |
+        | --- | --- | --- |
+        | $1$ | $0.5$ | $0.693$ |
+        | $2$ | $0.25$ | $1.386$ |
+        | $3$ | $0.8$ | $0.223$ |
 
-          The rounded entries sum to $2.302$. The product of the probabilities is $0.5\cdot0.25\cdot0.8=0.1$. Using the exact values, the total surprise is $-\ln 0.1=\ln10\approx2.303$ nats. Divide by $T=3$ to get about $0.77$ nats per token.
-      - title: 'Why use an average?'
-        content: |-
-          Two texts can be equally predictable per token but have different lengths. Averaging prevents a text from receiving a higher loss solely because it contains more predictions.
+        The rounded entries sum to $2.302$. The product of the probabilities is $0.5\cdot0.25\cdot0.8=0.1$. Using the exact values, the total surprise is $-\ln 0.1=\ln10\approx2.303$ nats. Divide by $T=3$ to get about $0.77$ nats per token.
+    - title: 'Why use an average?'
+      content: |-
+        Two texts can be equally predictable per token but have different lengths. Averaging prevents a text from receiving a higher loss solely because it contains more predictions.
 
-          By the chain rule, the product of the conditional probabilities gives the probability of the whole text, $P(x_1,\ldots,x_T)$. In product notation, that probability is
+        By the chain rule, the product of the conditional probabilities gives the probability of the whole text, $P(x_1,\ldots,x_T)$. In product notation, that probability is
 
-          $$
-          \prod_{t=1}^T p_\theta(x_t\mid x_{<t})
-          $$
+        $$
+        \prod_{t=1}^T p_\theta(x_t\mid x_{<t})
+        $$
 
-          Adding the log-probabilities gives the log of that product. For a fixed number of tokens, a smaller mean loss therefore means the model gave the whole text higher probability.
+        Adding the log-probabilities gives the log of that product. For a fixed number of tokens, a smaller mean loss therefore means the model gave the whole text higher probability.

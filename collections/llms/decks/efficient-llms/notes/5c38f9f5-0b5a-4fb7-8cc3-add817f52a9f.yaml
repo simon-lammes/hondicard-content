@@ -28,26 +28,26 @@ content:
         result: '$(W+BA)\mathbf{x}$'
         reasoning: |-
           Associativity gives $B(A\mathbf{x})=(BA)\mathbf{x}$. Both $BA$ and $W$ have shape $d\times d$, so the distributive rule lets us combine them. The effective weight in the gap is $W+BA$.
-    supplementary:
-      - title: 'Why the update has low rank'
-        content: |-
-          Every correction is a combination of the $r$ columns of $B$, so it can point along at most $r$ independent directions. That is the rank limit. When $r$ is much smaller than $d$, the two adapters need far fewer trainable entries than $W$.
+  supplementary:
+    - title: 'Why the update has low rank'
+      content: |-
+        Every correction is a combination of the $r$ columns of $B$, so it can point along at most $r$ independent directions. That is the rank limit. When $r$ is much smaller than $d$, the two adapters need far fewer trainable entries than $W$.
 
-          For a small rank such as $r=8$ or $16$, the two factors together need $2dr$ entries. Applying them in sequence takes $2dr$ multiplications per input and avoids building the $d\times d$ product at each training step. The frozen $W$ needs no gradients, optimizer states or master copy for updates.
-      - title: 'After training'
-        content: |-
-          For a fixed adapter we can form $W+BA$ once and run the layer as a single matrix multiplication. Keeping the adapters separate makes it easier to swap tasks.
+        For a small rank such as $r=8$ or $16$, the two factors together need $2dr$ entries. Applying them in sequence takes $2dr$ multiplications per input and avoids building the $d\times d$ product at each training step. The frozen $W$ needs no gradients, optimizer states or master copy for updates.
+    - title: 'After training'
+      content: |-
+        For a fixed adapter we can form $W+BA$ once and run the layer as a single matrix multiplication. Keeping the adapters separate makes it easier to swap tasks.
 
-          A single base model can serve many tasks by loading just the two small matrices for the chosen task. The saved adapter can take megabytes even when the shared weights take gigabytes.
-      - title: 'Why an implementation may include a scale'
-        content: |-
-          A common convention writes the effective weight as
+        A single base model can serve many tasks by loading just the two small matrices for the chosen task. The saved adapter can take megabytes even when the shared weights take gigabytes.
+    - title: 'Why an implementation may include a scale'
+      content: |-
+        A common convention writes the effective weight as
 
-          $$
-          W+\frac{\alpha}{r}BA.
-          $$
+        $$
+        W+\frac{\alpha}{r}BA.
+        $$
 
-          Here $\alpha$ controls the strength of the correction. Dividing by the rank helps control the update size as $r$ changes, which can make a learning rate easier to reuse.
-      - title: 'How to start with the pretrained output'
-        content: |-
-          Set $B$ to zero and give $A$ small random entries. The correction $BA$ starts at zero, yet the input to $B$ can be nonzero. That lets $B$ receive a gradient on the first update. Initialising both factors to zero would block both gradients.
+        Here $\alpha$ controls the strength of the correction. Dividing by the rank helps control the update size as $r$ changes, which can make a learning rate easier to reuse.
+    - title: 'How to start with the pretrained output'
+      content: |-
+        Set $B$ to zero and give $A$ small random entries. The correction $BA$ starts at zero, yet the input to $B$ can be nonzero. That lets $B$ receive a gradient on the first update. Initialising both factors to zero would block both gradients.

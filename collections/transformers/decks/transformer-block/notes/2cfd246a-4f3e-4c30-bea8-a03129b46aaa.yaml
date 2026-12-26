@@ -18,14 +18,14 @@ content:
         result: '`(1024, 768)`'
         reasoning: |-
           Position selects the row, and each column gives one coordinate of that position’s vector. The vocabulary size belongs to a separate table indexed by token ID.
-    supplementary:
-      - title: 'How many values are learned?'
-        content: |-
-          Each table entry is a trainable number. Multiplying $1024\cdot768$ gives $786{,}432$ position parameters. That is about $0.6\%$ of GPT-2 small’s $124$ million parameters. The rows start with random values. Gradient descent adjusts them along with the rest of the model to reduce next-token loss.
+  supplementary:
+    - title: 'How many values are learned?'
+      content: |-
+        Each table entry is a trainable number. Multiplying $1024\cdot768$ gives $786{,}432$ position parameters. That is about $0.6\%$ of GPT-2 small’s $124$ million parameters. The rows start with random values. Gradient descent adjusts them along with the rest of the model to reduce next-token loss.
 
-          At position $t$, the token ID selects an embedding $\mathbf{e}$ and the position selects a row $\mathbf{p}_t$. The residual stream entering the first block holds their sum $\mathbf{x}_t=\mathbf{e}+\mathbf{p}_t$. In general, the position table has shape `(context_length, d_model)`.
-      - title: 'What happens at position 1,024?'
-        content: |-
-          The first position is $0$, so a $1{,}025$th token would need row $1{,}024$. That row does not exist. This is why the generation loop in *GPT end to end* keeps only the last $1{,}024$ tokens and assigns them positions starting at zero.
+        At position $t$, the token ID selects an embedding $\mathbf{e}$ and the position selects a row $\mathbf{p}_t$. The residual stream entering the first block holds their sum $\mathbf{x}_t=\mathbf{e}+\mathbf{p}_t$. In general, the position table has shape `(context_length, d_model)`.
+    - title: 'What happens at position 1,024?'
+      content: |-
+        The first position is $0$, so a $1{,}025$th token would need row $1{,}024$. That row does not exist. This is why the generation loop in *GPT end to end* keeps only the last $1{,}024$ tokens and assigns them positions starting at zero.
 
-          Sinusoidal encodings and rotary position embeddings (RoPE) use formulas that can be evaluated at larger positions. A model trained only on shorter sequences may still need adaptation to work well there.
+        Sinusoidal encodings and rotary position embeddings (RoPE) use formulas that can be evaluated at larger positions. A model trained only on shorter sequences may still need adaptation to work well there.

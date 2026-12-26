@@ -33,14 +33,14 @@ content:
         result: 'Both scores mostly measure performance on fresh text'
         reasoning: |-
           The next training batch is usually new again. When the held-out text comes from a similar source, the two curves can stay close even as both improve.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Models this large cannot overfit** — Large models can memorise repeated passages. How often the model encounters the same examples matters here.
-          - **Cross-entropy loss cannot overfit** — Cross-entropy rewards assigning high probability to the actual next token. Memorising repeated text can do exactly that.
-          - **The held-out text must have leaked into the training data** — Leakage might narrow the gap. The timing of the measurement already explains the pattern without assuming any overlap.
-      - title: 'How repeated passages change the picture'
-        content: |-
-          A larger model can have more room to memorise specific passages. If the same passage appears many times, the model can learn to give its next tokens probabilities close to one. Cross-entropy then becomes tiny on that passage, even if the model remains uncertain on fresh text.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Models this large cannot overfit** — Large models can memorise repeated passages. How often the model encounters the same examples matters here.
+        - **Cross-entropy loss cannot overfit** — Cross-entropy rewards assigning high probability to the actual next token. Memorising repeated text can do exactly that.
+        - **The held-out text must have leaked into the training data** — Leakage might narrow the gap. The timing of the measurement already explains the pattern without assuming any overlap.
+    - title: 'How repeated passages change the picture'
+      content: |-
+        A larger model can have more room to memorise specific passages. If the same passage appears many times, the model can learn to give its next tokens probabilities close to one. Cross-entropy then becomes tiny on that passage, even if the model remains uncertain on fresh text.
 
-          One pass through a file can still expose the model to duplicates. The key question is how often the content has been seen *before* each score is logged. A close pair of curves alone can’t rule out memorisation or data leakage.
+        One pass through a file can still expose the model to duplicates. The key question is how often the content has been seen *before* each score is logged. A close pair of curves alone can’t rule out memorisation or data leakage.

@@ -28,26 +28,26 @@ content:
         result: '$93.4$ GB vs $26$ GB'
         reasoning: |-
           A 16-bit weight takes $2$ bytes. Each billion weights takes $2$ GB, so the two totals are $46.7 \cdot 2$ and $13 \cdot 2$ GB. Mixtral needs about $3.6$ times as much weight storage.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Similar compute and similar memory, since only 12.9 billion are used** — The active count describes one token. A later token can need a different set of experts.
-          - **About 3.6 times the compute and the memory** — The storage ratio is right. Applying it to compute would mean running every expert for each token.
-          - **Less memory, because experts that are not chosen are never loaded** — Experts skipped on one token still need to be stored somewhere. Loading them on demand can slow down generation.
-      - title: 'Will the two models run equally fast?'
-        content: |-
-          Similar arithmetic counts alone cannot predict latency. Routing tokens, moving weights and exchanging data between devices all take time. Different tokens in a batch can also select different experts.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Similar compute and similar memory, since only 12.9 billion are used** — The active count describes one token. A later token can need a different set of experts.
+        - **About 3.6 times the compute and the memory** — The storage ratio is right. Applying it to compute would mean running every expert for each token.
+        - **Less memory, because experts that are not chosen are never loaded** — Experts skipped on one token still need to be stored somewhere. Loading them on demand can slow down generation.
+    - title: 'Will the two models run equally fast?'
+      content: |-
+        Similar arithmetic counts alone cannot predict latency. Routing tokens, moving weights and exchanging data between devices all take time. Different tokens in a batch can also select different experts.
 
-          For one user, a layer can read just the pair of experts selected for the token, even with every expert resident in GPU memory. Across a large batch, the selections may cover almost every expert. Fetching missing experts from system RAM or disk can be costly because the router chooses them only once it sees the token's hidden vector at that layer.
+        For one user, a layer can read just the pair of experts selected for the token, even with every expert resident in GPU memory. Across a large batch, the selections may cover almost every expert. Fetching missing experts from system RAM or disk can be costly because the router chooses them only once it sees the token's hidden vector at that layer.
 
-          A mixture of experts (MoE) offers extra model capacity for roughly the same arithmetic per token. That can improve quality on a server with ample memory across several GPUs. On a laptop, the space to hold all the experts may be the first constraint.
-      - title: 'Arithmetic and storage side by side'
-        content: |-
-          From *Inference and sampling*, the weight matrices cost about $2N$ floating-point operations (FLOPs) per token when $N$ weights take part. Each 16-bit weight takes $2$ bytes whether the current token uses it or skips it.
+        A mixture of experts (MoE) offers extra model capacity for roughly the same arithmetic per token. That can improve quality on a server with ample memory across several GPUs. On a laptop, the space to hold all the experts may be the first constraint.
+    - title: 'Arithmetic and storage side by side'
+      content: |-
+        From *Inference and sampling*, the weight matrices cost about $2N$ floating-point operations (FLOPs) per token when $N$ weights take part. Each 16-bit weight takes $2$ bytes whether the current token uses it or skips it.
 
-          | Cost | Mixtral 8x7B | Dense 13B |
-          | --- | --- | --- |
-          | Active weights | $12.9$ billion | $13$ billion |
-          | FLOPs per token | $\approx 2.58\cdot10^{10}$ | $\approx 2.60\cdot10^{10}$ |
-          | Total weights | $46.7$ billion | $13$ billion |
-          | Weight storage | $93.4$ GB | $26$ GB |
+        | Cost | Mixtral 8x7B | Dense 13B |
+        | --- | --- | --- |
+        | Active weights | $12.9$ billion | $13$ billion |
+        | FLOPs per token | $\approx 2.58\cdot10^{10}$ | $\approx 2.60\cdot10^{10}$ |
+        | Total weights | $46.7$ billion | $13$ billion |
+        | Weight storage | $93.4$ GB | $26$ GB |

@@ -22,19 +22,19 @@ content:
         result: '$2\cdot 4{,}096\cdot 8=65{,}536$'
         reasoning: |-
           Each matrix contains $32{,}768$ trainable numbers. This count covers the adapter for one weight matrix.
-    supplementary:
-      - title: 'How small is the adapter?'
-        content: |-
-          The original square matrix has $4{,}096^2=16{,}777{,}216$ entries. The adapter trains $1/256$ as many, about $0.39\%$. That saves space for gradients and optimizer state.
+  supplementary:
+    - title: 'How small is the adapter?'
+      content: |-
+        The original square matrix has $4{,}096^2=16{,}777{,}216$ entries. The adapter trains $1/256$ as many, about $0.39\%$. That saves space for gradients and optimizer state.
 
-          | Matrix | Shape | Parameters |
-          | --- | --- | --- |
-          | $B$ (adapter up-projection) | $4{,}096 \times 8$ | $32{,}768$ |
-          | $A$ (adapter down-projection) | $8 \times 4{,}096$ | $32{,}768$ |
-          | **LoRA adapter total** | | **$65{,}536$** |
-          | Frozen matrix $W$ (for comparison) | $4{,}096 \times 4{,}096$ | $16{,}777{,}216$ |
+        | Matrix | Shape | Parameters |
+        | --- | --- | --- |
+        | $B$ (adapter up-projection) | $4{,}096 \times 8$ | $32{,}768$ |
+        | $A$ (adapter down-projection) | $8 \times 4{,}096$ | $32{,}768$ |
+        | **LoRA adapter total** | | **$65{,}536$** |
+        | Frozen matrix $W$ (for comparison) | $4{,}096 \times 4{,}096$ | $16{,}777{,}216$ |
 
-          For a fixed rank the fraction is $2dr/d^2=2r/d$, so it falls as the model gets wider. Adapting several matrices per layer can still leave well under $1\%$ of the model trainable. That can mean saving task adapters in megabytes even when the shared model takes gigabytes.
-      - title: 'Changing the rank or using a rectangular matrix'
-        content: |-
-          Doubling $r$ from $8$ to $16$ doubles the trainable count to $131{,}072$. For a matrix with input width $d_{\text{in}}$ and output width $d_{\text{out}}$, count the $r\times d_{\text{in}}$ entries of $A$ and the $d_{\text{out}}\times r$ entries of $B$ separately. Together that gives $r(d_{\text{in}}+d_{\text{out}})$. An MLP projection from $d$ to $4d$ therefore needs $5dr$ adapter parameters.
+        For a fixed rank the fraction is $2dr/d^2=2r/d$, so it falls as the model gets wider. Adapting several matrices per layer can still leave well under $1\%$ of the model trainable. That can mean saving task adapters in megabytes even when the shared model takes gigabytes.
+    - title: 'Changing the rank or using a rectangular matrix'
+      content: |-
+        Doubling $r$ from $8$ to $16$ doubles the trainable count to $131{,}072$. For a matrix with input width $d_{\text{in}}$ and output width $d_{\text{out}}$, count the $r\times d_{\text{in}}$ entries of $A$ and the $d_{\text{out}}\times r$ entries of $B$ separately. Together that gives $r(d_{\text{in}}+d_{\text{out}})$. An MLP projection from $d$ to $4d$ therefore needs $5dr$ adapter parameters.

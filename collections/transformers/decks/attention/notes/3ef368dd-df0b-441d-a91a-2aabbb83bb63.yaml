@@ -42,25 +42,25 @@ content:
         result: 'About `[0.27, 0.73]`'
         reasoning: |-
           Subtracting 3 from both scores preserves the proportions. The exponentials become 1 and $e$, giving weights $1/(1+e)$ and $e/(1+e)$.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Rows of about `[0.27, 0.73]` and `[0.27, 0.73]`** — Both original rows have the same score gap, but the mask removes the larger score in the first row.
-          - **Rows of about `[0.73, 0.27]` and `[0.27, 0.73]`** — Filling the masked entry with `0` gives scores `(1, 0)`. Since $e^0=1$, about $27\%$ of the weight still leaks to the future position.
-          - **Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`** — The second query can still attend to the earlier key. Softmax gives it a positive share. A diagonal-only mask or a hard maximum would give a different rule.
-      - title: 'The Boolean mask and exact row weights'
-        content: |-
-          `torch.ones` starts with four `True` entries. Keeping only those strictly above the diagonal leaves `[[False, True], [False, False]]`. Replacing the flagged entry gives
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Rows of about `[0.27, 0.73]` and `[0.27, 0.73]`** — Both original rows have the same score gap, but the mask removes the larger score in the first row.
+        - **Rows of about `[0.73, 0.27]` and `[0.27, 0.73]`** — Filling the masked entry with `0` gives scores `(1, 0)`. Since $e^0=1$, about $27\%$ of the weight still leaks to the future position.
+        - **Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`** — The second query can still attend to the earlier key. Softmax gives it a positive share. A diagonal-only mask or a hard maximum would give a different rule.
+    - title: 'The Boolean mask and exact row weights'
+      content: |-
+        `torch.ones` starts with four `True` entries. Keeping only those strictly above the diagonal leaves `[[False, True], [False, False]]`. Replacing the flagged entry gives
 
-          $$
-          \begin{pmatrix}1&-\infty\\3&4\end{pmatrix}.
-          $$
+        $$
+        \begin{pmatrix}1&-\infty\\3&4\end{pmatrix}.
+        $$
 
-          The first row divides $(e,0)$ by $e$. In the second row, divide numerator and denominator by $e^3$.
+        The first row divides $(e,0)$ by $e$. In the second row, divide numerator and denominator by $e^3$.
 
-          $$
-          \frac{(e^3,e^4)}{e^3+e^4}
-          =\frac{(1,e)}{1+e}.
-          $$
+        $$
+        \frac{(e^3,e^4)}{e^3+e^4}
+        =\frac{(1,e)}{1+e}.
+        $$
 
-          With PyTorch’s usual four decimal places, the second row reads `[0.2689, 0.7311]`.
+        With PyTorch’s usual four decimal places, the second row reads `[0.2689, 0.7311]`.

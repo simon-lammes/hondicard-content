@@ -22,25 +22,25 @@ content:
         result: 'Maximise average reward minus drift cost'
         reasoning: |-
           Higher reward helps the objective, while a larger penalty lowers it. The model has an incentive to move away from the starting distribution only when the expected gain is worth the extra cost.
-    supplementary:
-      - title: 'Writing the objective for a single prompt'
-        content: |-
-          The model being tuned is the **policy**, often written $\pi_\theta$ in papers. Its frozen reference is usually the assistant obtained by supervised fine-tuning. For fixed prompt $x$, abbreviate the probability of answer $y$ under each model to $p_\theta(y)$ and $p_{\text{ref}}(y)$. The full objective to maximise is
+  supplementary:
+    - title: 'Writing the objective for a single prompt'
+      content: |-
+        The model being tuned is the **policy**, often written $\pi_\theta$ in papers. Its frozen reference is usually the assistant obtained by supervised fine-tuning. For fixed prompt $x$, abbreviate the probability of answer $y$ under each model to $p_\theta(y)$ and $p_{\text{ref}}(y)$. The full objective to maximise is
 
-          $$
-          \begin{aligned}
-          &\mathbb{E}_{y\sim p_\theta}[r(x,y)]\\
-          &\quad-\beta D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}}).
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        &\mathbb{E}_{y\sim p_\theta}[r(x,y)]\\
+        &\quad-\beta D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}}).
+        \end{aligned}
+        $$
 
-          The KL divergence of the reference from the policy is the extra average surprise from using the reference to predict the policy's answers. With $\log$ the natural logarithm, it is
+        The KL divergence of the reference from the policy is the extra average surprise from using the reference to predict the policy's answers. With $\log$ the natural logarithm, it is
 
-          $$
-          \sum_y p_\theta(y)\log\frac{p_\theta(y)}{p_{\text{ref}}(y)}.
-          $$
+        $$
+        \sum_y p_\theta(y)\log\frac{p_\theta(y)}{p_{\text{ref}}(y)}.
+        $$
 
-          This quantity is positive when the distributions differ. Swapping them changes both the weights and the ratio and can change the result.
-      - title: 'Why an imperfect judge needs a reference'
-        content: |-
-          The reward model has mostly seen replies similar to the supervised assistant's. Optimising its score alone can favour repetitive or nonsensical replies that exploit its errors. A positive drift cost makes such changes harder to justify. It can reduce reward hacking without guaranteeing that high-scoring answers are good.
+        This quantity is positive when the distributions differ. Swapping them changes both the weights and the ratio and can change the result.
+    - title: 'Why an imperfect judge needs a reference'
+      content: |-
+        The reward model has mostly seen replies similar to the supervised assistant's. Optimising its score alone can favour repetitive or nonsensical replies that exploit its errors. A positive drift cost makes such changes harder to justify. It can reduce reward hacking without guaranteeing that high-scoring answers are good.

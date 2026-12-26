@@ -29,15 +29,15 @@ content:
         result: '$\sigma=\sqrt{2/n}$'
         reasoning: |-
           Rearranging gives the weight variance $\sigma^2=2/n$. Standard deviation is the nonnegative square root of variance.
-    supplementary:
-      - title: 'Why use the mean square?'
-        content: |-
-          Consider scores $-2,-1,1,2$. Their mean square is $2.5$. After ReLU the values are $0,0,1,2$, whose mean square is $1.25$. The mean square halves, while the variance behaves differently because the new mean is positive.
+  supplementary:
+    - title: 'Why use the mean square?'
+      content: |-
+        Consider scores $-2,-1,1,2$. Their mean square is $2.5$. After ReLU the values are $0,0,1,2$, whose mean square is $1.25$. The mean square halves, while the variance behaves differently because the new mean is positive.
 
-          Before activation the mean square is $(4+1+1+4)/4$. After ReLU (“rel-you”) it is $(0+0+1+4)/4$. A zero-mean weight $w$ independent of the activation $a$ gives $\mathbb E[wa]=0$, so $\mathrm{Var}(wa)=\mathbb E[w^2]\mathbb E[a^2]$. That’s where the mean square enters.
-      - title: 'What changes with 512 inputs?'
-        content: |-
-          At $n=512$, He initialisation gives weight variance $2/512=1/256$. The standard deviation is $\sigma=\sqrt{1/256}=0.0625$. The factor of $2$ is in the variance, so the standard deviation is $\sqrt2$ times the linear-layer scale.
-      - title: 'Why the factor matters at depth'
-        content: |-
-          Under the symmetry and independence assumptions here, using $\sigma=\sqrt{1/n}$ instead halves the pre-activation variance at every ReLU stage. After $20$ stages the variance multiplier is $2^{-20}=1/1{,}048{,}576$, roughly one millionth. The standard deviation multiplier is its square root, $2^{-10}=1/1{,}024\approx0.00098$. He and colleagues introduced the $\sqrt{2/n}$ scale in 2015 to help train very deep ReLU networks.
+        Before activation the mean square is $(4+1+1+4)/4$. After ReLU (“rel-you”) it is $(0+0+1+4)/4$. A zero-mean weight $w$ independent of the activation $a$ gives $\mathbb E[wa]=0$, so $\mathrm{Var}(wa)=\mathbb E[w^2]\mathbb E[a^2]$. That’s where the mean square enters.
+    - title: 'What changes with 512 inputs?'
+      content: |-
+        At $n=512$, He initialisation gives weight variance $2/512=1/256$. The standard deviation is $\sigma=\sqrt{1/256}=0.0625$. The factor of $2$ is in the variance, so the standard deviation is $\sqrt2$ times the linear-layer scale.
+    - title: 'Why the factor matters at depth'
+      content: |-
+        Under the symmetry and independence assumptions here, using $\sigma=\sqrt{1/n}$ instead halves the pre-activation variance at every ReLU stage. After $20$ stages the variance multiplier is $2^{-20}=1/1{,}048{,}576$, roughly one millionth. The standard deviation multiplier is its square root, $2^{-10}=1/1{,}024\approx0.00098$. He and colleagues introduced the $\sqrt{2/n}$ scale in 2015 to help train very deep ReLU networks.

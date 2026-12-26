@@ -28,30 +28,30 @@ content:
         result: '$31$ at this precision, or roughly $30$'
         reasoning: |-
           Taking $2.1$ GB literally gives room for $31$ complete caches. The cache size was rounded, so the useful estimate here is about $30$. Real servers also need room for temporary data.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **About 5** — This treats the model as if each conversation needed a new copy of its weights.
-          - **About 38** — Dividing $80$ by $2.1$ uses the entire GPU for caches, leaving no room for the model.
-          - **As many as you like, since decode speed depends only on reading the weights** — A shared read can save time. It does nothing to remove the separate histories that must fit in memory.
-      - title: 'Why a more precise estimate fits 30 caches'
-        content: |-
-          With standard attention, each token needs both keys and values. For $n_{\text{layers}}$ layers, $n$ tokens, model width $d_{\text{model}}$ and $b$ bytes per number, the cache takes $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes. For example, $32$ layers of width $4{,}096$ at two bytes per number require
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About 5** — This treats the model as if each conversation needed a new copy of its weights.
+        - **About 38** — Dividing $80$ by $2.1$ uses the entire GPU for caches, leaving no room for the model.
+        - **As many as you like, since decode speed depends only on reading the weights** — A shared read can save time. It does nothing to remove the separate histories that must fit in memory.
+    - title: 'Why a more precise estimate fits 30 caches'
+      content: |-
+        With standard attention, each token needs both keys and values. For $n_{\text{layers}}$ layers, $n$ tokens, model width $d_{\text{model}}$ and $b$ bytes per number, the cache takes $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes. For example, $32$ layers of width $4{,}096$ at two bytes per number require
 
-          $$
-          2\cdot32\cdot4{,}096^2\cdot2=2^{31}
-          $$
+        $$
+        2\cdot32\cdot4{,}096^2\cdot2=2^{31}
+        $$
 
-          bytes for $4{,}096$ tokens. That is exactly two binary gibibytes (GiB), about $2.15$ decimal GB.
+        bytes for $4{,}096$ tokens. That is exactly two binary gibibytes (GiB), about $2.15$ decimal GB.
 
-          | Quantity | Computation | Result |
-          | --- | --- | --- |
-          | Total GPU memory | given | $80$ GB |
-          | Model weights (stored once) | $7 \cdot 10^9 \cdot 2$ bytes | $14$ GB |
-          | Memory left for KV caches | $80 - 14$ | $66$ GB |
-          | Conversations ($\approx 2.15$ GB each) | $66 / 2.15$ | $\approx 30.7$ ($30$ whole) |
+        | Quantity | Computation | Result |
+        | --- | --- | --- |
+        | Total GPU memory | given | $80$ GB |
+        | Model weights (stored once) | $7 \cdot 10^9 \cdot 2$ bytes | $14$ GB |
+        | Memory left for KV caches | $80 - 14$ | $66$ GB |
+        | Conversations ($\approx 2.15$ GB each) | $66 / 2.15$ | $\approx 30.7$ ($30$ whole) |
 
-          The distinction between $30$ and $31$ depends on rounding. For a real capacity limit, use exact byte counts.
-      - title: 'How to serve more users at once'
-        content: |-
-          Batching spreads the cost of each weight read across users. The GPU's bandwidth limits how fast those bytes can move, while capacity limits how many separate histories fit. *Making LLMs efficient* shows how sharing key–value heads or using fewer bits per cached number can increase the batch size.
+        The distinction between $30$ and $31$ depends on rounding. For a real capacity limit, use exact byte counts.
+    - title: 'How to serve more users at once'
+      content: |-
+        Batching spreads the cost of each weight read across users. The GPU's bandwidth limits how fast those bytes can move, while capacity limits how many separate histories fit. *Making LLMs efficient* shows how sharing key–value heads or using fewer bits per cached number can increase the batch size.

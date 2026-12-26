@@ -19,20 +19,20 @@ content:
         result: '$(1,0,-2)$'
         reasoning: |-
           The chain rule pairs each incoming gradient with its own local slope. The three products are $1\cdot1$, $3\cdot0$ and $-2\cdot1$. The last gradient stays negative because its **input** was positive. ReLU does not clip the gradient by its sign.
-    supplementary:
-      - title: 'Following each gradient separately'
-        content: |-
-          At each entry $i$, the forward input $z_i$ determines whether the local slope is zero or one. Compare the second and third entries.
+  supplementary:
+    - title: 'Following each gradient separately'
+      content: |-
+        At each entry $i$, the forward input $z_i$ determines whether the local slope is zero or one. Compare the second and third entries.
 
-          | Entry | Forward $z_i$ | Local slope | Upstream | Gradient to $z_i$ |
-          | --- | --- | --- | --- | --- |
-          | $1$ | $2$ | $1$ | $1$ | $1$ |
-          | $2$ | $-1$ | $0$ | $3$ | $0$ |
-          | $3$ | $0.5$ | $1$ | $-2$ | $-2$ |
+        | Entry | Forward $z_i$ | Local slope | Upstream | Gradient to $z_i$ |
+        | --- | --- | --- | --- | --- |
+        | $1$ | $2$ | $1$ | $1$ | $1$ |
+        | $2$ | $-1$ | $0$ | $3$ | $0$ |
+        | $3$ | $0.5$ | $1$ | $-2$ | $-2$ |
 
-          A large positive incoming gradient can disappear and a negative one can pass through unchanged.
-      - title: 'What happens exactly at zero?'
-        content: |-
-          The left-hand slope is zero and the right-hand slope is one, so there’s no unique derivative at the corner. PyTorch uses zero there for ReLU. When the input is negative, the slope is unambiguously zero.
+        A large positive incoming gradient can disappear and a negative one can pass through unchanged.
+    - title: 'What happens exactly at zero?'
+      content: |-
+        The left-hand slope is zero and the right-hand slope is one, so there’s no unique derivative at the corner. PyTorch uses zero there for ReLU. When the input is negative, the slope is unambiguously zero.
 
-          If a neuron stays off across every training example, the weights feeding it receive no gradient through this activation. This is called a *dead ReLU*. One inactive example alone doesn’t establish that the neuron is dead.
+        If a neuron stays off across every training example, the weights feeding it receive no gradient through this activation. This is called a *dead ReLU*. One inactive example alone doesn’t establish that the neuron is dead.

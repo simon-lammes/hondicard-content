@@ -19,32 +19,32 @@ content:
         result: '$-\log p\to+\infty$'
         reasoning: |-
           Here $\log$ is the natural logarithm. The smaller the probability of the actual token, the greater the penalty. A prediction of exactly zero gives infinite loss, even if every other token was easy.
-    supplementary:
-      - title: 'What the trigram counts measure'
-        content: |-
-          Let $x_t$ be the observed token at position $t$, and $u=(x_{t-2},x_{t-1})$ the preceding pair. Given that the preceding pair occurred with at least one successor, the unsmoothed estimate is
+  supplementary:
+    - title: 'What the trigram counts measure'
+      content: |-
+        Let $x_t$ be the observed token at position $t$, and $u=(x_{t-2},x_{t-1})$ the preceding pair. Given that the preceding pair occurred with at least one successor, the unsmoothed estimate is
 
-          $$
-          P(x_t\mid u)=
-          \frac{\mathrm{count}(u,x_t)}
-          {\mathrm{count}(u)}.
-          $$
+        $$
+        P(x_t\mid u)=
+        \frac{\mathrm{count}(u,x_t)}
+        {\mathrm{count}(u)}.
+        $$
 
-          Count only contexts with a following token in the denominator. The numerator can still be zero, as it is for *my pet iguana*.
-      - title: 'Why one zero affects a whole text'
-        content: |-
-          A token with predicted probability $p$ contributes $-\log p$ to the sum of surprises, using the natural log. The mean of those surprises is the cross-entropy loss per token.
+        Count only contexts with a following token in the denominator. The numerator can still be zero, as it is for *my pet iguana*.
+    - title: 'Why one zero affects a whole text'
+      content: |-
+        A token with predicted probability $p$ contributes $-\log p$ to the sum of surprises, using the natural log. The mean of those surprises is the cross-entropy loss per token.
 
-          For $n$ tokens with true-token probabilities $p_t$, the average loss in nats is
+        For $n$ tokens with true-token probabilities $p_t$, the average loss in nats is
 
-          $$
-          L=\frac{1}{n}\sum_{t=1}^n(-\log p_t).
-          $$
+        $$
+        L=\frac{1}{n}\sum_{t=1}^n(-\log p_t).
+        $$
 
-          The natural log approaches $-\infty$ as its input approaches zero. No finite loss $M$ can give $e^{-M}=0$. A zero-probability observation therefore gives infinite loss in the limiting sense, making both the average and perplexity $e^L$ infinite.
-      - title: 'Smoothing and back-off'
-        content: |-
-          Longer $n$-grams tend to leave more unseen combinations. Add-one smoothing gives each possible next token one extra count. If the vocabulary contains $\lvert V\rvert$ tokens, *iguana* now gets probability $1/(5+\lvert V\rvert)$. *Back-off* uses a shorter context such as a bigram or unigram when the longer one offers too little evidence.
-      - title: 'Why softmax helps'
-        content: |-
-          Neural language models can use softmax to give each token a probability proportional to $e^{z_i}$ for its score $z_i$. In exact arithmetic this is strictly positive for every finite score. In finite precision very small probabilities can underflow, one reason to compute the loss from logits directly.
+        The natural log approaches $-\infty$ as its input approaches zero. No finite loss $M$ can give $e^{-M}=0$. A zero-probability observation therefore gives infinite loss in the limiting sense, making both the average and perplexity $e^L$ infinite.
+    - title: 'Smoothing and back-off'
+      content: |-
+        Longer $n$-grams tend to leave more unseen combinations. Add-one smoothing gives each possible next token one extra count. If the vocabulary contains $\lvert V\rvert$ tokens, *iguana* now gets probability $1/(5+\lvert V\rvert)$. *Back-off* uses a shorter context such as a bigram or unigram when the longer one offers too little evidence.
+    - title: 'Why softmax helps'
+      content: |-
+        Neural language models can use softmax to give each token a probability proportional to $e^{z_i}$ for its score $z_i$. In exact arithmetic this is strictly positive for every finite score. In finite precision very small probabilities can underflow, one reason to compute the loss from logits directly.

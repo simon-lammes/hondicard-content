@@ -42,37 +42,37 @@ content:
         result: '`x = x + self.mlp(self.ln2(x))`'
         reasoning: |-
           The second branch has its own layer norm. It processes each updated position separately, then adds its output to the same unnormalised stream.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`** — This is post-norm, the arrangement in the original 2017 transformer. It puts layer norm directly on the stream after each addition.
-          - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`** — The normalisations are in the right place, but assigning each output directly removes both shortcuts. Gradients now have to pass through the sublayers.
-          - **`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`** — This normalises each branch’s output. The sublayers still read the raw stream, whose scale can grow with depth.
-      - title: 'The full forward pass with shapes'
-        content: |-
-          In this PyTorch block, both `nn.LayerNorm(d_model)` and `nn.Linear` work on the last axis. That leaves the batch and sequence axes in place.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`** — This is post-norm, the arrangement in the original 2017 transformer. It puts layer norm directly on the stream after each addition.
+        - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`** — The normalisations are in the right place, but assigning each output directly removes both shortcuts. Gradients now have to pass through the sublayers.
+        - **`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`** — This normalises each branch’s output. The sublayers still read the raw stream, whose scale can grow with depth.
+    - title: 'The full forward pass with shapes'
+      content: |-
+        In this PyTorch block, both `nn.LayerNorm(d_model)` and `nn.Linear` work on the last axis. That leaves the batch and sequence axes in place.
 
-          ```python
-              def forward(self, x):              # x: (batch, seq, d_model)
-                  a = self.attn(self.ln1(x))     # (batch, seq, d_model), mixes positions
-                  x = x + a                      # (batch, seq, d_model), first residual add
-                  m = self.mlp(self.ln2(x))      # (batch, seq, 4*d_model) inside, (batch, seq, d_model) out
-                  x = x + m                      # (batch, seq, d_model), second residual add
-                  return x                       # same shape as the input
-          ```
+        ```python
+            def forward(self, x):              # x: (batch, seq, d_model)
+                a = self.attn(self.ln1(x))     # (batch, seq, d_model), mixes positions
+                x = x + a                      # (batch, seq, d_model), first residual add
+                m = self.mlp(self.ln2(x))      # (batch, seq, 4*d_model) inside, (batch, seq, d_model) out
+                x = x + m                      # (batch, seq, d_model), second residual add
+                return x                       # same shape as the input
+        ```
 
-          - `self.ln1(x)` — returns a normalised copy. The stream `x` itself stays unchanged.
-          - `self.attn(...)` — causal multi-head attention, including its output projection $W_O$.
-          - `self.mlp(self.ln2(x))` — normalises the updated stream with `ln2`, expands to $4 d_{\text{model}}$, applies GELU, and projects back to $d_{\text{model}}$ at each position independently.
-      - title: 'The two updates in symbols'
-        content: |-
-          Let $\mathbf{x}$ be the input, $\mathbf{h}$ the intermediate stream and $\mathbf{y}$ the output. The two assignments to `x` implement
+        - `self.ln1(x)` — returns a normalised copy. The stream `x` itself stays unchanged.
+        - `self.attn(...)` — causal multi-head attention, including its output projection $W_O$.
+        - `self.mlp(self.ln2(x))` — normalises the updated stream with `ln2`, expands to $4 d_{\text{model}}$, applies GELU, and projects back to $d_{\text{model}}$ at each position independently.
+    - title: 'The two updates in symbols'
+      content: |-
+        Let $\mathbf{x}$ be the input, $\mathbf{h}$ the intermediate stream and $\mathbf{y}$ the output. The two assignments to `x` implement
 
-          $$
-          \begin{aligned}
-          \mathbf{h}&=\mathbf{x}+\mathrm{Attn}(\mathrm{LN}_1(\mathbf{x})),\\
-          \mathbf{y}&=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h})).
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        \mathbf{h}&=\mathbf{x}+\mathrm{Attn}(\mathrm{LN}_1(\mathbf{x})),\\
+        \mathbf{y}&=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h})).
+        \end{aligned}
+        $$
 
-          In this code both `nn.LayerNorm(d_model)` and `nn.Linear` operate on the last axis independently at each `(batch, seq)` location. Causal attention is what lets positions exchange information.
+        In this code both `nn.LayerNorm(d_model)` and `nn.Linear` operate on the last axis independently at each `(batch, seq)` location. Causal attention is what lets positions exchange information.

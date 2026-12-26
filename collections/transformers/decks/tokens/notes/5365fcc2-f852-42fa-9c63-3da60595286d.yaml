@@ -30,23 +30,23 @@ content:
         result: '$\log 50{,}257\approx 10.82$ nats'
         reasoning: |-
           Every next token gives this loss under the uniform assumption, so averaging over tokens gives the same number. A nearly uniform model should start close to it.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **About $2.30$** — This is roughly $\log 10$, the uniform loss for ten classes such as digits $0$ through $9$.
-          - **About $50{,}257$** — That is the number of choices. It is also the perplexity of a uniform guess, before taking the log to get the loss.
-          - **About $1$** — The probabilities sum to one. A loss of one nat would require $p=e^{-1}\approx0.37$ (rounded) on the correct token, far better than a uniform guess here.
-      - title: 'Why a reciprocal flips the sign'
-        content: |-
-          For positive $x$, write $1/x=x^{-1}$. The power rule $\log(x^a)=a\log x$ brings the exponent $-1$ to the front. That gives $\log(1/x)=-\log x$, using the natural logarithm.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About $2.30$** — This is roughly $\log 10$, the uniform loss for ten classes such as digits $0$ through $9$.
+        - **About $50{,}257$** — That is the number of choices. It is also the perplexity of a uniform guess, before taking the log to get the loss.
+        - **About $1$** — The probabilities sum to one. A loss of one nat would require $p=e^{-1}\approx0.37$ (rounded) on the correct token, far better than a uniform guess here.
+    - title: 'Why a reciprocal flips the sign'
+      content: |-
+        For positive $x$, write $1/x=x^{-1}$. The power rule $\log(x^a)=a\log x$ brings the exponent $-1$ to the front. That gives $\log(1/x)=-\log x$, using the natural logarithm.
 
-          For a uniform guess over $\lvert V\rvert$ tokens, the same rule gives
+        For a uniform guess over $\lvert V\rvert$ tokens, the same rule gives
 
-          $$
-          L=-\log\left(\frac{1}{\lvert V\rvert}\right)=\log\lvert V\rvert.
-          $$
+        $$
+        L=-\log\left(\frac{1}{\lvert V\rvert}\right)=\log\lvert V\rvert.
+        $$
 
-          Here the correct token gets only $1/50{,}257\approx0.000020$ (rounded). As its probability approaches $1$, the loss approaches $-\log 1=0$.
-      - title: 'Checking a new training run'
-        content: |-
-          The natural log of the vocabulary size, $\log\lvert V\rvert$, gives a useful baseline before training. A much higher loss means the model is already putting very little probability on many correct tokens. Check the initial weights and the scale of the scores. As the model learns to predict from context, average loss should fall below the uniform baseline.
+        Here the correct token gets only $1/50{,}257\approx0.000020$ (rounded). As its probability approaches $1$, the loss approaches $-\log 1=0$.
+    - title: 'Checking a new training run'
+      content: |-
+        The natural log of the vocabulary size, $\log\lvert V\rvert$, gives a useful baseline before training. A much higher loss means the model is already putting very little probability on many correct tokens. Check the initial weights and the scale of the scores. As the model learns to predict from context, average loss should fall below the uniform baseline.

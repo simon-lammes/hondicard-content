@@ -23,38 +23,38 @@ content:
         result: '$\mathbf{e}=\mathbf{x}^\top E$'
         reasoning: |-
           The second gap asks for the embedding $\mathbf{e}$. Multiplication adds the rows of $E$ with the weights in $\mathbf{x}$. Only the token's own row has weight 1. Every other row gets weight 0.
-    supplementary:
-      - title: 'Why every column selects the same row'
-        content: |-
-          For token ID $k$, the one-hot column $\mathbf{x}$ has $x_k=1$ and $x_i=0$ for every other index $i$. Transposing gives a row to multiply by each column $j$ of $E$. With vocabulary size $\lvert V\rvert$,
+  supplementary:
+    - title: 'Why every column selects the same row'
+      content: |-
+        For token ID $k$, the one-hot column $\mathbf{x}$ has $x_k=1$ and $x_i=0$ for every other index $i$. Transposing gives a row to multiply by each column $j$ of $E$. With vocabulary size $\lvert V\rvert$,
 
-          $$
-          (\mathbf{x}^\top E)_j
-          =\sum_{i=0}^{\lvert V\rvert-1}x_i E_{i,j}
-          =E_{k,j}.
-          $$
+        $$
+        (\mathbf{x}^\top E)_j
+        =\sum_{i=0}^{\lvert V\rvert-1}x_i E_{i,j}
+        =E_{k,j}.
+        $$
 
-          This dot product picks the same row $k$ for every coordinate, so the complete result is exactly that row.
+        This dot product picks the same row $k$ for every coordinate, so the complete result is exactly that row.
 
-          The inner dimensions in the matrix product must match. Reading the two shapes gives
+        The inner dimensions in the matrix product must match. Reading the two shapes gives
 
-          $$
-          \begin{aligned}
-          &(1\times\lvert V\rvert)(\lvert V\rvert\times d_{\text{model}})\\
-          &\quad\text{gives shape }1\times d_{\text{model}}.
-          \end{aligned}
-          $$
-      - title: 'Row and column conventions in GPT-2 small'
-        content: |-
-          For an embedding width $d_{\text{model}}=768$ and $50{,}257$ tokens, the inner dimensions match and the outer dimensions give the result.
+        $$
+        \begin{aligned}
+        &(1\times\lvert V\rvert)(\lvert V\rvert\times d_{\text{model}})\\
+        &\quad\text{gives shape }1\times d_{\text{model}}.
+        \end{aligned}
+        $$
+    - title: 'Row and column conventions in GPT-2 small'
+      content: |-
+        For an embedding width $d_{\text{model}}=768$ and $50{,}257$ tokens, the inner dimensions match and the outer dimensions give the result.
 
-          | Quantity | Shape |
-          | --- | --- |
-          | $\mathbf{x}^\top$ (one-hot row) | $1 \times 50{,}257$ |
-          | $E$ (embedding table) | $50{,}257 \times 768$ |
-          | $\mathbf{e} = \mathbf{x}^\top E$ (embedding row) | $1 \times 768$ |
+        | Quantity | Shape |
+        | --- | --- |
+        | $\mathbf{x}^\top$ (one-hot row) | $1 \times 50{,}257$ |
+        | $E$ (embedding table) | $50{,}257 \times 768$ |
+        | $\mathbf{e} = \mathbf{x}^\top E$ (embedding row) | $1 \times 768$ |
 
-          Some texts store the table transposed as $d_{\text{model}} \times \lvert V \rvert$ (one *column* per token) and select a column with $E\mathbf{x}$. It is the same lookup—always check whether tokens sit along rows or columns before multiplying.
-      - title: 'Embedding a sequence at once'
-        content: |-
-          For a whole sequence of $n$ tokens, stacking the $n$ one-hot rows into a matrix $X$ ($n \times \lvert V \rvert$) lets $XE$ ($n \times d_{\text{model}}$) embed every token in the sequence at once.
+        Some texts store the table transposed as $d_{\text{model}} \times \lvert V \rvert$ (one *column* per token) and select a column with $E\mathbf{x}$. It is the same lookup—always check whether tokens sit along rows or columns before multiplying.
+    - title: 'Embedding a sequence at once'
+      content: |-
+        For a whole sequence of $n$ tokens, stacking the $n$ one-hot rows into a matrix $X$ ($n \times \lvert V \rvert$) lets $XE$ ($n \times d_{\text{model}}$) embed every token in the sequence at once.

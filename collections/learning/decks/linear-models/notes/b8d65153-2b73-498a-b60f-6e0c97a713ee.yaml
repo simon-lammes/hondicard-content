@@ -52,17 +52,17 @@ content:
         result: 'Line 2 gives about `[0.73 0.27]`'
         reasoning: |-
           The common total is $1+e^{-1}$. The first probability is $1/(1+e^{-1})$, and the second gets the rest.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Both print about `[0.73 0.27]`** — In exact arithmetic both formulas agree. The first computation loses the weights to overflow before it can divide.
-          - **Line 1 prints `[1. 0.]`, line 2 about `[0.73 0.27]`** — Both raw exponentials overflow, so the first function cannot recover a winner from them.
-          - **Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`** — Subtracting the maximum keeps the one-point score gap. The second weight $e^{-1}$ is still substantial.
-      - title: 'Where the numerical limit comes from'
-        content: |-
-          The `float64` values in this NumPy example can reach about $1.8\times10^{308}$. The natural logarithm of the largest finite value is about $709.78$. Both $999$ and $1{,}000$ are well above that threshold. Their exponentials overflow to `inf`. Dividing `inf` by `inf` gives `nan`, meaning “not a number”.
-      - title: 'Why subtract the maximum?'
-        content: |-
-          Subtracting a constant $c$ multiplies every exponential by $e^{-c}$ in exact arithmetic. That common factor cancels in the probabilities. Choosing the maximum `z.max()` as $c$ for finite scores puts every shifted score at or below zero, so every exponential is at most one. At least one is exactly $e^0=1$, keeping the total above zero even if some tiny weights underflow. Here the two shares become $1/(1+e^{-1})\approx0.731$ and $e^{-1}/(1+e^{-1})\approx0.269$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both print about `[0.73 0.27]`** — In exact arithmetic both formulas agree. The first computation loses the weights to overflow before it can divide.
+        - **Line 1 prints `[1. 0.]`, line 2 about `[0.73 0.27]`** — Both raw exponentials overflow, so the first function cannot recover a winner from them.
+        - **Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`** — Subtracting the maximum keeps the one-point score gap. The second weight $e^{-1}$ is still substantial.
+    - title: 'Where the numerical limit comes from'
+      content: |-
+        The `float64` values in this NumPy example can reach about $1.8\times10^{308}$. The natural logarithm of the largest finite value is about $709.78$. Both $999$ and $1{,}000$ are well above that threshold. Their exponentials overflow to `inf`. Dividing `inf` by `inf` gives `nan`, meaning “not a number”.
+    - title: 'Why subtract the maximum?'
+      content: |-
+        Subtracting a constant $c$ multiplies every exponential by $e^{-c}$ in exact arithmetic. That common factor cancels in the probabilities. Choosing the maximum `z.max()` as $c$ for finite scores puts every shifted score at or below zero, so every exponential is at most one. At least one is exactly $e^0=1$, keeping the total above zero even if some tiny weights underflow. Here the two shares become $1/(1+e^{-1})\approx0.731$ and $e^{-1}/(1+e^{-1})\approx0.269$.
 
-          Library functions such as `torch.softmax` and PyTorch’s `F.cross_entropy` use stable calculations of this kind. Pass the original logits directly to `F.cross_entropy`.
+        Library functions such as `torch.softmax` and PyTorch’s `F.cross_entropy` use stable calculations of this kind. Pass the original logits directly to `F.cross_entropy`.

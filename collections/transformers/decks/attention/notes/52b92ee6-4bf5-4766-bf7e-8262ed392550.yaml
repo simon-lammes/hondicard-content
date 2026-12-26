@@ -18,28 +18,28 @@ content:
         result: '$\mathbf{o}_i=\sum_j a_{ij}\mathbf{v}_j$'
         reasoning: |-
           The second gap asks for the output vector at $i$. Multiply the value vector $\mathbf{v}_j$ at each position by its own weight and add the vectors coordinate by coordinate. Higher weights pass on more of that position's value.
-    supplementary:
-      - title: 'A complete query for “sat”'
-        content: |-
-          Take $\mathbf{q}=(1,2)$ for *sat*, with key width $d_k=2$. Each column is rounded from exact values to two decimals where needed.
+  supplementary:
+    - title: 'A complete query for “sat”'
+      content: |-
+        Take $\mathbf{q}=(1,2)$ for *sat*, with key width $d_k=2$. Each column is rounded from exact values to two decimals where needed.
 
-          | Position | Key | Value | Dot product | Scaled score | Weight |
-          | --- | --- | --- | --- | --- | --- |
-          | 1 | $(1,0)$ | $(1,0)$ | $1$ | $0.71$ | $0.07$ |
-          | 2 | $(0,2)$ | $(0,1)$ | $4$ | $2.83$ | $0.62$ |
-          | 3 | $(1,1)$ | $(1,1)$ | $3$ | $2.12$ | $0.31$ |
+        | Position | Key | Value | Dot product | Scaled score | Weight |
+        | --- | --- | --- | --- | --- | --- |
+        | 1 | $(1,0)$ | $(1,0)$ | $1$ | $0.71$ | $0.07$ |
+        | 2 | $(0,2)$ | $(0,1)$ | $4$ | $2.83$ | $0.62$ |
+        | 3 | $(1,1)$ | $(1,1)$ | $3$ | $2.12$ | $0.31$ |
 
-          Using the displayed weights gives
+        Using the displayed weights gives
 
-          $$
-          \begin{aligned}
-          \mathbf{o}&\approx0.07(1,0)+0.62(0,1)\\
-          &\quad+0.31(1,1)\\
-          &=(0.38,0.93).
-          \end{aligned}
-          $$
-      - title: 'One row or a whole matrix'
-        content: |-
-          For matrices of queries $Q$, keys $K$ and values $V$, the unmasked formula is $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$. At row $i$, use $j$ for the particular key being scored and $m$ for the denominator’s summation index. With a causal mask, include only $m\le i$.
+        $$
+        \begin{aligned}
+        \mathbf{o}&\approx0.07(1,0)+0.62(0,1)\\
+        &\quad+0.31(1,1)\\
+        &=(0.38,0.93).
+        \end{aligned}
+        $$
+    - title: 'One row or a whole matrix'
+      content: |-
+        For matrices of queries $Q$, keys $K$ and values $V$, the unmasked formula is $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$. At row $i$, use $j$ for the particular key being scored and $m$ for the denominator’s summation index. With a causal mask, include only $m\le i$.
 
-          When a language model generates text one token at a time using a KV cache of earlier keys and values, only the newest token needs an output—and this single-row form is the exact calculation it runs instead of recomputing earlier rows.
+        When a language model generates text one token at a time using a KV cache of earlier keys and values, only the newest token needs an output—and this single-row form is the exact calculation it runs instead of recomputing earlier rows.

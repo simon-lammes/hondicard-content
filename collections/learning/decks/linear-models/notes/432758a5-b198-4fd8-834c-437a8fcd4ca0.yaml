@@ -27,29 +27,29 @@ content:
         result: 'Higher scores gain relative to lower ones'
         reasoning: |-
           Squaring a ratio greater than one makes it larger. Relative to the leader, each lower-scoring class now has less weight. The top probability therefore increases unless all scores are tied.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Nothing, just as when you add a constant** — Adding the same constant leaves all score gaps unchanged. Multiplying by two doubles each gap.
-          - **Every probability doubles** — Probabilities have to sum to one. Doubling each probability would make their sum two.
-          - **The distribution gets flatter** — A positive multiplier below one narrows the gaps and flattens the distribution. A multiplier of two widens them.
-      - title: 'Can the runner-up gain too?'
-        content: |-
-          Yes. For logits $(1,0.9,0)$, the probabilities are approximately $(0.440,0.398,0.162)$. Doubling the logits gives approximately $(0.512,0.419,0.069)$. The second class gains probability even as its odds against the leader fall. Each number is rounded from the full calculation.
-      - title: 'Doubling the gaps in a three-class example'
-        content: |-
-          Here the scores $(2,1,0)$ become $(4,2,0)$. Each column is rounded to three decimals from exact values.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Nothing, just as when you add a constant** — Adding the same constant leaves all score gaps unchanged. Multiplying by two doubles each gap.
+        - **Every probability doubles** — Probabilities have to sum to one. Doubling each probability would make their sum two.
+        - **The distribution gets flatter** — A positive multiplier below one narrows the gaps and flattens the distribution. A multiplier of two widens them.
+    - title: 'Can the runner-up gain too?'
+      content: |-
+        Yes. For logits $(1,0.9,0)$, the probabilities are approximately $(0.440,0.398,0.162)$. Doubling the logits gives approximately $(0.512,0.419,0.069)$. The second class gains probability even as its odds against the leader fall. Each number is rounded from the full calculation.
+    - title: 'Doubling the gaps in a three-class example'
+      content: |-
+        Here the scores $(2,1,0)$ become $(4,2,0)$. Each column is rounded to three decimals from exact values.
 
-          | Class | Logits $(2, 1, 0)$ | Logits $(4, 2, 0)$ |
-          | --- | --- | --- |
-          | first | $0.665$ | $0.867$ |
-          | second | $0.245$ | $0.117$ |
-          | third | $0.090$ | $0.016$ |
+        | Class | Logits $(2, 1, 0)$ | Logits $(4, 2, 0)$ |
+        | --- | --- | --- |
+        | first | $0.665$ | $0.867$ |
+        | second | $0.245$ | $0.117$ |
+        | third | $0.090$ | $0.016$ |
 
-          The first two scores were one point apart. Their probability ratio therefore rises from $e^1\approx2.72$ to $e^2\approx7.39$. Both lower probabilities fall in this example. The general guarantee concerns each lower class’s ratio to the leader.
-      - title: 'Temperature and shifts'
-        content: |-
-          Multiplying each score $z_i$ by two is the same as dividing by a temperature $T=0.5$. Conversely, $T>1$ compresses the gaps. A shift by a constant $c$ has a different effect. Every exponential picks up the common factor $e^c$ because $e^{z_i+c}=e^{z_i}e^c$. That factor cancels when the weights are divided by their total.
-      - title: 'Why attention scales its scores'
-        content: |-
-          *Self-attention* compares token positions using dot products of query and key vectors. It divides those scores by $\sqrt{d_k}$, where $d_k$ is the number of entries in a key. For $d_k>1$ this compresses the gaps and helps keep the softmax from concentrating too sharply on one position.
+        The first two scores were one point apart. Their probability ratio therefore rises from $e^1\approx2.72$ to $e^2\approx7.39$. Both lower probabilities fall in this example. The general guarantee concerns each lower class’s ratio to the leader.
+    - title: 'Temperature and shifts'
+      content: |-
+        Multiplying each score $z_i$ by two is the same as dividing by a temperature $T=0.5$. Conversely, $T>1$ compresses the gaps. A shift by a constant $c$ has a different effect. Every exponential picks up the common factor $e^c$ because $e^{z_i+c}=e^{z_i}e^c$. That factor cancels when the weights are divided by their total.
+    - title: 'Why attention scales its scores'
+      content: |-
+        *Self-attention* compares token positions using dot products of query and key vectors. It divides those scores by $\sqrt{d_k}$, where $d_k$ is the number of entries in a key. For $d_k>1$ this compresses the gaps and helps keep the softmax from concentrating too sharply on one position.

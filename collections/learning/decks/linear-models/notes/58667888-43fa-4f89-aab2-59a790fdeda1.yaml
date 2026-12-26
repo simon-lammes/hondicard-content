@@ -33,26 +33,26 @@ content:
         result: 'Softmax regression over the vocabulary'
         reasoning: |-
           A linear score per class followed by a shared softmax is exactly softmax regression. Here the possible next tokens are the classes. The earlier layers can still be highly nonlinear.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Linear regression that predicts the next token's id number** — Token IDs are labels. A number halfway between two IDs need not stand for a related word.
-          - **A separate logistic regression for every token, each with its own sigmoid** — Independent sigmoid outputs could all be high at once. The possible next tokens compete for shares of one distribution.
-          - **An argmax over the entries of $\mathbf{h}$** — The entries of the hidden vector describe features. Picking the largest token score after projection would give one selection. Here we need the full probability distribution.
-      - title: 'Mapping a classifier onto a language model'
-        content: |-
-          Let $\lvert V\rvert$ be the number of vocabulary tokens and $d_{\text{model}}$ the number of features in $\mathbf h$. The matrix $W$ has shape $\lvert V\rvert\times d_{\text{model}}$. The optional bias vector $\mathbf b$ contains one offset per token. Let $\mathbf y$ put a one on the observed next token and zeros elsewhere.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Linear regression that predicts the next token's id number** — Token IDs are labels. A number halfway between two IDs need not stand for a related word.
+        - **A separate logistic regression for every token, each with its own sigmoid** — Independent sigmoid outputs could all be high at once. The possible next tokens compete for shares of one distribution.
+        - **An argmax over the entries of $\mathbf{h}$** — The entries of the hidden vector describe features. Picking the largest token score after projection would give one selection. Here we need the full probability distribution.
+    - title: 'Mapping a classifier onto a language model'
+      content: |-
+        Let $\lvert V\rvert$ be the number of vocabulary tokens and $d_{\text{model}}$ the number of features in $\mathbf h$. The matrix $W$ has shape $\lvert V\rvert\times d_{\text{model}}$. The optional bias vector $\mathbf b$ contains one offset per token. Let $\mathbf y$ put a one on the observed next token and zeros elsewhere.
 
-          | Softmax regression | LLM output layer |
-          | --- | --- |
-          | input vector $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
-          | one row of $W$ per class | one row per vocabulary token ($\lvert V \rvert$ rows) |
-          | logits $W\mathbf{x} + \mathbf{b}$ | one score per token ($W\mathbf{h} + \mathbf{b}$) |
-          | softmax | next-token probability distribution $\mathbf{p}$ |
-          | cross-entropy loss | next-token training loss |
-          | gradient $\mathbf{p} - \mathbf{y}$ | learning signal at each position |
+        | Softmax regression | LLM output layer |
+        | --- | --- |
+        | input vector $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
+        | one row of $W$ per class | one row per vocabulary token ($\lvert V \rvert$ rows) |
+        | logits $W\mathbf{x} + \mathbf{b}$ | one score per token ($W\mathbf{h} + \mathbf{b}$) |
+        | softmax | next-token probability distribution $\mathbf{p}$ |
+        | cross-entropy loss | next-token training loss |
+        | gradient $\mathbf{p} - \mathbf{y}$ | learning signal at each position |
 
-          Using $\log$ for the natural logarithm, the loss for the observed token is $-\log p_{\text{true}}$. Its gradient with respect to the logits is $\mathbf p-\mathbf y$, the predicted probabilities minus that one-hot target.
-      - title: 'Why hidden coordinates and token IDs differ'
-        content: |-
-          In GPT-2 small the hidden vector has $768$ features while the vocabulary contains $50{,}257$ tokens. Choosing a hidden coordinate would identify a feature. The output matrix instead turns those features into scores for actual vocabulary entries. Token IDs are dictionary labels, so an ID of $500$ carries no guarantee of being semantically halfway between $499$ and $501$.
+        Using $\log$ for the natural logarithm, the loss for the observed token is $-\log p_{\text{true}}$. Its gradient with respect to the logits is $\mathbf p-\mathbf y$, the predicted probabilities minus that one-hot target.
+    - title: 'Why hidden coordinates and token IDs differ'
+      content: |-
+        In GPT-2 small the hidden vector has $768$ features while the vocabulary contains $50{,}257$ tokens. Choosing a hidden coordinate would identify a feature. The output matrix instead turns those features into scores for actual vocabulary entries. Token IDs are dictionary labels, so an ID of $500$ carries no guarantee of being semantically halfway between $499$ and $501$.

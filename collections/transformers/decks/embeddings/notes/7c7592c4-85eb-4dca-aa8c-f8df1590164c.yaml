@@ -39,25 +39,25 @@ content:
         result: '`torch.allclose(...)` gives `True`'
         reasoning: |-
           `emb(ids)` fetches those same two rows directly. Both methods return two vectors of length 2, with the same numbers in the same order.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`False`: the lookup uses learned numbers, the matrix product does not** — Both expressions read the very same learned table.
-          - **An error: `emb.weight` has shape `(2, 3)`, which does not fit `x`** — A `Linear` layer with three inputs and two outputs would store `(2, 3)`. An `Embedding(3, 2)` stores `(3, 2)`, one row per token. Its first axis matches the three columns of `x`.
-          - **`True`, but only because the table is still untrained** — The zeros and ones select rows regardless of what numbers training puts in those rows.
-      - title: 'Why each column gives the same answer'
-        content: |-
-          In PyTorch, write $E$ for `emb.weight`. The one-hot matrix `x` has shape `(2, 3)` and $E$ has shape `(3, 2)`. The inner sizes match, leaving `(2, 2)`. For each column $j$, the first output row gets
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`False`: the lookup uses learned numbers, the matrix product does not** — Both expressions read the very same learned table.
+        - **An error: `emb.weight` has shape `(2, 3)`, which does not fit `x`** — A `Linear` layer with three inputs and two outputs would store `(2, 3)`. An `Embedding(3, 2)` stores `(3, 2)`, one row per token. Its first axis matches the three columns of `x`.
+        - **`True`, but only because the table is still untrained** — The zeros and ones select rows regardless of what numbers training puts in those rows.
+    - title: 'Why each column gives the same answer'
+      content: |-
+        In PyTorch, write $E$ for `emb.weight`. The one-hot matrix `x` has shape `(2, 3)` and $E$ has shape `(3, 2)`. The inner sizes match, leaving `(2, 2)`. For each column $j$, the first output row gets
 
-          $$
-          \begin{aligned}
-          &0\cdot E_{0,j}+0\cdot E_{1,j}+1\cdot E_{2,j}\\
-          &=E_{2,j}.
-          \end{aligned}
-          $$
+        $$
+        \begin{aligned}
+        &0\cdot E_{0,j}+0\cdot E_{1,j}+1\cdot E_{2,j}\\
+        &=E_{2,j}.
+        \end{aligned}
+        $$
 
-          The second row uses $(1,0,0)$ and gives $E_{0,j}$ instead. This holds for random weights and for trained weights.
-      - title: 'The conversion and the comparison'
-        content: |-
-          - `F.one_hot(ids, num_classes=3).float()` — turns integer IDs into $0$/$1$ one-hot rows and converts them from integers to floats so `@` can multiply them with the float weights in `emb.weight`.
-          - `torch.allclose(a, b)` — returns `True` if two tensors have the same shape and match in every entry (up to tiny floating-point rounding).
+        The second row uses $(1,0,0)$ and gives $E_{0,j}$ instead. This holds for random weights and for trained weights.
+    - title: 'The conversion and the comparison'
+      content: |-
+        - `F.one_hot(ids, num_classes=3).float()` — turns integer IDs into $0$/$1$ one-hot rows and converts them from integers to floats so `@` can multiply them with the float weights in `emb.weight`.
+        - `torch.allclose(a, b)` — returns `True` if two tensors have the same shape and match in every entry (up to tiny floating-point rounding).

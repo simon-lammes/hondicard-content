@@ -24,30 +24,30 @@ content:
         result: 'Different neurons can learn different features'
         reasoning: |-
           Drawing weights independently gives each neuron a different starting point. Their outputs and gradients can now differ, letting the layer use its full width.
-    supplementary:
-      - title: 'Can the biases start at zero?'
-        content: |-
-          Yes. Random weights already let two neurons respond differently to the same input. Giving them the same initial bias does not make their computations identical.
-      - title: 'Two identical ReLU neurons'
-        content: |-
-          Take two ReLU neurons with weights $(0.5,0.5)$, bias $0$ and identical outgoing weights. Both see the input $\mathbf x=(1,3)$.
+  supplementary:
+    - title: 'Can the biases start at zero?'
+      content: |-
+        Yes. Random weights already let two neurons respond differently to the same input. Giving them the same initial bias does not make their computations identical.
+    - title: 'Two identical ReLU neurons'
+      content: |-
+        Take two ReLU neurons with weights $(0.5,0.5)$, bias $0$ and identical outgoing weights. Both see the input $\mathbf x=(1,3)$.
 
-          | Stage | Neuron A | Neuron B |
-          | --- | --- | --- |
-          | Pre-activation $0.5 \cdot 1 + 0.5 \cdot 3$ | $2$ | $2$ |
-          | Upstream gradient and local derivative | identical | identical |
-          | Weight gradient and updated weights | identical | identical |
+        | Stage | Neuron A | Neuron B |
+        | --- | --- | --- |
+        | Pre-activation $0.5 \cdot 1 + 0.5 \cdot 3$ | $2$ | $2$ |
+        | Upstream gradient and local derivative | identical | identical |
+        | Weight gradient and updated weights | identical | identical |
 
-          Both outputs are $2$, since ReLU leaves a positive input unchanged. With no source of asymmetry, even $1{,}000$ such neurons would keep learning copies of the same feature.
-      - title: 'Why the weight gradients match'
-        content: |-
-          Neuron $i$ computes a weighted sum $z_i=\mathbf w_i\cdot\mathbf x+b_i$ with weights $\mathbf w_i$ and bias $b_i$, then applies an activation function $\phi$ (“phi”) to get $a_i=\phi(z_i)$. For the weight $w_{ij}$ on input $x_j$, the chain rule gives
+        Both outputs are $2$, since ReLU leaves a positive input unchanged. With no source of asymmetry, even $1{,}000$ such neurons would keep learning copies of the same feature.
+    - title: 'Why the weight gradients match'
+      content: |-
+        Neuron $i$ computes a weighted sum $z_i=\mathbf w_i\cdot\mathbf x+b_i$ with weights $\mathbf w_i$ and bias $b_i$, then applies an activation function $\phi$ (“phi”) to get $a_i=\phi(z_i)$. For the weight $w_{ij}$ on input $x_j$, the chain rule gives
 
-          $$
-          \frac{\partial L}{\partial w_{ij}}=\frac{\partial L}{\partial a_i}\,\phi'(z_i)\,x_j.
-          $$
+        $$
+        \frac{\partial L}{\partial w_{ij}}=\frac{\partial L}{\partial a_i}\,\phi'(z_i)\,x_j.
+        $$
 
-          The first factor is the loss gradient arriving through the outgoing weights. Matching outgoing weights give the same incoming signal. Matching pre-activations give the same local slope, and both neurons see the same $x_j$.
-      - title: 'Why all zeros can be worse'
-        content: |-
-          In a plain stack of ReLU layers with all weights and biases zero, all hidden outputs are zero. The output weights multiply zero activations, so their gradients are zero too. Going backwards, the zero outgoing weights cut off the gradients to hidden layers. With an ordinary linear output layer, only its biases can learn in this situation.
+        The first factor is the loss gradient arriving through the outgoing weights. Matching outgoing weights give the same incoming signal. Matching pre-activations give the same local slope, and both neurons see the same $x_j$.
+    - title: 'Why all zeros can be worse'
+      content: |-
+        In a plain stack of ReLU layers with all weights and biases zero, all hidden outputs are zero. The output weights multiply zero activations, so their gradients are zero too. Going backwards, the zero outgoing weights cut off the gradients to hidden layers. With an ordinary linear output layer, only its biases can learn in this situation.

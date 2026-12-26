@@ -19,20 +19,20 @@ content:
         result: '*mat* $0.59$, *floor* $0.24$, *sofa* $0.18$'
         reasoning: |-
           Dividing by the total we actually kept makes the new probabilities sum to one while preserving their ratios. For example, $0.50/0.85\approx 0.59$. The three displayed values are rounded separately, which is why they add to $1.01$.
-    supplementary:
-      - title: 'Following the cutoff down the ranked list'
-        content: |-
-          The **nucleus** is the shortest prefix $S$ of the ranked list with $\sum_{x\in S}P(x)\ge p$, where $P(x)$ is token $x$'s original probability. The last column is rounded to two decimals from exact values.
+  supplementary:
+    - title: 'Following the cutoff down the ranked list'
+      content: |-
+        The **nucleus** is the shortest prefix $S$ of the ranked list with $\sum_{x\in S}P(x)\ge p$, where $P(x)$ is token $x$'s original probability. The last column is rounded to two decimals from exact values.
 
-          | Rank | Token | Probability | Running sum | Reached $0.8$? | Renormalised |
-          | --- | --- | --- | --- | --- | --- |
-          | $1$ | *mat* | $0.50$ | $0.50$ | no, keep going | $0.50 / 0.85 \approx 0.59$ |
-          | $2$ | *floor* | $0.20$ | $0.70$ | no, keep going | $0.20 / 0.85 \approx 0.24$ |
-          | $3$ | *sofa* | $0.15$ | $0.85$ | yes, stop here | $0.15 / 0.85 \approx 0.18$ |
-          | $4$ | *roof* | $0.10$ | | dropped | $0$ |
-          | $5$ | *moon* | $0.05$ | | dropped | $0$ |
+        | Rank | Token | Probability | Running sum | Reached $0.8$? | Renormalised |
+        | --- | --- | --- | --- | --- | --- |
+        | $1$ | *mat* | $0.50$ | $0.50$ | no, keep going | $0.50 / 0.85 \approx 0.59$ |
+        | $2$ | *floor* | $0.20$ | $0.70$ | no, keep going | $0.20 / 0.85 \approx 0.24$ |
+        | $3$ | *sofa* | $0.15$ | $0.85$ | yes, stop here | $0.15 / 0.85 \approx 0.18$ |
+        | $4$ | *roof* | $0.10$ | | dropped | $0$ |
+        | $5$ | *moon* | $0.05$ | | dropped | $0$ |
 
-          The three surviving fractions sum to $85/85=1$ before rounding.
-      - title: 'Why use a probability threshold?'
-        content: |-
-          Holtzman et al. (2020) proposed **nucleus sampling** to let the number of candidates adapt to the model's certainty. Here $p=0.8$ keeps three of five entries, only $60\%$ of the vocabulary. Even in a vocabulary of $50{,}000$ tokens, one very likely token could cover $80\%$ on its own. When many words are plausible, the same threshold can keep a much larger set. Top-k fixes the number instead.
+        The three surviving fractions sum to $85/85=1$ before rounding.
+    - title: 'Why use a probability threshold?'
+      content: |-
+        Holtzman et al. (2020) proposed **nucleus sampling** to let the number of candidates adapt to the model's certainty. Here $p=0.8$ keeps three of five entries, only $60\%$ of the vocabulary. Even in a vocabulary of $50{,}000$ tokens, one very likely token could cover $80\%$ on its own. When many words are plausible, the same threshold can keep a much larger set. Top-k fixes the number instead.

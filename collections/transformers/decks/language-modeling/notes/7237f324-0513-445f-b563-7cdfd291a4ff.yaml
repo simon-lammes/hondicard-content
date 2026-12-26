@@ -20,18 +20,18 @@ content:
         result: '`The cat sat on`'
         reasoning: |-
           Now the model can use ` sat` as part of the context when choosing ` on`. Repeat this loop until a stop token appears or generation reaches a chosen limit.
-    supplementary:
-      - title: 'Three choices after “The cat”'
-        content: |-
-          These probabilities are illustrative. Each chosen token becomes part of the prefix for the next prediction.
+  supplementary:
+    - title: 'Three choices after “The cat”'
+      content: |-
+        These probabilities are illustrative. Each chosen token becomes part of the prefix for the next prediction.
 
-          | Step | Text so far | Top next-token probabilities | Picked |
-          | --- | --- | --- | --- |
-          | 1 | The cat | *sat* $0.3$, *is* $0.2$, … | *sat* |
-          | 2 | The cat sat | *on* $0.6$, *down* $0.2$, … | *on* |
-          | 3 | The cat sat on | *the* $0.7$, *a* $0.2$, … | *the* |
-      - title: 'Why generation is autoregressive'
-        content: |-
-          The model predicts from its own earlier outputs. In this basic loop, token $t$ must be chosen before the model can condition on it to predict token $t+1$, so there is one model run per new token.
+        | Step | Text so far | Top next-token probabilities | Picked |
+        | --- | --- | --- | --- |
+        | 1 | The cat | *sat* $0.3$, *is* $0.2$, … | *sat* |
+        | 2 | The cat sat | *on* $0.6$, *down* $0.2$, … | *on* |
+        | 3 | The cat sat on | *the* $0.7$, *a* $0.2$, … | *the* |
+    - title: 'Why generation is autoregressive'
+      content: |-
+        The model predicts from its own earlier outputs. In this basic loop, token $t$ must be chosen before the model can condition on it to predict token $t+1$, so there is one model run per new token.
 
-          The *Inference and sampling* deck compares greedy selection (argmax, taking the highest probability) with random sampling. Temperature adjusts how concentrated the probabilities are. Top-$k$ and top-$p$ restrict the pool of candidates by count or cumulative probability.
+        The *Inference and sampling* deck compares greedy selection (argmax, taking the highest probability) with random sampling. Temperature adjusts how concentrated the probabilities are. Top-$k$ and top-$p$ restrict the pool of candidates by count or cumulative probability.

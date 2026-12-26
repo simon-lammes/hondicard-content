@@ -27,21 +27,21 @@ content:
         result: '`(8192,)`'
         reasoning: |-
           Each row needs just the integer ID of the actual next token. Flattening `y` in the same order lines up one ID per row. The trailing comma denotes a one-dimensional shape.
-    supplementary:
-      - title: 'What the loss function returns'
-        content: |-
-          Here `N` counts predictions and `C` counts vocabulary classes. The flattened `(N, C)` logits and `(N,)` target IDs let one call score all positions in parallel. For compatible memory layouts, `view` needs no copy.
+  supplementary:
+    - title: 'What the loss function returns'
+      content: |-
+        Here `N` counts predictions and `C` counts vocabulary classes. The flattened `(N, C)` logits and `(N,)` target IDs let one call score all positions in parallel. For compatible memory layouts, `view` needs no copy.
 
-          | Tensor | Shape |
-          | --- | --- |
-          | `x` | `(8, 1024)` |
-          | `logits` | `(8, 1024, 50257)` |
-          | `logits.view(-1, 50257)` | `(8192, 50257)` |
-          | `y` | `(8, 1024)` |
-          | `y.view(-1)` | `(8192,)` |
-          | `loss` | `()` (scalar mean over $8{,}192$ predictions) |
+        | Tensor | Shape |
+        | --- | --- |
+        | `x` | `(8, 1024)` |
+        | `logits` | `(8, 1024, 50257)` |
+        | `logits.view(-1, 50257)` | `(8192, 50257)` |
+        | `y` | `(8, 1024)` |
+        | `y.view(-1)` | `(8192,)` |
+        | `loss` | `()` (scalar mean over $8{,}192$ predictions) |
 
-          With the default reduction, `F.cross_entropy` computes log-softmax from the raw logits and returns the mean of $-\log p$ over the $8{,}192$ target probabilities $p$. Here $\log$ is the natural logarithm.
-      - title: 'Why the labels need a shift'
-        content: |-
-          `y` must be `x` shifted forward by one token. If you accidentally pass `x` as `y`, each position's "target" is its own visible token—which the causal mask does not hide—so the model learns to copy with a loss near $0$.
+        With the default reduction, `F.cross_entropy` computes log-softmax from the raw logits and returns the mean of $-\log p$ over the $8{,}192$ target probabilities $p$. Here $\log$ is the natural logarithm.
+    - title: 'Why the labels need a shift'
+      content: |-
+        `y` must be `x` shifted forward by one token. If you accidentally pass `x` as `y`, each position's "target" is its own visible token—which the causal mask does not hide—so the model learns to copy with a loss near $0$.

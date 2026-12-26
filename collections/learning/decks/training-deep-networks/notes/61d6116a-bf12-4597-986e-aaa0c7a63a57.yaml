@@ -25,19 +25,19 @@ content:
         result: '$\dfrac{x_i-\mu}{\sigma}$'
         reasoning: |-
           When $\sigma>0$, dividing by it puts the numbers in units of one standard deviation. The result has mean zero and standard deviation one. This keeps changes in the original scale from passing straight to the next layer.
-    supplementary:
-      - title: 'What a network actually computes'
-        content: |-
-          *Batch norm* groups values of the same feature across examples. *Layer norm* groups the features of one vector. Both can divide by $\sqrt{\sigma^2+\epsilon}$ with a small positive $\epsilon$ (“epsilon”), such as $10^{-5}$, so equal inputs never cause division by zero. The output can have standard deviation slightly below one.
+  supplementary:
+    - title: 'What a network actually computes'
+      content: |-
+        *Batch norm* groups values of the same feature across examples. *Layer norm* groups the features of one vector. Both can divide by $\sqrt{\sigma^2+\epsilon}$ with a small positive $\epsilon$ (“epsilon”), such as $10^{-5}$, so equal inputs never cause division by zero. The output can have standard deviation slightly below one.
 
-          A learned scale $\gamma$ and shift $\beta$ then let the network adjust each feature to the range the next layer needs.
-      - title: 'Standardising three numbers'
-        content: |-
-          For $48,50,52$, the mean is $\mu=(48+50+52)/3=50$. Subtracting it leaves $(-2,0,2)$. The variance is $\sigma^2=(4+0+4)/3$, or $8/3\approx2.667$. The standard deviation is $\sigma=\sqrt{8/3}\approx1.633$. Dividing by the exact standard deviation gives approximately $(-1.22,0,1.22)$.
+        A learned scale $\gamma$ and shift $\beta$ then let the network adjust each feature to the range the next layer needs.
+    - title: 'Standardising three numbers'
+      content: |-
+        For $48,50,52$, the mean is $\mu=(48+50+52)/3=50$. Subtracting it leaves $(-2,0,2)$. The variance is $\sigma^2=(4+0+4)/3$, or $8/3\approx2.667$. The standard deviation is $\sigma=\sqrt{8/3}\approx1.633$. Dividing by the exact standard deviation gives approximately $(-1.22,0,1.22)$.
 
-          Multiply every input by $0.01$ and try $0.48,0.50,0.52$. Both the centred values and their standard deviation are a hundred times smaller. The factors cancel, giving the same standardised output when we ignore the numerical safeguard.
-      - title: 'Why the spread becomes one'
-        content: |-
-          For $m$ values $x_i$, the mean $\mu$ (“mu”) is $\frac1m\sum_{i=1}^m x_i$. The variance $\sigma^2$ (“sigma squared”) is $\frac1m\sum_{i=1}^m(x_i-\mu)^2$. Dividing every centred value by $\sigma$ divides its square by $\sigma^2$, making the new variance $\sigma^2/\sigma^2=1$ whenever $\sigma>0$.
+        Multiply every input by $0.01$ and try $0.48,0.50,0.52$. Both the centred values and their standard deviation are a hundred times smaller. The factors cancel, giving the same standardised output when we ignore the numerical safeguard.
+    - title: 'Why the spread becomes one'
+      content: |-
+        For $m$ values $x_i$, the mean $\mu$ (“mu”) is $\frac1m\sum_{i=1}^m x_i$. The variance $\sigma^2$ (“sigma squared”) is $\frac1m\sum_{i=1}^m(x_i-\mu)^2$. Dividing every centred value by $\sigma$ divides its square by $\sigma^2$, making the new variance $\sigma^2/\sigma^2=1$ whenever $\sigma>0$.
 
-          Uncontrolled changes in activation scale can contribute to vanishing or exploding gradients. Normalisation can make training more stable and allow larger learning rates.
+        Uncontrolled changes in activation scale can contribute to vanishing or exploding gradients. Normalisation can make training more stable and allow larger learning rates.

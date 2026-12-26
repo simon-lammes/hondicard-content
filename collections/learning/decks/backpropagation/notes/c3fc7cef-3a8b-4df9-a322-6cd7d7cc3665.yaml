@@ -23,20 +23,20 @@ content:
         result: '$L=(1-2)^2=1$'
         reasoning: |-
           The prediction falls short of target $y$ by one. Squaring the signed difference gives a nonnegative measure of the miss.
-    supplementary:
-      - title: 'Reading the computation graph'
-        content: |-
-          The graph records the inputs to each operation. Here $x=2$ is the input and $y=2$ is the target.
+  supplementary:
+    - title: 'Reading the computation graph'
+      content: |-
+        The graph records the inputs to each operation. Here $x=2$ is the input and $y=2$ is the target.
 
-          | Operation | Inputs | Result |
-          | --- | --- | --- |
-          | Multiply | $w_1=0.5$ and $x=2$ | $1$ |
-          | Add | $1$ and bias $b_1=-0.5$ | $z=0.5$ |
-          | ReLU | $z=0.5$ | $h=0.5$ |
-          | Multiply | $w_2=2$ and $h=0.5$ | $\hat y=1$ |
-          | Squared error | $\hat y=1$ and $y=2$ | $L=1$ |
+        | Operation | Inputs | Result |
+        | --- | --- | --- |
+        | Multiply | $w_1=0.5$ and $x=2$ | $1$ |
+        | Add | $1$ and bias $b_1=-0.5$ | $z=0.5$ |
+        | ReLU | $z=0.5$ | $h=0.5$ |
+        | Multiply | $w_2=2$ and $h=0.5$ | $\hat y=1$ |
+        | Squared error | $\hat y=1$ and $y=2$ | $L=1$ |
 
-          The output uses no bias in this small example. Read $\hat y$ as “$y$ hat”, the prediction.
-      - title: 'Which values will backpropagation need?'
-        content: |-
-          The forward pass measures the miss and can save the values needed for local derivatives. The sign of $z$ tells ReLU whether to pass back the gradient. The output multiplication needs $h$ to differentiate with respect to $w_2$. The loss needs the signed difference $\hat y-y$ to work out whether raising the prediction helps. Those intermediate results let one backward pass turn a single loss into a slope for each parameter.
+        The output uses no bias in this small example. Read $\hat y$ as “$y$ hat”, the prediction.
+    - title: 'Which values will backpropagation need?'
+      content: |-
+        The forward pass measures the miss and can save the values needed for local derivatives. The sign of $z$ tells ReLU whether to pass back the gradient. The output multiplication needs $h$ to differentiate with respect to $w_2$. The loss needs the signed difference $\hat y-y$ to work out whether raising the prediction helps. Those intermediate results let one backward pass turn a single loss into a slope for each parameter.

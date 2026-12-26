@@ -18,30 +18,30 @@ content:
         result: '$H(p,q)\approx 0.90$ nats'
         reasoning: |-
           Cross-entropy is the student's average surprise if tokens follow the teacher's distribution. The contributions already include their probabilities, so we add them without dividing by three. Their sum is about $0.901$ nats before rounding to two decimal places.
-    supplementary:
-      - title: 'How much room is there to improve?'
-        content: |-
-          Even a perfect copy of the teacher would have some surprise. Its average is the teacher's entropy $H(p)\approx 0.802$ nats. The excess $H(p,q)-H(p)\approx 0.099$ nats is the KL divergence of the student's distribution $q$ from the teacher's distribution $p$. It reaches zero when they agree.
+  supplementary:
+    - title: 'How much room is there to improve?'
+      content: |-
+        Even a perfect copy of the teacher would have some surprise. Its average is the teacher's entropy $H(p)\approx 0.802$ nats. The excess $H(p,q)-H(p)\approx 0.099$ nats is the KL divergence of the student's distribution $q$ from the teacher's distribution $p$. It reaches zero when they agree.
 
-          The teacher's entropy is $H(p)=-\sum_i p_i\log p_i$. Subtract that from the cross-entropy and combine the logarithms to get the KL divergence of $q$ from $p$,
+        The teacher's entropy is $H(p)=-\sum_i p_i\log p_i$. Subtract that from the cross-entropy and combine the logarithms to get the KL divergence of $q$ from $p$,
 
-          $$
-          D_{\mathrm{KL}}(p\,\|\,q)=\sum_i p_i\log\frac{p_i}{q_i}.
-          $$
+        $$
+        D_{\mathrm{KL}}(p\,\|\,q)=\sum_i p_i\log\frac{p_i}{q_i}.
+        $$
 
-          The teacher supplies the weights. Since its entropy stays fixed as the student learns, subtracting it leaves the gradient with respect to the student's parameters unchanged.
-      - title: 'How the soft target changes the loss'
-        content: |-
-          With a one-hot target, only the token that occurred contributes to the loss. Here the teacher assigns weight to all three tokens. Even though the student gives the last two equal probabilities, the second contributes twice as much as the third because the teacher considers it twice as likely.
+        The teacher supplies the weights. Since its entropy stays fixed as the student learns, subtracting it leaves the gradient with respect to the student's parameters unchanged.
+    - title: 'How the soft target changes the loss'
+      content: |-
+        With a one-hot target, only the token that occurred contributes to the loss. Here the teacher assigns weight to all three tokens. Even though the student gives the last two equal probabilities, the second contributes twice as much as the third because the teacher considers it twice as likely.
 
-          | Token $i$ | Teacher $p_i$ | Student $q_i$ | $\log q_i$ | $-p_i \log q_i$ |
-          | --- | --- | --- | --- | --- |
-          | $1$ | $0.7$ | $0.5$ | $-0.693$ | $0.485$ |
-          | $2$ | $0.2$ | $0.25$ | $-1.386$ | $0.277$ |
-          | $3$ | $0.1$ | $0.25$ | $-1.386$ | $0.139$ |
-          | **Sum** | **$1.0$** | **$1.0$** | | **$0.901$** |
+        | Token $i$ | Teacher $p_i$ | Student $q_i$ | $\log q_i$ | $-p_i \log q_i$ |
+        | --- | --- | --- | --- | --- |
+        | $1$ | $0.7$ | $0.5$ | $-0.693$ | $0.485$ |
+        | $2$ | $0.2$ | $0.25$ | $-1.386$ | $0.277$ |
+        | $3$ | $0.1$ | $0.25$ | $-1.386$ | $0.139$ |
+        | **Sum** | **$1.0$** | **$1.0$** | | **$0.901$** |
 
-          The log and loss columns are rounded to three decimals from exact values.
-      - title: 'Why use temperature in distillation?'
-        content: |-
-          A confident teacher can put almost all its probability on one token, hiding distinctions among plausible alternatives. For each model's vector of logits $\mathbf{z}$, using $\mathrm{softmax}(\mathbf{z}/T)$ at temperature $T>1$ makes those alternatives more visible. When combining this soft target with a hard label, a common convention multiplies the soft-target loss by $T^2$ to compensate for the change in gradient scale.
+        The log and loss columns are rounded to three decimals from exact values.
+    - title: 'Why use temperature in distillation?'
+      content: |-
+        A confident teacher can put almost all its probability on one token, hiding distinctions among plausible alternatives. For each model's vector of logits $\mathbf{z}$, using $\mathrm{softmax}(\mathbf{z}/T)$ at temperature $T>1$ makes those alternatives more visible. When combining this soft target with a hard label, a common convention multiplies the soft-target loss by $T^2$ to compensate for the change in gradient scale.

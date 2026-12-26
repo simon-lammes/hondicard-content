@@ -24,26 +24,26 @@ content:
         result: 'Reuse $W_h$, $W_x$ and $\mathbf{b}$ at every step'
         reasoning: |-
           The second gap is about what stays fixed. The new state becomes the previous state for the next update. Using the same learned rule each time lets one network handle different sequence lengths.
-    supplementary:
-      - title: 'Dimensions and symbols'
-        content: |-
-          - $\mathbf{h}_{t-1}$ ("h at $t$ minus one") — the previous hidden state (memory so far), a vector of $d_h$ ("d h") numbers. $\mathbf{h}_0$ often starts at all zeros.
-          - $\mathbf{x}_t$ ("x t") — the embedding vector of token $t$, with $d_{\text{in}}$ numbers.
-          - $W_h$ ("W h") — the $d_h \times d_h$ recurrent weight matrix that transforms and mixes the old memory.
-          - $W_x$ ("W x") — the $d_h \times d_{\text{in}}$ input weight matrix that maps the new token into the hidden space.
-          - $\mathbf{b}$ — a bias vector of $d_h$ numbers.
-          - $\tanh$ ("tan-h", the hyperbolic tangent) — an S-shaped activation applied entry by entry, with $\tanh(0) = 0$ and outputs strictly between $-1$ and $1$.
-      - title: 'Checking the shapes'
-        content: |-
-          Suppose each input has $d_{\text{in}}=3$ numbers and the hidden state has $d_h=4$.
+  supplementary:
+    - title: 'Dimensions and symbols'
+      content: |-
+        - $\mathbf{h}_{t-1}$ ("h at $t$ minus one") — the previous hidden state (memory so far), a vector of $d_h$ ("d h") numbers. $\mathbf{h}_0$ often starts at all zeros.
+        - $\mathbf{x}_t$ ("x t") — the embedding vector of token $t$, with $d_{\text{in}}$ numbers.
+        - $W_h$ ("W h") — the $d_h \times d_h$ recurrent weight matrix that transforms and mixes the old memory.
+        - $W_x$ ("W x") — the $d_h \times d_{\text{in}}$ input weight matrix that maps the new token into the hidden space.
+        - $\mathbf{b}$ — a bias vector of $d_h$ numbers.
+        - $\tanh$ ("tan-h", the hyperbolic tangent) — an S-shaped activation applied entry by entry, with $\tanh(0) = 0$ and outputs strictly between $-1$ and $1$.
+    - title: 'Checking the shapes'
+      content: |-
+        Suppose each input has $d_{\text{in}}=3$ numbers and the hidden state has $d_h=4$.
 
-          | Term | Shapes | Output |
-          | --- | --- | --- |
-          | $W_h \mathbf{h}_{t-1}$ | $(4 \times 4)$ times $4$ numbers | $4$ numbers |
-          | $W_x \mathbf{x}_t$ | $(4 \times 3)$ times $3$ numbers | $4$ numbers |
-          | add both and $\mathbf{b}$, then $\tanh$ | $4$ numbers in | $4$ numbers: the new $\mathbf{h}_t$ |
-      - title: 'Why the network is recurrent'
-        content: |-
-          This is an ordinary neural network layer with feedback. It uses its own previous output as part of the next input. The nonlinear $\tanh$ prevents repeated updates from collapsing into a single affine transformation.
+        | Term | Shapes | Output |
+        | --- | --- | --- |
+        | $W_h \mathbf{h}_{t-1}$ | $(4 \times 4)$ times $4$ numbers | $4$ numbers |
+        | $W_x \mathbf{x}_t$ | $(4 \times 3)$ times $3$ numbers | $4$ numbers |
+        | add both and $\mathbf{b}$, then $\tanh$ | $4$ numbers in | $4$ numbers: the new $\mathbf{h}_t$ |
+    - title: 'Why the network is recurrent'
+      content: |-
+        This is an ordinary neural network layer with feedback. It uses its own previous output as part of the next input. The nonlinear $\tanh$ prevents repeated updates from collapsing into a single affine transformation.
 
-          The weights carry no time index. Adding steps costs computation but adds no parameters. A rule learned at position $2$ can also be used at position $200$.
+        The weights carry no time index. Adding steps costs computation but adds no parameters. A rule learned at position $2$ can also be used at position $200$.

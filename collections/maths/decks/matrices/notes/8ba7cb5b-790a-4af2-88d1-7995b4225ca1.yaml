@@ -30,14 +30,14 @@ content:
         result: '$2{,}359{,}296+3072=2{,}362{,}368$'
         reasoning: |-
           The layer learns both the weights and the offsets. The numbers fed into the layer are data, so they don’t enter the parameter count.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **2,359,296** — That accounts for the weight matrix alone.
-          - **2,360,064** — Adding 768 gives one bias per input. The offsets belong to the outputs.
-          - **3,840** — Adding the two dimensions counts input and output positions. A separate weight connects each input to each output, so the weight count uses their product.
-      - title: 'Counting parameters in a language model'
-        content: |-
-          For a layer with a bias, count $d_{\text{out}}\cdot d_{\text{in}}$ weights and $d_{\text{out}}$ biases, where $d_{\text{in}}$ and $d_{\text{out}}$ are the input and output sizes. In this example the weights account for $2{,}359{,}296$ of the $2{,}362{,}368$ parameters, about $99.87\%$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **2,359,296** — That accounts for the weight matrix alone.
+        - **2,360,064** — Adding 768 gives one bias per input. The offsets belong to the outputs.
+        - **3,840** — Adding the two dimensions counts input and output positions. A separate weight connects each input to each output, so the weight count uses their product.
+    - title: 'Counting parameters in a language model'
+      content: |-
+        For a layer with a bias, count $d_{\text{out}}\cdot d_{\text{in}}$ weights and $d_{\text{out}}$ biases, where $d_{\text{in}}$ and $d_{\text{out}}$ are the input and output sizes. In this example the weights account for $2{,}359{,}296$ of the $2{,}362{,}368$ parameters, about $99.87\%$.
 
-          Add the counts across all layers to find their contribution to the model’s total. Some language models leave out the biases. Also count any separate embedding and normalisation parameters, taking care to count shared weights only once.
+        Add the counts across all layers to find their contribution to the model’s total. Some language models leave out the biases. Also count any separate embedding and normalisation parameters, taking care to count shared weights only once.

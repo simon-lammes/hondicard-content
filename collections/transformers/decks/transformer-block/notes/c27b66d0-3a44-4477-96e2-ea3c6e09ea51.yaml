@@ -28,24 +28,24 @@ content:
         result: 'Outputs now follow C, A, B'
         reasoning: |-
           Layer norm and the MLP operate on each row independently. Residual connections add matching rows. Those operations preserve the new order, so A's original output now sits in row 2.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **All three outputs change, because every token now has different neighbours** — Neighbours change, but this attention layer uses the same full set of keys for every query.
-          - **Only C's output changes, because C moved the furthest** — Distance moved is invisible to the block. The same calculation follows C to its new row.
-          - **The outputs are identical row by row, whatever order the tokens come in** — Each token keeps its output. The token occupying a particular row changes, so the outputs generally move to different rows.
-      - title: 'Equivariance versus invariance'
-        content: |-
-          A permutation rearranges rows. *Permutation equivariance* means the outputs follow the same rearrangement. *Permutation invariance* would leave the output unchanged row by row.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **All three outputs change, because every token now has different neighbours** — Neighbours change, but this attention layer uses the same full set of keys for every query.
+        - **Only C's output changes, because C moved the furthest** — Distance moved is invisible to the block. The same calculation follows C to its new row.
+        - **The outputs are identical row by row, whatever order the tokens come in** — Each token keeps its output. The token occupying a particular row changes, so the outputs generally move to different rows.
+    - title: 'Equivariance versus invariance'
+      content: |-
+        A permutation rearranges rows. *Permutation equivariance* means the outputs follow the same rearrangement. *Permutation invariance* would leave the output unchanged row by row.
 
-          | Order fed in | Row $1$ | Row $2$ | Row $3$ |
-          | --- | --- | --- | --- |
-          | A, B, C | `out(A)` | `out(B)` | `out(C)` |
-          | C, A, B | `out(C)` | `out(A)` | `out(B)` |
+        | Order fed in | Row $1$ | Row $2$ | Row $3$ |
+        | --- | --- | --- | --- |
+        | A, B, C | `out(A)` | `out(B)` | `out(C)` |
+        | C, A, B | `out(C)` | `out(A)` | `out(B)` |
 
-          The query $\mathbf{q}_A$ still meets every key $\mathbf{k}_j$ in scores $\mathbf{q}_A\cdot\mathbf{k}_j/\sqrt{d_k}$, where $d_k$ is the key width. Softmax sums the same exponentials in its denominator. Each weight $a_{Aj}$ follows its value $\mathbf{v}_j$, so A keeps the sum $\sum_j a_{Aj}\mathbf{v}_j$ and its projection through $W_O$.
-      - title: 'Can stacking recover the order?'
-        content: |-
-          Each block is *permutation-equivariant*, so a stack of these blocks still rearranges its outputs exactly as the inputs were rearranged. For *dog bites man* and *man bites dog*, each word keeps its representation however many such blocks you stack.
+        The query $\mathbf{q}_A$ still meets every key $\mathbf{k}_j$ in scores $\mathbf{q}_A\cdot\mathbf{k}_j/\sqrt{d_k}$, where $d_k$ is the key width. Softmax sums the same exponentials in its denominator. Each weight $a_{Aj}$ follows its value $\mathbf{v}_j$, so A keeps the sum $\sum_j a_{Aj}\mathbf{v}_j$ and its projection through $W_O$.
+    - title: 'Can stacking recover the order?'
+      content: |-
+        Each block is *permutation-equivariant*, so a stack of these blocks still rearranges its outputs exactly as the inputs were rearranged. For *dog bites man* and *man bites dog*, each word keeps its representation however many such blocks you stack.
 
-          Turning on a *causal mask* immediately breaks permutation equivariance. In `A, B, C`, row $1$ (A) can only attend to A, whereas in `C, A, B`, row $2$ (A) can attend to both C and A, potentially changing A's output.
+        Turning on a *causal mask* immediately breaks permutation equivariance. In `A, B, C`, row $1$ (A) can only attend to A, whereas in `C, A, B`, row $2$ (A) can attend to both C and A, potentially changing A's output.

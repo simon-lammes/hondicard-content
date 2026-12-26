@@ -31,26 +31,26 @@ content:
         result: '$\theta_t=\theta_{t-1}-\eta\dfrac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}$'
         reasoning: |-
           The square root brings the estimate of size back into gradient units. Dividing the signed average by that scale adapts the step to this parameter. A tiny positive $\epsilon$ guards against division by zero, and the learning rate $\eta$ scales the step.
-    supplementary:
-      - title: 'Checking the correction'
-        content: |-
-          Suppose the first two gradients are both $2$ and $\beta_1=0.9$. The raw averages are $0.2$ and then $0.9\cdot0.2+0.1\cdot2=0.38$. At step two the denominator is $1-0.9^2=0.19$, giving $0.38/0.19=2$, exactly the steady gradient.
+  supplementary:
+    - title: 'Checking the correction'
+      content: |-
+        Suppose the first two gradients are both $2$ and $\beta_1=0.9$. The raw averages are $0.2$ and then $0.9\cdot0.2+0.1\cdot2=0.38$. At step two the denominator is $1-0.9^2=0.19$, giving $0.38/0.19=2$, exactly the steady gradient.
 
-          With $\beta_2=0.999$, the squared observations are both $4$. The raw average starts at $v_1=0.004$. The next calculation is $0.999(0.004)+0.001(4)$, giving $v_2=0.007996$. Dividing by $1-0.999^2=0.001999$ gives $\hat v_2=4$. Ignoring $\epsilon$, the step size is $\eta\cdot2/\sqrt4=\eta$.
-      - title: 'How the two averages respond to noise'
-        content: |-
-          A gradient of $+3$ and one of $-3$ pull the signed average $m_t$ in opposite directions, but both contribute $9$ to the average of squares $v_t$ before weighting. The first average supplies momentum. The square root of the corrected second average estimates the typical size of a slope, even if its direction keeps changing. For a steady nonzero gradient large compared with $\epsilon$, the ratio approaches $+1$ or $-1$.
-      - title: 'Why the correction fades'
-        content: |-
-          Expanding two updates from zero gives
+        With $\beta_2=0.999$, the squared observations are both $4$. The raw average starts at $v_1=0.004$. The next calculation is $0.999(0.004)+0.001(4)$, giving $v_2=0.007996$. Dividing by $1-0.999^2=0.001999$ gives $\hat v_2=4$. Ignoring $\epsilon$, the step size is $\eta\cdot2/\sqrt4=\eta$.
+    - title: 'How the two averages respond to noise'
+      content: |-
+        A gradient of $+3$ and one of $-3$ pull the signed average $m_t$ in opposite directions, but both contribute $9$ to the average of squares $v_t$ before weighting. The first average supplies momentum. The square root of the corrected second average estimates the typical size of a slope, even if its direction keeps changing. For a steady nonzero gradient large compared with $\epsilon$, the ratio approaches $+1$ or $-1$.
+    - title: 'Why the correction fades'
+      content: |-
+        Expanding two updates from zero gives
 
-          $$
-          m_2=(1-\beta_1)(\beta_1 g_1+g_2).
-          $$
+        $$
+        m_2=(1-\beta_1)(\beta_1 g_1+g_2).
+        $$
 
-          The weights on real observations add to $(1-\beta_1)(1+\beta_1)=1-\beta_1^2$. The remaining $\beta_1^2$ sits on the starting zero. After $t$ steps the remaining fraction is $\beta_1^t$. The superscript is an exponent, so at step $3$ with $\beta_1=0.9$ it means $0.9^3=0.729$.
+        The weights on real observations add to $(1-\beta_1)(1+\beta_1)=1-\beta_1^2$. The remaining $\beta_1^2$ sits on the starting zero. After $t$ steps the remaining fraction is $\beta_1^t$. The superscript is an exponent, so at step $3$ with $\beta_1=0.9$ it means $0.9^3=0.729$.
 
-          Both $\beta_1^t$ and $\beta_2^t$ shrink towards zero. The correction denominators approach $1$, so dividing by them changes less and less.
-      - title: 'Reading Adam’s settings'
-        content: |-
-          Common starting values for Adam in PyTorch are $\beta_1=0.9$, $\beta_2=0.999$, $\eta=0.001$ and $\epsilon=10^{-8}$. “Beta one” and “beta two” control how slowly the averages forget. “Eta” sets the learning rate and “epsilon” guards the denominator. Choosing $\beta_2$ closer to one lets the gradient scale change more slowly than the direction.
+        Both $\beta_1^t$ and $\beta_2^t$ shrink towards zero. The correction denominators approach $1$, so dividing by them changes less and less.
+    - title: 'Reading Adam’s settings'
+      content: |-
+        Common starting values for Adam in PyTorch are $\beta_1=0.9$, $\beta_2=0.999$, $\eta=0.001$ and $\epsilon=10^{-8}$. “Beta one” and “beta two” control how slowly the averages forget. “Eta” sets the learning rate and “epsilon” guards the denominator. Choosing $\beta_2$ closer to one lets the gradient scale change more slowly than the direction.

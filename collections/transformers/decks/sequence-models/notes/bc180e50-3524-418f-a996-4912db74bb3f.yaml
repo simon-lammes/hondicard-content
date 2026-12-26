@@ -22,27 +22,27 @@ content:
         result: 'A fresh weighted average'
         reasoning: |-
           Multiply each saved vector by its weight and add the results. The decoder now has a context vector tailored to the current output step. It can focus on different source words when it predicts the next token.
-    supplementary:
-      - title: 'Translating “Ich sehe den Hund”'
-        content: |-
-          Suppose the decoder is writing *dog* in *I see the dog*. Here are illustrative attention weights $a_j$ for the source positions $j$.
+  supplementary:
+    - title: 'Translating “Ich sehe den Hund”'
+      content: |-
+        Suppose the decoder is writing *dog* in *I see the dog*. Here are illustrative attention weights $a_j$ for the source positions $j$.
 
-          | Source word | Weight $a_j$ |
-          | --- | --- |
-          | *Ich* | $0.05$ |
-          | *sehe* | $0.05$ |
-          | *den* | $0.10$ |
-          | *Hund* | $0.80$ |
+        | Source word | Weight $a_j$ |
+        | --- | --- |
+        | *Ich* | $0.05$ |
+        | *sehe* | $0.05$ |
+        | *den* | $0.10$ |
+        | *Hund* | $0.80$ |
 
-          For $n$ source states $\mathbf{h}_j$ the current context is
+        For $n$ source states $\mathbf{h}_j$ the current context is
 
-          $$
-          \mathbf{c}_{\text{step}}=\sum_{j=1}^n a_j\mathbf{h}_j.
-          $$
+        $$
+        \mathbf{c}_{\text{step}}=\sum_{j=1}^n a_j\mathbf{h}_j.
+        $$
 
-          This means “sum each state times its weight”. The weights add to $1$, with $80\%$ of the weight on *Hund*. Earlier, while writing *see*, the decoder could put most of the weight on *sehe*.
-      - title: 'From recurrent translation to transformers'
-        content: |-
-          Saving a state per source token lets available source memory grow with sentence length. The decoder no longer has to recover the whole sentence from the encoder’s last state. This was the motivation for *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho and Bengio, 2014).
+        This means “sum each state times its weight”. The weights add to $1$, with $80\%$ of the weight on *Hund*. Earlier, while writing *see*, the decoder could put most of the weight on *sehe*.
+    - title: 'From recurrent translation to transformers'
+      content: |-
+        Saving a state per source token lets available source memory grow with sentence length. The decoder no longer has to recover the whole sentence from the encoder’s last state. This was the motivation for *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho and Bengio, 2014).
 
-          The *Attention* deck develops another way to compute relevance, using dot products of queries and keys. *Attention Is All You Need* (2017) used attention to connect positions without recurrent layers.
+        The *Attention* deck develops another way to compute relevance, using dot products of queries and keys. *Attention Is All You Need* (2017) used attention to connect positions without recurrent layers.

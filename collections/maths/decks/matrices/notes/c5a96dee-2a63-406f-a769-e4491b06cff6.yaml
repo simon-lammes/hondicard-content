@@ -20,15 +20,15 @@ content:
         result: '$(32\times3)(3\times2)\ \to\ 32\times2$'
         reasoning: |-
           The inner threes match. Each input row pairs with both weight columns, giving two outputs for each of the 32 inputs.
-    supplementary:
-      - title: 'Why the transpose is needed'
-        content: |-
-          On paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
-      - title: 'The same calculation in code'
-        content: |-
-          In NumPy, `X @ W.T` computes the two weighted sums for every row. Adding a bias of shape `(2,)` applies the same two offsets to every example. This is also the calculation performed by PyTorch’s `nn.Linear(3, 2)`.
+  supplementary:
+    - title: 'Why the transpose is needed'
+      content: |-
+        On paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
+    - title: 'The same calculation in code'
+      content: |-
+        In NumPy, `X @ W.T` computes the two weighted sums for every row. Adding a bias of shape `(2,)` applies the same two offsets to every example. This is also the calculation performed by PyTorch’s `nn.Linear(3, 2)`.
 
-          ```python
-          # X: (32, 3), W: (2, 3), b: (2,)
-          Y = X @ W.T + b  # (32, 2)
-          ```
+        ```python
+        # X: (32, 3), W: (2, 3), b: (2,)
+        Y = X @ W.T + b  # (32, 2)
+        ```

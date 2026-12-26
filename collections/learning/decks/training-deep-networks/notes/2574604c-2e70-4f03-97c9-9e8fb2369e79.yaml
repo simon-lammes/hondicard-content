@@ -40,17 +40,17 @@ content:
         result: '`optimizer.step()`'
         reasoning: |-
           The optimiser now updates the weights. Clipping has to happen before this call to affect the current update.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Before `optimizer.zero_grad()`** — Any gradients present still belong to an earlier batch. They are about to be cleared.
-          - **Between `optimizer.zero_grad()` and `loss.backward()`** — The previous gradients are gone, and the backward pass has yet to produce the new ones.
-          - **After `optimizer.step()`** — The optimiser has already read the gradients and updated the weights by this point.
-      - title: 'What gets clipped in place?'
-        content: |-
-          In PyTorch, each tracked parameter `p` can hold a gradient tensor `p.grad`. Clearing gradients sets these fields to `None` or zero. Once backpropagation fills them again, think of their entries as one long vector $\mathbf g$. For a norm above $1$, the ideal scaling factor here is $1/\lVert\mathbf g\rVert$. Applying it to every gradient caps the total length while keeping the direction.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Before `optimizer.zero_grad()`** — Any gradients present still belong to an earlier batch. They are about to be cleared.
+        - **Between `optimizer.zero_grad()` and `loss.backward()`** — The previous gradients are gone, and the backward pass has yet to produce the new ones.
+        - **After `optimizer.step()`** — The optimiser has already read the gradients and updated the weights by this point.
+    - title: 'What gets clipped in place?'
+      content: |-
+        In PyTorch, each tracked parameter `p` can hold a gradient tensor `p.grad`. Clearing gradients sets these fields to `None` or zero. Once backpropagation fills them again, think of their entries as one long vector $\mathbf g$. For a norm above $1$, the ideal scaling factor here is $1/\lVert\mathbf g\rVert$. Applying it to every gradient caps the total length while keeping the direction.
 
-          The trailing underscore in `clip_grad_norm_` signals that the function changes the stored gradient tensors in place. The optimiser sees the change when it reads them.
-      - title: 'Logging the size of a spike'
-        content: |-
-          The function `clip_grad_norm_` also returns the total gradient norm measured *before* clipping. Logging it is useful when training a deep network or a language model. A sudden surge can warn of instability before the loss spikes.
+        The trailing underscore in `clip_grad_norm_` signals that the function changes the stored gradient tensors in place. The optimiser sees the change when it reads them.
+    - title: 'Logging the size of a spike'
+      content: |-
+        The function `clip_grad_norm_` also returns the total gradient norm measured *before* clipping. Logging it is useful when training a deep network or a language model. A sudden surge can warn of instability before the loss spikes.

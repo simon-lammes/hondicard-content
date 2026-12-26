@@ -32,42 +32,42 @@ content:
         result: '$0.8\cdot1.92=1.536$'
         reasoning: |-
           This is the third and last pass. The loop ends before the counter reaches `3`.
-    supplementary:
-      - title: 'Reading the Python loop'
-        content: |-
-          - `theta = 3.0` sets the initial value of the single parameter $\theta$ (“theta”).
-          - `eta = 0.1` sets the learning rate $\eta$ (“eta”).
-          - `for step in range(3):` runs the indented lines with `step` equal to `0`, `1` and `2`.
-          - `grad = 2 * theta` computes the current slope. The loss is $L(\theta)=\theta^2$, so the power rule gives $L'(\theta)=2\theta$.
-          - `theta = theta - eta * grad` implements $\theta\leftarrow\theta-\eta L'(\theta)$. Python evaluates the right side using the old value and then replaces it.
-          - `print(theta)` shows the updated value on every pass.
-      - title: 'The slopes and subtractions on each pass'
-        content: |-
-          The learning rate stays fixed. The amounts subtracted get smaller because the slope flattens as $\theta$ approaches the bottom of the bowl at $0$.
+  supplementary:
+    - title: 'Reading the Python loop'
+      content: |-
+        - `theta = 3.0` sets the initial value of the single parameter $\theta$ (“theta”).
+        - `eta = 0.1` sets the learning rate $\eta$ (“eta”).
+        - `for step in range(3):` runs the indented lines with `step` equal to `0`, `1` and `2`.
+        - `grad = 2 * theta` computes the current slope. The loss is $L(\theta)=\theta^2$, so the power rule gives $L'(\theta)=2\theta$.
+        - `theta = theta - eta * grad` implements $\theta\leftarrow\theta-\eta L'(\theta)$. Python evaluates the right side using the old value and then replaces it.
+        - `print(theta)` shows the updated value on every pass.
+    - title: 'The slopes and subtractions on each pass'
+      content: |-
+        The learning rate stays fixed. The amounts subtracted get smaller because the slope flattens as $\theta$ approaches the bottom of the bowl at $0$.
 
-          | `step` | Starting `theta` | `grad` | `eta * grad` | Printed `theta` |
-          | --- | --- | --- | --- | --- |
-          | `0` | $3.0$ | $2(3.0)=6.0$ | $0.6$ | $3.0-0.6=2.4$ |
-          | `1` | $2.4$ | $2(2.4)=4.8$ | $0.48$ | $2.4-0.48=1.92$ |
-          | `2` | $1.92$ | $2(1.92)=3.84$ | $0.384$ | $1.92-0.384=1.536$ |
-      - title: 'Checking all three steps at once'
-        content: |-
-          The update keeps a fraction $1-2\eta=1-0.2=0.8$ of the current value each time. After three passes the fraction left is $0.8^3=0.512$. Multiplying by the starting value gives $3.0\times0.512=1.536$. That agrees with the last line of the output.
+        | `step` | Starting `theta` | `grad` | `eta * grad` | Printed `theta` |
+        | --- | --- | --- | --- | --- |
+        | `0` | $3.0$ | $2(3.0)=6.0$ | $0.6$ | $3.0-0.6=2.4$ |
+        | `1` | $2.4$ | $2(2.4)=4.8$ | $0.48$ | $2.4-0.48=1.92$ |
+        | `2` | $1.92$ | $2(1.92)=3.84$ | $0.384$ | $1.92-0.384=1.536$ |
+    - title: 'Checking all three steps at once'
+      content: |-
+        The update keeps a fraction $1-2\eta=1-0.2=0.8$ of the current value each time. After three passes the fraction left is $0.8^3=0.512$. Multiplying by the starting value gives $3.0\times0.512=1.536$. That agrees with the last line of the output.
 
-          ```text
-          2.4
-          1.92
-          1.536
-          ```
-      - title: 'The same loop in PyTorch'
-        content: |-
-          With a model that has many parameters, writing each derivative by hand gets tedious. PyTorch can track how the loss was computed and work backwards to find the gradients automatically. For a batch of inputs `x` and targets `y`, the loop body can look like this.
+        ```text
+        2.4
+        1.92
+        1.536
+        ```
+    - title: 'The same loop in PyTorch'
+      content: |-
+        With a model that has many parameters, writing each derivative by hand gets tedious. PyTorch can track how the loss was computed and work backwards to find the gradients automatically. For a batch of inputs `x` and targets `y`, the loop body can look like this.
 
-          ```python
-          optimizer.zero_grad()
-          loss = loss_fn(model(x), y)
-          loss.backward()
-          optimizer.step()
-          ```
+        ```python
+        optimizer.zero_grad()
+        loss = loss_fn(model(x), y)
+        loss.backward()
+        optimizer.step()
+        ```
 
-          The first line clears old gradients. The second runs the model and computes the loss. `loss.backward()` takes the place of writing `grad` by hand. With plain gradient descent, `optimizer.step()` performs the same subtraction for every parameter using its own slope.
+        The first line clears old gradients. The second runs the model and computes the loss. `loss.backward()` takes the place of writing `grad` by hand. With plain gradient descent, `optimizer.step()` performs the same subtraction for every parameter using its own slope.

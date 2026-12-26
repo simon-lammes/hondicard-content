@@ -24,30 +24,30 @@ content:
         result: '$L=-\log(e/S)\approx1.41$'
         reasoning: |-
           With one observed word, cross-entropy measures how surprising that word was to the model. Here $\log$ is the natural logarithm, so the loss is in nats. A higher probability for *cake* would make this loss smaller.
-    supplementary:
-      - title: 'How surprising was each possible word?'
-        content: |-
-          The scores $z$ produce weights $e^z$. Each column is rounded to three decimals from exact values.
+  supplementary:
+    - title: 'How surprising was each possible word?'
+      content: |-
+        The scores $z$ produce weights $e^z$. Each column is rounded to three decimals from exact values.
 
-          | Word | Logit $z$ | $e^z$ | Probability $p$ |
-          | --- | --- | --- | --- |
-          | *tea* | $2$ | $7.389$ | $0.665$ |
-          | *cake* | $1$ | $2.718$ | $0.245$ |
-          | *rain* | $0$ | $1.000$ | $0.090$ |
-          | total | | $11.107$ | $1.000$ |
+        | Word | Logit $z$ | $e^z$ | Probability $p$ |
+        | --- | --- | --- | --- |
+        | *tea* | $2$ | $7.389$ | $0.665$ |
+        | *cake* | $1$ | $2.718$ | $0.245$ |
+        | *rain* | $0$ | $1.000$ | $0.090$ |
+        | total | | $11.107$ | $1.000$ |
 
-          The observed word *cake* gets less than a quarter of the total. If the word had been *tea*, the loss would have been only about $0.41$ nats because the model put about $0.665$ of its probability there.
-      - title: 'Why libraries can skip the division'
-        content: |-
-          A one-hot target puts all its weight on the observed word. In the cross-entropy sum, only the negative log-probability of that word remains.
+        The observed word *cake* gets less than a quarter of the total. If the word had been *tea*, the loss would have been only about $0.41$ nats because the model put about $0.665$ of its probability there.
+    - title: 'Why libraries can skip the division'
+      content: |-
+        A one-hot target puts all its weight on the observed word. In the cross-entropy sum, only the negative log-probability of that word remains.
 
-          Let $c$ be the correct class, $z_c$ its score and $S=\sum_j e^{z_j}$ the sum of weights over classes $j$. The log of a quotient is the difference of the logs, and $\log(e^{z_c})=z_c$. That gives
+        Let $c$ be the correct class, $z_c$ its score and $S=\sum_j e^{z_j}$ the sum of weights over classes $j$. The log of a quotient is the difference of the logs, and $\log(e^{z_c})=z_c$. That gives
 
-          $$
-          L=-\log\frac{e^{z_c}}{S}=\log S-z_c.
-          $$
+        $$
+        L=-\log\frac{e^{z_c}}{S}=\log S-z_c.
+        $$
 
-          Here $\log S\approx2.408$, so the loss is about $2.408-1=1.408$ nats, or $1.41$ to two decimals. PyTorch’s `F.cross_entropy` can work from logits using a numerically stable version of this calculation, avoiding a separate softmax followed by a log.
-      - title: 'From one word to a language model'
-        content: |-
-          At each position a language model scores possible next tokens, which can be words or parts of words. Training commonly averages this cross-entropy over the positions selected for prediction. A position contributes more loss when the actual next token surprised the model more.
+        Here $\log S\approx2.408$, so the loss is about $2.408-1=1.408$ nats, or $1.41$ to two decimals. PyTorch’s `F.cross_entropy` can work from logits using a numerically stable version of this calculation, avoiding a separate softmax followed by a log.
+    - title: 'From one word to a language model'
+      content: |-
+        At each position a language model scores possible next tokens, which can be words or parts of words. Training commonly averages this cross-entropy over the positions selected for prediction. A position contributes more loss when the actual next token surprised the model more.

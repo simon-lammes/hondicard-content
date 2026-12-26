@@ -28,30 +28,30 @@ content:
         result: 'The weight tables are transposes'
         reasoning: |-
           A linear layer without bias multiplies a row input by its transposed weight. The 1 in the input picks out a row of that transpose. To reproduce the embedding lookup, that row must be the same token's embedding.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`(1000, 64)` for both** — This is the right lookup shape. A linear layer stores one row per output feature, so it needs only 64 rows.
-          - **`(64, 1000)` for both** — This is the right linear shape. A lookup needs 1,000 addressable rows, one per ID.
-          - **`(64, 1000)` and `(1000, 64)`** — These dimensions fit the operations in reverse order.
-      - title: 'What each layer stores'
-        content: |-
-          | Layer | Weight shape | Where token $i$'s vector sits | Forward computation |
-          | --- | --- | --- | --- |
-          | `nn.Embedding(1000, 64)` | `(1000, 64)` | Row $i$ | Direct lookup `weight[i]` |
-          | `nn.Linear(1000, 64, bias=False)` | `(64, 1000)` | Column $i$ | `x @ weight.T` (transposes back to `(1000, 64)`) |
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(1000, 64)` for both** — This is the right lookup shape. A linear layer stores one row per output feature, so it needs only 64 rows.
+        - **`(64, 1000)` for both** — This is the right linear shape. A lookup needs 1,000 addressable rows, one per ID.
+        - **`(64, 1000)` and `(1000, 64)`** — These dimensions fit the operations in reverse order.
+    - title: 'What each layer stores'
+      content: |-
+        | Layer | Weight shape | Where token $i$'s vector sits | Forward computation |
+        | --- | --- | --- | --- |
+        | `nn.Embedding(1000, 64)` | `(1000, 64)` | Row $i$ | Direct lookup `weight[i]` |
+        | `nn.Linear(1000, 64, bias=False)` | `(64, 1000)` | Column $i$ | `x @ weight.T` (transposes back to `(1000, 64)`) |
 
-          Both shapes hold $1{,}000\cdot64=64{,}000$ weights. To get identical outputs, set the linear weight $W$ to the transpose of the embedding table $E$. With a one-hot input row $\mathbf{x}^\top$,
+        Both shapes hold $1{,}000\cdot64=64{,}000$ weights. To get identical outputs, set the linear weight $W$ to the transpose of the embedding table $E$. With a one-hot input row $\mathbf{x}^\top$,
 
-          $$
-          \mathbf{x}^\top W^\top
-          =\mathbf{x}^\top(E^\top)^\top
-          =\mathbf{x}^\top E.
-          $$
+        $$
+        \mathbf{x}^\top W^\top
+        =\mathbf{x}^\top(E^\top)^\top
+        =\mathbf{x}^\top E.
+        $$
 
-          The two transposes cancel. Two independently initialised layers would have the right shapes but different values.
+        The two transposes cancel. Two independently initialised layers would have the right shapes but different values.
 
-          For column input $\mathbf{x}$, the linear transformation is $\mathbf{y}=W\mathbf{x}$. When examples are rows, the batch product `x @ weight.T` has shapes `(batch, in) @ (in, out)` and returns `(batch, out)`.
-      - title: 'Why GPT-2 can tie its output weights'
-        content: |-
-          GPT-2's output layer maps a $768$-number vector to $50{,}257$ token scores with `nn.Linear(768, 50257, bias=False)`. Because `nn.Linear` flips its arguments, its weight has shape `(50257, 768)`—the exact same shape as `nn.Embedding(50257, 768)`—allowing GPT-2 to share one matrix between its first and last layers (*weight tying*, covered in *GPT end to end*).
+        For column input $\mathbf{x}$, the linear transformation is $\mathbf{y}=W\mathbf{x}$. When examples are rows, the batch product `x @ weight.T` has shapes `(batch, in) @ (in, out)` and returns `(batch, out)`.
+    - title: 'Why GPT-2 can tie its output weights'
+      content: |-
+        GPT-2's output layer maps a $768$-number vector to $50{,}257$ token scores with `nn.Linear(768, 50257, bias=False)`. Because `nn.Linear` flips its arguments, its weight has shape `(50257, 768)`—the exact same shape as `nn.Embedding(50257, 768)`—allowing GPT-2 to share one matrix between its first and last layers (*weight tying*, covered in *GPT end to end*).

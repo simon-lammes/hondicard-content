@@ -18,24 +18,24 @@ content:
         result: '$(50,-127,3,100)$'
         reasoning: |-
           The codes count hundredths. For example, $0.03$ is three steps above zero and $-1.27$ is $127$ steps below. All four quotients are integers, so rounding leaves them unchanged.
-    supplementary:
-      - title: 'How to get the weights back'
-        content: |-
-          Multiply the codes by the shared scale. Here $50\cdot 0.01=0.5$ and the other weights also come back exactly. A weight of $0.034$ would get code $3$ and come back as $0.03$.
+  supplementary:
+    - title: 'How to get the weights back'
+      content: |-
+        Multiply the codes by the shared scale. Here $50\cdot 0.01=0.5$ and the other weights also come back exactly. A weight of $0.034$ would get code $3$ and come back as $0.03$.
 
-          | Original weight $w_i$ | Scaled $w_i / 0.01$ | Stored `int8` $q_i$ | Reconstructed $q_i \cdot 0.01$ |
-          | --- | --- | --- | --- |
-          | $0.5$ | $50$ | $50$ | $0.50$ |
-          | $-1.27$ | $-127$ | $-127$ | $-1.27$ |
-          | $0.03$ | $3$ | $3$ | $0.03$ |
-          | $1.0$ | $100$ | $100$ | $1.00$ |
+        | Original weight $w_i$ | Scaled $w_i / 0.01$ | Stored `int8` $q_i$ | Reconstructed $q_i \cdot 0.01$ |
+        | --- | --- | --- | --- |
+        | $0.5$ | $50$ | $50$ | $0.50$ |
+        | $-1.27$ | $-127$ | $-127$ | $-1.27$ |
+        | $0.03$ | $3$ | $3$ | $0.03$ |
+        | $1.0$ | $100$ | $100$ | $1.00$ |
 
-          For each weight $w_i$ the stored code is $q_i=\mathrm{round}(w_i/s)$ with scale $s$. Nearest-integer rounding changes the code by at most half a step. With no clipping and exact scale arithmetic, the reconstruction error $\lvert w_i-q_i s\rvert$ is at most $s/2=0.005$ here.
-      - title: 'Why leave one code unused?'
-        content: |-
-          Signed `int8` has $256$ codes from $-128$ to $127$. Leaving out $-128$ gives equal reach in both directions. Zero maps to zero, so a group needs just one scale and reconstruction takes a single multiplication with no offset to subtract.
-      - title: 'When symmetry or a shared scale hurts'
-        content: |-
-          A large outlier sets a wide step for its whole group. Small weights can then round to zero. Using smaller groups limits the damage.
+        For each weight $w_i$ the stored code is $q_i=\mathrm{round}(w_i/s)$ with scale $s$. Nearest-integer rounding changes the code by at most half a step. With no clipping and exact scale arithmetic, the reconstruction error $\lvert w_i-q_i s\rvert$ is at most $s/2=0.005$ here.
+    - title: 'Why leave one code unused?'
+      content: |-
+        Signed `int8` has $256$ codes from $-128$ to $127$. Leaving out $-128$ gives equal reach in both directions. Zero maps to zero, so a group needs just one scale and reconstruction takes a single multiplication with no offset to subtract.
+    - title: 'When symmetry or a shared scale hurts'
+      content: |-
+        A large outlier sets a wide step for its whole group. Small weights can then round to zero. Using smaller groups limits the damage.
 
-          For nonnegative activations after a ReLU, the negative half of a symmetric grid sits unused. **Asymmetric quantization** introduces an integer offset called the zero-point, moving the code for zero so all $256$ levels can cover the useful range.
+        For nonnegative activations after a ReLU, the negative half of a symmetric grid sits unused. **Asymmetric quantization** introduces an integer offset called the zero-point, moving the code for zero so all $256$ levels can cover the useful range.

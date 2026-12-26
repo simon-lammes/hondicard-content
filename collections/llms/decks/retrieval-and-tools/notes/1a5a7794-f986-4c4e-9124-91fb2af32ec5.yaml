@@ -22,18 +22,18 @@ content:
         result: '$[250,550)$ contains the sentence'
         reasoning: |-
           Starting at $250$ and taking $300$ tokens gives positions $250$ through $549$. Both ends of the sentence fall inside that interval, so a search can return the whole sentence in one chunk.
-    supplementary:
-      - title: 'Three successive chunks'
-        content: |-
-          The stride is the distance from one start to the next. With width $w$ and overlap $o$ the stride is $w-o$. The right endpoint of each interval is excluded.
+  supplementary:
+    - title: 'Three successive chunks'
+      content: |-
+        The stride is the distance from one start to the next. With width $w$ and overlap $o$ the stride is $w-o$. The right endpoint of each interval is excluded.
 
-          | Chunk | Stride $300$ | Stride $250$ |
-          | --- | --- | --- |
-          | 1 | $[0,300)$ | $[0,300)$ |
-          | 2 | $[300,600)$ | $[250,550)$ |
-          | 3 | $[600,900)$ | $[500,800)$ |
+        | Chunk | Stride $300$ | Stride $250$ |
+        | --- | --- | --- |
+        | 1 | $[0,300)$ | $[0,300)$ |
+        | 2 | $[300,600)$ | $[250,550)$ |
+        | 3 | $[600,900)$ | $[500,800)$ |
 
-          For retrieval-augmented generation (RAG), each chunk can have its own embedding. A split sentence can leave both vectors with too little of the meaning to match a question well.
-      - title: 'What overlap costs'
-        content: |-
-          On a long document, moving by $250$ instead of $300$ creates about $300/250=1.2$ times as many chunks. That means roughly $20\%$ more vectors to store and search. Retrieving neighbouring chunks can also put duplicate text into the prompt. Splitting at sentence or paragraph boundaries first can prevent many breaks before adding overlap.
+        For retrieval-augmented generation (RAG), each chunk can have its own embedding. A split sentence can leave both vectors with too little of the meaning to match a question well.
+    - title: 'What overlap costs'
+      content: |-
+        On a long document, moving by $250$ instead of $300$ creates about $300/250=1.2$ times as many chunks. That means roughly $20\%$ more vectors to store and search. Retrieving neighbouring chunks can also put duplicate text into the prompt. Splitting at sentence or paragraph boundaries first can prevent many breaks before adding overlap.

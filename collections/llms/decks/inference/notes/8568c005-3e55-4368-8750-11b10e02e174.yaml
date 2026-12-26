@@ -26,22 +26,22 @@ content:
         result: '$300{,}000/2{,}000=150$'
         reasoning: |-
           Both workloads have a count of $14$ billion. The GPU can do $300{,}000$ billion operations per second but read only $2{,}000$ billion bytes per second. The read takes about $150$ times as long.
-    supplementary:
-      - title: 'Why a batch helps'
-        content: |-
-          Several users can reuse a block of weights while it is on the chip. For a while, this puts more of the arithmetic units to work without requiring another full read of the weights for each user.
-      - title: 'Where the operation count comes from'
-        content: |-
-          An $m\times k$ matrix applied to one token vector produces $m$ dot products, each with $k$ multiplications and $k-1$ additions. The exact count $m(2k-1)$ is close to $2mk$ for large $k$. Summing across the attention projections, MLPs and output projection gives roughly $2N$ floating-point operations (FLOPs) for $N$ parameters. Scoring the cached keys adds work that grows with context length.
-      - title: 'How much arithmetic can one read support?'
-        content: |-
-          | Quantity | Computation | Result |
-          | --- | --- | --- |
-          | Bytes of weights | $7 \cdot 10^9 \cdot 2$ | $14 \cdot 10^9$ bytes ($14$ GB) |
-          | Time to read weights | $14 \cdot 10^9 / (2 \cdot 10^{12})$ | $7$ ms |
-          | Operations per token ($2N$) | $2 \cdot 7 \cdot 10^9$ | $14 \cdot 10^9$ FLOPs |
-          | Time to compute them | $14 \cdot 10^9 / (3 \cdot 10^{14})$ | $\approx 0.047$ ms |
+  supplementary:
+    - title: 'Why a batch helps'
+      content: |-
+        Several users can reuse a block of weights while it is on the chip. For a while, this puts more of the arithmetic units to work without requiring another full read of the weights for each user.
+    - title: 'Where the operation count comes from'
+      content: |-
+        An $m\times k$ matrix applied to one token vector produces $m$ dot products, each with $k$ multiplications and $k-1$ additions. The exact count $m(2k-1)$ is close to $2mk$ for large $k$. Summing across the attention projections, MLPs and output projection gives roughly $2N$ floating-point operations (FLOPs) for $N$ parameters. Scoring the cached keys adds work that grows with context length.
+    - title: 'How much arithmetic can one read support?'
+      content: |-
+        | Quantity | Computation | Result |
+        | --- | --- | --- |
+        | Bytes of weights | $7 \cdot 10^9 \cdot 2$ | $14 \cdot 10^9$ bytes ($14$ GB) |
+        | Time to read weights | $14 \cdot 10^9 / (2 \cdot 10^{12})$ | $7$ ms |
+        | Operations per token ($2N$) | $2 \cdot 7 \cdot 10^9$ | $14 \cdot 10^9$ FLOPs |
+        | Time to compute them | $14 \cdot 10^9 / (3 \cdot 10^{14})$ | $\approx 0.047$ ms |
 
-          Here $N$ is the parameter count and a FLOP is a floating-point operation. A 16-bit weight gives about two operations for two bytes. At the stated peaks the GPU could do $150$ operations for each byte read. This workload could therefore use only about $1/150$ of peak arithmetic throughput, leaving about $99.3\%$ unused even in the idealised calculation.
+        Here $N$ is the parameter count and a FLOP is a floating-point operation. A 16-bit weight gives about two operations for two bytes. At the stated peaks the GPU could do $150$ operations for each byte read. This workload could therefore use only about $1/150$ of peak arithmetic throughput, leaving about $99.3\%$ unused even in the idealised calculation.
 
-          The read alone caps the single user at about $1/0.007\approx143$ tokens per second. *Making LLMs efficient* covers quantization, which lowers the bytes per weight and can raise that ceiling.
+        The read alone caps the single user at about $1/0.007\approx143$ tokens per second. *Making LLMs efficient* covers quantization, which lowers the bytes per weight and can raise that ceiling.

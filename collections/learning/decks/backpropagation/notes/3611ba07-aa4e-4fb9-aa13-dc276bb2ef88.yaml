@@ -57,21 +57,21 @@ content:
         result: '`tensor(-8.) tensor(-4.) tensor(-1.)`'
         reasoning: |-
           PyTorch stores the derivatives in `.grad` for the three tracked parameters. The print statement lists the first weight, its bias and then the second weight.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`tensor(8.) tensor(4.) tensor(1.)`** — These signs would give the direction of a downhill step. The stored quantities are the derivatives before the optimiser subtracts them.
-          - **`tensor(0.5800) tensor(-0.4600) tensor(2.0100)`** — These are parameter values after a gradient descent update with learning rate $0.01$. The code stops after computing gradients.
-          - **`None None None`** — All three parameters have `requires_grad=True` and contribute to the loss. The backward pass fills their gradient fields.
-      - title: 'Which tensors keep gradients?'
-        content: |-
-          The forward pass predicts $2\cdot0.5=1$ and gives squared loss $(1-2)^2=1$. PyTorch records how the three parameters with `requires_grad=True` contributed to it. Each `.grad` stores a partial derivative of that loss. The data `x` and target `y` aren’t tracked in this snippet, so `x.grad` and `y.grad` remain `None`.
-      - title: 'What an optimiser would do next'
-        content: |-
-          For plain gradient descent with learning rate $0.01$, the three parameter values would become
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`tensor(8.) tensor(4.) tensor(1.)`** — These signs would give the direction of a downhill step. The stored quantities are the derivatives before the optimiser subtracts them.
+        - **`tensor(0.5800) tensor(-0.4600) tensor(2.0100)`** — These are parameter values after a gradient descent update with learning rate $0.01$. The code stops after computing gradients.
+        - **`None None None`** — All three parameters have `requires_grad=True` and contribute to the loss. The backward pass fills their gradient fields.
+    - title: 'Which tensors keep gradients?'
+      content: |-
+        The forward pass predicts $2\cdot0.5=1$ and gives squared loss $(1-2)^2=1$. PyTorch records how the three parameters with `requires_grad=True` contributed to it. Each `.grad` stores a partial derivative of that loss. The data `x` and target `y` aren’t tracked in this snippet, so `x.grad` and `y.grad` remain `None`.
+    - title: 'What an optimiser would do next'
+      content: |-
+        For plain gradient descent with learning rate $0.01$, the three parameter values would become
 
-          - `w1` at $0.5-0.01(-8)=0.58$
-          - `b1` at $-0.5-0.01(-4)=-0.46$
-          - `w2` at $2-0.01(-1)=2.01$
+        - `w1` at $0.5-0.01(-8)=0.58$
+        - `b1` at $-0.5-0.01(-4)=-0.46$
+        - `w2` at $2-0.01(-1)=2.01$
 
-          The code has no optimiser step, so the weights and bias still have their original values when it prints the gradients.
+        The code has no optimiser step, so the weights and bias still have their original values when it prints the gradients.

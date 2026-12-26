@@ -21,26 +21,26 @@ content:
         result: '$P(a)P(b\mid a)P(c\mid a,b)$'
         reasoning: |-
           Replacing $P(a,b)$ with its two factors gives the full chain rule. It works even when earlier events change the probability of later ones.
-    supplementary:
-      - title: 'Reading the formula'
-        content: |-
-          For a sequence of $T$ items, write $P(x_1,\dots,x_T)$ for the probability of the whole sequence. The chain rule gives this as a product of the following form.
+  supplementary:
+    - title: 'Reading the formula'
+      content: |-
+        For a sequence of $T$ items, write $P(x_1,\dots,x_T)$ for the probability of the whole sequence. The chain rule gives this as a product of the following form.
 
-          $$
-          \prod_{t=1}^{T} P(x_t \mid x_{<t})
-          $$
+        $$
+        \prod_{t=1}^{T} P(x_t \mid x_{<t})
+        $$
 
-          - **$x_t$:** the item at position $t$ (in a text, the $t$-th token).
-          - **$x_{<t}$** (read "$x$ before $t$"): every item before position $t$, namely $x_1, \dots, x_{t-1}$ (for $t = 1$, there is nothing before it, so the first factor is simply $P(x_1)$).
-          - **$\prod_{t=1}^{T}$** (capital Greek *pi*, for "product"): multiply all factors together as $t$ runs from $1$ to $T$.
-      - title: 'Why it exists'
-        content: |-
-          Even a sentence of just 50 words has so many possible alternatives that estimating each sentence’s probability by counting whole sentences would need enormous amounts of text. The chain rule lets a model answer a smaller question repeatedly. How likely is this next item given what came before? The factorisation is exact. The model’s estimates of the individual probabilities can still be imperfect.
+        - **$x_t$:** the item at position $t$ (in a text, the $t$-th token).
+        - **$x_{<t}$** (read "$x$ before $t$"): every item before position $t$, namely $x_1, \dots, x_{t-1}$ (for $t = 1$, there is nothing before it, so the first factor is simply $P(x_1)$).
+        - **$\prod_{t=1}^{T}$** (capital Greek *pi*, for "product"): multiply all factors together as $t$ runs from $1$ to $T$.
+    - title: 'Why it exists'
+      content: |-
+        Even a sentence of just 50 words has so many possible alternatives that estimating each sentence’s probability by counting whole sentences would need enormous amounts of text. The chain rule lets a model answer a smaller question repeatedly. How likely is this next item given what came before? The factorisation is exact. The model’s estimates of the individual probabilities can still be imperfect.
 
-          No independence assumption is needed. Each factor is allowed to depend on every earlier item. Replacing the conditionals by their unconditional probabilities would discard that dependence.
-      - title: 'Where you’ll meet it again'
-        content: |-
-          This *is* how a language model scores a sentence—one conditional next-token probability per position, multiplied across the text (in practice, taking natural logarithms and adding them instead to avoid floating-point underflow).
-      - title: 'What if a prefix is impossible?'
-        content: |-
-          A conditional probability needs a positive chance of the condition. If a prefix has probability zero, the entire sequence already has probability zero. You can stop there.
+        No independence assumption is needed. Each factor is allowed to depend on every earlier item. Replacing the conditionals by their unconditional probabilities would discard that dependence.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        This *is* how a language model scores a sentence—one conditional next-token probability per position, multiplied across the text (in practice, taking natural logarithms and adding them instead to avoid floating-point underflow).
+    - title: 'What if a prefix is impossible?'
+      content: |-
+        A conditional probability needs a positive chance of the condition. If a prefix has probability zero, the entire sequence already has probability zero. You can stop there.

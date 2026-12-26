@@ -30,26 +30,26 @@ content:
         result: 'A reply supported by the retrieved passages'
         reasoning: |-
           Ask the model to answer using the evidence and to say when it is insufficient. A search result can be related to the topic without actually answering the question.
-    supplementary:
-      - title: 'Where to look when an answer is wrong'
-        content: |-
-          First check whether the source made it into the index. Then inspect the exact chunks sent to the model. If the answer was present there, investigate how the model used those passages. If it was absent, focus on indexing or retrieval.
+  supplementary:
+    - title: 'Where to look when an answer is wrong'
+      content: |-
+        First check whether the source made it into the index. Then inspect the exact chunks sent to the model. If the answer was present there, investigate how the model used those passages. If it was absent, focus on indexing or retrieval.
 
-          Check the date of the indexed copy and whether chunk boundaries split an important sentence. Stale text, a broken passage and a poor search ranking can all leave the model without the evidence it needs.
-      - title: 'A handbook search from indexing to citation'
-        content: |-
-          Suppose the handbook has three short sentences. Use illustrative vectors and the same embedding model for questions and passages. The cosine similarities are rounded to two decimals.
+        Check the date of the indexed copy and whether chunk boundaries split an important sentence. Stale text, a broken passage and a poor search ranking can all leave the model without the evidence it needs.
+    - title: 'A handbook search from indexing to citation'
+      content: |-
+        Suppose the handbook has three short sentences. Use illustrative vectors and the same embedding model for questions and passages. The cosine similarities are rounded to two decimals.
 
-          | Stage | Example |
-          | --- | --- |
-          | Chunk offline | Split the handbook into three passages. |
-          | Embed offline | Index all three. “New employees receive 25 vacation days per year” gets $(0.9,0.1,0.2)$. |
-          | Embed the question | “How many days off do new staff get?” becomes $(0.8,0.2,0.3)$. |
-          | Search | The scores are $0.98$, $0.79$ and $0.39$. The first passage wins. |
-          | Build the prompt | Include the question, an instruction to answer from the sources and the passage labelled `[1]`. |
-          | Generate | “New staff get 25 vacation days per year [1].” |
+        | Stage | Example |
+        | --- | --- |
+        | Chunk offline | Split the handbook into three passages. |
+        | Embed offline | Index all three. “New employees receive 25 vacation days per year” gets $(0.9,0.1,0.2)$. |
+        | Embed the question | “How many days off do new staff get?” becomes $(0.8,0.2,0.3)$. |
+        | Search | The scores are $0.98$, $0.79$ and $0.39$. The first passage wins. |
+        | Build the prompt | Include the question, an instruction to answer from the sources and the passage labelled `[1]`. |
+        | Generate | “New staff get 25 vacation days per year [1].” |
 
-          The vectors can match *days off* with *vacation days* and *staff* with *employees*. RAG (Lewis et al., 2020) lets the system use private or updated text and show the source without retraining.
-      - title: 'Choosing which passages to send'
-        content: |-
-          For long documents, chunks of a few hundred tokens can keep each vector focused. A hybrid index combines vector similarity with keyword search. A reranker can then compare the candidate passages more closely with the question before the system inserts the best $k$ passages, for example three to ten, into the prompt.
+        The vectors can match *days off* with *vacation days* and *staff* with *employees*. RAG (Lewis et al., 2020) lets the system use private or updated text and show the source without retraining.
+    - title: 'Choosing which passages to send'
+      content: |-
+        For long documents, chunks of a few hundred tokens can keep each vector focused. A hybrid index combines vector similarity with keyword search. A reranker can then compare the candidate passages more closely with the question before the system inserts the best $k$ passages, for example three to ten, into the prompt.

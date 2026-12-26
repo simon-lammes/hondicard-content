@@ -41,25 +41,25 @@ content:
         result: '$-\ln q(0)\approx0.42$'
         reasoning: |-
           Cross-entropy with a single target class scores only the probability assigned to that class. The batch contains one example, so averaging over the batch leaves this loss unchanged.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **About `0.66`** — This is the predicted probability. We still need its negative logarithm.
-          - **About `-0.69`** — Taking $-\ln 2$ treats a raw score of two as a probability. A probability cannot exceed one.
-          - **About `2.42`** — This is approximately $\ln Z$. In the loss $\ln Z-2$, the target’s logit must still be subtracted.
-      - title: 'Matching the printed number'
-        content: |-
-          The tensor has shape `(1, 3)`, one example with three class scores. The target `[0]` selects the first class, whose score is $2.0$. For cross-entropy this gives the same loss as a one-hot target with weights $(1,0,0)$. Raw scores can be any real numbers and don’t have to sum to one.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About `0.66`** — This is the predicted probability. We still need its negative logarithm.
+        - **About `-0.69`** — Taking $-\ln 2$ treats a raw score of two as a probability. A probability cannot exceed one.
+        - **About `2.42`** — This is approximately $\ln Z$. In the loss $\ln Z-2$, the target’s logit must still be subtracted.
+    - title: 'Matching the printed number'
+      content: |-
+        The tensor has shape `(1, 3)`, one example with three class scores. The target `[0]` selects the first class, whose score is $2.0$. For cross-entropy this gives the same loss as a one-hot target with weights $(1,0,0)$. Raw scores can be any real numbers and don’t have to sum to one.
 
-          The positive weights $e^2$, $e^1$ and $e^{0.1}$ round to $7.389$, $2.718$ and $1.105$. The displayed numbers sum to $11.212$, while the sum before rounding gives $Z\approx11.213$. Keep the full precision for the loss.
+        The positive weights $e^2$, $e^1$ and $e^{0.1}$ round to $7.389$, $2.718$ and $1.105$. The displayed numbers sum to $11.212$, while the sum before rounding gives $Z\approx11.213$. Keep the full precision for the loss.
 
-          $$
-          -\ln(e^2/Z)=\ln Z-2
-          $$
+        $$
+        -\ln(e^2/Z)=\ln Z-2
+        $$
 
-          The result is about $2.417-2=0.417$ nats. With the usual print settings, PyTorch shows `tensor(0.4170)`.
-      - title: 'What if I apply softmax first?'
-        content: |-
-          `F.cross_entropy` expects raw scores, called logits. It already combines a log-softmax with the loss for the target class. If you pass probabilities, it treats those as fresh scores.
+        The result is about $2.417-2=0.417$ nats. With the usual print settings, PyTorch shows `tensor(0.4170)`.
+    - title: 'What if I apply softmax first?'
+      content: |-
+        `F.cross_entropy` expects raw scores, called logits. It already combines a log-softmax with the loss for the target class. If you pass probabilities, it treats those as fresh scores.
 
-          Here the first softmax gives approximately $(0.659,0.242,0.099)$. A second softmax pulls those values closer together. The correct class gets only about $0.448$ probability and the loss is about `0.80` instead of `0.42`. The code still runs, but it optimises a different loss and can weaken the learning signal.
+        Here the first softmax gives approximately $(0.659,0.242,0.099)$. A second softmax pulls those values closer together. The correct class gets only about $0.448$ probability and the loss is about `0.80` instead of `0.42`. The code still runs, but it optimises a different loss and can weaken the learning signal.

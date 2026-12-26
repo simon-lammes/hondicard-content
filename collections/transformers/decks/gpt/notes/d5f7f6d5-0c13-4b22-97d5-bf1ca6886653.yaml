@@ -31,29 +31,29 @@ content:
         result: 'MLPs, token table, attention'
         reasoning: |-
           In millions of parameters, the rounded totals are 56.67, 38.60 and 28.35. The single vocabulary table outweighs all twelve attention sublayers here.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Attention, then MLPs, then the token embedding table** — Attention has four matrices per block, but each MLP matrix is four times as large as one attention matrix.
-          - **The token embedding table, then MLPs, then attention** — The token table is large, but twelve separate MLPs together have about 18 million more parameters.
-          - **MLPs, then attention, then the token embedding table** — The first place is correct. At this width and vocabulary size, the table is larger than all the attention projections together.
-      - title: 'Shares of the full model'
-        content: |-
-          GPT-2 small has $124{,}439{,}808$ parameters. Its $25$ layer norms come from two per block and one final norm. Shares are rounded separately from exact counts.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Attention, then MLPs, then the token embedding table** — Attention has four matrices per block, but each MLP matrix is four times as large as one attention matrix.
+        - **The token embedding table, then MLPs, then attention** — The token table is large, but twelve separate MLPs together have about 18 million more parameters.
+        - **MLPs, then attention, then the token embedding table** — The first place is correct. At this width and vocabulary size, the table is larger than all the attention projections together.
+    - title: 'Shares of the full model'
+      content: |-
+        GPT-2 small has $124{,}439{,}808$ parameters. Its $25$ layer norms come from two per block and one final norm. Shares are rounded separately from exact counts.
 
-          | Part | Calculation | Parameters | Share |
-          | --- | --- | --- | --- |
-          | $12$ MLPs | $12 \cdot 4{,}722{,}432$ | $56{,}669{,}184$ | $45.5\,\%$ |
-          | token embedding table | $50{,}257 \cdot 768$ | $38{,}597{,}376$ | $31.0\,\%$ |
-          | $12$ attention sublayers | $12 \cdot 2{,}362{,}368$ | $28{,}348{,}416$ | $22.8\,\%$ |
-          | position table | $1{,}024 \cdot 768$ | $786{,}432$ | $0.6\,\%$ |
-          | $25$ layer norms | $25 \cdot 1{,}536$ | $38{,}400$ | $0.031\,\%$ |
+        | Part | Calculation | Parameters | Share |
+        | --- | --- | --- | --- |
+        | $12$ MLPs | $12 \cdot 4{,}722{,}432$ | $56{,}669{,}184$ | $45.5\,\%$ |
+        | token embedding table | $50{,}257 \cdot 768$ | $38{,}597{,}376$ | $31.0\,\%$ |
+        | $12$ attention sublayers | $12 \cdot 2{,}362{,}368$ | $28{,}348{,}416$ | $22.8\,\%$ |
+        | position table | $1{,}024 \cdot 768$ | $786{,}432$ | $0.6\,\%$ |
+        | $25$ layer norms | $25 \cdot 1{,}536$ | $38{,}400$ | $0.031\,\%$ |
 
-          Within each attention sublayer the query, key and value projections have $3\cdot768=2{,}304$ biases between them, and the output projection adds another $768$. These biases are already included in the subtotals.
-      - title: 'How the ranking can change'
-        content: |-
-          With vocabulary size and block count fixed, doubling model width doubles the token table. Each square attention matrix grows fourfold. A sufficiently wide model can therefore put attention ahead of the token table.
+        Within each attention sublayer the query, key and value projections have $3\cdot768=2{,}304$ biases between them, and the output projection adds another $768$. These biases are already included in the subtotals.
+    - title: 'How the ranking can change'
+      content: |-
+        With vocabulary size and block count fixed, doubling model width doubles the token table. Each square attention matrix grows fourfold. A sufficiently wide model can therefore put attention ahead of the token table.
 
-          At width $d_{\text{model}}$, the MLP matrices hold $8d_{\text{model}}^2$ weights per block and attention holds $4d_{\text{model}}^2$. Both scale with the number of blocks $n_{\text{layers}}$. The token table has only $\lvert V\rvert d_{\text{model}}$ entries, where $\lvert V\rvert$ is the vocabulary size.
+        At width $d_{\text{model}}$, the MLP matrices hold $8d_{\text{model}}^2$ weights per block and attention holds $4d_{\text{model}}^2$. Both scale with the number of blocks $n_{\text{layers}}$. The token table has only $\lvert V\rvert d_{\text{model}}$ entries, where $\lvert V\rvert$ is the vocabulary size.
 
-          GPT-3’s $175$-billion-parameter model uses width $12{,}288$ and vocabulary size $50{,}257$. The table holds $617{,}558{,}016$ parameters, about $0.62$ billion or $0.35\%$ of the model. Attention outweighs the table there.
+        GPT-3’s $175$-billion-parameter model uses width $12{,}288$ and vocabulary size $50{,}257$. The table holds $617{,}558{,}016$ parameters, about $0.62$ billion or $0.35\%$ of the model. Attention outweighs the table there.

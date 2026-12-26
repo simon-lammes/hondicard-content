@@ -41,15 +41,15 @@ content:
         result: 'Each row adds up to $1$'
         reasoning: |-
           The token scores in one row share a normalising total. Each example therefore gets its own probability distribution over the vocabulary.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **`(4, 50257)`; each column, over the 4 examples of the batch** — A column contains scores for one token across four different examples. Normalising that axis would use `dim=0`.
-          - **`(768, 50257)`; each row, over the 50,257 tokens** — The first dimension comes from the example count in `h`. The feature dimension is summed away.
-          - **`(4, 768)`; each row, over the 768 numbers** — This is the shape before the matrix product. Each hidden vector becomes a score for every vocabulary entry.
-      - title: 'Which axis does softmax use?'
-        content: |-
-          For a matrix in PyTorch, `dim=1` and `dim=-1` (“dim minus one”) both run across each row. Choosing `dim=0` would run down each column, forcing four unrelated examples to compete for probability on a single token. The desired competition is among tokens for the same example.
-      - title: 'From four rows to a whole sequence'
-        content: |-
-          `768` and `50257` are the hidden size and vocabulary size of the smallest GPT-2, where `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ parameters (about $38.6$ million). In a full LLM processing multi-token sequences, `h` has shape `(batch, seq, d_model)` and `logits` has shape `(batch, seq, vocab)`—and `dim=-1` still normalises over the vocabulary at every position.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(4, 50257)`; each column, over the 4 examples of the batch** — A column contains scores for one token across four different examples. Normalising that axis would use `dim=0`.
+        - **`(768, 50257)`; each row, over the 50,257 tokens** — The first dimension comes from the example count in `h`. The feature dimension is summed away.
+        - **`(4, 768)`; each row, over the 768 numbers** — This is the shape before the matrix product. Each hidden vector becomes a score for every vocabulary entry.
+    - title: 'Which axis does softmax use?'
+      content: |-
+        For a matrix in PyTorch, `dim=1` and `dim=-1` (“dim minus one”) both run across each row. Choosing `dim=0` would run down each column, forcing four unrelated examples to compete for probability on a single token. The desired competition is among tokens for the same example.
+    - title: 'From four rows to a whole sequence'
+      content: |-
+        `768` and `50257` are the hidden size and vocabulary size of the smallest GPT-2, where `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ parameters (about $38.6$ million). In a full LLM processing multi-token sequences, `h` has shape `(batch, seq, d_model)` and `logits` has shape `(batch, seq, vocab)`—and `dim=-1` still normalises over the vocabulary at every position.

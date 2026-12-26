@@ -19,21 +19,21 @@ content:
         result: 'Labels `[cat, sat, on]`'
         reasoning: |-
           Pair the two lists by column. The model predicts `cat` after `the`, then `sat` after `the cat`, and finally `on` after `the cat sat`. No separate human labels are needed.
-    supplementary:
-      - title: 'Four labels from five IDs'
-        content: |-
-          For IDs `[5, 9, 2, 7, 3]`, drop the last token from the inputs and the first from the labels. The causal mask lets each position see its input and every earlier one. At each position the classes are all vocabulary tokens.
+  supplementary:
+    - title: 'Four labels from five IDs'
+      content: |-
+        For IDs `[5, 9, 2, 7, 3]`, drop the last token from the inputs and the first from the labels. The causal mask lets each position see its input and every earlier one. At each position the classes are all vocabulary tokens.
 
-          | Position | Input token | Label (next token) |
-          | --- | --- | --- |
-          | $1$ | $5$ | $9$ |
-          | $2$ | $9$ | $2$ |
-          | $3$ | $2$ | $7$ |
-          | $4$ | $7$ | $3$ |
+        | Position | Input token | Label (next token) |
+        | --- | --- | --- |
+        | $1$ | $5$ | $9$ |
+        | $2$ | $9$ | $2$ |
+        | $3$ | $2$ | $7$ |
+        | $4$ | $7$ | $3$ |
 
-          Within one chunk, $n+1$ tokens provide $n$ labelled predictions. The first token has no earlier input inside the chunk and the last has no successor there.
-      - title: 'Why this scales to trillions of tokens'
-        content: |-
-          This is *self-supervised learning*. Books, websites and source code supply their own labels, making training on trillions of tokens possible without annotating every example by hand.
+        Within one chunk, $n+1$ tokens provide $n$ labelled predictions. The first token has no earlier input inside the chunk and the last has no successor there.
+    - title: 'Why this scales to trillions of tokens'
+      content: |-
+        This is *self-supervised learning*. Books, websites and source code supply their own labels, making training on trillions of tokens possible without annotating every example by hand.
 
-          *Pretraining* runs this exact shifted-text objective at web scale. *Instruction tuning and alignment* later adds human-written demonstrations and preference data on top.
+        *Pretraining* runs this exact shifted-text objective at web scale. *Instruction tuning and alignment* later adds human-written demonstrations and preference data on top.

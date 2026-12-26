@@ -22,20 +22,20 @@ content:
         result: '$2$ GiB $\approx 2.15$ GB'
         reasoning: |-
           One binary gibibyte is $2^{30}$ bytes, so $2^{31}$ bytes is exactly $2$ GiB. One decimal gigabyte is $10^9$ bytes. The same cache occupies about $2.1$ GB when rounded to one decimal place.
-    supplementary:
-      - title: 'Where each factor comes from'
-        content: |-
-          With $n_{\text{heads}}$ heads of width $d_k=d_{\text{model}}/n_{\text{heads}}$, the concatenated keys have width $n_{\text{heads}}d_k=d_{\text{model}}$. The values have the same width. For $n$ tokens across $n_{\text{layers}}$ layers at $b$ bytes per number the total is $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes.
+  supplementary:
+    - title: 'Where each factor comes from'
+      content: |-
+        With $n_{\text{heads}}$ heads of width $d_k=d_{\text{model}}/n_{\text{heads}}$, the concatenated keys have width $n_{\text{heads}}d_k=d_{\text{model}}$. The values have the same width. For $n$ tokens across $n_{\text{layers}}$ layers at $b$ bytes per number the total is $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes.
 
-          | Factor | Value | Running product |
-          | --- | --- | --- |
-          | Key and value | $2$ | $2$ |
-          | Layers ($n_{\text{layers}}$) | $32$ | $64$ |
-          | Numbers per vector ($d_{\text{model}}$) | $4{,}096$ | $262{,}144$ |
-          | Bytes per number ($b$, 16-bit) | $2$ | $524{,}288$ bytes per token ($0.5$ MiB) |
-          | Tokens ($n$) | $4{,}096$ | $2{,}147{,}483{,}648$ bytes ($2$ GiB $\approx 2.15$ GB) |
+        | Factor | Value | Running product |
+        | --- | --- | --- |
+        | Key and value | $2$ | $2$ |
+        | Layers ($n_{\text{layers}}$) | $32$ | $64$ |
+        | Numbers per vector ($d_{\text{model}}$) | $4{,}096$ | $262{,}144$ |
+        | Bytes per number ($b$, 16-bit) | $2$ | $524{,}288$ bytes per token ($0.5$ MiB) |
+        | Tokens ($n$) | $4{,}096$ | $2{,}147{,}483{,}648$ bytes ($2$ GiB $\approx 2.15$ GB) |
 
-          One mebibyte (MiB) is $2^{20}=1{,}048{,}576$ bytes.
-      - title: 'When the caches outweigh the model'
-        content: |-
-          A model with $7$ billion parameters at $16$ bits takes $14$ GB for its weights. Seven conversations of the size in this example need about $15.03$ GB just for caches. Users can share the weights, but ten independent histories require ten caches. Doubling a conversation to $8{,}192$ tokens also doubles its cache to $4$ GiB.
+        One mebibyte (MiB) is $2^{20}=1{,}048{,}576$ bytes.
+    - title: 'When the caches outweigh the model'
+      content: |-
+        A model with $7$ billion parameters at $16$ bits takes $14$ GB for its weights. Seven conversations of the size in this example need about $15.03$ GB just for caches. Users can share the weights, but ten independent histories require ten caches. Doubling a conversation to $8{,}192$ tokens also doubles its cache to $4$ GiB.

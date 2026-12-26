@@ -36,31 +36,31 @@ content:
         result: '$\sqrt{3{,}000/512}\approx 2.42$'
         reasoning: |-
           The typical interference can now exceed the signal. A layer can represent many more features than dimensions when only a few are active at once. The price is that their signals can interfere.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **No: 512 dimensions hold at most 512 features** — That limit holds for exactly perpendicular directions. Allowing some overlap lets more features share the space.
-          - **Yes, at no cost, since high-dimensional directions are all perpendicular** — A small dot product still contributes to the readout, and many small contributions can add up.
-          - **Only if every feature gets its own neuron** — A direction can extend across many neurons. Different features can use the same coordinates in different combinations.
-      - title: 'How overlapping directions enter the readout'
-        content: |-
-          From *Vectors and the dot product*, two unit directions $\mathbf{u}_i$ and $\mathbf{u}_j$ are perpendicular exactly when $\mathbf{u}_i\cdot\mathbf{u}_j=0$. In high dimensions many random directions lie close to the equator relative to a fixed direction, so the dot products are often small.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **No: 512 dimensions hold at most 512 features** — That limit holds for exactly perpendicular directions. Allowing some overlap lets more features share the space.
+        - **Yes, at no cost, since high-dimensional directions are all perpendicular** — A small dot product still contributes to the readout, and many small contributions can add up.
+        - **Only if every feature gets its own neuron** — A direction can extend across many neurons. Different features can use the same coordinates in different combinations.
+    - title: 'How overlapping directions enter the readout'
+      content: |-
+        From *Vectors and the dot product*, two unit directions $\mathbf{u}_i$ and $\mathbf{u}_j$ are perpendicular exactly when $\mathbf{u}_i\cdot\mathbf{u}_j=0$. In high dimensions many random directions lie close to the equator relative to a fixed direction, so the dot products are often small.
 
-          Suppose feature A and a set $S$ of other features are active with unit strength, giving $\mathbf{h}=\mathbf{u}_A+\sum_{j\in S}\mathbf{u}_j$. Reading out A yields
+        Suppose feature A and a set $S$ of other features are active with unit strength, giving $\mathbf{h}=\mathbf{u}_A+\sum_{j\in S}\mathbf{u}_j$. Reading out A yields
 
-          $$
-          \mathbf{u}_A\cdot\mathbf{h}
-          =1+\sum_{j\in S}\mathbf{u}_A\cdot\mathbf{u}_j.
-          $$
+        $$
+        \mathbf{u}_A\cdot\mathbf{h}
+        =1+\sum_{j\in S}\mathbf{u}_A\cdot\mathbf{u}_j.
+        $$
 
-          The first term is the signal. The second is interference from the other active features.
-      - title: 'Why simultaneous activity matters'
-        content: |-
-          Under the independent random-direction assumptions, $k$ other active features give total variance $k/512$. *Distributions, expectation and sampling* explains why adding independent terms makes standard deviation grow with $\sqrt{k}$. Compare that typical noise with a unit signal.
+        The first term is the signal. The second is interference from the other active features.
+    - title: 'Why simultaneous activity matters'
+      content: |-
+        Under the independent random-direction assumptions, $k$ other active features give total variance $k/512$. *Distributions, expectation and sampling* explains why adding independent terms makes standard deviation grow with $\sqrt{k}$. Compare that typical noise with a unit signal.
 
-          | Other active features | Standard deviation of interference |
-          | --- | --- |
-          | $3$ | $\sqrt{3/512}\approx0.077$ |
-          | $3{,}000$ | $\sqrt{3{,}000/512}\approx2.42$ |
+        | Other active features | Standard deviation of interference |
+        | --- | --- |
+        | $3$ | $\sqrt{3/512}\approx0.077$ |
+        | $3{,}000$ | $\sqrt{3{,}000/512}\approx2.42$ |
 
-          This is the trade-off in **superposition**. A layer can use overlapping directions for many possible features when only a few are active on any token. Learned directions and feature strengths need not be random or independent, so these numbers illustrate the mechanism.
+        This is the trade-off in **superposition**. A layer can use overlapping directions for many possible features when only a few are active on any token. Learned directions and feature strengths need not be random or independent, so these numbers illustrate the mechanism.

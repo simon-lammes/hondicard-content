@@ -14,22 +14,22 @@ content:
         result: '$\mathbf{p}=\mathrm{softmax}(\mathbf{z})$'
         reasoning: |-
           Softmax raises $e$ to each score and divides by the sum of those positive numbers. The resulting probabilities $\mathbf{p}$ add up to one and give the highest score the largest probability.
-    supplementary:
-      - title: 'Output dimensions and softmax'
-        content: |-
-          - $\mathbf{h}_t$ — the hidden state after reading token $t$, a vector of $d_h$ numbers summarising everything up to step $t$.
-          - $W_{\text{out}}$ ("W out") — the output weight matrix of shape $\lvert V \rvert \times d_h$, where $\lvert V \rvert$ is the vocabulary size—one row per candidate token.
-          - $\mathbf{b}_{\text{out}}$ ("b out") — a bias vector with $\lvert V \rvert$ entries, one per vocabulary token.
-          - $\mathrm{softmax}$ — takes raw scores $\mathbf{z}$ and gives token $i$ its share of the total over all candidates $j$, $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
-      - title: 'A three-word vocabulary after “I like”'
-        content: |-
-          Suppose the state $\mathbf{h}_2$ gives the logits *tea* $=2$, *cake* $=1$ and *rain* $=0$. Exponentiation gives $e^2\approx7.389$, $e^1\approx2.718$ and $e^0=1$, with total approximately $11.107$. Dividing by the total gives
+  supplementary:
+    - title: 'Output dimensions and softmax'
+      content: |-
+        - $\mathbf{h}_t$ — the hidden state after reading token $t$, a vector of $d_h$ numbers summarising everything up to step $t$.
+        - $W_{\text{out}}$ ("W out") — the output weight matrix of shape $\lvert V \rvert \times d_h$, where $\lvert V \rvert$ is the vocabulary size—one row per candidate token.
+        - $\mathbf{b}_{\text{out}}$ ("b out") — a bias vector with $\lvert V \rvert$ entries, one per vocabulary token.
+        - $\mathrm{softmax}$ — takes raw scores $\mathbf{z}$ and gives token $i$ its share of the total over all candidates $j$, $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+    - title: 'A three-word vocabulary after “I like”'
+      content: |-
+        Suppose the state $\mathbf{h}_2$ gives the logits *tea* $=2$, *cake* $=1$ and *rain* $=0$. Exponentiation gives $e^2\approx7.389$, $e^1\approx2.718$ and $e^0=1$, with total approximately $11.107$. Dividing by the total gives
 
-          - *tea* with probability $7.389/11.107\approx0.67$,
-          - *cake* with probability $2.718/11.107\approx0.24$,
-          - *rain* with probability $1/11.107\approx0.09$.
+        - *tea* with probability $7.389/11.107\approx0.67$,
+        - *cake* with probability $2.718/11.107\approx0.24$,
+        - *rain* with probability $1/11.107\approx0.09$.
 
-          These values are rounded from the full-precision calculation.
-      - title: 'The objective shared with GPT'
-        content: |-
-          The output head sees *only* $\mathbf{h}_t$, never raw earlier tokens, so everything needed to predict $x_{t+1}$ must live inside $\mathbf{h}_t$. For model parameters $\theta$, training minimises the cross-entropy loss $-\log p_\theta(x_{t+1} \mid x_{\le t})$ (where $\log$ is the natural logarithm, and $p_\theta(x_{t+1} \mid x_{\le t})$ is "the model's probability of $x_{t+1}$ given all tokens up to $t$"). GPT uses the same next-token objective with a different way of representing the prefix.
+        These values are rounded from the full-precision calculation.
+    - title: 'The objective shared with GPT'
+      content: |-
+        The output head sees *only* $\mathbf{h}_t$, never raw earlier tokens, so everything needed to predict $x_{t+1}$ must live inside $\mathbf{h}_t$. For model parameters $\theta$, training minimises the cross-entropy loss $-\log p_\theta(x_{t+1} \mid x_{\le t})$ (where $\log$ is the natural logarithm, and $p_\theta(x_{t+1} \mid x_{\le t})$ is "the model's probability of $x_{t+1}$ given all tokens up to $t$"). GPT uses the same next-token objective with a different way of representing the prefix.

@@ -28,16 +28,16 @@ content:
         result: '$\dfrac{\partial L}{\partial w}=-0.5\cdot2=-1$'
         reasoning: |-
           The score $wx+b$ has slope $x=2$ with respect to the weight. The negative result makes sense because increasing $w$ raises the probability of the right class.
-    supplementary:
-      - title: 'Checking with a small weight change'
-        content: |-
-          At $w=0.5$ the loss is $-\log(0.5)\approx0.693$. Raise only the weight to $0.51$. Now $z=0.51\cdot2-1=0.02$, so the loss is $-\log\sigma(0.02)\approx0.683$. The drop of about $0.010$ for an increase of $0.01$ agrees with the local slope of $-1$.
-      - title: 'Why sigmoid and cross-entropy work well together'
-        content: |-
-          For the positive label, multiply the loss slope by the sigmoid slope before inserting any numbers.
+  supplementary:
+    - title: 'Checking with a small weight change'
+      content: |-
+        At $w=0.5$ the loss is $-\log(0.5)\approx0.693$. Raise only the weight to $0.51$. Now $z=0.51\cdot2-1=0.02$, so the loss is $-\log\sigma(0.02)\approx0.683$. The drop of about $0.010$ for an increase of $0.01$ agrees with the local slope of $-1$.
+    - title: 'Why sigmoid and cross-entropy work well together'
+      content: |-
+        For the positive label, multiply the loss slope by the sigmoid slope before inserting any numbers.
 
-          $$
-          \frac{\partial L}{\partial z}=-\frac{1}{a}\,a(1-a)=a-1.
-          $$
+        $$
+        \frac{\partial L}{\partial z}=-\frac{1}{a}\,a(1-a)=a-1.
+        $$
 
-          The factor $a$ cancels. Even if the predicted probability $a$ is tiny, a confidently wrong prediction can still send a strong signal back to the score. This is the binary version of “prediction minus target” for softmax with cross-entropy. Since $z=wx+b$ has slope one in $b$, the bias gradient here is also $a-1=-0.5$.
+        The factor $a$ cancels. Even if the predicted probability $a$ is tiny, a confidently wrong prediction can still send a strong signal back to the score. This is the binary version of “prediction minus target” for softmax with cross-entropy. Since $z=wx+b$ has slope one in $b$, the bias gradient here is also $a-1=-0.5$.

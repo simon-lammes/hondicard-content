@@ -28,21 +28,21 @@ content:
         result: 'About one millionth'
         reasoning: |-
           The denominator is a little over a million. This **vanishing gradient** gives the model very little information about how the earlier word affected the loss.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **About $\frac{1}{40}$** — The denominator doubles at each step. Adding 2 each time would give 40.
-          - **About half** — Half survives one step. The signal then has nineteen more steps to cross.
-          - **All of it, because the same weights are used at every step** — The same weights can shrink a signal every time they are applied. Sharing the weights still leaves twenty multiplications.
-      - title: 'How quickly halving compounds'
-        content: |-
-          As in *Gradients and the chain rule*, a gradient tells us how sensitive the loss is to an earlier weight or state. Imagine passing a whisper down a line with each person repeating it half as loudly. After $k$ steps the fraction left is $0.5^k$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About $\frac{1}{40}$** — The denominator doubles at each step. Adding 2 each time would give 40.
+        - **About half** — Half survives one step. The signal then has nineteen more steps to cross.
+        - **All of it, because the same weights are used at every step** — The same weights can shrink a signal every time they are applied. Sharing the weights still leaves twenty multiplications.
+    - title: 'How quickly halving compounds'
+      content: |-
+        As in *Gradients and the chain rule*, a gradient tells us how sensitive the loss is to an earlier weight or state. Imagine passing a whisper down a line with each person repeating it half as loudly. After $k$ steps the fraction left is $0.5^k$.
 
-          | Steps back | Calculation | Fraction left |
-          | --- | --- | --- |
-          | $1$ | $0.5^1$ | $0.5$ |
-          | $2$ | $0.5^2$ | $0.25$ |
-          | $10$ | $0.5^{10} = 1 / 1{,}024$ | $\approx 0.00098$ (rounded) |
-          | $20$ | $0.5^{20} = 1 / 1{,}048{,}576$ | $\approx 9.5 \times 10^{-7}$ (about one millionth) |
+        | Steps back | Calculation | Fraction left |
+        | --- | --- | --- |
+        | $1$ | $0.5^1$ | $0.5$ |
+        | $2$ | $0.5^2$ | $0.25$ |
+        | $10$ | $0.5^{10} = 1 / 1{,}024$ | $\approx 0.00098$ (rounded) |
+        | $20$ | $0.5^{20} = 1 / 1{,}048{,}576$ | $\approx 9.5 \times 10^{-7}$ (about one millionth) |
 
-          A tiny contribution from a distant word can be overwhelmed by signals from nearby words. LSTMs give the network a separate memory path whose multiplier can stay close to $1$.
+        A tiny contribution from a distant word can be overwhelmed by signals from nearby words. LSTMs give the network a separate memory path whose multiplier can stay close to $1$.

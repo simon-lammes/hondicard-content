@@ -22,31 +22,31 @@ content:
         result: '$2{,}000/3.5 \approx 571$ tokens/s'
         reasoning: |-
           Each read is a quarter as large, so four times as many fit in a second. Rounding the two rates separately accounts for the small difference from four times the displayed first rate.
-    supplementary:
-      - title: 'What limits real speed?'
-        content: |-
-          The bound spends the entire bandwidth on weights. An actual decoder also reads cached keys and values, reads quantization scales and unpacks weights. A batch changes the calculation because several users can share one weight read.
+  supplementary:
+    - title: 'What limits real speed?'
+      content: |-
+        The bound spends the entire bandwidth on weights. An actual decoder also reads cached keys and values, reads quantization scales and unpacks weights. A batch changes the calculation because several users can share one weight read.
 
-          Real kernels may sustain only part of the advertised bandwidth and spend time converting integer codes back to usable values. At long contexts, sharing cached keys and values across query heads or quantizing the cache itself can save substantial traffic. With enough users sharing each weight read, arithmetic can become the bottleneck.
-      - title: 'The same speed limit in milliseconds'
-        content: |-
-          In *Inference and sampling*, one token vector passes through each dense weight matrix. A weight read from high-bandwidth memory (HBM) buys roughly one multiply and one addition. The GPU's arithmetic units can spend much of their time waiting for the next bytes.
+        Real kernels may sustain only part of the advertised bandwidth and spend time converting integer codes back to usable values. At long contexts, sharing cached keys and values across query heads or quantizing the cache itself can save substantial traffic. With enough users sharing each weight read, arithmetic can become the bottleneck.
+    - title: 'The same speed limit in milliseconds'
+      content: |-
+        In *Inference and sampling*, one token vector passes through each dense weight matrix. A weight read from high-bandwidth memory (HBM) buys roughly one multiply and one addition. The GPU's arithmetic units can spend much of their time waiting for the next bytes.
 
-          Divide the bytes read by the bandwidth, $2\cdot10^{12}$ bytes per second. For the 16-bit and 4-bit formats respectively, the read times in seconds are
+        Divide the bytes read by the bandwidth, $2\cdot10^{12}$ bytes per second. For the 16-bit and 4-bit formats respectively, the read times in seconds are
 
-          $$
-          t_{16}=\frac{14\cdot10^9}{2\cdot10^{12}}=0.007,
-          $$
+        $$
+        t_{16}=\frac{14\cdot10^9}{2\cdot10^{12}}=0.007,
+        $$
 
-          $$
-          t_4=\frac{3.5\cdot10^9}{2\cdot10^{12}}=0.00175.
-          $$
+        $$
+        t_4=\frac{3.5\cdot10^9}{2\cdot10^{12}}=0.00175.
+        $$
 
-          For a read time of $t$ seconds per token, the rate is $1/t$ tokens per second. The table rounds the two rates to whole tokens per second.
+        For a read time of $t$ seconds per token, the rate is $1/t$ tokens per second. The table rounds the two rates to whole tokens per second.
 
-          | Weights | Read per token | Minimum time | Tokens per second |
-          | --- | --- | --- | --- |
-          | `fp16` or `bf16` | $14$ GB | $7$ ms | $\approx 143$ |
-          | `int4` | $3.5$ GB | $1.75$ ms | $\approx 571$ |
+        | Weights | Read per token | Minimum time | Tokens per second |
+        | --- | --- | --- | --- |
+        | `fp16` or `bf16` | $14$ GB | $7$ ms | $\approx 143$ |
+        | `int4` | $3.5$ GB | $1.75$ ms | $\approx 571$ |
 
-          The fourfold cut in read time explains why quantization can help latency even when the larger weights already fit.
+        The fourfold cut in read time explains why quantization can help latency even when the larger weights already fit.

@@ -32,22 +32,22 @@ content:
         result: '$10/2=5$ passes through the smaller set'
         reasoning: |-
           The stricter filter would require five epochs if this were our only source. Cleaner examples can help, but repeatedly seeing the same ones offers less variety and can encourage memorisation.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **There is no downside, because better data always gives a better model** — Even a useful quality filter can remove whole topics or styles. A small pool may also run out of fresh examples.
-          - **Training gets five times cheaper at the same model quality** — Five times less text on disk need not mean fewer training steps. Repeating the smaller set can use the same compute budget.
-          - **The model can no longer learn grammar, because grammar needs low-quality text** — The remaining sentences still illustrate grammar. A narrower range of writing is a more plausible concern.
-      - title: 'How the same budget leads to five passes'
-        content: |-
-          Suppose the crawl contains $20$ trillion token positions and the run processes $10$ trillion. Assuming no prior duplicates, divide the training budget by the amount retained to get complete passes, or epochs.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **There is no downside, because better data always gives a better model** — Even a useful quality filter can remove whole topics or styles. A small pool may also run out of fresh examples.
+        - **Training gets five times cheaper at the same model quality** — Five times less text on disk need not mean fewer training steps. Repeating the smaller set can use the same compute budget.
+        - **The model can no longer learn grammar, because grammar needs low-quality text** — The remaining sentences still illustrate grammar. A narrower range of writing is a more plausible concern.
+    - title: 'How the same budget leads to five passes'
+      content: |-
+        Suppose the crawl contains $20$ trillion token positions and the run processes $10$ trillion. Assuming no prior duplicates, divide the training budget by the amount retained to get complete passes, or epochs.
 
-          | Filter keeps | Unique tokens | Epochs for a $10$-trillion-token run |
-          | --- | --- | --- |
-          | $50\,\%$ | $10$ trillion | $1$ |
-          | $10\,\%$ | $2$ trillion | $5$ |
+        | Filter keeps | Unique tokens | Epochs for a $10$-trillion-token run |
+        | --- | --- | --- |
+        | $50\,\%$ | $10$ trillion | $1$ |
+        | $10\,\%$ | $2$ trillion | $5$ |
 
-          For $N$ parameters and $D$ token positions processed, training costs roughly $C\approx6ND$ floating-point operations. Repeated positions count again. Better data can reduce the work required to reach a target loss, but reducing the corpus on disk leaves this fixed training budget unchanged.
-      - title: 'What a strict filter can remove'
-        content: |-
-          Even grammatically polished text may cover fewer dialects, informal styles or specialist domains. Recycling that narrower selection can bring diminishing gains and more memorisation. *Scaling laws* looks at what happens when repeated epochs replace fresh training data.
+        For $N$ parameters and $D$ token positions processed, training costs roughly $C\approx6ND$ floating-point operations. Repeated positions count again. Better data can reduce the work required to reach a target loss, but reducing the corpus on disk leaves this fixed training budget unchanged.
+    - title: 'What a strict filter can remove'
+      content: |-
+        Even grammatically polished text may cover fewer dialects, informal styles or specialist domains. Recycling that narrower selection can bring diminishing gains and more memorisation. *Scaling laws* looks at what happens when repeated epochs replace fresh training data.

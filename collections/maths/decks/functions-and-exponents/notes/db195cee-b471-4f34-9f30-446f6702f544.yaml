@@ -39,19 +39,19 @@ content:
         result: '$1000\ln(0.01)\approx-4605.17$'
         reasoning: |-
           `np.sum` adds a thousand ordinary negative numbers. The program can represent their sum even though it can’t represent the tiny product.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Line 1 prints `1e-2000`, line 2 prints about `-4605.17`** — The exact mathematical product is right. Its exponent is beyond the range of `float64`.
-          - **Both print `0.0`** — Each line starts from the original array. The zero on line 1 never enters the second calculation.
-          - **Line 1 prints `0.0`, line 2 prints `-inf`** — This would fit `np.log(np.prod(p))` on line 2. That order takes the log after the product has already rounded to zero.
-      - title: 'Why one line loses the number'
-        content: |-
-          NumPy’s `float64` format has less precision below about $2.2\times10^{-308}$ and its smallest positive value is about $5\times10^{-324}$. The product $10^{-2000}$ is too small even for that range.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Line 1 prints `1e-2000`, line 2 prints about `-4605.17`** — The exact mathematical product is right. Its exponent is beyond the range of `float64`.
+        - **Both print `0.0`** — Each line starts from the original array. The zero on line 1 never enters the second calculation.
+        - **Line 1 prints `0.0`, line 2 prints `-inf`** — This would fit `np.log(np.prod(p))` on line 2. That order takes the log after the product has already rounded to zero.
+    - title: 'Why one line loses the number'
+      content: |-
+        NumPy’s `float64` format has less precision below about $2.2\times10^{-308}$ and its smallest positive value is about $5\times10^{-324}$. The product $10^{-2000}$ is too small even for that range.
 
-          The log calculation starts from the original entries. Since $\ln 10\approx2.30259$, each log is $-2\ln 10\approx-4.60517$. Adding $1{,}000$ of those gives about $-4605.17$, well within range.
+        The log calculation starts from the original entries. Since $\ln 10\approx2.30259$, each log is $-2\ln 10\approx-4.60517$. Adding $1{,}000$ of those gives about $-4605.17$, well within range.
 
-          NumPy’s `np.log` and PyTorch’s `torch.log` both use natural logs. A base-ten log would have given $-2$ per entry and a total of $-2{,}000$.
-      - title: 'Why it matters'
-        content: |-
-          To compare whole texts, a language model can sum log-probabilities with `log_probs.sum()`. Multiplying the raw probabilities with `probs.prod()` can round very different scores to the same zero.
+        NumPy’s `np.log` and PyTorch’s `torch.log` both use natural logs. A base-ten log would have given $-2$ per entry and a total of $-2{,}000$.
+    - title: 'Why it matters'
+      content: |-
+        To compare whole texts, a language model can sum log-probabilities with `log_probs.sum()`. Multiplying the raw probabilities with `probs.prod()` can round very different scores to the same zero.

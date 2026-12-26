@@ -20,29 +20,29 @@ content:
         result: '$1+1\,000\,000=1\,000\,001$ passes'
         reasoning: |-
           Restore each weight before changing the next one. You can reuse the same baseline, but each of the million separate nudges needs a fresh result. The total is about a million forward passes.
-    supplementary:
-      - title: 'Why backpropagation is cheaper'
-        content: |-
-          Backpropagation uses intermediate values from one forward pass and the chain rule to compute the derivatives together in one backward pass. It shares work that separate nudges would repeat.
+  supplementary:
+    - title: 'Why backpropagation is cheaper'
+      content: |-
+        Backpropagation uses intermediate values from one forward pass and the chain rule to compute the derivatives together in one backward pass. It shares work that separate nudges would repeat.
 
-          For a dense layer, computing both the weight and input gradients often costs roughly twice the forward calculation. The whole forward and backward cycle then costs about three forward passes, even as the weight count grows. The chain rule gives derivatives directly, avoiding the finite step-size error of nudging.
-      - title: 'How the cost grows'
-        content: |-
-          For $n$ weights and a shared reference loss, each extra weight needs one extra trial.
+        For a dense layer, computing both the weight and input gradients often costs roughly twice the forward calculation. The whole forward and backward cycle then costs about three forward passes, even as the weight count grows. The chain rule gives derivatives directly, avoiding the finite step-size error of nudging.
+    - title: 'How the cost grows'
+      content: |-
+        For $n$ weights and a shared reference loss, each extra weight needs one extra trial.
 
-          | Weights ($n$) | Forward passes needed |
-          | --- | --- |
-          | $1$ | $1 + 1 = 2$ |
-          | $1{,}000$ | $1 + 1{,}000 = 1{,}001$ |
-          | $1{,}000{,}000$ | $1 + 1{,}000{,}000 = 1{,}000{,}001$ |
+        | Weights ($n$) | Forward passes needed |
+        | --- | --- |
+        | $1$ | $1 + 1 = 2$ |
+        | $1{,}000$ | $1 + 1{,}000 = 1{,}001$ |
+        | $1{,}000{,}000$ | $1 + 1{,}000{,}000 = 1{,}000{,}001$ |
 
-          That cost buys the gradient estimate for just one parameter update.
-      - title: 'When nudging is still useful'
-        content: |-
-          With all other weights fixed, a small change $h$ in weight $w_i$ gives the *finite difference* estimate
+        That cost buys the gradient estimate for just one parameter update.
+    - title: 'When nudging is still useful'
+      content: |-
+        With all other weights fixed, a small change $h$ in weight $w_i$ gives the *finite difference* estimate
 
-          $$
-          \frac{\partial L}{\partial w_i}\approx\frac{L(w_i+h)-L(w_i)}{h}.
-          $$
+        $$
+        \frac{\partial L}{\partial w_i}\approx\frac{L(w_i+h)-L(w_i)}{h}.
+        $$
 
-          A large $h$ picks up curvature, while a tiny $h$ can make rounding errors dominate when subtracting nearly equal losses. Checking a few carefully chosen weights on a tiny network is still a useful way to test a hand-written backward pass.
+        A large $h$ picks up curvature, while a tiny $h$ can make rounding errors dominate when subtracting nearly equal losses. Checking a few carefully chosen weights on a tiny network is still a useful way to test a hand-written backward pass.

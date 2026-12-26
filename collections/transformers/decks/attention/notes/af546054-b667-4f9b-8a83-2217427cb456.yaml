@@ -27,22 +27,22 @@ content:
         result: '$(1,4,3)$'
         reasoning: |-
           The query $(1,2)$ takes the first coordinate plus twice the second. For the three keys this gives $1+2\cdot0$, $0+2\cdot2$ and $1+2\cdot1$. Stack these three query rows in order to form the matrix.
-    supplementary:
-      - title: 'Transposing the keys and checking dimensions'
-        content: |-
-          Each query and key has two coordinates. The rows of the key matrix $K$ become the columns of $K^\top$.
+  supplementary:
+    - title: 'Transposing the keys and checking dimensions'
+      content: |-
+        Each query and key has two coordinates. The rows of the key matrix $K$ become the columns of $K^\top$.
 
-          $$
-          K=\begin{pmatrix}1&0\\0&2\\1&1\end{pmatrix}
-          $$
+        $$
+        K=\begin{pmatrix}1&0\\0&2\\1&1\end{pmatrix}
+        $$
 
-          $$
-          K^\top=\begin{pmatrix}1&0&1\\0&2&1\end{pmatrix}
-          $$
+        $$
+        K^\top=\begin{pmatrix}1&0&1\\0&2&1\end{pmatrix}
+        $$
 
-          The product $QK^\top$ (“Q K transpose”) has shape $(3\times2)(2\times3)=3\times3$. Each entry is a dot product of a query row and a key column. Perpendicular vectors produce a zero score.
-      - title: 'Why the scores can be asymmetric'
-        content: |-
-          In row $3$, *sat*'s query $(1, 2)$ matches *cat*'s key $(0, 2)$ best with score $4$—in this toy example, the verb finds its subject. Notice $QK^\top$ is *not* symmetric. Entry $(3, 2)$ is $4$ while entry $(2, 3)$ is $1$, because *sat* looking at *cat* uses different vectors from *cat* looking at *sat*.
+        The product $QK^\top$ (“Q K transpose”) has shape $(3\times2)(2\times3)=3\times3$. Each entry is a dot product of a query row and a key column. Perpendicular vectors produce a zero score.
+    - title: 'Why the scores can be asymmetric'
+      content: |-
+        In row $3$, *sat*'s query $(1, 2)$ matches *cat*'s key $(0, 2)$ best with score $4$—in this toy example, the verb finds its subject. Notice $QK^\top$ is *not* symmetric. Entry $(3, 2)$ is $4$ while entry $(2, 3)$ is $1$, because *sat* looking at *cat* uses different vectors from *cat* looking at *sat*.
 
-          To continue the attention calculation, divide these scores by $\sqrt{d_k}$ for key width $d_k=2$, apply softmax across each row and use those weights to average the value vectors.
+        To continue the attention calculation, divide these scores by $\sqrt{d_k}$ for key width $d_k=2$, apply softmax across each row and use those weights to average the value vectors.

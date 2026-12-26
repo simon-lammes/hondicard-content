@@ -28,36 +28,36 @@ content:
         result: '$y = \dfrac{\ln x}{\ln 2}$'
         reasoning: |-
           Since $\ln 2$ is nonzero, we can divide by it to undo the multiplication. That leaves $y$ on its own, and we know from step 1 that $y = \log_2 x$.
-    supplementary:
-      - title: 'Bits and nats'
-        content: |-
-          Imagine picking one of eight equally likely cards. A yes-or-no question that splits the possibilities evenly gives you **one bit** of information, just like learning the result of a fair coin flip. Three such answers narrow eight cards down to four, then two, then one. That’s $\log_2 8=3$ bits. Bits make it easy to relate information to binary decisions and compression.
+  supplementary:
+    - title: 'Bits and nats'
+      content: |-
+        Imagine picking one of eight equally likely cards. A yes-or-no question that splits the possibilities evenly gives you **one bit** of information, just like learning the result of a fair coin flip. Three such answers narrow eight cards down to four, then two, then one. That’s $\log_2 8=3$ bits. Bits make it easy to relate information to binary decisions and compression.
 
-          **Nats** measure the same information using base $e$. In *Surprise, entropy and cross-entropy*, you’ll meet surprise (how unexpected one outcome is), entropy (average surprise) and cross-entropy (average surprise under a prediction). You can express all three in either unit.
+        **Nats** measure the same information using base $e$. In *Surprise, entropy and cross-entropy*, you’ll meet surprise (how unexpected one outcome is), entropy (average surprise) and cross-entropy (average surprise under a prediction). You can express all three in either unit.
 
-          $$
-          \text{bits}=\dfrac{\text{nats}}{\ln 2}
-          $$
+        $$
+        \text{bits}=\dfrac{\text{nats}}{\ln 2}
+        $$
 
-          One bit is $\ln 2\approx 0.693$ nats. One nat is about $1.44$ bits. So learning which card was picked gives you $\ln 8\approx 2.079$ nats, the same three bits as before.
-      - title: 'Why training losses often use nats'
-        content: |-
-          The natural log works especially well with calculus. The slope of $\ln x$ is simply $1/x$, while the slope of $\log_2 x$ has an extra factor of $1/\ln 2$. And the slope of $e^x$ is $e^x$ itself.
+        One bit is $\ln 2\approx 0.693$ nats. One nat is about $1.44$ bits. So learning which card was picked gives you $\ln 8\approx 2.079$ nats, the same three bits as before.
+    - title: 'Why training losses often use nats'
+      content: |-
+        The natural log works especially well with calculus. The slope of $\ln x$ is simply $1/x$, while the slope of $\log_2 x$ has an extra factor of $1/\ln 2$. And the slope of $e^x$ is $e^x$ itself.
 
-          Softmax, the function that turns model scores into probabilities, uses powers of $e$. Taking a natural log undoes that exponential, since $\ln(e^z)=z$. This is one reason libraries such as PyTorch use natural logs for cross-entropy loss.
+        Softmax, the function that turns model scores into probabilities, uses powers of $e$. Taking a natural log undoes that exponential, since $\ln(e^z)=z$. This is one reason libraries such as PyTorch use natural logs for cross-entropy loss.
 
-          Changing the whole loss from nats to bits multiplies every value by the same positive constant. The same models minimise it. The slopes also scale, though, so the same learning rate can give different training steps.
-      - title: 'Try it on a calculator'
-        content: |-
-          For $x=8$, enter $\ln 8$ and divide by $\ln 2$. To three decimal places the two logs are $2.079$ and $0.693$. Their ratio is $3$. Check by raising $2$ to that power. You get $2^3=8$.
+        Changing the whole loss from nats to bits multiplies every value by the same positive constant. The same models minimise it. The slopes also scale, though, so the same learning rate can give different training steps.
+    - title: 'Try it on a calculator'
+      content: |-
+        For $x=8$, enter $\ln 8$ and divide by $\ln 2$. To three decimal places the two logs are $2.079$ and $0.693$. Their ratio is $3$. Check by raising $2$ to that power. You get $2^3=8$.
 
-          Two familiar rules explain why the calculator trick works. Just as $2^{\log_2 8}=8$, the natural log gives $e^{\ln 2}=2$, with $e\approx 2.718$. And $(10^2)^3=10^{2\cdot 3}$ illustrates why we multiply the exponents in step 3.
-      - title: 'Can I use another base?'
-        content: |-
-          Replace $2$ throughout by a base $b$. For $x>0$ and $b>0$ with $b\ne 1$, the same argument gives
+        Two familiar rules explain why the calculator trick works. Just as $2^{\log_2 8}=8$, the natural log gives $e^{\ln 2}=2$, with $e\approx 2.718$. And $(10^2)^3=10^{2\cdot 3}$ illustrates why we multiply the exponents in step 3.
+    - title: 'Can I use another base?'
+      content: |-
+        Replace $2$ throughout by a base $b$. For $x>0$ and $b>0$ with $b\ne 1$, the same argument gives
 
-          $$
-          \log_b x=\dfrac{\ln x}{\ln b}.
-          $$
+        $$
+        \log_b x=\dfrac{\ln x}{\ln b}.
+        $$
 
-          Base $1$ fails for two related reasons. Every power of $1$ is $1$, so there’s no unique exponent to recover, and $\ln 1=0$ would make us divide by zero.
+        Base $1$ fails for two related reasons. Every power of $1$ is $1$, so there’s no unique exponent to recover, and $\ln 1=0$ would make us divide by zero.

@@ -33,26 +33,26 @@ content:
         result: 'Uniform predictions are one possibility'
         reasoning: |-
           An average can stay unchanged while individual predictions change. Two rounded loss readings alone cannot establish that the weights stayed fixed or that every class got the same score.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **It classifies about 23 % of the examples correctly** — Cross-entropy uses the probability of the right label. Accuracy counts how often the highest-scoring label is correct. There is no percentage conversion between the two.
-          - **It has reached the lowest loss possible with 10 classes** — Assigning the correct class a probability close to one would bring the loss close to zero.
-          - **It is overfitting the training data** — Overfitting typically shows up as improving training results and worsening held-out results. These two loss readings alone tell us little about that gap.
-      - title: 'Another way to get the same average'
-        content: |-
-          Suppose the correct labels of two examples get probabilities $0.2$ and $0.05$. Their product is $0.01$, exactly the same as $0.1\cdot0.1$. Adding logs takes the log of the product, so both pairs give the same average cross-entropy.
-      - title: 'Why the initial loss can be near 2.30'
-        content: |-
-          Small random weights can produce nearly equal raw scores (*logits*). Softmax gives equal logits equal probabilities, so with $K$ classes the uniform baseline puts $1/K$ on each class. For a one-hot target, all the weight in the loss is on the true class. Its loss is $-\log(1/K)=\log K$ nats, using the natural logarithm.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It classifies about 23 % of the examples correctly** — Cross-entropy uses the probability of the right label. Accuracy counts how often the highest-scoring label is correct. There is no percentage conversion between the two.
+        - **It has reached the lowest loss possible with 10 classes** — Assigning the correct class a probability close to one would bring the loss close to zero.
+        - **It is overfitting the training data** — Overfitting typically shows up as improving training results and worsening held-out results. These two loss readings alone tell us little about that gap.
+    - title: 'Another way to get the same average'
+      content: |-
+        Suppose the correct labels of two examples get probabilities $0.2$ and $0.05$. Their product is $0.01$, exactly the same as $0.1\cdot0.1$. Adding logs takes the log of the product, so both pairs give the same average cross-entropy.
+    - title: 'Why the initial loss can be near 2.30'
+      content: |-
+        Small random weights can produce nearly equal raw scores (*logits*). Softmax gives equal logits equal probabilities, so with $K$ classes the uniform baseline puts $1/K$ on each class. For a one-hot target, all the weight in the loss is on the true class. Its loss is $-\log(1/K)=\log K$ nats, using the natural logarithm.
 
-          For ten classes, the rounded value is $2.30$. A uniformly random choice would be correct $10\%$ of the time on average. A probability of $1$ on every true label would instead give $-\log 1=0$. The observed average loss alone tells you neither the accuracy nor how close each prediction is to uniform.
-      - title: 'What to check after 1,000 steps'
-        content: |-
-          - Inspect more than two rounded loss readings. A small change can disappear when rounded, and averages can hide changes on individual examples.
-          - Check that `loss.backward()` leaves nonzero gradients on the expected parameters. Make sure `zero_grad()` doesn’t erase them before `optimizer.step()`.
-          - Verify that `optimizer.step()` runs and that the learning rate is large enough to change weights. Compare a weight before and after the update.
-          - Check that each input still matches its label after shuffling or preprocessing.
-      - title: 'A language model’s starting loss'
-        content: |-
-          The same check applies when each class is a possible next token. If the vocabulary contains $\lvert V\rvert=50{,}257$ tokens, uniform predictions give $\log\lvert V\rvert=\log 50{,}257\approx10.82$ nats per token. This is a useful reference for an initial model with near-equal logits. A different initial score distribution can give a different starting loss.
+        For ten classes, the rounded value is $2.30$. A uniformly random choice would be correct $10\%$ of the time on average. A probability of $1$ on every true label would instead give $-\log 1=0$. The observed average loss alone tells you neither the accuracy nor how close each prediction is to uniform.
+    - title: 'What to check after 1,000 steps'
+      content: |-
+        - Inspect more than two rounded loss readings. A small change can disappear when rounded, and averages can hide changes on individual examples.
+        - Check that `loss.backward()` leaves nonzero gradients on the expected parameters. Make sure `zero_grad()` doesn’t erase them before `optimizer.step()`.
+        - Verify that `optimizer.step()` runs and that the learning rate is large enough to change weights. Compare a weight before and after the update.
+        - Check that each input still matches its label after shuffling or preprocessing.
+    - title: 'A language model’s starting loss'
+      content: |-
+        The same check applies when each class is a possible next token. If the vocabulary contains $\lvert V\rvert=50{,}257$ tokens, uniform predictions give $\log\lvert V\rvert=\log 50{,}257\approx10.82$ nats per token. This is a useful reference for an initial model with near-equal logits. A different initial score distribution can give a different starting loss.

@@ -27,22 +27,22 @@ content:
         result: '$8-3.5 = 4.5$ GB'
         reasoning: |-
           That leaves up to $4.5$ GB for everything else, including the scales used to recover the weights, the operating system and the cache of keys and values for the conversation. A long chat could still run out of memory.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Adding LoRA adapters** — LoRA saves memory during training by freezing the base weights. Those weights still take $14$ GB at 16 bits.
-          - **Turning it into a mixture of experts** — Selecting just a few experts saves arithmetic per token. The other experts still need storage.
-          - **Switching to FlashAttention** — FlashAttention saves space for intermediate attention scores. The weight files stay the same size.
-      - title: 'Which part of memory does each method save?'
-        content: |-
-          | Method | Effect on the base weights | Main benefit |
-          | --- | --- | --- |
-          | 4-bit quantization | $14$ GB down to $3.5$ GB plus scales | Fewer bytes to store and read during decoding |
-          | LoRA | Same size, plus adapters until merged | Fewer gradients and optimizer states during fine-tuning |
-          | Mixture of experts | Often more weights at equal work per token | More capacity by activating only selected experts |
-          | FlashAttention | Same size | Avoids storing a full table of attention scores for every pair of tokens |
-      - title: 'How much room is left for a long chat?'
-        content: |-
-          With one 16-bit scale per $64$ weights, the scales add about $0.22$ GB. That leaves about $4.28$ GB before the operating system, runtime buffers and intermediate activations take their share.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Adding LoRA adapters** — LoRA saves memory during training by freezing the base weights. Those weights still take $14$ GB at 16 bits.
+        - **Turning it into a mixture of experts** — Selecting just a few experts saves arithmetic per token. The other experts still need storage.
+        - **Switching to FlashAttention** — FlashAttention saves space for intermediate attention scores. The weight files stay the same size.
+    - title: 'Which part of memory does each method save?'
+      content: |-
+        | Method | Effect on the base weights | Main benefit |
+        | --- | --- | --- |
+        | 4-bit quantization | $14$ GB down to $3.5$ GB plus scales | Fewer bytes to store and read during decoding |
+        | LoRA | Same size, plus adapters until merged | Fewer gradients and optimizer states during fine-tuning |
+        | Mixture of experts | Often more weights at equal work per token | More capacity by activating only selected experts |
+        | FlashAttention | Same size | Avoids storing a full table of attention scores for every pair of tokens |
+    - title: 'How much room is left for a long chat?'
+      content: |-
+        With one 16-bit scale per $64$ weights, the scales add about $0.22$ GB. That leaves about $4.28$ GB before the operating system, runtime buffers and intermediate activations take their share.
 
-          The cache of past keys and values grows with every token. Quantizing the cached vectors reduces their size. A model trained with grouped-query attention also needs fewer of them because several query heads share each key and value.
+        The cache of past keys and values grows with every token. Quantizing the cached vectors reduces their size. A model trained with grouped-query attention also needs fewer of them because several query heads share each key and value.

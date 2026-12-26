@@ -25,18 +25,18 @@ content:
         result: '`out.shape` is `(8, 32, 64)`'
         reasoning: |-
           Each position now holds a vector. Its 64 entries form a new last axis, leaving the batch and sequence axes in place.
-    supplementary:
-      - title: 'Tracing one of the 256 positions'
-        content: |-
-          The $8\cdot32=256$ IDs range from `0` through `999`. For text `b` and position `t`, `out[b, t]` equals `emb.weight[ids[b, t]]`. Thus `out[0, 5]` is the sixth token’s vector in the first text.
+  supplementary:
+    - title: 'Tracing one of the 256 positions'
+      content: |-
+        The $8\cdot32=256$ IDs range from `0` through `999`. For text `b` and position `t`, `out[b, t]` equals `emb.weight[ids[b, t]]`. Thus `out[0, 5]` is the sixth token’s vector in the first text.
 
-          | Tensor | Shape | Named axes | What it holds |
-          | --- | --- | --- | --- |
-          | `emb.weight` | `(1000, 64)` | `(vocab, d_model)` | One `64`-number row per vocabulary token |
-          | `ids` | `(8, 32)` | `(batch, seq)` | Whole-number token IDs |
-          | `out` | `(8, 32, 64)` | `(batch, seq, d_model)` | One `64`-number embedding vector per position |
-      - title: 'What happens to the vocabulary axis?'
-        content: |-
-          The vocabulary size `1000` never appears in `out.shape`. It only sets how many rows the table contains to pick from, not the length of each returned vector.
+        | Tensor | Shape | Named axes | What it holds |
+        | --- | --- | --- | --- |
+        | `emb.weight` | `(1000, 64)` | `(vocab, d_model)` | One `64`-number row per vocabulary token |
+        | `ids` | `(8, 32)` | `(batch, seq)` | Whole-number token IDs |
+        | `out` | `(8, 32, 64)` | `(batch, seq, d_model)` | One `64`-number embedding vector per position |
+    - title: 'What happens to the vocabulary axis?'
+      content: |-
+        The vocabulary size `1000` never appears in `out.shape`. It only sets how many rows the table contains to pick from, not the length of each returned vector.
 
-          More generally, `nn.Embedding(vocab, d_model)` maps IDs of any shape `(...)` to `(..., d_model)`. In a transformer, the resulting `(batch, seq, d_model)` shape is the interface between blocks. The output layer eventually projects to vocabulary scores.
+        More generally, `nn.Embedding(vocab, d_model)` maps IDs of any shape `(...)` to `(..., d_model)`. In a transformer, the resulting `(batch, seq, d_model)` shape is the interface between blocks. The output layer eventually projects to vocabulary scores.

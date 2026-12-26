@@ -18,24 +18,24 @@ content:
         result: 'Masked weight $=0$'
         reasoning: |-
           As long as at least one visible position has a finite score, the total is positive. Only the second choice contributes zero and leaves all the probability for visible positions.
-    supplementary:
-      - title: 'How much future information leaks?'
-        content: |-
-          Suppose *cat* scores *the*, *cat* and *sat* as $(0,1.41,0.71)$. Hide *sat* before softmax. With $e^0=1$ and $e^{1.41}\approx4.096$, a score of zero still competes and even beats a negative visible score. Each column is rounded from exact values.
+  supplementary:
+    - title: 'How much future information leaks?'
+      content: |-
+        Suppose *cat* scores *the*, *cat* and *sat* as $(0,1.41,0.71)$. Hide *sat* before softmax. With $e^0=1$ and $e^{1.41}\approx4.096$, a score of zero still competes and even beats a negative visible score. Each column is rounded from exact values.
 
-          | *sat*'s score set to | $e^{\text{score}}$ for *sat* | Row total | Weights for *the*, *cat*, *sat* |
-          | --- | --- | --- | --- |
-          | $0$ | $1.000$ | $6.096$ | $(0.164, 0.672, 0.164)$ |
-          | $-\infty$ | $0$ | $5.096$ | $(0.196, 0.804, 0)$ |
+        | *sat*'s score set to | $e^{\text{score}}$ for *sat* | Row total | Weights for *the*, *cat*, *sat* |
+        | --- | --- | --- | --- |
+        | $0$ | $1.000$ | $6.096$ | $(0.164, 0.672, 0.164)$ |
+        | $-\infty$ | $0$ | $5.096$ | $(0.196, 0.804, 0)$ |
 
-          With $0$, *cat* still assigns $16.4\%$ of its weight to the future token *sat*—leaking information from ahead.
-      - title: 'Applying a mask in PyTorch'
-        content: |-
-          ```python
-          scores = scores.masked_fill(mask, float('-inf'))  # mask: True where j > i
-          weights = torch.softmax(scores, dim=-1)           # weights are exactly 0 where masked
-          ```
+        With $0$, *cat* still assigns $16.4\%$ of its weight to the future token *sat*—leaking information from ahead.
+    - title: 'Applying a mask in PyTorch'
+      content: |-
+        ```python
+        scores = scores.masked_fill(mask, float('-inf'))  # mask: True where j > i
+        weights = torch.softmax(scores, dim=-1)           # weights are exactly 0 where masked
+        ```
 
-          `masked_fill` overwrites every entry where `mask` is `True` with $-\infty$ and leaves visible scores untouched.
+        `masked_fill` overwrites every entry where `mask` is `True` with $-\infty$ and leaves visible scores untouched.
 
-          Some implementations use a large negative number such as `-1e9`. Whether it is representable and produces a zero weight depends on the number format and the other scores. Simply zeroing future weights *after* softmax would leave the visible weights summing to less than $1$ unless you normalised them again.
+        Some implementations use a large negative number such as `-1e9`. Whether it is representable and produces a zero weight depends on the number format and the other scores. Simply zeroing future weights *after* softmax would leave the visible weights summing to less than $1$ unless you normalised them again.

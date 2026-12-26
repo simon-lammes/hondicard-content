@@ -32,19 +32,19 @@ content:
         result: '$\dfrac{\partial L}{\partial z_i}=p_i-y_i$'
         reasoning: |-
           The loss subtracts the true score, so its slope carries a minus sign. The result compares the model's probability with the target for each class.
-    supplementary:
-      - title: 'Why the slopes sum to zero'
-        content: |-
-          Both the prediction and the target sum to one. Their difference sums to zero, which fits the fact that increasing every score by the same amount leaves all softmax probabilities unchanged.
-      - title: 'Which score gets the strongest push?'
-        content: |-
-          Take logits $2,1,0$ for *tea*, *cake* and *rain*, with *cake* the observed word. Imagine a gradient descent step directly on the three scores. Subtracting a positive slope lowers a score, and subtracting a negative one raises it. Each column is rounded to three decimals from exact values.
+  supplementary:
+    - title: 'Why the slopes sum to zero'
+      content: |-
+        Both the prediction and the target sum to one. Their difference sums to zero, which fits the fact that increasing every score by the same amount leaves all softmax probabilities unchanged.
+    - title: 'Which score gets the strongest push?'
+      content: |-
+        Take logits $2,1,0$ for *tea*, *cake* and *rain*, with *cake* the observed word. Imagine a gradient descent step directly on the three scores. Subtracting a positive slope lowers a score, and subtracting a negative one raises it. Each column is rounded to three decimals from exact values.
 
-          | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ | Effect of gradient descent |
-          | --- | --- | --- | --- | --- |
-          | *tea* | $0.665$ | $0$ | $+0.665$ | pushed down hardest |
-          | *cake* | $0.245$ | $1$ | $-0.755$ | pushed up |
-          | *rain* | $0.090$ | $0$ | $+0.090$ | pushed down slightly |
-      - title: 'Where a language model’s learning signal starts'
-        content: |-
-          At each position, the model compares a vector $\mathbf p$ of predicted next-token probabilities with a one-hot target $\mathbf y$. The difference $\mathbf p-\mathbf y$ gives the slopes of that position’s loss with respect to the logits. *Backpropagation* carries those slopes back through the layers to find how the model’s actual parameters should change.
+        | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ | Effect of gradient descent |
+        | --- | --- | --- | --- | --- |
+        | *tea* | $0.665$ | $0$ | $+0.665$ | pushed down hardest |
+        | *cake* | $0.245$ | $1$ | $-0.755$ | pushed up |
+        | *rain* | $0.090$ | $0$ | $+0.090$ | pushed down slightly |
+    - title: 'Where a language model’s learning signal starts'
+      content: |-
+        At each position, the model compares a vector $\mathbf p$ of predicted next-token probabilities with a one-hot target $\mathbf y$. The difference $\mathbf p-\mathbf y$ gives the slopes of that position’s loss with respect to the logits. *Backpropagation* carries those slopes back through the layers to find how the model’s actual parameters should change.

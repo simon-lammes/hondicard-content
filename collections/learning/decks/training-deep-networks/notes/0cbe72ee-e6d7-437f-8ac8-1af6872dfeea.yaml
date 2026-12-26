@@ -29,24 +29,24 @@ content:
         result: '$1.5^{20}\approx3\,325.26$'
         reasoning: |-
           Each increase builds on a larger starting value. The same number of layers now amplifies the gradient more than three thousand times.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **Both stay roughly the same size, since $0.5$ and $1.5$ are both close to 1** — A modest change at one layer can become enormous when repeated twenty times.
-          - **With $0.5$ it ends up at half its size; with $1.5$ at one and a half times** — Those factors describe a single layer. Nineteen more multiplications follow.
-          - **With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger** — Multiplying each factor by twenty treats the effects as a sum. The layers act in sequence, so their factors multiply.
-      - title: 'How the gap grows with depth'
-        content: |-
-          After $m$ layers the total factor is $r^m$ when every layer contributes the same factor $r$. For $r=0.5$, the denominator at $20$ layers is $2^{20}=(2^{10})^2=1{,}024^2$. For $r=1.5$, each layer adds $50\%$ of an already enlarged gradient. The two columns are rounded from exact values to two significant digits for small factors and two decimals for large ones.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both stay roughly the same size, since $0.5$ and $1.5$ are both close to 1** — A modest change at one layer can become enormous when repeated twenty times.
+        - **With $0.5$ it ends up at half its size; with $1.5$ at one and a half times** — Those factors describe a single layer. Nineteen more multiplications follow.
+        - **With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger** — Multiplying each factor by twenty treats the effects as a sum. The layers act in sequence, so their factors multiply.
+    - title: 'How the gap grows with depth'
+      content: |-
+        After $m$ layers the total factor is $r^m$ when every layer contributes the same factor $r$. For $r=0.5$, the denominator at $20$ layers is $2^{20}=(2^{10})^2=1{,}024^2$. For $r=1.5$, each layer adds $50\%$ of an already enlarged gradient. The two columns are rounded from exact values to two significant digits for small factors and two decimals for large ones.
 
-          | Layers passed ($m$) | Factor $0.5$ each ($0.5^m$) | Factor $1.5$ each ($1.5^m$) |
-          | --- | --- | --- |
-          | $1$ | $0.5$ | $1.5$ |
-          | $5$ | $0.031$ | $7.59$ |
-          | $10$ | $0.00098$ | $57.67$ |
-          | $20$ | $0.00000095$ | $3{,}325.26$ |
-      - title: 'What vanishing and exploding gradients do'
-        content: |-
-          With **vanishing gradients**, early layers barely update. A sigmoid activation, for instance, contributes a derivative of at most $0.25$ each time it appears along a path. With **exploding gradients**, one very large update can undo earlier progress.
+        | Layers passed ($m$) | Factor $0.5$ each ($0.5^m$) | Factor $1.5$ each ($1.5^m$) |
+        | --- | --- | --- |
+        | $1$ | $0.5$ | $1.5$ |
+        | $5$ | $0.031$ | $7.59$ |
+        | $10$ | $0.00098$ | $57.67$ |
+        | $20$ | $0.00000095$ | $3{,}325.26$ |
+    - title: 'What vanishing and exploding gradients do'
+      content: |-
+        With **vanishing gradients**, early layers barely update. A sigmoid activation, for instance, contributes a derivative of at most $0.25$ each time it appears along a path. With **exploding gradients**, one very large update can undo earlier progress.
 
-          Careful initialisation, ReLU-family activations and normalisation can help control the scale. Residual connections let gradients bypass whole transformations. Gradient clipping limits how large a gradient the optimiser receives when a spike still occurs.
+        Careful initialisation, ReLU-family activations and normalisation can help control the scale. Residual connections let gradients bypass whole transformations. Gradient clipping limits how large a gradient the optimiser receives when a spike still occurs.

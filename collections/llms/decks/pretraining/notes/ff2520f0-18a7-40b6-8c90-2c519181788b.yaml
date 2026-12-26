@@ -32,22 +32,22 @@ content:
         result: '$1.2\cdot10^{21}$ FLOP each'
         reasoning: |-
           Moving the decimal point in $1{,}200$ three places to the left adds three to the exponent. The estimate concerns total work. The two runs may take different amounts of time on real hardware.
-    supplementary:
-      - title: 'Why the others are tempting'
-        content: |-
-          - **A needs twice as much, because its model is twice as big** — A does use about twice the work per token. Its run also contains only half as many tokens.
-          - **B needs twice as much, because it reads twice as many tokens** — B reads twice as many tokens, but spends about half as much work on each.
-          - **A needs four times as much, because compute grows with the square of the model size** — Squaring the layer width can appear in the parameter count. Once the number of parameters is given, the estimate scales linearly with that count.
-      - title: 'The two budgets in scientific notation'
-        content: |-
-          Let $N$ count parameters and $D$ training tokens. Since $10^9\cdot10^{11}=10^{20}$, each run contributes the same power of ten to total compute $C$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A needs twice as much, because its model is twice as big** — A does use about twice the work per token. Its run also contains only half as many tokens.
+        - **B needs twice as much, because it reads twice as many tokens** — B reads twice as many tokens, but spends about half as much work on each.
+        - **A needs four times as much, because compute grows with the square of the model size** — Squaring the layer width can appear in the parameter count. Once the number of parameters is given, the estimate scales linearly with that count.
+    - title: 'The two budgets in scientific notation'
+      content: |-
+        Let $N$ count parameters and $D$ training tokens. Since $10^9\cdot10^{11}=10^{20}$, each run contributes the same power of ten to total compute $C$.
 
-          | Run | $N$ | $D$ | $C \approx 6ND$ |
-          | --- | --- | --- | --- |
-          | A | $2 \cdot 10^{9}$ | $10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
-          | B | $10^{9}$ | $2 \cdot 10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
+        | Run | $N$ | $D$ | $C \approx 6ND$ |
+        | --- | --- | --- | --- |
+        | A | $2 \cdot 10^{9}$ | $10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
+        | B | $10^{9}$ | $2 \cdot 10^{11}$ | $6 \cdot 2 \cdot 10^{20} = 1.2 \cdot 10^{21}\text{ FLOP}$ |
 
-          The factors cancel directly. Writing $N_B,D_B$ for B's two counts gives $6(2N_B)(D_B/2)=6N_BD_B$. Doubling a layer's **width** $d_{\text{model}}$ would quadruple the entries in one square matrix because it has $d_{\text{model}}^2$ entries. Here the given sizes already count those entries. *Scaling laws* asks which split minimises loss at that fixed budget.
-      - title: 'What changes after training?'
-        content: |-
-          The finished model uses about $2N$ floating-point operations per generated token for its weight matrices. Run A's model therefore costs about $4$ billion operations per token and B's about $2$ billion. Equal training budgets can lead to very different lifetime costs once users generate many replies.
+        The factors cancel directly. Writing $N_B,D_B$ for B's two counts gives $6(2N_B)(D_B/2)=6N_BD_B$. Doubling a layer's **width** $d_{\text{model}}$ would quadruple the entries in one square matrix because it has $d_{\text{model}}^2$ entries. Here the given sizes already count those entries. *Scaling laws* asks which split minimises loss at that fixed budget.
+    - title: 'What changes after training?'
+      content: |-
+        The finished model uses about $2N$ floating-point operations per generated token for its weight matrices. Run A's model therefore costs about $4$ billion operations per token and B's about $2$ billion. Equal training budgets can lead to very different lifetime costs once users generate many replies.
