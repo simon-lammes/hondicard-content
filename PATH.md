@@ -6,7 +6,8 @@ here too.
 
 **Who it is for.** Someone who last did maths at school and wants to explain how LLMs work, read
 the papers, build a small GPT, and use LLMs well. Every deck assumes only the decks it requires, and
-every note re-explains in a line what it leans on (see the house style in `AGENTS.md`).
+every note explains its solution step by step for a learner 1–3 layers of prerequisites behind (see
+the house style in `AGENTS.md`).
 
 **How it is wired.** Each deck lists the decks it requires in `prerequisites` (ids, with the deck's
 name as a comment). Hondicard holds back a deck's new cards until the learner has passed those decks
@@ -28,9 +29,9 @@ then Core, then Mastery.
      └─ Backpropagation (+ Gradients) ─ Training deep networks
 
 3 · From text to transformers
-  Text as tokens ─ Embeddings (+ Vectors) ─ Language modeling (+ Information, Probability)
-  └─ Before attention: recurrent networks (+ Neural networks) ─ Attention (+ Matrices)
-     └─ The transformer block (+ Training deep networks) ─ GPT end to end (+ Linear models)
+  Text as tokens ─ Embeddings (+ Matrices) ─ Language modeling (+ Linear models)
+  └─ Before attention: recurrent networks (+ Neural networks) ─ Attention
+     └─ The transformer block (+ Training deep networks) ─ GPT end to end
 
 4 · Large language models
   GPT end to end ─ Pretraining ─ Scaling laws
@@ -294,7 +295,7 @@ agent loop (think, act, observe); failure modes.
 
 **Making LLMs efficient** (`efficient-llms`): quantization (int8, 4-bit) and its trade-offs; LoRA
 and parameter-efficient fine-tuning; mixture of experts; FlashAttention (same maths, better memory
-use); distillation; long-context tricks.
+use); grouped-query attention (GQA) and KV-cache shrinking; distillation; long-context tricks.
 
 **Evaluating LLMs** (`evaluation`): benchmarks and what they measure; held-out data and
 contamination; perplexity vs task metrics; human evaluation and preference arenas; LLM-as-judge and
