@@ -13,22 +13,28 @@ content:
       isCorrect: false
     - text: Perfectly, if it is trained for long enough
       isCorrect: false
-  explanation: |-
-    **In plain words:** without non-linear activation functions between layers, all $10$ layers multiply out algebraically into one single linear layer $W\mathbf{x} + \mathbf{b}$. Thresholding a linear score cuts the 2D plane along a single straight line—and no straight line can separate XOR's crossing diagonals, so at least $1$ of the $4$ points always lands on the wrong side.
-
-    **Step by step:**
-
-    1. **Collapse two consecutive linear layers into one.** Because matrix multiplication distributes over addition and regroups associatively ($W_2(W_1\mathbf{x}) = (W_2 W_1)\mathbf{x}$), two layers with no activation collapse into one weight matrix and one bias vector:\
-       $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = (W_2 W_1)\mathbf{x} + (W_2\mathbf{b}_1 + \mathbf{b}_2)$
-    2. **Repeat layer by layer across all 10 layers.** Folding layer $3$ into that combined layer, then layer $4$, all the way through layer $10$, still leaves a single linear score (a $1 \times 2$ weight vector $\mathbf{w}$ and a scalar bias $b$):\
-       $s(\mathbf{x}) = \mathbf{w} \cdot \mathbf{x} + b$
-    3. **Read the thresholded output as a straight-line boundary.** Predicting one class when $s(\mathbf{x}) > t$ and the other when $s(\mathbf{x}) < t$ splits the $(x_1, x_2)$ plane along the straight line $\mathbf{w} \cdot \mathbf{x} + b = t$.
-    4. **See why at least one XOR point stays wrong.** Suppose both red corners $(0, 0)$ and $(1, 1)$ score above $t$: then $b > t$ and $w_1 + w_2 + b > t$, so their sum satisfies $w_1 + w_2 + 2b > 2t$. Yet the two blue corners $(1, 0)$ and $(0, 1)$ have scores $w_1 + b$ and $w_2 + b$, whose sum is the exact same number $w_1 + w_2 + 2b$—so both blue points cannot also score below $t$. (Reversing the classes gives the exact same contradiction.) At best, $3$ of the $4$ points are classified right.
-
-    **Why the others are tempting:**
-
-    - **Perfectly, because 10 layers give it enough depth:** depth increases a network's power *only* when non-linear activations sit between layers; without them, every layer folds algebraically into the one before.
-    - **Perfectly, as long as every layer is wide enough:** wider hidden layers add larger intermediate matrices, but multiplying all $10$ matrices together still collapses back down to a single linear score from $2$ inputs to $1$ output.
-    - **Perfectly, if it is trained for long enough:** training longer can tilt and shift the straight line, but cannot put a bend in it—no straight line ever gets more than $3$ of the $4$ XOR points right, however long optimisation runs.
-
-    **Why it matters:** this is the cleanest demonstration of why activation functions are essential: it is the *kind* of function (non-linear vs linear)—not depth, width, or training time—that determines whether a network can learn curved or bent decision boundaries.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Combine two neighbouring layers'
+        result: 'One matrix and one bias'
+        reasoning: |-
+          The first layer multiplies by a matrix $W_1$ and adds a bias $\mathbf{b}_1$. Applying the next matrix $W_2$ to both terms gives the combined matrix $W_2W_1$ and combined bias $W_2\mathbf{b}_1+\mathbf{b}_2$. There is no activation to interrupt this calculation.
+      - action: 'Repeat through all ten layers'
+        result: 'A score $s=ax+by+c$'
+        reasoning: |-
+          Each time two layers combine, the result has the same form as one layer. With two inputs $x,y$ and one output score $s$, all ten layers reduce to two coefficients $a,b$ and an offset $c$.
+      - action: 'Apply the threshold'
+        result: 'At most one straight boundary'
+        reasoning: |-
+          Setting the score equal to a fixed threshold gives a line when either coefficient is nonzero. A constant score cannot separate any points.
+      - action: 'Compare the two diagonals'
+        result: 'At least one point must be wrong'
+        reasoning: |-
+          The segment joining the red points and the one joining the blue points have the same midpoint. A straight boundary putting each colour on its own side would put that midpoint on both sides at once.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Perfectly, because 10 layers give it enough depth** — More layers still combine into a single matrix and bias when no activation intervenes.
+          - **Perfectly, as long as every layer is wide enough** — Width changes the sizes of the intermediate matrices. Their product still defines one linear transformation.
+          - **Perfectly, if it is trained for long enough** — Training can change the coefficients and move the boundary. It cannot bend that boundary with this architecture.

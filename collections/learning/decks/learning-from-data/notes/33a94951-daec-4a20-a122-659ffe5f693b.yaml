@@ -6,27 +6,34 @@ content:
     Starting at $w = 1$ with learning rate $\eta = 0.05$, what is $w$ after one step of gradient
     descent?
   back: '$1.8$'
-  explanation: |-
-    **In plain words:** one step of training runs a simple loop: predict with the current weight, measure the loss, use the derivative to see which direction lowers the loss, and nudge the weight a small step that way.
-
-    **Starting point:**
-
-    - **Gradient descent update:** to lower loss $L$, move $w$ opposite to its slope: $w \leftarrow w - \eta \frac{\partial L}{\partial w}$, where $\eta$ ("eta") is the learning rate (step size) and $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") measures how fast $L$ rises when $w$ increases.
-    - **Chain rule:** when a loss wraps an inner expression inside an outer function, $L = f(g(w))$, its derivative multiplies the outer derivative by the inner derivative: $f'(g(w)) \cdot g'(w)$.
-
-    **Step by step:**
-
-    1. **Predict with the starting weight ($w = 1$, $x = 2$).** Substitute into the model $\hat{y} = wx$ (where $\hat{y}$, "y hat", is the prediction):\
-       $\hat{y} = 1 \cdot 2 = 2$
-    2. **Compute the current loss.** Plug the true answer $y = 6$ and prediction $\hat{y} = 2$ into squared error $L = (y - \hat{y})^2$:\
-       $L = (6 - 2)^2 = 16$
-    3. **Differentiate the loss with respect to $w$.** Writing $\hat{y} = 2w$ turns the loss into $L(w) = (6 - 2w)^2$. By the chain rule, the outer squaring $(\cdot)^2$ differentiates to $2(\cdot)$ and the inner expression $6 - 2w$ differentiates to $-2$:\
-       $\dfrac{\partial L}{\partial w} = 2(6 - 2w) \cdot (-2)$
-    4. **Evaluate the slope at $w = 1$.** Plugging $w = 1$ in tells us how steep the loss is right where we stand:\
-       $\dfrac{\partial L}{\partial w}\Big|_{w=1} = 2(6 - 2) \cdot (-2) = 2 \cdot 4 \cdot (-2) = -16$
-    5. **Take one downhill step.** Because the slope is negative ($-16$), raising $w$ reduces the loss; subtracting $\eta \frac{\partial L}{\partial w}$ turns the double minus into a positive step:\
-       $w \leftarrow 1 - 0.05 \cdot (-16) = 1 + 0.8 = 1.8$
-
-    **Check:** with the updated weight $w = 1.8$, the prediction moves to $\hat{y} = 1.8 \cdot 2 = 3.6$ (closer to $y = 6$), and the loss drops from $16$ to $(6 - 3.6)^2 = 5.76$.
-
-    **Why it matters:** this exact predict–measure–differentiate–update loop, applied simultaneously to millions or billions of parameters using a gradient vector in place of one derivative, is how every neural network is trained—LLMs included.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Predict with the starting weight'
+        result: '$\hat y=1\cdot2=2$'
+        reasoning: |-
+          The model multiplies input $x$ by weight $w$. The prediction $\hat y$ falls short of the target $y=6$, so increasing the weight should help.
+      - action: 'Find the signed error'
+        result: '$e=y-\hat y=6-2=4$'
+        reasoning: |-
+          Write the loss as $L=e^2$. Keeping the sign of the error $e$ lets us tell which direction will reduce that square.
+      - action: 'Differentiate the square'
+        result: '$\dfrac{dL}{de}=2e=8$'
+        reasoning: |-
+          The derivative of a square is twice its input. This slope measures how sensitive the loss is to the error.
+      - action: 'Trace the error back to $w$'
+        result: '$\dfrac{de}{dw}=-x=-2$'
+        reasoning: |-
+          The error is $y-wx$. The target stays fixed and the prediction is subtracted, which gives the minus sign.
+      - action: 'Multiply the two slopes'
+        result: '$\dfrac{dL}{dw}=8\cdot(-2)=-16$'
+        reasoning: |-
+          The chain rule combines the effect of the weight on the error with the effect of the error on the loss. The negative slope confirms that increasing $w$ should help.
+      - action: 'Take one step'
+        result: '$w_{\text{new}}=1-0.05(-16)=1.8$'
+        reasoning: |-
+          Gradient descent subtracts the slope scaled by the learning rate $\eta=0.05$. Subtracting a negative number raises the weight.
+    supplementary:
+      - title: 'Did the loss fall?'
+        content: |-
+          The original squared error was $4^2=16$. The new prediction is $1.8\cdot2=3.6$, so the new loss is $(6-3.6)^2=5.76$. This step moved the prediction closer to the target.

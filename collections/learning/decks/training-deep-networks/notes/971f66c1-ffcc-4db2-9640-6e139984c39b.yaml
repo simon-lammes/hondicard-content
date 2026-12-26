@@ -6,28 +6,30 @@ content:
     values $2, 2, 6, 6$ across a batch of 4 examples. What does batch norm turn them into, before
     its learned scale and shift?
   back: '$-1, -1, 1, 1$'
-  explanation: |-
-    **In plain words:** batch norm treats one feature channel at a time, gathers that feature's values across all examples in the current mini-batch, and standardises them to mean $0$ and standard deviation $1$—subtracting the batch mean and dividing by the batch standard deviation.
-
-    **Starting point:**
-
-    - For a mini-batch of $B$ values $x_1, \dots, x_B$ of one feature, batch norm computes the batch mean $\mu_B = \dfrac{1}{B}\sum_{i=1}^{B} x_i$ ("mu"), the batch variance $\sigma_B^2 = \dfrac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$ ("sigma squared"), and standardises each value as $\hat{x}_i = \dfrac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$ (here the hat marks the standardised value; the tiny positive constant $\epsilon$, "epsilon", such as $10^{-5}$ prevents dividing by $0$ when all values match and is negligible here).
-
-    **Step by step**, for the four batch values $2, 2, 6, 6$:
-
-    1. **Compute the batch mean $\mu_B$.** Average this feature over all $B = 4$ examples:\
-       $\mu_B = \dfrac{2 + 2 + 6 + 6}{4} = \dfrac{16}{4} = 4$
-    2. **Centre each value around $0$.** Subtract $\mu_B = 4$ from every example's value:\
-       $(2 - 4,\; 2 - 4,\; 6 - 4,\; 6 - 4) = (-2, -2, 2, 2)$
-    3. **Compute the batch variance $\sigma_B^2$ and standard deviation $\sigma_B$.** Average the squared distances from the mean, then take the square root:\
-       $\sigma_B^2 = \dfrac{(-2)^2 + (-2)^2 + 2^2 + 2^2}{4} = \dfrac{4 + 4 + 4 + 4}{4} = 4, \qquad \sigma_B = \sqrt{4} = 2$
-    4. **Divide by $\sigma_B = 2$ to rescale the spread to $1$.**\
-       $\left(\dfrac{-2}{2},\; \dfrac{-2}{2},\; \dfrac{2}{2},\; \dfrac{2}{2}\right) = (-1, -1, 1, 1)$
-
-    After standardising, batch norm applies a learned scale $\gamma$ ("gamma") and shift $\beta$ ("beta") to that feature—$y_i = \gamma \hat{x}_i + \beta$—so the network can recover any mean and spread the next layer needs (even undoing standardisation if $\gamma = \sigma_B$ and $\beta = \mu_B$).
-
-    **Why it exists:** introduced in 2015, batch norm made deep image networks train much faster and more reliably with larger learning rates. Researchers still debate the exact mechanism behind why it helps so much.
-
-    **Watch out:** because $\mu_B$ and $\sigma_B$ are computed across the batch, each example's output depends on which other examples happen to share its mini-batch. At test time you may score only one example at a time, so batch norm switches (`model.eval()`) to fixed running averages of $\mu_B$ and $\sigma_B^2$ tracked during training—forgetting that switch is a classic source of bugs.
-
-    **Where you'll meet it again:** transformers use *layer norm* instead, which normalises each example's features on its own so batch size never interferes.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the batch mean'
+        result: '$\mu=(2+2+6+6)/4=4$'
+        reasoning: |-
+          Batch norm looks at one feature across all four examples. Its mean $\mu$ gives the centre of those four values.
+      - action: 'Subtract the mean'
+        result: '$(-2,-2,2,2)$'
+        reasoning: |-
+          Each entry now shows how far its original value lay below or above the batch mean. The new average is zero.
+      - action: 'Compute the batch variance'
+        result: '$\sigma^2=(4+4+4+4)/4=4$'
+        reasoning: |-
+          Square the centred values so opposite signs cannot cancel. For the training-time normalisation, average those squares over the four examples.
+      - action: 'Find the standard deviation'
+        result: '$\sigma=\sqrt4=2$'
+        reasoning: |-
+          Taking the square root puts the spread back in the same units as the feature.
+      - action: 'Divide by the standard deviation'
+        result: '$(-1,-1,1,1)$'
+        reasoning: |-
+          Each original value was exactly one standard deviation from the mean. This gives the standardised values before any learned scale or shift, ignoring the tiny numerical safeguard.
+    supplementary:
+      - title: 'Why software can differ slightly'
+        content: |-
+          Implementations usually divide by $\sqrt{\sigma^2+\epsilon}$, with a tiny positive $\epsilon$ to keep the calculation defined even when every example has the same value.

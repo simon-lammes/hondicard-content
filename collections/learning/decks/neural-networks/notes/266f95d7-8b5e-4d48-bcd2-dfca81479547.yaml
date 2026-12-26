@@ -23,39 +23,28 @@ content:
       isCorrect: false
     - text: '`922`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** `model.parameters()` yields every learned weight matrix and bias vector in the network, `p.numel()` ("number of elements") counts the entries in each tensor, and `sum(...)` adds them up to get the total parameter count: `101770`.
-
-    **Starting point:**
-
-    - **`nn.Sequential(...)`** runs its layers one after another in the order listed.
-    - **Parameters in `nn.Linear(d_in, d_out)`:** each of the $d_{\text{out}}$ output neurons connects to all $d_{\text{in}}$ inputs (giving a weight matrix of shape `(d_out, d_in)`, with $d_{\text{in}} \cdot d_{\text{out}}$ weights) and has $1$ bias of its own (a vector of shape `(d_out,)`, with $d_{\text{out}}$ biases), for $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters in total. Fixed activations like `nn.ReLU()` hold $0$ parameters.
-
-    **Step by step:**
-
-    1. **Count `nn.Linear(784, 128)`.** Its weight matrix has shape `(128, 784)` and its bias vector has shape `(128,)`:\
-       $784 \cdot 128 + 128 = 100{,}352 + 128 = 100{,}480$
-    2. **Check `nn.ReLU()`.** ReLU applies $\max(0, z)$ with no learned numbers, contributing $0$ parameters.
-    3. **Count `nn.Linear(128, 10)`.** Its weight matrix has shape `(10, 128)` and its bias vector has shape `(10,)`:\
-       $128 \cdot 10 + 10 = 1{,}280 + 10 = 1{,}290$
-    4. **Sum across all parameter tensors.**\
-       $100{,}480 + 0 + 1{,}290 = 101{,}770$
-
-    **Putting it together:**
-
-    | Parameter | Shape | Count |
-    | --- | --- | --- |
-    | layer 1 weight | `(128, 784)` | $128 \cdot 784 = 100{,}352$ |
-    | layer 1 bias | `(128,)` | $128$ |
-    | `nn.ReLU()` | none | $0$ |
-    | layer 2 weight | `(10, 128)` | $10 \cdot 128 = 1{,}280$ |
-    | layer 2 bias | `(10,)` | $10$ |
-    | **total** | | **$101{,}770$** |
-
-    **Why the others are tempting:**
-
-    - **`101632`:** sums only the two weight matrices ($100{,}352 + 1{,}280 = 101{,}632$) and forgets the $128 + 10 = 138$ biases (`nn.Linear` includes a bias term by default).
-    - **`101898`:** adds an extra $128$ for `nn.ReLU()`, as if ReLU held one learned parameter per hidden neuron—it has none.
-    - **`922`:** adds the layer sizes ($784 + 128 + 10 = 922$) instead of multiplying consecutive sizes to count every weight connecting two layers.
-
-    **Where you'll meet it again:** this exact one-liner, summed over about 150 tensors, gives GPT-2 small's roughly 124 million parameters.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the first linear layer'
+        result: '$128(784+1)=100\,480$'
+        reasoning: |-
+          Each of the 128 outputs has 784 input weights and one bias. PyTorch's `nn.Linear` includes that bias by default.
+      - action: 'Check `nn.ReLU()`'
+        result: '$0$ learned parameters'
+        reasoning: |-
+          ReLU replaces each negative value with zero and keeps positive values. That fixed rule has no weights or biases for `model.parameters()` to return.
+      - action: 'Count the second linear layer'
+        result: '$10(128+1)=1\,290$'
+        reasoning: |-
+          The first layer provides 128 features to each of the ten outputs. Each output also has its own bias.
+      - action: 'Sum the tensor sizes'
+        result: '`101770`'
+        reasoning: |-
+          `p.numel()` counts individual entries in a parameter tensor. Adding the two layers' counts gives $100\,480+1\,290=101\,770$.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **`101632`** — This includes both weight matrices but omits the 128 hidden biases and 10 output biases.
+          - **`101898`** — This adds an extra 128 entries, as if ReLU learned one parameter per hidden unit.
+          - **`922`** — Adding $784+128+10$ counts the widths. A fully connected layer needs a weight for every input and output pair.

@@ -14,36 +14,24 @@ content:
       isCorrect: false
     - text: With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger
       isCorrect: false
-  explanation: |-
-    **In plain words:** backpropagation multiplies one local derivative per layer along the path from the loss to the first layer. Repeating the same multiplication $20$ times is exponential: any factor below $1$ collapses toward $0$ (*vanishing gradients*), while any factor above $1$ blows up (*exploding gradients*).
-
-    **Starting point:**
-
-    - **Chain rule across layers:** if a loss depends on a chain of $m$ layers, the gradient reaching layer $1$ equals the gradient at the loss multiplied by each layer's local derivative along the path.
-    - **Repeated multiplication is an exponent:** multiplying by the same factor $r$ across $m$ layers scales the gradient by $r^m$, not $m \cdot r$.
-
-    **Step by step:**
-
-    1. **Write the total scaling factor across $20$ layers.** Passing backward through $20$ layers that each scale the gradient by $r$ multiplies the gradient by:\
-       $\underbrace{r \cdot r \cdots r}_{20\text{ times}} = r^{20}$
-    2. **Evaluate the shrinking case ($r = 0.5$).** Because $0.5 = \frac{1}{2}$, each layer cuts the gradient in half. Using $2^{10} = 1{,}024 \approx 10^3$, halving $20$ times divides by $2^{20} = (2^{10})^2 = 1{,}048{,}576$:\
-       $0.5^{20} = \dfrac{1}{2^{20}} = \dfrac{1}{1{,}048{,}576} \approx 0.00000095$ (rounded to two significant digits, about a millionth)
-    3. **Evaluate the growing case ($r = 1.5$).** Each layer increases the gradient by $50\%$ on top of the already enlarged result, so growth compounds rapidly:\
-       $1.5^{20} \approx 3{,}325.26$ (rounded to two decimals, more than $3{,}000$-fold)
-
-    **Putting it together** (values rounded: two significant digits for small numbers, two decimals for large ones):
-
-    | Layers passed ($m$) | Factor $0.5$ each ($0.5^m$) | Factor $1.5$ each ($1.5^m$) |
-    | --- | --- | --- |
-    | $1$ | $0.5$ | $1.5$ |
-    | $5$ | $0.031$ | $7.59$ |
-    | $10$ | $0.00098$ | $57.67$ |
-    | $20$ | $0.00000095$ | $3{,}325.26$ |
-
-    **Why the others are tempting:**
-
-    - **Both stay roughly the same size, since $0.5$ and $1.5$ are both close to 1:** $0.5$ and $1.5$ only look mild over a single layer; because the chain rule *compounds* them $20$ times, being $50\%$ away from $1$ turns into a factor of a million or thousands.
-    - **With $0.5$ it ends up at half its size; with $1.5$ at one and a half times:** that applies the per-layer factor once ($r^1$) instead of once per layer ($r^{20}$).
-    - **With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger:** that *adds* the per-layer factor $20$ times ($20 \cdot 0.5 = 10$, $20 \cdot 1.5 = 30$), whereas the chain rule *multiplies* local derivatives.
-
-    **Why it matters:** when gradients vanish (for example, through stacked sigmoids, whose derivative is at most $0.25$), early layers barely update; when gradients explode, a single step throws the weights far off. Much of deep-network engineering—careful initialisation, ReLU-family activations, normalisation, residual connections, and gradient clipping—exists to keep that per-layer factor close to $1$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Combine the layer factors'
+        result: '$r^{20}$'
+        reasoning: |-
+          Let $r$ be the factor at one layer. Each layer scales what the previous one passed back. If the factor stays the same, the chain rule gives a product of twenty copies of $r$.
+      - action: 'Halve the gradient twenty times'
+        result: '$0.5^{20}\approx9.5\times10^{-7}$'
+        reasoning: |-
+          Each layer keeps half of what remains. Since $2^{20}=1\,048\,576$, the first layer receives just under a millionth of the original gradient.
+      - action: 'Multiply by $1.5$ twenty times'
+        result: '$1.5^{20}\approx3\,325.26$'
+        reasoning: |-
+          Each increase builds on a larger starting value. The same number of layers now amplifies the gradient more than three thousand times.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Both stay roughly the same size, since $0.5$ and $1.5$ are both close to 1** — A modest change at one layer can become enormous when repeated twenty times.
+          - **With $0.5$ it ends up at half its size; with $1.5$ at one and a half times** — Those factors describe a single layer. Nineteen more multiplications follow.
+          - **With $0.5$ it ends up 10 times smaller; with $1.5$ it ends up 30 times bigger** — Multiplying each factor by twenty treats the effects as a sum. The layers act in sequence, so their factors multiply.

@@ -20,19 +20,28 @@ content:
       isCorrect: false
     - text: All is well; keep epoch 8, which has the lowest loss
       isCorrect: false
-  explanation: |-
-    **In plain words:** always read training and validation curves together. While both fall, the model is learning patterns that transfer to new data; once training loss keeps falling while validation loss turns upward, memorisation has taken over—so you keep the parameters from the lowest validation point (**early stopping**).
-
-    **Step by step**, reading the table across epochs:
-
-    1. **Identify the healthy learning phase (epochs 1 to 4).** Both training loss ($1.10$ down to $0.38$) and validation loss ($1.15$ down to $0.62$) drop every epoch. Validation sits slightly above training, which is normal, while unseen performance steadily improves.
-    2. **Find the validation minimum (epoch 4).** Validation loss bottoms out at $0.62$, marking the best generalisation achieved across the whole run.
-    3. **Spot the divergence (epochs 5 to 8).** Training loss keeps falling from $0.38$ to $0.11$, while validation loss climbs every epoch from $0.62$ back up to $0.88$—more than tripling the generalisation gap:\
-       $\text{gap at epoch 4} = 0.62 - 0.38 = 0.24, \qquad \text{gap at epoch 8} = 0.88 - 0.11 = 0.77$
-    4. **Select the best checkpoint.** Keep the parameters saved after **epoch 4**, right before overfitting began hurting unseen performance.
-
-    **Why the others are tempting:**
-
-    - **Underfitting, since the training loss is still falling; train for more epochs:** a falling training loss looks like unfinished learning, but underfitting requires *both* losses to stay high; more epochs here will only widen the gap and push validation loss higher.
-    - **Overfitting from epoch 1 on, since the validation loss is above the training loss from the start:** validation loss is almost always slightly higher than training loss because parameters are tuned directly on the training set. Overfitting begins when validation loss *turns upward*, not merely because a small gap exists.
-    - **All is well; keep epoch 8, which has the lowest loss:** epoch 8 has the lowest *training* loss ($0.11$), yet its validation loss ($0.88$) is worse than epoch 2's ($0.80$)—and in use only loss on unseen data counts.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the lowest validation loss'
+        result: '$0.62$ at epoch $4$'
+        reasoning: |-
+          Validation examples are held out of training, so this row helps us choose parameters that work on fresh examples. The first four epochs improve both rows.
+      - action: 'Compare epochs 4 and 5'
+        result: 'Training improves, validation worsens'
+        reasoning: |-
+          Training loss falls from $0.38$ to $0.29$ while validation loss rises from $0.62$ to $0.65$. This is the first sign that fitting the training examples better is starting to hurt performance elsewhere.
+      - action: 'Check whether the split persists'
+        result: 'Overfitting from epoch $5$ onward'
+        reasoning: |-
+          A single increase might be noise. Here validation loss keeps rising to $0.88$ while training loss keeps falling to $0.11$. That sustained divergence is the warning sign.
+      - action: 'Keep the best checkpoint'
+        result: 'Restore the weights from epoch $4$'
+        reasoning: |-
+          A checkpoint is a saved copy of the parameters. Early stopping lets us keep the one with the best validation result even if we trained longer to confirm the trend.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Underfitting, since the training loss is still falling; train for more epochs** — Falling training loss alone tells us only that the model is fitting those examples better. The validation row shows whether the gains transfer.
+          - **Overfitting from epoch 1 on, since the validation loss is above the training loss from the start** — A gap is common because the model trains directly on one set. During the first four epochs it still improves steadily on the other set too.
+          - **All is well; keep epoch 8, which has the lowest loss** — Epoch 8 has the lowest training loss. Its validation loss of $0.88$ is already worse than the $0.80$ at epoch 2.

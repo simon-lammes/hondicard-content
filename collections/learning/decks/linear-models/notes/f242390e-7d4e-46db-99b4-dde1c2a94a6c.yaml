@@ -12,29 +12,28 @@ content:
       isCorrect: false
     - text: No change, since the model itself is the same
       isCorrect: false
-  explanation: |-
-    **In plain words:** temperature $T$ is a positive number you divide every raw word score (logit) by right before softmax turns those scores into probabilities. Turning $T$ down stretches the gaps between scores, pushing probability mass onto the top word so sampling picks it far more often.
-
-    **Step by step** (why lowering $T$ from $1$ to $0.5$ makes outputs more predictable):
-
-    1. **Divide every score by $T$.** At $T = 1$, scores stay unchanged. At $T = 0.5$, dividing by $0.5$ is the same as multiplying every score by $2$, which doubles every gap between competing words.
-    2. **Amplify those wider gaps through softmax.** Because softmax exponentiates each scaled score, a gap of $d$ points gives the higher-scoring word $e^d$ times as much probability as the lower one. Doubling a gap from $1$ to $2$ jumps that advantage from $e^1 \approx 2.72$ times to $e^2 \approx 7.39$ times.
-    3. **Draw from a sharper distribution.** Since all probabilities must still sum to $1$, widening the leader's advantage drives the favourite closer to $1$ and squeezes long shots toward $0$. Random sampling therefore sticks much more closely to the model's top choices.
-
-    **Putting it together** (three candidate words with scores $2$, $1$, and $0$, rounded to three decimals):
-
-    | Word | Score | $T = 1$ | $T = 0.5$ |
-    | --- | --- | --- | --- |
-    | favourite | $2$ | $0.665$ | $0.867$ |
-    | second | $1$ | $0.245$ | $0.117$ |
-    | long shot | $0$ | $0.090$ | $0.016$ |
-
-    The name comes from physics, where cooling a physical system makes it settle into its single most likely state, whereas heating it spreads energy across many states.
-
-    **Why the others are tempting:**
-
-    - **More creative and varied:** that is what *raising* the temperature above $1$ does—dividing by a larger $T$ shrinks the gaps between scores, flattening the distribution so unlikely words get picked more often.
-    - **Shorter:** temperature does not directly control output length; it reshapes next-word probabilities at every step (including the probability of an end-of-answer token, which can go either way).
-    - **No change, since the model itself is the same:** the model's weights and raw scores really are unchanged, but temperature acts *after* the model, changing how those scores become probabilities.
-
-    **Where you'll meet it again:** *Inference and sampling* pairs temperature with other filters (such as top-$k$ and top-$p$) that trim unlikely words before drawing the next token.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Rescale the raw scores'
+        result: '$z/0.5=2z$'
+        reasoning: |-
+          For each candidate word, the chatbot divides its raw score $z$ by the temperature before computing probabilities. At temperature one the scores stayed as they were.
+      - action: 'Compare a pair of words'
+        result: 'A one-point lead becomes two points'
+        reasoning: |-
+          Both scores double, so their difference doubles too. The ranking stays the same.
+      - action: 'Compare the probabilities'
+        result: '$e^1\approx2.72$ becomes $e^2\approx7.39$'
+        reasoning: |-
+          Softmax exponentiates the scores and divides each weight by the same total. In the ratio of two probabilities that total cancels, leaving the exponential of the score gap.
+      - action: 'Sample the next word'
+        result: 'A stronger preference for the favourites'
+        reasoning: |-
+          Larger advantages over lower-scoring words make the distribution more concentrated. Repeated sampling tends to give more predictable text, though different answers are still possible.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **More creative and varied** — Raising the temperature spreads probability more evenly and gives unlikely words more chances.
+          - **Shorter** — Temperature has no fixed effect on length. It can raise or lower the probability of ending the answer.
+          - **No change, since the model itself is the same** — The weights stay fixed, but temperature changes how the chatbot samples from the model's scores.

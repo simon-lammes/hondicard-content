@@ -5,26 +5,22 @@ content:
     With dropout rate $p = 0.2$, each activation is set to 0 with probability 0.2 during training.
     By what factor are the surviving activations multiplied?
   back: '$1.25$'
-  explanation: |-
-    **In plain words:** zeroing out $20\%$ of a layer's activations during training shrinks the total signal flowing into the next layer—yet at test time dropout turns off and $100\%$ of activations pass through. Scaling the surviving activations up by $\dfrac{1}{1 - p}$ during training keeps the *expected* (average) signal identical between training and test time.
-
-    **Starting point:**
-
-    - **Test-time baseline:** when dropout is switched off at test time, an activation $a$ passes through unchanged, so the next layer expects its average value to be $a$.
-    - **Expected value:** $\mathbb{E}[X]$ is the probability-weighted average of the possible outcomes (each outcome times its probability, summed up).
-
-    **Step by step:**
-
-    1. **List the two training-time outcomes for an activation $a$.** With probability $p$, dropout zeroes it to $0$. With the remaining probability $1 - p$, it survives and gets multiplied by an unknown scaling factor $s$, becoming $s \cdot a$.
-    2. **Compute the expected value during training.** Weight each outcome by its probability and add:\
-       $\mathbb{E}[a_{\text{drop}}] = p \cdot 0 + (1 - p)\cdot(s \cdot a) = (1 - p)\,s\,a$
-    3. **Match the training expectation to the test-time value $a$.** Setting $(1 - p)\,s\,a = a$ and dividing both sides by $(1 - p)a$ (for $a \neq 0$) yields the general scaling factor:\
-       $s = \dfrac{1}{1 - p}$
-    4. **Plug in $p = 0.2$.** With $20\%$ dropped, the survival fraction is $1 - 0.2 = 0.8$:\
-       $s = \dfrac{1}{1 - 0.2} = \dfrac{1}{0.8} = 1.25$
-
-    **Putting it together:** take five activations $(1, 1, 1, 1, 1)$ (sum $5$ at test time) and suppose one of them ($20\%$) is dropped during training. Unscaled, $(1, 1, 0, 1, 1)$ sums to only $4$. Multiplying each survivor by $1.25$ gives $(1.25, 1.25, 0, 1.25, 1.25)$, whose sum is $4 \cdot 1.25 = 5$—matching test time.
-
-    **Why it exists:** doing the rescaling at training time (called *inverted dropout*) ensures every downstream layer sees inputs of the same average magnitude during training and testing, while keeping test-time inference clean with zero extra multiplication.
-
-    **Watch out:** this is why `model.train()` and `model.eval()` matter in PyTorch. `nn.Dropout` randomly drops and scales by $\frac{1}{1 - p}$ *only* in training mode; in evaluation mode it passes every value through untouched.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the chance of surviving'
+        result: '$1-p=1-0.2=0.8$'
+        reasoning: |-
+          The dropout rate $p$ is the probability of replacing a value by zero. A surviving value occurs with the remaining probability.
+      - action: 'Write the average training output'
+        result: '$0.2\cdot0+0.8\cdot ka=0.8ka$'
+        reasoning: |-
+          Let $a$ be the incoming activation and $k$ the multiplier applied when it survives. The expected output is the sum of the two outcomes weighted by their probabilities.
+      - action: 'Match the evaluation value'
+        result: '$0.8k=1$'
+        reasoning: |-
+          With dropout disabled the activation is $a$. To keep the same average for any $a$ during training, the coefficient of $a$ in $0.8ka$ must be one.
+      - action: 'Solve for the multiplier'
+        result: '$k=1/0.8=1.25$'
+        reasoning: |-
+          Dividing by the survival probability compensates for the values set to zero. This convention is called inverted dropout.

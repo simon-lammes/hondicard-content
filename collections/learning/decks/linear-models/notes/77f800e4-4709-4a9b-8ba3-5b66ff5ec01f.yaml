@@ -5,27 +5,18 @@ content:
     After *I like*, a model scores three possible next words: *tea* $2$, *cake* $1$, *rain* $0$.
     What probability does softmax give *tea*?
   back: '$\approx 0.67$'
-  explanation: |-
-    **In plain words:** raw scores can be zero or negative, so we cannot divide them by their sum directly. Softmax converts them into valid probabilities in two moves: exponentiate every score with $e^z$ so all values become positive while keeping their order, then divide each value by the sum of all of them so the shares total $1$.
-
-    **Starting point:** softmax assigns class $i$ the share $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, where $e \approx 2.718$, $e^0 = 1$, and $e^x > 0$ for every real $x$.
-
-    **Step by step** (keeping three decimals during intermediate arithmetic):
-
-    1. **Exponentiate every word's score with $e^z$.** Raising $e$ to each score makes every value strictly positive and preserves which word is ahead:\
-       *tea*: $e^2 \approx 7.389$, *cake*: $e^1 \approx 2.718$, *rain*: $e^0 = 1.000$
-    2. **Add the exponentiated scores to find the normalising total.** Summing across all three words gives the shared denominator:\
-       $7.389 + 2.718 + 1.000 = 11.107$
-    3. **Divide *tea*'s value by the total to get its probability share.**\
-       $p_{\text{tea}} = \dfrac{7.389}{11.107} \approx 0.665 \approx 0.67$
-
-    **Putting it together** (all three words, rounded to three decimals):
-
-    | Word | Score $z$ | $e^z$ | Probability (share of total) |
-    | --- | --- | --- | --- |
-    | *tea* | $2$ | $7.389$ | $7.389 \div 11.107 = 0.665$ |
-    | *cake* | $1$ | $2.718$ | $2.718 \div 11.107 = 0.245$ |
-    | *rain* | $0$ | $1.000$ | $1.000 \div 11.107 = 0.090$ |
-    | total | | $11.107$ | $1.000$ |
-
-    **Watch out:** softmax probabilities follow score *differences*, not score ratios. Every $+1$ in score multiplies a word's share by $e \approx 2.72$—so even though *tea*'s score ($2$) is twice *cake*'s ($1$), its probability is $2.72$ times as large, not twice as large. And a score of $0$ is not a veto: $e^0 = 1$, so *rain* still gets $0.090$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Convert scores to positive weights'
+        result: '$(e^2,e,1)$'
+        reasoning: |-
+          Softmax raises $e$ to each score in the order *tea*, *cake*, *rain*. A higher score gives a larger weight. Even *rain*, with score zero, gets weight $e^0=1$.
+      - action: 'Find the total'
+        result: '$S=e^2+e+1\approx11.107$'
+        reasoning: |-
+          Each word will get a share of the same total $S$. This makes the probabilities add up to one.
+      - action: 'Take the share for *tea*'
+        result: '$p_{\text{tea}}=\dfrac{e^2}{S}\approx0.67$'
+        reasoning: |-
+          *Tea* has score $2$, so its weight $e^2$ belongs on top. That accounts for about two thirds of the total, leaving the rest for the other two words.

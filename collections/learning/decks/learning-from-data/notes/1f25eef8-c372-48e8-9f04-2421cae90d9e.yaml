@@ -14,18 +14,28 @@ content:
       isCorrect: false
     - text: The held-out text must have leaked into the training data
       isCorrect: false
-  explanation: |-
-    **In plain words:** a batch's "training loss" is computed *before* the gradient step updates the parameters on that batch. When an LLM reads a massive corpus only once, each incoming batch is genuinely unseen text at the moment its loss is measured—so the logged training loss behaves just like a held-out validation loss.
-
-    **Step by step**, inside a single training step of a one-pass run:
-
-    1. **Draw the next batch of text.** Because the model makes one pass over the corpus, it has never seen these passages before.
-    2. **Compute and log the "training loss".** At this exact moment, the model's parameters have never been adjusted using this batch, so the score measures generalisation on unseen text—the exact same thing held-out loss measures.
-    3. **Compute gradients and update the parameters.** Only *after* the loss is recorded does gradient descent learn from the batch.
-    4. **Move on without repeating the batch.** Because the model rarely revisits text it has already updated on, it has little opportunity to memorise specific passages, keeping the logged training loss close to held-out loss throughout pretraining.
-
-    **Why the others are tempting:**
-
-    - **Models this large cannot overfit:** extra parameters give *more* room to memorise, not less. Researchers have shown that LLMs can memorise and reproduce passages that appear repeatedly in their training data.
-    - **Cross-entropy loss cannot overfit:** *any* loss function can be overfitted. Cross-entropy simply scores how much probability the model puts on the right next token; a memorising model assigns probability near $1$ to repeated training passages (tiny training loss) while staying uncertain on new text (higher held-out loss).
-    - **The held-out text must have leaked into the training data:** data contamination would indeed narrow a train–validation gap, but single-pass training explains the close curves naturally with no leak needed.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Draw the next batch'
+        result: 'Most passages are new to the model'
+        reasoning: |-
+          In a single pass, the model has learned from earlier batches. It usually hasn't had an update on the text it is about to score.
+      - action: 'Measure the training loss'
+        result: 'The score uses the current weights'
+        reasoning: |-
+          The model tries to predict each next token. You can measure how well it does before giving it the chance to learn from those predictions.
+      - action: 'Update the weights'
+        result: 'The batch now influences the model'
+        reasoning: |-
+          The optimiser uses gradients from that loss to change the weights. This can improve future predictions, but it cannot change the score already recorded.
+      - action: 'Compare with held-out text'
+        result: 'Both scores mostly measure performance on fresh text'
+        reasoning: |-
+          The next training batch is usually new again. When the held-out text comes from a similar source, the two curves can stay close even as both improve.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Models this large cannot overfit** — Large models can memorise repeated passages. How often the model encounters the same examples matters here.
+          - **Cross-entropy loss cannot overfit** — Cross-entropy rewards assigning high probability to the actual next token. Memorising repeated text can do exactly that.
+          - **The held-out text must have leaked into the training data** — Leakage might narrow the gap. The timing of the measurement already explains the pattern without assuming any overlap.

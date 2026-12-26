@@ -6,35 +6,26 @@ content:
     1,000 steps, then lowers it along a cosine curve to 0 at step 10,000. What is the learning rate
     at step 500, and at step 5,500?
   back: '$0.0005$ at both'
-  explanation: |-
-    **In plain words:** the schedule has two halves with matching midpoints. The warm-up climbs a straight ramp from $0$ to the peak $\eta_{\max} = 0.001$ ("eta max"), and the cosine decay glides symmetrically back down from $\eta_{\max}$ to $0$. Step $500$ is halfway up the ramp; step $5{,}500$ is halfway through the decay.
-
-    **Starting point:**
-
-    - **Linear warm-up:** over $T_{\text{warm}}$ steps, a straight ramp from $0$ to $\eta_{\max}$ sets $\eta(t) = \eta_{\max} \cdot \dfrac{t}{T_{\text{warm}}}$.
-    - **Cosine values on $[0, \pi]$:** $\cos 0 = 1$, $\cos(\pi / 2) = 0$, and $\cos \pi = -1$.
-    - **Turning $\cos(\pi s)$ into a decay multiplier from $1$ to $0$:** let $s \in [0, 1]$ be the fraction of the decay phase completed. As $s$ runs from $0$ to $1$, $\cos(\pi s)$ drops from $1$ to $-1$; adding $1$ shifts the range to $[2, 0]$, and multiplying by $\frac{1}{2}$ rescales it to $[1, 0]$, giving $\eta(t) = \eta_{\max} \cdot \dfrac{1}{2}\big(1 + \cos(\pi s)\big)$.
-
-    **Step by step:**
-
-    1. **Compute the learning rate at step $500$ (warm-up phase).** Step $500$ is halfway through the $1{,}000$-step linear ramp:\
-       $\eta(500) = 0.001 \cdot \dfrac{500}{1{,}000} = 0.0005$
-    2. **Find the decay progress $s$ at step $5{,}500$.** Decay starts at step $1{,}000$ and ends at step $10{,}000$, a total span of $10{,}000 - 1{,}000 = 9{,}000$ steps. At step $5{,}500$, $4{,}500$ of those decay steps have elapsed:\
-       $s = \dfrac{5{,}500 - 1{,}000}{10{,}000 - 1{,}000} = \dfrac{4{,}500}{9{,}000} = 0.5$
-    3. **Evaluate the cosine decay formula at $s = 0.5$.** Substitute $s = 0.5$ and use $\cos(0.5\pi) = \cos(\pi/2) = 0$:\
-       $\eta(5{,}500) = 0.001 \cdot \dfrac{1}{2}\big(1 + \cos(0.5\pi)\big) = 0.001 \cdot \dfrac{1}{2}(1 + 0) = 0.0005$
-
-    Notice that the cosine curve is symmetric around its midpoint ($s = 0.5$): it leaves the peak slowly, falls fastest in the middle, and tapers gently near $0$, crossing exactly $\frac{1}{2}\eta_{\max}$ at the halfway mark.
-
-    **Putting it together** (non-exact value rounded to two significant digits):
-
-    | Step | Phase | Decay fraction $s$ | Learning rate |
-    | --- | --- | --- | --- |
-    | $0$ | warm-up start | — | $0$ |
-    | $500$ | warm-up midpoint ($\frac{500}{1{,}000}$) | — | $0.0005$ |
-    | $1{,}000$ | peak / decay start | $0$ | $0.001$ |
-    | $3{,}250$ | decay quarter-point | $0.25$ | $0.00085$ |
-    | $5{,}500$ | decay midpoint | $0.5$ | $0.0005$ |
-    | $10{,}000$ | decay end | $1$ | $0$ |
-
-    **Why it exists:** warm-up protects the unstable early steps while random weights and optimizer statistics settle, and cosine decay lets the final steps shrink smoothly so the parameters settle into a low-loss basin. Many LLM runs decay to a small floor—often about $10\%$ of $\eta_{\max}$—rather than all the way to $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Locate step 500 in the warm-up'
+        result: '$\dfrac{500}{1\,000}=0.5$'
+        reasoning: |-
+          The warm-up starts at zero and lasts 1,000 steps. Step 500 is halfway through this linear increase.
+      - action: 'Take half the peak rate'
+        result: '$0.5\cdot0.001=0.0005$'
+        reasoning: |-
+          A straight line from zero to the peak reaches half its final height halfway through the interval.
+      - action: 'Measure progress through the decay'
+        result: '$s=\dfrac{5\,500-1\,000}{10\,000-1\,000}=0.5$'
+        reasoning: |-
+          The decay starts at step 1,000. Subtract that starting step from both the current and final step to get the fraction $s$ of the decay interval completed.
+      - action: 'Evaluate the cosine at halfway'
+        result: '$\cos(\pi s)=\cos(\pi/2)=0$'
+        reasoning: |-
+          A cosine decay uses half a wave. Its angle runs from zero to $\pi$ radians and the cosine moves from $1$ to $-1$, crossing zero at the midpoint.
+      - action: 'Convert to the learning rate'
+        result: '$0.001\cdot\dfrac{1+0}{2}=0.0005$'
+        reasoning: |-
+          Adding one and dividing by two maps the cosine from its range of $-1$ to $1$ into a fraction of the peak rate. Halfway through decay we again get half the peak.

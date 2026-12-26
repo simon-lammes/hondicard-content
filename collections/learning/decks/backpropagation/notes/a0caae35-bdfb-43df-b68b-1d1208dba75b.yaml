@@ -13,24 +13,32 @@ content:
       isCorrect: false
     - text: Both are large, because the loss is large
       isCorrect: false
-  explanation: |-
-    **In plain words:** changing $b_1$ to $-2$ pushes the hidden pre-activation $z$ below zero, switching the ReLU off so $h = 0$. Once the neuron is off, a tiny nudge to $w_1$ leaves $z$ negative (so $h$ stays $0$), and a tiny nudge to $w_2$ multiplies $h = 0$—neither moves the loss, so both gradients are $0$ even though the loss is $4$.
-
-    **Step by step:**
-
-    1. **Run the forward pass to find $z$, $h$, and $\hat{y}$.** Substituting $x = 2$, $y = 2$, $w_1 = 0.5$, $b_1 = -2$, and $w_2 = 2$ shows that ReLU zeroes out the hidden neuron:\
-       $z = 0.5 \cdot 2 + (-2) = -1, \quad h = \mathrm{ReLU}(-1) = 0, \quad \hat{y} = 2 \cdot 0 = 0, \quad L = (0 - 2)^2 = 4$
-    2. **Start backprop at the loss.** By the power rule on $L = (\hat{y} - y)^2$ at $\hat{y} = 0, y = 2$, the upstream gradient is large and non-zero:\
-       $\dfrac{\partial L}{\partial \hat{y}} = 2(0 - 2) = -4$
-    3. **Backprop through the multiply node $\hat{y} = w_2 h$.** A multiply node scales the upstream gradient by the *other* input. Because $h = 0$, $w_2$'s gradient becomes $0$ right here, while $h$ still receives a non-zero upstream gradient:\
-       $\dfrac{\partial L}{\partial w_2} = (-4) \cdot h = (-4) \cdot 0 = 0 \quad \text{and} \quad \dfrac{\partial L}{\partial h} = (-4) \cdot w_2 = (-4) \cdot 2 = -8$
-    4. **Pass backwards through ReLU at $z = -1$.** Because $z = -1 < 0$, ReLU's local slope is $0$, blocking the $-8$ gradient before it reaches $z$ or $w_1$:\
-       $\dfrac{\partial L}{\partial z} = (-8) \cdot 0 = 0 \quad \text{and} \quad \dfrac{\partial L}{\partial w_1} = 0 \cdot x = 0$
-
-    **Why the others are tempting:**
-
-    - **$\frac{\partial L}{\partial w_1} = 0$ and $\frac{\partial L}{\partial w_2} = -4$:** mistakes the upstream gradient $\frac{\partial L}{\partial \hat{y}} = -4$ for $w_2$'s gradient, forgetting to multiply by the local derivative $\frac{\partial \hat{y}}{\partial w_2} = h = 0$.
-    - **$\frac{\partial L}{\partial w_1} = -16$ and $\frac{\partial L}{\partial w_2} = 0$:** passes $\frac{\partial L}{\partial h} = -8$ straight through ReLU as if its slope were $1$ (giving $-8 \cdot x = -16$). For a negative input $z = -1$, ReLU's slope is $0$.
-    - **Both are large, because the loss is large:** confuses the *size of the error* with the *sensitivity* of the error to small weight changes. Here the loss is large ($4$), yet the loss surface is completely flat around these weights.
-
-    **Why it matters:** gradient descent is stuck on this example—zero gradient means zero update. If a neuron ends up with $z \le 0$ for *every* training example, it never wakes up again: a *dead ReLU*. Moderate learning rates, careful initialisation, and activations such as leaky ReLU or GELU help prevent neurons from dying.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check the hidden input'
+        result: '$z=0.5\cdot2-2=-1$'
+        reasoning: |-
+          The bias now outweighs the positive contribution from the first weight. This puts the neuron on the flat side of ReLU.
+      - action: 'Compute the hidden value and prediction'
+        result: '$h=0,\quad\hat y=2\cdot0=0$'
+        reasoning: |-
+          ReLU replaces the negative input with zero. Multiplying that hidden value by the second weight still gives zero.
+      - action: 'Differentiate the loss'
+        result: '$\dfrac{\partial L}{\partial\hat y}=2(0-2)=-4$'
+        reasoning: |-
+          The squared loss has slope twice the prediction error. This gradient at the prediction still has to pass through the network to reach each weight.
+      - action: 'Trace the second weight'
+        result: '$\dfrac{\partial L}{\partial w_2}=-4\cdot0=0$'
+        reasoning: |-
+          The derivative of $w_2h$ with respect to $w_2$ is the hidden value $h$. Changing this weight has no effect while its input is zero.
+      - action: 'Trace the first weight'
+        result: '$\dfrac{\partial L}{\partial w_1}=-4\cdot2\cdot0\cdot2=0$'
+        reasoning: |-
+          The path back crosses $w_2=2$, the ReLU slope at $z=-1$, and the input $x=2$. The middle factor is zero, so the first weight receives no gradient either.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **$\frac{\partial L}{\partial w_1} = 0$ and $\frac{\partial L}{\partial w_2} = -4$** — The $-4$ is the gradient at the prediction. The second weight's gradient also includes the hidden value, which is zero.
+          - **$\frac{\partial L}{\partial w_1} = -16$ and $\frac{\partial L}{\partial w_2} = 0$** — This treats the ReLU as active and uses slope one. Its input is negative, so its slope is zero.
+          - **Both are large, because the loss is large** — A large loss tells us the prediction is poor. The derivatives tell us whether either weight can change that prediction locally.

@@ -2,37 +2,26 @@ id: 9ca5facc-a4ae-4702-873c-84789e7f0535
 type: cloze
 content:
   text: 'The sigmoid squashes any number $z$ into the range from 0 to 1: $\sigma(z) =$ {{c1::$\dfrac{1}{1 + e^{-z} }$}}.'
-  explanation: |-
-    **In plain words:** putting $e^{-z}$ in the denominator turns any real score $z$ into a smooth probability between $0$ and $1$: the exponential handles the entire number line from $-\infty$ to $+\infty$, while the "$1 +$" keeps the output strictly below $1$ and anchors $z = 0$ at $0.5$.
-
-    **Starting point:**
-
-    - **$\sigma(z)$** is read "sigma of $z$".
-    - **$e^{-z} = \dfrac{1}{e^z}$** (with $e \approx 2.718$) is strictly positive for every real $z$, equals $1$ at $z = 0$, shrinks toward $0$ when $z$ is large and positive, and grows huge when $z$ is large and negative.
-
-    **Step by step** (why $\dfrac{1}{1 + e^{-z}}$ behaves as a smooth probability converter):
-
-    1. **Guarantee the output stays strictly between $0$ and $1$.** Because $e^{-z} > 0$ for every real $z$, the denominator $1 + e^{-z}$ is always strictly greater than $1$. Dividing $1$ by a number larger than $1$ always gives a positive value strictly below $1$.
-    2. **Check the centre ($z = 0$).** Since $e^0 = 1$, a neutral score splits the denominator into $1 + 1 = 2$:\
-       $\sigma(0) = \dfrac{1}{1 + e^0} = \dfrac{1}{2} = 0.5$
-    3. **Check both extremes.** When $z$ is large and positive, $e^{-z} = \frac{1}{e^z}$ shrinks toward $0$, so the fraction approaches $\frac{1}{1 + 0} = 1$. When $z$ is large and negative, $-z$ is large and positive, so $e^{-z}$ blows up and $\frac{1}{\text{huge}}$ approaches $0$.
-    4. **Derive the symmetry $\sigma(-z) = 1 - \sigma(z)$.** Subtracting from $1$ and multiplying numerator and denominator by $e^z$ (valid because $e^z > 0$, never zero) gives:\
-       $1 - \sigma(z) = 1 - \dfrac{1}{1 + e^{-z}} = \dfrac{e^{-z}}{1 + e^{-z}} = \dfrac{1}{e^z + 1} = \sigma(-z)$
-
-    **Reading the formula:**
-
-    - **$z$:** the raw score (logit), any real number.
-    - **$e^{-z}$:** the positive term that slides from $+\infty$ (very negative $z$) through $1$ ($z = 0$) down toward $0$ (very positive $z$).
-    - **$\sigma(z)$:** the resulting probability of "yes"; by symmetry, the probability of "no" is simply $1 - \sigma(z) = \sigma(-z)$.
-
-    **Putting it together** (values rounded to three decimals):
-
-    | $z$ | $e^{-z}$ | $1 + e^{-z}$ | $\sigma(z)$ |
-    | --- | --- | --- | --- |
-    | $-2$ | $7.389$ | $8.389$ | $0.119$ |
-    | $0$ | $1.000$ | $2.000$ | $0.500$ |
-    | $2$ | $0.135$ | $1.135$ | $0.881$ |
-
-    Notice the symmetry check: $\sigma(-2) + \sigma(2) = 0.119 + 0.881 = 1.000$.
-
-    **Why it exists:** a binary classifier computes one unbounded score; the sigmoid maps it into a probability smoothly enough that gradient descent always has a well-behaved derivative to follow.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Give the two classes scores'
+        result: '$(z,0)$'
+        reasoning: |-
+          One way to recover the sigmoid is to compare a positive class with a reference class. Give the positive class score $z$ and the reference score zero, so their difference is $z$.
+      - action: 'Convert scores into weights'
+        result: '$(e^z,1)$'
+        reasoning: |-
+          Raise $e$ to each score. Both weights are positive for any real $z$, and the reference always gets weight $e^0=1$.
+      - action: 'Take the positive class''s share'
+        result: '$\dfrac{e^z}{e^z+1}$'
+        reasoning: |-
+          Divide its weight by the sum of both weights. This share is strictly between zero and one. At $z=0$, the weights are equal and the share is one half.
+      - action: 'Divide top and bottom by $e^z$'
+        result: '$\sigma(z)=\dfrac{1}{1+e^{-z}}$'
+        reasoning: |-
+          The common factor is positive, so dividing leaves the value unchanged. The reciprocal $1/e^z$ becomes $e^{-z}$. As $z$ grows, that term shrinks and the sigmoid approaches one.
+    supplementary:
+      - title: 'Why the curve is symmetric'
+        content: |-
+          The other class's share is $1/(1+e^z)$, exactly $\sigma(-z)$. The two shares add up to one, so $\sigma(-z)=1-\sigma(z)$. A large negative input brings the output close to zero.

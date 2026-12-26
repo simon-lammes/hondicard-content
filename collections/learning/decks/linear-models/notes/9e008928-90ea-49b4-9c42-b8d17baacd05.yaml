@@ -5,35 +5,26 @@ content:
     For one example, the loss $L = (wx + b - y)^2$ has the derivatives
 
     $\dfrac{\partial L}{\partial w} =$ {{c1::$2(wx + b - y)\,x$}} and $\dfrac{\partial L}{\partial b} =$ {{c2::$2(wx + b - y)$}}.
-  explanation: |-
-    **In plain words:** the loss $L = (wx + b - y)^2$ wraps a linear error inside a square, so the chain rule differentiates the outer square first (giving twice the error) and then multiplies by how fast the inner error changes with each parameter. That inner rate is $x$ for $w$, and $1$ for $b$.
-
-    **Starting point:**
-
-    - **Partial derivatives**—such as $\dfrac{\partial L}{\partial w}$ ("partial $L$ by partial $w$")—measure how $L$ changes with one parameter while every other variable is held fixed like a constant.
-    - **The chain rule** differentiates a function inside a function by multiplying the outer derivative by the inner derivative: if $L = f(u)$, then $\dfrac{\partial L}{\partial \theta} = f'(u) \cdot \dfrac{\partial u}{\partial \theta}$.
-
-    **Step by step** (deriving both gaps):
-
-    1. **Split $L$ into an outer square and an inner error.** Define $u = wx + b - y$ (prediction minus true value), so the loss is simply:\
-       $L = u^2$
-    2. **Differentiate the outer square with respect to $u$.** By the power rule ($\frac{d}{du}u^2 = 2u$):\
-       $\dfrac{dL}{du} = 2u = 2(wx + b - y)$
-    3. **Multiply by $\dfrac{\partial u}{\partial w}$ to get the first gap ($\dfrac{\partial L}{\partial w}$).** Holding $x$, $b$, and $y$ constant, $b$ and $-y$ have derivative $0$, while $wx$ changes at rate $x$ per unit of $w$ ($\frac{\partial u}{\partial w} = x$):\
-       $\dfrac{\partial L}{\partial w} = \dfrac{dL}{du} \cdot \dfrac{\partial u}{\partial w} = 2(wx + b - y)\,x$
-    4. **Multiply by $\dfrac{\partial u}{\partial b}$ to get the second gap ($\dfrac{\partial L}{\partial b}$).** Holding $w$, $x$, and $y$ constant, $wx$ and $-y$ have derivative $0$, while $b$ changes at rate $1$ per unit of $b$ ($\frac{\partial u}{\partial b} = 1$):\
-       $\dfrac{\partial L}{\partial b} = \dfrac{dL}{du} \cdot \dfrac{\partial u}{\partial b} = 2(wx + b - y) \cdot 1 = 2(wx + b - y)$
-
-    **Why $w$'s derivative has an extra factor of $x$:** nudging $w$ moves the prediction $wx + b$ by $x$ times as much, so a weight whose input $x$ was large had a larger hand in the error and receives a proportionally larger update. Nudging $b$ shifts the prediction directly by $1$, regardless of $x$.
-
-    **Putting it together** (one gradient-descent step on $x = 2$, $y = 7$, starting from $w = 1$, $b = 1$, with learning rate $\eta = 0.05$, read "eta"):
-
-    1. **Compute the current prediction, error, and loss.**\
-       $\hat{y} = 1 \cdot 2 + 1 = 3,\quad \text{error} = 3 - 7 = -4,\quad L = (-4)^2 = 16$
-    2. **Evaluate both partial derivatives.**\
-       $\dfrac{\partial L}{\partial w} = 2 \cdot (-4) \cdot 2 = -16,\quad \dfrac{\partial L}{\partial b} = 2 \cdot (-4) = -8$
-    3. **Step downhill (subtract $\eta$ times each derivative).**\
-       $w \leftarrow 1 - 0.05 \cdot (-16) = 1.8,\quad b \leftarrow 1 - 0.05 \cdot (-8) = 1.4$
-    4. **Check the new loss.** The prediction moves to $1.8 \cdot 2 + 1.4 = 5$, cutting the loss from $16$ down to $(5 - 7)^2 = 4$.
-
-    **Where you'll meet it again:** "error signal times input" is the exact pattern backpropagation repeats across every weight matrix in a neural network.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Name the prediction error'
+        result: '$u=wx+b-y$'
+        reasoning: |-
+          The model predicts $wx+b$ from input $x$, weight $w$ and bias $b$. Subtract the target $y$ to get the signed error $u$. Both parameters affect the loss through this error.
+      - action: 'Differentiate the square'
+        result: '$\dfrac{dL}{du}=2u$'
+        reasoning: |-
+          For $L=u^2$, the slope is twice the error. This factor is common to both derivatives.
+      - action: 'Trace the weight''s effect'
+        result: '$\dfrac{\partial L}{\partial w}=2(wx+b-y)x$'
+        reasoning: |-
+          The slope of $u$ with respect to $w$ is $x$, since the other terms stay fixed. Multiply it by $2u$ using the chain rule, then put the error expression back in.
+      - action: 'Trace the bias''s effect'
+        result: '$\dfrac{\partial L}{\partial b}=2(wx+b-y)$'
+        reasoning: |-
+          The bias enters the error directly, so the slope of $u$ with respect to $b$ is $1$. Multiplying $2u$ by one leaves just twice the error.
+    supplementary:
+      - title: 'What if the input is zero?'
+        content: |-
+          For $x=0$, changing $w$ has no effect on this example's prediction. Its weight gradient vanishes even if the prediction is wrong. The bias can still change the prediction.

@@ -21,25 +21,28 @@ content:
       isCorrect: false
     - text: After `optimizer.step()`
       isCorrect: false
-  explanation: |-
-    **In plain words:** `clip_grad_norm_` inspects and rescales the gradients stored in every parameter's `.grad` attribute in place (the trailing `_` is PyTorch's convention for an in-place operation). It can only do its job during the one window when the current batch's gradients exist and have not yet been applied to the weights.
-
-    **Starting point:**
-
-    - In PyTorch, each learnable parameter `p` carries a `.grad` tensor holding the partial derivative of the loss with respect to `p`.
-    - `clip_grad_norm_` combines all parameters' `.grad` tensors into one global gradient vector $\mathbf{g}$ of length $\lVert \mathbf{g} \rVert = \sqrt{\sum_p \lVert \text{p.grad} \rVert^2}$; if $\lVert \mathbf{g} \rVert > \text{max\_norm}$, it multiplies every `p.grad` by $\dfrac{\text{max\_norm}}{\lVert \mathbf{g} \rVert}$ so the global length becomes `max_norm` without changing direction.
-
-    **Step by step**, tracing what each line does to `.grad`:
-
-    1. **Clear old gradients with `optimizer.zero_grad()`.** Every parameter's `.grad` is emptied (set to `None` or $0$) so the previous batch's gradients do not carry over.
-    2. **Compute fresh gradients with `loss = loss_fn(model(x), y)` and `loss.backward()`.** The forward pass builds the computation graph, and `backward()` runs backpropagation to populate every `p.grad` with this batch's derivatives.
-    3. **Cap the gradients with `clip_grad_norm_(model.parameters(), max_norm=1.0)`.** Now—and only now—every `p.grad` holds the current batch's unclipped gradient, so rescaling them in place caps any exploding spike before the weights move.
-    4. **Update the weights with `optimizer.step()`.** The optimiser reads the already-clipped `.grad` tensors and updates every parameter safely.
-
-    **Why the others are tempting:**
-
-    - **Before `optimizer.zero_grad()`:** at the top of the loop, `.grad` still holds the *previous* iteration's already-used gradients (or nothing on step $1$), and `zero_grad()` immediately erases them on the very next line—so clipping here does nothing.
-    - **Between `optimizer.zero_grad()` and `loss.backward()`:** `zero_grad()` has just wiped `.grad`, and `backward()` has not run yet, so there are no gradients to measure or clip.
-    - **After `optimizer.step()`:** `step()` has already updated the parameters using the raw, unclipped gradients, so an exploding spike has already damaged the weights before clipping runs.
-
-    **Why it matters:** `clip_grad_norm_` also returns the total gradient norm measured *before* clipping. Logging that number is a standard diagnostic in deep learning and LLM training: a sudden climb in the pre-clipping gradient norm often warns of instability right before the loss spikes.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Clear the old gradients'
+        result: '`optimizer.zero_grad()`'
+        reasoning: |-
+          The parameter gradient fields may still contain contributions from the previous batch. Clear them before collecting a new batch's gradients.
+      - action: 'Compute the current gradients'
+        result: '`loss.backward()`'
+        reasoning: |-
+          First compute the loss from the model's predictions for this batch. The backward pass then fills the parameter gradient fields. Only now are the gradients you want to clip available.
+      - action: 'Cap the total gradient length'
+        result: '`clip_grad_norm_` with a cap of $1$'
+        reasoning: |-
+          The function in the question treats the gradients as one long vector. If its length exceeds one, the function scales the gradients down together in place. The optimiser will read the changed values.
+      - action: 'Use the clipped gradients'
+        result: '`optimizer.step()`'
+        reasoning: |-
+          The optimiser now updates the weights. Clipping has to happen before this call to affect the current update.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Before `optimizer.zero_grad()`** — Any gradients present still belong to an earlier batch. They are about to be cleared.
+          - **Between `optimizer.zero_grad()` and `loss.backward()`** — The previous gradients are gone, and the backward pass has yet to produce the new ones.
+          - **After `optimizer.step()`** — The optimiser has already read the gradients and updated the weights by this point.

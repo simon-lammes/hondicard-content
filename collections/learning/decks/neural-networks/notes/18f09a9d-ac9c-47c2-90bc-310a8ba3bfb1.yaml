@@ -5,33 +5,30 @@ content:
   front: |-
     You may only add up "hinges", shapes that are flat and then rise in a straight line, like $\mathrm{ReLU}(x - c)$, each scaled up, down or flipped. With enough hinges, which curves can you draw?
   back: 'Approximately any continuous curve, over a limited range'
-  explanation: |-
-    **In plain words:** combining three hinges with the right slopes creates a self-contained "tent" bump that is zero outside one narrow strip. Placing scaled tents side by side connects sample points along any continuous curve like a connect-the-dots drawing, and using narrower tents makes the fit as tight as you want.
-
-    **Starting point:**
-
-    - A **hinge** $\mathrm{ReLU}(x - c)$ ("relu of $x$ minus $c$") equals $0$ for $x \le c$ and rises as a straight line of slope $1$ for $x > c$. Multiplying it by a constant $a$ adds a slope change of $a$ starting at $x = c$, without affecting anything to the left of $c$.
-    - A **continuous** curve is one you can draw without lifting the pen (no sudden jumps).
-
-    **Step by step**, how hinges assemble any continuous curve:
-
-    1. **Start rising at $x = 0$.** Take $\mathrm{ReLU}(x)$: it stays at $0$ for $x \le 0$ and climbs with slope $+1$ once $x > 0$, reaching height $1$ at $x = 1$.
-    2. **Bend the slope downward at $x = 1$.** Add $-2\,\mathrm{ReLU}(x - 1)$: nothing changes before $x = 1$, and after $x = 1$ the combined slope shifts from $+1$ to $1 - 2 = -1$, so the curve drops back to $0$ at $x = 2$.
-    3. **Flatten back to zero at $x = 2$.** Add $+\mathrm{ReLU}(x - 2)$: after $x = 2$ the three slopes cancel to $1 - 2 + 1 = 0$, leaving a localised tent that is $0$ everywhere outside $(0, 2)$:\
-       $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$
-    4. **Tile a bounded range with scaled, shifted tents.** Shifting the three hinges places a narrow tent at any spot along the $x$-axis, and multiplying it by $h$ sets its peak to $h$. Adding narrow tents whose peaks match the target curve at evenly spaced points traces out straight segments joining those points—and making the tents narrower hugs any continuous curve over a bounded range within any tolerance you choose.
-
-    **Putting it together** (checking the tent $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$):
-
-    | $x$ | $\mathrm{ReLU}(x)$ | $-2\,\mathrm{ReLU}(x - 1)$ | $\mathrm{ReLU}(x - 2)$ | $t(x)$ |
-    | --- | --- | --- | --- | --- |
-    | $-1$ | $0$ | $0$ | $0$ | $0$ |
-    | $0.5$ | $0.5$ | $0$ | $0$ | $0.5$ |
-    | $1$ | $1$ | $0$ | $0$ | $1$ |
-    | $1.5$ | $1.5$ | $-1$ | $0$ | $0.5$ |
-    | $2$ | $2$ | $-2$ | $0$ | $0$ |
-    | $3$ | $3$ | $-4$ | $1$ | $0$ |
-
-    **Why it matters:** each hinge is one ReLU neuron, so a sum of scaled hinges is a neural network with a single hidden layer. This construction is the intuition behind the *universal approximation theorem* (covered in another note of this deck).
-
-    **Watch out:** the bounded range matters—an unbounded domain could take infinitely many tents—and "can draw" is not "will learn": nothing here promises training will find the right hinges, and a wiggly curve can need a great many of them.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start a ramp at zero'
+        result: '$\mathrm{ReLU}(x)$'
+        reasoning: |-
+          A hinge $\mathrm{ReLU}(x-c)$ stays at zero until $x=c$ and then rises with slope one. With $c=0$ it reaches height one at $x=1$.
+      - action: 'Bend the ramp down at one'
+        result: 'Add $-2\,\mathrm{ReLU}(x-1)$'
+        reasoning: |-
+          Nothing changes to the left of one. To its right the slope becomes $1-2=-1$, so the curve falls back to zero at $x=2$.
+      - action: 'Flatten the curve at two'
+        result: 'Add $\mathrm{ReLU}(x-2)$'
+        reasoning: |-
+          This last hinge brings the slope back to $1-2+1=0$. The three hinges together form a triangular tent, zero outside the interval from zero to two.
+      - action: 'Match points on the target curve'
+        result: 'One scaled tent per sample point'
+        reasoning: |-
+          Choose evenly spaced points. Centre a tent at each one and adjust its width so it reaches zero at the neighbouring points. Scale each peak to the target height there, flipping it for a negative height.
+      - action: 'Add the tents'
+        result: 'Straight segments joining the sample points'
+        reasoning: |-
+          Between two neighbours, one tent falls as the next rises. Their sum joins the two heights with a straight line. On a closed, bounded interval a continuous curve varies as little as you like over sufficiently short segments, so a fine enough grid gives any desired accuracy.
+    supplementary:
+      - title: 'How this becomes a network'
+        content: |-
+          Each hinge can be one ReLU neuron. The output layer adds their scaled values. This construction shows what one sufficiently wide hidden layer can represent. It gives no guarantee that training will find those weights.

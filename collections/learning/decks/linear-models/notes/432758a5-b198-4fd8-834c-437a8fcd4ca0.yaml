@@ -4,7 +4,7 @@ stage: mastery
 content:
   question: You multiply every logit by 2 before softmax. What happens to the probabilities?
   choices:
-    - text: The top probability grows and the others shrink, so the distribution gets sharper
+    - text: The distribution gets sharper unless all logits are equal
       isCorrect: true
     - text: Nothing, just as when you add a constant
       isCorrect: false
@@ -12,34 +12,27 @@ content:
       isCorrect: false
     - text: The distribution gets flatter
       isCorrect: false
-  explanation: |-
-    **In plain words:** softmax probabilities are driven by the *gaps* between logits. Adding a constant leaves every gap unchanged, whereas multiplying every logit by $2$ doubles every gap—squaring the winner's probability advantage over every rival and making the distribution sharper.
-
-    **Starting point:** in plain softmax, $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, and exponent rules give $\dfrac{e^a}{e^b} = e^{a - b}$ and $e^{2d} = (e^d)^2$.
-
-    **Step by step** (why doubling every logit sharpens the probabilities):
-
-    1. **Write the probability ratio between any two classes $i$ and $k$ before scaling.** The shared normalising denominator cancels out, leaving an exponential of their gap:\
-       $\dfrac{p_i}{p_k} = \dfrac{e^{z_i}}{e^{z_k}} = e^{z_i - z_k}$
-    2. **Multiply every logit by $2$ and recompute the ratio.** Doubling both logits doubles their gap, which *squares* the exponential ratio:\
-       $\dfrac{p'_i}{p'_k} = e^{2z_i - 2z_k} = \left(e^{z_i - z_k}\right)^2 = \left(\dfrac{p_i}{p_k}\right)^2$
-    3. **Trace what squaring ratios does to the distribution.** Whenever class $i$ is ahead of class $k$, its original ratio $\frac{p_i}{p_k}$ exceeds $1$, so squaring it makes its lead strictly larger. Because all probabilities must still add up to $1$, the top class captures a larger share and the lower-scoring classes shrink (the only exception is when every logit is tied, so every gap is $0$).
-    4. **Connect to temperature.** Multiplying every logit by $2$ is identical to dividing by temperature $T = 0.5$ ($\frac{z_i}{0.5} = 2z_i$), which is a low temperature that sharpens softmax.
-
-    **Putting it together** (logits $(2, 1, 0)$ doubled to $(4, 2, 0)$, rounded to three decimals):
-
-    | Class | Logits $(2, 1, 0)$ | Logits $(4, 2, 0)$ |
-    | --- | --- | --- |
-    | first | $0.665$ | $0.867$ |
-    | second | $0.245$ | $0.117$ |
-    | third | $0.090$ | $0.016$ |
-
-    The gap between the first two classes doubles from $1$ to $2$, so their probability ratio jumps from $e^1 \approx 2.72$ to $e^2 \approx 7.39$ (its square), lifting class 1 from $0.665$ to $0.867$.
-
-    **Why the others are tempting:**
-
-    - **Nothing, just as when you add a constant:** confuses scaling with shifting. Adding $c$ cancels out because $(z_i + c) - (z_k + c) = z_i - z_k$, whereas multiplying by $2$ changes every gap to $2(z_i - z_k)$.
-    - **Every probability doubles:** impossible because probabilities must always sum to $1$; doubling every entry would force the sum to $2$.
-    - **The distribution gets flatter:** that happens when you multiply every logit by a positive factor *smaller than $1$* (equivalent to temperature $T > 1$), which compresses the gaps instead of stretching them.
-
-    **Where you'll meet it again:** self-attention divides its dot-product scores by $\sqrt{d_k}$—scaling by a factor below $1$—specifically to keep its softmax from becoming too sharp.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare two classes'
+        result: '$\dfrac{p_i}{p_k}=e^{z_i-z_k}$'
+        reasoning: |-
+          Let $z_i$ and $z_k$ be two logits and $p_i$ and $p_k$ their softmax probabilities. Dividing the probabilities cancels the shared total. The difference in scores sets the odds.
+      - action: 'Double every logit'
+        result: '$\dfrac{p''_i}{p''_k}=\left(\dfrac{p_i}{p_k}\right)^2$'
+        reasoning: |-
+          The new probabilities $p'_i$ and $p'_k$ come from a gap twice as large. The exponent rule $e^{2d}=(e^d)^2$ squares the odds for a gap $d$.
+      - action: 'Compare the leader with each rival'
+        result: 'Higher scores gain relative to lower ones'
+        reasoning: |-
+          Squaring a ratio greater than one makes it larger. Relative to the leader, each lower-scoring class now has less weight. The top probability therefore increases unless all scores are tied.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Nothing, just as when you add a constant** — Adding the same constant leaves all score gaps unchanged. Multiplying by two doubles each gap.
+          - **Every probability doubles** — Probabilities have to sum to one. Doubling each probability would make their sum two.
+          - **The distribution gets flatter** — A positive multiplier below one narrows the gaps and flattens the distribution. A multiplier of two widens them.
+      - title: 'Can the runner-up gain too?'
+        content: |-
+          Yes. For logits $(1,0.9,0)$, the probabilities are approximately $(0.440,0.398,0.162)$. Doubling the logits gives approximately $(0.512,0.419,0.069)$. The second class gains probability even as its odds against the leader fall. Each number is rounded from the full calculation.

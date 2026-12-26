@@ -20,21 +20,31 @@ content:
       isCorrect: false
     - text: Training the same model for another 100 epochs
       isCorrect: false
-  explanation: |-
-    **In plain words:** both losses are far worse than what good models reach, sit almost on top of each other, and have stopped moving. That signature is **underfitting**—the model is too rigid to capture the pattern even on its training data, so it needs *more* flexibility, not less.
-
-    **Step by step**, diagnosing the curves:
-
-    1. **Rule out overfitting from the tiny gap.** At epoch 20, validation loss barely sits above training loss, so the model is not memorising training quirks:\
-       $2.13 - 2.10 = 0.03$
-    2. **Compare the level against what is achievable.** Good models on this task reach a validation loss around $0.9$, while this model sits at $2.10$ on training and $2.13$ on validation—showing it is missing most of the underlying pattern even on the examples it trained on.
-    3. **Check whether training is still making progress.** Between epoch 10 and epoch 20, training loss does not move at all ($2.10$ to $2.10$) and validation loss changes by only $0.01$ ($2.14$ to $2.13$). The model has already plateaued at the best fit its current shape allows.
-    4. **Match the fix to the bottleneck.** Since capacity—not memorisation or training time—is holding performance back, moving to a larger, more flexible model is the change most likely to help.
-
-    **Why the others are tempting:**
-
-    - **A smaller model, to avoid overfitting:** shrinking the model fights a *large gap* (overfitting). Here the gap is only $0.03$, so a smaller model would make the model even more rigid and raise both losses further.
-    - **Stopping training earlier:** early stopping rescues a validation loss that has turned upward. Here earlier epochs (1 and 5) have *worse* validation loss ($2.42$ and $2.15$) than epoch 20 ($2.13$).
-    - **Training the same model for another 100 epochs:** more epochs help when the curves are still falling steadily, not when they have been essentially flat for ten epochs already.
-
-    **Watch out:** in real projects, before blaming model size alone, also check that the input features actually carry the information needed to predict the target and that a badly chosen learning rate is not stalling optimisation.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check the gap at epoch 20'
+        result: '$2.13-2.10=0.03$'
+        reasoning: |-
+          Validation loss measures how the model does on examples held out of training. Here it is only a little worse than training loss, so the main problem seems to affect both sets.
+      - action: 'Compare with a good result'
+        result: '$2.13$ is well above $0.9$'
+        reasoning: |-
+          A small gap can mean the model does well on both sets or poorly on both. The benchmark tells us which case we're seeing. Even the training loss is high.
+      - action: 'Look for progress after epoch 10'
+        result: 'Training stays at $2.10$'
+        reasoning: |-
+          Validation loss also barely moves, from $2.14$ to $2.13$. Simply waiting longer looks unlikely to close the distance to the benchmark.
+      - action: 'Choose a remedy for underfitting'
+        result: 'Try a more flexible model'
+        reasoning: |-
+          The model seems unable to fit the patterns even in the examples it trains on. More flexibility can help it represent patterns the current model misses.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **A smaller model, to avoid overfitting** — Shrinking a model can help when it fits training data much better than fresh data. Here it struggles on both.
+          - **Stopping training earlier** — Early stopping helps when validation loss starts rising. The last recorded epoch still has the lowest validation loss.
+          - **Training the same model for another 100 epochs** — Extra time is useful while losses keep improving. Training loss has already been flat for ten epochs.
+      - title: 'Before changing the model'
+        content: |-
+          A plateau alone cannot prove that the model is too small. Check that the input features contain useful information and that the learning rate allows training to make progress.
