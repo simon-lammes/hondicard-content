@@ -19,3 +19,20 @@ content:
         result: '`layer(X)` has shape `(32, 8)`'
         reasoning: |-
           Multiplying a `(32, 4)` batch by a `(4, 8)` matrix sums over the four input features. Adding the same eight biases to each row keeps all 32 rows and eight outputs.
+    supplementary:
+      - title: 'Every shape in the batch calculation'
+        content: |-
+          For one input column $\mathbf x$, the layer computes $W\mathbf x+\mathbf b$. With examples stacked as rows of $X$, the same calculation uses $W^\top$ (“$W$ transpose”) and adds $\mathbf b$ across all rows.
+
+          | Tensor | Shape | Meaning |
+          | --- | --- | --- |
+          | `X` | `(32, 4)` | $32$ examples, $4$ numbers each |
+          | `layer.weight` = $W$ | `(8, 4)` | $8$ neurons, $4$ weights each |
+          | $W^\top$ | `(4, 8)` | transposed so inner dimension $4$ aligns with `X` |
+          | `layer.bias` = $\mathbf{b}$ | `(8,)` | one bias per neuron, added to every row |
+          | $XW^\top + \mathbf{b}$ | `(32, 8)` | $32$ examples, $8$ outputs each |
+
+          This layout lets a GPU process a whole batch in parallel with a single matrix multiplication.
+      - title: 'Why the arguments look reversed'
+        content: |-
+          `nn.Linear(in_features, out_features)` takes the widths in the order data travels through the layer. The stored weight uses `(out_features, in_features)`. Here that’s `(8, 4)`. Transposing swaps rows and columns, giving the `(4, 8)` matrix that fits the batch. The shape rule $(m\times n)(n\times p)=(m\times p)$ requires the inner sizes $n$ to agree.

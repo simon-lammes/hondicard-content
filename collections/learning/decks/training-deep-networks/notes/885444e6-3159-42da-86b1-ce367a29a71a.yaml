@@ -24,3 +24,19 @@ content:
         result: '$0.01^{10}=10^{-20}$'
         reasoning: |-
           Without the added input, each block would pass on just one hundredth of the incoming gradient. Repeating that ten times leaves almost nothing.
+    supplementary:
+      - title: 'Ten plain and ten residual blocks'
+        content: |-
+          Compare scalar blocks where the learned part has derivative $f'(x)=0.01$ (“$f$ prime of $x$”) each time.
+
+          | Block type | Factor per block | Combined factor after $10$ blocks |
+          | --- | --- | --- |
+          | Plain, $y = f(x)$ | $0.01$ | $0.01^{10} = 10^{-20}$ |
+          | Residual, $y = x + f(x)$ | $1 + 0.01 = 1.01$ | $1.01^{10} \approx 1.10$ (rounded) |
+
+          The direct path through each addition is why residual connections are sometimes called a *gradient highway*.
+      - title: 'What replaces the one for vectors?'
+        content: |-
+          When the inputs are vectors, the derivative of the direct path is the identity matrix $I$. Let $J_k$ be the matrix of local derivatives of the learned part of block $k$, called its *Jacobian*. The full block has derivative $I+J_k$.
+
+          For two blocks, expanding $(I+J_2)(I+J_1)$ gives $I+J_1+J_2+J_2J_1$. With any number of blocks the expansion contains a bare $I$, representing a direct path back through all the shortcuts. Other terms can still reinforce or cancel that contribution.

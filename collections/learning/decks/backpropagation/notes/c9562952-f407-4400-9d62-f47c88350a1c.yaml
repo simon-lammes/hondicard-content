@@ -18,3 +18,19 @@ content:
         result: '$\dfrac{\partial L}{\partial b}=-4\cdot1=-4$'
         reasoning: |-
           The chain rule multiplies the gradient of the loss $L$ at $z$ by the local slope. Adding the bias leaves that gradient unchanged.
+    supplementary:
+      - title: 'Contrasting the bias and the weights'
+        content: |-
+          Take $\mathbf x=(2,-1)$. Weight $w_i$ multiplies input $x_i$, so $\partial L/\partial w_i=(\partial L/\partial z)x_i$. The bias is added directly.
+
+          | Parameter | Local derivative | Upstream | Gradient |
+          | --- | --- | --- | --- |
+          | $b$ | $1$ | $-4$ | $-4$ |
+          | $w_1$ | $x_1 = 2$ | $-4$ | $-8$ |
+          | $w_2$ | $x_2 = -1$ | $-4$ | $4$ |
+      - title: 'What if every input is zero?'
+        content: |-
+          Even when every entry of the input $\mathbf{x}$ is $0$—giving every weight $0$ gradient on that example—the bias still gets the full upstream gradient $\frac{\partial L}{\partial z}$, because it is the one parameter not multiplied by $\mathbf{x}$.
+      - title: 'One bias shared by a batch'
+        content: |-
+          Changing a bias shifts this neuron’s score on every example by the same amount. For a summed batch loss, add the individual loss slopes with respect to each example’s score. For a mean loss, average those individual slopes instead. The examples can disagree about which way the shared bias should move.

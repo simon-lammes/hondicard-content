@@ -47,3 +47,18 @@ content:
           - **`torch.Size([784, 128])`, then `torch.Size([32, 10])`** — This reverses the weight axes. PyTorch stores the output dimension first.
           - **`torch.Size([128, 784])`, then `torch.Size([10])`** — A length-ten vector describes one example. The forward pass keeps all 32 examples.
           - **`torch.Size([128, 784])`, then a shape error** — PyTorch uses the transpose of the stored weight matrix for a batch of rows. The 784 input features line up correctly.
+      - title: 'Which dimensions line up?'
+        content: |-
+          In `nn.Sequential`, `model[0]` selects the first layer. For a batch $X$ of rows, each linear layer computes $XW^\top+\mathbf b$, with stored weights $W$ and bias $\mathbf b$ added to each row. Here the two matrices $W_1$ and $W_2$ have shapes `(128, 784)` and `(10, 128)`. The corresponding biases have shapes `(128,)` and `(10,)`.
+
+          | Step | Operation | Output shape |
+          | --- | --- | --- |
+          | input `x` | $32$ examples, $784$ features each | `(32, 784)` |
+          | `model[0]` (`Linear(784, 128)`) | `(32, 784)` times $W_1^\top$ `(784, 128)` | `(32, 128)` |
+          | `model[1]` (`ReLU()`) | entry-by-entry activation | `(32, 128)` |
+          | `model[2]` (`Linear(128, 10)`) | `(32, 128)` times $W_2^\top$ `(128, 10)` | `(32, 10)` |
+
+          The inner dimensions must agree, just as in $(m\times n)(n\times p)=(m\times p)$. The final tensor holds one row of ten class scores per example.
+      - title: 'What changes for a sequence?'
+        content: |-
+          In a GPT, activations can have shape `(batch, seq, d_model)`, with one vector of `d_model` features per token position. The MLP applies the same layers to every position in parallel. It preserves the leading `(batch, seq)` axes and changes the feature width on the last axis.

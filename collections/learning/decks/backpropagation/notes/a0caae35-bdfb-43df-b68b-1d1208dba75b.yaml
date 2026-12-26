@@ -42,3 +42,9 @@ content:
           - **$\frac{\partial L}{\partial w_1} = 0$ and $\frac{\partial L}{\partial w_2} = -4$** — The $-4$ is the gradient at the prediction. The second weight's gradient also includes the hidden value, which is zero.
           - **$\frac{\partial L}{\partial w_1} = -16$ and $\frac{\partial L}{\partial w_2} = 0$** — This treats the ReLU as active and uses slope one. Its input is negative, so its slope is zero.
           - **Both are large, because the loss is large** — A large loss tells us the prediction is poor. The derivatives tell us whether either weight can change that prediction locally.
+      - title: 'Where the gradient disappears'
+        content: |-
+          The hidden value $h$ itself receives a gradient of $-4\cdot2=-8$. The slope of ReLU at $z=-1$ is zero, so the gradient reaching $z$ is $-8\cdot0=0$. The bias $b_1$ also gets zero. Although the loss is $4$, a small change in $w_1$ leaves $z$ negative, and any change in $w_2$ still multiplies $h=0$.
+      - title: 'When a ReLU stays off'
+        content: |-
+          Plain gradient descent gets no update from this example. Another example might activate the neuron. If it stays inactive for every training input, its incoming weights get no learning signal through that branch, a problem called a *dead ReLU*. Careful initialisation and moderate learning rates can reduce the risk. Leaky ReLU keeps a small slope on the negative side, and GELU uses a smooth transition instead of a flat negative half.

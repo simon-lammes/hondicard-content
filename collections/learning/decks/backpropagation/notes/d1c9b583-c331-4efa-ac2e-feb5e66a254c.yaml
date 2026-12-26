@@ -22,3 +22,11 @@ content:
       - title: 'A squaring node'
         content: |-
           For $y=x^2$ at $x=3$, the local slope is $2x=6$. If the incoming gradient is $-0.5$, the node sends $-0.5\cdot6=-3$ back to its input.
+
+          That $-3$ is now the upstream gradient for whichever node produced $x$ along this path.
+      - title: 'How tiny changes give the product'
+        content: |-
+          A nudge $\Delta x$ changes the output by $\Delta y\approx(\partial y/\partial x)\Delta x$. The loss then changes by $\Delta L\approx(\partial L/\partial y)\Delta y$. Substitute the first estimate into the second, divide by $\Delta x$ and take the limit as the nudge shrinks to zero. This recovers the chain rule from *Derivatives*. For a loss $L=q(f(x))$, it reads $dL/dx=q'(f(x))f'(x)$.
+      - title: 'Why one reverse pass is enough'
+        content: |-
+          Each node needs its local derivative from the forward calculation and the gradient arriving from the loss side. When several paths use an input, their contributions add. Working backwards lets the graph reuse the combined result for every earlier parameter that feeds that node.

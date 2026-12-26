@@ -25,3 +25,8 @@ content:
       - title: 'How softmax handles this list'
         content: |-
           Softmax first converts the scores to positive weights $(e^2,e,e^{-1})$. Dividing by their sum gives approximately $(0.705,0.259,0.035)$, rounded independently. The unrounded probabilities sum to one.
+
+          The exponential is strictly increasing as well as positive. For example, $e^{-1}\approx0.37$, $e^0=1$ and $e^2\approx7.39$. This preserves the order and gives a positive total even if all the raw scores are negative.
+      - title: 'What if the total is zero or negative?'
+        content: |-
+          For $(1,-1)$ the sum is zero, so division is undefined. For $(-1,-2)$ the sum is $-3$. Dividing gives $(1/3,2/3)$, valid probabilities but with the lower score winning at $2/3\approx0.67$. In the question the first share already claims certainty while the second claims another $0.5$. The negative share hides the problem when we check only the sum.

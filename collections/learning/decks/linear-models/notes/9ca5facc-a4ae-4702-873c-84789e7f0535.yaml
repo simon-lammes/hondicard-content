@@ -25,3 +25,17 @@ content:
       - title: 'Why the curve is symmetric'
         content: |-
           The other class's share is $1/(1+e^z)$, exactly $\sigma(-z)$. The two shares add up to one, so $\sigma(-z)=1-\sigma(z)$. A large negative input brings the output close to zero.
+      - title: 'The symmetry in numbers'
+        content: |-
+          For a score $z$, $\sigma(z)$ (“sigma of $z$”) gives the probability of “yes”, and $\sigma(-z)$ gives the probability of “no”. Each column is rounded to three decimals from exact values.
+
+          | $z$ | $e^{-z}$ | $1 + e^{-z}$ | $\sigma(z)$ |
+          | --- | --- | --- | --- |
+          | $-2$ | $7.389$ | $8.389$ | $0.119$ |
+          | $0$ | $1.000$ | $2.000$ | $0.500$ |
+          | $2$ | $0.135$ | $1.135$ | $0.881$ |
+
+          The two outer probabilities add to $0.119+0.881=1.000$. The midpoint splits the probability equally.
+      - title: 'Why classifiers use this curve'
+        content: |-
+          A binary classifier can produce any real score. The smooth sigmoid keeps every finite score’s probability strictly between zero and one and supplies a derivative for gradient descent. At very large positive or negative scores the curve flattens, so that derivative can be tiny.

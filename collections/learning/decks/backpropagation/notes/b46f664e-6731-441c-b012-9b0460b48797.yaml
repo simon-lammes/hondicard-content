@@ -19,3 +19,13 @@ content:
         result: '$\dfrac{\partial L}{\partial x}=0.5\cdot3=1.5$'
         reasoning: |-
           Start from the same arriving gradient. This time the local slope is the positive weight, so the gradient keeps its sign.
+    supplementary:
+      - title: 'Checking with a nudge'
+        content: |-
+          Check by nudging $w$ from $3$ to $3.01$. $z$ moves from $3 \cdot (-2) = -6$ to $3.01 \cdot (-2) = -6.02$, a change of $-0.02$. Since the loss changes at rate $0.5$ per unit of $z$, $L$ changes by about $0.5 \cdot (-0.02) = -0.01$—which is $\frac{-0.01}{0.01} = -1$ per unit nudge of $w$.
+      - title: 'Why the backward pass needs forward values'
+        content: |-
+          For the weight gradient the multiplier is $x$, so a zero input gives zero gradient for that weight on this example. For the input gradient the multiplier is $w$. The backward pass needs the relevant forward values even after the product is known. Implementations can save them in memory or recompute them when needed.
+      - title: 'The same rule across a layer'
+        content: |-
+          In a linear layer $\mathbf z=W\mathbf x$, let $\boldsymbol\delta$ be the vector of loss gradients arriving at the outputs. Weight $W_{ij}$ connects input $x_j$ to output $z_i$, so it receives $\delta_i x_j$. Collecting every pair gives the outer product $\boldsymbol\delta\mathbf x^\top$, one row per output and one column per input.

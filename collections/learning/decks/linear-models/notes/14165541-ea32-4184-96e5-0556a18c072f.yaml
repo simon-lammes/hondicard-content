@@ -25,3 +25,18 @@ content:
       - title: 'What happens at zero probability?'
         content: |-
           The formula uses ordinary logs for $0<p<1$. At an endpoint, use the probability of the observed label directly. Assigning it probability one gives loss zero. As its probability approaches zero, the loss grows without bound.
+      - title: 'A confident prediction with two possible labels'
+        content: |-
+          Suppose the model gives $p=0.8$ to class $1$ and $1-p=0.2$ to class $0$. The losses are in nats, rounded to two decimals.
+
+          | True label $y$ | Surviving term | Loss $L$ |
+          | --- | --- | --- |
+          | $1$ | $-\log 0.8$ | $0.22$ |
+          | $0$ | $-\log(1 - 0.8) = -\log 0.2$ | $1.61$ |
+
+          The same prediction earns a much larger penalty when the true label is zero.
+      - title: 'Where the two terms come from'
+        content: |-
+          For true class probabilities $q_i$ and predicted probabilities $p_i$, cross-entropy is the weighted average surprise $-\sum_i q_i\log p_i$. With a single observed binary label, the two weights are $q_1=y$ and $q_0=1-y$. The corresponding predictions are $p$ and $1-p$.
+
+          In logistic regression the model uses $p=\sigma(z)$, the sigmoid of a score $z$. Combining both labels in one smooth loss as a function of $z$ lets gradient descent train the classifier with the same rule for every example.

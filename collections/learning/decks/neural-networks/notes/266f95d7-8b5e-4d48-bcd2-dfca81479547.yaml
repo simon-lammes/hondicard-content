@@ -48,3 +48,18 @@ content:
           - **`101632`** — This includes both weight matrices but omits the 128 hidden biases and 10 output biases.
           - **`101898`** — This adds an extra 128 entries, as if ReLU learned one parameter per hidden unit.
           - **`922`** — Adding $784+128+10$ counts the widths. A fully connected layer needs a weight for every input and output pair.
+      - title: 'What each parameter tensor contributes'
+        content: |-
+          `nn.Sequential` runs the layers in order. The biases account for $128+10=138$ of the learned values here. A layer with $d_{\text{in}}$ inputs and $d_{\text{out}}$ outputs stores $d_{\text{out}}(d_{\text{in}}+1)$ numbers when it includes a bias. Here’s what `p.numel()` (“number of elements”) counts.
+
+          | Parameter | Shape | Count |
+          | --- | --- | --- |
+          | layer 1 weight | `(128, 784)` | $128 \cdot 784 = 100{,}352$ |
+          | layer 1 bias | `(128,)` | $128$ |
+          | `nn.ReLU()` | none | $0$ |
+          | layer 2 weight | `(10, 128)` | $10 \cdot 128 = 1{,}280$ |
+          | layer 2 bias | `(10,)` | $10$ |
+          | **total** | | **$101{,}770$** |
+      - title: 'Counting a language model the same way'
+        content: |-
+          The same `sum(p.numel() for p in model.parameters())` works for a GPT-2 small implementation. The exact tensor count depends on how the model is packaged, but it can be around $150$ tensors holding roughly $124$ million parameters. A shared parameter, such as a table used at both the input and output, counts once.

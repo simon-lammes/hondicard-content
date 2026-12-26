@@ -22,3 +22,33 @@ content:
         result: '$\tanh(z)+1=\dfrac{2e^{2z}}{e^{2z}+1}>0$'
         reasoning: |-
           Adding one gives a positive fraction, so $\tanh(z)>-1$. The fraction approaches zero as $z$ becomes very negative. The curve is continuous, so it takes every value between the two limits without reaching either one.
+    supplementary:
+      - title: 'How tanh is related to sigmoid'
+        content: |-
+          $\tanh$ is short for *hyperbolic tangent*, often pronounced “tanch”. Write the sigmoid as $\sigma(u)=1/(1+e^{-u})$. Dividing the numerator and denominator of $(e^z-e^{-z})/(e^z+e^{-z})$ by $e^z$ gives
+
+          $$
+          \begin{aligned}
+          \tanh(z)&=\frac{1-e^{-2z}}{1+e^{-2z}}\\
+          &=\frac{2}{1+e^{-2z}}-1.
+          \end{aligned}
+          $$
+
+          The last expression is $2\sigma(2z)-1$. Doubling the sigmoid’s output stretches its range to $(0,2)$, then subtracting one moves the midpoint from $1$ to $0$.
+      - title: 'Comparing four inputs'
+        content: |-
+          The sigmoid is $\sigma(u)=1/(1+e^{-u})$. Each column is rounded to three decimals from exact values.
+
+          | $z$ | $\sigma(2z)$ | $2\sigma(2z) - 1 = \tanh(z)$ |
+          | --- | --- | --- |
+          | $-2$ | $0.018$ | $-0.964$ |
+          | $0$ | $0.5$ | $0$ |
+          | $1$ | $0.881$ | $0.762$ |
+          | $2$ | $0.982$ | $0.964$ |
+
+          The curve has odd symmetry, $\tanh(-z)=-\tanh(z)$. Inputs of opposite sign and equal size balance each other exactly.
+      - title: 'Why allow negative outputs?'
+        content: |-
+          Sigmoid outputs are always positive. With tanh, a symmetric input distribution gives outputs centred on zero, which can make learning easier. Recurrent networks, including long short-term memory networks (LSTMs), can use tanh to keep candidate memory values between $-1$ and $1$.
+
+          Like the sigmoid, tanh flattens near its extremes. Its slope approaches zero, so passing a gradient through many saturated activations can leave early layers with tiny updates.

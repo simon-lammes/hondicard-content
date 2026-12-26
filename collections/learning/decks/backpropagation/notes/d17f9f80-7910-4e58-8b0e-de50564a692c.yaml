@@ -47,3 +47,11 @@ content:
           - **`tensor(8.)`** — This is one pass's contribution. Nothing clears the gradient before the second pass.
           - **`tensor(64.)`** — The chain rule multiplies rates within a pass. Separate backward calls add their contributions to the stored gradient.
           - **An error, because `backward()` runs twice** — Calling backward twice on the same freed graph can fail. The loop computes a fresh `loss` each time.
+      - title: 'A fresh graph and the same gradient field'
+        content: |-
+          Before the first backward pass `w.grad` is `None`. The first call fills it and normally releases saved intermediate values used by that graph. Recomputing `loss` creates a fresh graph, but both graphs refer to the same tensor `w`. Its stored gradient survives even though the earlier graph’s saved values have been released.
+      - title: 'How accumulation saves GPU memory'
+        content: |-
+          When a large batch won’t fit, use smaller *micro-batches*. Clear gradients once with `optimizer.zero_grad()`, call `loss.backward()` for each piece at the same weights, then call `optimizer.step()` once. For equal-sized pieces with a mean loss, divide each loss by the number of pieces before backpropagating to obtain a mean gradient.
+
+          When independent updates are intended, clear the fields between them. Otherwise the new gradient includes old contributions evaluated at earlier weights.

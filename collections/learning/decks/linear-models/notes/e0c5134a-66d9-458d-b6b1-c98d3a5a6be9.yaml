@@ -26,3 +26,15 @@ content:
       - title: 'Avoiding overflow'
         content: |-
           In a computer, very large exponentials can overflow before division. Subtracting the largest score first makes the biggest exponential $1$ and keeps the same probabilities in exact arithmetic.
+      - title: 'The same probabilities from smaller scores'
+        content: |-
+          Subtract $3$ from each score so $(2,1,0)$ becomes $(-1,-2,-3)$. Each column is rounded to three decimals from exact values.
+
+          | Word | Original $z$ | $e^z$ | Prob | Shifted $z - 3$ | $e^{z - 3}$ | Prob |
+          | --- | --- | --- | --- | --- | --- | --- |
+          | *tea* | $2$ | $7.389$ | $0.665$ | $-1$ | $0.368$ | $0.665$ |
+          | *cake* | $1$ | $2.718$ | $0.245$ | $-2$ | $0.135$ | $0.245$ |
+          | *rain* | $0$ | $1.000$ | $0.090$ | $-3$ | $0.050$ | $0.090$ |
+          | total | | $11.107$ | $1.000$ | | $0.553$ | $1.000$ |
+
+          Each weight and the total shrink by the same factor $e^{-3}\approx0.050$. Adding $100$ works by the same cancellation. A single score in isolation can’t tell you the probability because the gaps to its competitors determine its share.

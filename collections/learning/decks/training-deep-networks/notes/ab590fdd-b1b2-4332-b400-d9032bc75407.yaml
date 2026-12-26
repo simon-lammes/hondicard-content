@@ -26,3 +26,19 @@ content:
         result: '$512+512=1\,024$'
         reasoning: |-
           By default the layer has one learned scale and one learned shift for every feature. All 20 vectors use the same two parameter vectors. The means and variances are computed from the data.
+    supplementary:
+      - title: 'What is learned and what is recomputed?'
+        content: |-
+          Each vector has $d_{\text{model}}=512$ features. For feature $i$ the output is
+
+          $$
+          y_i=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta_i.
+          $$
+
+          The vector supplies its own mean $\mu$ and variance $\sigma^2$. A small positive $\epsilon$ prevents division by zero. The scales $\gamma_i$ in `ln.weight` start at $1$ and the shifts $\beta_i$ in `ln.bias` at $0$. Changing batch size or sequence length leaves these two learned vectors unchanged.
+      - title: 'Which axes survive?'
+        content: |-
+          In PyTorch, the output `y` still has shape `(2, 10, 512)`. The mean and variance summarise a vector, but scaling and shifting produce one output for every original entry. Batch norm with the data arranged as `(batch, features, seq)` would instead group all examples and positions for each feature during training.
+      - title: 'Where this appears in GPT'
+        content: |-
+          In a pre-norm GPT block, one layer norm comes before attention, which mixes information between positions, and another before the MLP, which processes each position separately. A final layer norm can sit after the stack of blocks and before the output layer.

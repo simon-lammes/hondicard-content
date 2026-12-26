@@ -27,3 +27,21 @@ content:
         result: '$(0,1,1,0)$'
         reasoning: |-
           The output is one exactly when the two input bits differ. This is the exclusive-or rule, also called XOR.
+    supplementary:
+      - title: 'XOR in the hidden coordinates'
+        content: |-
+          The two hidden values become a new pair of features. Read $\hat y$ (“$y$ hat”) as the predicted output.
+
+          | $(x_1, x_2)$ | $h_1 = \mathrm{ReLU}(x_1 + x_2)$ | $h_2 = \mathrm{ReLU}(x_1 + x_2 - 1)$ | $\hat{y} = h_1 - 2h_2$ |
+          | --- | --- | --- | --- |
+          | $(0, 0)$ | $0$ | $0$ | $0$ |
+          | $(0, 1)$ | $1$ | $0$ | $1$ |
+          | $(1, 0)$ | $1$ | $0$ | $1$ |
+          | $(1, 1)$ | $2$ | $1$ | $0$ |
+
+          No straight line separates the crossing diagonals in the original square. In the hidden coordinates both mixed inputs land at $(1,0)$, and the linear score $h_1-2h_2$ separates them from $(0,0)$ and $(2,1)$. The weights here were chosen by hand. Training can discover useful features by adjusting the weights with gradient descent.
+      - title: 'What if we remove ReLU?'
+        content: |-
+          The crucial switch is in $h_2$. Without the activations we would have $h_1=x_1+x_2$ and $h_2=x_1+x_2-1$. Substituting into $h_1-2h_2$ gives $2-x_1-x_2$.
+
+          The four outputs in input order $(0,0),(0,1),(1,0),(1,1)$ are now $2,1,1,0$. The first case fails because the second neuron contributes a negative value where it used to stay silent.

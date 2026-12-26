@@ -26,3 +26,16 @@ content:
       - title: 'What happens on the other side of zero?'
         content: |-
           For negative inputs ReLU is flat, so it blocks the gradient on that path. If a neuron stays on this side for every training example, it gets no learning signal through its activation. This is often called a dead ReLU.
+      - title: 'Comparing local slopes'
+        content: |-
+          At $z=0$ the sigmoid has output $0.5$ and its maximum slope $0.25$. As the output approaches zero or one, the slope flattens. Sigmoid slopes below are rounded to three decimals. The convention for the ReLU corner here is PyTorch’s.
+
+          | $z$ | Sigmoid slope $\sigma'(z)$ | ReLU slope |
+          | --- | --- | --- |
+          | $-2$ | $0.105$ | $0$ |
+          | $0$ | $0.25$ | undefined at the corner, PyTorch uses $0$ |
+          | $2$ | $0.105$ | $1$ |
+          | $5$ | $0.007$ | $1$ |
+      - title: 'What differentiating the reciprocal does'
+        content: |-
+          Write $\sigma(z)=(1+e^{-z})^{-1}$. The outer reciprocal contributes $-(1+e^{-z})^{-2}$ and the inner derivative is $-e^{-z}$. The two minus signs cancel. The steepest the sigmoid gets is $0.25$, so five of its slopes contribute at most $1/1{,}024\approx0.00098$ along one path. At each positive input ReLU instead passes the value through unchanged. It can also be cheaper to compute because a comparison with zero replaces the exponential and division.

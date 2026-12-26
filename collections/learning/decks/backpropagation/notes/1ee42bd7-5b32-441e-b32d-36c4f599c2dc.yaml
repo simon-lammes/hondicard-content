@@ -19,3 +19,16 @@ content:
         result: '$\dfrac{\partial L}{\partial h}=1.5-2=-0.5$'
         reasoning: |-
           Changing $h$ affects both outputs at once. The second contribution more than cancels the first, so a small increase in $h$ lowers the loss.
+    supplementary:
+      - title: 'Following a small increase along both paths'
+        content: |-
+          Raise $h$ by $0.01$. The first output rises by $3\cdot0.01=0.03$, raising the loss by about $0.5\cdot0.03=0.015$. The second output falls by $0.01$, lowering the loss by about $2\cdot0.01=0.02$. The net change is about $-0.005$. Dividing by $0.01$ gives the predicted rate of $-0.5$.
+      - title: 'How a whole layer adds these contributions'
+        content: |-
+          For outputs $o_1,o_2$ with slopes $v_1,v_2$ in $h$, the multivariable chain rule gives
+
+          $$
+          \frac{\partial L}{\partial h}=\frac{\partial L}{\partial o_1}v_1+\frac{\partial L}{\partial o_2}v_2.
+          $$
+
+          In a fully connected layer every hidden activation feeds every output. Let $W$ contain the weights, one row per output, and $\boldsymbol\delta$ (“delta”) collect the arriving loss gradients. The product $W^\top\boldsymbol\delta$ computes one such sum for every hidden activation.

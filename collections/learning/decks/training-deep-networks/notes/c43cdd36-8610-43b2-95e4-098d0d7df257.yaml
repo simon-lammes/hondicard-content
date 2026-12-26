@@ -28,3 +28,20 @@ content:
         result: '$\sqrt{128/32}=2$'
         reasoning: |-
           Divide the old standard deviation by the new one. The common $\sigma$ cancels. Using four times as many independent examples halves the typical error.
+    supplementary:
+      - title: 'Comparing the noise levels'
+        content: |-
+          Let $\sigma$ be the standard deviation of a single example’s gradient in one coordinate. Each column is rounded to three decimals from exact values.
+
+          | Batch size $B$ | $\sqrt{B}$ | Gradient noise $\sigma / \sqrt{B}$ |
+          | --- | --- | --- |
+          | $32$ | $5.657$ | $0.177\,\sigma$ |
+          | $128$ | $11.314$ | $0.088\,\sigma$ |
+
+          The ratio is exactly $\sqrt{128/32}=2$. Dividing the rounded entries in the last column gives a slightly different result.
+      - title: 'Why bigger batches have diminishing returns'
+        content: |-
+          With the same work per example, a batch of $128$ costs four times as much computation as one of $32$, yet the standard deviation of its gradient estimate only halves. Larger batches can still use a GPU more efficiently. Practitioners sometimes increase the learning rate with the batch size because less noisy updates may allow longer steps.
+      - title: 'When a large batch won’t fit'
+        content: |-
+          *Gradient accumulation* lets four batches of $32$ contribute to a single update. For a mean loss over equal-sized pieces, divide each piece’s loss by $4$ before calling `loss.backward()`. PyTorch adds each contribution to `.grad`. Clear gradients once with `optimizer.zero_grad()` before all four pieces and call `optimizer.step()` once afterwards. This reproduces the mean gradient at fixed weights when examples contribute independently. Batch-dependent operations such as batch norm can make the two procedures differ.

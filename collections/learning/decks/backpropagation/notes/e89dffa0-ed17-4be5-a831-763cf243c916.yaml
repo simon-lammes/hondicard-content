@@ -33,3 +33,18 @@ content:
           - **Every weight has moved one step downhill** — The optimiser applies the update. The backward pass supplies the gradients it needs.
           - **The loss has become smaller** — The stored loss was measured during the forward pass. Even after an update, you would need another forward pass to see its effect on the loss.
           - **Nothing yet; gradients are only computed when the optimiser runs** — The gradient fields have already changed. The optimiser reads them when it takes a step.
+      - title: 'A complete training iteration'
+        content: |-
+          For inputs `x` and targets `y`, a common pattern is
+
+          ```python
+          optimizer.zero_grad()
+          loss = loss_fn(model(x), y)
+          loss.backward()
+          optimizer.step()
+          ```
+
+          PyTorch records the computation involving parameters with `requires_grad=True`. The backward pass adds each contributing weight’s partial derivative $\partial L/\partial w$ to `w.grad`. Clearing first keeps earlier gradients out of the sum. With plain gradient descent the last call applies $w\leftarrow w-\eta\,\partial L/\partial w$, where $\eta$ is the learning rate.
+      - title: 'Why separate the two calls?'
+        content: |-
+          Keeping gradient computation separate from the update rule lets the same `loss.backward()` work with any optimiser—plain gradient descent, momentum, or Adam—and lets you inspect, clip, or accumulate gradients before moving a single weight.
