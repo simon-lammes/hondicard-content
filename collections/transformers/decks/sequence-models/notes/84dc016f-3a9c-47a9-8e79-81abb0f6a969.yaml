@@ -5,22 +5,25 @@ content:
     A tiny RNN with a single hidden number computes $h_t = \tanh(0.5\,h_{t-1} + x_t)$, starting from $h_0 = 0$. It reads $x_1 = 1$, then $x_2 = 0$ and $x_3 = 0$. What is $h_3$, to two decimals?
   back: '$\approx 0.18$'
   explanation: |-
-    **In plain words:** one input arrives, then silence. Each step keeps half of the old memory before squashing it, so the trace of that first input fades step by step.
+    **In plain words:** one non-zero input arrives at step $1$, followed by two silent steps ($0$ and $0$). Each step multiplies the previous hidden state by $0.5$ and then squashes the result with $\tanh$, so the trace of that first input fades steadily with every tick.
 
-    **Say it:** $\tanh(0.5\,h_{t-1} + x_t)$ is "tanh of zero point five times h t minus one, plus x t".
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals (each step computed from the unrounded value):
+    - **$\tanh(z)$** ("tan-h of $z$", the hyperbolic tangent) is an S-shaped activation that squashes any input into $(-1, 1)$ with $\tanh(0) = 0$. Near $0$ its slope is $1$, so $\tanh(z) \approx z$ for small $z$; for larger inputs it bends downward and compresses them (for example $\tanh(1) \approx 0.762$).
+    - Here the scalar $0.5$ plays the role of $W_h$ and $1$ plays the role of $W_x$; real RNNs apply the exact same recursion with vectors and matrices.
 
-    | Step $t$ | Inside the tanh | $h_t$ |
-    | --- | --- | --- |
-    | 1 | $0.5 \cdot 0 + 1 = 1$ | $\tanh(1) \approx 0.76$ |
-    | 2 | $0.5 \cdot 0.76 + 0 = 0.38$ | $\tanh(0.38) \approx 0.36$ |
-    | 3 | $0.5 \cdot 0.36 + 0 = 0.18$ | $\tanh(0.18) \approx 0.18$ |
+    **Step by step** (computed from unrounded values, displaying $3$ decimals at intermediate steps):
 
-    Here $0.5$ plays the part of $W_h$, and the weight on $x_t$ is 1. Real RNNs do the same with vectors and matrices.
+    1. **Compute step $1$ ($h_0 = 0$, $x_1 = 1$).** Plug the initial state and first input into $h_t = \tanh(0.5\,h_{t-1} + x_t)$:\
+       $z_1 = 0.5 \cdot 0 + 1 = 1$\
+       $h_1 = \tanh(1) \approx 0.762$
+    2. **Compute step $2$ ($x_2 = 0$).** Halve $h_1$ and squash through $\tanh$ again; both the $0.5$ weight and $\tanh$ reduce the magnitude:\
+       $z_2 = 0.5 \cdot 0.762 + 0 \approx 0.381$\
+       $h_2 = \tanh(0.381) \approx 0.363$
+    3. **Compute step $3$ ($x_3 = 0$).** Halve $h_2$ and apply $\tanh$; because $z_3$ is now small, $\tanh(z_3) \approx z_3$, leaving $0.18$ to two decimals:\
+       $z_3 = 0.5 \cdot 0.363 + 0 \approx 0.182$\
+       $h_3 = \tanh(0.182) \approx 0.180 \approx 0.18$ (rounded)
 
-    **Why it matters:** the memory of $x_1$ roughly halves with every step; by step 10 it is about $0.001$. Trained networks can learn weights that hold on longer, but anything that must survive many steps passes through many such squeezes, while new tokens keep writing over it.
+    **Why it matters:** each silent step cuts the remaining trace of $x_1$ by at least half—by step $10$, $h_{10} \approx 0.0014$ (rounded to two significant digits). Trained RNNs can learn weights that retain signals longer, but any information that must survive many steps still gets pushed repeatedly through $W_h$ and $\tanh$ while new tokens keep writing over the same state.
 
-    **Where you'll meet it again:** the LSTM, later in this deck, adds a separate memory designed to hold a value unchanged for as long as needed.
-
-    > 🔙 **Refresher:** for small $z$, $\tanh(z) \approx z$, which is why $\tanh(0.18) \approx 0.18$.
+    **Where you'll meet it again:** another note in this deck computes the backward gradient through these exact three steps, and the LSTM notes introduce a separate cell state designed to hold a value unchanged for many steps.

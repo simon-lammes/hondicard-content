@@ -5,17 +5,18 @@ content:
   front: In a transformer block, which sublayer moves information *between* positions, and which works on each position on its own?
   back: 'Attention moves it between positions; the MLP works on each position alone'
   explanation: |-
-    **In plain words:** a block does two jobs in turn. First every token gathers what it needs from other tokens: attention. Then every token works through what it gathered, on its own: the MLP. Think of a meeting followed by desk work: in the meeting everybody exchanges notes, at the desk each person works alone.
+    **In plain words:** every transformer block splits its work into two alternating jobs—first *communicating across tokens*, then *thinking locally at each token*. Think of a meeting followed by desk work: in the meeting every token exchanges notes with other tokens (attention), and back at its desk each token works through its updated notes on its own (the MLP).
 
-    **Where the analogy breaks:** in a GPT a token only hears the tokens *before* it. And meeting and desk work repeat in every block, 12 times in GPT-2 small.
+    **How the two sublayers divide the work:**
 
-    **Say it:** $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$ is "softmax of Q K transpose over the square root of d k, times V".
+    - **Attention moves information *between* positions.** Attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$: each position compares its query against the keys of the positions it may see, turns those dot-product scores into weights that sum to $1$, and outputs a weighted average of their value vectors. Because position $i$'s output directly blends vectors from other positions $j$, information flows sideways across the sequence.
+    - **The MLP works on each position *alone*.** The MLP (*multilayer perceptron*) runs the exact same small two-layer network—$W_2\,\phi(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$, where $\phi$ is a non-linear activation such as GELU—independently on each position's vector $\mathbf{x}$. Its matrix multiplications mix entries only *within* that single vector; no number from any other position ever enters the calculation.
 
-    **Step by step**, the text *the cat sat*, at the position of *sat*:
+    **Putting it together** (*the cat sat*, following the vector at *sat*):
 
-    1. Attention: *sat* scores *the*, *cat* and itself, and takes in a weighted mix of their information, say "the one sitting is a cat".
-    2. MLP: the vector at *sat*, now holding that mix, goes through a small two-layer network, the same one every position goes through, with no view of the others.
+    1. **Attention gathers context across tokens.** At *sat*, attention scores *the*, *cat*, and *sat*, then pulls in a weighted mix of their value vectors—recording, for example, that the one sitting is a *cat*.
+    2. **The MLP processes that mix locally.** The updated vector at *sat* passes through the MLP on its own, with no view of *the* or *cat*, turning the gathered context into richer non-linear features.
 
-    **Why it matters:** attention alone only blends what is there; the MLP alone never sees the context. Block after block, the model does both.
+    **Where the analogy breaks:** in a GPT, causal masking makes the meeting one-way—each token only hears from earlier tokens and itself, never from future ones. And meeting followed by desk work repeats in every stacked block ($12$ times in GPT-2 small).
 
-    > 🔙 **Refresher:** attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})\,V$: each position scores the positions it may see by query–key dot products and takes a weighted average of their values.
+    **Why it matters:** attention alone only blends vectors that are already there, while the MLP alone can never see surrounding words. Alternating them block after block lets the model both gather context across the sequence and compute new features from it.

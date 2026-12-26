@@ -4,25 +4,34 @@ content:
   front: 'A model gets each of the 5 tokens of an answer right with probability $p$, independently. An exact-match test scores 1 only if all 5 are right. What is its expected score?'
   back: '$p^5$'
   explanation: |-
-    **In plain words:** all-or-nothing scoring multiplies the chances of every token being right. A smooth rise in $p$ becomes a rise in $p^5$ that stays near zero for a long while and then climbs steeply.
+    **In plain words:** an all-or-nothing exact-match score awards $1$ only when every single token in the answer is right. Because independent probabilities multiply, getting all $5$ tokens right happens with probability $p^5$—a curve that stays close to zero while $p$ is moderate and then shoots upward as $p$ approaches $1$.
 
-    **Say it:** $p^5$ is "p to the fifth".
+    **Starting point:**
 
-    **Step by step**, as $p$ improves evenly (rounded to two decimals):
+    - **Product rule for independent events:** if events happen independently, the probability that *all* of them happen is the product of their individual probabilities: $P(A_1, A_2, \dots, A_k) = P(A_1) \cdot P(A_2) \cdots P(A_k)$.
+    - **Expected value of a $0/1$ test:** if a score equals $1$ with probability $q$ and $0$ with probability $1 - q$, its expected value is $\mathbb{E}[\text{score}] = 1 \cdot q + 0 \cdot (1 - q) = q$.
 
-    | Per-token accuracy $p$ | Exact match $p^5$ |
+    **Step by step:**
+
+    1. **Find the probability of getting all $5$ tokens right.** Each of the $5$ tokens succeeds with probability $p$, independently, so multiply $p$ by itself $5$ times:\
+       $P(\text{all 5 right}) = p \cdot p \cdot p \cdot p \cdot p = p^5$
+    2. **Convert that probability into the expected score.** Exact match awards $1$ when all $5$ tokens match and $0$ if even one token misses:\
+       $\mathbb{E}[\text{score}] = 1 \cdot p^5 + 0 \cdot (1 - p^5) = p^5$
+    3. **See why steady gains in $p$ create a sudden jump in $p^5$.** Multiplying five numbers well below $1$ crushes the product toward zero (even at $p = 0.5$, $p^5 = 0.03125$, barely $3\,\%$). Once $p$ nears $1$, however, raising $p$ lifts all five factors at once, so the curve bends sharply upward.
+
+    **Putting it together** (uniform steps in per-token accuracy $p$, with $p^5$ rounded to two decimals):
+
+    | Per-token accuracy $p$ | Exact-match expected score $p^5$ |
     | --- | --- |
-    | $0.5$ | $0.03$ |
-    | $0.6$ | $0.08$ |
-    | $0.7$ | $0.17$ |
-    | $0.8$ | $0.33$ |
-    | $0.9$ | $0.59$ |
+    | $0.50$ | $0.03$ |
+    | $0.60$ | $0.08$ |
+    | $0.70$ | $0.17$ |
+    | $0.80$ | $0.33$ |
+    | $0.90$ | $0.59$ |
     | $0.95$ | $0.77$ |
 
-    Each row raises $p$ by about the same step, yet the exact-match score hardly moves at first and then shoots up.
+    Raising $p$ by $0.10$ from $0.50$ to $0.60$ adds only about $0.05$ to exact match; raising $p$ by the exact same $0.10$ from $0.80$ to $0.90$ adds about $0.26$—more than five times as much.
 
-    **Why it matters:** this is the core of the argument of Schaeffer et al. (2023) that many "emergent abilities" are partly an effect of the metric: the model improved smoothly, the score did not.
+    **Why it matters:** this compounding effect is the core of Schaeffer et al.'s (2023) argument that many reported "emergent abilities" may be driven largely by sharp, all-or-nothing metrics: the model's per-token probability $p$ rose steadily, while $p^k$ made the benchmark score appear flat and then suddenly leap.
 
-    **Watch out:** the argument does not show that every jump is an illusion; it shows that a jump in a score is not proof of a jump inside the model.
-
-    > 🔙 **Refresher:** the probability that independent events all happen is the product of their probabilities.
+    **Watch out:** this argument does not prove that *every* sharp jump is purely a metric artefact; it shows that seeing a sudden leap on an exact-match metric is not, by itself, proof of a sudden phase change inside the model.

@@ -5,20 +5,23 @@ content:
     Why is a model often unsure, or wrong, about *when* its own knowledge cutoff is?
   back: 'The last months before the cutoff are thinly covered in its training data'
   explanation: |-
-    **In plain words:** the web keeps writing about an event for years after it happens: reports, analyses, anniversaries, references. When a crawl is taken, the most recent months have had little time to collect that text. So the model sees plenty about two years before its cutoff and only a trickle about the last few months, and its sense of "now" lags behind.
+    **In plain words:** a model has no built-in metadata clock telling its weights when the training crawl stopped—its internal sense of "recent" comes from how densely different dates appear in its training text. Because writing about an event builds up over months and years after it happens, the last months before the crawl carry only a thin trickle of text, making the cutoff feel earlier and fuzzier than the true crawl date.
 
-    **Step by step**, made-up amounts of text about each month, in a crawl taken at the end of month 24:
+    **Step by step:**
 
-    | Month | Text about it in the crawl |
-    | --- | --- |
-    | 12 | a lot: a year of follow-up writing |
-    | 20 | some |
-    | 24 | very little: only the first reports |
+    1. **Follow how coverage accumulates after an event.** First come brief news reports; over the following year or two come Wikipedia updates, analyses, retrospectives, textbooks, and cross-references that repeat the facts from many angles.
+    2. **Take a crawl snapshot at one fixed date.** Suppose the web crawl stops at the end of month $24$. Events from month $12$ have had a full year to gather dense, repeated writing, whereas events from month $24$ have had days—only first reports exist, and many pages have not been crawled or filtered in yet.
+    3. **Connect corpus density to recall.** Because facts seen many times carve strong patterns into the weights while thinly covered facts leave weak, patchy ones, the model's factual coverage tapers gradually rather than ending at a crisp cliff.
+    4. **Observe the result when asked about the edge of its knowledge.** Asked *"what is the latest you know about?"*, the model's strong memories stop well before month $24$, so it often underestimates its own cutoff or gets half the story wrong on events from month $23$.
 
-    1. The model's knowledge thins out towards month 24.
-    2. Asked "what is the latest you know about?", it may name something well before month 24.
-    3. Asked about month 23, it may have half the story.
+    **Putting it together**, made-up text volume in a crawl taken at the end of month $24$:
 
-    **Why it matters:** this is one explanation researchers give for models underestimating their cutoff. Answers about recent topics deserve extra checking.
+    | Month | Text about it in the crawl | Model's recall |
+    | --- | --- | --- |
+    | $12$ | Dense—a full year of follow-up writing | Strong and consistent |
+    | $20$ | Moderate—some follow-up coverage | Mixed |
+    | $24$ | Very thin—only initial reports | Patchy or missing |
 
-    **Watch out:** a stated cutoff date is not a promise that everything before it is covered.
+    **Why it matters:** researchers point to this tapering coverage as one reason models often underestimate their own knowledge cutoff—and why claims about events in the final months *before* a stated cutoff still deserve extra verification.
+
+    **Watch out:** a published cutoff date is an upper bound on when training text was collected, not a guarantee that everything before that date was crawled, kept after data cleaning, or repeated enough to memorise.

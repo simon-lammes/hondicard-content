@@ -6,22 +6,26 @@ content:
     A network could take a token's id, say 7, as a single input number. What goes wrong?
   back: 'It treats ids as amounts, as if id 8 were "a bit more" than id 7'
   explanation: |-
-    **In plain words:** a network computes with amounts: it multiplies and adds. Fed a bare id, it would read token 8 as slightly more than token 7 and token 4,012 as far more, although ids are only positions in a list. And one number has no room to describe the many ways tokens differ.
+    **In plain words:** a neural network computes by multiplying inputs by weights and adding them up, which treats larger numbers as "more" and neighbouring numbers as "almost alike". Token ids are arbitrary labels from a vocabulary list, so passing a bare id forces bogus order and scale onto the model—and tries to cram every difference between words onto a single number line.
 
-    **Say it:** $0.1 \cdot \text{id}$ is "zero point one times the id".
+    **Starting point:**
 
-    **Step by step**, a neuron with weight $0.1$ reading made-up ids directly:
+    - **What a token id actually is:** a token's id is simply its index in the tokenizer's vocabulary (assigned by frequency or merge order, not by meaning).
 
-    | Token | Id | What the neuron computes, $0.1 \cdot \text{id}$ |
+    **Why feeding a bare id fails:**
+
+    - **Neighbouring ids are forced to look alike.** Multiplying an input by a weight $w$ is smooth: changing the input from $7$ to $8$ barely changes $w \cdot \text{id}$, so unrelated tokens that happen to sit next to each other in the vocabulary produce nearly identical signals.
+    - **Related tokens with distant ids get wildly different outputs.** If two synonyms have ids $7$ and $4{,}012$, multiplying by $w$ makes one output more than $500$ times larger than the other. No choice of weight $w$ fixes this, because the ordering of ids has nothing to do with meaning.
+    - **One number cannot express many kinds of similarity.** Even if you tried to sort ids by meaning, a single scalar only gives one dimension—putting *cat* beside *dog* leaves no separate direction to also relate *cat* to *cats* (plural) or *chat* (French).
+
+    **Putting it together** (a simple rule computing $0.1 \cdot \text{id}$ on made-up ids):
+
+    | Token | Id | Computed value ($0.1 \cdot \text{id}$) |
     | --- | --- | --- |
-    | ` cat` | 7 | $0.7$ |
-    | ` hug` | 8 | $0.8$ |
-    | ` kitten` | 4,012 | $401.2$ |
+    | ` cat` | $7$ | $0.7$ |
+    | ` hug` | $8$ | $0.8$ |
+    | ` kitten` | $4{,}012$ | $401.2$ |
 
-    1. ` cat` and ` hug` look almost alike, only because their ids are neighbours.
-    2. ` kitten`, close in meaning to ` cat`, looks wildly different.
-    3. No choice of weight fixes this, because the order of the ids means nothing.
+    Here ` cat` and ` hug` land just $0.1$ apart purely because their ids are neighbours, while ` kitten`—close in meaning to ` cat`—lands $400.5$ away.
 
-    **Why it matters:** the input has to say *which* token without pretending that ids are sizes. One-hot vectors do that, and embeddings do it compactly; both come next in this deck.
-
-    > 🔙 **Refresher:** a token's id is its position in the tokenizer's vocabulary, and that position comes from the order in which the tokens were added, not from their meaning.
+    **Why it matters:** the input representation must identify *which* token arrived without pretending ids are sizes. **One-hot vectors** remove the fake ordering, and **learned embeddings** represent each token with a compact vector of learnable numbers (both covered in other notes of this deck).

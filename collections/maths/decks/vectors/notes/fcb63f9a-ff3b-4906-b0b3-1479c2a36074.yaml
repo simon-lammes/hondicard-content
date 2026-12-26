@@ -16,26 +16,26 @@ content:
     - text: They all tie, since every key has entries that add up to the same total
       isCorrect: false
   explanation: |-
-    **In plain words:** the score rewards a key for being large where the query is large. The query's
-    biggest entry is its third, so the key that is big in the third entry wins.
+    **In plain words:** a dot product rewards a key for being large in the exact positions where the query is large. Because $\mathbf{q} = (1, 0, 2)$ puts its biggest weight ($2$) in the third entry and ignores the second ($0$), $\mathbf{k}_2$—the only key with a large positive third entry—wins.
 
-    **Say it:** $\mathbf{q} \cdot \mathbf{k}_2$ is "q dot k two".
+    **Starting point:**
+
+    - **Dot product from entries:** multiply matching positions and add them up: $\mathbf{q} \cdot \mathbf{k} = q_1 k_1 + q_2 k_2 + q_3 k_3$.
 
     **Step by step:**
 
-    | Key | Products | Score |
-    | --- | --- | --- |
-    | $\mathbf{k}_1 = (2, 1, 0)$ | $1 \cdot 2 + 0 \cdot 1 + 2 \cdot 0$ | $2$ |
-    | $\mathbf{k}_2 = (0, 1, 2)$ | $1 \cdot 0 + 0 \cdot 1 + 2 \cdot 2$ | $4$ |
-    | $\mathbf{k}_3 = (1, 0, -1)$ | $1 \cdot 1 + 0 \cdot 0 + 2 \cdot (-1)$ | $-1$ |
+    1. **Score $\mathbf{k}_1 = (2, 1, 0)$ against $\mathbf{q} = (1, 0, 2)$.** Its large first entry pairs with $q_1 = 1$, while its $0$ in position 3 misses $\mathbf{q}$'s largest weight:\
+       $\mathbf{q} \cdot \mathbf{k}_1 = 1 \cdot 2 + 0 \cdot 1 + 2 \cdot 0 = 2 + 0 + 0 = 2$
+    2. **Score $\mathbf{k}_2 = (0, 1, 2)$ against $\mathbf{q} = (1, 0, 2)$.** Its third entry $2$ aligns directly with $\mathbf{q}$'s largest entry $2$:\
+       $\mathbf{q} \cdot \mathbf{k}_2 = 1 \cdot 0 + 0 \cdot 1 + 2 \cdot 2 = 0 + 0 + 4 = 4$
+    3. **Score $\mathbf{k}_3 = (1, 0, -1)$ against $\mathbf{q} = (1, 0, 2)$.** Its negative third entry works *against* $q_3 = 2$:\
+       $\mathbf{q} \cdot \mathbf{k}_3 = 1 \cdot 1 + 0 \cdot 0 + 2 \cdot (-1) = 1 + 0 - 2 = -1$
+    4. **Compare all three scores.** Ranking $4 > 2 > -1$ shows that **$\mathbf{k}_2$** gets the highest score.
 
     **Why the others are tempting:**
 
-    - $\mathbf{k}_1$ is biggest where $\mathbf{q}$ starts, but the score adds all three products,
-      and $\mathbf{q}$'s weight sits in the third entry.
-    - $\mathbf{k}_1$ and $\mathbf{k}_2$ do add up to the same total (3), but the dot product pairs
-      entries; it does not compare totals.
+    - **$\mathbf{k}_1$:** it has the biggest first entry ($2$), which catches the eye when scanning from the left. However, $\mathbf{q}$ weights position 3 twice as heavily as position 1, and $\mathbf{k}_1$ puts $0$ in position 3.
+    - **$\mathbf{k}_3$:** it has non-zero entries in the exact same positions as $\mathbf{q}$ (positions 1 and 3, with $0$ in position 2), so the pattern of zeros matches at a glance. Signs matter, though: the $-1$ in position 3 turns the largest product negative ($-2$), pulling the total below $0$.
+    - **They all tie, since every key has entries that add up to the same total:** this fails on two counts. First, $\mathbf{k}_3$'s entries sum to $1 + 0 + (-1) = 0$, not $3$. Second, even for $\mathbf{k}_1$ and $\mathbf{k}_2$ (whose entries both sum to $3$), the dot product multiplies *corresponding* positions rather than comparing raw totals—putting the $2$ in position 3 instead of position 1 doubles the score from $2$ to $4$.
 
-    **Where you'll meet it again:** this is the first step of attention. Each token's *query* is
-    dotted with the *key* of every token up to it; the highest scores get the most attention after a
-    softmax (taught in a later deck) turns scores into weights.
+    **Where you'll meet it again:** this exact operation is step 1 of **attention** in a transformer. Each token's query vector $\mathbf{q}$ is dotted with every token's key vector $\mathbf{k}_j$; the highest scores turn into the largest attention weights once softmax (covered in a later deck) converts raw scores into probabilities.

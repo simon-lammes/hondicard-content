@@ -4,25 +4,23 @@ content:
   front: 'Training reaches a nearly flat stretch of the loss landscape, a *plateau*. What happens to the gradient-descent steps there?'
   back: 'They become tiny, so progress stalls'
   explanation: |-
-    **In plain words:** the step is the learning rate times the slope. Where the ground is almost
-    flat, the slope is almost zero, so the steps are too, even if a cliff down to a much lower
-    loss is not far away.
+    **In plain words:** every gradient-descent step equals the learning rate multiplied by the local slope. On a nearly flat plateau, the slope is almost zero, so the parameter updates shrink to almost nothing—even if a sharp drop to a much lower loss sits just ahead.
 
-    **Say it:** $\eta \nabla L$ is "eta times grad L", the size of the step.
+    **Why progress stalls on a plateau:**
 
-    **Step by step**, with $\eta = 0.1$:
+    - **Step size scales directly with the local slope.** One update moves the parameters by $-\eta \nabla L(\theta)$ ("minus eta times grad $L$"), where $\eta$ ("eta") is the learning rate. Holding $\eta$ fixed while $\nabla L(\theta)$ shrinks toward $\mathbf{0}$ makes the actual movement shrink right along with it.
+    - **Crossing a flat stretch takes inversely many steps.** With a constant slope $g$, each step covers only $\eta \cdot g$, so moving a distance of $1$ unit requires $\frac{1}{\eta \cdot g}$ steps—cutting the slope by $100\times$ multiplies the number of steps needed by $100\times$.
 
-    | Slope there | Step $0.1 \cdot$ slope | Steps to move by $1$ |
+    **Putting it together** (with learning rate $\eta = 0.1$):
+
+    | Local slope $g$ | Step size $\eta \cdot g = 0.1 \cdot g$ | Steps to move by $1$ |
     | --- | --- | --- |
     | $5$ | $0.5$ | $2$ |
     | $0.01$ | $0.001$ | $1{,}000$ |
     | $0.0001$ | $0.00001$ | $100{,}000$ |
 
-    **What it looks like:** the loss curve runs flat for a long time, then may suddenly drop once
-    training gets off the plateau.
+    **What it looks like in training:** the loss curve runs nearly horizontal for a long stretch, then can suddenly plunge once the parameters finally creep off the plateau's edge.
 
-    **Watch out:** a flat loss curve does not prove you reached a minimum. A minimum, a saddle point
-    and a plateau all have small gradients.
+    **Watch out:** a flat loss curve does not prove you have reached a minimum. A local minimum, a saddle point, and a wide plateau all have near-zero gradients.
 
-    **Where you'll meet it again:** momentum keeps moving across flat stretches, and Adam divides
-    each step by the typical size of recent gradients, so small slopes still give useful steps.
+    **Where you'll meet it again:** *momentum* carries speed from earlier slopes across flat stretches, and *Adam* divides each gradient by the typical size of recent gradients, automatically keeping steps useful even when slopes stay small.

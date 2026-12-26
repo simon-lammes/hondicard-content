@@ -17,24 +17,20 @@ content:
     Why does the loop keep only `logits[:, -1, :]`?
   back: 'Only the last position predicts the token that comes next'
   explanation: |-
-    **In plain words:** the model returns a distribution at every position, but the earlier ones predict tokens that are already in the text. Only the last position looks past the end, so only its distribution proposes a new token.
-
-    **Say it:** `logits[:, -1, :]` is "logits, all texts, last position, all tokens".
+    **In plain words:** `model` returns a row of vocabulary logits at *every* position in the input, because the exact same forward pass serves parallel training. During generation, positions `0` through `seq - 2` are predicting tokens already present in `idx`; only the last position (index `-1`) predicts the unknown token past the end of the text.
 
     **Reading the code:**
 
-    - `@torch.no_grad()`: no gradients are needed to generate, which saves memory.
-    - `idx[:, -1024:]`: at most the last 1,024 tokens, GPT-2's context length.
-    - `model(...)`: one full forward pass, one row of logits per position.
-    - `logits[:, -1, :]`: the last position of each text.
-    - `torch.softmax(..., dim=-1)`: probabilities over the vocabulary.
-    - `torch.multinomial(probs, 1)`: draws one token id at random, each with its probability.
-    - `torch.cat(..., dim=1)`: appends it, so the next pass reads one more token.
+    - `@torch.no_grad()`: turns off gradient tracking during inference, saving memory and compute since no backward pass runs.
+    - `idx[:, -1024:]`: keeps all batch items and at most the last `1024` tokens so position indices stay inside GPT-2's position table.
+    - `model(...)`: runs a full forward pass, returning logits of shape `(batch, seq, vocab)`—one score per vocabulary token at every position.
+    - `logits[:, -1, :]`: selects every text (`:`), only the last sequence position (`-1`), and every vocabulary score (`:`), collapsing the shape to `(batch, vocab)`.
+    - `torch.softmax(logits, dim=-1)`: converts logits to probabilities along the last axis (`dim=-1`, the vocabulary axis) so each text's scores sum to $1$.
+    - `torch.multinomial(probs, num_samples=1)`: draws one random token id per text weighted by `probs`, shape `(batch, 1)`.
+    - `torch.cat([idx, nxt], dim=1)`: appends the chosen token along the sequence axis (`dim=1`), growing `idx` from `(batch, seq)` to `(batch, seq + 1)`.
 
-    **Step by step**, with the text *Once upon* (2 tokens): the model returns 2 rows of logits; the row of *upon* gives, say, *a*; the input becomes *Once upon a*, and the loop runs again.
+    **Putting it together:** starting from *Once upon* (`seq = 2`), `model` returns $2$ rows of logits—position `0` (*Once*) predicts *upon* (already known), while position `1` (*upon*, index `-1`) predicts what comes after the prompt, say *a*. Appending *a* makes *Once upon a* (`seq = 3`), and the next pass slices index `-1` again (now *a*) to pick the next token.
 
-    **Watch out:** every pass recomputes all earlier positions, though their results have not changed. The *KV cache* avoids that.
+    **Watch out:** this minimal loop feeds the entire growing sequence through `model` on every iteration, recomputing earlier positions even though the causal mask guarantees their activations never change. A *KV cache* avoids that repeated work.
 
-    **Where you'll meet it again:** *Inference and sampling* replaces the plain draw with greedy decoding, temperature, top-k and top-p.
-
-    > 🔙 **Refresher:** `dim=-1` means the last axis, here the vocabulary.
+    **Where you'll meet it again:** *Inference and sampling* expands the two lines between `logits[:, -1, :]` and `torch.cat` to add greedy decoding, temperature scaling, top-k, and top-p.

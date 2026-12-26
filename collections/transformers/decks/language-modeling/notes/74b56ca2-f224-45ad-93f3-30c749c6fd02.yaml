@@ -5,22 +5,23 @@ content:
     In training, a language model predicts each token from the *true* tokens before it, never from tokens it generated itself. What is this called?
   back: '*Teacher forcing*'
   explanation: |-
-    **In plain words:** during training the model never has to live with its own mistakes. At every position it is handed the real text so far, like a pupil who, after each answer, is shown the correct one before the next question.
+    **In plain words:** during training, a language model never has to live with its own mistakes. At every position it is handed the true prefix from the training text—like a student who is shown the right answer after every question before moving on to the next one.
 
-    **Where the analogy breaks:** the pupil gets the questions one after another. The model gets every position of a text at once, because all the contexts are known in advance.
+    **Step by step:**
 
-    **Step by step**, training on *the cat sat*:
+    1. **Predict from the true prefix at position $t$.** The model sees the ground-truth tokens so far (say, *the*) and outputs probabilities over the next token. Even if its top guess is wrong (*dog* instead of *cat*), we compute the cross-entropy loss on the true target *cat* and move on.
+    2. **Reset to ground truth for position $t + 1$.** At the next position, the model is fed the true context *the cat*—never its mistaken guess *the dog*—so one early error cannot derail the rest of the training example.
+    3. **Train every position in parallel.** Because every context comes straight from the known training text rather than waiting on the model's previous output, modern architectures can score every position of a text at the same time.
 
-    | Position | Context given | Target | Model's top guess |
+    **Putting it together** (training on *the cat sat*):
+
+    | Position | Context given (ground truth) | Target | Model's top guess |
     | --- | --- | --- | --- |
-    | 1 | the | cat | dog |
-    | 2 | the cat | sat | sat |
+    | 1 | the | cat | dog (wrong—incurs loss) |
+    | 2 | the cat | sat | sat (still sees *cat*, not *dog*) |
 
-    1. At position 1 the model's favourite is *dog*: wrong, and it costs loss.
-    2. At position 2 it is still given *the cat*, the true text, not *the dog*.
+    **Where the analogy breaks:** a human student still works through questions one after another. Under teacher forcing in a transformer, all positions of the sequence are processed simultaneously in a single pass, because every ground-truth prefix is already known in advance.
 
-    **Why it exists:** since every context comes from the training text, all positions can be computed in parallel, and an early mistake cannot derail the rest of the example.
+    **Watch out:** during generation there is no teacher—the model *must* feed its own sampled tokens back in. Early slips can push it into unfamiliar contexts it never saw during training. Researchers call this train–generation mismatch *exposure bias* and debate how much it hurts large models.
 
-    **Watch out:** when generating, the model *does* consume its own outputs, so it may meet contexts unlike any in training. Researchers call this mismatch *exposure bias* and debate how much it matters for large models.
-
-    **Where you'll meet it again:** the deck *GPT end to end* shows how a causal mask lets one forward pass train every position of a text at once.
+    **Where you'll meet it again:** the *GPT end to end* deck shows how a *causal mask* prevents position $t$ from peeking ahead at future tokens, letting one forward pass apply teacher forcing to every position at once.

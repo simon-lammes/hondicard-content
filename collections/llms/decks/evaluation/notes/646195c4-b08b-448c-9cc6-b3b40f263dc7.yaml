@@ -5,20 +5,23 @@ content:
     An LLM judge compares answers A and B and picks A. You swap their order, and it picks B, the answer now shown first. What should you record, and what does the flip reveal?
   back: 'A tie; the judge has a position bias'
   explanation: |-
-    **In plain words:** a fair judge's verdict should not depend on which answer it reads first. When it flips with the order, the order decided, not the content. Zheng et al. (2023) found such position bias in LLM judges.
+    **In plain words:** a fair verdict must depend on the answers themselves, never on which slot an answer occupies in the prompt. When swapping A and B makes the judge flip so that whichever answer sits first still wins, the slot—not the content—decided the call. Zheng et al. (2023) documented this *position bias* in LLM judges.
 
-    **Step by step**, the standard fix: judge every pair in both orders.
+    **Step by step** (how bidirectional evaluation cancels position bias):
 
-    | Order shown | Verdict | Favours |
+    1. **Judge every pair twice, in opposite orders.** Prompt the judge once with (A first, B second) and a second time with (B first, A second) using the exact same rubric.
+    2. **Record a win only when both orders agree.** If A wins when placed first *and* still wins when placed second, its quality overcame any slot preference—count a genuine win for A (and likewise for B).
+    3. **Record a tie when the verdict flips.** Here the judge chose the first slot both times (A in the first run, B in the second). The two opposite verdicts cancel symmetrically, showing the judge could not separate the answers beyond its first-slot lean.
+    4. **Monitor the flip rate as a reliability metric.** The share of pairs whose verdicts disagree across the two orders directly tells you how much noise or position bias sits inside your judge setup.
+
+    **Putting it together:**
+
+    | Order shown | Judge picks | Favours |
     | --- | --- | --- |
-    | A first, B second | first | A |
-    | B first, A second | first | B |
-    | **combined** | | **tie** |
+    | A first, B second | first answer | A |
+    | B first, A second | first answer | B |
+    | **Combined verdict** | **disagreement** | **tie** |
 
-    1. If both orders favour the same answer, count a win for it.
-    2. If they disagree, count a tie: the judge could not separate the two.
-    3. The share of flips is itself a useful number: it tells you how much of the judge's output is noise.
+    **Why it matters:** if an evaluation harness always puts the new model in slot $1$ and the baseline in slot $2$, a judge with a first-slot bias will manufacture a fake improvement even when both models are identical.
 
-    **Why it matters:** if every comparison put the new model's answer first, a judge that favours the first slot would report an improvement that does not exist.
-
-    **Watch out:** people have position effects too. Randomising the order, for human raters as for model judges, is basic hygiene.
+    **Watch out:** human raters show order effects too. Randomising answer order for human studies—and running both orders for LLM judges—is essential evaluation hygiene.

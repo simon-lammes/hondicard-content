@@ -4,23 +4,27 @@ content:
   text: |-
     Multi-head attention with $n_{\text{heads} }$ heads gives each head queries and keys of size $d_k =$ {{c1::$d_{\text{model} } / n_{\text{heads} }$}}. It runs the heads side by side, then {{c2::concatenates their outputs and multiplies by $W_O$}}.
   explanation: |-
-    **In plain words:** instead of one big head, the model runs several smaller ones, each with its own $W_Q$, $W_K$, $W_V$. Their outputs are glued back together into one vector per token, and a final matrix $W_O$ mixes what the heads found.
+    **In plain words:** instead of spending the full model dimension $d_{\text{model}}$ on one large head, multi-head attention divides $d_{\text{model}}$ evenly across $n_{\text{heads}}$ smaller subspaces so each head can attend to a different relationship in parallel, then glues their outputs back together and mixes them with a learned output matrix $W_O$.
 
-    **Say it:** "d k equals d model over n heads". $W_O$ is "W O", the output matrix.
+    **Step by step:**
 
-    **Step by step**, GPT-2's smallest model: $d_{\text{model}} = 768$ and 12 heads, so $d_k = 768 / 12 = 64$. For one text of $n$ tokens:
+    1. **Split $d_{\text{model}}$ evenly into $n_{\text{heads}}$ smaller subspaces (gap 1).** Giving every head its own query, key, and value projections of width:\
+       $d_k = d_v = \dfrac{d_{\text{model}}}{n_{\text{heads}}}$\
+       means $n_{\text{heads}}$ matrices of shape $d_{\text{model}} \times d_k$ hold the exact same number of weights as one $d_{\text{model}} \times d_{\text{model}}$ matrix—buying multiple attention patterns for the same projection-parameter budget.
+    2. **Run scaled dot-product attention in every head independently.** Each head produces its own $n \times n$ attention weights and an $n \times d_v$ output matrix, allowing different heads to focus on different tokens at once.
+    3. **Concatenate the head outputs side by side (gap 2, part 1).** Concatenating vectors places them end to end—for example, $(1, 2)$ and $(3, 4)$ become $(1, 2, 3, 4)$. Putting all $n_{\text{heads}}$ outputs of width $d_v$ side by side restores the original model width $n_{\text{heads}} \cdot d_v = d_{\text{model}}$, giving an $n \times d_{\text{model}}$ matrix.
+    4. **Mix across heads by multiplying by $W_O$ (gap 2, part 2).** Concatenation alone leaves head $1$'s findings isolated in coordinates $1$–$d_v$, head $2$'s in the next slice, and so on. Multiplying by the learned $d_{\text{model}} \times d_{\text{model}}$ output matrix $W_O$ ("$W$ $O$") lets every output coordinate combine information gathered by *all* heads:\
+       $\mathrm{MultiHead}(X) = \mathrm{Concat}(\mathrm{head}_1, \ldots, \mathrm{head}_{n_{\text{heads}}})\, W_O$
 
-    | Step | Shape |
+    **Putting it together** (GPT-2's smallest model: $d_{\text{model}} = 768$, $n_{\text{heads}} = 12$, so $d_k = 768 / 12 = 64$, for a text of $n$ tokens):
+
+    | Stage | Shape |
     | --- | --- |
     | input $X$ | $n \times 768$ |
     | per head: $Q$, $K$, $V$ | $n \times 64$ each |
     | per head: scores and weights | $n \times n$ |
     | per head: output | $n \times 64$ |
-    | 12 head outputs side by side | $n \times 768$ |
-    | times $W_O$, which is $768 \times 768$ | $n \times 768$ |
+    | $12$ head outputs concatenated side by side | $n \times 768$ |
+    | multiplied by $W_O$ ($768 \times 768$) | $n \times 768$ |
 
-    **Why it exists:** several smaller heads can attend to different things, for about the same cost as one big head. $W_O$ then lets every output number draw on all heads.
-
-    **Where you'll meet it again:** the original transformer used $d_{\text{model}} = 512$ with 8 heads, also $d_k = 64$. In the transformer block, the result is added back onto each token's vector.
-
-    > 🔙 **Refresher:** concatenating vectors puts them end to end: $(1, 2)$ and $(3, 4)$ give $(1, 2, 3, 4)$.
+    **Where you'll meet it again:** the original 2017 transformer used $d_{\text{model}} = 512$ with $8$ heads—also $d_k = 64$. In *The transformer block*, this $n \times d_{\text{model}}$ output is added back onto the input $X$, which is another reason the final shape must match $n \times d_{\text{model}}$.

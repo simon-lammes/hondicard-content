@@ -5,21 +5,24 @@ content:
   front: A GPT only ever predicts the next token. How does it write a whole paragraph?
   back: 'It appends the token it picked to its input and runs again, token after token'
   explanation: |-
-    **In plain words:** generation is a loop. Run the model, take the distribution at the last position, pick a token from it, append that token to the text, and run the model again on the longer text. The model is called *autoregressive*: each output becomes part of the next input.
+    **In plain words:** writing a whole paragraph is a repeated next-token loop. Each forward pass produces one new token, which gets appended to the text and fed back in as part of the next input. Because each output feeds directly into the next step's input, a GPT is called an *autoregressive* model.
 
     **Step by step:**
 
+    1. **Run a forward pass on the current text.** The model outputs a probability distribution over every token in the vocabulary at every position.
+    2. **Pick one token from the last position's distribution.** Earlier positions predict tokens already in the text; only the final position predicts what comes past the end. A decoding rule picks one token from that distribution (for instance, sampling according to the probabilities).
+    3. **Append the chosen token to the input.** Adding it onto the end extends the sequence by one token so attention can read what the model just wrote on the next pass.
+    4. **Repeat until a stopping condition fires.** The loop halts when the model emits a special end-of-text token or hits a maximum length limit.
+
+    **Putting it together:**
+
     | Step | Input | Token picked |
     | --- | --- | --- |
-    | 1 | *Once upon* | *a* |
-    | 2 | *Once upon a* | *time* |
-    | 3 | *Once upon a time* | *,* |
-    | 4 | *Once upon a time,* | *there* |
+    | $1$ | *Once upon* | *a* |
+    | $2$ | *Once upon a* | *time* |
+    | $3$ | *Once upon a time* | *,* |
+    | $4$ | *Once upon a time,* | *there* |
 
-    The loop stops at a special end-of-text token or at a length limit.
+    **Why it matters:** generating $k$ tokens requires $k$ sequential forward passes—token $10$ cannot be chosen until token $9$ exists—which is why long responses take time. And once a token is appended, it is never revised: every later prediction is conditioned on it, good choice or mistake.
 
-    **Why it matters:** every new token costs a forward pass, so long answers take long. And a token, once picked, is never revised: everything after it is conditioned on it, good choice or not.
-
-    **Where you'll meet it again:** *Inference and sampling* covers how to pick from the distribution (greedy, temperature, top-k, top-p) and the *KV cache*, which avoids recomputing the whole text at every step.
-
-    > 🔙 **Refresher:** at each position, a GPT outputs a probability for every token of its vocabulary.
+    **Where you'll meet it again:** *Inference and sampling* covers decoding rules (greedy decoding, temperature, top-k, top-p) and the *KV cache*, which avoids recomputing the entire prefix on every pass.

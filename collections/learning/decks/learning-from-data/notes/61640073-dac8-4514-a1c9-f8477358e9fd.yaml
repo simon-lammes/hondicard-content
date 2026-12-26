@@ -4,28 +4,22 @@ content:
   front: Which loss is the usual choice when a model predicts a *number*, and which when it predicts a *category*?
   back: 'Number: squared error. Category: cross-entropy'
   explanation: |-
-    **In plain words:** the loss has to fit what the model outputs. A number can be "off by 50",
-    so you measure the distance. A category is right or wrong, so the model gives every category a
-    probability, and you measure how surprised it was by the right one.
+    **In plain words:** the loss has to match the kind of output the model produces. A numeric prediction can be "off by 50", so you measure its squared distance from the truth; categories have no numeric distance between them, so the model assigns each category a probability and you penalise how little probability it put on the right one.
 
-    **Say it:** $(950 - 900)^2$ is "nine fifty minus nine hundred, squared". $-\log 0.4$ is "minus
-    log zero point four". Here and in this whole collection, $\log$ is the natural log, $\ln$.
+    **How each loss works:**
 
-    **Step by step**, one example of each:
+    - **Predicting a number (squared error):** given a predicted number $\hat{y}$ ("y hat") and the true value $y$, squared error is $(y - \hat{y})^2$. Squaring keeps every error non-negative (so overshoots and undershoots never cancel), produces a smooth curve gradient descent can differentiate everywhere, hits $0$ only on an exact match, and punishes big misses much harder than small ones.
+    - **Predicting a category (cross-entropy):** categories like *tea*, *coffee*, and *milk* do not sit along a number line, so a classifier outputs a probability $q(c)$ for every category $c$ (non-negative numbers summing to $1$). If the true category is $y$, cross-entropy loss is $-\log q(y)$—here, as across this collection, $\log$ means the natural log $\ln$. Recall that $\ln 1 = 0$ and the natural log of any fraction between $0$ and $1$ is negative, so the minus sign flips it into a non-negative penalty: $0$ when the model is 100 % confident in the right answer ($-\log 1 = 0$), modest when it hedges ($-\log 0.5 \approx 0.69$), and steep when it nearly rules out the truth ($-\log 0.1 \approx 2.30$, growing without bound as $q(y)$ approaches $0$).
+
+    **Putting it together** (one example of each):
 
     | Task | Model says | Truth | Loss |
     | --- | --- | --- | --- |
     | rent of a flat | 900 € | 950 € | $(950 - 900)^2 = 2500$ |
     | next word after *I drink* | *tea* 0.5, *coffee* 0.4, *milk* 0.1 | *coffee* | $-\log 0.4 \approx 0.92$ |
 
-    **Why it matters:** the model, the data and gradient descent can stay the same. Swapping the
-    loss changes what the model is trained to do.
+    **Why it matters:** the model, the data pipeline, and gradient descent can stay the same—swapping the loss function changes what the model is trained to do.
 
-    **Where you'll meet it again:** an LLM predicts a category, the next token out of its
-    vocabulary, so it is trained with cross-entropy.
+    **Where you'll meet it again:** an LLM predicts a category—the next token out of its entire vocabulary—so it is trained with cross-entropy. The deck *Surprise, entropy and cross-entropy* derives $-\log p$ from information theory as *surprise*.
 
-    **Watch out:** squared error is in squared units (€²), so 2,500 does not mean "2,500 € off".
-    Its square root, 50 €, does.
-
-    > 🔙 **Refresher:** with a one-hot target, cross-entropy is $-\log q(y)$: minus the log of the
-    > probability $q(y)$ the model gave the right answer $y$.
+    **Watch out:** squared error is in squared units (€²), so a loss of $2,500$ does not mean "2,500 € off"—its square root, $50\text{ €}$, is the distance in euros.

@@ -3,31 +3,29 @@ type: cloze
 content:
   text: 'Softmax turns logits $z_1, \dots, z_K$ into probabilities: $\mathrm{softmax}(\mathbf{z})_i =$ {{c1::$\dfrac{e^{z_i} }{\sum_{j=1}^{K} e^{z_j} }$}}.'
   explanation: |-
-    **In plain words:** make every score positive with $e^{z}$, then give each class its share of
-    the total. The shares are the probabilities.
+    **In plain words:** to turn $K$ unrestricted scores into a valid probability distribution, softmax maps every score onto the positive number line with $e^z$ and divides each positive value by their total—guaranteeing every entry sits between $0$ and $1$ and all $K$ entries add up to $1$.
 
-    **Say it:** "softmax of z, entry i, equals e to the z i over the sum from j equals one to K of e
-    to the z j".
+    **Step by step** (why each part of $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$—read "softmax of $\mathbf{z}$, entry $i$, equals $e$ to the $z_i$ over the sum from $j$ equals $1$ to $K$ of $e$ to the $z_j$"—is needed):
+
+    1. **Make every score strictly positive while keeping order (numerator $e^{z_i}$).** Because $e^x > 0$ for every real $x$ (even negative logits) and strictly increases with $x$, applying $e^{z_i}$ prevents negative probabilities and leaves the ranking of classes unchanged.
+    2. **Add all $K$ positive values (denominator $\sum_{j=1}^{K} e^{z_j}$).** The dummy index $j$ sums over every class from $1$ to $K$, including class $i$ itself. Because every term is positive, this total is strictly larger than any individual $e^{z_i}$ (whenever $K \ge 2$).
+    3. **Divide to get valid probabilities that sum to $1$.** Dividing $e^{z_i}$ by a strictly larger positive total ensures $0 < p_i < 1$, and summing the fractions across all $K$ classes recovers $1$:\
+       $\sum_{i=1}^{K} \dfrac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}} = \dfrac{\sum_{i=1}^{K} e^{z_i}}{\sum_{j=1}^{K} e^{z_j}} = 1$
+    4. **See what controls relative probabilities.** Comparing any two classes $i$ and $k$, the shared denominator cancels and $e^{z_i} / e^{z_k} = e^{z_i - z_k}$, so only the *difference* between logits determines how many times more likely one class is than another.
 
     **Reading the formula:**
 
-    - $\mathbf{z} = (z_1, \dots, z_K)$: the logits, one per class; $K$ is the number of classes.
-    - $i$: the class whose probability we want.
-    - $e^{z_i}$: its score, made positive. Order is kept: a bigger score gives a bigger value.
-    - $\sum_{j=1}^{K} e^{z_j}$: the same for every class, added up. $j$ runs over all classes,
-      $i$ included.
-    - The fraction: class $i$'s share of that total. All shares add up to 1.
+    - **$\mathbf{z} = (z_1, \dots, z_K)$:** the vector of raw logits, one per class, where $K$ is the number of classes.
+    - **$i$:** the specific class whose probability we are computing.
+    - **$j$:** the summation index running over all $K$ classes in the denominator so it does not collide with $i$.
 
-    **Step by step**, with the logits $(1, 0)$:
+    **Putting it together** (two logits $(1, 0)$, keeping three decimals):
 
-    1. $e^{1} \approx 2.72$ and $e^{0} = 1$.
-    2. Total: $2.72 + 1 = 3.72$.
-    3. Shares: $\frac{2.72}{3.72} \approx 0.73$ and $\frac{1}{3.72} \approx 0.27$.
+    1. **Exponentiate each logit.**\
+       $e^1 \approx 2.718,\quad e^0 = 1.000$
+    2. **Sum to get the denominator.**\
+       $2.718 + 1.000 = 3.718$
+    3. **Divide each by the sum.**\
+       $p_1 = \dfrac{2.718}{3.718} \approx 0.731,\quad p_2 = \dfrac{1.000}{3.718} \approx 0.269$
 
-    **Why it exists:** it is the standard way to turn any list of scores into a probability
-    distribution, smoothly enough for gradient descent.
-
-    **Where you'll meet it again:** in an LLM's last layer, with $K = |V|$ classes, one per
-    vocabulary token, and inside attention, over the scores of the positions a token may look at.
-
-    > 🔙 **Refresher:** $e^{x}$ is positive for every $x$, and $e^{a - b} = \frac{e^{a}}{e^{b}}$.
+    **Where you'll meet it again:** at an LLM's output layer with $K = \lvert V \rvert$ classes (one per vocabulary token), and inside attention to turn similarity scores over positions into weights that add up to $1$.

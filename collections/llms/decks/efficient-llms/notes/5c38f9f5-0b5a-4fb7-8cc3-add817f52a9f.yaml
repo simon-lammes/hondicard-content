@@ -6,24 +6,25 @@ content:
     - number: 1
       hint: the frozen matrix plus a low-rank correction
   explanation: |-
-    **In plain words:** the change to $W$ is written as the product of a tall, thin matrix and a short, wide one. Their product is a full $d \times d$ matrix, but it is described by far fewer numbers, and only those are trained.
+    **In plain words:** instead of updating all $d^2$ entries of the pretrained matrix $W$, LoRA freezes $W$ and expresses the weight change $\Delta W$ as the product $BA$ of a tall, thin matrix $B$ and a short, wide matrix $A$. Multiplying them produces a full $d \times d$ correction that adds directly to $W$, yet is controlled by far fewer trainable parameters.
 
-    **Say it:** $W + BA$ is "W plus B A". $r$ is "the rank".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Matrix multiplication shape rule:** multiplying a $(d \times r)$ matrix by an $(r \times d)$ matrix contracts the matching inner dimension $r$ and yields a $(d \times d)$ matrix—the exact shape needed to add to $W$.
+    - **What rank $r$ means:** passing an input through an $r$-dimensional bottleneck means the product $BA$ can combine at most $r$ independent output directions (its *rank* is at most $r$), where typically $r \ll d$ (such as $r = 8$ or $16$).
 
-    - $W$: the pretrained weights, frozen: no gradients, no optimizer state.
-    - $B$, $d \times r$, and $A$, $r \times d$: the trainable *adapter*.
-    - $r$: the rank, small, such as 8 or 16, much less than $d$.
-    - $BA$: a $d \times d$ correction; implementations also multiply it by a constant factor.
+    **Reading the formula ($W + BA$):**
 
-    **Step by step**, a layer computing $\mathbf{y} = (W + BA)\mathbf{x}$ for an input $\mathbf{x}$ of $d$ numbers:
+    - $W$: the $d \times d$ pretrained weight matrix, kept **frozen** (no gradients, no master copy, no optimizer states).
+    - $A$ ($r \times d$) and $B$ ($d \times r$): the two trainable **adapter** matrices, holding $2dr$ parameters in total.
+    - $BA$: the low-rank correction $\Delta W$ of shape $d \times d$. Practical implementations multiply it by a fixed scaling constant $\alpha / r$ (writing $W + \frac{\alpha}{r} BA$) so changing the rank $r$ does not require re-tuning the learning rate.
 
-    1. Frozen path: $W\mathbf{x}$, $d$ numbers.
-    2. Down: $A\mathbf{x}$, only $r$ numbers.
-    3. Up: $B(A\mathbf{x})$, $d$ numbers again.
-    4. Sum: $\mathbf{y} = W\mathbf{x} + B(A\mathbf{x})$.
+    **Step by step** (how a LoRA layer transforms an input vector $\mathbf{x}$ of $d$ numbers):
 
-    **Why it matters:** after training, $BA$ can be added into $W$ once, so the fine-tuned model runs exactly as fast as the original. Or the adapters stay separate, and one base model serves many tasks by swapping small adapters.
+    1. **Apply the frozen base weight.** Multiply $\mathbf{x}$ by the unchanged pretrained matrix $W$ to get the base output $W\mathbf{x}$ ($d$ numbers).
+    2. **Compress through $A$ into the rank-$r$ bottleneck.** Multiply $A\mathbf{x}$ to squeeze the $d$-dimensional input down to just $r$ numbers.
+    3. **Expand back through $B$ without ever building $BA$.** Multiply $B(A\mathbf{x})$ to lift those $r$ numbers back to $d$ numbers—doing this in two small steps costs only $2dr$ operations instead of forming the giant $d \times d$ matrix $BA$ on every step.
+    4. **Sum both branches.** Add the adapter's correction to the frozen path:\
+       $\mathbf{y} = W\mathbf{x} + B(A\mathbf{x}) = (W + BA)\mathbf{x}$
 
-    > 🔙 **Refresher:** a $(d \times r)$ matrix times an $(r \times d)$ matrix gives a $(d \times d)$ matrix.
+    **Why it matters:** at initialization, $B$ is set to all zeros and $A$ to small random numbers so that $BA = 0$ on step $0$ (starting fine-tuning from the exact pretrained model while still giving $B$ non-zero gradients right away). Once fine-tuning finishes, you can either **merge** $W_{\text{merged}} = W + BA$ once and run with zero extra inference cost, or keep adapters separate so one shared base model serves dozens of tasks by swapping tiny megabyte-sized adapters.

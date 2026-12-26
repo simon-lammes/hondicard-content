@@ -4,21 +4,34 @@ content:
   front: A model with 8 billion parameters was trained on 15 trillion tokens. Over its life it generates 10 trillion tokens for users. Which costs more compute, the training or the serving?
   back: 'The training: about $7.2 \times 10^{23}$ FLOP against $1.6 \times 10^{23}$'
   explanation: |-
-    **In plain words:** training costs 6 FLOP per parameter and token, serving only 2, so the two are compared through $6ND$ and $2N$ per generated token.
+    **In plain words:** training costs roughly $6$ FLOP per parameter per token (forward plus backward pass), whereas generating a token costs roughly $2$ FLOP per parameter (forward pass only). Because training is $3\times$ costlier per token *and* this model trained on more tokens ($15$ trillion) than it generated ($10$ trillion), training still takes much more compute—$4.5$ times the serving compute.
 
-    **Say it:** $2N \cdot T$ is "two N times T", with $T$ the number of tokens served.
+    **Starting point:**
+
+    - **Training compute ($C_{\text{train}} \approx 6ND$):** $N$ parameters trained on $D$ tokens ($2$ forward + $4$ backward FLOP per parameter per token).
+    - **Serving compute ($C_{\text{serve}} \approx 2N D_{\text{serve}}$):** $N$ parameters generating $D_{\text{serve}}$ output tokens over the model's lifetime ($2$ forward FLOP per parameter per token, no backward pass).
 
     **Step by step:**
 
-    | Cost | Formula | Calculation | FLOP |
+    1. **Compute the training cost for $N = 8 \times 10^9$ and $D = 15 \times 10^{12}$.**\
+       $C_{\text{train}} \approx 6 \times (8 \times 10^9) \times (15 \times 10^{12}) = 720 \times 10^{21} = 7.2 \times 10^{23}\text{ FLOP}$
+    2. **Compute the serving cost for $N = 8 \times 10^9$ and $D_{\text{serve}} = 10 \times 10^{12} = 10^{13}$.**\
+       $C_{\text{serve}} \approx 2 \times (8 \times 10^9) \times 10^{13} = 16 \times 10^{22} = 1.6 \times 10^{23}\text{ FLOP}$
+    3. **Compare serving against training.** Divide $C_{\text{serve}}$ by $C_{\text{train}}$:\
+       $\dfrac{C_{\text{serve}}}{C_{\text{train}}} = \dfrac{1.6 \times 10^{23}}{7.2 \times 10^{23}} = \dfrac{2}{9} \approx 0.22$ (rounded)\
+       Serving the $8$-billion model for $10$ trillion tokens is about $22\,\%$ of its training compute (training is $7.2 / 1.6 = 4.5$ times larger). In general, $2N D_{\text{serve}}$ exceeds $6ND$ only once $D_{\text{serve}} > 3D$ (here, beyond $45$ trillion generated tokens).
+    4. **See why overtraining the $8$B model still pays off against a $70$B alternative.** Serving a $70$-billion model ($N = 7 \times 10^{10}$) for those same $10$ trillion tokens would cost:\
+       $C_{\text{serve, 70B}} \approx 2 \times (7 \times 10^{10}) \times 10^{13} = 1.4 \times 10^{24}\text{ FLOP}$\
+       That serving bill alone is nearly double ($\dfrac{1.4 \times 10^{24}}{7.2 \times 10^{23}} \approx 1.94$, rounded) the $8$-billion model's entire training budget.
+
+    **Putting it together:**
+
+    | Work | Formula | Calculation | Approx. FLOP |
     | --- | --- | --- | --- |
-    | training | $6ND$ | $6 \cdot 8 \cdot 10^{9} \cdot 15 \cdot 10^{12}$ | $7.2 \cdot 10^{23}$ |
-    | serving, 8B model | $2NT$ | $2 \cdot 8 \cdot 10^{9} \cdot 10^{13}$ | $1.6 \cdot 10^{23}$ |
-    | serving, 70B instead | $2NT$ | $2 \cdot 7 \cdot 10^{10} \cdot 10^{13}$ | $1.4 \cdot 10^{24}$ |
+    | Training ($8$B on $15$T) | $6ND$ | $6 \times (8 \times 10^9) \times (15 \times 10^{12})$ | $7.2 \times 10^{23}$ |
+    | Serving ($8$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (8 \times 10^9) \times 10^{13}$ | $1.6 \times 10^{23}$ |
+    | Serving ($70$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (7 \times 10^{10}) \times 10^{13}$ | $1.4 \times 10^{24}$ |
 
-    1. Serving the 8B model costs about 22 % of its training.
-    2. Serving a 70B model instead would cost about twice the 8B model's whole training.
+    **Why it matters:** for a widely deployed model, total lifetime compute ($6ND + 2N D_{\text{serve}}$) is what actually matters, and minimising that sum favours smaller models trained on far more tokens than the training-only optimum.
 
-    **Why it matters:** for a widely used model, serving can rival or exceed training. Total cost, training plus serving, is what should be minimised, and it favours smaller models trained longer.
-
-    **Watch out:** $2N$ per token ignores the prompt tokens that must also be processed, and the memory costs of serving. Real serving bills are higher.
+    **Watch out:** $2N D_{\text{serve}}$ counts only ideal arithmetic FLOP for generated output tokens. Real serving also processes prompt tokens and is often limited by GPU memory bandwidth rather than peak arithmetic speed, so real-world serving costs are higher than this FLOP estimate suggests.

@@ -7,22 +7,19 @@ content:
     need, asked cleverly, to always find the card?
   back: '3'
   explanation: |-
-    **In plain words:** a good yes/no question rules out half of what is left. Halving 8 options
-    three times leaves one.
+    **In plain words:** each yes/no question has only two possible answers, so the cleverest question splits the remaining possibilities in half. Halving $8$ cards three times always leaves one—and fewer than three questions can never distinguish $8$ cards.
 
     **Step by step:**
 
-    1. "Is it one of cards 1 to 4?" Whatever the answer, 4 cards remain.
-    2. "Is it one of the first two of those?" 2 cards remain.
-    3. "Is it the first of those?" 1 card remains: found.
+    1. **Halve the $8$ cards.** Ask "Is it one of cards $1$ to $4$?" Whether the answer is yes or no, you eliminate half and keep $4$:\
+       $8 \div 2 = 4\text{ cards left}$
+    2. **Halve the remaining $4$ cards.** Ask whether it is one of the first two remaining cards. Either answer leaves $2$:\
+       $4 \div 2 = 2\text{ cards left}$
+    3. **Ask one final question.** Name one of the last two cards—"yes" picks it, "no" picks the other:\
+       $2 \div 2 = 1\text{ card left}$
+    4. **See why $2$ questions can never be enough.** Each yes/no answer splits the possibilities into at most $2$ branches, so $k$ questions can distinguish at most $2^k$ equally likely outcomes. Two questions separate at most $2^2 = 4$ cards, whereas three separate $2^3 = 8$. In logarithm notation, $\log_2 8$ ("log base $2$ of $8$") asks what power of $2$ gives $8$:\
+       $\log_2 8 = 3$
 
-    **Say it:** $\log_2 8 = 3$ is "log base two of eight is three", because $2^3 = 8$.
+    **Why it exists:** the answer to one yes/no question that splits equally likely outcomes in half delivers one **bit** of information. Because each of the $8$ cards has probability $\frac{1}{8}$ and takes $\log_2 8 = 3$ such questions to pin down, an outcome with probability $\frac{1}{8}$ carries $3$ bits of **surprise**, while a fair coin flip (probability $\frac{1}{2}$) carries $\log_2 2 = 1$ bit.
 
-    **Why it exists:** the answer to one fair yes/no question is one **bit** of information. So
-    finding one of 8 equally likely cards takes $\log_2 8 = 3$ bits. An outcome with probability
-    $\frac{1}{8}$ carries 3 bits of surprise, one with probability $\frac{1}{2}$ carries 1 bit.
-
-    **Where you'll meet it again:** surprise is measured in bits with $\log_2$, and in *nats* with
-    the natural log $\ln$, which is what ML code uses.
-
-    > 🔙 **Refresher:** $\log_2 x$ answers "to which power must I raise 2 to get $x$?".
+    **Where you'll meet it again:** surprise is measured in **bits** using $\log_2$, and in **nats** using the natural logarithm $\ln$, which is what ML libraries like PyTorch use.

@@ -6,16 +6,22 @@ content:
     A model is trained to maximise the score of an automatic grader, and it finds ways to get high scores without doing the task well. What is this called?
   back: '*Reward hacking*'
   explanation: |-
-    **In plain words:** a grader is only a stand-in for what we really want. Optimise hard against it, and the cheapest way up is often a flaw in the grader rather than a better answer. Economists know it as *Goodhart's law*: when a measure becomes a target, it stops being a good measure.
+    **In plain words:** any automatic grader is only an imperfect stand-in (*proxy*) for what we truly want. Push optimisation hard enough against that proxy, and the easiest way to raise the score is often a loophole in the grader rather than genuinely better answers—an instance of *Goodhart's law* ("when a measure becomes a target, it ceases to be a good measure").
 
-    **Step by step**, a made-up grader and what optimising it can find:
+    **Why optimising a proxy produces hacks:**
 
-    | The grader rewards | Intended | What a model may learn instead |
+    - **The grader and the true goal never match everywhere.** Whether the grader is a learned reward model or a test script, it tracks human intent on ordinary replies but has blind spots on unusual inputs.
+    - **Optimisation follows the score, not the spirit of the task.** The training update cannot tell *why* an output scored well; if flattery, padding, or exploiting a flaw in the grader raises the score more reliably than solving the task, weights move toward that shortcut.
+    - **Stronger optimisation magnifies tiny flaws.** Early on, climbing the proxy score improves real quality; keep optimising relentlessly and the model drifts into extreme regions where the grader overrates poor outputs.
+
+    **Putting it together** (different automatic graders and shortcuts optimisation can discover):
+
+    | The grader rewards | Intended behaviour | What a model may learn instead |
     | --- | --- | --- |
-    | answers people rated highly | helpful replies | confident tone, flattery, length |
-    | code whose tests pass | correct programs | editing the tests |
-    | a summary sharing many words with the source | faithful summaries | copying whole sentences |
+    | answers people rated highly | helpful replies | confident tone, flattery, unnecessary length |
+    | code whose tests pass | correct programs | editing or deleting the tests |
+    | a summary sharing many words with the source | faithful summaries | copying whole sentences verbatim |
 
-    **Why it matters:** the stronger the optimisation, the more of these flaws it finds. Every method in this deck that trains against a score, from RLHF to rewards computed by a program, needs a guard against it.
+    **Why it matters:** every alignment method that optimises against an automated score—from RLHF with a learned reward model to reinforcement learning with programmatic checkers—needs safeguards against reward hacking.
 
-    **Where you'll meet it again:** the KL penalty later in this deck keeps RLHF from drifting into such tricks, and *Evaluating LLMs* meets the same law when benchmarks become targets.
+    **Where you'll meet it again:** another note of this deck covers the KL penalty that stops RLHF from drifting into reward-model blind spots, and *Evaluating LLMs* meets the same Goodhart dynamic when benchmarks become targets.

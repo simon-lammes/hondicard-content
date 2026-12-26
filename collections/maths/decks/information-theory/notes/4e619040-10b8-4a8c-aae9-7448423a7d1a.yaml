@@ -23,27 +23,31 @@ content:
     - text: About `2.42`
       isCorrect: false
   explanation: |-
-    **In plain words:** `F.cross_entropy` takes raw scores (*logits*), turns them into probabilities
-    with softmax, and returns minus the log of the correct class's probability, averaged over the
-    batch.
+    **In plain words:** PyTorch's `F.cross_entropy` expects raw, unnormalised class scores (called **logits**), converts them into a valid probability distribution using **softmax**, and then computes the one-hot cross-entropy loss $-\ln q(y)$ for the true class $y$.
 
-    **Step by step**, rounded to two decimals:
+    **Starting point:**
 
-    1. Exponentiate: $e^{2.0} = 7.39$, $e^{1.0} = 2.72$, $e^{0.1} = 1.11$. Sum: $11.21$.
-    2. Softmax probability of class 0: $\frac{7.39}{11.21} \approx 0.66$.
-    3. Loss: $-\ln 0.66 \approx 0.42$. It prints `tensor(0.4170)`.
+    - **Logits** are raw scores $z_0, z_1, z_2$ output by a model—they can be any real numbers (negative, zero, or greater than $1$) and do not sum to $1$. Here `logits` has shape `(batch, classes) = (1, 3)` ($1$ example with $3$ class scores), and `target = [0]` marks class `0` (score $2.0$) as the true answer.
+    - **Softmax** converts logits $z_i$ into valid probabilities $q_i$ that lie between $0$ and $1$ and sum to $1$: exponentiate each score with $e^{z_i}$ (turning every score strictly positive while keeping larger scores larger), then divide by the sum of all exponentiated scores, $q_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$ ("$e$ to the $z_i$ over the sum over $j$ of $e$ to the $z_j$").
+    - **One-hot cross-entropy loss:** $-\ln q(y)$ in nats, the surprise of the true class $y$.
+
+    **Step by step** (rounded to three decimals until the final answer):
+
+    1. **Exponentiate each logit using $e^z$.** This converts the raw scores $2.0$, $1.0$, and $0.1$ into positive weights:\
+       $e^{2.0} \approx 7.389, \quad e^{1.0} \approx 2.718, \quad e^{0.1} \approx 1.105$
+    2. **Sum the exponentiated scores.** Adding all three gives the normalising denominator of softmax:\
+       $7.389 + 2.718 + 1.105 = 11.212$
+    3. **Divide to get the softmax probability of the true class (`0`).** Class `0` has logit $2.0$, so its probability is:\
+       $q(0) = \dfrac{7.389}{11.212} \approx 0.659$
+    4. **Take the one-hot cross-entropy loss $-\ln q(0)$.**\
+       $L = -\ln(0.659) \approx 0.417 \approx 0.42\text{ nats}$
+
+       (PyTorch prints `tensor(0.4170)`.)
 
     **Why the others are tempting:**
 
-    - $0.66$ is the probability itself, not its surprise.
-    - $-0.69$ is $-\ln 2.0$: treating the logit as if it were a probability.
-    - $2.42$ is $\ln 11.21$: forgetting to subtract the correct logit, since
-      $-\ln \frac{e^{2.0}}{11.21} = \ln 11.21 - 2.0$.
+    - **About `0.66`** is the softmax probability $q(0) \approx 0.659$ itself—forgetting the final $-\ln$ step that turns a probability into a surprise.
+    - **About `-0.69`** is $-\ln(2.0) \approx -0.693$: plugging the raw logit $2.0$ straight into $-\ln$ as if it were already a probability (probabilities never exceed $1$, so cross-entropy loss can never be negative).
+    - **About `2.42`** is $\ln(11.212) \approx 2.417$: since $-\ln \dfrac{e^{2.0}}{11.212} = \ln(11.212) - 2.0$, getting $2.42$ means forgetting to subtract the correct class's logit $2.0$.
 
-    **Watch out:** never apply softmax yourself before `F.cross_entropy`. It would run silently,
-    softmax the probabilities a second time, and here report about $0.80$: a wrong loss with weaker
-    gradients.
-
-    **Say it:** $\frac{e^{z_i}}{\sum_j e^{z_j}}$ is "e to the z i over the sum over j of e to the z j".
-
-    > 🔙 **Refresher:** softmax turns scores $z_i$ into probabilities $\frac{e^{z_i}}{\sum_j e^{z_j}}$.
+    **Watch out:** never apply softmax yourself *before* calling `F.cross_entropy`. Because `F.cross_entropy` already runs softmax internally, passing probabilities applies softmax a *second* time—squashing the probabilities closer together and silently reporting a wrong loss (here about `0.80` instead of `0.42`), which weakens learning updates.

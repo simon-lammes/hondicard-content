@@ -14,24 +14,30 @@ content:
     - text: Exactly $0$, since $F$ blocks it
       isCorrect: false
   explanation: |-
-    **In plain words:** $\mathbf{x}$ reaches $\mathbf{y}$ along two paths: straight through the add node, and through $F$. Backprop sums the two paths. The direct path passes the upstream gradient through unchanged, so even if the path through $F$ gives almost nothing, $\mathbf{x}$ still gets the full upstream gradient.
+    **In plain words:** in $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$, the input $\mathbf{x}$ reaches $\mathbf{y}$ along *two* parallel paths: straight into the add node, and through the sub-layer $F$. Backprop sums both paths, and because the direct path goes through an add node (local derivative $1$), it delivers the full upstream gradient $\frac{\partial L}{\partial \mathbf{y}}$ to $\mathbf{x}$ even when the path through $F$ contributes almost nothing.
 
-    **Say it:** $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ is "y equals x plus F of x".
+    **Step by step:**
 
-    **Step by step**, with single numbers: upstream gradient $\frac{\partial L}{\partial y} = 2$, and $F$'s local slope $0.001$:
+    1. **Copy the upstream gradient at the add node.** Write $\mathbf{y} = \mathbf{x} + \mathbf{u}$, where $\mathbf{u} = F(\mathbf{x})$ is the sub-layer's output. An add node passes its upstream gradient $\frac{\partial L}{\partial \mathbf{y}}$ unchanged (local derivative $1$) to both inputs:\
+       $\text{Direct branch to } \mathbf{x}: \;\; \dfrac{\partial L}{\partial \mathbf{y}} \qquad \text{and} \qquad \text{Into } F: \;\; \dfrac{\partial L}{\partial \mathbf{u}} = \dfrac{\partial L}{\partial \mathbf{y}}$
+    2. **Pass the second copy backwards through $F$.** Multiplying $\frac{\partial L}{\partial \mathbf{u}}$ by $F$'s local derivatives yields the gradient through the sub-layer—which we are told has shrunk to almost $\mathbf{0}$.
+    3. **Sum the two branches where they meet at $\mathbf{x}$.** Because $\mathbf{x}$ fans out to both the add node and $F$, the multivariable chain rule adds the two gradient contributions:\
+       $\dfrac{\partial L}{\partial \mathbf{x}} = \underbrace{\dfrac{\partial L}{\partial \mathbf{y}}}_{\text{direct path}} + \underbrace{\text{(gradient through } F\text{)}}_{\approx\,\mathbf{0}} \approx \dfrac{\partial L}{\partial \mathbf{y}}$
+
+    **Putting it together** (single-number example with upstream gradient $\frac{\partial L}{\partial y} = 2$ and $F$'s local slope $F'(x) = 0.001$):
 
     | Path from $y$ back to $x$ | Local derivative | Contribution |
     | --- | --- | --- |
-    | direct, through the add node | $1$ | $2 \cdot 1 = 2$ |
-    | through $F$ | $0.001$ | $2 \cdot 0.001 = 0.002$ |
-    | **sum** | | **$2.002$** |
+    | Direct, through the add node | $1$ | $2 \cdot 1 = 2$ |
+    | Through sub-layer $F$ | $0.001$ | $2 \cdot 0.001 = 0.002$ |
+    | **Sum at $x$** | | **$2.002$** |
 
-    **Why it matters:** in a stack of residual layers, each one adds such a direct path, so the gradient from the loss can reach the earliest layers without being multiplied by many small slopes. That is why residual connections are often called a *gradient highway*, and a key reason very deep transformers can be trained.
-
-    **Where you'll meet it again:** the Training deep networks and Transformer block decks build on this.
+    Even though $F$ shrinks its branch by a factor of $1{,}000$, $x$ still receives $2.002 \approx 2$.
 
     **Why the others are tempting:**
 
-    - "Almost $0$" forgets the direct path; it would be right without the residual connection.
-    - The add node does copy its upstream gradient to both inputs, but those inputs are $\mathbf{x}$ and $F(\mathbf{x})$. Only one copy goes to $\mathbf{x}$ directly; the other first passes through $F$ and comes back tiny.
-    - "Exactly $0$" treats $F$ as the only path.
+    - **Almost $0$, because the gradient through $F$ vanished:** forgets the direct skip path—that is what happens in a plain stacked layer $\mathbf{y} = F(\mathbf{x})$ *without* a residual connection.
+    - **About twice $\frac{\partial L}{\partial \mathbf{y}}$, because the add node copies it to both inputs:** the add node *does* copy $\frac{\partial L}{\partial \mathbf{y}}$ to both of its inputs ($\mathbf{x}$ and $F(\mathbf{x})$), so only *one* copy goes directly to $\mathbf{x}$; the second copy must still pass backwards through $F$, where it shrinks to almost $0$ instead of adding a second full copy.
+    - **Exactly $0$, since $F$ blocks it:** both ignores the direct path and treats "almost $0$" as exact $0$.
+
+    **Why it matters:** stacking many residual blocks builds an unbroken chain of add nodes from the loss all the way back to the earliest layers—a *gradient highway* that lets very deep transformers train without gradients vanishing. The Training deep networks and Transformer block decks build directly on this mechanism.

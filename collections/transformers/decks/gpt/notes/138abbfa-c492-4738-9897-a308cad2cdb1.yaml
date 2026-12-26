@@ -36,24 +36,25 @@ content:
     - text: It shrinks by 38,597,376
       isCorrect: false
   explanation: |-
-    **In plain words:** line `(*)` does not copy numbers. It makes `self.head.weight` the very same tensor as the embedding table, so one matrix serves both places, and `model.parameters()` lists each tensor only once. Delete the line, and the head keeps its own freshly initialised matrix, which is counted too.
+    **In plain words:** in Python, `self.head.weight = self.tok_emb.weight` does not copy numbers—it makes both attributes point to the exact same `nn.Parameter` tensor in memory. Because `model.parameters()` counts each unique tensor once, weight tying removes one giant matrix; deleting line `(*)` leaves `self.head` with its own freshly initialised matrix, adding $38{,}597{,}376$ parameters.
 
-    **Say it:** `p.numel()` is "p dot num-el", the number of elements of a tensor.
+    **Reading the code:**
+
+    - `self.tok_emb` and `self.pos_emb`: learned lookup tables of shapes `(50257, 768)` and `(1024, 768)`.
+    - `self.blocks` and `self.ln_f`: $12$ pre-norm transformer blocks followed by the final `LayerNorm(768)`; every block and `ln_f` preserves `(batch, seq, 768)`.
+    - `self.head = nn.Linear(d, vocab, bias=False)`: stores its weight as `(d_out, d_in) = (50257, 768)` because `nn.Linear` computes $X W^\top$. That matches `self.tok_emb.weight` exactly, so tying requires no transpose.
+    - `forward(self, idx)`: receives token ids `(batch, seq)`, builds `pos = torch.arange(seq, device=idx.device)` (`(seq,)`, on the same device as `idx`), broadcasts `tok_emb(idx) + pos_emb(pos)` to `(batch, seq, 768)`, runs the $12$ blocks and `ln_f`, and projects via `self.head(x)` to logits `(batch, seq, 50257)`.
+    - `sum(p.numel() for p in model.parameters())`: sums `p.numel()` (short for "number of elements") across every distinct parameter tensor registered on `model`.
 
     **Step by step:**
 
-    1. `nn.Linear(768, 50257, bias=False)` stores its weight as `(50257, 768)`: outputs by inputs. That is exactly the shape of the embedding table, so no transpose is needed.
-    2. With `(*)`: one shared tensor of $50{,}257 \cdot 768 = 38{,}597{,}376$ numbers, counted once.
-    3. Without it: two tensors, so $38{,}597{,}376$ more; for GPT-2 small, 163,037,184 instead of 124,439,808.
-
-    With the tie, the gradients from both uses add up in the one shared `.grad`.
-
-    **Reading the code:** the comments give every shape; `forward` is the whole GPT pipeline: lookups, blocks, final norm, head.
+    1. **Count the elements in the shared matrix.** Both `tok_emb.weight` and `head.weight` have shape `(50257, 768)`, holding:\
+       $50{,}257 \cdot 768 = 38{,}597{,}376\text{ parameters}$
+    2. **Trace what happens *with* line `(*)`.** Assigning `self.head.weight = self.tok_emb.weight` discards the separate weight matrix created by `nn.Linear` and binds both names to one shared tensor. `model.parameters()` deduplicates tensors by object identity, so those $38{,}597{,}376$ weights are counted once (and during backpropagation, gradients from the unembedding and input lookup add into the same `.grad`), giving GPT-2 small's $124{,}439{,}808$ total parameters.
+    3. **Trace what happens when you *delete* line `(*)`.** Now `self.tok_emb.weight` and `self.head.weight` remain two independent `(50257, 768)` tensors. `model.parameters()` counts both, so the total grows by $38{,}597{,}376$—from $124{,}439{,}808$ to $163{,}037{,}184$.
 
     **Why the others are tempting:**
 
-    - Assignment in Python makes two names point to one object; nothing was copied.
-    - Only one matrix is affected, not the whole model.
-    - Shrinking gets the direction backwards: tying is what saves parameters.
-
-    > 🔙 **Refresher:** `nn.Linear(d_in, d_out)` stores a weight of shape `(d_out, d_in)`.
+    - **It stays the same, because the line only copied values:** Python assignment binds a second reference to the *same* tensor object rather than copying numbers into an existing matrix (a copy would use `.copy_()`). With line `(*)` present, only one matrix exists in memory.
+    - **It doubles:** deleting line `(*)` adds a second copy of only the token-embedding matrix—not the position table, the $12$ blocks, or the layer norms—so the model grows by about $31\,\%$, not $100\,\%$.
+    - **It shrinks by 38,597,376:** this gets the direction backwards. Keeping line `(*)` is what shares the matrix and saves parameters; removing it adds a second independent matrix.

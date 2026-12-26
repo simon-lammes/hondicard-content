@@ -5,17 +5,23 @@ content:
     A trigram model, trained by counting, meets a trigram in a test text that never occurred in its training text. What probability does it give that token, and what is its loss there?
   back: 'Probability $0$, infinite loss'
   explanation: |-
-    **In plain words:** an unseen trigram has count 0, so its estimate is 0 divided by something: 0. The surprise $-\log 0$ is infinite, so one unseen trigram makes the average loss over the whole text infinite too.
+    **In plain words:** a count-based $n$-gram model divides how often a sequence appeared in training by how often its context appeared. Any trigram missing from training has count $0$, so its estimated probability is $0$—and assigning probability $0$ to an event that actually happens produces infinite surprise ($-\log 0 = \infty$), blowing up the average loss of the entire test text.
 
-    **Say it:** $-\log 0$ is "minus log zero"; $\log$ is the natural log. $\frac{0 + 1}{5 + \lvert V \rvert}$ is "zero plus one over five plus the size of V".
+    **Starting point:**
+
+    - A count-based trigram model ($n = 3$) estimates $P(x_t \mid x_{t-2}, x_{t-1}) = \dfrac{\text{count}(x_{t-2}, x_{t-1}, x_t)}{\text{count}(x_{t-2}, x_{t-1})}$.
+    - Cross-entropy loss at a single token is its surprise $-\log p$, where $\log$ is the natural logarithm. As $p$ shrinks toward $0$, $\log p$ plunges toward $-\infty$ (because $e^{-M}$ approaches $0$ only as $M \to \infty$), so $-\log 0 = \infty$.
 
     **Step by step:**
 
-    1. In training, the context *my pet* occurred 5 times: 3 times before *cat*, 2 times before *dog*.
-    2. The test text says *my pet iguana*, which never occurred.
-    3. $P(\text{iguana} \mid \text{my pet}) = \frac{0}{5} = 0$.
-    4. The loss at that token is $-\log 0 = \infty$, and so is the perplexity.
+    1. **Estimate the probability of an unseen trigram.** Since the trigram never occurred in training, its numerator count is $0$, making the ratio $0$ regardless of how often the 2-token context occurred:\
+       $P(x_t \mid x_{t-2}, x_{t-1}) = \dfrac{0}{\text{count}(x_{t-2}, x_{t-1})} = 0$
+    2. **Take the surprise $-\log p$ at that token.** Declaring an observed token completely impossible earns infinite penalty:\
+       $-\log 0 = \infty$
+    3. **Trace the damage to the whole text's score.** A text's average loss is $L = \frac{1}{n} \sum_{t=1}^{n} (-\log p_t)$ and its perplexity is $e^{L}$. Even one $\infty$ inside the sum makes both $L$ and perplexity infinite, no matter how well the model predicted every other token.
 
-    **Why it matters:** language is full of rare combinations, and the longer the n-grams, the more of a new text's n-grams have never been seen. Fixes move a little probability onto unseen continuations: *add-one smoothing* estimates $\frac{0 + 1}{5 + \lvert V \rvert}$, where $\lvert V \rvert$ is the vocabulary size, and *back-off* falls back to shorter contexts.
+    **Putting it together:** suppose *my pet* occurred $5$ times in training ($3$ times before *cat*, $2$ times before *dog*), and the test text contains *my pet iguana*. Then $P(\text{iguana} \mid \text{my pet}) = \frac{0}{5} = 0$, giving loss $-\log 0 = \infty$ and infinite perplexity for the entire test set.
 
-    **Where you'll meet it again:** neural language models never output an exact 0, because softmax makes every probability positive.
+    **Why it matters:** real language constantly creates unseen word combinations, and the larger $n$ gets, the more test $n$-grams were never seen in training. Classical count-based models patch this by reserving probability mass for unseen continuations: *add-one smoothing* adds $1$ to every token's count—turning $\frac{0}{5}$ into $\frac{0 + 1}{5 + \lvert V \rvert}$, where $\lvert V \rvert$ ("the size of $V$") is the vocabulary size—and *back-off* falls back to a shorter context (such as a bigram or unigram) when a trigram count is $0$.
+
+    **Where you'll meet it again:** neural language models never output an exact $0$ when their final layer applies *softmax*, which turns raw scores $z_i$ into probabilities proportional to $e^{z_i}$; because $e^{z_i} > 0$ for every finite $z_i$, every vocabulary token keeps a strictly positive probability.

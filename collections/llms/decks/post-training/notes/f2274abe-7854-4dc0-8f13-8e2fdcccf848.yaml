@@ -14,22 +14,29 @@ content:
     - text: 'Near 0: training fails with an error, because the objective has no penalty left'
       isCorrect: false
   explanation: |-
-    **In plain words:** $\beta$ ("beta") sets the price of drifting. Free drifting lets the optimiser exploit every flaw of the reward model; very expensive drifting means no change is worth its price.
+    **In plain words:** $\beta$ ("beta") sets the price tag for drifting away from the starting reference model $p_{\text{ref}}$. When $\beta$ is near $0$, drifting is practically free so RL chases every flaw the reward model overrates; when $\beta$ is huge, almost no reward improvement can afford even a tiny move away from $p_{\text{ref}}$.
 
-    **Say it:** $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ is "the KL divergence of p ref from p theta".
+    **Starting point:**
 
-    **Step by step**, two responses scored $r - \beta \cdot \text{log-ratio}$ ($\log$ natural): A has reward $2.0$ and log-ratio $0.5$, B, an odd one, has $2.6$ and $8.0$.
+    - **The RLHF objective:** maximise $\mathbb{E}_{y \sim p_\theta}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$, where $p_\theta$ is the tuned model (papers often write $\pi_\theta$, "pi theta", and call it the *policy*), $p_{\text{ref}}$ is the frozen starting model, and $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ is the KL divergence of $p_{\text{ref}}$ from $p_\theta$ (weighted by $p_\theta$, with $\log$ the natural log).
+    - **Non-negativity of KL divergence:** $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}}) \ge 0$, equalling $0$ *only* when $p_\theta = p_{\text{ref}}$ and growing as $p_\theta$ departs from $p_{\text{ref}}$.
 
-    | $\beta$ | A | B | Winner |
+    **Step by step:**
+
+    1. **Send $\beta$ close to $0$ (remove the leash).** The penalty $-\beta\, D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ shrinks away, leaving virtually pure reward maximisation $\mathbb{E}_{y \sim p_\theta}[r(x, y)]$. Because a learned reward model has blind spots outside normal text, the optimiser shifts probability mass onto odd responses that exploit those flaws (reward hacking).
+    2. **Make $\beta$ very large (price out every change).** Any small move away from $p_{\text{ref}}$ produces a positive KL divergence $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}}) > 0$, which multiplied by a huge $\beta$ creates a steep negative penalty that dwarfs any finite reward gain. To avoid that penalty, $p_\theta$ barely budges from $p_{\text{ref}}$, keeping the KL divergence near $0$.
+    3. **Pick a moderate $\beta$ in practice.** A middle value allows genuine quality improvements within normal language while blocking extreme drift into reward-model blind spots.
+
+    **Putting it together** (per-sample objective $r - \beta \cdot \text{log-ratio}$ for response A with reward $2.0$ and log-ratio $0.5$, against odd response B with reward $2.6$ and log-ratio $8.0$):
+
+    | $\beta$ | Score for A | Score for B | Winner |
     | --- | --- | --- | --- |
-    | $0$ | $2.00$ | $2.60$ | B, the odd one |
-    | $0.1$ | $1.95$ | $1.80$ | A |
-    | $10$ | $-3.00$ | $-77.40$ | A; every bit of drift is now very expensive |
+    | $0$ | $2.00$ | $2.60$ | B, the odd response |
+    | $0.1$ | $1.95$ | $1.80$ | A, the grounded response |
+    | $10$ | $-3.00$ | $-77.40$ | A, yet even A's tiny drift turns negative—staying near $p_{\text{ref}}$ beats moving |
 
     **Why the others are tempting:**
 
-    - It swaps the two ends: a small $\beta$ is a *weak* leash.
-    - The KL term is 0 only if the model does not change at all; with any reward to gain, the optimum moves.
-    - Nothing breaks numerically; plain reward maximisation is a valid, just risky, objective.
-
-    > 🔙 **Refresher:** the KL divergence is never negative and is 0 only when the two distributions are equal.
+    - **Near 0: it stays identical to the reference. Very large: it chases reward without limit:** this reverses what $\beta$ multiplies—since $\beta$ scales the *drift penalty*, smaller $\beta$ means a weaker leash and larger $\beta$ means a tighter leash.
+    - **Both give the same model, since the KL term is always 0 at the optimum:** KL divergence is $0$ only if $p_\theta$ never moves at all. Whenever shifting probability toward higher-reward replies gains more reward than the $\beta$-weighted KL cost, the optimal $p_\theta$ intentionally accepts a positive KL divergence.
+    - **Near 0: training fails with an error, because the objective has no penalty left:** setting $\beta = 0$ causes no numerical error or division by zero—plain expected reward $\mathbb{E}_{y \sim p_\theta}[r(x, y)]$ is a well-defined objective, just one that invites reward hacking.

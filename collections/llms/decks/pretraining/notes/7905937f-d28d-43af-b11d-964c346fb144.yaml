@@ -16,18 +16,17 @@ content:
     What is `chunk`?
   back: '`[[5, 9, 2, 0], [7, 3, 0, 8]]`, shape `(2, 4)`'
   explanation: |-
-    **In plain words:** documents have every possible length, but a batch needs one fixed length. So the documents are glued into one long stream, each followed by an end-of-text token, and the stream is cut into equal pieces. No padding is wasted.
+    **In plain words:** real documents have wildly different lengths, whereas a GPU batch must be a rectangular tensor of shape `(batch, seq)`. Rather than padding short documents with wasted dummy tokens, pretraining **packs** documents end to end into one continuous token stream—putting a special end-of-text token (`eot`, such as GPT-2's `<|endoftext|>`) after each document—and cuts that stream into fixed-length rows.
 
-    **Step by step:**
+    **Step by step** (tracing the code line by line):
 
-    1. The stream: `[5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]`, 12 tokens.
-    2. `stream[:8]`: the first 8, `[5, 9, 2, 0, 7, 3, 0, 8]`.
-    3. `.view(2, 4)` cuts them into 2 rows of 4: `[[5, 9, 2, 0], [7, 3, 0, 8]]`.
+    1. **Append `eot = 0` to each document and glue them into `stream`.** Inside the loop, `d + [eot]` marks where each document ends and `stream += ...` extends the flat list, yielding $12$ tokens in total:\
+       `stream` = `[5, 9, 2, 0]` + `[7, 3, 0]` + `[8, 8, 4, 6, 0]` = `[5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]`
+    2. **Take the first 8 tokens with `stream[:8]`.** Slicing indices `0` through `7` produces a 1D tensor of shape `(8,)`, leaving `[8, 4, 6, 0]` for the next chunk:\
+       `[5, 9, 2, 0, 7, 3, 0, 8]`
+    3. **Reshape to `(batch, seq) = (2, 4)` with `.view(2, 4)`.** PyTorch fills rows left to right—the first $4$ tokens into row 0 (document 1 plus its `eot`), and the next $4$ into row 1 (document 2, its `eot`, and the first token of document 3):\
+       `[[5, 9, 2, 0], [7, 3, 0, 8]]`
 
-    **Reading the code:** `d + [eot]` appends the end-of-text id to a document; `+=` extends the stream; `view(2, 4)` reshapes 8 numbers to `(batch, seq)` = `(2, 4)`.
+    **Why it matters:** packing fills $100\,\%$ of every batch with real tokens—zero compute spent on padding—while letting long documents continue into the next chunk. The `eot` token signals to the model that the text after it starts an unrelated document, so it should reset context instead of continuing the old topic.
 
-    **Why it matters:** a row may hold parts of two documents, and the third document starts at the end of row 2 and runs on into the next chunk. The end-of-text token teaches the model that what follows has nothing to do with what came before.
-
-    **Watch out:** plain causal attention still lets token 7 attend to 5, 9 and 2 of another document. Some pipelines add a mask that stops attention at document boundaries.
-
-    > 🔙 **Refresher:** the end-of-text token marks where a text ends; in GPT-2 it is `<|endoftext|>`.
+    **Watch out:** inserting `eot` does not automatically stop self-attention from looking across document boundaries inside the same row. Under a plain causal mask, rows in the batch do not see each other, but inside row 1 (`[7, 3, 0, 8]`), token `8` from document 3 can still attend back to tokens `7` and `3` from document 2. Many pretraining pipelines add a **document-boundary attention mask** so attention stops at every `eot` token.

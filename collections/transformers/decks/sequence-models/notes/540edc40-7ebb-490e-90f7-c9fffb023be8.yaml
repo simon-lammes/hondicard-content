@@ -6,23 +6,30 @@ content:
 
     Its hidden state then shows part of the cell: $\mathbf{h}_t =$ {{c2::$\mathbf{o}_t \odot \tanh(\mathbf{c}_t)$}}.
   explanation: |-
-    **In plain words:** the new memory is "what the forget gate keeps of the old memory" plus "what the input gate lets in of the new candidate". Then the output gate decides how much of it to show.
+    **In plain words:** an LSTM updates its long-term memory ($\mathbf{c}_t$, "c t") by *adding*—keeping a gated slice of the old cell plus a gated slice of a new candidate—rather than overwriting everything through a matrix and $\tanh$. It then squashes that cell with $\tanh$ and uses the output gate to decide how much of it to reveal in the hidden state $\mathbf{h}_t$.
 
-    **Say it:** "c t equals f t times c t minus one, plus i t times c tilde t", where each "times" is element-wise. "h t equals o t times tanh of c t".
+    **Reading the formulas:**
 
-    **Reading the formula:**
+    - $\mathbf{c}_{t-1}$, $\mathbf{c}_t$: the long-term cell state before and after step $t$.
+    - $\mathbf{f}_t$, $\mathbf{i}_t$, $\mathbf{o}_t$: the forget, input, and output gates—each computed by a sigmoid layer so every coordinate lies strictly between $0$ and $1$.
+    - $\tilde{\mathbf{c}}_t$ ("c tilde t"): the candidate vector of new content proposed at step $t$ by a $\tanh$ layer reading $\mathbf{x}_t$ and $\mathbf{h}_{t-1}$.
+    - $\odot$ (read "times, elementwise"): the elementwise product, multiplying matching entries of two same-length vectors without summing them.
 
-    - $\mathbf{c}_{t-1}$, $\mathbf{c}_t$: the cell state before and after the step.
-    - $\mathbf{f}_t$, $\mathbf{i}_t$, $\mathbf{o}_t$: the forget, input and output gates, each entry between 0 and 1.
-    - $\tilde{\mathbf{c}}_t$: the candidate, new content computed by a tanh layer from $\mathbf{x}_t$ and $\mathbf{h}_{t-1}$.
-    - $\odot$: the element-wise product.
+    **Step by step:**
 
-    **Step by step**, one entry of the cell, with the old value $c_{t-1} = 2$ and the candidate $\tilde{c}_t = -1$:
+    1. **Keep part of the old cell and add part of the new candidate (first gap).** Multiplying $\mathbf{c}_{t-1}$ entry by entry by $\mathbf{f}_t$ keeps coordinates where $f_t \approx 1$ and clears coordinates where $f_t \approx 0$; multiplying $\tilde{\mathbf{c}}_t$ by $\mathbf{i}_t$ selects which new entries to write. Adding the two vectors produces the updated cell state without forcing the old cell through a weight matrix or $\tanh$:\
+       $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$
+    2. **Squash the cell and filter what to show in $\mathbf{h}_t$ (second gap).** Because repeated additions can push entries of $\mathbf{c}_t$ well outside $(-1, 1)$, applying $\tanh(\mathbf{c}_t)$ maps the cell back into $(-1, 1)$; multiplying elementwise by $\mathbf{o}_t$ then exposes only the coordinates needed right now while keeping the rest quietly stored in $\mathbf{c}_t$:\
+       $\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)$
 
-    | Forget $f_t$ | Input $i_t$ | $f_t c_{t-1} + i_t \tilde{c}_t$ | Effect |
+    **Putting it together** (one cell coordinate with old value $c_{t-1} = 2$ and candidate $\tilde{c}_t = -1$):
+
+    | Forget $f_t$ | Input $i_t$ | $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ | Effect on the cell |
     | --- | --- | --- | --- |
-    | $1$ | $0$ | $2 + 0 = 2$ | memory kept unchanged |
-    | $0$ | $1$ | $0 + (-1) = -1$ | memory overwritten |
-    | $0.5$ | $0.5$ | $1 + (-0.5) = 0.5$ | a blend |
+    | $1$ | $0$ | $1 \cdot 2 + 0 \cdot (-1) = 2$ | old memory kept unchanged |
+    | $0$ | $1$ | $0 \cdot 2 + 1 \cdot (-1) = -1$ | old memory overwritten by candidate |
+    | $0.5$ | $0.5$ | $0.5 \cdot 2 + 0.5 \cdot (-1) = 0.5$ | blend of old and new |
 
-    **Why it exists:** the cell is updated by *adding*, not by pushing everything through a fresh matrix and tanh. With $f_t = 1$ and $i_t = 0$, a value can pass through hundreds of steps untouched.
+    For the hidden state (second gap) when $c_t = 2$: $\tanh(2) \approx 0.96$ (rounded). With output gate $o_t = 0$, the hidden state outputs $0 \cdot 0.96 = 0$ (keeping $c_t = 2$ stored privately for later); with $o_t = 1$, it reveals $1 \cdot 0.96 = 0.96$.
+
+    **Why it exists:** updating $\mathbf{c}_t$ additively creates an unobstructed highway through time—when $\mathbf{f}_t \approx 1$ and $\mathbf{i}_t \approx 0$, both stored information and backward gradients cross hundreds of steps without being repeatedly squeezed by $W_h$ and $\tanh$.

@@ -13,24 +13,25 @@ content:
     - text: '$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{love})$'
       isCorrect: false
   explanation: |-
-    **In plain words:** the chain rule works in any order, as long as every factor is conditioned on
-    *everything* that came before it in that order. Drop part of a condition and you have made an
-    assumption.
+    **In plain words:** the chain rule of probability works in *any* order of the slots—left to right, right to left, or middle first—as long as every factor conditions on **all** slots already factored out. Drop any part of a condition and you have added an extra assumption that fails in general.
+
+    **Starting point:**
+
+    - **Joint probabilities are symmetric in order:** asking for "slot 1 is *I*, slot 2 is *love*, slot 3 is *tea*" is the exact same joint event no matter which slot we pull out first.
+    - **Product rule:** $P(X, Y) = P(X)\,P(Y \mid X)$ splits any joint event into one piece times the rest given that piece.
 
     **Step by step:**
 
-    1. Left to right: $P(\text{I})$, then *love* given *I*, then *tea* given *I love*. This is the
-       chain rule, and it is how a language model reads.
-    2. Right to left: *tea*, then *love* given *tea*, then *I* given both. Also the chain rule, just
-       in another order. Just as true, though language models usually read left to right.
+    1. **Factor left to right (choice 1).** Apply the product rule to peel off *tea* given (*I*, *love*), then peel off *love* given *I*:\
+       $P(\text{I}, \text{love}, \text{tea}) = P(\text{I}, \text{love})\,P(\text{tea} \mid \text{I}, \text{love}) = P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{I}, \text{love})$\
+       Every factor conditions on everything already picked, so this identity holds for *every* distribution (and is the left-to-right order autoregressive language models use).
+    2. **Factor right to left (choice 2).** Because joint probability does not depend on factoring order, peel off *I* given (*love*, *tea*) first, then peel off *love* given *tea*:\
+       $P(\text{I}, \text{love}, \text{tea}) = P(\text{tea}, \text{love})\,P(\text{I} \mid \text{love}, \text{tea}) = P(\text{tea})\,P(\text{love} \mid \text{tea})\,P(\text{I} \mid \text{love}, \text{tea})$\
+       Again, zero information is dropped, so this also holds for *every* distribution (in fact, all $6$ orderings of the three slots work equally well).
 
     **Why the others are tempting:**
 
-    - $P(\text{I})\,P(\text{love})\,P(\text{tea})$ assumes the words are independent. Then
-      "tea love I" would score exactly as high as "I love tea".
-    - The last one lets *tea* see only the word right before it. That is the *bigram* assumption: a
-      handy approximation, but it forgets *I*, so it is not equal in general.
+    - **$P(\text{I})\,P(\text{love})\,P(\text{tea})$** removes *all* conditioning, assuming the three words are completely **independent**. That fails whenever words constrain each other—knowing the phrase starts with *I love* makes *tea* vastly more plausible than an unrelated word, and dropping conditioning would ignore those dependencies entirely.
+    - **$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{love})$** drops *I* from the third factor, letting *tea* look only at the single word right before it. That is the *bigram* (one-word memory) assumption: a handy approximation, but not equal in general whenever earlier words change the odds (compare *I love …* with *a love …*, where *of* is far more likely than *tea*).
 
-    **Where you'll meet it again:** older *n-gram* models cut the condition short on purpose to make
-    counting possible. Transformers keep the whole condition $x_{<t}$, which is a big part of why
-    they work so well.
+    **Where you'll meet it again:** older *n-gram* models cut the condition short to a fixed window so probabilities can be estimated by counting. Transformers keep the entire history $x_{<t}$ in the condition, which is a major reason they track subjects, facts, and syntax across long passages.

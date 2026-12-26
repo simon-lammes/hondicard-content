@@ -5,22 +5,31 @@ content:
     After *The cat sat on the*, a model gives *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With *top-p* (nucleus) sampling and $p = 0.8$, which tokens can be drawn, and with which probabilities?
   back: '*mat* $\approx 0.59$, *floor* $\approx 0.24$, *sofa* $\approx 0.18$'
   explanation: |-
-    **In plain words:** top-p sorts the tokens from most to least likely and keeps adding them until their probabilities together reach $p$. That smallest set is the *nucleus*. Everything outside it is dropped, and the nucleus is rescaled to add up to 1.
+    **In plain words:** top-p sampling sorts tokens from most to least likely and keeps adding them to a candidate set—the *nucleus*—until their cumulative probability reaches at least $p$. Everything outside the nucleus is dropped, and the kept probabilities are rescaled to sum to $1$.
 
-    **Say it:** $\sum_{x \in S} P(x) \geq p$ is "the sum over x in S of P of x is at least p": the kept set $S$ must hold at least $p$ of the probability.
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **Nucleus rule:** choose the smallest set $S$ of highest-probability tokens satisfying $\sum_{x \in S} P(x) \ge p$ ("the sum over $x$ in $S$ of $P(x)$ is at least $p$"). Crucially, the token whose addition crosses $p$ is *kept*, so the nucleus always holds at least $p$ of the probability mass (and is never empty).
+    - **Renormalisation:** after setting dropped tokens to $0$, divide every kept probability by the nucleus's total probability so the surviving distribution adds up to $1$ while preserving all relative ratios inside $S$.
+
+    **Step by step:**
+
+    1. **Sort from most to least likely and build the running sum until reaching $0.8$.** Start with *mat* ($0.50 < 0.8$), add *floor* ($0.50 + 0.20 = 0.70 < 0.8$), then add *sofa*:\
+       $0.50 + 0.20 + 0.15 = 0.85 \ge 0.8$
+    2. **Stop at the crossing token and drop the rest.** Because *sofa* is the token that pushes the running sum past $0.8$, it stays inside the nucleus; *roof* ($0.10$) and *moon* ($0.05$) are dropped to probability $0$, leaving a kept total of $0.85$.
+    3. **Divide each kept probability by $0.85$ to renormalise.** Rescaling turns the nucleus into a valid probability distribution:\
+       $P_{\text{new}}(\text{mat}) = \dfrac{0.50}{0.85} \approx 0.59, \qquad P_{\text{new}}(\text{floor}) = \dfrac{0.20}{0.85} \approx 0.24, \qquad P_{\text{new}}(\text{sofa}) = \dfrac{0.15}{0.85} \approx 0.18$ (rounded to two decimals; the rounded figures add to $1.01$, while the exact fractions sum to $\frac{85}{85} = 1$)
+
+    **Putting it together** (rounded to two decimals):
 
     | Rank | Token | Probability | Running sum | Reached $0.8$? | Renormalised |
     | --- | --- | --- | --- | --- | --- |
-    | 1 | *mat* | $0.50$ | $0.50$ | no, keep going | $0.50 / 0.85 = 0.59$ |
-    | 2 | *floor* | $0.20$ | $0.70$ | no, keep going | $0.20 / 0.85 = 0.24$ |
-    | 3 | *sofa* | $0.15$ | $0.85$ | yes, stop here | $0.15 / 0.85 = 0.18$ |
-    | 4 | *roof* | $0.10$ | | dropped | $0$ |
-    | 5 | *moon* | $0.05$ | | dropped | $0$ |
+    | $1$ | *mat* | $0.50$ | $0.50$ | no, keep going | $0.50 / 0.85 \approx 0.59$ |
+    | $2$ | *floor* | $0.20$ | $0.70$ | no, keep going | $0.20 / 0.85 \approx 0.24$ |
+    | $3$ | *sofa* | $0.15$ | $0.85$ | yes, stop here | $0.15 / 0.85 \approx 0.18$ |
+    | $4$ | *roof* | $0.10$ | | dropped | $0$ |
+    | $5$ | *moon* | $0.05$ | | dropped | $0$ |
 
-    The token that crosses the threshold, *sofa*, is kept. The renormalised values add up to 1 before rounding.
+    **Why it exists:** unlike a fixed $k$, a fixed share of probability adjusts automatically to the model's certainty—shrinking the nucleus when the model is confident and expanding it when many tokens are plausible. It was proposed as *nucleus sampling* by Holtzman et al. (2020).
 
-    **Why it exists:** a fixed $k$ ignores how sure the model is. A fixed share of probability does not: the nucleus shrinks when the model is confident and grows when it is unsure. It was proposed as *nucleus sampling* by Holtzman et al. (2020).
-
-    **Watch out:** $p$ here is a share of probability, not a share of the vocabulary. $p = 0.8$ keeps 3 tokens here, not 80 % of them.
+    **Watch out:** $p$ is a share of *probability mass*, not a share of the vocabulary. Here $p = 0.8$ keeps $3$ of $5$ tokens ($60\%$), and over a 50,000-token vocabulary $p = 0.8$ might keep just $1$ token when the model is confident.

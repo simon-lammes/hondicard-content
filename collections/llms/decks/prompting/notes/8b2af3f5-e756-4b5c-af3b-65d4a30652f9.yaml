@@ -4,21 +4,32 @@ content:
   front: Prompt A solves a task 70 % of the time, prompt B 80 %. You try each 5 times. How likely is it that A looks at least as good as B?
   back: 'About 50 %'
   explanation: |-
-    **In plain words:** each try is a random draw, so a handful of tries is mostly noise. A real difference of 10 percentage points is invisible at 5 tries, and still easy to miss at 20.
+    **In plain words:** with only $5$ tries each, a real $10$-percentage-point difference ($70\%$ vs. $80\%$) is smaller than ordinary sampling luck. On average B edges out A by just half a success, while random variation moves each score by roughly a full success—so about half the time, the weaker prompt ties or beats the stronger one.
 
-    **Step by step**, the chance that A scores at least as many successes as B, from the two binomial distributions:
+    **Starting point:**
 
-    | Tries per prompt | $P(\text{A looks at least as good as B})$ |
-    | --- | --- |
-    | 5 | $\approx 0.50$ |
-    | 20 | $\approx 0.29$ |
-    | 100 | $\approx 0.06$ |
+    - **Mean and spread of a success count:** in $n$ independent tries that each succeed with probability $p$, the success count $S$ follows a binomial distribution with mean $\mu = np$ and standard deviation $\sigma = \sqrt{np(1 - p)}$ (*Distributions, expectation and sampling*).
+    - **Spread of a difference:** for two independent counts $S_A$ and $S_B$, variances add—$\mathrm{Var}(S_A - S_B) = \sigma_A^2 + \sigma_B^2$—so the standard deviation of the score gap is $\sqrt{\sigma_A^2 + \sigma_B^2}$.
 
-    1. With 5 tries, A gets 3.5 successes on average and B 4, but each count spreads by about a whole success either way.
-    2. Only with about 100 tries does the better prompt reliably come out ahead.
+    **Step by step:**
 
-    **Why it matters:** prompts are sensitive to small changes in wording, order and examples, and outputs are sampled. The only way to know whether a change helped is to run both versions over a fixed set of test inputs and count.
+    1. **Compute the expected lead at $n = 5$.** Prompt A expects $\mu_A = 5 \cdot 0.70 = 3.5$ successes and prompt B expects $\mu_B = 5 \cdot 0.80 = 4.0$ successes, giving an expected lead of just half a success:\
+       $\mu_B - \mu_A = 4.0 - 3.5 = 0.5$
+    2. **Compute the random spread of each score.** Applying $\sigma = \sqrt{np(1 - p)}$ at $n = 5$ shows each prompt's score typically fluctuates by roughly a full success:\
+       $\sigma_A = \sqrt{5 \cdot 0.70 \cdot 0.30} = \sqrt{1.05} \approx 1.02$, $\sigma_B = \sqrt{5 \cdot 0.80 \cdot 0.20} = \sqrt{0.80} \approx 0.89$ (rounded)
+    3. **Compare the true gap to the combined noise.** Adding both variances gives the typical spread of the difference $S_A - S_B$:\
+       $\sigma_{\text{diff}} = \sqrt{1.05 + 0.80} = \sqrt{1.85} \approx 1.36$ (rounded)
+    4. **See why A looks at least as good as B about half the time.** The noise ($1.36$ successes) is nearly three times the signal ($0.5$ successes). Summing exact binomial probabilities over all outcomes with $S_A \ge S_B$ gives $P(S_A \ge S_B) \approx 0.50$ (about $23\%$ chance A outright beats B, plus $27\%$ chance of a tie).
+    5. **Understand why larger test sets fix this.** As $n$ grows, the expected lead grows linearly as $0.10\,n$, whereas the combined noise grows only as $\sqrt{n}$ ($\sqrt{0.37\,n} \approx 0.61\sqrt{n}$, rounded)—so signal eventually outpaces noise.
 
-    **Where you'll meet it again:** *Evaluating LLMs* covers how to build such a test set for your own application.
+    **Putting it together** (exact probability that weaker prompt A scores at least as many successes as B, rounded to two decimals):
 
-    > 🔙 **Refresher:** a count of successes in $n$ independent tries with success probability $p$ has mean $np$ and standard deviation $\sqrt{np(1 - p)}$.
+    | Tries per prompt ($n$) | Expected gap ($\mu_B - \mu_A$) | Spread of gap ($\sigma_{\text{diff}}$) | $P(\text{A looks at least as good as B})$ |
+    | --- | --- | --- | --- |
+    | $5$ | $0.5$ | $\approx 1.36$ | $\approx 0.50$ |
+    | $20$ | $2.0$ | $\approx 2.72$ | $\approx 0.29$ |
+    | $100$ | $10.0$ | $\approx 6.08$ | $\approx 0.06$ |
+
+    **Why it matters:** testing a prompt tweak on three or five examples is close to a coin flip whenever the true improvement is modest—and prompts are also sensitive to wording, example order, and sampling randomness. To tell whether a change genuinely helped, run both prompts on a fixed evaluation set of dozens or hundreds of inputs and count.
+
+    **Where you'll meet it again:** *Evaluating LLMs* covers how to build a reliable test set and choose metrics for your own application.

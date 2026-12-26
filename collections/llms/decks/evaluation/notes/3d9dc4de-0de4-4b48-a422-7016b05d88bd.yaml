@@ -14,23 +14,27 @@ content:
     - text: 'The old prompt is better, because the change was small'
       isCorrect: false
   explanation: |-
-    **In plain words:** a pass rate measured on 50 cases is itself uncertain. Its typical error is several points, so a 4-point difference could easily be luck: which cases happened to go which way, or the model's own sampling randomness.
+    **In plain words:** a pass rate measured on only $50$ test cases is a noisy estimate of the prompt's true performance. With $n = 50$, the typical statistical wobble (*standard error*) is nearly $6$ percentage points—larger than the entire $4$-point jump from $80\,\%$ to $84\,\%$—so a $2$-case swing cannot establish a real improvement.
 
-    **Say it:** $\sqrt{\dfrac{p(1-p)}{n}}$ is "the square root of p times one minus p, over n", the *standard error* of a pass rate.
+    **Starting point:**
 
-    **Step by step**, with $p = 0.8$ and $n = 50$, rounded:
+    - **Single-case variance:** from *Distributions, expectation and sampling*, a binary pass/fail test that equals $1$ with probability $p$ and $0$ with probability $1 - p$ has variance $p(1 - p)$ and standard deviation $\sqrt{p(1 - p)}$.
+    - **Standard error of a pass rate:** averaging $n$ independent test cases divides that standard deviation by $\sqrt{n}$, giving $\mathrm{SE} = \sqrt{\dfrac{p(1 - p)}{n}}$ ("the square root of $p$ times one minus $p$, over $n$").
 
-    1. $p(1 - p) = 0.8 \cdot 0.2 = 0.16$.
-    2. $\frac{0.16}{50} = 0.0032$, and $\sqrt{0.0032} \approx 0.057$: about 6 points.
-    3. A rough 95 % range is $\pm 1.96$ standard errors: $\pm 11$ points.
-    4. 84 % lies well inside $80\,\% \pm 11$ points.
+    **Step by step** (measuring the uncertainty around $p = 0.80$ with $n = 50$ cases):
 
-    **Why it matters:** with small test sets, run more cases, rerun each case several times, or compare the two versions case by case to see which cases changed.
+    1. **Compute the single-case variance $p(1 - p)$.** At the $40/50 = 0.80$ baseline, each test case has variance:\
+       $p(1 - p) = 0.80 \cdot 0.20 = 0.16$
+    2. **Divide by $n = 50$ and take the square root to get the standard error.** This gives the typical margin of error of a $50$-case pass rate:\
+       $\mathrm{SE} = \sqrt{\dfrac{0.16}{50}} = \sqrt{0.0032} \approx 0.057$ (rounded, about $5.7$ percentage points)
+    3. **Form a rough $95\,\%$ confidence interval ($\pm 1.96\,\mathrm{SE}$).** Using the bell-curve multiplier $1.96$ gives the plausible range around $80\,\%$:\
+       $1.96 \cdot \sqrt{0.0032} \approx 0.111$ (rounded, about $\pm 11$ percentage points)
+    4. **Compare the new score against that uncertainty.** The new $84\,\%$ sits comfortably inside $80\,\% \pm 11$ percentage points ($69\,\%$ to $91\,\%$). Flipping just $2$ cases out of $50$ is easily explained by which $50$ cases happen to be in the suite or by random token sampling from run to run.
 
     **Why the others are tempting:**
 
-    - "4 points" is the observed difference; the question is whether it is real.
-    - $42 / 40$ measures the same difference as a ratio, no more certain.
-    - Nothing suggests the old one is better either: the data cannot tell.
+    - **The new prompt is 4 points better:** $4$ percentage points ($84\,\% - 80\,\%$) is the *observed* difference on these $50$ cases, not evidence of a real $4$-point gain on future users. Treating noisy fluctuations as real leads teams to chase luck.
+    - **The new prompt is 5 % better, since $42 / 40 = 1.05$:** computing $42 / 40 = 1.05$ simply expresses the exact same $2$-case difference as a relative ratio instead of percentage points—re-stating the same tiny sample adds zero statistical certainty.
+    - **The old prompt is better, because the change was small:** inconclusive evidence is not evidence *against* the new prompt either; the data simply lacks the precision to separate them.
 
-    > 🔙 **Refresher:** a coin flip $X$ that is 1 with probability $p$ has standard deviation $\sqrt{p(1-p)}$; averaging $n$ independent flips divides it by $\sqrt{n}$.
+    **Why it matters:** because standard error shrinks only as $1/\sqrt{n}$, cutting uncertainty in half takes $4\times$ as many test cases (reaching a $1$-point standard error at $p = 0.80$ takes $n = 1{,}600$ cases). On small suites, expand the test set, run each case multiple times to average out sampling randomness, and inspect the exact cases whose verdicts changed between versions.

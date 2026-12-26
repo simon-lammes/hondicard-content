@@ -6,20 +6,22 @@ content:
     Before translating, a model must squeeze the whole source sentence into one vector of 512 numbers, the same size for 5 words as for 50. What tends to suffer as sentences get longer?
   back: 'The details: less and less of each word fits'
   explanation: |-
-    **In plain words:** a vector of fixed size can only hold so much. Five words share 512 numbers comfortably; fifty words must share the same 512, so each gets less room, and the details the translation needs get blurred. This squeeze is called the *bottleneck*.
+    **In plain words:** a vector with a fixed number of entries has a fixed amount of room to store information. Packing a short sentence into $512$ numbers leaves plenty of capacity for every word's meaning and role, whereas packing a long sentence into the exact same $512$ numbers forces heavier compression, so specific details blur or drop out. This squeeze is called the *information bottleneck*.
 
-    **Step by step**, a back-of-the-envelope picture (a network does not split its numbers evenly between words, but the pressure is the same):
+    **Why longer sentences lose detail:**
+
+    - **Total capacity never grows.** Whether the source sentence has $5$ words or $500$, the final vector still holds only $512$ numbers.
+    - **More facts compete for the same coordinates.** Every word's identity, modifiers, word order, and relationships must share those $512$ dimensions. As the sentence grows, new tokens keep overwriting the same fixed state, squeezing out earlier details that the translator still needs.
+    - **The translator cannot look back.** If the decoder only receives that single summary vector, any detail lost during compression is gone for good—like summarising an entire chapter in one short text message and then trying to translate the chapter from that message alone.
+
+    **Putting it together** (a back-of-the-envelope capacity picture—a real network shares directions across words rather than slicing coordinates neatly, yet the total capacity pressure is the same):
 
     | Sentence length | Numbers per word, if shared evenly |
     | --- | --- |
-    | 5 words | $512 / 5 \approx 102$ |
-    | 50 words | $512 / 50 \approx 10$ |
-    | 500 words | $512 / 500 \approx 1$ |
+    | $5$ words | $512 / 5 = 102.4$ |
+    | $50$ words | $512 / 50 = 10.24$ |
+    | $500$ words | $512 / 500 = 1.024$ |
 
-    Picture summarising a whole book in one short text message, then translating the book from that message alone.
+    **Why it matters:** early neural translators built around a single fixed-size summary vector were reported to drop sharply in quality on long sentences. Letting the translator look back at *every* source word's state instead of relying on one squeezed summary was the breakthrough that introduced *attention*.
 
-    **Say it:** $512 / 50$ is "five hundred twelve divided by fifty".
-
-    **Why it matters:** early neural translators built this way were reported to get clearly worse on long sentences. Letting the translator look back at every source word, instead of at one summary, was the fix: *attention*.
-
-    **Where you'll meet it again:** the encoder–decoder notes of this deck, and the whole Attention deck.
+    **Where you'll meet it again:** the encoder–decoder notes in this deck show this bottleneck in action, and the Attention deck removes it completely.

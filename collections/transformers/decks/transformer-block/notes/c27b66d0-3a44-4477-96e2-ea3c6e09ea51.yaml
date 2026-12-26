@@ -14,29 +14,31 @@ content:
     - text: The outputs are identical row by row, whatever order the tokens come in
       isCorrect: false
   explanation: |-
-    **In plain words:** every step of such a block treats the positions as an unordered set. Layer norm, the MLP and the additions work on each position alone; attention takes a weighted sum over all positions, and a sum ignores order. Shuffle the inputs, and the outputs shuffle the same way.
+    **In plain words:** without positional information or a causal mask, every operation inside a transformer block treats the input tokens as an unordered set rather than a sequence. Permute the input rows, and every token computes the exact same output vector—merely relocated into its new row (a property called *permutation equivariance*).
 
-    **Say it:** $\sum_j w_j \mathbf{v}_j$ is "the sum over j of w j times v j".
+    **Starting point:**
 
-    **Step by step:**
+    - **Per-position vs. cross-position operations:** layer norm, the MLP, and residual additions act on each row independently without reading row numbers. Unmasked attention lets row $i$ compute $\sum_j a_{ij}\,\mathbf{v}_j$ over *all* rows $j$, where softmax weights $a_{ij}$ depend solely on dot-product scores $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$.
 
-    | Order fed in | Row 1 | Row 2 | Row 3 |
+    **Step by step** (tracking token A when the input order changes from `A, B, C` to `C, A, B`):
+
+    1. **Check the inputs and projections before attention.** With no position vectors added, token A enters with the exact same vector $\mathbf{x}_A$ whether it sits in row $1$ or row $2$. Layer norm $\mathrm{LN}_1$ and $W_Q, W_K, W_V$ depend only on each token's own coordinates, so A gets the exact same query $\mathbf{q}_A$, and the three tokens yield the exact same set of keys and values.
+    2. **Check unmasked attention at token A.** Because there is no causal mask, $\mathbf{q}_A$ dots with all three keys $\{\mathbf{k}_A, \mathbf{k}_B, \mathbf{k}_C\}$ in both orders. Softmax's denominator sums the same three exponentials regardless of order, producing identical weights $a_{Aj}$, and addition is order-independent, so $\sum_j a_{Aj}\,\mathbf{v}_j$ (and its output after $W_O$) is identical for A.
+    3. **Check the residual add and MLP at token A.** Adding that identical attention update to $\mathbf{x}_A$, running $\mathrm{LN}_2$, the position-wise MLP, and the second residual add touches only A's vector—so token A exits with the exact same `out(A)`, now sitting in row $2$ instead of row $1$ (and identically for B and C).
+
+    **Putting it together** (watching each token's output follow its row):
+
+    | Order fed in | Row $1$ | Row $2$ | Row $3$ |
     | --- | --- | --- | --- |
-    | A, B, C | out(A) | out(B) | out(C) |
-    | C, A, B | out(C) | out(A) | out(B) |
-
-    1. A's vector is the same in both inputs.
-    2. Its query meets the same three keys, so its weights and weighted sum are the same.
-    3. Its MLP and additions see the same numbers: out(A) is unchanged, only in another row.
-
-    **Why it matters:** this is what breaks without positions: *dog bites man* and *man bites dog* look the same, and stacking blocks cannot help, since each block behaves this way.
-
-    **Watch out:** a causal mask partly breaks the symmetry: A in row 1 sees only itself, in row 2 it sees C too.
+    | A, B, C | `out(A)` | `out(B)` | `out(C)` |
+    | C, A, B | `out(C)` | `out(A)` | `out(B)` |
 
     **Why the others are tempting:**
 
-    - Without positions there is no "next to": every token sees all the others either way.
-    - How far a token moved cannot matter when nothing records where it is.
-    - Each row's output follows the token in it, not the row number.
+    - **All three outputs change, because every token now has different neighbours:** "neighbour" does not exist in an unmasked, position-free block—every token attends symmetrically to all tokens with zero sense of adjacency.
+    - **Only C's output changes, because C moved the furthest:** distance moved cannot affect a calculation that never records where any token started or ended up.
+    - **The outputs are identical row by row, whatever order the tokens come in:** this mixes up *permutation invariance* (identical output in row $1$ regardless of input order) with *permutation equivariance* (outputs permute alongside their tokens). Row $1$ holds `out(A)` for `A, B, C` and `out(C)` for `C, A, B`—each output follows its token, not the row number.
 
-    > 🔙 **Refresher:** attention's output at a position is $\sum_j w_j \mathbf{v}_j$, a weighted sum over the positions it sees.
+    **Why it matters:** stacking more blocks cannot escape this symmetry—a stack of permutation-equivariant blocks is still permutation-equivariant, so *dog bites man* and *man bites dog* remain indistinguishable unless positional information is injected.
+
+    **Watch out:** turning on a *causal mask* immediately breaks permutation equivariance: in `A, B, C`, row $1$ (A) can only attend to A, whereas in `C, A, B`, row $2$ (A) can attend to both C and A, changing A's output.

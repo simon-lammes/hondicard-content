@@ -5,19 +5,25 @@ content:
   front: A chatbot still "remembers" what you told it ten messages ago. Where is that memory kept?
   back: 'In the prompt: the application sends the whole conversation again with every new message'
   explanation: |-
-    **In plain words:** the model itself keeps nothing between requests: its weights are fixed and it has no notepad. The chat application stores the conversation and, for each new reply, sends all of it back in. The model re-reads it every time.
+    **In plain words:** a deployed LLM is stateless between requests—its weights $\theta$ stay fixed while you chat, and it has no internal notepad of past turns. What looks like memory is the chat application saving the transcript and sending the whole conversation back as the prompt on every turn, so the model conditions $p_\theta(x_t \mid x_{<t})$ on all earlier messages again.
 
-    **Step by step**, the input for each reply, with made-up message lengths of 50 tokens:
+    **How multi-turn "memory" actually works:**
 
-    | Reply | What the model reads | Tokens of input |
+    1. **The model retains nothing after a reply finishes.** Each turn runs forward passes over frozen weights $\theta$; nothing from your conversation is written into the parameters.
+    2. **The application re-sends the transcript as context.** Before requesting reply $k$, the app concatenates the system prompt (if any) and every earlier user message and assistant reply into one token sequence—up to the model's **context window** (the maximum number of tokens it can take in a single input).
+    3. **Attention reads the resent history on every generated token.** Because the earlier messages sit inside the current prefix $x_{<t}$, causal self-attention can attend straight back to what you said ten turns ago and condition the new reply on it.
+
+    **Putting it together** (illustrative chat where every user message and every assistant reply is $50$ tokens):
+
+    | Reply | What the model receives as input | Input tokens |
     | --- | --- | --- |
-    | 1 | message 1 | 50 |
-    | 2 | message 1, reply 1, message 2 | 150 |
-    | 3 | all of that, reply 2, message 3 | 250 |
-    | 10 | the whole conversation so far | 950 |
+    | 1 | message 1 | $50$ |
+    | 2 | message 1, reply 1, message 2 | $150$ |
+    | 3 | all of that, reply 2, message 3 | $250$ |
+    | 10 | all nine earlier exchanges, plus message 10 | $950$ |
 
-    **Why it matters:** it explains three everyday effects. Long chats get slower and costlier, since every reply re-reads more. Very long chats lose their beginning once the context window is full. And a new chat starts from a blank slate. Serving systems often keep the KV cache of a conversation's earlier part to avoid recomputing it, but that is a speed-up, not memory.
+    Across just those $10$ replies, the input grows by $100$ tokens per turn, totalling $5{,}000$ input tokens sent.
 
-    **Watch out:** some products add a "memory" feature. Underneath, it is still text: saved notes that are put back into the prompt.
+    **Why it matters:** this explains three everyday chatbot behaviours. Long chats get slower and costlier because every turn re-sends a longer prefix; once a chat overflows the context window, older messages must be dropped or summarised and the model genuinely loses them; and starting a new chat resets the prompt to empty. Serving engines often reuse the **KV cache** (keys and values of earlier turns from *Inference and sampling*) across turns to avoid recomputing the shared prefix, which speeds up prefill—but that is a compute shortcut, not permanent memory in the model.
 
-    > 🔙 **Refresher:** the context window is the most tokens a model can take in one input.
+    **Watch out:** some chat apps offer a "memory" feature that carries facts across separate chats. Underneath, the application saves short text notes in external storage and injects them into the prompt at the start of future conversations—it is still prompt context, not updated weights.

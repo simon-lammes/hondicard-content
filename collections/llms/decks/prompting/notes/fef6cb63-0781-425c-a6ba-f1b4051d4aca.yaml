@@ -18,19 +18,23 @@ content:
     What do the two examples tell the model that an instruction alone might leave open?
   back: 'The exact output format and the set of allowed labels'
   explanation: |-
-    **In plain words:** *Classify the sentiment* leaves a lot open. Should the answer be *Negative.*, *This review is negative*, *bad*, or a score from 1 to 5? The examples answer all of that by showing: one lowercase word, *positive* or *negative*, right after *Sentiment:*.
+    **In plain words:** a plain instruction like *Classify the sentiment* leaves dozens of equally reasonable replies open—*Negative.*, *This review is negative*, *bad*, or *1 out of 5*—so the model spreads probability across many phrasings. Two concrete examples pin down the exact template, spelling, and label set so the next-token distribution $p_\theta(x_t \mid x_{<t})$ right after `Sentiment:` collapses onto just `positive` and `negative`.
 
-    **Step by step**, what the model can read off the examples:
+    **How the examples narrow the next-token distribution:**
 
-    | Question left open | What the examples show |
+    1. **Restrict the allowed label vocabulary.** Showing only `negative` and `positive` after `Sentiment:` signals that synonyms such as `bad`, `unhappy`, or a star rating are off-pattern.
+    2. **Fix casing, punctuation, and brevity.** Both solved blocks output a single lowercase word with no chatty preamble (*Sure! The sentiment is...*) and no trailing punctuation.
+    3. **Align the output slot and stopping boundary.** Because each example places the label immediately after `Sentiment:` followed by a blank line, causal self-attention matches the final `Sentiment:` cue and concentrates probability on one of the two label tokens, then a newline.
+
+    **What the two examples pin down at a glance:**
+
+    | Question left open by an instruction | What the examples show |
     | --- | --- |
-    | which labels exist | *positive* and *negative* only |
-    | how they are written | one lowercase word |
-    | where the answer goes | straight after *Sentiment:* |
-    | when to stop | after the label, before the next blank line |
+    | Which labels exist | `positive` and `negative` only |
+    | How they are formatted | one lowercase word, no punctuation |
+    | Where the answer goes | immediately after `Sentiment:` |
+    | When to stop | right after the label, before a blank line |
 
-    So the next-token distribution after the final *Sentiment:* concentrates on just two tokens, which also makes the answer easy for a program to read.
+    **Why it matters:** even when a model already understands a task zero-shot, few-shot examples are widely used to lock down the output format and label space so downstream code can parse answers reliably. Researchers studying few-shot prompting have even argued that demonstrating the label space and format often accounts for a large share of few-shot gains on classification benchmarks.
 
-    **Why it matters:** in practice, format is often what few-shot examples fix best. A program that parses the output needs it exactly the same every time.
-
-    **Watch out:** the examples teach their quirks too. If both happened to be very short reviews, or both negative, the model may lean on that pattern; the note on few-shot biases shows how such biases appear.
+    **Watch out:** examples communicate accidental quirks just as readily as intended ones. If both examples happen to be very short, or share the same label, the model can pick up those patterns too—another note in this deck examines how label balance and example order bias few-shot predictions.

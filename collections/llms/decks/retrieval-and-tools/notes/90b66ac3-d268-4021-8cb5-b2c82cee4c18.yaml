@@ -4,19 +4,23 @@ content:
   front: A user asks *What does error E-4012 mean?* Embedding search returns the page for E-4013. What does adding keyword search fix, and why?
   back: 'It matches the exact string E-4012, which embeddings blur together with similar codes'
   explanation: |-
-    **In plain words:** an embedding captures what a text is *about*. *Error E-4012* and *Error E-4013* are about the same kind of thing, so their vectors are nearly identical, and the wrong page can easily win. A keyword index only cares about exact tokens, and *E-4012* either appears on a page or it does not.
+    **In plain words:** dense embeddings capture what a text is *about*, so two pages documenting closely related disk errors land almost on top of each other in vector space—making it easy for the wrong code to edge ahead by a tiny margin. Keyword search matches exact tokens and heavily weights rare, specific terms like `E-4012`, locking straight onto the right page.
 
-    **Step by step**, two scores for the two pages (made-up numbers):
+    **Why embeddings blur codes and hybrid search fixes it:**
 
-    | Page | Embedding similarity | Contains *E-4012*? |
-    | --- | --- | --- |
-    | *E-4012: disk quota exceeded* | $0.91$ | yes |
-    | *E-4013: disk not found* | $0.92$ | no |
+    1. **Dense vectors compress topic, not arbitrary identifiers.** *Error E-4012* and *Error E-4013* sit in nearly identical semantic contexts ("disk error code"), and an embedding model trained on general language has little reason to push two rare code strings far apart. Minor phrasing differences elsewhere in the chunk can easily give `E-4013` a slightly higher cosine similarity.
+    2. **Keyword search indexes exact tokens and rewards rarity.** Classic lexical methods such as **BM25** match exact query terms (via an inverted index) and weight rare words that appear in only one document far more heavily than common words like *what* or *error*. Because `E-4012` appears on the `E-4012` page and nowhere on the `E-4013` page, keyword search ranks `E-4012` decisively first.
+    3. **Hybrid search combines both rankings.** Running embedding search and keyword search in parallel and merging their ranked lists (for example by combining rank positions or weighted scores) lets a page win whether it matches by meaning or by exact identifier.
 
-    1. Embedding search alone ranks E-4013 first, by a hair.
-    2. Keyword search ranks E-4012 first: only it contains the code.
-    3. *Hybrid search* runs both and merges the two ranked lists, so a page that is strong in either one comes near the top.
+    **Putting it together** (made-up scores for the query *What does error E-4012 mean?*):
 
-    **Why it matters:** product names, error codes, part numbers, people's names and rare jargon are exactly what users search for, and exactly what embeddings handle least reliably. Classic keyword scoring methods such as BM25 remain part of many retrieval systems.
+    | Page | Embedding similarity | Contains `E-4012`? | Vector rank | Keyword rank |
+    | --- | --- | --- | --- | --- |
+    | *E-4012: disk quota exceeded* | $0.91$ | yes | 2 | 1 |
+    | *E-4013: disk not found* | $0.92$ | no | 1 | not matched |
 
-    **Watch out:** keyword search has the opposite weakness, synonyms: it misses *automobile* when asked for *car*. That is why the two are combined rather than swapped.
+    Vector search alone misses by $0.01$; adding keyword search puts *E-4012* cleanly at the top.
+
+    **Why it matters:** error codes, product SKUs, function names, legal citations, and people's names are among the most common real user queries—and exactly where pure embedding search is least reliable.
+
+    **Watch out:** keyword search has the mirror-image weakness, synonyms—it misses *automobile* when asked for *car*. Those complementary blind spots are why production RAG combines both in hybrid search instead of swapping one for the other.

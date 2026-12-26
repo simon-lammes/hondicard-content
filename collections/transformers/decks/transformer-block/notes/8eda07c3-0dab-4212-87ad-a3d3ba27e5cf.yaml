@@ -5,20 +5,29 @@ content:
     GPT-2 small's attention sublayer has four $768 \times 768$ weight matrices, $W_Q$, $W_K$, $W_V$ and $W_O$, each with a bias vector of 768. How many parameters is that?
   back: '$2{,}362{,}368$'
   explanation: |-
-    **In plain words:** count four matrices and four bias vectors. The 12 heads change nothing in the count: they split the same 768 columns into 12 slices of 64 rather than adding matrices.
+    **In plain words:** all learned parameters in an attention sublayer live in its four linear projections—$W_Q$, $W_K$, $W_V$, and $W_O$—plus their four bias vectors, giving $4 d_{\text{model}}^2 + 4 d_{\text{model}}$ in total. Splitting into $12$ heads adds *zero* parameters because the heads merely carve those same $768$ columns into $12$ slices of $64$.
 
-    **Say it:** $4 d_{\text{model}}^2 + 4 d_{\text{model}}$ is "four d model squared plus four d model".
+    **Starting point:**
 
-    **Step by step** (GPT-2's code computes queries, keys and values with one combined $768 \times 2{,}304$ matrix):
+    - **Parameters of a linear layer:** a linear layer mapping $d_{\text{in}}$ inputs to $d_{\text{out}}$ outputs has a $d_{\text{in}} \times d_{\text{out}}$ weight matrix ($d_{\text{in}} \cdot d_{\text{out}}$ weights) plus $d_{\text{out}}$ biases, for $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters.
+    - **Zero-parameter steps inside attention:** computing dot-product scores $QK^\top / \sqrt{d_k}$, applying the causal mask, running softmax, and multiplying by $V$ are fixed operations with no learned numbers.
+
+    **Step by step** (with $d_{\text{model}} = 768$):
+
+    1. **Count one $d_{\text{model}} \times d_{\text{model}}$ projection with its bias.** Whether you think of $W_Q$ as one $768 \times 768$ matrix or $12$ head matrices of shape $768 \times 64$ side by side ($12 \cdot 64 = 768$), the count is identical:\
+       $768 \cdot 768 + 768 = 589{,}824 + 768 = 590{,}592$
+    2. **Multiply by $4$ for $W_Q$, $W_K$, $W_V$, and $W_O$.** All four projections have the exact same $768 \times 768$ shape and $768$-entry bias:\
+       $4 \cdot 590{,}592 = 2{,}362{,}368$
+    3. **Read off the general formula.** Across all four projections, the weights contribute $4 d_{\text{model}}^2$ and the biases contribute $4 d_{\text{model}}$, giving $4 d_{\text{model}}^2 + 4 d_{\text{model}}$—independent of the number of heads $n_{\text{heads}}$.
+
+    **Putting it together** (GPT-2's implementation packs $W_Q$, $W_K$, and $W_V$ into one combined $768 \times 2{,}304$ linear layer for speed, which gives the exact same total):
 
     | Part | Weights | Biases | Parameters |
     | --- | --- | --- | --- |
-    | $W_Q$, $W_K$, $W_V$ together | $768 \cdot 2{,}304 = 1{,}769{,}472$ | $2{,}304$ | $1{,}771{,}776$ |
+    | $W_Q$, $W_K$, $W_V$ combined | $768 \cdot 2{,}304 = 1{,}769{,}472$ | $2{,}304$ | $1{,}771{,}776$ |
     | $W_O$ | $768 \cdot 768 = 589{,}824$ | $768$ | $590{,}592$ |
-    | **total** | | | **$2{,}362{,}368$** |
+    | **total** | **$2{,}359{,}296$** | **$3{,}072$** | **$2{,}362{,}368$** |
 
-    **Why it matters:** that is exactly as many as the MLP's first layer ($768 \to 3{,}072$), and half of the MLP's $4{,}722{,}432$. So in each block the MLP holds about two thirds of the parameters, attention about one third.
+    **Why it matters:** attention's $2{,}362{,}368$ parameters equals the MLP's first layer alone ($768 \cdot 3{,}072 + 3{,}072 = 2{,}362{,}368$), and is half the full MLP's $4{,}722{,}432$ parameters. Across a GPT-2 block, attention holds roughly one-third of the parameters ($4 d_{\text{model}}^2$ weights) and the MLP holds roughly two-thirds ($8 d_{\text{model}}^2$ weights).
 
-    **Watch out:** the scores, the softmax and the causal mask have no parameters at all. Only the four projections are learned.
-
-    > 🔙 **Refresher:** a layer from $d_{\text{in}}$ to $d_{\text{out}}$ numbers has $d_{\text{in}} \cdot d_{\text{out}}$ weights and $d_{\text{out}}$ biases.
+    **Watch out:** many newer LLMs drop biases from these linear layers (leaving a clean $4 d_{\text{model}}^2$), and variants such as grouped-query attention shrink $W_K$ and $W_V$—covered later in *Making LLMs efficient*.

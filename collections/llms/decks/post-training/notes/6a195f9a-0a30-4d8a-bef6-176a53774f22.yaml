@@ -5,23 +5,27 @@ content:
     In RLHF, a sampled response $y$ to a prompt $x$ is scored $r(x, y) - \beta \log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$, with $\beta = 0.1$. Response A has reward $2.0$ and log-ratio $0.5$; response B has reward $2.6$ and log-ratio $8.0$. Which scores higher?
   back: 'A, with $1.95$ against $1.8$'
   explanation: |-
-    **In plain words:** the log-ratio measures how much more likely the tuned model makes this response than the starting model did. A huge log-ratio means "nothing like what the model used to write", and the penalty charges for it.
+    **In plain words:** the log-ratio measures how much more probable the tuned model makes a response than the frozen starting model did. Response B earns a higher raw reward, but it is nearly $3{,}000$ times more unusual relative to the reference model—so its drift penalty wipes out its reward lead, and response A wins.
 
-    **Say it:** "r of x and y minus beta times the log of p theta of y given x over p ref of y given x". $\log$ is the natural log.
+    **Starting point:**
+
+    - **Tuned policy $p_\theta$ and reference $p_{\text{ref}}$:** $p_\theta(y \mid x)$ is the probability the model being tuned assigns to response $y$ given prompt $x$ (papers often write $\pi_\theta$, "pi theta"), and $p_{\text{ref}}(y \mid x)$ is the probability from the frozen starting model.
+    - **Log-ratio as drift:** $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)} = \log p_\theta(y \mid x) - \log p_{\text{ref}}(y \mid x)$, where $\log$ is the natural log. It equals $0$ when both models assign the same probability to $y$, and a log-ratio of $k$ means $p_\theta$ makes $y$ $e^k$ times as likely as $p_{\text{ref}}$ did.
+    - **Link to KL divergence:** averaging $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$ over responses $y$ drawn from $p_\theta$ equals $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$—the KL divergence of $p_{\text{ref}}$ from $p_\theta$, where the trained model $p_\theta$ provides the weights. Subtracting $\beta$ ("beta") times each sample's log-ratio is how RLHF applies the KL penalty sample by sample.
 
     **Step by step:**
 
-    | Response | Reward | Log-ratio | Penalty $0.1 \cdot$ log-ratio | Score |
+    1. **Compute response A's penalised score.** A's log-ratio is $0.5$ ($p_\theta$ made A about $e^{0.5} \approx 1.65$ times as likely as $p_{\text{ref}}$ did), so multiplying by $\beta = 0.1$ gives a small penalty of $0.05$:\
+       $2.0 - 0.1 \cdot 0.5 = 2.0 - 0.05 = 1.95$
+    2. **Compute response B's penalised score.** B's log-ratio is $8.0$ ($p_\theta$ made B about $e^8 \approx 2{,}981$ times as likely—far outside what $p_{\text{ref}}$ used to write), so multiplying by $\beta = 0.1$ subtracts $0.80$:\
+       $2.6 - 0.1 \cdot 8.0 = 2.6 - 0.80 = 1.80$
+    3. **Compare the two final scores.** Although B led A in raw reward by $0.6$ ($2.6$ vs. $2.0$), B's drift penalty was $0.75$ larger ($0.80$ vs. $0.05$), leaving A ahead at $1.95$ against $1.80$.
+
+    **Putting it together:**
+
+    | Response | Reward | Log-ratio | Penalty ($0.1 \cdot \text{log-ratio}$) | Final score |
     | --- | --- | --- | --- | --- |
     | A | $2.0$ | $0.5$ | $0.05$ | $1.95$ |
     | B | $2.6$ | $8.0$ | $0.80$ | $1.80$ |
 
-    1. B has the higher reward, by $0.6$.
-    2. But the reference model found B about $e^{8} \approx 2981$ times less likely than the tuned model now does: B is far off the beaten track.
-    3. After the penalty, A wins.
-
-    **Why it exists:** responses far from anything the reference model would write are where the reward model has seen least data and errs most. A high reward there is more likely a flaw being exploited than real quality.
-
-    **Reading the formula:** the log-ratio's average over responses sampled from $p_\theta$ is exactly the KL divergence of $p_{\text{ref}}$ from $p_\theta$. Charging it response by response is how the KL penalty is applied in practice.
-
-    > 🔙 **Refresher:** $\log \frac{a}{b} = \log a - \log b$, and a log-ratio of $0$ means the two models agree on that response.
+    **Why it exists:** responses that $p_{\text{ref}}$ considered thousands of times less likely lie far from the examples the reward model trained on, where its errors are largest. Charging for the log-ratio makes extreme drift too expensive before reward hacking can take over.

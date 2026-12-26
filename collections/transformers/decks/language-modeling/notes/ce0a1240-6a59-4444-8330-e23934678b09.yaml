@@ -5,22 +5,29 @@ content:
     With a vocabulary of 50,000 tokens, how many different contexts can a 5-gram model, which looks at the last 4 tokens, run into?
   back: '$50{,}000^4 \approx 6.25 \cdot 10^{18}$'
   explanation: |-
-    **In plain words:** every extra token of context multiplies the number of possible contexts by the vocabulary size. Long contexts quickly become too many to store, and far too many to have seen even once.
+    **In plain words:** every extra token of context multiplies the number of distinct histories by the entire vocabulary size $\lvert V \rvert$ ("the size of $V$"). By the time an $n$-gram model looks back just $4$ tokens, the number of possible contexts dwarfs even trillion-token datasets—so most contexts in new text have never been seen once.
 
-    **Say it:** $50{,}000^4$ is "fifty thousand to the fourth". $6.25 \cdot 10^{18}$ is "six point two five times ten to the eighteen".
+    **Starting point:**
+
+    - An $n$-gram model predicts the next token from the previous $n - 1$ tokens, so a $5$-gram model conditions on $5 - 1 = 4$ tokens of context.
+    - When each context slot can hold any of $\lvert V \rvert$ tokens independently, multiplying the choices across all $n - 1$ slots gives $\lvert V \rvert^{n-1}$ possible contexts.
 
     **Step by step:**
 
-    | Model | Tokens of context | Possible contexts |
+    1. **Count all possible 4-token contexts.** Multiply the vocabulary size $\lvert V \rvert = 50{,}000 = 5 \cdot 10^4$ by itself $4$ times—once for each of the $4$ context positions:\
+       $50{,}000^4 = (5 \cdot 10^4)^4 = 5^4 \cdot 10^{16} = 625 \cdot 10^{16} = 6.25 \cdot 10^{18}$
+    2. **Compare that count to a massive training corpus.** Even a $1$-trillion-token dataset ($10^{12}$ tokens) contains at most $10^{12}$ four-token contexts, covering a fraction of at most:\
+       $\dfrac{10^{12}}{6.25 \cdot 10^{18}} = 1.6 \cdot 10^{-7}$
+    3. **See the sparse-data trap.** That fraction is less than one six-millionth of the table. Because a count-based $n$-gram model stores a separate row for every exact context, it has zero counts for almost all of them.
+
+    **Putting it together** (how fast $\lvert V \rvert^{n-1}$ explodes for $\lvert V \rvert = 50{,}000$):
+
+    | Model | Context length ($n - 1$) | Possible contexts ($\lvert V \rvert^{n-1}$) |
     | --- | --- | --- |
-    | bigram | 1 | $50{,}000$ |
-    | trigram | 2 | $50{,}000^2 = 2.5 \cdot 10^{9}$ |
-    | 5-gram | 4 | $50{,}000^4 = 6.25 \cdot 10^{18}$ |
+    | bigram ($n = 2$) | $1$ | $50{,}000$ |
+    | trigram ($n = 3$) | $2$ | $50{,}000^2 = 2.5 \cdot 10^{9}$ |
+    | 5-gram ($n = 5$) | $4$ | $50{,}000^4 = 6.25 \cdot 10^{18}$ |
 
-    1. A model needs counts for each context it has seen, and has nothing for the others.
-    2. A training text of $10^{12}$ tokens holds at most $10^{12}$ contexts of 4 tokens: less than a millionth of $6.25 \cdot 10^{18}$.
-    3. So most 4-token contexts in a new text were never seen in training.
+    **Why it matters:** this combinatorial explosion traps $n$-gram models in a no-win trade-off—short contexts miss clues further back, while long contexts are overwhelmingly unseen. Neural language models escape by representing tokens as learned embedding vectors and computing probabilities with a shared function, so what is learned in one context transfers to similar contexts without needing an exact table match.
 
-    **Why it matters:** n-gram models are stuck. Short contexts miss clues further back; long contexts are mostly unseen. Neural models escape by computing probabilities from learned vectors instead of looking up exact contexts, so similar contexts can share what was learned.
-
-    **Watch out:** most of those contexts are nonsense strings that never occur. The trouble is that even among sensible ones, too many are new.
+    **Watch out:** most of those $6.25 \cdot 10^{18}$ combinations are nonsense strings that will never appear in real text. Even among grammatical, sensible four-token phrases, however, the variety is still vast enough that unseen contexts happen constantly.

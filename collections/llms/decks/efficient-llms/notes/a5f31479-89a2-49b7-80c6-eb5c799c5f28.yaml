@@ -24,22 +24,32 @@ content:
     - text: '`h` is `(8, 4096)`; the code fails with a shape error'
       isCorrect: false
   explanation: |-
-    **In plain words:** the adapter first squeezes each token's 4,096 numbers down to 8, then expands them back. Because $B$ starts at zero, the expansion adds nothing yet: the fine-tune starts exactly from the pretrained model.
+    **In plain words:** the LoRA branch first compresses each token's $4{,}096$-number vector down to rank $r = 8$ via `A`, then expands it back to $4{,}096$ via `B`. Because `B` is initialised to all zeros, that expanded correction is identically zero at step $0$, so the model starts off producing the exact same output `x @ W.T` as the untouched pretrained weights.
 
-    **Reading the code:**
+    **Starting point:**
 
-    - `x`: `(16, 4096)`, one row per token.
-    - `A.T`: `(4096, 8)`, so `h = x @ A.T` is `(16, 8)`.
-    - `B.T`: `(8, 4096)`, so `h @ B.T` is `(16, 4096)`, all zeros at first.
-    - `y`: `(16, 4096)`, equal to `x @ W.T` plus zeros.
-    - Trainable numbers: $8 \cdot 4{,}096 + 4{,}096 \cdot 8 = 65{,}536$.
+    - **PyTorch linear-layer convention:** a linear weight matrix `M` has shape `(out, in)`, and applying it to a batch `x` of shape `(tokens, in)` is written `x @ M.T`, which multiplies `(tokens, in) @ (in, out)` to give `(tokens, out)`.
+    - **Matrix multiplication shape rule:** `(a, b) @ (b, c)` requires the inner dimensions to match (`b`) and produces `(a, c)`.
 
-    **Why it matters:** starting at zero means training begins from the model you trust, not from a randomly disturbed one. $A$ is random so that the gradient for $B$ is not zero, and learning can start.
+    **Reading the code (shapes and values at step $0$):**
+
+    - `x`: `(16, 4096)` — $16$ token vectors of width $d = 4{,}096$.
+    - `W`: `(4096, 4096)` — frozen pretrained weights (`requires_grad=False`), so `x @ W.T` has shape `(16, 4096)`.
+    - `A`: `(8, 4096)` — trainable, small random numbers, so `A.T` has shape `(4096, 8)`.
+    - `h = x @ A.T`: `(16, 4096) @ (4096, 8)` produces shape **`(16, 8)`**, holding small non-zero random numbers.
+    - `B`: `(4096, 8)` — trainable, initialised to **all zeros**, so `B.T` has shape `(8, 4096)` of zeros.
+    - `h @ B.T`: `(16, 8) @ (8, 4096)` produces shape `(16, 4096)` with **every entry equal to $0$** (any number times $0$ is $0$).
+    - `y = x @ W.T + h @ B.T`: `(16, 4096)` equal to `x @ W.T + 0`, which equals **`x @ W.T` exactly**.
+
+    **Why `A` is random while `B` is zero:**
+
+    1. **Keep the pretrained behaviour intact at step $0$.** Setting $B = 0$ ensures $\Delta W = BA = 0$ before the first update, so fine-tuning starts cleanly from the pretrained model rather than injecting random noise into every layer.
+    2. **Ensure gradients can start flowing immediately.** Why not set *both* $A = 0$ and $B = 0$? By the chain rule, the gradient for `B` depends on `h = x @ A.T`, and the gradient for `A` depends on `B`. If both started at $0$, both gradients would be $0$ and the adapter would stay permanently frozen at $0$. Initialising `A` randomly makes `h` non-zero on step $1$, giving `B` a non-zero gradient immediately—and once `B` moves away from $0$, `A` receives non-zero gradients too.
 
     **Why the others are tempting:**
 
-    - Small random amounts would appear if $B$ were random too; it is all zeros.
-    - `(16, 4096)` is the width before the squeeze; multiplying by `A.T` reduces it to $r = 8$.
-    - `(8, 4096)` is the shape of `A`, not of the product; the shapes line up, so nothing fails.
+    - **`h` is `(16, 8)`; `y` differs from `x @ W.T` by small random amounts:** easy to assume after seeing `A = torch.randn(...) * 0.01`, which makes `h` random and non-zero—but multiplying `h` by the all-zero `B.T` wipes those random numbers out to $0$ before adding to `x @ W.T`.
+    - **`h` is `(16, 4096)`; `y` equals `x @ W.T` exactly:** `(16, 4096)` is the shape of `x` and `y` *outside* the bottleneck; `h = x @ A.T` is the compressed bottleneck representation of width $r = 8$.
+    - **`h` is `(8, 4096)`; the code fails with a shape error:** `(8, 4096)` is the shape of `A` itself, not `x @ A.T`; transposing `A` to `(4096, 8)` aligns the inner $4{,}096$ axes cleanly, so every matrix multiply succeeds.
 
-    > 🔙 **Refresher:** `x @ M.T` applies a layer with weight matrix `M` of shape `(out, in)` to each row of `x`.
+    **Why it matters:** this asymmetric zero-init trick is standard across LoRA implementations (and similar residual adapters): you get an exact identity start with only $2dr = 2 \cdot 4{,}096 \cdot 8 = 65{,}536$ trainable parameters per matrix, ready to learn from the very first gradient step.

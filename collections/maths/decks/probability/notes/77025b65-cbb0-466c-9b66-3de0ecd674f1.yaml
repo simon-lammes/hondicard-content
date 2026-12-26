@@ -3,25 +3,24 @@ type: cloze
 content:
   text: 'Bayes'' rule turns a conditional probability around: $P(A \mid B) =$ {{c1::$\dfrac{P(B \mid A)\,P(A)}{P(B)}$}}.'
   explanation: |-
-    **In plain words:** often we know how likely the evidence is *if* a cause holds, but we want the
-    reverse: how likely the cause is, *now that* we see the evidence. Bayes' rule converts one into
-    the other.
+    **In plain words:** we often know how likely some evidence $B$ is *if* a cause $A$ holds—$P(B \mid A)$—but want the reverse: how likely the cause $A$ is *now that* we see $B$, namely $P(A \mid B)$. Bayes' rule (*Bayes* rhymes with "days") flips any conditional probability around, and it follows straight from expanding the joint probability $P(A, B)$ in two different orders.
 
-    **Say it:** "P of A given B equals P of B given A, times P of A, over P of B". "Bayes" rhymes with
-    "days".
+    **Starting point:**
 
-    **Step by step**, where it comes from: the product rule splits the joint probability two ways.
+    - **Symmetry of "and":** $P(A, B) = P(B, A)$—the chance that both happen does not depend on which event you list first.
+    - **Product rule:** rearranging $P(X \mid Y) = \dfrac{P(X, Y)}{P(Y)}$ gives $P(X, Y) = P(X \mid Y)\,P(Y)$ whenever $P(Y) > 0$.
 
-    1. $P(A, B) = P(A \mid B)\,P(B)$.
-    2. $P(A, B) = P(B \mid A)\,P(A)$.
-    3. Both equal $P(A, B)$, so $P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$.
-    4. Divide by $P(B)$, and you have Bayes' rule.
+    **Step by step:**
 
-    **Check with numbers:** on cloudy days it rains with probability $0.6$, half of all days are
-    cloudy, and $P(\text{rain}) = 0.4$. Then
-    $P(\text{cloudy} \mid \text{rain}) = \dfrac{0.6 \cdot 0.5}{0.4} = 0.75$: three rainy days in
-    four are cloudy.
+    1. **Expand $P(A, B)$ by conditioning on $B$.** Apply the product rule with $B$ as the condition:\
+       $P(A, B) = P(A \mid B)\,P(B)$
+    2. **Expand the exact same $P(A, B)$ by conditioning on $A$.** Because $P(A, B) = P(B, A)$, the product rule also holds with $A$ as the condition:\
+       $P(A, B) = P(B \mid A)\,P(A)$
+    3. **Set the two expressions equal.** Both equal the same joint probability $P(A, B)$:\
+       $P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$
+    4. **Divide both sides by $P(B)$.** Provided $P(B) > 0$, isolating $P(A \mid B)$ ("the probability of $A$ given $B$") yields Bayes' rule:\
+       $P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$
 
-    **Why it exists:** a doctor knows how often a test is positive for sick people; the patient wants
-    to know how likely they are sick given a positive test. Those two numbers can be very different,
-    and Bayes' rule says exactly how.
+    **Putting it together** (weather): suppose rain falls on $60\%$ of cloudy days ($P(\text{rain} \mid \text{cloudy}) = 0.6$), half of all days are cloudy ($P(\text{cloudy}) = 0.5$), and $40\%$ of all days have rain ($P(\text{rain}) = 0.4$). Reversing the conditional gives $P(\text{cloudy} \mid \text{rain}) = \dfrac{0.6 \cdot 0.5}{0.4} = \dfrac{0.3}{0.4} = 0.75$—three rainy days in four are cloudy.
+
+    **Why it exists:** forward probabilities are usually what you can measure directly (a medical trial measures how often sick people test positive), whereas real decisions need the reverse (how likely *this* patient is sick given a positive test). Those two numbers can be worlds apart, and Bayes' rule tells you the exact conversion factor: $\dfrac{P(A)}{P(B)}$.

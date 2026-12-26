@@ -4,20 +4,27 @@ content:
   front: In an encoder–decoder translator with attention, where do the queries come from, and where do the keys and values come from?
   back: 'Queries from the decoder; keys and values from the encoder'
   explanation: |-
-    **In plain words:** the decoder, writing the translation, is the one asking; the source sentence holds the answers. So the decoder's vectors give the queries, and the encoder's vectors, one per source word, give the keys and values. This is *cross-attention*. In *self-attention*, all three come from the same sequence.
+    **In plain words:** in translation, the decoder is the side asking "which source words matter for the next word I am writing?", while the encoder holds the source sentence's representations waiting to be consulted. So queries come from the decoder, and keys and values come from the encoder—a mechanism called **cross-attention**.
+
+    **Starting point:**
+
+    - In an encoder–decoder translator (introduced with RNN attention in *Before attention*), the **encoder** reads the source sentence into one vector per source word, and the **decoder** produces the translation while pulling a weighted average of those encoder vectors at each step.
 
     **Step by step:**
 
+    1. **Take queries from the decoder (the side doing the looking).** Each target position needs relevant context from the source sentence, so the decoder's vectors are projected into $Q$ ($n_{\text{target}} \times d_k$).
+    2. **Take keys and values from the encoder (the side holding the source content).** Each source position supplies a key $\mathbf{k}_j$ so decoder queries can score its relevance, and a value $\mathbf{v}_j$ holding the source meaning to pass back—giving $K$ ($n_{\text{source}} \times d_k$) and $V$ ($n_{\text{source}} \times d_v$).
+    3. **Check the resulting score matrix shape.** Multiplying $Q$ by $K^\top$ yields a rectangular score matrix with one row per target token and one column per source token:\
+       $(n_{\text{target}} \times d_k)(d_k \times n_{\text{source}}) = n_{\text{target}} \times n_{\text{source}}$
+
+    **Comparing self-attention and cross-attention:**
+
     | | Self-attention | Cross-attention |
     | --- | --- | --- |
-    | queries from | the sequence itself | the decoder (the translation so far) |
-    | keys and values from | the same sequence | the encoder (the source sentence) |
-    | score matrix shape | $n \times n$ | $n_{\text{target}} \times n_{\text{source}}$ |
+    | Queries from | the sequence itself | the decoder (translation so far) |
+    | Keys and values from | the same sequence | the encoder (source sentence) |
+    | Score matrix shape | $n \times n$ | $n_{\text{target}} \times n_{\text{source}}$ |
 
-    Translating *Ich sehe den Hund* (4 source tokens) into *I see the dog* plus an end token (5 target tokens) gives a $5 \times 4$ score matrix: one row per word written, one column per word read.
+    **Putting it together:** translating *Ich sehe den Hund* ($4$ source tokens) into *I see the dog* plus an end token ($5$ target tokens) builds a $5 \times 4$ score matrix—one row per word written, one column per word read—so row $4$ (*dog*) can put high weight on column $4$ (*Hund*).
 
-    **Say it:** $n_{\text{target}} \times n_{\text{source}}$ is "n target by n source".
-
-    **Why it matters:** this is the attention invented for RNN translators, now with dot products. The original transformer of 2017 used both kinds: self-attention inside the encoder and the decoder, and cross-attention between them. GPT-style models keep only causal self-attention.
-
-    > 🔙 **Refresher:** in an RNN translator with attention, the decoder takes a weighted average of all encoder hidden states before writing each word.
+    **Why it matters:** the original 2017 transformer used both kinds: self-attention inside the encoder and decoder, and cross-attention connecting them. Decoder-only LLMs like GPT drop the encoder and cross-attention, keeping only causal self-attention.

@@ -4,24 +4,24 @@ content:
   front: 'Is $D_{\mathrm{KL}}(p \,\|\, q)$ the same number as $D_{\mathrm{KL}}(q \,\|\, p)$?'
   back: 'Not in general'
   explanation: |-
-    **In plain words:** the first distribution decides which outcomes count, because its
-    probabilities are the weights. Swap the two and different outcomes count, so the number changes.
+    **In plain words:** swapping the two arguments changes *which* distribution provides the weights. $D_{\mathrm{KL}}(p \,\|\, q)$—**the KL divergence of $q$ from $p$**—weights outcomes by $p$, whereas $D_{\mathrm{KL}}(q \,\|\, p)$—**the KL divergence of $p$ from $q$**—weights outcomes by $q$. Unless $p$ and $q$ happen to be equal (or exact mirror images), those two weighted sums give different numbers.
 
-    **Say it:** $D_{\mathrm{KL}}(q \,\|\, p)$ is "KL of q and p", "the KL divergence from p to q".
+    **Step by step:**
 
-    **Step by step**, with $p = (0.5, 0.5)$ and $q = (0.9, 0.1)$, rounded to two decimals:
+    1. **Compare the two formulas side by side.** The first argument always sits outside the log as the weight and in the numerator inside the log:\
+       $D_{\mathrm{KL}}(p \,\|\, q) = \sum_x p(x) \ln \dfrac{p(x)}{q(x)} \quad \text{vs.} \quad D_{\mathrm{KL}}(q \,\|\, p) = \sum_x q(x) \ln \dfrac{q(x)}{p(x)}$
+    2. **See how each direction penalises mistakes differently.** In $D_{\mathrm{KL}}(p \,\|\, q)$, an outcome where $p(x)$ is substantial while $q(x)$ is tiny carries a big weight $p(x)$ *and* a huge positive penalty $\ln \frac{p(x)}{q(x)}$—punishing $q$ harshly for ignoring anything $p$ does. In $D_{\mathrm{KL}}(q \,\|\, p)$, the roles swap: $q$ is punished harshly wherever $q(x)$ is large while $p(x)$ is tiny.
+    3. **Look at the extreme case when one probability is $0$.** If $q(x) = 0$ on an outcome that occurs under $p$ ($p(x) > 0$), then $D_{\mathrm{KL}}(p \,\|\, q) = \infty$—yet that exact same outcome has weight $q(x) = 0$ in $D_{\mathrm{KL}}(q \,\|\, p)$ and adds nothing there.
 
-    1. $D_{\mathrm{KL}}(p \,\|\, q) = 0.5 \ln \frac{0.5}{0.9} + 0.5 \ln \frac{0.5}{0.1} \approx 0.5 \cdot (-0.59) + 0.5 \cdot 1.61 = 0.51$.
-    2. $D_{\mathrm{KL}}(q \,\|\, p) = 0.9 \ln \frac{0.9}{0.5} + 0.1 \ln \frac{0.1}{0.5} \approx 0.9 \cdot 0.59 + 0.1 \cdot (-1.61) = 0.37$.
+    **Putting it together:** take $p = (0.5, 0.5)$ and $q = (0.9, 0.1)$ (in nats, rounded to three decimals):
 
-    The first is larger because $p$ puts half its weight on the second outcome, which $q$ treats
-    as rare, and that is punished hard.
+    - **KL divergence of $q$ from $p$:** $D_{\mathrm{KL}}(p \,\|\, q) = 0.5 \ln \frac{0.5}{0.9} + 0.5 \ln \frac{0.5}{0.1} \approx 0.5 \cdot (-0.588) + 0.5 \cdot 1.609 = -0.294 + 0.805 = 0.511$ nats.
+    - **KL divergence of $p$ from $q$:** $D_{\mathrm{KL}}(q \,\|\, p) = 0.9 \ln \frac{0.9}{0.5} + 0.1 \ln \frac{0.1}{0.5} \approx 0.9 \cdot 0.588 + 0.1 \cdot (-1.609) = 0.529 - 0.161 = 0.368$ nats.
 
-    **Why it matters:** KL divergence is a *divergence*, not a distance. A true distance is the
-    same both ways.
+    $D_{\mathrm{KL}}(p \,\|\, q)$ is larger because $p$ puts half its weight ($0.5$) on the second outcome, where $q$ put only $0.1$ and gets hit with a steep surprise penalty.
 
-    **Watch out:** books disagree on how to word the direction ("from q to p", "of p from q"). The
-    formula is the safe reference: the first argument provides the weights.
+    **Why it matters:** because $D_{\mathrm{KL}}(p \,\|\, q) \ne D_{\mathrm{KL}}(q \,\|\, p)$ in general, KL divergence is a *divergence*, not a true distance (a distance must be symmetric).
 
-    **Where you'll meet it again:** LLM training minimises $D_{\mathrm{KL}}(p \,\|\, q)$ with the
-    data as $p$. RLHF, later, adds a KL penalty that keeps a tuned model near its starting point.
+    **Watch out:** textbooks sometimes vary in how they phrase KL divergence in English. Always anchor on our convention—$D_{\mathrm{KL}}(p \,\|\, q)$ is **"the KL divergence of $q$ from $p$"**—and check the formula whenever in doubt: the first argument always supplies the weights.
+
+    **Where you'll meet it again:** LLM pretraining minimises $D_{\mathrm{KL}}(p \,\|\, q)$, with the real data as $p$, forcing the model $q$ to cover everything in the data. Later, in RLHF (reinforcement learning from human feedback), training often penalises $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$—the KL divergence of the reference model from the tuned policy—so the tuned model does not drift too far from its starting point.

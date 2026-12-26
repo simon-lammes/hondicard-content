@@ -4,29 +4,33 @@ content:
   text: |-
     **Gradient clipping** with threshold $c$: whenever the gradient $\mathbf{g}$ is longer than $c$, it is replaced by {{c1::$c \, \dfrac{\mathbf{g} }{\lVert \mathbf{g} \rVert}$}}.
   explanation: |-
-    **In plain words:** keep the direction, cap the length. Dividing $\mathbf{g}$ by its own length
-    gives an arrow of length 1 pointing the same way; multiplying by $c$ makes it exactly $c$ long.
+    **In plain words:** gradient clipping keeps the gradient's *direction* while capping its *length* at $c$. Dividing $\mathbf{g}$ by its own length shrinks it to a length-$1$ arrow pointing the exact same way; multiplying that unit arrow by $c$ gives a vector of length $c$ in the same direction.
 
-    **Say it:** "c times g over the norm of g". $\lVert \mathbf{g} \rVert$ is "the norm of g", its
-    length.
+    **Starting point:**
 
-    **Step by step**, with $\mathbf{g} = (6, 8)$ and $c = 5$:
+    - **Vector length (norm):** $\lVert \mathbf{g} \rVert = \sqrt{g_1^2 + g_2^2 + \dots + g_d^2}$ ("the norm of $\mathbf{g}$") is Pythagoras in any number of dimensions.
+    - **Scaling by a positive number:** multiplying every entry of $\mathbf{g}$ by the same positive scalar $k > 0$ multiplies its length by $k$ ($\lVert k\mathbf{g} \rVert = k\lVert \mathbf{g} \rVert$) while leaving its direction completely unchanged.
 
-    1. Length: $\sqrt{6^2 + 8^2} = \sqrt{100} = 10$. That is more than $5$, so clip.
-    2. Arrow of length 1: $\mathbf{g} / 10 = (0.6, 0.8)$.
-    3. Times $c$: $(3, 4)$, whose length is $5$.
+    **Step by step:**
 
-    Both entries shrank by the same factor, $\frac{5}{10}$, so the direction is unchanged.
+    1. **Check whether the gradient exceeds the threshold.** Compare $\lVert \mathbf{g} \rVert$ with $c$. If $\lVert \mathbf{g} \rVert \le c$, do nothing—normal gradients pass through untouched.
+    2. **Normalise $\mathbf{g}$ to a unit vector.** When $\lVert \mathbf{g} \rVert > c$, divide $\mathbf{g}$ by its own positive length $\lVert \mathbf{g} \rVert$. Because $\dfrac{1}{\lVert \mathbf{g} \rVert} > 0$, the direction stays identical and the new length is $\dfrac{\lVert \mathbf{g} \rVert}{\lVert \mathbf{g} \rVert} = 1$:\
+       $\mathbf{u} = \dfrac{\mathbf{g}}{\lVert \mathbf{g} \rVert}$
+    3. **Rescale the unit vector to length $c$.** Multiply $\mathbf{u}$ by the positive threshold $c > 0$ so its length becomes $c \cdot 1 = c$ while still pointing along $\mathbf{g}$:\
+       $\mathbf{g}_{\text{clipped}} = c\,\mathbf{u} = c\,\dfrac{\mathbf{g}}{\lVert \mathbf{g} \rVert}$
+
+    Equivalently, $\mathbf{g}$ is multiplied by the single positive shrink factor $\dfrac{c}{\lVert \mathbf{g} \rVert} < 1$.
 
     **Reading the formula:**
 
-    - $\mathbf{g}$: the gradient, every parameter's partial derivative in one long vector.
-    - $\lVert \mathbf{g} \rVert$: its length.
-    - $c$: the threshold; $1.0$ is a common choice for LLMs.
+    - $\mathbf{g}$: every learnable parameter's partial derivative packed into one long gradient vector.
+    - $\lVert \mathbf{g} \rVert$: the global length (Euclidean norm) of that entire gradient vector.
+    - $c$: the maximum allowed norm; $1.0$ is a common default in LLM training.
 
-    **Watch out:** clipping each entry on its own to the range $-c$ to $c$ (*clipping by value*)
-    also exists, but it can change the direction: $(6, 8)$ clipped by value at $5$ becomes
-    $(5, 5)$, which points elsewhere.
+    **Putting it together** with $\mathbf{g} = (6, 8)$ and $c = 5$:
 
-    > 🔙 **Refresher:** a vector's length is the square root of the sum of its squared entries,
-    > Pythagoras in any number of dimensions.
+    - Compute the length: $\lVert \mathbf{g} \rVert = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10$. Since $10 > 5$, clip.
+    - Unit vector: $\mathbf{u} = \dfrac{(6, 8)}{10} = (0.6, 0.8)$ (length $1$).
+    - Multiply by $c = 5$: $5 \cdot (0.6, 0.8) = (3, 4)$, whose length is $\sqrt{3^2 + 4^2} = 5$. Both entries shrank by the same factor $\frac{5}{10} = 0.5$, preserving the exact $3:4$ direction.
+
+    **Watch out:** clipping each entry individually to $[-c, c]$ (*clipping by value*) is different and can twist the direction of the step—clipping $(6, 8)$ by value at $5$ gives $(5, 5)$, which no longer points along $(6, 8)$.

@@ -5,21 +5,26 @@ content:
     An LLM judge can grade one answer on its own against a rubric, or pick the better of two answers. What are these two setups called?
   back: '*Pointwise* (single-answer) grading and *pairwise* comparison'
   explanation: |-
-    **In plain words:** pointwise is "mark this essay out of 10"; pairwise is "which of these two essays is better?". Each has its uses.
+    **In plain words:** *pointwise* grading marks one answer on its own against a rubric ("grade this essay out of $5$"), while *pairwise* comparison places two answers side by side and picks the winner ("which of these two essays is better?"). The two setups trade off calibration stability against evaluation cost.
 
-    **Say it:** $\frac{m(m-1)}{2}$ is "m times m minus one, over two".
-
-    **Step by step:**
+    **How the two setups compare:**
 
     | | Pointwise | Pairwise |
     | --- | --- | --- |
-    | judge sees | one answer, a rubric | two answers to the same prompt |
-    | outputs | a score, such as 1 to 10 | A, B or tie |
-    | good for | tracking one system over time; absolute checks such as "is it correct?" | deciding between two versions |
-    | weakness | scores drift and bunch up, such as giving everything 7 or 8 | the order the answers are shown in can sway it |
+    | Judge sees | one answer and a rubric | two answers to the same prompt |
+    | Outputs | an absolute score (such as $1$ to $5$) or pass/fail | A wins, B wins, or tie |
+    | Good for | tracking one system over time; absolute checks like "is it factually right?" | deciding directly between two model or prompt versions |
+    | Main weakness | scores drift and bunch up (for example, clustering around $7$ or $8$ out of $10$) | the order in which answers appear can sway verdicts (*position bias*) |
 
-    **Why it matters:** people find comparing easier than scoring, and many practitioners find pairwise verdicts from LLM judges more stable too. But comparing every pair of $m$ systems takes $\frac{m(m-1)}{2}$ comparisons per prompt, while pointwise grading needs only $m$.
+    **Why their evaluation cost scales differently across $m$ systems:**
 
-    **Watch out:** a pointwise judge needs a concrete rubric. "Rate helpfulness 1 to 10" leaves the scale to the judge's whims; "1 = wrong answer, 5 = correct with a source" does not.
+    1. **Pointwise scales linearly ($m$ calls per prompt).** Each of the $m$ systems is graded once on its own against the rubric, so adding a new system only requires grading that one newcomer.
+    2. **Pairwise scales quadratically ($\dfrac{m(m - 1)}{2}$ pairs per prompt).** Comparing every system against every other pairs each of the $m$ systems with the $m - 1$ others—giving $m(m - 1)$ ordered pairings—and dividing by $2$ because A-vs-B is the same unordered pair as B-vs-A (running both orders to cancel position bias doubles this back to $m(m - 1)$ calls).
 
-    **Where you'll meet it again:** the reward models of *Instruction tuning and alignment* are pointwise scorers trained from pairwise human data.
+    **Putting it together** ($m = 10$ models on one prompt): pointwise needs $10$ judge calls, whereas all-pairs comparison needs $\dfrac{10 \cdot 9}{2} = 45$ unordered pairs ($90$ calls if every pair is judged in both orders).
+
+    **Why it matters:** people find direct comparisons easier than maintaining a consistent absolute scale, and practitioners often find pairwise LLM verdicts more reliable for A/B decisions. Pointwise is indispensable when you need absolute quality thresholds or want to evaluate many candidates cheaply.
+
+    **Watch out:** a pointwise judge without concrete rubric anchors drifts easily. "Rate helpfulness from $1$ to $10$" leaves the scale to the judge's whims; explicit criteria ("$1$ = wrong answer, $3$ = right but incomplete, $5$ = complete with correct citation") keep scores meaningful.
+
+    **Where it connects:** reward models in *Instruction tuning and alignment* bridge both ideas—they are trained from *pairwise* human comparisons, yet output a *pointwise* scalar score $r(x, y)$ for any single answer at inference time.

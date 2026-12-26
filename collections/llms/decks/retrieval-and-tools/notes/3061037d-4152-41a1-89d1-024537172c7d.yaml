@@ -4,20 +4,26 @@ content:
   front: Many RAG systems fetch the top 50 chunks by vector search, then let a *reranker* reorder them and keep the best 5. Why not let the reranker search all chunks directly?
   back: 'It reads the question and each chunk together, which is more accurate but far too slow for millions of chunks'
   explanation: |-
-    **In plain words:** vector search is fast because each chunk's vector was computed once in advance; the question meets the chunks only in a dot product. A reranker is a model that reads the question and one chunk *side by side*, so its attention can compare them word by word. That judges relevance better, but it means one model run per chunk, for every question.
+    **In plain words:** vector search encodes the question and each chunk *separately*, so all chunk vectors can be precomputed once and compared with a cheap dot product. A reranker reads the question and one chunk *together* inside a single model so attention can compare them token by token—much better at judging relevance, but impossible to precompute and far too slow to run over millions of chunks.
 
-    **Step by step**, a collection of 1,000,000 chunks:
+    **Starting point:**
 
-    | Stage | Chunks considered | Work per chunk |
-    | --- | --- | --- |
-    | vector search | 1,000,000 | one dot product (or fewer, with an approximate index) |
-    | reranker | 50 | one model run over question and chunk together |
-    | prompt | 5 | read by the LLM |
+    - **Independent (bi-encoder) embeddings:** in first-stage vector search, the embedding model compresses each chunk into one fixed vector ahead of time, without knowing what questions users will later ask. At query time, the question and a chunk meet only in one dot product.
 
-    Running the reranker on all 1,000,000 chunks would mean a million model runs per question.
+    **Why two stages beat using either alone:**
 
-    **Why it matters:** the two-stage design gets most of the accuracy of the careful model for the price of the fast one. It is a common pattern wherever a cheap filter can narrow down many candidates.
+    1. **Joint reading captures nuances a single vector compresses away.** A reranker (often called a *cross-encoder*) concatenates the question and one candidate chunk into one input sequence and runs full self-attention across both. Every question token directly attends to every chunk token—catching conditions, negations, and exact wording that are hard to preserve inside two separate vectors.
+    2. **Joint reading cannot be precomputed.** Because the reranker's forward pass depends on the specific `(question, chunk)` pair, nothing can be scored before the question arrives. Running it directly across $1{,}000{,}000$ chunks would require $1{,}000{,}000$ full model forward passes for every single user query.
+    3. **Filtering first shrinks reranker work by orders of magnitude.** Using fast vector (or hybrid) search to narrow $1{,}000{,}000$ chunks to $50$ candidates cuts the reranker's workload by a factor of $1{,}000{,}000 / 50 = 20{,}000$, making careful reranking fast enough for live queries before passing the best $5$ chunks to the LLM.
 
-    **Watch out:** the reranker can only reorder what the first stage found. If the right chunk is not among the 50, no reranker can bring it back.
+    **Putting it together** (a collection of $1{,}000{,}000$ chunks):
 
-    > 🔙 **Refresher:** a search embedding model turns each chunk into one vector ahead of time, and the question into another.
+    | Stage | Chunks scored | Work per chunk | Precomputable? |
+    | --- | --- | --- | --- |
+    | 1. Vector / hybrid search | $1{,}000{,}000$ | one dot product (or fewer with ANN) | yes (chunk vectors stored once) |
+    | 2. Reranker | $50$ | one full model pass over `(question, chunk)` | no (needs the live question) |
+    | 3. LLM prompt | $5$ | read together to generate the answer | no |
+
+    **Why it matters:** this fast-filter-then-careful-rerank pattern delivers most of the accuracy of a deep relevance model for close to the latency of vector search.
+
+    **Watch out:** a reranker can only reorder the candidates stage 1 hands it. If the right chunk fails to make the top $50$, no reranker—however accurate—can bring it back.

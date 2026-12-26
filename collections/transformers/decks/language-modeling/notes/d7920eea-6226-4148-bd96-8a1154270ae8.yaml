@@ -6,17 +6,18 @@ content:
     A language model should give a probability to every possible text of 10 tokens, from a vocabulary of 50,000 tokens. Why can't it simply store one number per text?
   back: 'There are about $10^{47}$ such texts'
   explanation: |-
-    **In plain words:** the number of possible texts explodes with their length. No table could hold them all, and almost none of them were ever seen. So a language model splits the problem: it only ever predicts the next token given the ones before, a list of just 50,000 numbers.
+    **In plain words:** the number of possible texts explodes exponentially with length because each new token multiplies all previous possibilities by the entire vocabulary size. Storing or counting one entry per 10-token text is completely impossible, so language models split a whole text into one-token-at-a-time predictions instead.
 
-    **Say it:** $50{,}000^{10}$ is "fifty thousand to the tenth". $10^{47}$ is "ten to the forty-seven".
+    **Starting point:**
+
+    - When each of $n$ positions can independently hold any of $\lvert V \rvert$ tokens ("the size of $V$", the vocabulary size), the total number of sequences is $\lvert V \rvert$ multiplied by itself $n$ times: $\lvert V \rvert^n$ (just as a 3-digit PIN with $10$ choices per slot has $10 \cdot 10 \cdot 10 = 10^3 = 1{,}000$ possibilities).
+    - By the **chain rule of probability**, any joint probability splits without approximation into conditional steps: $P(x_1, x_2, \dots, x_n) = P(x_1) \cdot P(x_2 \mid x_1) \cdot P(x_3 \mid x_1, x_2) \cdots$.
 
     **Step by step:**
 
-    1. Each of the 10 positions has 50,000 options.
-    2. All combinations: $50{,}000^{10} \approx 9.8 \cdot 10^{46}$, about $10^{47}$ texts.
-    3. Even trillions of training tokens, around $10^{12}$ to $10^{13}$, cover a vanishing share of them.
-    4. A single next-token prediction needs just 50,000 numbers.
+    1. **Count all possible 10-token texts.** With $\lvert V \rvert = 50{,}000 = 5 \cdot 10^4$ choices at each of the $10$ positions, multiply $50{,}000$ by itself $10$ times:\
+       $50{,}000^{10} = (5 \cdot 10^4)^{10} = 5^{10} \cdot 10^{40} = 9{,}765{,}625 \cdot 10^{40} \approx 9.77 \cdot 10^{46}$
+    2. **Compare that table to any real training corpus.** Rounding $9.77 \cdot 10^{46}$ gives about $10^{47}$ texts. Even a huge training set of $10^{13}$ tokens can observe at most $10^{13}$ distinct 10-token spans—roughly $10^{-34}$ of the table—so virtually every entry would never be seen even once, and no machine could store the table anyway.
+    3. **Factor the distribution one token at a time.** Using the chain rule of probability replaces one impossible table of $\lvert V \rvert^{10}$ entries with a single next-token predictor that outputs just $\lvert V \rvert = 50{,}000$ probabilities at each position given the tokens so far.
 
-    **Why it exists:** the chain rule of probability makes the split exact. The probability of a whole text equals the probability of its first token, times the second given the first, times the third given the first two, and so on.
-
-    **Where you'll meet it again:** this split, the *autoregressive factorisation*, is the formula at the heart of this deck.
+    **Where you'll meet it again:** splitting a text's probability into a product of next-token probabilities is the *autoregressive factorisation*—the exact formula at the heart of every modern language model.

@@ -15,19 +15,28 @@ content:
     - text: It rises more when $p$ was large than when it was small
       isCorrect: false
   explanation: |-
-    **In plain words:** logs turn *factors* into *steps*. Halving is always the same factor, so it is
-    always the same step in the loss.
-
-    **Say it:** $-\ln p$ is "minus log p" or "negative log p".
+    **In plain words:** logarithms turn *multiplicative factors* into *additive steps*. Halving $p$ multiplies it by the exact same factor ($\frac{1}{2}$) regardless of where $p$ started, so the loss $-\ln p$ always increases by the exact same constant amount: $\ln 2 \approx 0.69$.
 
     **Step by step:**
 
-    1. New loss: $-\ln\left(\frac{p}{2}\right)$.
-    2. By the quotient rule, $\ln\left(\frac{p}{2}\right) = \ln p - \ln 2$.
-    3. So the new loss is $-\ln p + \ln 2$: the old loss plus $\ln 2 \approx 0.69$.
+    1. **Write the new loss $L_{\text{new}}$ after halving $p$.** Replace the original probability $p$ with $\frac{p}{2}$ in the loss formula $L_{\text{old}} = -\ln p$:\
+       $L_{\text{new}} = -\ln\left(\dfrac{p}{2}\right)$
+    2. **Split the logarithm of the quotient.** By the log quotient rule $\ln\left(\frac{a}{b}\right) = \ln a - \ln b$ (since logarithms turn division into subtraction), expand $\ln\left(\frac{p}{2}\right)$:\
+       $\ln\left(\dfrac{p}{2}\right) = \ln p - \ln 2$
+    3. **Distribute the minus sign in front.** Negating both terms flips $-\ln 2$ into $+\ln 2$:\
+       $L_{\text{new}} = -(\ln p - \ln 2) = -\ln p + \ln 2$
+    4. **Read off the change in loss.** Because $-\ln p$ is the original loss $L_{\text{old}}$, halving $p$ adds $\ln 2 \approx 0.693$ (about $0.69$), with $p$ canceling out completely:\
+       $L_{\text{new}} - L_{\text{old}} = \ln 2 \approx 0.69$
 
-    With numbers: $p = 0.8$ gives $0.22$, $p = 0.4$ gives $0.92$. $p = 0.02$ gives $3.91$,
-    $p = 0.01$ gives $4.61$. Both steps are $0.69$.
+    **Putting it together** (values rounded to 3 decimals):
 
-    **Where you'll meet it again:** this is why loss curves are read in "nats": a drop of $0.69$ means
-    the model now gives the right answers about twice the probability.
+    - From $p = 0.8$ to $p = 0.4$: $-\ln 0.8 \approx 0.223$ and $-\ln 0.4 \approx 0.916$—an increase of $0.916 - 0.223 = 0.693$.
+    - From $p = 0.02$ to $p = 0.01$: $-\ln 0.02 \approx 3.912$ and $-\ln 0.01 \approx 4.605$—the exact same increase of $4.605 - 3.912 = 0.693$.
+
+    **Why the others are tempting:**
+
+    - **"It doubles"** treats the loss like a reciprocal $\frac{1}{p}$ (which *would* double when $p$ is halved). Doubling $-\ln p$ actually requires *squaring* $p$ ($-\ln(p^2) = 2(-\ln p)$), not halving it.
+    - **"It rises by 0.5"** mixes up multiplying $p$ by $0.5$ with adding $0.5$ to the loss, forgetting that the natural log of $2$ is $\ln 2 \approx 0.693$, not $0.5$.
+    - **"It rises more when $p$ was large than when it was small"** focuses on the *absolute* drop in probability (dropping from $0.8$ to $0.4$ loses $0.4$, whereas dropping from $0.02$ to $0.01$ loses only $0.01$). Logarithms measure *ratios*, not raw differences—and the ratio is $\frac{1}{2}$ in both cases.
+
+    **Where you'll meet it again:** this is how to read LLM training loss curves reported in **nats** (base-$e$ cross-entropy). Every time average loss $L$ drops by $\ln 2 \approx 0.69$ nats, the model gives the correct next tokens roughly **twice** as much probability on average (equivalently, its *perplexity* $e^L$ is cut in half).

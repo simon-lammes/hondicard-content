@@ -5,20 +5,29 @@ content:
   front: A few-shot prompt makes a model label new reviews correctly. How many of the model's weights did the examples change?
   back: 'None'
   explanation: |-
-    **In plain words:** *in-context learning* is learning in the loose sense only. The examples sit in the context, and during the forward pass the model's attention reads them and shapes its prediction. No gradient is computed and nothing is saved: send the next request without the examples, and the skill is gone.
+    **In plain words:** *in-context learning* uses the word "learning" loosely—no training happens at all. The examples sit inside the prompt tokens, the model's weights $\theta$ stay completely frozen, and attention reads those examples during the forward pass to shape the next-token distribution $p_\theta(x_t \mid x_{<t})$.
 
-    **Step by step**, training versus in-context learning:
+    **Starting point:**
+
+    - **Training (fine-tuning)** runs a forward pass, computes a loss $L$, backpropagates gradients $\nabla L$, and updates parameters via gradient descent ($\theta \leftarrow \theta - \eta \nabla L$), permanently changing the stored weights.
+    - **Inference (a forward pass only)** evaluates the network with fixed $\theta$—no loss, no backward pass, and no weight updates.
+
+    **Why zero weights change during few-shot prompting:**
+
+    1. **The examples enter purely as input tokens.** During the forward pass, the model embeds the prompt and uses causal self-attention to route information from the solved review–sentiment pairs into the final token position.
+    2. **Activations adapt while parameters stay read-only.** Attention weights and residual-stream vectors shift to reflect the task demonstrated in the prompt, pushing the final softmax probabilities toward the right label—without modifying a single weight matrix.
+    3. **The effect disappears once the prompt ends.** Because nothing was written into $\theta$, sending the next request without those examples returns the exact same unmodified model.
+
+    **Fine-tuning vs. in-context learning:**
 
     | | Fine-tuning | In-context learning |
     | --- | --- | --- |
-    | where the examples go | into a training run | into the prompt |
-    | gradients computed | yes | no |
-    | weights changed | yes | no |
-    | lasts | until the model is changed again | for this one request |
-    | cost | a training run, once | extra prompt tokens, every request |
+    | Where the examples go | into a training dataset | into the prompt |
+    | Gradients computed | yes | no |
+    | Weights $\theta$ changed | yes | no |
+    | Lasts | until the model is updated again | for this one request |
+    | Cost | a training run, once | extra prompt tokens, every request |
 
-    **Why it matters:** it makes a single trained model usable for thousands of tasks, each set up in seconds by writing a prompt. That flexibility is a large part of why LLMs spread so quickly.
+    **Why it matters:** conditioning without weight updates lets one deployed model handle thousands of tasks in seconds—just swap the prompt instead of training and hosting a separate fine-tuned model for each job.
 
-    **Watch out:** "learning" suggests the model got better. It did not; it was *conditioned* on better context. Researchers are still studying how the forward pass manages to extract a task from a few examples.
-
-    > 🔙 **Refresher:** training changes weights by gradient descent; a forward pass only computes outputs from fixed weights.
+    **Watch out:** the flexibility comes with a recurring cost in prompt tokens and context-window space on every request. Researchers are still studying the exact forward-pass mechanisms behind in-context learning; another note in this deck looks at one concrete circuit (*induction heads*).

@@ -4,21 +4,24 @@ content:
   front: 'A user asks *Should I take an umbrella in Paris today?* and the model has a `get_weather` tool. In what order do the model and the program act until the answer is written?'
   back: 'The model writes a tool call, the program runs it and appends the result, the model writes the answer'
   explanation: |-
-    **In plain words:** the model's only power is to write text. A tool call is text in a format the program watches for. The program does the real work and writes the result back into the conversation, where the model can read it.
+    **In plain words:** an LLM can only generate text—it never executes functions or contacts APIs itself. Answering a single weather question with a tool therefore requires **two model passes** separated by ordinary host code: first the model outputs a structured tool call and stops; next the host runs the real function and appends the result to the prompt; finally the model runs again on the extended context to write the user's reply.
 
     **Step by step:**
 
-    | Step | Who | What |
+    1. **The host sends the tool definitions and conversation to the model.** The prompt contains the available tool descriptions (including `get_weather` and its JSON Schema), prior chat messages, and the user's question (*Should I take an umbrella in Paris today?*).
+    2. **The model generates a structured tool call and stops.** Using ordinary next-token prediction—shaped by post-training on tool-use chat templates, and sometimes enforced with *constrained decoding* (masking tokens that would break the JSON schema)—the model writes `{"name": "get_weather", "arguments": {"city": "Paris"}}` and emits a stop token indicating it is waiting for a tool result.
+    3. **The host parses, validates, and executes the tool.** Regular application code parses the JSON, confirms `get_weather` exists and its arguments match the schema, and calls the real weather API. Nothing about execution happens inside the LLM.
+    4. **The host appends the tool result back into the prompt.** The program attaches the returned payload—say `{"sky": "rain", "temp_c": 14}`—as a tool-result message and calls the model again. Because the LLM has no private memory outside its prompt (and the KV cache built from that prompt), re-entering the context is the *only* way the weather becomes visible to self-attention.
+    5. **The model reads the full context and writes the answer.** Attending to both the original question and the appended weather result, the model generates a normal user-facing reply (*Yes, rain is expected, around $14$ °C.*) instead of another tool call.
+
+    **Putting it together:**
+
+    | Step | Actor | What happens |
     | --- | --- | --- |
-    | 1 | program | sends the tool definitions, the chat and the question to the model |
-    | 2 | model | generates `{"name": "get_weather", "arguments": {"city": "Paris"}}` and stops |
-    | 3 | program | parses the JSON, checks it against the schema, calls the real weather function |
-    | 4 | program | appends the result, `{"sky": "rain", "temp_c": 14}`, as a tool-result message |
-    | 5 | model | reads the whole context again and writes: *Yes, rain is expected, around 14 °C.* |
+    | 1 | Program | sends tool definitions, chat history, and question to the model |
+    | 2 | Model (pass 1) | emits `{"name": "get_weather", "arguments": {"city": "Paris"}}` and stops |
+    | 3 | Program | parses JSON, validates against schema, calls the real weather API |
+    | 4 | Program | appends `{"sky": "rain", "temp_c": 14}` as a tool-result message |
+    | 5 | Model (pass 2) | reads the updated context and writes: *Yes, rain is expected, around $14$ °C.* |
 
-    1. Step 2 is ordinary next-token generation; post-training taught the model to emit calls in this format, often wrapped in special tokens.
-    2. Step 3 is ordinary code; nothing about the call is magic.
-
-    **Why it matters:** because a call is just generated text, every lesson about generation applies: it can be malformed, it can name the wrong tool, and it can be steered by text in the context, including text an attacker planted.
-
-    > 🔙 **Refresher:** constrained decoding can force generated text to follow a schema, which some systems use for tool calls.
+    **Why it matters:** because a tool call is ordinary generated text, every lesson about LLM generation still applies—the model can emit malformed JSON, name the wrong tool, pass bad arguments, or be steered into unintended calls by untrusted text inside its context.

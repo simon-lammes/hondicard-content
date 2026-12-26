@@ -4,23 +4,30 @@ content:
   front: An agent needs 20 steps for a task, and each step independently goes right with probability $0.95$. How likely is it that all 20 go right?
   back: 'About $0.36$'
   explanation: |-
-    **In plain words:** 95 % sounds reliable for one step. But a task succeeds only if every step does, and the probabilities multiply. Long chains of steps are fragile.
+    **In plain words:** a $95\,\%$ success rate sounds dependable on one step, yet an end-to-end task that needs every step to succeed multiplies those probabilities together—and repeatedly multiplying any number below $1$ shrinks much faster than intuition expects.
 
-    **Say it:** $0.95^{20}$ is "zero point nine five to the twentieth".
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **Independent events multiply:** from *Probability*, when events are independent, the probability that *all* of them happen is the product of their individual probabilities. If each of $k$ independent steps succeeds with probability $p$, the chance that all $k$ succeed is $p \cdot p \cdots p = p^k$ ("$p$ to the $k$-th power").
 
-    | Per-step success | 5 steps | 20 steps |
+    **Step by step:**
+
+    1. **Express the all-steps-succeed probability as a power.** Each step has success probability $p = 0.95$, and all $k = 20$ independent steps must go right with no recovery:\
+       $P(\text{all } 20 \text{ succeed}) = 0.95^{20}$
+    2. **Watch how each extra step trims what survives.** After $2$ steps, the survival chance is $0.95^2 = 0.9025$; after $5$ steps, $0.95^5 \approx 0.77$ (rounded). Every step shaves off $5\,\%$ of the remaining chance.
+    3. **Evaluate $0.95^{20}$.** Multiplying $0.95$ by itself $20$ times leaves roughly one successful end-to-end run in three:\
+       $0.95^{20} \approx 0.358 \approx 0.36$ (rounded)
+
+    **Putting it together** (end-to-end success $p^k$ across different per-step reliabilities, rounded to two decimals):
+
+    | Per-step success ($p$) | 5 steps ($p^5$) | 20 steps ($p^{20}$) |
     | --- | --- | --- |
     | $0.99$ | $0.95$ | $0.82$ |
     | $0.95$ | $0.77$ | $0.36$ |
     | $0.90$ | $0.59$ | $0.12$ |
 
-    1. $0.95^{20} \approx 0.358$: about one run in three succeeds end to end.
-    2. Raising each step to $0.99$ lifts the 20-step chance to $0.82$.
+    Lifting per-step reliability from $0.95$ to $0.99$ more than doubles 20-step success (from $0.36$ to $0.82$), whereas slipping to $0.90$ collapses it to $0.12$.
 
-    **Why it matters:** reliable agents cut the number of steps that must go right, and make errors recoverable: run the tests after an edit, show the error message to the model, let it retry. A step that can be checked and redone no longer has to be right the first time.
+    **Why it matters:** compounding errors ($p^k$) explain why long open-ended agent runs are fragile. Reliable agents attack both factors in $p^k$: reduce $k$ (bundle routine actions into coarser tools or deterministic code) and raise effective $p$ by making steps **checkable and recoverable**—run tests after edits, validate tool schemas, and return error messages as observations so a single slip no longer kills the run.
 
-    **Watch out:** real steps are not independent. A wrong turn early can make later steps more likely to fail too, and a check can rescue a failure. The numbers show why length matters, not the exact odds.
-
-    > 🔙 **Refresher:** the probability that independent events all happen is the product of their probabilities.
+    **Watch out:** real agent steps are not truly independent. One early mistake can corrupt the context and make later steps *more* likely to fail, while a verification step that triggers a retry can rescue a failed step. Treat $p^k$ as a crisp lens on why trajectory length magnifies error rates, not an exact forecast.

@@ -13,24 +13,26 @@ content:
     - text: Sampling that is a bit more random than with $p = 0.9$
       isCorrect: false
   explanation: |-
-    **In plain words:** the most likely token alone almost always holds more than 5 % of the probability. Then the nucleus is just that one token, and sampling from a one-token set is greedy decoding.
+    **In plain words:** top-p keeps adding the highest-probability tokens until their combined probability reaches at least $p$. When $p = 0.05$ (just $5\%$ of the probability mass), the single most likely token almost always exceeds $0.05$ on its own—so the candidate set shrinks to that one token, turning sampling into greedy decoding.
 
-    **Say it:** $p = 0.05$ is "p equals zero point oh five".
+    **Starting point:**
+
+    - **Top-p (nucleus) sampling:** sorts tokens from highest to lowest probability and keeps the smallest set $S$ whose probabilities satisfy $\sum_{x \in S} P(x) \ge p$, then rescales those kept tokens to sum to $1$. Crucially, the token whose addition first reaches or crosses $p$ is *kept*, so the nucleus is never empty.
+    - **Greedy decoding:** deterministically chooses the single highest-probability token ($\arg\max$) at every step, with no randomness.
 
     **Step by step:**
 
-    1. Sort the tokens: with the running example, *mat* comes first with $0.50$.
-    2. The running sum after one token is $0.50$, already at least $0.05$: stop.
-    3. The nucleus is *mat* alone, renormalised to probability 1. Every step picks the top token.
+    1. **Compare the top token's probability against the $0.05$ threshold.** In ordinary text generation, the single most likely next token almost always carries well over $5\%$ of the probability mass (often anywhere from $20\%$ to $99\%$).
+    2. **Stop after token 1.** Because the running sum is already $\ge 0.05$ after just the first token, top-p immediately halts and zeroes out every other token in the vocabulary.
+    3. **Renormalise the single survivor.** Dividing that sole token's probability by itself gives probability $1$, so drawing from the nucleus picks the top token with certainty—identical to greedy decoding.
+    4. **Note the edge cases.** If two leading tokens tie exactly for first place (each $\ge 0.05$), tie-breaking decides which one wins. Only on an unusually flat distribution where even the top token has probability below $0.05$ (possible over tens of thousands of tokens, though rare in normal text) would a second token enter the nucleus.
 
-    Only when the top token has less than 5 % do two or more survive. With tens of thousands of tokens that can happen, but rarely in ordinary text.
-
-    **Why it matters:** a top-p near 0, a top-k of 1 and a temperature near 0 all collapse into the same greedy decoding, with its repetitive loops.
+    **Putting it together** (illustrative distribution after *The cat sat on the*: *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$, *moon* $0.05$): the first token *mat* already gives a running sum of $0.50 \ge 0.05$, so top-p stops after $1$ token, drops the other four, and renormalises *mat* to $0.50 / 0.50 = 1$.
 
     **Why the others are tempting:**
 
-    - $p$ is a share of *probability*, not of the vocabulary. 5 % of a 50,000-token vocabulary would be 2,500 tokens.
-    - The token that crosses the threshold is always kept, so the nucleus is never empty.
-    - A *smaller* $p$ keeps *fewer* tokens, so output gets less random, not more.
+    - **Sampling among the most likely 5 % of the vocabulary:** mistakes a share of *probability mass* for a share of *vocabulary entries*. Five percent of a 50,000-token vocabulary would be $2{,}500$ tokens, whereas $5\%$ of the probability mass is almost always just $1$ token.
+    - **An error, because no token is left:** assumes tokens whose individual probability exceeds $p$ are thrown out. Top-p always keeps the token that crosses the threshold, guaranteeing at least one token survives for any $p > 0$.
+    - **Sampling that is a bit more random than with $p = 0.9$:** reverses the direction of $p$. A *smaller* $p$ sets a tighter probability budget and discards *more* candidate tokens, making output less random, not more.
 
-    > 🔙 **Refresher:** greedy decoding always takes the single most likely token.
+    **Why it matters:** top-p near $0$, top-k equal to $1$, and temperature $T \to 0$ all collapse into the same greedy decoding—along with its tendency to get trapped in repetitive loops.

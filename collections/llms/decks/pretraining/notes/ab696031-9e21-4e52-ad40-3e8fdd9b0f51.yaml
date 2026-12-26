@@ -14,21 +14,28 @@ content:
     - text: It underestimates every run by the same share
       isCorrect: false
   explanation: |-
-    **In plain words:** the attention scores, $QK^\top$ and their weighted sum of values, involve no parameters, so $6ND$ ignores them. Their cost per token grows with the context length, while the weight work per token is fixed by $N$. Long contexts on a small model make the ignored part big.
+    **In plain words:** multiplying queries with keys ($QK^\top$) and taking the weighted sum of values use *no* weight parameters, so $C \approx 6ND$ ignores them completely. Because that omitted attention work per token grows with context length $n_{\text{ctx}}$ while weight work per token grows with model width $d_{\text{model}}$, the missing share blows up when $n_{\text{ctx}}$ is very long and the model is small.
 
-    **Say it:** $2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$ is "two times n layers times n context times d model".
+    **Step by step:**
 
-    **Step by step:** Kaplan et al. (2020) counted about $2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$ extra forward FLOP per token for attention, next to $2N$ for the weights. For GPT-2 small ($N \approx 124$ million, 12 layers, $d_{\text{model}} = 768$), rounded:
+    1. **Separate what $6ND$ counts from what it leaves out.** Every linear projection ($Q, K, V, O$, the MLP matrices, and the output layer) multiplies activations by learned weights, so $6ND$ counts all of it ($2N$ forward FLOP per token). By contrast, computing attention scores $QK^\top$ and combining values with those weights multiplies activations by activations—involving zero parameters—so $6ND$ leaves it out.
+    2. **Count the omitted attention FLOP per token.** Recall from *Attention* that self-attention scores every pair of positions, making total work over a sequence quadratic in context length $n_{\text{ctx}}$—so work *per token* grows linearly with $n_{\text{ctx}}$. Under causal masking, token $1$ attends to $1$ position and token $n_{\text{ctx}}$ attends to $n_{\text{ctx}}$ positions, so the average token attends to about $\frac{1}{2} n_{\text{ctx}}$ earlier positions. Across all heads combined ($n_{\text{heads}} \cdot d_k = d_{\text{model}}$), each attended pair takes $2 d_{\text{model}}$ FLOP for the query–key dot product plus $2 d_{\text{model}}$ FLOP to add the weighted value ($4 d_{\text{model}}$ total). Across $n_{\text{layers}}$ layers, that gives roughly:\
+       $\text{omitted attention forward FLOP/token} \approx n_{\text{layers}} \cdot \dfrac{1}{2} n_{\text{ctx}} \cdot 4 d_{\text{model}} = 2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$
+    3. **Compare omitted attention work against counted weight work.** Recall from *The transformer block* that each layer holds roughly $12\,d_{\text{model}}^{2}$ parameters ($4\,d_{\text{model}}^{2}$ in attention projections plus $8\,d_{\text{model}}^{2}$ in the MLP), costing about $24\,n_{\text{layers}}\,d_{\text{model}}^{2}$ forward FLOP per token across $n_{\text{layers}}$ layers. Taking the ratio cancels $n_{\text{layers}}$ and one factor of $d_{\text{model}}$:\
+       $\dfrac{\text{omitted attention FLOP}}{\text{counted block-weight FLOP}} \approx \dfrac{2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}}{24\,n_{\text{layers}}\,d_{\text{model}}^{2}} = \dfrac{n_{\text{ctx}}}{12\,d_{\text{model}}}$
+    4. **Read off which regime maximizes the underestimate.** The fraction $\dfrac{n_{\text{ctx}}}{12\,d_{\text{model}}}$ is largest when context length $n_{\text{ctx}}$ is **huge** and model width $d_{\text{model}}$ is **small**—a small model trained on very long sequences.
 
-    | Context $n_{\text{ctx}}$ | Attention extra | $2N$ | Extra share |
+    **Putting it together** (GPT-2 small: $N \approx 124.4$ million total parameters so $2N \approx 248.9$ million forward FLOP/token, $n_{\text{layers}} = 12$, $d_{\text{model}} = 768$, using Kaplan et al., 2020's $2\,n_{\text{layers}}\,n_{\text{ctx}}\,d_{\text{model}}$ figure, rounded):
+
+    | Context $n_{\text{ctx}}$ | Omitted attention | Counted weights ($2N$) | Extra share over $2N$ |
     | --- | --- | --- | --- |
-    | $1{,}024$ | $18.9$ million | $249$ million | about $8\,\%$ |
-    | $32{,}768$ | $604$ million | $249$ million | about $243\,\%$ |
+    | $1{,}024$ | $18.9$ million | $248.9$ million | about $7.6\,\%$ |
+    | $32{,}768$ | $604.0$ million | $248.9$ million | about $243\,\%$ |
+
+    At $32{,}768$ tokens, the omitted attention work is more than double the weight work—so $6ND$ misses over two-thirds of the true compute!
 
     **Why the others are tempting:**
 
-    - A huge model has a huge $N$, so the attention part is a *smaller* share of its work.
-    - A large vocabulary mostly adds work in the output layer, which is a weight matrix that $6ND$ already counts as part of $N$.
-    - The share depends on context length and model width, so it differs between runs.
-
-    > 🔙 **Refresher:** attention computes a score for every pair of positions, so its work grows with the square of the sequence length.
+    - **A huge model trained on short sequences:** a huge model has a very wide $d_{\text{model}}$ (and huge $N$), while short sequences keep $n_{\text{ctx}}$ small, pushing $\frac{n_{\text{ctx}}}{12\,d_{\text{model}}}$ close to $0$—the regime where $6ND$ is *most* accurate.
+    - **A model with a very large vocabulary:** a larger vocabulary $\lvert V \rvert$ widens the final unembedding weight matrix ($d_{\text{model}} \to \lvert V \rvert$), which *is* a weight matrix whose parameters are already part of $N$ and therefore counted by $6ND$.
+    - **It underestimates every run by the same share:** because the omitted fraction scales as $\frac{n_{\text{ctx}}}{12\,d_{\text{model}}}$, changing either sequence length or model width shifts the error dramatically between runs.

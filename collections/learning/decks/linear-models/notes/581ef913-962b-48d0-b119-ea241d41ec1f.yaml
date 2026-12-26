@@ -23,29 +23,24 @@ content:
     - text: '`(4, 768)`; each row, over the 768 numbers'
       isCorrect: false
   explanation: |-
-    **In plain words:** each of the 4 hidden vectors is scored against all 50,257 tokens, which
-    gives one row of logits per example. Softmax then runs along each row, so every row becomes
-    one next-token distribution.
+    **In plain words:** multiplying `h @ W` scores each of the $4$ hidden vectors against all $50{,}257$ vocabulary tokens, producing one row of $50{,}257$ logits per example. Running softmax with `dim=-1` then normalises across each row so every example gets its own next-token probability distribution summing to $1$.
 
-    **Say it:** $(4 \times 768)$ is "four by seven hundred sixty-eight". `dim=-1` is "dim minus
-    one", the last axis.
+    **Starting point:**
 
-    **Step by step:**
+    - **Matrix product shape rule:** multiplying an `(m, n)` matrix by an `(n, p)` matrix requires the inner dimension `n` to match and gives shape `(m, p)`—entry `(r, c)` is the dot product of row `r` on the left with column `c` on the right.
+    - **Axis indexing (`dim=-1`):** in PyTorch, `dim=-1` ("dim minus one") always refers to the *last* axis. For a 2D `(rows, cols)` tensor, `dim=0` runs down each column (across examples) and `dim=1` (equivalently `dim=-1`) runs across each row (across columns).
 
-    1. `h @ W` is a matrix product: $(4 \times 768)(768 \times 50257) = (4 \times 50257)$. The
-       inner 768s must match and disappear.
-    2. `dim=-1` means the last axis, here the vocabulary axis.
-    3. So each row of `probs` holds 50,257 probabilities that add up to 1.
+    **Step by step** (tracing shapes line by line):
 
-    The matrix `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ numbers, about 38.6 million.
-    (768 and 50,257 are the hidden size and vocabulary size of the smallest GPT-2.)
-
-    **Where you'll meet it again:** in a real LLM, `h` has shape `(batch, seq, d_model)` and the
-    logits `(batch, seq, vocab)`: one distribution for every position.
+    1. **Read the input shapes.** `h` has shape `(4, 768)`—$4$ examples stacked as rows, each described by a $768$-number hidden vector. `W` has shape `(768, 50257)`—one $768$-number column of weights for each of the $50{,}257$ tokens in the vocabulary.
+    2. **Compute `logits = h @ W`.** The inner `768` dimensions match and collapse, leaving one row of $50{,}257$ token scores per example:\
+       $(4 \times 768)(768 \times 50{,}257) = (4 \times 50{,}257)$
+    3. **Apply `probs = torch.softmax(logits, dim=-1)`.** Softmax keeps the shape at `(4, 50257)` and normalises along the last axis (`50257`, the vocabulary axis), so each of the $4$ rows holds $50{,}257$ probabilities that add up to $1$.
 
     **Why the others are tempting:**
 
-    - "Each column": softmax over the batch would compare different examples with each other,
-      which means nothing. `dim=0` would do that.
-    - `(768, 50257)` is the shape of `W`, not of the result.
-    - `(4, 768)` is the shape of `h`, before the vocabulary comes in.
+    - **`(4, 50257)`; each column, over the 4 examples of the batch:** that would require `dim=0`. Taking softmax down a column would make $4$ unrelated examples compete for probability on a single token, which makes no sense.
+    - **`(768, 50257)`; each row, over the 50,257 tokens:** `(768, 50257)` is the shape of `W` before multiplying by `h`; the inner `768` disappears in `h @ W` and is replaced by the batch size `4`.
+    - **`(4, 768)`; each row, over the 768 numbers:** `(4, 768)` is the shape of `h` before projecting onto the $50{,}257$-token vocabulary.
+
+    **Where you'll meet it again:** `768` and `50257` are the hidden size and vocabulary size of the smallest GPT-2, where `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ parameters (about $38.6$ million). In a full LLM processing multi-token sequences, `h` has shape `(batch, seq, d_model)` and `logits` has shape `(batch, seq, vocab)`—and `dim=-1` still normalises over the vocabulary at every position.

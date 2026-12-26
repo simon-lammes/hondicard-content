@@ -12,26 +12,24 @@ content:
     How many learnable parameters does `ln` have, and how many separate vectors does it normalise?
   back: '1,024 parameters; 20 vectors'
   explanation: |-
-    **In plain words:** layer norm treats each token's vector of $d_{\text{model}} = 512$ numbers on
-    its own. The batch holds $2 \cdot 10 = 20$ token vectors, so there are 20 means and 20
-    variances, each taken over the last axis. The learned scale $\boldsymbol{\gamma}$ and shift
-    $\boldsymbol{\beta}$ have one entry per feature, shared by all tokens.
+    **In plain words:** `nn.LayerNorm(512)` normalises along the last axis of length $d_{\text{model}} = 512$ ("d model", the feature length at each sequence position) completely independently for every `(batch, seq)` slot. Every slot gets its own mean and variance, while all slots share the same learned scale and shift vectors of length $512$.
 
-    **Say it:** $d_{\text{model}}$ is "d model", the length of each token's vector.
+    **Starting point:**
+
+    - For a single feature vector $\mathbf{x}$ of length $d$, layer norm computes $\mathrm{LN}(\mathbf{x}) = \boldsymbol{\gamma} \odot \dfrac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}} + \boldsymbol{\beta}$, where $\mu$ and $\sigma^2$ are computed fresh from $\mathbf{x}$'s $d$ entries (not learned parameters), while $\boldsymbol{\gamma}$ (`ln.weight`) and $\boldsymbol{\beta}$ (`ln.bias`) are learned vectors of length $d$.
+    - The input tensor `x` has shape `(batch, seq, d_model) = (2, 10, 512)`: $2$ sequences in the batch, $10$ positions per sequence, and $512$ features at each position.
 
     **Step by step:**
 
-    1. `nn.LayerNorm(512)` normalises over the last axis, which must have size 512.
-    2. Vectors normalised: batch times seq, $2 \cdot 10 = 20$.
-    3. Parameters: $\boldsymbol{\gamma}$ (`ln.weight`, 512 numbers, starting at 1) plus
-       $\boldsymbol{\beta}$ (`ln.bias`, 512 numbers, starting at 0): $1{,}024$.
-    4. `y.shape` is `(2, 10, 512)`: normalising never changes the shape.
+    1. **Identify the axis being normalised.** Passing `512` to `nn.LayerNorm(512)` tells PyTorch to compute $\mu$ and $\sigma^2$ across the last axis (size $512$).
+    2. **Count the independent vectors normalised.** Every combination of the preceding axes `(batch, seq)` holds one length-$512$ vector that receives its own mean and variance:\
+       $\text{vectors} = 2 \times 10 = 20$
+    3. **Count the learnable parameters.** Layer norm stores one scale vector $\boldsymbol{\gamma}$ (`ln.weight`, $512$ numbers, initialised to $1$) and one shift vector $\boldsymbol{\beta}$ (`ln.bias`, $512$ numbers, initialised to $0$), shared across all $20$ vectors:\
+       $\text{parameters} = 512 + 512 = 1{,}024$
+    4. **Check the output shape.** Standardising, scaling, and shifting act on every entry without collapsing any axis, so `y` keeps shape `(2, 10, 512)`.
 
-    **Why it matters:** the parameter count depends only on $d_{\text{model}}$, not on the batch
-    size or the text length, so one layer handles any batch and any length.
+    **Why it matters:** the parameter count depends *only* on the feature dimension $d_{\text{model}}$, never on the batch size or sequence length. One `nn.LayerNorm(512)` module therefore handles any batch size and any sequence length with the exact same weights.
 
-    **Where you'll meet it again:** a GPT block has two of these, one before attention and one
-    before the MLP, and a final one sits before the output layer.
+    **Where you'll meet it again:** a GPT-style transformer block uses two of these—one before attention and one before the MLP—plus a final layer norm right before the output layer.
 
-    **Watch out:** batch norm would instead average over the batch (and here the sequence) axis,
-    separately for each of the 512 features.
+    **Watch out:** batch norm would average across the batch (and sequence) axes separately for each of the $512$ features instead of averaging across the $512$ features of each individual vector.

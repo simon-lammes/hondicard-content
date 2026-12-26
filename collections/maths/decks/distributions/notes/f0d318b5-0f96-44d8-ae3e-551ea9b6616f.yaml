@@ -22,24 +22,21 @@ content:
     - text: Line 1 prints `1`, line 2 prints `0.0`
       isCorrect: false
   explanation: |-
-    **In plain words:** `argmax` names the *position* of the most likely option. Sampling draws
-    options in proportion to their probabilities, so the share of 2s lands near $0.3$, but varies
-    from run to run.
+    **In plain words:** `np.argmax(p)` returns the *index* (position) of the largest probability, not the probability itself. Meanwhile, `np.random.choice` draws $10{,}000$ independent samples according to `p`, so by the law of large numbers the share of `2`s lands very close to its probability $0.3$—while still varying slightly from run to run.
 
     **Step by step:**
 
-    1. Line 1: the largest entry is $0.6$, at position `1` (NumPy counts from 0).
-    2. `samples == 2` gives `True` where a draw was 2, and the mean of `True`/`False` is the share
-       of `True`s.
-    3. Each draw is 2 with probability $0.3$, so the share is close to $0.3$: with 10,000 draws,
-       usually within about $0.01$ of it.
+    1. **Trace line 1 (`np.argmax(p)`).** Python and NumPy index from `0`, so the entries of `p = np.array([0.1, 0.6, 0.3])` sit at index `0` ($0.1$), index `1` ($0.6$), and index `2` ($0.3$). The largest entry is $0.6$ at index `1`, so line 1 prints:\
+       `1`
+    2. **Trace the sampling line (`np.random.choice(3, size=10_000, p=p)`).** Passing `3` as the first argument chooses among the integers `0`, `1`, and `2`, generating $10{,}000$ independent draws where `0` has probability $0.1$, `1` has $0.6$, and `2` has $0.3$.
+    3. **Trace `samples == 2` and `np.mean(...)` on line 2.** Comparing `samples == 2` builds an array of $10{,}000$ `True`/`False` values (`True` wherever a draw equaled `2`). In NumPy arithmetic, `True` counts as $1$ and `False` as $0$, so `np.mean(samples == 2)` sums the `1`s and divides by $10{,}000$—yielding the exact *fraction* of draws that came up `2`.
+    4. **Predict the value printed by line 2.** Each draw independently hits `2` with probability $0.3$, so by the law of large numbers the fraction hugs $0.3$ tightly without locking onto *exact* `0.3`. Its standard deviation is:\
+       $\sqrt{\dfrac{0.3 \cdot 0.7}{10{,}000}} \approx 0.0046$ (rounded—almost always within $0.01$ of $0.3$)
 
     **Why the others are tempting:**
 
-    - `0.6` is `np.max(p)`, the highest probability, not where it sits.
-    - "Exactly `0.3`" forgets that sampling is random. The law of large numbers makes the share
-      *close*, not equal.
-    - `0.0` assumes `np.random.choice` is greedy, always picking option `1`. It samples.
+    - **Line 1 prints `0.6`** confuses `np.argmax(p)` with `np.max(p)`—`max` returns the peak probability ($0.6$), whereas `argmax` returns *which index* holds it (`1`).
+    - **Line 2 prints *exactly* `0.3`** forgets that `np.random.choice` is random. The law of large numbers makes the fraction *close* to $0.3$, not exact—hitting exactly $3{,}000$ out of $10{,}000$ happens on less than $1\,\%$ of runs.
+    - **Line 2 prints `0.0`** assumes `np.random.choice` behaves like greedy decoding and always picks the highest-probability option (`1`). Sampling draws every option with positive probability.
 
-    **Where you'll meet it again:** these two lines are greedy decoding and sampling, the two ways
-    an LLM picks its next token.
+    **Where you'll meet it again:** these two lines correspond to the two basic next-token decoding strategies in an LLM—greedy decoding (`np.argmax`) and random sampling (`np.random.choice`).

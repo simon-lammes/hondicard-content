@@ -4,20 +4,27 @@ content:
   front: During training, every token of a text is known in advance. Why does an RNN still have to process the tokens one step at a time?
   back: 'Each hidden state needs the previous hidden state'
   explanation: |-
-    **In plain words:** knowing every *input* is not enough. Step 5 needs $\mathbf{h}_4$, which exists only once step 4 has run. The chain runs through the hidden states, not through the tokens.
+    **In plain words:** knowing all the input tokens ahead of time is not enough to compute all positions at once, because an RNN's dependency runs through its *hidden states*, not just its inputs. Step $5$ cannot compute $\mathbf{h}_5$ until step $4$ finishes producing $\mathbf{h}_4$ ("h four").
 
-    **Say it:** $\mathbf{h}_4$ is "h four", the hidden state after token 4.
+    **Starting point:**
 
-    **Step by step**, one layer reading a 1,000-token text:
+    - During training on a known text, a language model uses *teacher forcing*: at every position $t$, it receives the true token $\mathbf{x}_t$ from the training text (rather than its own earlier guess) and predicts token $t + 1$. So all token vectors $\mathbf{x}_1, \dots, \mathbf{x}_n$ are available immediately.
 
-    | | RNN | Transformer |
+    **Step by step:**
+
+    1. **Look at both inputs to the RNN update.** Step $t$ computes:\
+       $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$
+    2. **Separate what is known from what must wait.** Because every $\mathbf{x}_t$ is already known, you *could* compute all input projections $W_x \mathbf{x}_t$ in parallel—but you still cannot finish $\mathbf{h}_t$ until $\mathbf{h}_{t-1}$ has been computed, which in turn waits on $\mathbf{h}_{t-2}$, all the way back to $\mathbf{h}_0$.
+    3. **Trace the hardware bottleneck.** A GPU gets its speed from doing thousands of independent multiplications simultaneously inside large matrix products. Waiting for $\mathbf{h}_{t-1}$ forces a $1{,}000$-token sequence into $1{,}000$ small sequential matrix multiplications instead of one large parallel one (the GPU can parallelize across different texts in a batch, but never across time steps within a single text).
+
+    **Comparing one layer on a $1{,}000$-token training text:**
+
+    | Property | RNN | Transformer |
     | --- | --- | --- |
-    | positions computed at once | 1 | all 1,000 |
-    | steps that must wait for each other | 1,000 | 1 |
-    | shape of the work | 1,000 small products in a row | one big matrix product |
+    | Positions computed at once | $1$ | all $1{,}000$ |
+    | Steps that must wait for the previous one | $1{,}000$ | $1$ |
+    | Shape of the GPU work | $1{,}000$ small matrix products in a row | a few big matrix products at once |
 
-    **Why it matters:** a GPU is fast only when it gets many independent multiplications at once. A transformer layer handles the whole text as one big matrix product; an RNN layer gets a thousand small ones, each waiting for the last. On the same hardware this let transformers train on far more text, which is widely seen as a key reason they replaced RNNs.
+    **Why it matters:** processing all positions of a training text in parallel let transformers saturate modern GPUs and train on far more text in the same time—widely viewed as a key reason transformers replaced RNNs.
 
-    **Watch out:** *generating* is sequential for both: no model can write token 6 before token 5 exists. The difference lies in training, where all the next tokens are already known.
-
-    > 🔙 **Refresher:** in training, a language model predicts the next token at every position of a known text (*teacher forcing*).
+    **Watch out:** *generating* new text one token at a time is sequential for *both* RNNs and transformers, because no model can read token $6$ before it has generated token $5$. The huge parallelization gap appears during training (and when reading a known prompt), where all input tokens are already available.

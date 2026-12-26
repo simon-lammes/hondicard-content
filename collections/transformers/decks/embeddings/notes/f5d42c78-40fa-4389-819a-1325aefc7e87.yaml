@@ -14,21 +14,22 @@ content:
     - text: The same arithmetic works about equally well for every kind of relation between words
       isCorrect: false
   explanation: |-
-    **In plain words:** the effect is real but fragile. Directions can carry relations, yet the famous example depends on how the search is done, and other relations work much less well.
+    **In plain words:** the famous analogy reflects a genuine geometric pattern—some word relations show up as roughly constant *directions* in vector space—but the effect is far more fragile than the slogan implies. Retrieving *queen* usually depends on excluding the input words from the search, and many other word relations work much less reliably.
 
-    **Say it:** $\mathbf{v}_{\text{king}}$ is "v king", the vector of *king*.
+    **Starting point:**
 
-    **Step by step**, what the method does:
+    - **Cosine similarity:** $\cos(\mathbf{a}, \mathbf{b}) = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$ compares only the *directions* of two vectors ($1$ for the same direction, $0$ for perpendicular). Analogy queries rank candidate words by cosine similarity to the computed target vector.
 
-    1. Compute $\mathbf{v} = \mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}}$.
-    2. Find the word whose vector has the highest cosine similarity with $\mathbf{v}$.
-    3. Skip the three input words. $\mathbf{v}$ is *king* plus a fairly small change, so *king* itself is usually very close.
+    **Step by step** (how the analogy query actually works):
 
-    **Watch out:** the same arithmetic also surfaces stereotypes the embeddings absorbed from their training text, which researchers have documented for professions and gender.
+    1. **Compute the target vector.** Start at $\mathbf{v}_{\text{king}}$ ("$v$ king", the embedding of *king*) and add the male-to-female shift $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}}$:\
+       $\mathbf{v} = \mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}}$
+    2. **Score vocabulary words by cosine similarity to $\mathbf{v}$.** Compare $\mathbf{v}$ against the rest of the vocabulary to find which word points closest to the same direction.
+    3. **Filter out the three input words (*king*, *man*, *woman*).** Because $\mathbf{v}$ starts at $\mathbf{v}_{\text{king}}$ and adds a relatively small shift, *king* itself often remains the single closest word to $\mathbf{v}$ unless it is explicitly skipped—an important detail behind why the headline example looks so clean.
 
     **Why the others are tempting:**
 
-    - A *direction* for gender is not a single *entry*: the difference vector is usually spread over many entries.
-    - The example is memorable, so it is easy to assume every relation behaves like it. Researchers have reported that accuracy varies widely between kinds of relations.
+    - **It shows that one entry of the embedding stores gender:** because "gender" is one concept, it is natural to picture a single dedicated "gender coordinate". In reality, a *direction* in $d_{\text{model}}$-dimensional space is a combination spread across many entries—nothing pushes the difference vector $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}}$ to align with a single axis.
+    - **The same arithmetic works about equally well for every kind of relation between words:** the *king*–*queen* example is so memorable that it is easy to assume linear offsets hold uniformly across language. Researchers evaluating analogy benchmarks have reported wide variation across relation types—some grammatical or capital–country pairs score well, while many other semantic relations fail much more often.
 
-    > 🔙 **Refresher:** cosine similarity compares only directions: 1 for the same direction, 0 for a right angle.
+    **Watch out:** the exact same vector arithmetic also surfaces social stereotypes absorbed from the training text, which researchers have documented for professions and gender.

@@ -6,29 +6,24 @@ content:
     A neuron computes $z = wx + b$ and $a = \sigma(z)$, with loss $L = -\log a$ (the right class is 1). For $x = 2$, $w = 0.5$ and $b = -1$, what is $\frac{\partial L}{\partial w}$?
   back: '$-1$'
   explanation: |-
-    **In plain words:** two nodes after the weighted sum: the sigmoid, then the loss. Run forward, then walk back multiplying upstream gradient by local derivative. Here $\log$ is the natural log, $\ln$.
+    **In plain words:** this is a single logistic-regression neuron paired with binary cross-entropy loss (here $\log$ is the natural log, $\ln$, base $e$). Run the forward pass to find the predicted probability $a$, then apply the chain rule backwards through the log loss, the sigmoid, and the linear combination $wx + b$.
 
-    **Say it:** $L = -\log a$ is "L equals minus log a". $\sigma'(z) = a(1 - a)$ is "sigma prime of z equals a times one minus a".
+    **Starting point:**
 
-    **Step by step**, forward:
+    - Cross-entropy loss when the true class is $1$ is $L = -\log a$, where $a = \sigma(z) = \frac{1}{1 + e^{-z}}$ is the probability given to class $1$.
+    - We need three local derivatives: $\frac{d}{da}(-\log a) = -\frac{1}{a}$ (because $\log$ is the natural log), the sigmoid derivative $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$"), and $\frac{\partial(wx + b)}{\partial w} = x$.
 
-    | Node | Computation | Value |
-    | --- | --- | --- |
-    | $z = wx + b$ | $0.5 \cdot 2 - 1$ | $0$ |
-    | $a = \sigma(z)$ | $\sigma(0)$ | $0.5$ |
-    | $L = -\log a$ | $-\log 0.5$ | $\approx 0.69$ |
+    **Step by step:**
 
-    Backward:
+    1. **Run the forward pass to compute $z$, $a$, and $L$.** Substituting $x = 2$, $w = 0.5$, and $b = -1$ gives (with $L$ rounded to three decimals):\
+       $z = 0.5 \cdot 2 + (-1) = 0, \quad a = \sigma(0) = \dfrac{1}{1 + e^0} = 0.5, \quad L = -\log(0.5) \approx 0.693$
+    2. **Differentiate the log loss with respect to $a$.** Applying $\frac{d}{da}(-\log a) = -\frac{1}{a}$ at $a = 0.5$:\
+       $\dfrac{\partial L}{\partial a} = -\dfrac{1}{0.5} = -2$
+    3. **Backprop through the sigmoid $a = \sigma(z)$.** Multiply the upstream gradient by the local sigmoid slope $\sigma'(0) = a(1 - a) = 0.5 \cdot 0.5 = 0.25$:\
+       $\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a} \cdot a(1 - a) = (-2) \cdot 0.25 = -0.5$
+    4. **Backprop through $z = wx + b$ to reach $w$.** The local derivative $\frac{\partial z}{\partial w} = x = 2$ (and $\frac{\partial z}{\partial b} = 1$, giving $\frac{\partial L}{\partial b} = -0.5$):\
+       $\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial z} \cdot x = (-0.5) \cdot 2 = -1$
 
-    | Gradient | Local derivative | Upstream | Result |
-    | --- | --- | --- | --- |
-    | $\frac{\partial L}{\partial a}$ | $-\frac{1}{a} = -2$ | $1$ (start) | $-2$ |
-    | $\frac{\partial L}{\partial z}$ | $a(1 - a) = 0.25$ | $-2$ | $-0.5$ |
-    | $\frac{\partial L}{\partial w}$ | $\frac{\partial z}{\partial w} = x = 2$ | $-0.5$ | $-1$ |
-    | $\frac{\partial L}{\partial b}$ | $\frac{\partial z}{\partial b} = 1$ | $-0.5$ | $-0.5$ |
+    **Putting it together** (check by nudging $w$ from $0.5$ to $0.51$): $z$ becomes $0.02$ and $L = -\log \sigma(0.02) \approx 0.683$ instead of $0.693$ (rounded to three decimals)—a drop of about $0.010$ for a $+0.01$ nudge, confirming slope $-1$.
 
-    Check: $w = 0.51$ gives $L \approx 0.6832$ instead of $0.6931$, a fall of about $0.0099$ for a nudge of $0.01$.
-
-    **Why it matters:** row two always simplifies to $\frac{\partial L}{\partial z} = a - 1$: here $0.5 - 1 = -0.5$. Sigmoid and log-loss together give this clean "prediction minus target" gradient, which is why they are paired.
-
-    > 🔙 **Refresher:** logistic regression is exactly this neuron; its cross-entropy loss is $-\log$ of the probability given to the right class.
+    **Why it matters:** simplify step 3 algebraically before plugging in numbers: $\frac{\partial L}{\partial z} = \left(-\frac{1}{a}\right) \cdot a(1 - a) = a - 1$ (here $0.5 - 1 = -0.5$). The factor of $a$ cancels cleanly, leaving **prediction minus target** and preventing the sigmoid from squashing the output gradient—which is why sigmoid (and softmax) are always paired with cross-entropy loss.

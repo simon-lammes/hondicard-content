@@ -15,24 +15,26 @@ content:
     - text: It jumps back to where it started
       isCorrect: false
   explanation: |-
-    **In plain words:** gradient descent only ever looks at the gradient right where it stands.
-    At a saddle point that gradient is exactly zero, so the update is zero, forever.
+    **In plain words:** plain full-batch gradient descent has no memory and cannot see curvature—it only inspects the gradient right where it stands. At the saddle point $(0, 0)$ of $L(x, y) = x^2 - y^2$, that gradient is exactly $(0, 0)$, so every update subtracts zero and the parameters never move again.
 
-    **Say it:** $\nabla L(0, 0) = (0, 0)$ is "grad L at zero, zero is the zero vector".
+    **Starting point:**
+
+    - Plain gradient descent without momentum updates $\theta = (x, y)$ strictly by $\theta \leftarrow \theta - \eta \nabla L(\theta)$, where $\eta$ ("eta") is the learning rate and $\nabla L = \left(\frac{\partial L}{\partial x}, \frac{\partial L}{\partial y}\right)$ holds the two partial derivatives.
 
     **Step by step:**
 
-    1. The partial derivatives are $2x$ and $-2y$, both $0$ at $(0, 0)$.
-    2. The update is $\theta - \eta \cdot (0, 0) = \theta$.
-    3. Nothing changes, at any learning rate.
+    1. **Compute both partial derivatives of $L(x, y) = x^2 - y^2$.** Differentiate in $x$ (treating $-y^2$ as a constant) and in $y$ (treating $x^2$ as a constant):\
+       $\dfrac{\partial L}{\partial x} = 2x, \qquad \dfrac{\partial L}{\partial y} = -2y$
+    2. **Evaluate the gradient at $(0, 0)$.** Substituting $x = 0$ and $y = 0$ gives the zero vector ("grad $L$ at zero, zero is the zero vector"):\
+       $\nabla L(0, 0) = (2 \cdot 0,\ -2 \cdot 0) = (0, 0)$
+    3. **Plug $\nabla L(0, 0) = (0, 0)$ into the update rule.** For *any* learning rate $\eta$:\
+       $(x, y) \leftarrow (0, 0) - \eta \cdot (0, 0) = (0, 0)$
+    4. **Notice that nothing changes on future steps either.** Because $(x, y)$ stays at $(0, 0)$, the next gradient is still $(0, 0)$, and without mini-batch noise or momentum nothing can nudge it off the saddle.
 
     **Why the others are tempting:**
 
-    - Sliding off along $y$ is what *would* happen from a point slightly off the saddle, such as
-      $(0, 0.01)$: there the gradient is $(0, -0.02)$ and the steps push $y$ away from 0. Exactly at
-      the saddle, the method cannot see the downhill direction.
-    - Here there is no global minimum at all: $-y^2$ falls without limit.
+    - **It slides off downhill along $y$, where the surface curves down:** that *is* what happens if you stand even slightly off the saddle—for example at $(0, 0.01)$ with $\eta = 0.1$, the gradient is $(0, -0.02)$, so the next update pushes $y$ to $0.01 - 0.1(-0.02) = 0.012$ and accelerates away from $0$. *Exactly* at $(0, 0)$, however, the slope is $0$, so gradient descent cannot feel the downward curve along $y$.
+    - **It moves towards the global minimum:** besides being stuck with a zero step, $L(x, y) = x^2 - y^2$ has no global minimum at all—making $\lvert y \rvert$ larger drives $-y^2$ down without limit toward $-\infty$.
+    - **It jumps back to where it started:** gradient descent never stores or resets to its initial parameters; each update only adds $-\eta \nabla L$ to the *current* point, which here is $(0, 0)$.
 
-    **Why it matters in practice:** landing exactly on a saddle is unlikely. But *near* one the
-    gradient is tiny, so plain gradient descent lingers. Mini-batch noise and momentum help it
-    escape.
+    **Why it matters in practice:** landing *exactly* on a saddle point is practically impossible in real training. What actually hurts is passing *near* one, where the gradient is tiny and plain gradient descent lingers—which is why mini-batch noise and momentum help training escape quickly.

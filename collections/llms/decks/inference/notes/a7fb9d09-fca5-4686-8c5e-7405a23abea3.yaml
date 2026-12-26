@@ -5,24 +5,30 @@ content:
   front: At every step, a model puts 90 % of its probability on sensible tokens and spreads the other 10 % thinly over tens of thousands of odd ones. You sample 50 tokens from the full distribution. How likely is at least one odd token?
   back: 'About 99.5 %'
   explanation: |-
-    **In plain words:** each odd token is very unlikely, but there are so many of them that together they are drawn one step in ten. Over a whole answer, a slip into the tail is almost certain, and one bad token can derail everything after it.
+    **In plain words:** each individual odd token looks negligible on its own, yet tens of thousands of them together still hold $10\%$ of the probability—so you slip into the tail $1$ step in $10$ on average. Flip the question around to ask how likely you are to stay safe on *every* one of $50$ steps, and that chance collapses almost to zero.
 
-    **Say it:** $1 - 0.9^{50}$ is "one minus zero point nine to the fiftieth".
+    **Starting point:**
+
+    - **Complement rule:** "at least one odd token" and "zero odd tokens (every step stays sensible)" are exact opposites that together cover all outcomes, so $P(\text{at least one odd}) = 1 - P(\text{all } 50 \text{ sensible})$. Computing the single all-sensible case is far easier than summing the cases for $1, 2, \ldots, 50$ odd tokens.
+    - **Independent trials:** when independent steps each succeed with probability $p$, the probability that all $n$ steps succeed is the product $p^n$.
 
     **Step by step:**
 
-    1. One step avoids the tail with probability $0.9$.
-    2. Fifty independent steps all avoid it with probability $0.9^{50} \approx 0.005$.
-    3. So at least one step lands in the tail with probability $1 - 0.005 = 0.995$.
+    1. **Find the probability of staying sensible on one step.** With $10\%$ in the tail of odd tokens, a single draw avoids the tail with probability $1 - 0.10 = 0.9$.
+    2. **Raise $0.9$ to the $50\text{th}$ power for $50$ consecutive sensible steps.** Avoiding the tail on step 1 *and* step 2 *and* … *and* step 50 multiplies $0.9$ by itself $50$ times:\
+       $P(\text{all } 50 \text{ sensible}) = 0.9^{50} \approx 0.005$ (rounded to three decimals; $0.0052$ to two significant digits)
+    3. **Subtract from $1$ to get the chance of at least one odd token.** Everything outside the $0.5\%$ all-sensible case contains at least one tail draw:\
+       $P(\text{at least one odd}) = 1 - 0.9^{50} \approx 1 - 0.005 = 0.995$ (about $99.5\%$)
 
-    | Tokens generated | Chance of no tail token |
-    | --- | --- |
-    | 1 | $0.90$ |
-    | 10 | $0.35$ |
-    | 50 | $0.005$ |
+    **Putting it together** (how rapidly the chance of staying tail-free shrinks with answer length, rounded):
 
-    **Why it matters:** the tail is where a model's errors pile up: tokens it never really believed in. Cutting the tail off before drawing is exactly what *top-k* and *top-p* sampling do.
+    | Tokens generated | Chance of no tail token ($0.9^n$) | Chance of at least one tail token ($1 - 0.9^n$) |
+    | --- | --- | --- |
+    | $1$ | $0.90$ | $0.10$ |
+    | $10$ | $0.35$ | $0.65$ |
+    | $20$ | $0.12$ | $0.88$ |
+    | $50$ | $0.005$ | $0.995$ |
 
-    **Watch out:** real steps are not independent, and the tail's share varies from step to step. The numbers show the size of the effect, not a precise rate.
+    **Why it matters:** that long tail is where low-probability errors hide—tokens the model barely believed in, which can derail every subsequent token once appended to the context. Cutting off the tail before drawing is precisely why *top-k* and *top-p* sampling exist.
 
-    > 🔙 **Refresher:** the probability that independent events all happen is the product of their probabilities.
+    **Watch out:** real generation steps are not strictly independent and the tail's share varies from position to position, so these figures illustrate how quickly tail risk compounds rather than a universal rate.

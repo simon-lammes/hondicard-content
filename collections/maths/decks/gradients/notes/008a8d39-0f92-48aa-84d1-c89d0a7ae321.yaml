@@ -5,25 +5,23 @@ content:
   front: Gradient descent changes a model's parameters in which direction, relative to the gradient of the loss?
   back: 'Opposite to it'
   explanation: |-
-    **In plain words:** the gradient points the way the loss rises fastest. Training wants the loss to
-    fall, so it steps the other way.
+    **In plain words:** the gradient $\nabla L$ ("grad $L$") points in the direction that makes the loss rise fastest. Training wants the loss to *fall*, so gradient descent moves in the exact opposite direction: $-\nabla L$ ("minus grad $L$").
 
-    **Say it:** $-\nabla L$ is "minus grad L" or "the negative gradient of L".
+    **Why flipping the sign lowers the loss:**
 
-    **Step by step**, a model with two weights whose loss gradient is $\nabla L = (2, -1)$:
+    - **Each entry is one weight's slope.** Recall from single-variable derivatives that a positive slope means raising the input raises the output, while a negative slope means raising the input lowers the output. Each entry $\frac{\partial L}{\partial w_i}$ of $\nabla L$ is that slope for weight $w_i$.
+    - **Every weight needs the opposite sign to go downhill.** When $\frac{\partial L}{\partial w_i} > 0$, you must *lower* $w_i$ to reduce $L$; when $\frac{\partial L}{\partial w_i} < 0$, you must *raise* $w_i$ to reduce $L$. Either way, the downhill nudge has the opposite sign from $\frac{\partial L}{\partial w_i}$.
+    - **Negating the whole vector handles all weights at once.** Replacing $\nabla L$ with $-\nabla L$ flips every entry simultaneously, turning the direction of steepest ascent into the direction of steepest descent.
 
-    | Weight | Partial derivative | Meaning | Move |
+    **Putting it together** (a model with two weights whose loss gradient is $\nabla L = (2, -1)$):
+
+    | Weight | Partial derivative | Meaning | Downhill move |
     | --- | --- | --- | --- |
-    | $w_1$ | $2$ | raising $w_1$ raises the loss | lower $w_1$ |
-    | $w_2$ | $-1$ | raising $w_2$ lowers the loss | raise $w_2$ |
+    | $w_1$ | $2$ | raising $w_1$ raises the loss | lower $w_1$ (along $-2$) |
+    | $w_2$ | $-1$ | raising $w_2$ lowers the loss | raise $w_2$ (along $+1$) |
 
-    So the step goes along $(-2, 1)$, scaled down to a small size.
+    So the update steps along $-\nabla L = (-2, 1)$, scaled down to a small step size so it does not overshoot.
 
-    **Why it exists:** without the gradient you would have to probe each weight separately. The
-    gradient gives a good direction for all of them at once.
+    **Why it exists:** without the gradient, you would have to nudge and re-evaluate each parameter one by one. One gradient vector reveals the downhill direction for millions or billions of parameters at once.
 
-    **Where you'll meet it again:** the update $\theta \leftarrow \theta - \eta \nabla L$ ("theta
-    becomes theta minus eta times grad L") in the optimisation deck; $\eta$ (*eta*) is the learning
-    rate, the step size.
-
-    > 🔙 **Refresher:** a positive slope means the function rises as the input grows.
+    **Where you'll meet it again:** the update rule $\theta \leftarrow \theta - \eta \nabla L$ ("theta becomes theta minus eta times grad $L$") in the Optimisation deck, where $\theta$ holds all parameters and $\eta$ (*eta*) is the learning rate (step size).

@@ -4,24 +4,34 @@ content:
   front: 'Over $n$ possible outcomes, which distribution has the highest entropy, and how high is it?'
   back: 'The uniform one, with $H = \ln n$'
   explanation: |-
-    **In plain words:** you are most unsure when every outcome is equally likely. Any
-    lean towards one outcome gives you something to bet on, and entropy drops. The lowest entropy,
-    $0$, belongs to a distribution where one outcome is certain.
+    **In plain words:** you are most uncertain when every outcome is equally likely—any lean toward one outcome gives you something to bet on, which lowers average surprise. Putting equal probability $\frac{1}{n}$ on all $n$ outcomes gives entropy $H = \ln n$ (or $\log_2 n$ in bits), and any other distribution falls below $\ln n$ by how much it deviates from uniform.
 
-    **Say it:** $H = \ln n$ is "H equals log n". In bits it is $\log_2 n$.
+    **Starting point:**
 
-    **Step by step**, four outcomes, rounded to two decimals:
+    - **Entropy** of a distribution $p$ (in nats) is $H(p) = -\sum_x p(x) \ln p(x)$, and **cross-entropy** with another distribution $q$ is $H(p, q) = -\sum_x p(x) \ln q(x)$.
+    - **KL divergence of $q$ from $p$** is $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$ (with the first argument $p$ supplying the weights). It is always $\ge 0$, and equals $0$ *only* when $p = q$.
+
+    **Step by step:**
+
+    1. **Compute the entropy of the uniform distribution $u$.** Every one of the $n$ outcomes has probability $u(x) = \frac{1}{n}$ and surprise $-\ln \frac{1}{n} = \ln n$. Adding $n$ identical weighted terms gives:\
+       $H(u) = \sum_{i=1}^{n} \dfrac{1}{n} \ln n = n \cdot \dfrac{1}{n} \ln n = \ln n$
+    2. **Compute the cross-entropy $H(p, u)$ of *any* distribution $p$ with uniform $u$.** Because $-\ln u(x) = \ln n$ is the same constant for every outcome, factor it outside the sum and use $\sum_x p(x) = 1$:\
+       $H(p, u) = -\sum_x p(x) \ln\!\left(\dfrac{1}{n}\right) = \ln n \sum_x p(x) = \ln n$
+    3. **Link $H(p)$ to $\ln n$ through the KL divergence of $u$ from $p$.** Substitute $H(p, u) = \ln n$ into $D_{\mathrm{KL}}(p \,\|\, u) = H(p, u) - H(p)$ and solve for $H(p)$:\
+       $H(p) = \ln n - D_{\mathrm{KL}}(p \,\|\, u)$
+    4. **Read off the upper limit.** Since $D_{\mathrm{KL}}(p \,\|\, u) \ge 0$, subtracting it keeps $H(p)$ at or below $\ln n$, with equality *only* when $D_{\mathrm{KL}}(p \,\|\, u) = 0$—that is, when $p = u$:\
+       $H(p) \le \ln n$
+
+    **Putting it together:** for $n = 4$ outcomes (rounded to two decimals):
 
     | Distribution | Entropy (nats) | Entropy (bits) |
     | --- | --- | --- |
-    | $(0.25, 0.25, 0.25, 0.25)$ | $\ln 4 = 1.39$ | $2$ |
+    | $(0.25, 0.25, 0.25, 0.25)$ | $\ln 4 \approx 1.39$ | $2$ |
     | $(0.7, 0.1, 0.1, 0.1)$ | $0.94$ | $1.36$ |
     | $(1, 0, 0, 0)$ | $0$ | $0$ |
 
-    For the middle row: $0.7 \cdot 0.36 + 3 \cdot (0.1 \cdot 2.30) \approx 0.25 + 0.69 = 0.94$.
+    For the middle row (using three-decimal surprises $-\ln 0.7 \approx 0.357$ and $-\ln 0.1 \approx 2.303$): $0.7 \cdot 0.357 + 3 \cdot (0.1 \cdot 2.303) \approx 0.25 + 0.69 = 0.94$ nats. At the opposite extreme, a certain outcome $(1, 0, 0, 0)$ achieves the lowest possible entropy, $0$.
 
-    **Why it matters:** entropy is a single number for "how spread out" a distribution is.
+    **Why it matters:** entropy ranges cleanly from $0$ (complete certainty) to $\ln n$ (complete uniformity), turning "how spread out is this distribution?" into a single number.
 
-    **Where you'll meet it again:** an LLM's next-token distribution has low entropy when the
-    continuation is obvious and high entropy when many fit. Its upper limit is $\ln |V|$, where
-    $|V|$ is the vocabulary size.
+    **Where you'll meet it again:** an LLM's next-token distribution has low entropy when the continuation is obvious and high entropy when many tokens fit—capped at $\ln \lvert V \rvert$, where $\lvert V \rvert$ is the vocabulary size.

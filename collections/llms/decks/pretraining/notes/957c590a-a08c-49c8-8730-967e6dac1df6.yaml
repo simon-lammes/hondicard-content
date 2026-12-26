@@ -4,23 +4,23 @@ content:
   front: GPT-3 has 175 billion parameters and was trained on about 300 billion tokens. Roughly how much compute did that take?
   back: 'About $3.15 \times 10^{23}$ FLOP'
   explanation: |-
-    **In plain words:** use $C \approx 6ND$ and handle the powers of ten separately from the leading numbers.
+    **In plain words:** plug GPT-3's parameter count $N$ and training tokens $D$ into the training compute estimate $C \approx 6ND$. Writing both numbers in scientific notation lets you multiply the small leading numbers separately from the powers of ten—no calculator required.
 
-    **Say it:** $3.15 \times 10^{23}$ is "three point one five times ten to the twenty-three".
+    **Starting point:**
+
+    - **Training compute estimate:** $C \approx 6ND$, where $N$ is model parameters and $D$ is training tokens ($2$ forward FLOP + $4$ backward FLOP per parameter per token).
+    - **Powers of ten:** one billion is $10^{9}$, and multiplying two powers of ten adds their exponents ($10^{a} \cdot 10^{b} = 10^{a + b}$).
 
     **Step by step:**
 
-    | Step | Calculation | Result |
-    | --- | --- | --- |
-    | parameters | $175 \cdot 10^{9}$ | $N = 1.75 \cdot 10^{11}$ |
-    | tokens | $300 \cdot 10^{9}$ | $D = 3 \cdot 10^{11}$ |
-    | $N \cdot D$ | $1.75 \cdot 3 \cdot 10^{11+11}$ | $5.25 \cdot 10^{22}$ |
-    | times 6 | $6 \cdot 5.25 \cdot 10^{22}$ | $3.15 \cdot 10^{23}$ |
+    1. **Convert $N$ and $D$ into scientific notation.** Shift each decimal point two places left to leave one non-zero digit before the decimal, adding $2$ to the exponent of $10^{9}$:\
+       $N = 175 \cdot 10^{9} = 1.75 \cdot 10^{11}\text{ parameters}$\
+       $D = 300 \cdot 10^{9} = 3 \cdot 10^{11}\text{ tokens}$
+    2. **Multiply $N$ and $D$ by separating leading numbers and powers of ten.** Multiply $1.75 \cdot 3 = 5.25$, and add the exponents $11 + 11 = 22$:\
+       $N \cdot D = (1.75 \cdot 3) \cdot 10^{11 + 11} = 5.25 \cdot 10^{22}$
+    3. **Multiply by $6$ FLOP per parameter per token.** Since $6 \cdot 5.25 = 31.5 = 3.15 \cdot 10^{1}$, shifting the decimal bumps the exponent from $22$ to $23$:\
+       $C \approx 6 \cdot 5.25 \cdot 10^{22} = 31.5 \cdot 10^{22} = 3.15 \cdot 10^{23}\text{ FLOP}$
 
-    That matches the order of magnitude reported in the GPT-3 paper (Brown et al., 2020).
+    **Putting it together:** this matches the order of magnitude reported in the GPT-3 paper (Brown et al., 2020). To make $3.15 \times 10^{23}$ FLOP concrete, divide by a hardware speed: a single accelerator sustaining $10^{14}$ FLOP/s would need $\dfrac{3.15 \cdot 10^{23}}{10^{14}} = 3.15 \cdot 10^{9}$ seconds—nearly $100$ years! Spread across $1{,}000$ such accelerators in parallel, the run takes about $36.5$ days (roughly five weeks).
 
-    **Why it matters:** a number like $10^{23}$ means nothing until you divide it by a speed. An accelerator that sustains $10^{14}$ FLOP/s would need $3.15 \cdot 10^{9}$ seconds, about 100 years, on its own. Spread over a thousand of them, about five weeks.
-
-    **Where you'll meet it again:** *Scaling laws* shows that the same compute would have been better spent on a smaller model trained on more tokens.
-
-    > 🔙 **Refresher:** multiplying powers of ten adds their exponents: $10^{11} \cdot 10^{11} = 10^{22}$.
+    **Where you'll meet it again:** *Scaling laws* shows that GPT-3 was undertrained for its size—spending the same $3.15 \times 10^{23}$ FLOP on a smaller model trained on more tokens achieves a lower loss.

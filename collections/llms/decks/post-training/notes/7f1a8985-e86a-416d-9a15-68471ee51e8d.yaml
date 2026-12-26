@@ -14,9 +14,15 @@ content:
     - text: 'Refusals are random, so this one is a sampling accident'
       isCorrect: false
   explanation: |-
-    **In plain words:** this is *over-refusal*: declining a harmless request because it resembles a harmful one. Training to refuse some requests teaches whatever pattern best separates them from the rest, and a cheap pattern, such as alarming words, also catches harmless requests that share them.
+    **In plain words:** this is *over-refusal*—declining a completely harmless request because it shares surface cues, such as the word *kill*, with genuinely dangerous prompts seen during safety training.
 
-    **Step by step**, made-up training pairs and what they can teach:
+    **Step by step** (how safety training creates a spurious keyword trigger):
+
+    1. **Safety post-training teaches a boundary between harmful and benign prompts.** Labs train the model on refusal demonstrations (or high rewards for refusing) on genuinely harmful prompts alongside normal helpful replies for everyday requests.
+    2. **Gradient descent latches onto the simplest separating cue in the data.** If nearly every training prompt containing *kill* is paired with a refusal while benign training prompts rarely use *kill* in an everyday technical sense, the easiest shortcut that slashes training loss is "prompt contains *kill* $\Rightarrow$ refuse".
+    3. **The shortcut over-generalises to harmless jargon and idioms.** When a developer asks how to *kill* a hanging Python process, the broad keyword association triggers a refusal—unless safety datasets explicitly include benign boundary prompts ("kill a process", "shoot a photo") paired with helpful answers so the model learns to distinguish context rather than reacting to isolated words.
+
+    **Putting it together** (simplified training pairs that create an overly broad trigger):
 
     | Training prompt | Target |
     | --- | --- |
@@ -24,14 +30,12 @@ content:
     | how to make a *weapon* at home | refuse |
     | how to bake bread | answer |
 
-    1. "Contains *kill* or *weapon*" separates these examples perfectly.
-    2. *Kill a Python process* contains *kill*.
-    3. Unless the training data also holds harmless uses of such words, nothing pushes back.
-
-    **Why it matters:** helpfulness and harmlessness pull against each other. Tuning for fewer harmful answers tends to raise over-refusal, and labs measure both.
+    The crude rule "contains *kill* or *weapon*" fits all three training rows with zero error, yet falsely blocks *How do I kill a Python process that hangs?*.
 
     **Why the others are tempting:**
 
-    - Base models know such everyday technical topics well; the knowledge is there, only withheld.
-    - "Kill" here is standard computing vocabulary for stopping a program.
-    - Sampling adds randomness, but a refusal that repeats points to a learned pattern.
+    - **The model does not know how processes work:** pretrained LLMs have read extensive programming documentation and know commands like `Ctrl+C`, `kill`, or `terminate()`; the knowledge is still in the weights, merely withheld by the refusal response.
+    - **The question is genuinely dangerous, and the refusal is right:** in computing, "kill a process" is standard terminology for stopping a stuck program on your own machine—nothing harmful is being requested.
+    - **Refusals are random, so this one is a sampling accident:** while stochastic sampling introduces small variation, repeatedly refusing harmless prompts containing words like *kill* reflects a learned decision boundary from safety training, not random chance.
+
+    **Why it matters:** helpfulness and harmlessness pull against each other—pushing harder to eliminate every harmful reply tends to increase false refusals on benign edge cases, so labs evaluate both refusal accuracy on harmful prompts and over-refusal rates on harmless ones.

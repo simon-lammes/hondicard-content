@@ -7,24 +7,21 @@ content:
     What does *linear regression* find?
   back: 'The straight line with the smallest total squared miss'
   explanation: |-
-    **In plain words:** many lines pass near the points. Linear regression measures how far each
-    line misses each point vertically, squares those misses, adds them up, and keeps the line where
-    that total is smallest. "Regression" means predicting a number.
+    **In plain words:** "regression" means predicting a continuous number rather than a category. When noisy points roughly follow a straight trend, many lines pass nearby; linear regression defines a single score for how badly any line misses the data and picks the line that makes that score as small as possible.
 
-    **Say it:** $\hat{y} = 2x$ is "y hat equals two x"; $\hat{y}$ ("y hat") is the prediction.
+    **How linear regression picks one line:**
 
-    **Step by step**, three points $(1, 2)$, $(2, 4)$, $(3, 5)$ and two candidate lines:
+    - **Represent every candidate line with two parameters.** A straight line has the form $\hat{y} = wx + b$, where $\hat{y}$ ("y hat") is the predicted value, $w$ is the slope (how much $\hat{y}$ rises per unit of $x$), and $b$ is the vertical offset at $x = 0$.
+    - **Measure each vertical miss and square it.** At each data point $(x, y)$, the vertical miss is $y - \hat{y}$. Squaring it gives $(y - \hat{y})^2$, which ensures positive and negative misses cannot cancel out and makes large misses cost much more than small ones.
+    - **Minimise the total squared miss.** Summing $(y - \hat{y})^2$ across all points assigns one loss number to each line $(w, b)$. Linear regression chooses the slope $w$ and offset $b$ that make this total smallest, trading off misses across every point rather than chasing any single point.
 
-    | Line | Its misses $y - \hat{y}$ | Squared and added |
-    | --- | --- | --- |
-    | $\hat{y} = 2x$ | $0$, $0$, $-1$ | $0 + 0 + 1 = 1$ |
-    | $\hat{y} = x + 1.5$ | $-0.5$, $0.5$, $0.5$ | $0.25 + 0.25 + 0.25 = 0.75$ |
+    **Putting it together** (three points $(1, 2)$, $(2, 4)$, and $(3, 5)$, comparing two candidate lines):
 
-    The second line wins, although the first hits two points exactly. The best of *all* lines,
-    $\hat{y} = 1.5x + 0.67$ (rounded), gets the total down to about $0.17$.
+    | Line | Predictions $\hat{y}$ | Vertical misses $y - \hat{y}$ | Total squared miss |
+    | --- | --- | --- | --- |
+    | $\hat{y} = 2x$ | $2, 4, 6$ | $0, 0, -1$ | $0^2 + 0^2 + (-1)^2 = 1$ |
+    | $\hat{y} = x + 1.5$ | $2.5, 3.5, 4.5$ | $-0.5, 0.5, 0.5$ | $0.25 + 0.25 + 0.25 = 0.75$ |
 
-    **Why it exists:** it is the simplest model that learns from data: two numbers, a slope and an
-    offset, fitted to examples.
+    Even though $\hat{y} = 2x$ hits two points exactly, its single miss of $-1$ squares to $1$, so $\hat{y} = x + 1.5$ beats it with three small misses totalling $0.75$. The best possible straight line for these three points, $\hat{y} = 1.5x + 0.67$ (offset rounded to two decimals), cuts the total squared miss all the way down to about $0.17$.
 
-    **Where you'll meet it again:** every layer of a neural network starts with the same kind of
-    weighted sum, $W\mathbf{x} + \mathbf{b}$, just with many inputs and outputs at once.
+    **Where you'll meet it again:** every layer of a neural network starts with the same kind of weighted sum plus offset, $W\mathbf{x} + \mathbf{b}$, scaled up to many inputs and many outputs at once.

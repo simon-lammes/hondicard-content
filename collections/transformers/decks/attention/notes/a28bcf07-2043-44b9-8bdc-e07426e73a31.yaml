@@ -5,27 +5,23 @@ content:
     The attention weights of *sat* over *the*, *cat*, *sat* are $(0.07, 0.62, 0.31)$, and their value vectors are $(1, 0)$, $(0, 1)$ and $(1, 1)$. What does attention output for *sat*?
   back: '$\approx (0.38,\ 0.93)$'
   explanation: |-
-    **In plain words:** step 4 of 4: the output is the weighted average of the values. Each token's value counts in proportion to the weight it got.
-
-    **Say it:** $\sum_j a_{ij}\,\mathbf{v}_j$ is "the sum over j of a i j times v j".
+    **In plain words:** the final step of attention computes a weighted average of the value vectors, letting each token's value contribute in proportion to its attention weight. The weighted sum runs independently on every coordinate of the value vectors.
 
     **Step by step:**
 
-    | Looked at | Weight | Value | Weight times value |
+    1. **Multiply each token's value vector by *sat*'s attention weight for it.** Scaling a vector multiplies each of its entries by that weight:\
+       $0.07 \cdot (1, 0) = (0.07,\; 0), \quad 0.62 \cdot (0, 1) = (0,\; 0.62), \quad 0.31 \cdot (1, 1) = (0.31,\; 0.31)$
+    2. **Add the scaled vectors entry by entry.** This evaluates $\mathbf{o}_{\text{sat}} = \sum_j a_{\text{sat}, j}\,\mathbf{v}_j$ ("the sum over $j$ of $a_{\text{sat}, j}$ times $\mathbf{v}_j$"):\
+       $\mathbf{o}_{\text{sat}} = (0.07 + 0 + 0.31,\; 0 + 0.62 + 0.31) = (0.38,\; 0.93)$
+
+    **Putting it together:** running this weighted average for every token in parallel is the matrix product $AV$, where row $i$ of $A$ holds token $i$'s attention weights and row $j$ of $V$ holds token $j$'s value vector: $(3 \times 3)(3 \times 2) = 3 \times 2$. Using all three rows of weights—*the*: $(0.40, 0.20, 0.40)$, *cat*: $(0.14, 0.58, 0.28)$, *sat*: $(0.07, 0.62, 0.31)$—gives (rounded):
+
+    | Token | Weights | Weighted sum of values | Output |
     | --- | --- | --- | --- |
-    | *the* | $0.07$ | $(1, 0)$ | $(0.07, 0)$ |
-    | *cat* | $0.62$ | $(0, 1)$ | $(0, 0.62)$ |
-    | *sat* | $0.31$ | $(1, 1)$ | $(0.31, 0.31)$ |
-    | **sum** | | | $(0.38, 0.93)$ |
+    | *the* | $(0.40, 0.20, 0.40)$ | $0.40(1, 0) + 0.20(0, 1) + 0.40(1, 1)$ | $(0.80, 0.60)$ |
+    | *cat* | $(0.14, 0.58, 0.28)$ | $0.14(1, 0) + 0.58(0, 1) + 0.28(1, 1)$ | $(0.42, 0.86)$ |
+    | *sat* | $(0.07, 0.62, 0.31)$ | $0.07(1, 0) + 0.62(0, 1) + 0.31(1, 1)$ | $(0.38, 0.93)$ |
 
-    For all three tokens at once this is the matrix product $AV$ of the weights $A$ and the values $V$: $(3 \times 3)(3 \times 2) = 3 \times 2$, one output vector per token (rounded):
+    **Why it matters:** *sat*'s output $(0.38, 0.93)$ is now heavily shaped by *cat*'s value $(0, 1)$ alongside its own. Moving and blending information across token positions is the entire job of attention.
 
-    | Token | Output |
-    | --- | --- |
-    | *the* | $(0.80, 0.60)$ |
-    | *cat* | $(0.42, 0.86)$ |
-    | *sat* | $(0.38, 0.93)$ |
-
-    **Why it matters:** *sat*'s output is now mostly *cat*'s value. Information has moved from one position to another, and that is all attention does: move information between positions.
-
-    **Where you'll meet it again:** in a transformer block this output is added onto each token's vector, and an MLP then works on every position on its own.
+    **Where you'll meet it again:** in *The transformer block*, this output is added back onto each token's representation, and an MLP then processes each position on its own.

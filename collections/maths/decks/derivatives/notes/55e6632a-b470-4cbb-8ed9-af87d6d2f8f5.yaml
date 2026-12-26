@@ -13,23 +13,22 @@ content:
     - text: $f(a) = 0$
       isCorrect: false
   explanation: |-
-    **In plain words:** a zero derivative only says "flat here". Valley bottoms, hilltops and flat
-    ledges are all flat.
+    **In plain words:** $f'(a) = 0$ ("$f$ prime of $a$ equals $0$") says only one thing—the curve's tangent line at $x = a$ is **horizontal** (flat). Valley bottoms, hilltops, and brief flat ledges on a rising or falling curve are all flat, so you must check the slope on both sides of $a$ to tell them apart.
 
-    **Say it:** $f'(a) = 0$ is "f prime of a equals zero". $x^3$ is "x cubed".
+    Compare three smooth functions that all have $f'(0) = 0$:
 
-    **Step by step**, three functions with $f'(0) = 0$:
-
-    | $f(x)$ | $f'(x)$ | Slope left of $0$ | Slope right of $0$ | At $x = 0$ |
+    | Function $f(x)$ | Derivative $f'(x)$ | Slope for $x < 0$ | Slope for $x > 0$ | What $x = 0$ actually is |
     | --- | --- | --- | --- | --- |
-    | $x^2$ | $2x$ | negative | positive | minimum |
-    | $-x^2$ | $-2x$ | positive | negative | maximum |
-    | $x^3$ | $3x^2$ | positive | positive | neither: a flat ledge on a rising curve |
+    | $x^2$ | $2x$ | negative (falling) | positive (rising) | **Minimum** (valley bottom) |
+    | $-x^2$ | $-2x$ | positive (rising) | negative (falling) | **Maximum** (hilltop) |
+    | $x^3$ | $3x^2$ | positive (rising) | positive (rising) | **Neither**—a flat ledge on a rising curve |
 
-    **Where you'll meet it again:** in many dimensions, flat points that are neither minimum nor
-    maximum, *saddle points*, are common on loss landscapes, and gradient descent can slow down near
-    them.
+    Look closely at $x^3$: its derivative $3x^2$ hits $0$ at $x = 0$, yet stays strictly positive on *both* sides (any nonzero number squared is positive). The curve rises into $0$, pauses horizontally for one instant, and keeps rising—so $x = 0$ is neither lowest nor highest nearby.
 
-    **Watch out:** "minimum" is what we usually hunt for, but a maximum is flat too.
-    "Minimum or maximum" fails on $x^3$, which rises, pauses at $0$, and keeps rising. And
-    "$f(a) = 0$" mixes up the height with the slope: $x^2 + 5$ has slope $0$ at $x = 0$ but height $5$.
+    **Why the others are tempting:**
+
+    - **$a$ is a minimum:** in machine learning we usually hunt for minima of a loss, making it easy to equate "zero derivative" with "minimum." That overlooks both hilltops (like $-x^2$) and flat ledges (like $x^3$).
+    - **$a$ is either a minimum or a maximum:** remembers hilltops as well as valleys, but misses that a smooth curve can flatten momentarily without changing direction, as $x^3$ does at $x = 0$.
+    - **$f(a) = 0$:** mixes up the **slope** $f'(a)$ with the **height** $f(a)$. Shifting a curve vertically changes its height without changing its slope: $f(x) = x^2 + 5$ has slope $f'(0) = 0$ at $x = 0$, while its height is $f(0) = 5$.
+
+    **Where you'll meet it again:** in high-dimensional loss landscapes, flat points that are neither minima nor maxima—**saddle points**, curving down in some directions and up in others—are far more common than local minima, and gradient descent can slow down sharply near them.

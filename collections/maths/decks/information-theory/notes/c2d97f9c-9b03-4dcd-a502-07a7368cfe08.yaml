@@ -4,26 +4,26 @@ content:
   front: What is the entropy of a fair six-sided die, in bits?
   back: '$\log_2 6 \approx 2.58$ bits'
   explanation: |-
-    **In plain words:** every face is equally likely, so every roll is equally surprising. The
-    average of six equal surprises is that same surprise.
+    **In plain words:** every face of a fair die has the exact same probability and therefore the exact same surprise. The weighted average of six identical surprises is simply that one surprise.
 
-    **Say it:** $\log_2 6$ is "log base two of six".
+    **Starting point:**
+
+    - **Entropy in bits:** $H(p) = -\sum_x p(x) \log_2 p(x)$, the probability-weighted average of surprise in bits.
+    - **Reciprocal log rule and change of base:** $-\log_2 \frac{1}{n} = -\log_2(n^{-1}) = \log_2 n$, and $\log_2 x = \frac{\ln x}{\ln 2}$.
 
     **Step by step:**
 
-    1. Each face has $p = \frac{1}{6}$.
-    2. Its surprise is $-\log_2 \frac{1}{6} = \log_2 6 \approx 2.58$ bits.
-    3. Entropy: $6 \cdot \frac{1}{6} \cdot 2.58 = 2.58$ bits.
+    1. **Write the probability of each face.** All $6$ faces are equally likely and sum to $1$, so each face has:\
+       $p(x) = \dfrac{1}{6}$
+    2. **Compute the surprise of one face in bits.** Flip the fraction inside the log using $-\log_2 \frac{1}{6} = \log_2 6$ ("log base $2$ of $6$"):\
+       $-\log_2\!\left(\dfrac{1}{6}\right) = \log_2 6$
+    3. **Weight by $\frac{1}{6}$ and sum over all $6$ faces.** Adding $6$ equal terms cancels the factor of $\frac{1}{6}$ cleanly:\
+       $H(p) = 6 \cdot \left(\dfrac{1}{6} \cdot \log_2 6\right) = \log_2 6$
+    4. **Evaluate numerically using change of base.** Using $\ln 6 \approx 1.792$ and $\ln 2 \approx 0.693$ (rounded to three decimals; exact $\log_2 6$ rounds to $2.58$ at two decimals):\
+       $\log_2 6 = \dfrac{\ln 6}{\ln 2} \approx 2.58\text{ bits}$
 
-    For comparison: a fair coin has $\log_2 2 = 1$ bit, a fair choice among 8 has $\log_2 8 = 3$
-    bits.
+    **Putting it together:** $2.58$ bits sits right between a fair coin ($\log_2 2 = 1$ bit) and a uniform choice among $8$ options ($\log_2 8 = 3$ bits).
 
-    **Why it exists:** no questioning strategy can find the outcome with fewer yes/no questions per
-    roll, on average, than the entropy. You cannot ask 2.58 questions about one roll, but by asking
-    about many rolls at once you can bring the average per roll close to 2.58. It is a limit, not a
-    recipe.
+    **Why it exists:** entropy in bits sets a hard floor on how few yes/no questions you need, on average, to identify each outcome. You cannot ask $2.58$ questions about a single roll, but by asking clever questions about blocks of many rolls at once you can bring the average per roll arbitrarily close to $2.58$—and never below it.
 
-    **Where you'll meet it again:** the same limit says how far any text can be compressed, and
-    how low a language model's loss can possibly go.
-
-    > 🔙 **Refresher:** $\log_2 x = \dfrac{\ln x}{\ln 2}$, so $\log_2 6 = \dfrac{1.79}{0.69} \approx 2.58$.
+    **Where you'll meet it again:** the same theoretical floor determines how tightly any text can be losslessly compressed and how low a language model's average loss can possibly go on fresh text.

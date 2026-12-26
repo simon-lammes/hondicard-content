@@ -15,23 +15,35 @@ content:
     - text: The same at every $p$
       isCorrect: false
   explanation: |-
-    **In plain words:** the derivative of $-\ln p$ is $-\frac{1}{p}$. It is steepest where $p$ is
-    small: a confidently wrong model has the most to gain.
+    **In plain words:** how much a tiny boost in $p$ lowers the loss $L = -\ln p$ is governed by the steepness of its derivative $\dfrac{dL}{dp} = -\dfrac{1}{p}$. Dividing $1$ by a smaller $p$ makes $\dfrac{1}{p}$ much larger, so the loss drops steepest where $p$ is tiny—a confidently wrong prediction has the most to gain from improving.
 
-    **Say it:** $\frac{dL}{dp} = -\frac{1}{p}$ is "d L d p equals minus one over p".
+    **Step by step:**
 
-    **Step by step**, raising $p$ by $0.01$:
+    1. **Differentiate $L = -\ln p$ with respect to $p$.** Keep the constant factor $-1$ in front and use $\dfrac{d}{dp}\,\ln p = \dfrac{1}{p}$:\
+       $\dfrac{dL}{dp} = -\dfrac{1}{p}$
+    2. **Relate a small boost $\Delta p > 0$ to the change in loss $\Delta L$.** By linear approximation:\
+       $\Delta L \approx -\dfrac{1}{p} \cdot \Delta p$\
+       The minus sign confirms that raising $p$ lowers $L$, and the **rate of decrease** is $\dfrac{1}{p}$.
+    3. **Compare $\dfrac{1}{p}$ across the candidate probabilities.** Because $p$ sits in the denominator, smaller $p$ gives a steeper drop:\
+       At $p = 0.1$: $-\dfrac{1}{0.1} = -10$\
+       At $p = 0.5$: $-\dfrac{1}{0.5} = -2$\
+       At $p = 0.9$: $-\dfrac{1}{0.9} \approx -1.11$ (rounded to two decimals)\
+       So raising $p$ near $0.1$ lowers the loss $5$ times as fast as at $p = 0.5$ and $9$ times as fast as at $p = 0.9$.
 
-    | $p$ | Slope $-\frac{1}{p}$ | $L$ before | $L$ after | Drop |
+    **Check** (raising $p$ by $\Delta p = 0.01$, values rounded to three decimals):
+
+    | $p$ | Slope $-\dfrac{1}{p}$ | $L$ before ($-\ln p$) | $L$ after ($p + 0.01$) | Actual drop |
     | --- | --- | --- | --- | --- |
-    | $0.1$ | $-10$ | $\approx 2.303$ | $\approx 2.207$ ($p = 0.11$) | $\approx 0.095$ |
-    | $0.9$ | $\approx -1.11$ | $\approx 0.105$ | $\approx 0.094$ ($p = 0.91$) | $\approx 0.011$ |
+    | $0.1$ | $-10$ | $\approx 2.303$ | $\approx 2.207$ | $\approx 0.095$ |
+    | $0.5$ | $-2$ | $\approx 0.693$ | $\approx 0.673$ | $\approx 0.020$ |
+    | $0.9$ | $\approx -1.111$ | $\approx 0.105$ | $\approx 0.094$ | $\approx 0.011$ |
 
-    Each drop is close to slope times step: $10 \cdot 0.01 = 0.1$ and $1.11 \cdot 0.01 \approx 0.011$.
+    Each actual drop sits right near $\dfrac{1}{p} \cdot 0.01$ ($0.100$, $0.020$, and $0.011$).
 
-    **Where you'll meet it again:** cross-entropy, the LLM training loss, is $-\ln p$ of the right
-    token, so training pushes hardest on the tokens the model got most wrong.
+    **Why the others are tempting:**
 
-    **Watch out:** $p = 0.9$ feels like where the model is "good", but there the
-    loss is already nearly flat. "The same everywhere" is true for *halving* $p$ (the loss always
-    rises by $\ln 2$), but not for adding a fixed amount.
+    - **$p = 0.9$:** feels appealing because $0.9$ is the highest probability—but near $p = 1$, the loss $-\ln p$ is already close to $0$ and nearly flat, leaving little left to drop.
+    - **$p = 0.5$:** tempting if you think the midpoint of $[0, 1]$ is where the model is most uncertain and therefore changes fastest. In fact, $\dfrac{1}{p}$ has no peak at $0.5$; it grows without bound as $p \to 0^+$.
+    - **The same at every $p$:** true for *multiplying* $p$ by a fixed factor—doubling $p$ always lowers $-\ln p$ by exactly $\ln 2 \approx 0.693$ because $-\ln(2p) = -\ln p - \ln 2$. Here we *add* a fixed amount $\Delta p$, which is a huge relative jump at $p = 0.1$ ($+10\%$ for $\Delta p = 0.01$) and a tiny one at $p = 0.9$ ($+1.1\%$).
+
+    **Where you'll meet it again:** **cross-entropy**, the training loss of LLMs, is $-\ln p$ of the right next token. Because its derivative $-\dfrac{1}{p}$ explodes as $p \to 0^+$, training automatically pushes hardest on the tokens the model got most confidently wrong.

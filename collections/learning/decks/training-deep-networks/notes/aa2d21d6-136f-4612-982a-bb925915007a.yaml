@@ -15,28 +15,26 @@ content:
     - text: It is overfitting the training data
       isCorrect: false
   explanation: |-
-    **In plain words:** $2.30$ is not a random number: it is the loss of a model that spreads its
-    probability evenly over the 10 classes. A freshly initialised classifier starts near there.
-    A loss stuck at that value means nothing has been learned.
+    **In plain words:** $2.30$ is not an arbitrary number—it is the exact cross-entropy loss of a $10$-class model that guesses uniformly, putting probability $\frac{1}{10}$ on every class. A freshly initialised model starts near that uniform baseline, so still sitting at $2.30$ after $1{,}000$ steps means training is having no effect.
 
-    **Say it:** $-\log \frac{1}{10}$ is "minus log of one tenth". Here $\log$ is the natural
-    logarithm, $\ln$.
+    **Starting point:**
+
+    - Throughout these decks, $\log$ denotes the natural logarithm ($\ln$, base $e \approx 2.718$).
+    - **Cross-entropy loss for a classifier:** with a one-hot target (probability $1$ on the true class, $0$ on all others), the loss on an example simplifies to $L = -\log p$, where $p$ is the probability the model assigns to the true class.
+    - **At initialisation:** small random weights produce near-zero raw scores (logits) for every class, and softmax maps equal logits to uniform probabilities $p = \frac{1}{K}$ across $K$ classes.
 
     **Step by step:**
 
-    1. With a one-hot target, the cross-entropy loss is $-\log p$, where $p$ is the probability
-       given to the correct class.
-    2. A uniform guess gives every class $p = \frac{1}{10}$.
-    3. $-\log 0.1 = \log 10 \approx 2.30$.
-
-    What to check: is `optimizer.step()` called at all? Is the learning rate 0, or far too small?
-    Do the gradients reach the weights, or are they all 0? Do the labels still match the inputs?
-
-    **Why it matters:** knowing the starting loss, $\log(\text{number of classes})$, is a quick
-    sanity check for any training run, LLMs included, where the "classes" are the vocabulary.
+    1. **Plug the uniform probability $p = \frac{1}{10}$ into the cross-entropy loss.** With $K = 10$ classes, a blind guess gives the true class $p = \frac{1}{10}$:\
+       $L = -\log\!\left(\dfrac{1}{10}\right)$
+    2. **Simplify $-\log(1/10)$ using the negative-exponent log rule.** Because $\frac{1}{10} = 10^{-1}$ and $\log(a^{-1}) = -\log a$, the two minus signs cancel:\
+       $L = -\log(10^{-1}) = \log 10 \approx 2.30$ (rounded to two decimals)
+    3. **Diagnose a flat $2.30$ after $1{,}000$ steps.** Staying pinned at $\log 10$ means the model is still outputting roughly uniform probabilities—learning is stalled. Typical culprits: `optimizer.step()` is missing, the learning rate is $0$ or vastly too small, gradients are blocked or zeroed before updating, or the labels do not match the inputs.
 
     **Why the others are tempting:**
 
-    - Loss and accuracy are different measures; $2.30$ is not a percentage.
-    - The lowest possible cross-entropy is 0, for a model that is certain and right.
-    - Overfitting needs the training loss to fall first, and it has not moved.
+    - **It classifies about 23 % of the examples correctly:** people sometimes read $2.30$ as a decimal version of $23\%$, but cross-entropy is measured in nats of surprise, not accuracy—a uniform $10$-class guesser gets only $10\%$ accuracy.
+    - **It has reached the lowest loss possible with 10 classes:** the lowest possible cross-entropy is $-\log 1 = 0$ (when the model puts probability $1$ on the true class every time). $\log 10 \approx 2.30$ is the *blind-guessing* baseline, not the floor.
+    - **It is overfitting the training data:** overfitting happens when the *training* loss drops low while the validation loss climbs; here the training loss has not even moved from initialisation.
+
+    **Why it matters:** checking whether the step-$0$ loss sits near $\log K$ (the uniform baseline for $K$ classes) is one of the fastest sanity checks in deep learning. It works for language models too, where the classes are the vocabulary of size $\lvert V \rvert$: for a $50{,}257$-token vocabulary, a freshly initialised model should start near $\log 50{,}257 \approx 10.82$ (rounded to two decimals).

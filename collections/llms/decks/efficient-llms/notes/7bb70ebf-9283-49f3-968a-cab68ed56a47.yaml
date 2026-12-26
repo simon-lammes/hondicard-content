@@ -5,16 +5,24 @@ content:
   front: '*FlashAttention* gives the same outputs as ordinary attention. What does it change?'
   back: 'How the computation moves data between the GPU''s large, slow memory and its small, fast memory'
   explanation: |-
-    **In plain words:** a GPU has a large but comparatively slow main memory and a tiny but very fast memory next to its compute units. Ordinary attention writes the whole $n \times n$ matrix of scores to the slow memory and reads it back for the softmax and again for the weighted sum. FlashAttention (Dao et al., 2022) works through queries, keys and values in small tiles that fit the fast memory, and never stores the full score matrix.
+    **In plain words:** a GPU has two very different kinds of memory—large, comparatively slow main memory (**HBM**, high-bandwidth memory) and tiny, blazing-fast on-chip memory (**SRAM**) sitting right next to the compute cores. Ordinary attention writes and reads the entire $n \times n$ score matrix in HBM over and over; FlashAttention keeps the exact same formula $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ but processes small tiles inside SRAM so that the full $n \times n$ matrix is never stored in HBM at all.
 
-    **Step by step**, one head with $n = 8{,}192$ tokens, scores stored as 4-byte numbers:
+    **Starting point:**
 
-    1. Score matrix: $8{,}192 \cdot 8{,}192 = 67{,}108{,}864$ numbers.
-    2. Memory for it: $67{,}108{,}864 \cdot 4 \approx 268$ MB, per head and layer.
-    3. FlashAttention keeps only small tiles plus a few running numbers per row.
+    - **Standard attention's $n \times n$ bottleneck:** for $n$ tokens, scaled dot-product attention computes a score for every query–key pair, producing an $n \times n$ score matrix $S = QK^\top / \sqrt{d_k}$ and an $n \times n$ probability matrix $P = \mathrm{softmax}(S)$ before multiplying by $V$.
+    - **Why memory traffic dominates:** GPU compute units perform arithmetic much faster than HBM can ship bytes back and forth, so writing and re-reading giant intermediate matrices leaves the compute cores waiting.
 
-    **Why it exists:** attention was often limited by memory traffic, not by arithmetic. Moving fewer bytes makes it faster, and not storing the $n \times n$ matrix makes much longer contexts fit.
+    **How FlashAttention reorganises the work:**
 
-    **Watch out:** it does not change the maths. The number of score computations still grows with $n^2$.
+    1. **Avoid round-trips of the $n \times n$ matrix to HBM.** Standard attention runs as three separate passes through HBM: compute $S$ and write $n^2$ numbers to HBM, read $S$ back to compute $P$ and write $n^2$ numbers to HBM, then read $P$ and $V$ back to form $PV$.
+    2. **Load small tiles of $Q$, $K$, and $V$ into fast SRAM.** FlashAttention (Dao et al., 2022) slices $Q$, $K$, and $V$ into blocks small enough to live in on-chip SRAM, computes the scores and softmax for one tile at a time inside SRAM, and accumulates the output without ever writing an $n \times n$ matrix back to HBM.
+    3. **Keep softmax exact across tiles with running statistics.** Because softmax over a full row normally needs every score in that row before normalising, FlashAttention maintains a running row maximum and running exponential sum—rescaling earlier partial outputs whenever a new tile brings a larger maximum (*online softmax*)—so the final result matches ordinary attention mathematically.
 
-    > 🔙 **Refresher:** attention computes $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$, with one score per pair of positions.
+    **Putting it together** (one attention head at $n = 8{,}192$ tokens, $4$-byte `fp32` scores):
+
+    - **Ordinary attention's score matrix:** $8{,}192 \times 8{,}192 = 67{,}108{,}864$ numbers, taking $67{,}108{,}864 \cdot 4 \approx 268.44\text{ MB}$ per head—over $8.59\text{ GB}$ across $32$ heads in a single layer alone, and growing as $n^2$.
+    - **FlashAttention:** holds only fixed-size tiles in SRAM plus a handful of running statistics per row in HBM, so memory grows linearly with $n$ instead of quadratically.
+
+    **Why it exists:** eliminating $O(n^2)$ HBM reads and writes simultaneously makes attention substantially faster *and* unlocks much longer context windows on the same GPU.
+
+    **Watch out:** FlashAttention does not approximate attention or cut the number of score dot products—the arithmetic work still scales as $n^2$ in sequence length (and the backward pass even recomputes scores from tiles rather than storing them), yet it runs faster because HBM bandwidth was the real bottleneck.

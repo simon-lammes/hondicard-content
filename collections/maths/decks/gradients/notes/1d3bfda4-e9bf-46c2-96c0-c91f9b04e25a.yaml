@@ -23,26 +23,23 @@ content:
     - text: '`tensor(15.)`'
       isCorrect: false
   explanation: |-
-    **In plain words:** the gradient of $\mathbf{w} \cdot \mathbf{x}$ with respect to $\mathbf{w}$ is
-    $\mathbf{x}$. And `w.grad` always has the same shape as `w`: one partial derivative per entry.
+    **In plain words:** `f = w @ x` computes the dot product $\mathbf{w} \cdot \mathbf{x}$, and `f.backward()` stores the gradient $\nabla_{\mathbf{w}} f$ in `w.grad`—with the exact same shape as `w`, one partial derivative per entry. For a dot product, each weight's partial derivative is simply the entry of `x` it multiplied.
 
-    **Say it:** `w @ x` is "w at x", Python's operator for matrix and dot products. `w.grad` is "w
-    dot grad".
+    **Reading the code & step by step:**
 
-    **Step by step:**
+    1. **Expand the forward pass `f = w @ x`.** Python's `@` operator computes the dot product of two 1D tensors (`w` has `requires_grad=True`, so PyTorch tracks it; `x` is held fixed):\
+       $f = w_1 x_1 + w_2 x_2 + w_3 x_3 = 4w_1 + 5w_2 + 6w_3$\
+       At `w = [1., 2., 3.]`, the forward scalar value is $1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32$.
+    2. **Differentiate with respect to each entry of `w`.** Taking $\frac{\partial f}{\partial w_i}$ holds the other two weights fixed (so their terms differentiate to $0$) and leaves only the constant coefficient from `x` multiplying $w_i$:\
+       $\dfrac{\partial f}{\partial w_1} = 4,\quad \dfrac{\partial f}{\partial w_2} = 5,\quad \dfrac{\partial f}{\partial w_3} = 6$
+    3. **Store all three partials in `w.grad`.** `w.grad` always matches the shape of `w`—here `(3,)`—collecting the partial derivatives in order:\
+       $\nabla_{\mathbf{w}} f = \mathbf{x} = (4, 5, 6)$\
+       So `print(w.grad)` outputs `tensor([4., 5., 6.])`.
 
-    1. Forward: $f = 1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 32$.
-    2. $\frac{\partial f}{\partial w_1} = x_1 = 4$, $\frac{\partial f}{\partial w_2} = 5$,
-       $\frac{\partial f}{\partial w_3} = 6$.
-    3. So `w.grad` is `tensor([4., 5., 6.])`, shape `(3,)` like `w`.
+    **Why the others are tempting:**
 
-    **Where you'll meet it again:** a linear layer computes many such dot products at once, and the
-    gradient for each weight is the input it multiplied.
+    - **`tensor(32.)`:** that is the forward scalar value of `f` itself, not the gradient with respect to `w` (which must have $3$ entries to match `w`).
+    - **`tensor([1., 2., 3.])`:** that is `w` itself—it would be `x.grad` (if `x` had `requires_grad=True`), since differentiating $\mathbf{w} \cdot \mathbf{x}$ with respect to $\mathbf{x}$ swaps roles and returns $\mathbf{w}$.
+    - **`tensor(15.)`:** that is the sum $4 + 5 + 6 = 15$—finding the right partial derivatives, then mistakenly collapsing them into a single number instead of keeping one slot per weight.
 
-    **Watch out:**
-
-    - `tensor(32.)` is the value of `f`, a single number, but `w` has three entries.
-    - `tensor([1., 2., 3.])` is `w` itself. It would be `x.grad`, if `x` had `requires_grad=True`.
-    - `tensor(15.)` is the sum of `x`: right numbers, collapsed into one.
-
-    > 🔙 **Refresher:** $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + w_3 x_3$.
+    **Where you'll meet it again:** a linear layer computes many such dot products in parallel, so each weight's gradient is proportional to the input it multiplied.

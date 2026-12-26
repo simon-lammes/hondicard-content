@@ -15,24 +15,22 @@ content:
     - text: The two words sit next to each other in the dictionary
       isCorrect: false
   explanation: |-
-    **In plain words:** training nudges the embeddings of words that show up in similar sentences
-    towards similar directions. So "points the same way" ends up meaning "is used alike".
+    **In plain words:** a language model learns by predicting words from surrounding context. Whenever two words appear in interchangeable sentences (such as *"the ___ slept on the sofa"*), training nudges their embedding vectors toward similar directions so the model handles them similarly—so "points the same way" ends up meaning "is used alike".
 
-    **Step by step**, with made-up 2-number embeddings (real ones have hundreds of numbers):
+    **A tiny 2D picture** (real embeddings have hundreds or thousands of entries):
 
-    | Word | Embedding | Direction |
+    | Word | Toy embedding | Arrow direction |
     | --- | --- | --- |
-    | cat | $(0.9, 0.8)$ | up and to the right |
-    | kitten | $(0.8, 0.9)$ | almost the same |
-    | invoice | $(0.9, -0.7)$ | right and down: quite different |
+    | *cat* | $(0.9, 0.8)$ | right and up |
+    | *kitten* | $(0.8, 0.9)$ | almost the same direction as *cat* |
+    | *invoice* | $(0.9, -0.7)$ | right and down—a very different direction |
+
+    Because *cat* and *kitten* show up in similar contexts, their arrows line up closely; *invoice* appears in completely different contexts, so its arrow points elsewhere.
 
     **Why the others are tempting:**
 
-    - Letters and dictionary order: the model learns from how words are *used*, not how they are
-      spelled or sorted.
-    - "Opposites" is tempting, since opposite arrows sound like opposite meanings. But *hot* and
-      *cold* appear in very similar sentences ("the soup is …"), so their embeddings often end up
-      close, not opposite.
+    - **The two words have the same number of letters:** word length is a spelling property, not a usage pattern. *cat* ($3$ letters) and *kitten* ($6$ letters) align closely, while *cat* and *tax* (both $3$ letters) do not.
+    - **The two words are opposites:** it is easy to mix up "opposite meanings" with "opposite arrows". Because antonyms like *hot* and *cold* fit into almost the exact same sentences (*"the soup is ___"*), training usually places their embeddings in *similar* directions rather than opposite ones.
+    - **The two words sit next to each other in the dictionary:** alphabetical order is arbitrary and tells a model nothing about usage—*cat* and *catalogue* are dictionary neighbours yet behave completely differently in sentences.
 
-    **Where you'll meet it again:** the dot product and cosine similarity, later in this deck, turn
-    "points the same way" into a number. Search systems built on embeddings rank text by exactly that.
+    **Where you'll meet it again:** the dot product and cosine similarity in other notes of this deck turn "pointing in almost the same direction" into an exact number. Semantic search and retrieval systems rank documents by finding embeddings whose arrows align most closely with a question's arrow.

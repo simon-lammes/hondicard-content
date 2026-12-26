@@ -4,19 +4,29 @@ content:
   front: A model with RoPE was trained on contexts of 2,048 tokens. *Position interpolation* lets it read 8,192 tokens. What does it do to the positions?
   back: 'It divides them by 4, so every position falls inside the range seen in training'
   explanation: |-
-    **In plain words:** a model handles positions it was trained on well and positions beyond them badly. Instead of asking it to extrapolate to position 8,000, squeeze the long text's positions into the familiar range: position 8,000 is treated as position 2,000. A short fine-tune then lets the model get used to the finer spacing. Chen et al. (2023) proposed this for RoPE models.
+    **In plain words:** a model handles position angles it saw during training reliably, and degrades sharply when asked to extrapolate beyond them. Position interpolation avoids extrapolation by rescaling every position index downward by the context-extension ratio, squeezing all $8{,}192$ tokens into the original $[0, 2{,}048)$ range so RoPE only ever produces familiar rotation angles.
 
-    **Step by step**, scale factor $2{,}048 / 8{,}192 = 0.25$:
+    **Starting point:**
 
-    | Real position | Position given to RoPE |
+    - **How RoPE encodes position:** Rotary Position Embedding (RoPE) rotates pairs of entries in each query vector $\mathbf{q}$ and key vector $\mathbf{k}$ by angles proportional to the token's position index $m$. Because rotating two vectors by $m\theta$ and $k\theta$ changes the angle between them by $(m - k)\theta$, their dot product $\mathbf{q}_m \cdot \mathbf{k}_k$ depends only on the relative distance $m - k$.
+    - **Why extrapolation breaks while interpolation works:** during training on $n_{\text{train}} = 2{,}048$ tokens, the model only learns attention patterns for relative distances up to $2{,}047$. Feeding position $m = 8{,}000$ directly asks RoPE to rotate into unseen angles where attention scores can spike unpredictably. Because RoPE evaluates smooth $\sin$ and $\cos$ functions, passing a *fractional* position inside $[0, 2{,}048)$ is mathematically valid and keeps every angle inside the trained range.
+
+    **Step by step:**
+
+    1. **Find the context-expansion factor.** Compare the target context length $n_{\text{target}} = 8{,}192$ with the trained length $n_{\text{train}} = 2{,}048$:\
+       $\dfrac{n_{\text{target}}}{n_{\text{train}}} = \dfrac{8{,}192}{2{,}048} = 4$
+    2. **Divide every position index $m$ by $4$ before applying RoPE.** Equivalently, multiply each position by the scale factor $2{,}048 / 8{,}192 = 0.25$:\
+       $m' = \dfrac{m}{4} = 0.25 \cdot m$
+    3. **Verify that every position—and every pairwise distance—stays inside the trained range.** The first token ($m = 0$) stays at $0$, and the last token ($m = 8{,}191$) maps to $8{,}191 / 4 = 2{,}047.75 < 2{,}048$, so no query–key pair ever exceeds the maximum angle seen during training.
+    4. **Fine-tune briefly on the longer context.** Dividing positions by $4$ packs adjacent tokens $0.25$ steps apart instead of $1$ step apart; a short fine-tuning run lets the attention layers adjust to this finer spacing much more reliably than learning extrapolated angles from scratch (Chen et al., 2023).
+
+    **Putting it together** (scale factor $0.25$):
+
+    | Real position $m$ | Position $m' = m / 4$ passed to RoPE |
     | --- | --- |
-    | 0 | 0 |
-    | 1 | 0.25 |
-    | 4,000 | 1,000 |
-    | 8,191 | 2,047.75 |
+    | $0$ | $0$ |
+    | $1$ | $0.25$ |
+    | $4{,}000$ | $1{,}000$ |
+    | $8{,}191$ | $2{,}047.75$ |
 
-    **Why it exists:** RoPE rotates queries and keys by angles that grow with position. Angles beyond those seen in training produce attention scores the model never learned to handle. Interpolated positions keep every angle in the trained range; RoPE works with fractional positions just as well.
-
-    **Watch out:** a longer window costs more: attention still grows with $n^2$, and the KV cache with $n$, as *Inference and sampling* shows. A model that accepts 8,192 tokens is also not guaranteed to use all of them well.
-
-    > 🔙 **Refresher:** RoPE turns each query and key by an angle proportional to its position, so their dot product depends on the distance between them.
+    **Watch out:** uniform position interpolation slows down even the highest-frequency RoPE dimensions, slightly blurring fine local distinctions between neighbouring tokens—which motivated later variants (such as NTK-aware scaling and YaRN) that stretch low-frequency dimensions more than high-frequency ones. Also, accepting $8{,}192$ tokens does not remove attention's $O(n^2)$ compute or the KV cache's $O(n)$ memory growth, nor does it guarantee strong retrieval across the entire window without long-context training data.

@@ -6,23 +6,21 @@ content:
     other. What is this called?
   back: 'Underfitting'
   explanation: |-
-    **In plain words:** the model has not even captured the pattern in the data it trained on, so
-    it misses it in new data too. Both losses are bad, and about equally bad.
+    **In plain words:** when training loss and validation loss are both high and close together, the model has not even captured the pattern in the data it trained on, so it naturally misses it on unseen data too. That failure mode is **underfitting**.
 
-    **Step by step**, three common causes and their fixes:
+    **Why the two losses look this way:**
+
+    - **High training loss means the pattern is missing.** Even on the exact examples gradient descent optimised for, the model makes large errors.
+    - **A tiny gap does not mean the model is healthy.** Because the model never fitted training-specific quirks (it barely fitted the training data at all), performance does not drop much further on validation data—leaving both losses sitting high and nearly on top of each other.
+
+    **Common causes and fixes:**
 
     | Cause | Fix |
     | --- | --- |
-    | the model is too simple, like a line for a curve | a more flexible model: more parameters |
-    | training stopped too early | train longer |
-    | the inputs lack the information needed | better or more input features |
+    | the model is too simple (like a straight line for a curve) | use a more flexible model with more parameters |
+    | training stopped too early (or steps were far too tiny) | train longer or adjust the learning rate |
+    | the inputs lack the information needed to predict the target | add better or more informative input features |
 
-    **Why it matters:** the fixes for underfitting are roughly the opposite of those for
-    overfitting, so tell the two apart before acting. The two loss curves show which: a big *gap*
-    between them points to overfitting, a high *level* of both to underfitting.
+    **Why it matters:** the fixes for underfitting are largely the opposite of those for overfitting (more capacity and more training rather than less), so telling the two apart first is essential. Read both curves together: a large **gap** between them points to overfitting; a high **level** of both points to underfitting.
 
-    **Watch out:** "high" means high compared with what is achievable. Some things cannot be
-    predicted at all, such as a fair die, so even a perfect model's loss stays above zero.
-
-    > 🔙 **Refresher:** a model's cross-entropy can never fall below the entropy of the data, its
-    > unavoidable average surprise.
+    **Watch out:** "high" means high relative to what is achievable on the task. Truly unpredictable outcomes—such as rolling a fair six-sided die, where every face has probability $\frac{1}{6}$—carry unavoidable randomness, so even an ideal model cannot drive loss to zero (with cross-entropy loss, its average loss cannot fall below $-\log(\frac{1}{6}) \approx 1.79$, where $\log$ is the natural log $\ln$—a floor called the *entropy* of the data in the *Surprise, entropy and cross-entropy* deck).

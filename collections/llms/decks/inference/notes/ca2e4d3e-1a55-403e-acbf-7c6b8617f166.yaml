@@ -5,20 +5,28 @@ content:
   front: A KV cache saves an LLM from recomputing earlier positions at every generation step. What does it cost in return?
   back: 'Memory, which grows with every token of the text'
   explanation: |-
-    **In plain words:** the cache keeps the key and value vectors of every earlier position, in every layer, so each new token only computes its own. Nothing is ever thrown away while the text grows, so the cache grows by the same amount with each token.
+    **In plain words:** a KV cache trades memory for speed. Instead of recomputing the key and value vectors of every earlier position on every generation step, the model saves them in memory—and because nothing is discarded while the text grows, that stored footprint expands by the same amount with every token added.
 
-    **Step by step**, GPT-2 small, which has 12 layers and vectors of 768 numbers:
+    **Starting point:**
 
-    | Per token, per layer | Numbers |
+    - **Why earlier keys and values can be cached:** thanks to the causal mask, each position can only attend to itself and earlier positions, never to future tokens. Once an earlier token's key and value vectors are computed in each layer, appending later tokens never changes them, so they can be stored and reused.
+
+    **Why the memory cost grows linearly:**
+
+    1. **Every token adds a fixed payload across every layer.** In each of the $n_{\text{layers}}$ transformer layers, a token produces one key vector and one value vector (each as wide as the model's hidden size $d_{\text{model}}$ across all heads in standard multi-head attention), adding $2 \cdot d_{\text{model}} \cdot n_{\text{layers}}$ stored numbers for that token.
+    2. **Nothing can be thrown away during generation.** Each new token still needs to attend back to every earlier token in the context, so the cache keeps appending rather than overwriting.
+    3. **Memory scales directly with length and concurrent users.** Doubling the text length doubles the cache size, and serving $10$ conversations at once requires keeping $10$ separate caches in memory simultaneously.
+
+    **Putting it together** (GPT-2 small: $12$ layers, $d_{\text{model}} = 768$):
+
+    | Per token, per layer | Numbers stored |
     | --- | --- |
-    | one key | 768 |
-    | one value | 768 |
-    | both, times 12 layers | $2 \cdot 768 \cdot 12 = 18{,}432$ |
+    | One key vector | $768$ |
+    | One value vector | $768$ |
+    | Both, across all $12$ layers | $2 \cdot 768 \cdot 12 = 18{,}432$ |
 
-    A text of 1,024 tokens therefore keeps $18{,}432 \cdot 1{,}024 \approx 18.9$ million numbers in its cache, for one text alone.
+    Over a $1{,}024$-token text, that comes to $18{,}432 \cdot 1{,}024 = 18{,}874{,}368$ (about $18.9$ million) stored numbers—for one text alone.
 
-    **Why it matters:** the classic trade of memory for speed. For large models and long texts, the cache can grow to gigabytes per conversation, and it is often what limits how many users one GPU can serve at once.
+    **Why it matters:** for large models and long conversations, the KV cache grows to gigabytes per user and often becomes the main limit on how many conversations one GPU can serve at once.
 
-    **Where you'll meet it again:** a core note turns this into a formula in bytes, and *Making LLMs efficient* shows ways to shrink it.
-
-    > 🔙 **Refresher:** thanks to the causal mask, an earlier position's keys and values never change when tokens are appended, so they can be stored and reused.
+    **Where you'll meet it again:** another note of this deck turns this count into an exact formula in bytes, and *Making LLMs efficient* covers techniques that shrink the cache.

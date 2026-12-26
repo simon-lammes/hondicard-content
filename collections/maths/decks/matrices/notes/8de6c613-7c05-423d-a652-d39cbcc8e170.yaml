@@ -8,28 +8,21 @@ content:
     shape?
   back: 'No'
   explanation: |-
-    **In plain words:** when you do two transformations one after the other, the order can change the
-    result, like putting on socks and then shoes, versus shoes and then socks.
+    **In plain words:** a quarter turn ($90°$) swaps a photo's width and height, so "squash to half its current width" hits a different side of the original photo depending on whether you squash before or after turning—just like putting on socks then shoes gives a very different outcome from shoes then socks.
 
     **Step by step:**
 
-    | Plan A | Width | Height |
+    1. **Trace Plan A (turn first, then halve the width).** Starting at width $2$ and height $1$, a quarter turn swaps the two sides to width $1$ and height $2$. Halving the new width cuts $1$ to $0.5$, leaving a tall, narrow photo: **$0.5$ wide by $2$ high**.
+    2. **Trace Plan B (halve the width first, then turn).** Starting again at width $2$ and height $1$, halving the width cuts $2$ to $1$, making a $1 \times 1$ square. Turning a square a quarter turn leaves it **$1$ wide by $1$ high**.
+
+    | Stage | Plan A (width $\times$ height) | Plan B (width $\times$ height) |
     | --- | --- | --- |
-    | start | 2 | 1 |
-    | turn a quarter | 1 | 2 |
-    | halve the width | 0.5 | 2 |
+    | Start | $2 \times 1$ | $2 \times 1$ |
+    | After step 1 | $1 \times 2$ (turned) | $1 \times 1$ (halved width) |
+    | After step 2 | $0.5 \times 2$ (halved width) | $1 \times 1$ (turned) |
 
-    | Plan B | Width | Height |
-    | --- | --- | --- |
-    | start | 2 | 1 |
-    | halve the width | 1 | 1 |
-    | turn a quarter | 1 | 1 |
+    Plan A ends tall and thin ($0.5 \times 2$), while Plan B ends square ($1 \times 1$)—not the same shape.
 
-    Plan A ends tall and thin, plan B ends square.
+    **Why it matters:** each geometric transformation corresponds to a matrix, and doing one transformation after another corresponds to multiplying their matrices. Because reversing the order changes the outcome, matrix multiplication is **not commutative**—in general $AB \neq BA$, unlike ordinary numbers where $2 \cdot 3 = 3 \cdot 2$ always holds.
 
-    **Why it matters:** each transformation is a matrix, and doing one after another is multiplying
-    the matrices. So for matrices, $AB$ and $BA$ are usually different: matrix multiplication is
-    **not commutative**, unlike $2 \cdot 3 = 3 \cdot 2$.
-
-    **Where you'll meet it again:** a neural network's layers are applied in a fixed order. Swapping
-    two of them gives a different network.
+    **Where you'll meet it again:** a neural network applies its layer matrices in a fixed sequence; swapping two layers changes the function the network computes.

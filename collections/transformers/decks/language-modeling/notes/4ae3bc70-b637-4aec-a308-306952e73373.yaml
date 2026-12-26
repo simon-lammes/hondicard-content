@@ -5,18 +5,22 @@ content:
     A language model's loss is 2 bits per token. What is its perplexity?
   back: '$4$'
   explanation: |-
-    **In plain words:** perplexity undoes the log the loss was measured with. A loss in bits used $\log_2$, so you undo it with $2^{L}$; a loss in nats used the natural log, undone with $e^{L}$. Either way the same perplexity comes out: it does not depend on the unit.
+    **In plain words:** perplexity undoes whichever logarithm the loss used. A loss in bits used $\log_2$ ("log base $2$"), so undoing it raises $2$ to the loss—and converting to nats and using $e^{L}$ always produces the exact same perplexity, because the unit-conversion factor cancels out.
 
-    **Say it:** $2^{L}$ is "two to the L". $\log_2$ is "log base two".
+    **Starting point:**
+
+    - A loss in **bits** averages surprises $-\log_2 p_t$; a loss in **nats** averages surprises $-\log p_t$, where $\log$ is the natural logarithm (base $e$).
+    - By the change-of-base rule, $\log_2 x = \dfrac{\log x}{\log 2}$, so the same model's losses in the two units are linked by $L_{\text{bits}} = \dfrac{L}{\log 2}$, or equivalently $L = L_{\text{bits}} \cdot \log 2$.
+    - Because $\log 2$ is the power on $e$ that gives $2$, we have $e^{\log 2} = 2$.
 
     **Step by step:**
 
-    1. In bits: $2^{2} = 4$.
-    2. The same loss in nats: 1 bit is $\log 2 \approx 0.693$ nats, with $\log$ the natural log, so 2 bits are $2 \log 2 \approx 1.386$ nats.
-    3. In nats: $e^{1.386} \approx 4$. The same answer.
+    1. **Undo the base-$2$ log directly.** Since $2^{\log_2 x} = x$, a loss of $L_{\text{bits}} = 2$ bits per token has perplexity:\
+       $\mathrm{PPL} = 2^{L_{\text{bits}}} = 2^{2} = 4$
+    2. **Prove that nats always give the exact same perplexity.** Starting from $e^{L}$ (with $L$ in nats), rewrite $L$ as $L_{\text{bits}} \cdot \log 2$ (equivalently $L_{\text{bits}} = \frac{L}{\log 2}$) and pull the power apart using $e^{a \cdot b} = (e^{a})^{b}$:\
+       $e^{L} = e^{(\log 2) \cdot (L / \log 2)} = (e^{\log 2})^{L / \log 2} = 2^{L / \log 2} = 2^{L_{\text{bits}}}$
+    3. **Verify with our numbers.** In nats, $2$ bits is $L = 2 \log 2 \approx 2 \cdot 0.693 = 1.386$ nats (rounded to three decimals). Raising $e$ to that gives $e^{2 \log 2} = (e^{\log 2})^{2} = 2^{2} = 4$—the exact same perplexity.
 
-    **Why it matters:** papers report losses in bits or in nats, sometimes per token and sometimes per character. Perplexity per token is the same in both units, which makes it a handy common currency, as long as the tokenizer is the same.
+    **Why it matters:** some papers report cross-entropy in bits (information theory and compression) and others in nats (PyTorch's default). Because $e^{L} = 2^{L_{\text{bits}}}$ is an exact identity, perplexity is unit-independent—a common yardstick across papers, as long as both models share the same tokenizer.
 
-    **Watch out:** read it backwards too: a perplexity of 4 is $\log_2 4 = 2$ bits per token, as much information as two fair coin flips per token.
-
-    > 🔙 **Refresher:** bits measure surprise with $\log_2$, nats with the natural log, and 1 nat is about $1.44$ bits.
+    **Watch out:** read the identity in reverse too—a perplexity of $4$ equals $\log_2 4 = 2$ bits per token, meaning the model carries as much uncertainty per token as two fair coin flips.

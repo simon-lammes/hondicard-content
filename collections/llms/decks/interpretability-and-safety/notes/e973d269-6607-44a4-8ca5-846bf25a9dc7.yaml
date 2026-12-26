@@ -14,26 +14,35 @@ content:
     - text: 'They get worse, because the model can no longer say "I don''t know"'
       isCorrect: false
   explanation: |-
-    **In plain words:** temperature changes *how* a token is picked from the distribution, not *what the distribution believes*. If the model's best guess for an unknown birth year is a wrong year, greedy decoding outputs that wrong year, reliably.
+    **In plain words:** temperature controls *how randomly* a token is chosen from the model's distribution, not *whether the distribution knows the truth*. When a model does not know a fact and its highest-probability guess is wrong, setting temperature to $0$ simply outputs that exact wrong guess every single time.
 
-    **Step by step**, a made-up distribution after *Ada Brenner was born in*:
+    **Starting point:**
 
-    | Token | Probability |
-    | --- | --- |
-    | 1921 | $0.09$ |
-    | 1923 | $0.08$ |
-    | 1919 | $0.07$ |
+    - **Temperature scaling:** before softmax, logits $\mathbf{z}$ are divided by temperature $T > 0$, giving $\mathrm{softmax}(\mathbf{z} / T)$. Lowering $T$ concentrates probability on the largest logit; taking the limit $T \to 0$ (often written as *temperature $0$*, or *greedy decoding*) deterministically picks the single highest-logit token.
 
-    1. With sampling, different runs give different years, all made up.
-    2. With temperature 0, every run gives *1921*: still made up, now consistent.
-    3. Consistency can even make it more convincing.
+    **Step by step:**
 
-    **Why it matters:** lower temperature does reduce *some* errors, the unlikely tokens sampling sometimes picks. But a hallucination born of a flat or wrong distribution survives any decoding rule.
+    1. **Separate the model's beliefs from the decoding rule.** The weights and prompt fix the raw logits $\mathbf{z}$ and therefore which token ranks first. Dividing every logit by a positive $T$ scales the gaps between logits, but never changes which token sits at #1 and never injects missing factual knowledge.
+    2. **Inspect a flat, uncertain distribution.** After *"Ada Brenner was born in"*, an ignorant model spreads probability thinly across dozens of plausible years—say `1921` at $0.09$, `1923` at $0.08$, `1919` at $0.07$—while *"I don't know"* receives tiny probability.
+    3. **Switch to temperature $0$ (greedy decoding).** Instead of drawing different invented years on different runs, the decoder now picks the #1 token—`1921`—on $100\%$ of runs, and continues fluently from that wrong year.
+    4. **Notice the deceptive side effect.** The hallucination survives unchanged and becomes completely reproducible; seeing the same answer every time can even make a fabricated claim look *more* reliable to a user.
+
+    **Putting it together**, on a made-up distribution after *Ada Brenner was born in*:
+
+    | Candidate next token | Model probability ($T = 1$) | Sampling ($T = 1$) | Greedy ($T = 0$) |
+    | --- | --- | --- | --- |
+    | `1921` | $0.09$ | Picked $9\%$ of runs | Picked $100\%$ of runs |
+    | `1923` | $0.08$ | Picked $8\%$ of runs | Never picked |
+    | `1919` | $0.07$ | Picked $7\%$ of runs | Never picked |
 
     **Why the others are tempting:**
 
-    - Randomness adds errors, but it is not the only source.
-    - Being the most likely token is not being certain: $0.09$ is the top of a very flat distribution.
-    - "I don't know" is still available if it is the most likely continuation; greedy decoding does not forbid it.
+    - **They disappear, because only random sampling invents things:** high temperature *does* add extra mistakes by sampling low-probability tail tokens, so lowering $T$ trims sampling noise—but hallucinations also come directly from flat or misinformed distributions whose *top* token is already wrong.
+    - **They disappear, because the model now only outputs facts it is certain of:** confuses *most likely* with *certain*. A token with probability $0.09$ can still be the highest-ranked choice in a flat distribution; greedy decoding picks the maximum whether that maximum is $0.99$ or $0.09$.
+    - **They get worse, because the model can no longer say "I don't know":** greedy decoding does not block abstention—if *"I don't know"* were the highest-probability continuation, temperature $0$ would always output it. It fails to abstain only when a guessed year has a higher logit.
 
-    > 🔙 **Refresher:** temperature divides the logits before softmax; as it approaches 0, all probability goes to the highest logit.
+    **Why it matters:** lowering temperature reduces randomness, not ignorance. Reducing factual hallucinations requires better calibration, scoring incentives that reward abstention, or grounding the model in external sources.
+
+    **Where you'll meet it again:** *Inference and sampling* covers greedy decoding, temperature, top-$k$, and top-$p$ in depth, and *Retrieval, tools and agents* covers grounding answers in retrieved documents.
+
+    **Where it connects:** *Linear models and softmax* introduced temperature scaling $\mathrm{softmax}(\mathbf{z} / T)$ and how $T \to 0$ concentrates all weight on the largest logit.

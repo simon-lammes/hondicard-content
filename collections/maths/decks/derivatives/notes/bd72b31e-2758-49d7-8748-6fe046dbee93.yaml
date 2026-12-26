@@ -4,23 +4,27 @@ content:
   front: What is the derivative of $e^{3x}$?
   back: '$3e^{3x}$'
   explanation: |-
-    **In plain words:** $e^{3x}$ is $e^u$ with $u = 3x$ plugged in. The outer $e^u$ copies itself, and
-    the chain rule multiplies by how fast the inside moves, which is $3$.
+    **In plain words:** $e^{3x}$ is an outer exponential $e^u$ wrapped around an inner function $u = 3x$. By the chain rule, differentiate the outer $e^u$ (keeping $3x$ inside) and multiply by how fast the inner $3x$ changes, which is $3$.
 
-    **Say it:** $3e^{3x}$ is "three e to the three x".
+    **Starting point:**
+
+    - **Derivative of $e^u$:** $\dfrac{d}{du}\,e^u = e^u$ (the exponential function is its own derivative).
+    - **Chain rule:** for a composition $f(g(x))$, multiply the outer derivative (evaluated at the inner expression) by the inner derivative: $\dfrac{d}{dx}\,f(g(x)) = f'(g(x)) \cdot g'(x)$.
 
     **Step by step:**
 
-    1. Inner: $u = 3x$, so $\frac{du}{dx} = 3$.
-    2. Outer: $\frac{d}{du}\,e^u = e^u = e^{3x}$.
-    3. Chain rule, multiply: $e^{3x} \cdot 3 = 3e^{3x}$.
+    1. **Identify the inner function $u$ and find its derivative.** The exponent $3x$ sits inside the exponential, and its slope is the constant factor $3$:\
+       $u = 3x \quad\text{so}\quad \dfrac{du}{dx} = 3$
+    2. **Differentiate the outer function $e^u$ with respect to $u$, keeping $u = 3x$ inside.** Because $e^u$ copies itself:\
+       $\dfrac{d}{du}\,e^u = e^u = e^{3x}$
+    3. **Multiply outer derivative by inner derivative (chain rule).** Combining the two rates gives:\
+       $\dfrac{d}{dx}\,e^{3x} = e^{3x} \cdot 3 = 3e^{3x}$
 
-    Check at $x = 0$: the formula gives $3e^0 = 3$. A nudge: $\frac{e^{0.003} - 1}{0.001} \approx 3.0045$.
+    **Check** (at $x = 0$): the formula gives $3e^0 = 3 \cdot 1 = 3$. A tiny nudge $h = 0.001$ gives $\dfrac{e^{0.003} - 1}{0.001} \approx 3.0045$ (rounded to four decimals), closing in on $3$.
 
-    **Why it exists:** a speed-up inside multiplies the slope outside. $e^{3x}$ is $e^x$ squeezed
-    three times narrower, so it is three times as steep at matching heights.
+    **Why it makes geometric sense:** replacing $x$ with $3x$ compresses the graph of $e^x$ horizontally to one-third of its width, making every climb $3$ times as steep at matching heights. More generally, for any constant $k$, $\dfrac{d}{dx}\,e^{kx} = k\,e^{kx}$.
 
-    **Watch out:** two tempting slips. $e^{3x}$ alone forgets the inner factor. $3x\,e^{3x-1}$ uses
-    the power rule, which does not apply when $x$ sits in the exponent.
+    **Watch out:** two tempting slips:
 
-    > 🔙 **Refresher:** $\frac{d}{dx}\,e^x = e^x$.
+    - Writing $e^{3x}$ alone forgets to multiply by the inner derivative $3$.
+    - Writing $3x\,e^{3x-1}$ applies the power rule, which does *not* work when $x$ sits in the exponent.

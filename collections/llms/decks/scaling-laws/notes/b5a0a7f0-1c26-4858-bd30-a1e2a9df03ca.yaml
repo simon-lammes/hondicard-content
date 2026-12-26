@@ -4,20 +4,23 @@ content:
   front: For compute-optimal training, about how many training tokens per parameter does the Chinchilla rule of thumb suggest?
   back: 'About 20'
   explanation: |-
-    **In plain words:** Hoffmann et al. (2022) trained over 400 models of different sizes on different amounts of data and asked, for each budget, which split gave the lowest loss. The answer: grow parameters and tokens in equal proportion, at roughly 20 tokens per parameter.
+    **In plain words:** Hoffmann et al. (2022)—the Chinchilla paper—trained over $400$ language models across many sizes and token counts to find which split gave the lowest loss at each fixed compute budget. They found that parameters $N$ and training tokens $D$ should scale in equal proportion as compute grows, at roughly **$20$ training tokens per parameter** ($D \approx 20N$).
 
-    **Step by step**, their showcase comparison:
+    **How the rule of thumb emerges:**
 
-    | Model | Parameters | Tokens | Tokens per parameter |
-    | --- | --- | --- | --- |
-    | Gopher | 280 billion | 300 billion | about 1 |
-    | Chinchilla | 70 billion | 1.4 trillion | 20 |
+    - **Training budget links $N$ and $D$:** training compute is roughly $C \approx 6ND$ FLOP (each parameter performs about $2$ forward and $4$ backward operations per token). Fixing $C$ forces a direct trade-off between model size $N$ and token count $D$.
+    - **Equal scaling with $\sqrt{C}$:** fitting the optimal envelope across their runs, Hoffmann et al. found that compute-optimal parameters $N_{\text{opt}}$ and tokens $D_{\text{opt}}$ both grow at roughly the same rate—close to $\sqrt{C}$ ($N_{\text{opt}} \propto \sqrt{C}$ and $D_{\text{opt}} \propto \sqrt{C}$). When both grow with $\sqrt{C}$, their ratio $D_{\text{opt}} / N_{\text{opt}}$ stays nearly constant across compute budgets.
+    - **The empirical constant is near $20$:** in their setup, that optimal ratio came out to roughly $20$ tokens per parameter—so doubling model size means doubling the training tokens too.
 
-    1. Compute $6ND$: Gopher $\approx 5.0 \cdot 10^{23}$ FLOP, Chinchilla $\approx 5.9 \cdot 10^{23}$ FLOP, a similar budget.
-    2. Chinchilla, four times smaller, outperformed Gopher on most of the benchmarks the paper reported.
+    **Putting it together** (the paper's showcase comparison at comparable compute $C \approx 6ND$):
 
-    **Why it matters:** it showed that many large models of the time were undertrained: too many parameters, too few tokens for their budget.
+    | Model | Parameters $N$ | Tokens $D$ | Tokens per parameter ($D/N$) | Approx. compute $6ND$ |
+    | --- | --- | --- | --- | --- |
+    | Gopher | $280$ billion | $300$ billion | $\approx 1.1$ (rounded) | $5.04 \times 10^{23}$ FLOP |
+    | Chinchilla | $70$ billion | $1.4$ trillion | $20$ | $5.88 \times 10^{23}$ FLOP |
 
-    **Watch out:** 20 is a rule of thumb from one paper's data and setup. Other datasets and recipes give somewhat different ratios, and it only answers "lowest loss for this training budget", not "cheapest to run".
+    Trained on a similar compute budget, Chinchilla—four times smaller in parameters, trained on nearly five times as many tokens—outperformed Gopher on most of the benchmarks reported in the paper.
 
-    > 🔙 **Refresher:** training compute is about $C \approx 6ND$ for $N$ parameters and $D$ tokens.
+    **Why it matters:** this result showed that many giant models of the era were severely *undertrained*: too many parameters seeing too few tokens for the compute spent.
+
+    **Watch out:** "$20$ tokens per parameter" is an empirical rule of thumb from one paper's data, tokenizer, and architecture, not a universal law. Other recipes give somewhat different optimal ratios, and the rule optimises *training compute only*, ignoring inference cost—which is why deployed models are often deliberately trained far past $20$ tokens per parameter.

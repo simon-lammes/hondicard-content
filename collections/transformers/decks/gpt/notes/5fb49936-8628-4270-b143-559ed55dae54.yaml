@@ -4,22 +4,22 @@ content:
   front: GPT-2 uses one matrix both as its token embedding table and as its output layer, the *unembedding*. Why tie the two?
   back: 'It saves a whole $\lvert V \rvert \times d_{\text{model}}$ matrix and trains each token''s vector from both ends'
   explanation: |-
-    **In plain words:** the input asks "which vector stands for this token?", the output asks "how well does this vector fit each token?". Tokens that mean similar things should get similar vectors *and* similar scores, so one table can serve both. Every training step then updates it from both ends.
+    **In plain words:** at the input, the model maps each token id to a learned vector; at the output, it scores the final vector against every vocabulary token via dot products. Sharing one matrix $E$ of shape $\lvert V \rvert \times d_{\text{model}}$ ("vocabulary size by $d_{\text{model}}$") for both jobs cuts out a huge duplicate parameter table and gives every token's vector much denser training signal.
 
-    **Say it:** $\lvert V \rvert \times d_{\text{model}}$ is "size of V by d model".
+    **Step by step:**
 
-    **Step by step**, GPT-2 small:
+    1. **Eliminate a second $\lvert V \rvert \times d_{\text{model}}$ matrix.** At the input, token id $i$ selects row $i$ of $E$. At the output, multiplying each position's final vector by $E^\top$ takes its dot product with every row of $E$ to produce all $\lvert V \rvert$ logits with zero extra weights. In GPT-2 small ($\lvert V \rvert = 50{,}257$, $d_{\text{model}} = 768$), one table holds:\
+       $50{,}257 \cdot 768 = 38{,}597{,}376\text{ parameters}$
+    2. **Measure the parameter savings.** An untied GPT-2 small would hold $163{,}037{,}184$ parameters instead of $124{,}439{,}808$, so weight tying trims about $23.7\,\%$—nearly a quarter of the untied model.
+    3. **Train every token's vector from both ends—especially rare tokens.** With softmax and cross-entropy loss, the gradient on token $i$'s logit is $p_i - y_i$ (its predicted probability minus its $0$/$1$ target), which is nonzero for *every* token with positive probability at *every* position. An untied input embedding for a rare word only updates on the rare steps when that word appears in the input; with tying, its shared row receives output gradients at every training position, keeping rare-token vectors aligned with the rest of the space.
 
-    | | Token table | Output layer | Parameters for both |
+    **Putting it together** (GPT-2 small's input and output parameter budget):
+
+    | Setup | Token table | Output layer | Combined parameters |
     | --- | --- | --- | --- |
-    | untied | $50{,}257 \times 768$ | its own $50{,}257 \times 768$ | $77{,}194{,}752$ |
-    | tied | $50{,}257 \times 768$ | the same matrix | $38{,}597{,}376$ |
+    | untied | $50{,}257 \times 768$ | separate $50{,}257 \times 768$ | $77{,}194{,}752$ |
+    | tied | $50{,}257 \times 768$ | reuses $E^\top$ | $38{,}597{,}376$ |
 
-    1. The saving, $38{,}597{,}376$ parameters, is about a quarter of what an untied GPT-2 small would have, 163 million.
-    2. A rare token seldom appears as an input, but its output score gets a gradient at *every* position, pushed down whenever it is not the next token. With tying, its one vector learns from all those steps.
+    **Why it exists:** researchers proposed weight tying for neural language models around 2016 and reported lower perplexity alongside fewer parameters.
 
-    **Why it exists:** researchers proposed tying for language models around 2016 and reported lower perplexity with fewer parameters.
-
-    **Watch out:** it is not universal. Many recent large models keep the two matrices separate; at their size, the table is a small fraction of all parameters.
-
-    > 🔙 **Refresher:** with softmax and cross-entropy, the gradient on token $i$'s logit is $p_i - y_i$: nonzero for every token the model gives any probability.
+    **Watch out:** tying is not universal. Many larger modern LLMs keep the two matrices separate because at large $d_{\text{model}}$ the transformer blocks dominate total parameters, so an extra output table is a tiny percentage of the model and lets input and output roles specialise.

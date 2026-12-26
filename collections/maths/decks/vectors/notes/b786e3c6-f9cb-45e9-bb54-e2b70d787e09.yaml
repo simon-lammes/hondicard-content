@@ -6,26 +6,28 @@ content:
 
     The same number, read from the arrows: $\mathbf{a} \cdot \mathbf{b} =$ {{c2::$\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$}}, where $\theta$ is the angle between them.
   explanation: |-
-    **In plain words:** two recipes, one number. The first says how to compute it; the second says
-    what it means: the lengths times how well the directions agree.
+    **In plain words:** two descriptions of the exact same number. The first formula tells a computer *how to compute it* from coordinates; the second tells you *what it means geometrically*—how long the two arrows are, multiplied by how closely their directions agree.
 
-    **Say it:** "a dot b equals the sum, for i from one to n, of a i times b i". And "a dot b equals
-    the norm of a times the norm of b times cos theta". $\theta$ is the Greek letter "theta".
+    **Reading the formulas:**
 
-    **Reading the formula:**
+    - **$\sum_{i=1}^{n} a_i b_i$** ("the sum, for $i$ from $1$ to $n$, of $a_i$ times $b_i$"): $\sum$ (capital Greek "sigma") means add up $a_1 b_1 + a_2 b_2 + \cdots + a_n b_n$ across all $n$ matching pairs of entries.
+    - **$\lVert \mathbf{a} \rVert$** and **$\lVert \mathbf{b} \rVert$** ("the norm of $\mathbf{a}$" and "the norm of $\mathbf{b}$"): the lengths of the two arrows.
+    - **$\cos\theta$** ("cos theta"): the cosine of the angle $\theta$ between the arrows—the shadow a length-$1$ arrow casts along the other ($1$ at $0°$, $0$ at $90°$, $-1$ at $180°$).
 
-    - $a_i$, $b_i$: the $i$-th entries of the two vectors.
-    - $\lVert \mathbf{a} \rVert$, $\lVert \mathbf{b} \rVert$: their lengths.
-    - $\theta$: the angle between the two arrows.
-    - $\cos\theta$: the cosine of that angle, $1$ for the same direction, $0$ at a right angle,
-      $-1$ for opposite directions.
+    **Step by step (why both formulas give the same number):**
 
-    **Step by step**, with $\mathbf{a} = (1, 0)$ and $\mathbf{b} = (1, 1)$:
+    1. **Rotate the axes so $\mathbf{a}$ lies flat along the first axis.** Any two arrows sit inside a single flat plane, and rotating the coordinate grid changes neither their lengths nor the angle $\theta$ between them. With $\mathbf{a}$ pointing straight along axis 1, all its length sits in its first coordinate:\
+       $\mathbf{a} = (\lVert \mathbf{a} \rVert,\; 0)$
+    2. **Write $\mathbf{b}$'s coordinates in that rotated grid.** A length-$1$ arrow at angle $\theta$ casts a shadow of $\cos\theta$ along axis 1, so scaling it to length $\lVert \mathbf{b} \rVert$ gives a first coordinate of $\lVert \mathbf{b} \rVert \cos\theta$. Call its perpendicular (second) coordinate $b_\perp$:\
+       $\mathbf{b} = (\lVert \mathbf{b} \rVert \cos\theta,\; b_\perp)$
+    3. **Evaluate the entry-by-entry sum (gap 1) to get the geometric formula (gap 2).** Multiply matching entries and add—the perpendicular part $b_\perp$ gets multiplied by $0$ and drops out:\
+       $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \cdot (\lVert \mathbf{b} \rVert \cos\theta) + 0 \cdot b_\perp = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$
 
-    1. From the entries: $1 \cdot 1 + 0 \cdot 1 = 1$.
-    2. From the arrows: $\lVert \mathbf{a} \rVert = 1$, $\lVert \mathbf{b} \rVert = \sqrt{2} \approx 1.41$,
-       and the angle is $45°$ ($\mathbf{b}$ goes diagonally, halfway between right and up), with
-       $\cos 45° \approx 0.71$.
-    3. $1 \cdot 1.41 \cdot 0.71 \approx 1$. The same number (exactly, without rounding).
+    Because rotating the axes leaves the dot product unchanged, the coordinate sum $\sum_{i=1}^{n} a_i b_i$ always equals $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$ in any dimension.
 
-    > 🔙 **Refresher:** $\sum_{i=1}^{n}$ means "add up what follows, for $i = 1, 2, \ldots, n$".
+    **Putting it together** with $\mathbf{a} = (1, 0)$ and $\mathbf{b} = (1, 1)$:
+
+    - **From the entries:** $1 \cdot 1 + 0 \cdot 1 = 1$.
+    - **From the arrows:** $\lVert \mathbf{a} \rVert = 1$, $\lVert \mathbf{b} \rVert = \sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.41$, and $(1, 1)$ bisects the $90°$ corner at $\theta = 45°$, where $\cos 45° = \frac{1}{\sqrt{2}} \approx 0.71$. Multiplying gives $1 \cdot \sqrt{2} \cdot \frac{1}{\sqrt{2}} = 1$ exactly (using rounded values, $1 \cdot 1.41 \cdot 0.71 \approx 1.00$ to two decimals).
+
+    **Why it matters:** this equivalence bridges fast arithmetic and geometric meaning. A GPU executes $\sum_{i=1}^{n} a_i b_i$ in parallel across thousands of dimensions, while we understand what that number means using lengths and angles.

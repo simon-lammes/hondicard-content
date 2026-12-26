@@ -22,24 +22,24 @@ content:
     - text: '`0.0`, because `h` is so small'
       isCorrect: false
   explanation: |-
-    **In plain words:** it measures the slope of $x^3$ at $x = 2$ numerically: rise over run between
-    two points very close on either side of 2. The power rule says that slope is $3 \cdot 2^2 = 12$.
-
-    **Say it:** $\frac{f(x+h) - f(x-h)}{2h}$ is "f of x plus h minus f of x minus h, over two h".
+    **In plain words:** the snippet estimates the derivative of $f(x) = x^3$ at $x = 2$ numerically by computing rise over run between two points placed symmetrically just left and right of $2$. Because the true derivative of $x^3$ is $3x^2$, the ratio lands right on $3 \cdot 2^2 = 12$.
 
     **Step by step:**
 
-    1. The two points are $h$ left and $h$ right of $2$, so the run is $2h$.
-    2. The rise is $f(2 + h) - f(2 - h)$.
-    3. Their ratio prints as about `12.0000000002`: a *central difference*, more accurate than a
-       one-sided nudge.
+    1. **Read the printed expression as rise over run around $x = 2$.** The two inputs are $2 - h$ (a tiny step $h = 10^{-5}$ to the left) and $2 + h$ (the same step to the right). Their horizontal distance (the **run**) is $(2 + h) - (2 - h) = 2h$, and the vertical change (the **rise**) is $f(2 + h) - f(2 - h)$:\
+       $\dfrac{f(2 + h) - f(2 - h)}{2h}$
+    2. **Compute the exact derivative of $f(x) = x^3$ at $x = 2$.** By the power rule ($\frac{d}{dx}\,x^n = n\,x^{n-1}$), $f'(x) = 3x^2$, so at $x = 2$:\
+       $f'(2) = 3 \cdot 2^2 = 3 \cdot 4 = 12$
+    3. **See why the symmetric ratio lands so accurately on $12$.** Expanding $(2 + h)^3 = 8 + 12h + 6h^2 + h^3$ and $(2 - h)^3 = 8 - 12h + 6h^2 - h^3$ shows that both the $8$ and the $6h^2$ bend term cancel completely when you subtract:\
+       $\dfrac{(2 + h)^3 - (2 - h)^3}{2h} = \dfrac{24h + 2h^3}{2h} = 12 + h^2$\
+       With $h = 10^{-5}$, $h^2 = 10^{-10}$, so the code prints about `12.0000000002` (the extra `0.0000000001` is tiny floating-point rounding).
 
-    **Why it exists:** this is how you test a derivative you worked out by hand, or one that a
-    library computed: a *gradient check*.
+    **Why the others are tempting:**
 
-    **Watch out:** `8.0` is $f(2) = 2^3$, the height, not the slope. `6.0` comes
-    from $n \cdot x = 3 \cdot 2$, a slip in the power rule. And although the rise and run are both
-    tiny, their *ratio* is not.
+    - **About `8.0`:** that is $f(2) = 2^3 = 8$—the function's *height* at $x = 2$, not its slope.
+    - **About `6.0`:** comes from either slipping on the power rule ($3 \cdot 2$ instead of $3 \cdot 2^2$) or misreading the `2 * h` denominator as halving the true slope $12$.
+    - **`0.0`, because `h` is so small:** both the rise ($f(2 + h) - f(2 - h) \approx 2.4 \times 10^{-4}$) and the run ($2h = 2 \times 10^{-5}$) are tiny, so their *ratio* stays right near $12$ rather than shrinking to $0$.
 
-    Also, making `h` far smaller, like `1e-15`, makes it worse: the two values of `f` become
-    so close that rounding errors in the computer's numbers dominate the difference.
+    **Why it exists:** this symmetric estimate is called a **central difference** (more accurate than a one-sided nudge because the first error term cancels). It is the standard way to run a **gradient check**—verifying that a derivative you derived by hand or implemented in code matches the true slope.
+
+    **Watch out:** pushing `h` much smaller, such as `1e-15`, actually makes the estimate *worse*—`f(2 + h)` and `f(2 - h)` become nearly identical in floating-point arithmetic, so subtracting them cancels almost all significant digits and leaves rounding noise.

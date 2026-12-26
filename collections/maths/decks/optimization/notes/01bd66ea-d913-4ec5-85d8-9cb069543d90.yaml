@@ -7,28 +7,26 @@ content:
     $\eta = 0.1$, where does one step of gradient descent land?
   back: '$(0.8,\ 0.4)$'
   explanation: |-
-    **In plain words:** take the partial derivative for each parameter, and update each parameter
-    with its own partial derivative.
+    **In plain words:** compute the partial derivative of $L$ with respect to each weight separately (holding the other weight fixed), evaluate both slopes at $(1, 1)$, and subtract $\eta$ times each slope from its own weight.
 
-    **Say it:** $w_1^2 + 3 w_2^2$ is "w one squared plus three w two squared".
-    $\frac{\partial L}{\partial w_1}$ is "partial L by partial w one".
+    **Starting point:**
+
+    - For two weights $\theta = (w_1, w_2)$, the gradient vector $\nabla L = \left(\frac{\partial L}{\partial w_1}, \frac{\partial L}{\partial w_2}\right)$ collects one partial derivative per weight, and one gradient-descent step updates each weight independently: $w_i \leftarrow w_i - \eta \frac{\partial L}{\partial w_i}$.
 
     **Step by step:**
 
-    | | $w_1$ | $w_2$ |
-    | --- | --- | --- |
-    | Partial derivative | $2 w_1 = 2$ | $6 w_2 = 6$ |
-    | Step $\eta \cdot$ partial | $0.2$ | $0.6$ |
-    | New value | $1 - 0.2 = 0.8$ | $1 - 0.6 = 0.4$ |
+    1. **Find the partial derivative with respect to $w_1$.** Hold $w_2$ fixed (so $3 w_2^2$ acts like a constant with derivative $0$) and differentiate $w_1^2$ by the power rule ($\frac{d}{dw}w^n = n w^{n-1}$):\
+       $\dfrac{\partial L}{\partial w_1} = 2 w_1 + 0 = 2 w_1$
+    2. **Find the partial derivative with respect to $w_2$.** Hold $w_1$ fixed (so $w_1^2$ has derivative $0$), keep the constant factor $3$, and differentiate $w_2^2$ to get $2 w_2$:\
+       $\dfrac{\partial L}{\partial w_2} = 0 + 3 \cdot 2 w_2 = 6 w_2$
+    3. **Evaluate both partial derivatives at the starting point $(w_1, w_2) = (1, 1)$.**\
+       $\nabla L(1, 1) = (2 \cdot 1,\ 6 \cdot 1) = (2,\ 6)$
+    4. **Apply the update rule to each weight with $\eta = 0.1$.** Scale each partial derivative by $\eta$ and subtract it from its current value:\
+       $w_1 \leftarrow 1 - 0.1 \cdot 2 = 1 - 0.2 = 0.8$\
+       $w_2 \leftarrow 1 - 0.1 \cdot 6 = 1 - 0.6 = 0.4$
 
-    Loss before: $1 + 3 = 4$. After: $0.64 + 3 \cdot 0.16 = 1.12$.
+    **Check:** before the step, the loss is $L(1, 1) = 1^2 + 3 \cdot 1^2 = 4$. After the step, it drops to $L(0.8, 0.4) = 0.8^2 + 3 \cdot 0.4^2 = 0.64 + 0.48 = 1.12$, heading straight toward the bowl's minimum at $(0, 0)$.
 
-    **Why it matters:** the steeper direction ($w_2$, with its factor 3) gets the bigger step. One
-    learning rate for all parameters means steep directions risk overshooting while shallow ones
-    crawl. With $\eta = 0.4$, $w_2$ would become $1 - 2.4 = -1.4$: overshot.
+    **Why it matters:** the $w_2$ direction is $3$ times steeper than $w_1$, so one shared learning rate $\eta$ forces a delicate compromise—steep directions risk overshooting while shallow ones crawl. Raise $\eta$ to $0.4$ and $w_1$ moves cleanly to $1 - 0.4(2) = 0.2$, while $w_2$ jumps to $1 - 0.4(6) = -1.4$, overshooting the valley and *increasing* the loss from $4$ to $0.2^2 + 3(-1.4)^2 = 5.92$.
 
-    **Where you'll meet it again:** this mismatch between steep and shallow directions is what
-    momentum and Adam are designed to ease.
-
-    > 🔙 **Refresher:** the gradient $\nabla L = \left(\frac{\partial L}{\partial w_1}, \frac{\partial L}{\partial w_2}\right)$
-    > collects one partial derivative per parameter.
+    **Where you'll meet it again:** this mismatch between steep and shallow directions is the exact problem that *momentum* and *Adam* are designed to ease.

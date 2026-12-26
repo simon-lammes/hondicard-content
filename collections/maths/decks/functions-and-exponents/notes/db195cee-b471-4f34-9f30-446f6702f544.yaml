@@ -21,14 +21,22 @@ content:
     - text: Line 1 prints `0.0`, line 2 prints `-inf`
       isCorrect: false
   explanation: |-
-    **In plain words:** the product underflows, the sum of logs does not.
+    **In plain words:** multiplying $1{,}000$ small probabilities directly underflows past the smallest floating-point number NumPy can hold and collapses to `0.0`, whereas taking the natural log *first* converts the product into a sum of $1{,}000$ ordinary negative numbers that stays completely accurate.
 
     **Step by step:**
 
-    1. The true product is $0.01^{1000} = 10^{-2000}$, far below the smallest float (about
-       $10^{-308}$), so NumPy stores `0.0`. It can never print `1e-2000`.
-    2. `np.log` is the natural log: $\ln 0.01 \approx -4.60517$.
-    3. Adding 1,000 of those gives $\approx -4605.17$, an ordinary number.
+    1. **Trace line 1 (`np.prod(p)`): compute the true product.** `np.full(1000, 0.01)` creates an array of $1{,}000$ copies of $0.01 = 10^{-2}$, and `np.prod(p)` multiplies all $1{,}000$ entries together. Adding exponents gives:\
+       $0.01^{1000} = (10^{-2})^{1000} = 10^{-2000}$
+    2. **Compare with float64's floor.** NumPy's default 64-bit float (`float64`) loses full precision around $10^{-308}$ and rounds every positive value below roughly $5 \times 10^{-324}$ to exact `0.0`. Because $10^{-2000}$ is far smaller, line 1 underflows and prints `0.0`.
+    3. **Trace line 2 (`np.sum(np.log(p))`): take logs *before* combining.** In NumPy (and PyTorch), `np.log` is the **natural logarithm** $\ln$, applied entry by entry. By the log power rule $\ln(a^n) = n \ln a$ (with $\ln 10 \approx 2.30259$):\
+       $\ln 0.01 = \ln(10^{-2}) = -2 \ln 10 \approx -4.60517$
+    4. **Sum all $1{,}000$ log-probabilities.** `np.sum` adds $1{,}000$ copies of $-4.60517$, producing an ordinary floating-point number with zero underflow:\
+       $1000 \cdot (-4.60517) \approx -4605.17$
 
-    `-inf` would only appear if you took the log *after* the product: `np.log(np.prod(p))` is
-    $\ln 0 = -\infty$. Take logs first, then add.
+    **Why the others are tempting:**
+
+    - **"Line 1 prints `1e-2000`, line 2 prints about `-4605.17`"** gives the mathematically exact product, forgetting that fixed-size 64-bit hardware floats cannot store exponents down to `-2000`.
+    - **"Both print `0.0`"** assumes that once the raw product underflows, the log calculation must vanish too. In reality, line 2 never computes the raw product—it converts every safe entry `0.01` into `-4.60517` *first*, and adding numbers around `-4.6` never approaches zero.
+    - **"Line 1 prints `0.0`, line 2 prints `-inf`"** is what happens if you reverse the order and write `np.log(np.prod(p))`: first `np.prod(p)` underflows to `0.0`, and then $\ln 0$ returns `-inf` ($-\infty$). Always take logs *first* and sum, never multiply first and take the log.
+
+    **Why it matters:** this two-line contrast is why every real language model works in **log-probabilities** (`log_probs.sum()`) instead of multiplying raw probabilities (`probs.prod()`).

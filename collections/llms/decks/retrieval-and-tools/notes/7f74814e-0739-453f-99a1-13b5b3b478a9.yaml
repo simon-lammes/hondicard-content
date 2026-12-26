@@ -4,21 +4,30 @@ content:
   front: List the steps of a retrieval-augmented generation (RAG) pipeline, from a pile of documents to an answer.
   back: 'Chunk the documents, embed the chunks, embed the question, find the closest chunks, put them into the prompt, generate the answer'
   explanation: |-
-    **In plain words:** two of the steps happen once, ahead of time (preparing the documents); the rest happen for every question.
+    **In plain words:** a RAG pipeline divides cleanly into two phases—an **offline indexing phase** run once as documents arrive (chunking and embedding them), and a **query-time phase** run on every user question (embedding the question, searching for top chunks, assembling the prompt, and generating the grounded answer).
 
-    **Step by step**, a tiny handbook of three sentences and the question *How many days off do new staff get?*:
+    **Step by step (the six stages and why each is needed):**
 
-    | Step | When | What happens here |
+    1. **Chunk the documents (offline, once).** Split long documents into focused pieces of a few hundred tokens so each vector represents one clear topic and only concise passages enter the prompt.
+    2. **Embed the chunks and store them in an index (offline, once).** Run every chunk through a search embedding model to turn it into a vector, and save those vectors alongside their text in a vector (or hybrid) index so they do not have to be recomputed per query.
+    3. **Embed the question (per question).** Turn the user's question into a query vector with the **exact same embedding model** used in step 2, so the query and chunks share one aligned vector space.
+    4. **Find the closest chunks (per question).** Score chunks against the query vector using cosine similarity (often combined with keyword search and an optional reranker) and take the top $k$ chunks (for instance, the $3$ to $10$ closest matches).
+    5. **Put the retrieved chunks into the prompt (per question).** Combine grounding instructions, the numbered top chunks (with source labels), and the user's question into one augmented prompt.
+    6. **Generate the answer (per question).** Run the LLM on that prompt so self-attention conditions every generated token directly on the retrieved evidence.
+
+    **Putting it together** (a tiny 3-sentence handbook and the question *How many days off do new staff get?*):
+
+    | Step | Phase | What happens |
     | --- | --- | --- |
-    | 1. chunk | once | split the handbook into pieces; here one sentence each |
-    | 2. embed chunks | once | chunk 1 *New employees receive 25 vacation days per year.* becomes $(0.9, 0.1, 0.2)$; the others get vectors too; all are stored in an index |
-    | 3. embed question | per question | the question becomes $(0.8, 0.2, 0.3)$, with the *same* embedding model |
-    | 4. search | per question | cosine similarities $0.98$, $0.79$, $0.39$: chunk 1 wins |
-    | 5. build prompt | per question | *Answer from the sources. [1] New employees receive 25 vacation days per year. Question: How many days off do new staff get?* |
-    | 6. generate | per question | *New staff get 25 vacation days per year [1].* |
+    | 1. Chunk | offline | split the handbook into pieces (here one sentence each) |
+    | 2. Embed chunks | offline | chunk 1 (*New employees receive 25 vacation days per year.*) becomes $(0.9, 0.1, 0.2)$; the other chunks get vectors too and all are indexed |
+    | 3. Embed question | per question | the question becomes $(0.8, 0.2, 0.3)$ using the *same* embedding model |
+    | 4. Search | per question | cosine similarities $0.98$, $0.79$, $0.39$ (rounded): chunk 1 wins |
+    | 5. Build prompt | per question | *Answer from the sources. [1] New employees receive 25 vacation days per year. Question: How many days off do new staff get?* |
+    | 6. Generate | per question | *New staff get 25 vacation days per year [1].* |
 
-    The question and chunk 1 share almost no words (*days off* against *vacation days*, *staff* against *employees*); the vectors still match.
+    Notice that the question and chunk 1 share almost no words (*days off* vs. *vacation days*, *staff* vs. *employees*), yet their vectors still match closely.
 
-    **Why it exists:** it gives a model fresh, private or exact knowledge without retraining, and every answer can point to its source. The name and a trained version of the idea come from Lewis et al. (2020).
+    **Why it exists:** RAG supplies fresh, private, or rapidly changing facts without retraining the model's weights, while letting every claim link back to its source (Lewis et al., 2020).
 
-    **Watch out:** each step can fail on its own, and the answer can only be as good as what step 4 found.
+    **Watch out:** every stage is a link in the chain—stale indexing, poor chunking, or missed retrieval in step 4 means step 6 never receives the passage needed to answer correctly.

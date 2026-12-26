@@ -5,24 +5,26 @@ content:
   front: At the very bottom of a smooth valley-shaped curve, what is the slope?
   back: '$0$'
   explanation: |-
-    **In plain words:** just left of the bottom the curve falls (negative slope), just right of it the
-    curve rises (positive slope). Right at the bottom it switches over, and for that one instant it
-    is flat.
+    **In plain words:** if the slope at a point were anything other than zero, you could take a tiny step downhill and reach an even lower value—so you would not be at the bottom yet. Right at the bottom of a smooth valley, the curve levels off for an instant with slope $0$.
 
-    **Say it:** $f(x) = x^2$ is "f of x equals x squared"; its slope $2x$ is "two x".
+    **Why it must be $0$:**
 
-    **Step by step**, with $f(x) = x^2$, whose valley bottom is at $x = 0$. Its slope at $x$ is $2x$:
+    - **Left of the bottom, the curve is falling.** Heading down into the valley means the slope is **negative** (a positive step to the right lowers the curve).
+    - **Right of the bottom, the curve is rising.** Climbing back out of the valley means the slope is **positive**.
+    - **Right at the bottom, a smooth slope must cross zero.** Because the curve has no sharp corner, its slope transitions smoothly from negative to positive and hits **$0$** at the turning point. (Equivalently, a positive slope would let you go lower by stepping left, and a negative slope would let you go lower by stepping right—neither can happen at the minimum.)
 
-    | $x$ | Slope $2x$ | The curve here |
-    | --- | --- | --- |
-    | $-1$ | $-2$ | falling |
-    | $-0.1$ | $-0.2$ | falling gently |
-    | $0$ | $0$ | flat |
-    | $0.1$ | $0.2$ | rising gently |
-    | $1$ | $2$ | rising |
+    **Putting it together** ($f(x) = x^2$, whose valley bottom is at $x = 0$ and whose slope at $x$ is $2x$):
 
-    **Why it exists:** "where is the slope zero?" is a way to find the best point of a function
-    without trying every input. The same holds for the top of a hill.
+    | $x$ | Height $x^2$ | Slope $2x$ | The curve here |
+    | --- | --- | --- | --- |
+    | $-1$ | $1$ | $-2$ | falling steeply |
+    | $-0.1$ | $0.01$ | $-0.2$ | falling gently |
+    | $0$ | $0$ | $0$ | flat (valley bottom) |
+    | $0.1$ | $0.01$ | $+0.2$ | rising gently |
+    | $1$ | $1$ | $+2$ | rising steeply |
 
-    **Where you'll meet it again:** training looks for the bottom of the loss. As it gets close, the
-    slopes shrink towards zero, and so do the steps that follow them.
+    **Why it exists:** turning "find the lowest point" into "find where the slope is zero" lets us solve for the best input directly instead of testing values by trial and error. The exact same reasoning applies to the top of a smooth hill (where the slope crosses from positive to negative through $0$).
+
+    **Where you'll meet it again:** training looks for the bottom of a loss landscape. As a model nears a minimum, its slopes shrink toward zero, and the parameter updates naturally get smaller.
+
+    **Watch out:** smoothness matters. A sharp V-shaped valley like $\lvert x \rvert$ hits its bottom at $x = 0$ without ever leveling off—its slope jumps abruptly from $-1$ to $+1$, so the derivative does not exist there.

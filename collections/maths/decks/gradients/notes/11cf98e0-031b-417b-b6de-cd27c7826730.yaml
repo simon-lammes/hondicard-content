@@ -13,22 +13,20 @@ content:
     - text: Along the path that keeps the same height
       isCorrect: false
   explanation: |-
-    **In plain words:** the gradient is an arrow you can compute at any spot. It points the steepest
-    way **up** from there, and its length says how steep that is.
+    **In plain words:** the gradient $\nabla f$ ("grad $f$", "del $f$", or "nabla $f$", where the upside-down triangle $\nabla$ is called *nabla*) is a local arrow built from the slopes right under your feet. It always points in the steepest **uphill** direction, and its length tells you how steep that climb is.
 
-    **Say it:** $\nabla f$ is "grad f", "del f" or "nabla f". The upside-down triangle $\nabla$ is
-    called *nabla*.
+    **Why it points steepest uphill:**
 
-    **Step by step**, for $f(x, y) = x^2 + y^2$, a bowl with its lowest point at $(0, 0)$:
+    - **Each partial derivative measures the uphill slope along one axis.** At your position $(x, y)$, $\frac{\partial f}{\partial x}$ is how fast height $f$ rises if you step east (along $+x$), and $\frac{\partial f}{\partial y}$ is how fast it rises if you step north (along $+y$). A positive partial means that axis goes uphill; a negative partial means the opposite way goes uphill.
+    - **Combining them aims along the steepest climb.** Packing both slopes into the vector $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$ weights each axis by how much elevation gain it gives per step. Walking in the direction of $\nabla f$ aligns your step with the surface's tilt, giving the largest possible climb per unit distance.
+    - **It only sees the ground under your feet.** Derivatives measure the tangent tilt right at $(x, y)$—they have no map of distant peaks or valleys.
 
-    1. Its gradient is $\nabla f = (2x, 2y)$.
-    2. At $(1, 0)$: $\nabla f = (2, 0)$, pointing further away from the bottom: uphill.
-    3. Minus the gradient, $(-2, 0)$, points back towards the bottom.
+    **Putting it together** (a bowl $f(x, y) = x^2 + y^2$, whose lowest point is at $(0, 0)$): differentiating with the other coordinate fixed gives $\frac{\partial f}{\partial x} = 2x$ and $\frac{\partial f}{\partial y} = 2y$, so $\nabla f = (2x, 2y)$. Standing at $(1, 0)$ gives $\nabla f(1, 0) = (2, 0)$—pointing outward along $+x$, straight **up** the wall of the bowl. Flipping its sign gives $-\nabla f(1, 0) = (-2, 0)$, pointing back down toward the bottom at $(0, 0)$.
 
-    **Where you'll meet it again:** gradient descent takes small steps along $-\nabla L$, downhill on
-    the loss.
+    **Why the others are tempting:**
 
-    **Watch out:** "falls most steeply" is where training goes, but that is
-    *minus* the gradient. "At the summit" is wrong because the gradient only knows the ground under
-    your feet: on a winding ridge, steepest-up need not aim at the top. "Same height" is the direction
-    where the slope is zero, at right angles to the gradient.
+    - **In the direction where the ground falls most steeply:** training does move downhill, which makes "gradient = downhill" a common mix-up—but the steepest *downhill* direction is *minus* the gradient ($-\nabla f$), not $\nabla f$ itself.
+    - **Straight at the summit, wherever it is:** on a perfectly round cone it happens to point at the peak, but on a curved ridge or stretched hill the steepest ground right under your feet can point sideways relative to the distant summit.
+    - **Along the path that keeps the same height:** walking along a level contour produces zero change in height; that direction is actually *perpendicular* (at right angles) to $\nabla f$.
+
+    **Where you'll meet it again:** gradient descent lowers a loss $L$ by taking small steps along $-\nabla L$, going downhill on the loss landscape.

@@ -13,24 +13,24 @@ content:
     - text: $AC$
       isCorrect: false
   explanation: |-
-    **In plain words:** line up the shapes left to right. Every neighbouring pair of inner sizes must
-    match; the outer sizes give the result.
+    **In plain words:** write the matrix shapes side by side from left to right. A product is defined if and only if every neighbouring pair of **inner** sizes matches, because each entry dots a row of the left matrix with a column of the right matrix.
 
-    **Step by step:**
+    **Starting point:**
 
-    | Product | Inner sizes | Result |
-    | --- | --- | --- |
-    | $AB$ | $(2 \times 3)(3 \times 4)$: $3 = 3$ | $2 \times 4$ |
-    | $ABC$ | $(2 \times 4)(4 \times 2)$: $4 = 4$ | $2 \times 2$ |
-    | $BA$ | $(3 \times 4)(2 \times 3)$: $4 \neq 2$ | not defined |
-    | $AC$ | $(2 \times 3)(4 \times 2)$: $3 \neq 4$ | not defined |
+    - **Shape rule:** $(m \times n)(n \times p) = (m \times p)$. The two inner numbers (both $n$) must agree so each dot product pairs equal-length lists; the two outer numbers ($m$ and $p$) give the shape of the result.
 
-    For $ABC$, first $AB$ gives $2 \times 4$, then that times $C$.
+    **Step by step:** given $A$ ($2 \times 3$), $B$ ($3 \times 4$), and $C$ ($4 \times 2$):
 
-    **Why the others are tempting:** $BA$ uses the same two matrices as $AB$, and with numbers
-    the order would not matter. With matrices it can decide whether a product exists at all. $AC$
-    looks plausible because $A$ starts with 2 and $C$ ends with 2, but it is the *inner* pair that
-    has to agree.
+    1. **Check $AB$.** Line up $(2 \times 3)$ and $(3 \times 4)$: the inner sizes are both $3$, so $AB$ is **defined**:\
+       $(2 \times 3)(3 \times 4) = (2 \times 4)$
+    2. **Check $ABC$.** Chain $AB$ (now $2 \times 4$) with $C$ ($4 \times 2$): the inner sizes are both $4$, so $ABC$ is **defined** (grouping the other way gives the same result, since $BC$ is $(3 \times 4)(4 \times 2) = 3 \times 2$ and $A(BC)$ is $(2 \times 3)(3 \times 2) = 2 \times 2$):\
+       $(2 \times 4)(4 \times 2) = (2 \times 2)$
+    3. **Check $BA$.** Line up $(3 \times 4)$ and $(2 \times 3)$: the inner sizes are $4$ and $2$, which disagree, so $BA$ is **not defined**:\
+       $(3 \times 4)(2 \times 3) \text{ fails because } 4 \neq 2$
+    4. **Check $AC$.** Line up $(2 \times 3)$ and $(4 \times 2)$: the inner sizes are $3$ and $4$, which disagree, so $AC$ is **not defined**:\
+       $(2 \times 3)(4 \times 2) \text{ fails because } 3 \neq 4$
 
-    > 🔙 **Refresher:** $(m \times n)(n \times p) = (m \times p)$; the shared $n$ is the length of
-    > each dot product.
+    **Why the others are tempting:**
+
+    - **$BA$:** uses the exact same two matrices as $AB$, and with ordinary numbers swapping the order never breaks multiplication. With matrices, reversing the order changes which sizes meet in the middle—so $AB$ can exist while $BA$ is undefined.
+    - **$AC$:** the two *outer* sizes match ($A$ starts with $2$ and $C$ ends with $2$), which can look valid at a quick glance. Compatibility depends strictly on the *inner* pair ($3$ vs $4$); outer sizes only give the result's shape after the inner pair matches. (Reversing the order to $CA$ *would* be defined: $(4 \times 2)(2 \times 3) = 4 \times 3$.)

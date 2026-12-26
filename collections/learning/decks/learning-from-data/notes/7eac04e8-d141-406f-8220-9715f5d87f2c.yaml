@@ -6,26 +6,22 @@ content:
     predictions for one input. What do *bias* and *variance* measure?
   back: 'Bias: how far the average prediction is from the truth. Variance: how much the predictions scatter'
   explanation: |-
-    **In plain words:** think of darts. Bias is how far the centre of your throws is from the
-    bullseye; variance is how widely the throws scatter around their own centre.
+    **In plain words:** picture throwing darts at a bullseye (the true answer), where each dart is the prediction you get after training the same model family on a different random training set. **Bias** is how far the *centre* of your throws misses the bullseye; **variance** is how widely the throws *scatter* around their own centre.
 
-    **Step by step**, the true value is $10$, and each model is trained on four different training
-    sets:
+    **How the two kinds of error work:**
 
-    | Model | Its four predictions | Average | Bias | Scatter |
+    - **Bias (systematic miss):** average the model's predictions across many random training sets and see how far that average sits from the truth. High bias means the model's shape is systematically wrong in the same direction no matter which training set you hand it—the signature of *underfitting*.
+    - **Variance (sensitivity to the sample):** recall from probability that variance is the average squared distance of outcomes from their own mean. High variance means swapping in a different random training set swings the fitted model (and its prediction) wildly, because it is chasing sample noise—the signature of *overfitting*.
+
+    **Putting it together** (true value is $10$; each model type is trained separately on four different random training sets, then asked to predict at the same input):
+
+    | Model | Four predictions | Average | Bias (miss of average) | Variance (avg squared spread) |
     | --- | --- | --- | --- | --- |
-    | rigid (a straight line) | $7$, $7.5$, $6.5$, $7$ | $7$ | $3$ | small |
-    | flexible (a wiggly curve) | $14$, $6$, $12$, $8$ | $10$ | $0$ | large |
+    | rigid (straight line) | $7$, $7.5$, $6.5$, $7$ | $7$ | $3$ (high) | $0.125$ (low) |
+    | flexible (wiggly curve) | $14$, $6$, $12$, $8$ | $10$ | $0$ (low) | $10$ (high) |
 
-    The rigid model is wrong in the same way every time: high bias, low variance. That is
-    underfitting. The flexible one is right on average but at the mercy of whichever data it got:
-    low bias, high variance. That is overfitting.
+    For the rigid model, squared deviations from its mean $7$ are $0$, $0.25$, $0.25$, and $0$ (average $0.125$): tightly clustered, yet consistently off target by $3$. For the flexible model, squared deviations from its mean $10$ are $16$, $16$, $4$, and $4$ (average $10$): right on average, yet any single run can miss badly.
 
-    **Where the analogy breaks:** in practice you get one training set, so you see a single dart,
-    never the scatter. Bias and variance are a way of thinking about errors, rarely numbers you
-    measure.
+    **Where the analogy breaks:** in practice you only get *one* training set, so you see a single dart—never the scatter across many runs. Bias and variance are a way of thinking about errors rather than numbers you routinely compute.
 
-    **Watch out:** this *bias* has nothing to do with the bias $b$ in $w x + b$.
-
-    > 🔙 **Refresher:** variance is the average squared distance from the mean: here, how far the
-    > four predictions spread around their average.
+    **Watch out:** this *bias* (systematic error) has nothing to do with the added constant $b$ (also called *bias*) in $\hat{y} = wx + b$.

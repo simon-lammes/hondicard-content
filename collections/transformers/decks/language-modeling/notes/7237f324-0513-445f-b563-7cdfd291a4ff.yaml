@@ -6,18 +6,23 @@ content:
     A language model only ever predicts the *next* token. How does it write a whole paragraph?
   back: 'It loops: pick a next token, append it to the text, predict again'
   explanation: |-
-    **In plain words:** the model's output is a probability for every possible next token. Pick one, add it to the end of the text, and feed the longer text back in. Each new token becomes part of the context for the next prediction.
+    **In plain words:** writing a whole paragraph is just next-token prediction run in a feedback loop. At each step the model scores every possible next token, one token is chosen and tacked onto the end of the text, and the slightly longer text is fed straight back in for the next step.
 
-    **Step by step**, with made-up probabilities, starting from *The cat*:
+    **Step by step:**
 
-    | Step | Text so far | Most likely next tokens | Picked |
+    1. **Score every token given the text so far.** Starting from the prompt, the model outputs a probability distribution over all tokens in its vocabulary for what comes next.
+    2. **Select one next token.** Pick a token from that distribution—either taking the single most likely option (argmax) or drawing randomly according to the probabilities (sampling).
+    3. **Append it to the context and repeat.** Adding the chosen token creates a longer prefix, which becomes the input for the next prediction so every choice shapes everything written after it.
+    4. **Stop when finished.** The loop ends as soon as the model emits a special end-of-text token, or when it hits a maximum length limit.
+
+    **Putting it together** (with made-up probabilities starting from *The cat*):
+
+    | Step | Text so far | Top next-token probabilities | Picked |
     | --- | --- | --- | --- |
-    | 1 | The cat | *sat* 0.3, *is* 0.2, … | *sat* |
-    | 2 | The cat sat | *on* 0.6, *down* 0.2, … | *on* |
-    | 3 | The cat sat on | *the* 0.7, *a* 0.2, … | *the* |
+    | 1 | The cat | *sat* $0.3$, *is* $0.2$, … | *sat* |
+    | 2 | The cat sat | *on* $0.6$, *down* $0.2$, … | *on* |
+    | 3 | The cat sat on | *the* $0.7$, *a* $0.2$, … | *the* |
 
-    The loop stops when the model produces a special end-of-text token, or at a length limit.
+    **Why it matters:** feeding each generated token back in as input is why these models are called *autoregressive* (predicting a sequence from its own earlier outputs). Because token $t + 1$ cannot be predicted until token $t$ has been chosen, generation is strictly sequential—one model run per new token.
 
-    **Why it matters:** this is why such models are called *autoregressive*: each output is fed back in as input. It is also why generating is slow: one full run of the model for every new token.
-
-    **Where you'll meet it again:** *how* to pick, always the most likely token or a random draw shaped by a temperature, is the topic of the deck *Inference and sampling*.
+    **Where you'll meet it again:** how to choose the next token from the distribution—greedy argmax versus random sampling shaped by temperature, top-$k$, or top-$p$—is the focus of the *Inference and sampling* deck.

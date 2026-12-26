@@ -5,13 +5,15 @@ content:
   front: Seen as a function of the model's parameters, how many inputs does the training loss of a 7-billion-parameter LLM have?
   back: 'About 7 billion'
   explanation: |-
-    **In plain words:** a function can take many numbers in and give one number out. A model's loss
-    is such a function: for a fixed batch of training text, plug in every parameter (every weight),
-    and out comes one number saying how wrong the model is.
+    **In plain words:** a function does not have to take just one input—it can take a huge list of numbers and return a single output. Holding the training text fixed, a model's training loss takes every single parameter of the model as an input and outputs one number measuring how wrong the model is.
 
-    **Say it:** $f(x, y)$ is "f of x and y" (or "f of x comma y"). $L(\theta)$ is "L of theta".
+    **How to picture it:**
 
-    **Step by step**, a two-input function first: the area of a rectangle, $f(x, y) = x \cdot y$.
+    - **One input vs. many inputs.** In school maths, $f(x)$ takes one number in and gives one number out. A many-input function like rectangle area $f(x, y) = x \cdot y$ ("f of $x$ and $y$") takes two numbers in and gives one number out: change either width $x$ or height $y$, and the output changes.
+    - **Parameters act as the inputs during training.** A 7-billion-parameter LLM is defined by roughly $7$ billion tunable numbers (its weights and biases), often collected into one long list written $\theta$ (Greek *theta*).
+    - **One loss score for all $7$ billion knobs.** Fix a batch of training text, plug all $7$ billion numbers in $\theta$ into the loss function $L(\theta)$ ("$L$ of theta"), and out comes a single scalar score $L$. Changing any one of those $7$ billion numbers can move $L$—so $L(\theta)$ is a function of about $7$ billion inputs.
+
+    **Putting it together** (scaling down from $7$ billion inputs to $2$, using rectangle area $f(x, y) = x \cdot y$):
 
     | Width $x$ | Height $y$ | Area $f(x, y)$ |
     | --- | --- | --- |
@@ -19,14 +21,6 @@ content:
     | $3$ | $5$ | $15$ |
     | $2$ | $6$ | $12$ |
 
-    Change either input and the output changes. A loss works the same, with billions of inputs
-    instead of two.
+    A training loss works the exact same way, just with billions of tunable knobs instead of two.
 
-    **Reading the formula:**
-
-    - $\theta$ (Greek *theta*): all the parameters, collected in one long list.
-    - $L$: the loss, a single number.
-
-    **Why it exists:** training asks "how should each of these 7 billion numbers change?". With one
-    input, a derivative answers that. With many, you need one derivative per input: the topic of
-    this deck.
+    **Why it matters:** training asks how to nudge every one of those $7$ billion numbers to make $L$ smaller. With one input, a single derivative answers that; with billions of inputs, you need one derivative per input—which is what partial derivatives and the gradient provide.

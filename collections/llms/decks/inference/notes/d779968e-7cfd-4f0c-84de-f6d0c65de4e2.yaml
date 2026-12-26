@@ -13,19 +13,33 @@ content:
     - text: They are the small model's text, merely checked for errors
       isCorrect: false
   explanation: |-
-    **In plain words:** the large model has the last word on every token. Under greedy decoding, a drafted token survives only if it *is* the large model's choice. Under sampling, each is accepted at random, with chances chosen so that accepted tokens and replacements together follow exactly the large model's probabilities.
+    **In plain words:** speculative decoding does not approximate the large model—its acceptance-and-resampling rule is designed so that every position follows the *exact* same probability distribution as sampling from the large model alone. The small model only speeds up how fast we draw from that distribution.
 
-    **Step by step**, why it still saves time:
+    **Starting point:**
 
-    1. The draft model proposes 4 tokens in 4 cheap passes.
-    2. The large model scores all 4 positions in **one** pass, about the cost of one ordinary decode step.
-    3. If 3 are accepted and the fourth is rejected, a replacement is drawn from the large model's adjusted probabilities: 4 tokens for one large pass.
-    4. If the first is rejected, the step still yields one large-model token, as without a draft.
+    - **Target vs draft probabilities:** at any position, let $p(x)$ be the large (target) model's probability for token $x$, and let $q(x)$ be the small (draft) model's probability. Because decode is memory-bandwidth-bound, the large model scores several drafted positions in one parallel pass for roughly the cost of one ordinary decode step, giving it $p(x)$ at every drafted position at once.
+    - **Greedy special case:** under greedy decoding, a drafted token survives only if it equals the large model's $\arg\max$, and is replaced by the large model's $\arg\max$ otherwise—obviously identical to the large model alone.
+
+    **Step by step** (why the sampling acceptance rule reproduces $p(x)$ *exactly*):
+
+    1. **Propose a token $x$ from the draft model.** The small model draws candidate token $x$ with probability $q(x)$.
+    2. **Accept immediately whenever the draft did not overestimate $x$ ($q(x) \le p(x)$).** Accepting with probability $1$ means $x$ is proposed and accepted with probability $q(x)$, leaving an unfilled shortfall of $p(x) - q(x) \ge 0$ to be made up when some *other* token is rejected.
+    3. **Trim back tokens the draft overestimated ($q(x) > p(x)$).** Accept $x$ only with probability $\dfrac{p(x)}{q(x)} < 1$. Multiplying proposal probability by acceptance probability cancels $q(x)$ cleanly:\
+       $P(\text{propose and accept } x) = q(x) \cdot \dfrac{p(x)}{q(x)} = p(x)$
+    4. **On any rejection, resample from the normalised shortfalls.** Rejection happens only on overestimated tokens, with total probability $R = \sum_y \max(0, q(y) - p(y)) = \sum_y \max(0, p(y) - q(y))$ (the two sums are equal because both $p$ and $q$ sum to $1$). When a rejection occurs (probability $R$), drawing a replacement token with probability $\dfrac{\max(0, p(x) - q(x))}{R}$ gives each overestimated token $0$ extra chance, while for every underestimated token the $R$ factors cancel cleanly and add its exact shortfall $p(x) - q(x)$:\
+       $P(\text{output } x) = q(x) + R \cdot \dfrac{p(x) - q(x)}{R} = p(x)$
+
+    **Putting it together** (two-token check: large model $p = (0.8, 0.2)$ and draft model $q = (0.5, 0.5)$ for tokens *A* and *B*):
+
+    - Draft proposes *A* ($0.5$): since $q(A) = 0.5 \le 0.8 = p(A)$, always accept, giving *A* via acceptance with probability $0.5$.
+    - Draft proposes *B* ($0.5$): since $q(B) = 0.5 > 0.2 = p(B)$, accept with probability $0.2 / 0.5 = 0.4$, giving *B* via acceptance with probability $0.5 \cdot 0.4 = 0.2$ and a rejection probability of $R = 0.5 \cdot 0.6 = 0.3$.
+    - On rejection ($R = 0.3$), the normalised shortfall $\max(0, p - q) / R = (0.3, 0) / 0.3 = (1, 0)$ always picks *A*, adding $0.3 \cdot 1 = 0.3$ to *A*.
+    - Total output probabilities: $P(\text{output } A) = 0.5 + 0.3 = 0.8 = p(A)$ and $P(\text{output } B) = 0.2 = p(B)$—identical to the large model alone.
 
     **Why the others are tempting:**
 
-    - A blend is what averaging two models would give; here the small model only proposes.
-    - Many speed-ups do cost quality, so expecting a price is a fair instinct, but this method is exact.
-    - The draft is only a guess; every surviving token is one the large model would produce with the same probability.
+    - **They are a blend of the small and the large model's distributions:** sounds natural when two models work together, as in ensembling. Here, the acceptance-and-resampling math cancels $q(x)$ out completely so the draft never shifts the output probabilities—it only affects how often drafts get accepted.
+    - **They are slightly worse, the price paid for the speed-up:** many inference optimisations (like aggressive quantization or pruning) trade quality for speed, so expecting a slight quality cost is a fair instinct—but speculative decoding is mathematically exact.
+    - **They are the small model's text, merely checked for errors:** suggests the small model sets the style and the large model only catches obvious blunders. In reality, every accepted or resampled token occurs with the exact probability the large model would assign on its own.
 
-    > 🔙 **Refresher:** decode is limited by reading the weights, so checking a few positions at once costs the large model little more than producing one.
+    **Why it matters:** exact distribution preservation makes speculative decoding a lossless speed-up—serving systems can change draft models or switch it on and off without degrading output quality or altering benchmark scores (up to normal floating-point differences).

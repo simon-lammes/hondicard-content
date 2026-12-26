@@ -3,27 +3,31 @@ type: cloze
 content:
   text: 'Entry $i$ of a matrix–vector product is $(A\mathbf{x})_i =$ {{c1::$\sum_{j=1}^{n} A_{ij}\, x_j$}}: the dot product of {{c2::row $i$ of $A$}} with $\mathbf{x}$.'
   explanation: |-
-    **In plain words:** to get output number $i$, walk along row $i$ of the matrix and down the
-    vector at the same time, multiplying pairs and adding.
+    **In plain words:** a matrix–vector product $A\mathbf{x}$ computes one dot product for every row of $A$. To get entry $i$, walk across the $i$-th row of $A$ and down $\mathbf{x}$ together, multiplying matching pairs and adding them up—which sigma notation packs into $\sum_{j=1}^{n} A_{ij}\, x_j$ ("the sum over $j$ from $1$ to $n$ of $A$ sub $i, j$ times $x$ sub $j$").
 
-    **Say it:** "A x, entry i, equals the sum over j from one to n of A i j times x j".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **$A_{ij}$** ("$A$ sub $i$, $j$") is the entry of matrix $A$ in row $i$, column $j$. Here $A$ has $n$ columns.
+    - **$x_j$** is entry $j$ of the column vector $\mathbf{x}$, which must also have $n$ entries so every entry in a row has a partner.
+    - **$\sum_{j=1}^{n}$** ("the sum over $j$ from $1$ to $n$") means plug in $j = 1, 2, \ldots, n$ one by one and add all $n$ terms together.
 
-    - $A_{ij}$: the entry of $A$ in row $i$, column $j$.
-    - $x_j$: entry $j$ of the vector $\mathbf{x}$.
-    - $j$: runs along the row, from column 1 to column $n$.
-    - $n$: the number of columns of $A$, which must equal the number of entries of $\mathbf{x}$.
+    **Step by step:**
 
-    **Step by step**, entry 2 of $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 \\ 6 \end{pmatrix}$:
+    1. **Select row $i$ of $A$ (explaining the second gap).** Each row of $A$ produces one output number in $A\mathbf{x}$. To compute entry $i$, stay on row $i$ and list its $n$ entries across the columns:\
+       $(A_{i1},\; A_{i2},\; \ldots,\; A_{in})$
+    2. **Take the dot product of row $i$ with $\mathbf{x}$.** A dot product multiplies matching entries of two equal-length lists and adds the results, pairing $A_{i1}$ with $x_1$, $A_{i2}$ with $x_2$, up to $A_{in}$ with $x_n$:\
+       $(A\mathbf{x})_i = A_{i1} x_1 + A_{i2} x_2 + \cdots + A_{in} x_n$
+    3. **Compress the sum using $\sum$ (explaining the first gap).** Every term has the exact same form $A_{ij} x_j$ as the running index $j$ steps from $1$ to $n$ while the row index $i$ stays fixed:\
+       $(A\mathbf{x})_i = \sum_{j=1}^{n} A_{ij}\, x_j$
 
-    | $j$ | $A_{2j}$ | $x_j$ | Product |
+    **Putting it together:** for entry $i = 2$ of $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 \\ 6 \end{pmatrix}$, we have $n = 2$ and row $2$ is $(3, 4)$:
+
+    | $j$ | $A_{2j}$ | $x_j$ | Product $A_{2j} x_j$ |
     | --- | --- | --- | --- |
-    | 1 | $3$ | $5$ | $15$ |
-    | 2 | $4$ | $6$ | $24$ |
-    | | | **sum** | **39** |
+    | $1$ | $3$ | $5$ | $15$ |
+    | $2$ | $4$ | $6$ | $24$ |
+    | | | **Sum** | **$39$** |
 
-    **Why it exists:** it packs many dot products, one per row, into one operation. A matrix with
-    1,000 rows scores a vector against 1,000 other vectors at once.
+    **Watch out:** keep track of which index is fixed and which one moves—$i$ is fixed by the output entry you want, whereas $j$ is the running index that gets summed away (which is why $j$ never appears on the left-hand side $(A\mathbf{x})_i$).
 
-    > 🔙 **Refresher:** $\sum_{j=1}^{n}$ means "add up what follows, for $j = 1, 2, \ldots, n$".
+    **Why it exists:** writing the product with indices lets one formula describe a matrix of any size. A matrix with $1{,}000$ rows scores $\mathbf{x}$ against $1{,}000$ vectors at once using this exact rule for $i = 1, \ldots, 1{,}000$.

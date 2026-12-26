@@ -3,23 +3,25 @@ type: cloze
 content:
   text: 'The Chinchilla paper fitted the loss of a model with $N$ parameters trained on $D$ tokens as {{c1::$L(N, D) = E + \dfrac{A}{N^{\alpha} } + \dfrac{B}{D^{\beta} }$}}.'
   explanation: |-
-    **In plain words:** three parts add up. A floor $E$ that no model can get below. A part that shrinks as the model grows. A part that shrinks as the data grows. Each shrinking part is a power law.
-
-    **Say it:** "L of N and D equals E, plus A over N to the alpha, plus B over D to the beta". $\beta$ is "beta".
+    **In plain words:** the Chinchilla loss law splits total loss into three additive parts: an unavoidable floor $E$ built into the text, a power-law penalty for having finite parameters, and a power-law penalty for seeing finite tokens. Because the two penalties *add* rather than multiply, growing only one resource leaves the other penalty behind as a bottleneck.
 
     **Reading the formula:**
 
-    - $E$: the *irreducible* loss, left over even with infinite parameters and data.
-    - $\frac{A}{N^{\alpha}}$: the penalty for a finite model; $A$ and $\alpha$ are fitted constants.
-    - $\frac{B}{D^{\beta}}$: the penalty for finite data; $B$ and $\beta$ are fitted constants.
-    - $N$: parameters; $D$: training tokens.
+    - **$L(N, D)$:** predicted held-out cross-entropy loss (in *nats* per token, where a nat is surprise measured using the natural logarithm $\log$) for $N$ parameters trained on $D$ tokens.
+    - **$E$:** the *irreducible loss*—the floor remaining even with infinite parameters and infinite data, coming from the inherent unpredictability (entropy) of real text.
+    - **$\dfrac{A}{N^{\alpha}}$:** the finite-model penalty, with positive fitted constants $A$ and $\alpha$ ("alpha"). As $N$ grows, $N^{\alpha}$ grows and this penalty shrinks toward $0$.
+    - **$\dfrac{B}{D^{\beta}}$:** the finite-data penalty, with positive fitted constants $B$ and $\beta$ ("beta"). As $D$ grows, $D^{\beta}$ grows and this penalty shrinks toward $0$.
 
-    **Step by step**, made-up values $E = 1.7$, model term $0.4$, data term $0.3$:
+    **Why the additive structure matters:**
 
-    1. $L = 1.7 + 0.4 + 0.3 = 2.4$ nats per token.
-    2. Making only the model bigger can at best remove the $0.4$: the loss stays above $2.0$.
-    3. Only growing both brings $L$ towards $1.7$.
+    - **Growing only parameters hits a data wall.** Sending $N \to \infty$ drives $\dfrac{A}{N^{\alpha}} \to 0$, but leaves $\dfrac{B}{D^{\beta}}$ untouched, capping the loss at $E + \dfrac{B}{D^{\beta}}$.
+    - **Growing only tokens hits a capacity wall.** Sending $D \to \infty$ drives $\dfrac{B}{D^{\beta}} \to 0$, but leaves $\dfrac{A}{N^{\alpha}}$ untouched, capping the loss at $E + \dfrac{A}{N^{\alpha}}$.
+    - **Only growing both approaches the floor $E$.** Pushing total loss down toward $E$ requires shrinking both penalties at the same time.
 
-    **Why it matters:** this form explains why both size and data are needed, and it is the starting point for choosing the best split of a budget.
+    **Putting it together** (made-up values $E = 1.7$, model penalty $\dfrac{A}{N^{\alpha}} = 0.4$, data penalty $\dfrac{B}{D^{\beta}} = 0.3$):
 
-    > 🔙 **Refresher:** a nat is the unit of surprise measured with the natural log.
+    1. **Add all three parts.** The model's loss is $L = 1.7 + 0.4 + 0.3 = 2.4$ nats per token.
+    2. **Scale only the model.** Even an infinitely large model can at best eliminate the $0.4$, leaving $L = 1.7 + 0 + 0.3 = 2.0$ nats per token.
+    3. **Scale both model and data.** Shrinking both $0.4$ and $0.3$ together is the only way to move $L$ down toward the floor $1.7$.
+
+    **Why it matters:** Hoffmann et al. (2022) minimised this equation subject to the compute constraint $C \approx 6ND$ to derive how to split a fixed budget optimally between parameters $N$ and tokens $D$.

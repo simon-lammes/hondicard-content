@@ -15,27 +15,26 @@ content:
     - text: The same text needs more tokens, because each token is now shorter
       isCorrect: false
   explanation: |-
-    **In plain words:** the embedding table has one row per token, so its size grows in step with
-    $|V|$. The sequences shrink much less: the extra 32,000 tokens come from later merges, which
-    capture rarer and rarer pieces.
+    **In plain words:** the embedding table stores one row of learned numbers per token, so doubling the vocabulary size $\lvert V \rvert$ ("the size of $V$") exactly doubles that table. Token counts shrink far less than half: BPE already merged the most frequent pieces in the first $32{,}000$ entries, so the next $32{,}000$ entries cover much rarer pieces and save fewer tokens.
 
-    **Say it:** $|V|$ is "the size of V", the vocabulary size. $d_{\text{model}}$ is "d model", the
-    length of each token's vector.
+    **Starting point:**
+
+    - The **embedding table** holds one row of $d_{\text{model}}$ ("d model") learned numbers for every token in the vocabulary, giving $\lvert V \rvert \cdot d_{\text{model}}$ numbers in total.
+    - **BPE merges pairs in decreasing order of frequency:** early merges fuse high-frequency pairs that occur everywhere in text, while later merges fuse progressively rarer combinations.
 
     **Step by step:**
 
-    | Vocabulary size | Table size, vocabulary size times $4{,}096$ |
-    | --- | --- |
-    | $32{,}000$ | $131{,}072{,}000$ |
-    | $64{,}000$ | $262{,}144{,}000$ |
-
-    1. The table exactly doubles.
-    2. Every text gets at most as many tokens as before, since BPE still has all its old merges.
-    3. But the new merges glue pieces that are less frequent, so the saving is modest.
+    1. **Compute the original embedding table size.** With $\lvert V \rvert = 32{,}000$ rows and $d_{\text{model}} = 4{,}096$ numbers per row:\
+       $32{,}000 \cdot 4{,}096 = 131{,}072{,}000$
+    2. **Compute the new embedding table size.** Raising $\lvert V \rvert$ to $64{,}000$ while keeping $d_{\text{model}} = 4{,}096$ gives:\
+       $64{,}000 \cdot 4{,}096 = 262{,}144{,}000$
+    3. **Compare the two table sizes.** Doubling $\lvert V \rvert$ exactly doubles the table—from about $131$ million numbers to about $262$ million numbers.
+    4. **Predict how token counts change.** Because the larger BPE vocabulary keeps all the earlier merges and adds $32{,}000$ more, the same text needs *at most* as many tokens as before (and usually somewhat fewer). Because those extra merges match much rarer pieces than the first $32{,}000$, the reduction is modest rather than a halving.
 
     **Why the others are tempting:**
 
-    - "Half as many tokens" assumes every merge saves as much as the first ones; frequency drops
-      with every merge.
-    - The table holds one row per vocabulary entry, so it cannot keep its size.
-    - More merges glue pieces together; they make tokens longer on average, not shorter.
+    - **Its embedding table doubles, and the same text needs half as many tokens:** doubling the vocabulary would only halve token counts if the second $32{,}000$ merges fired as often as the first $32{,}000$. Because pair frequency falls steeply as BPE runs, later merges cover rare pieces and bring diminishing savings.
+    - **The embedding table keeps its size; only the tokenizer changes:** every entry in the vocabulary requires its own row of $d_{\text{model}}$ learned numbers. Moving from $\lvert V \rvert = 32{,}000$ to $64{,}000$ forces the table to grow from $32{,}000$ rows to $64{,}000$ rows.
+    - **The same text needs more tokens, because each token is now shorter:** extra BPE merges *glue* smaller pieces together, making tokens *longer* on average—so texts take fewer tokens, not more.
+
+    **Where you'll meet it again:** in the *Embeddings* deck, you will work directly with this $\lvert V \rvert \times d_{\text{model}}$ table, and in *GPT end to end* you will see what share of a model's total parameters it takes up.

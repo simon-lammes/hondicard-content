@@ -4,24 +4,24 @@ content:
   text: |-
     At a node $y = f(x)$, backprop turns the upstream gradient into the gradient for the node's input: $\dfrac{\partial L}{\partial x} =$ {{c1::$\dfrac{\partial L}{\partial y} \cdot \dfrac{\partial y}{\partial x}$}}.
   explanation: |-
-    **In plain words:** "how the loss reacts to my input" equals "how the loss reacts to my output" times "how my output reacts to my input". It is the chain rule, applied at one node.
+    **In plain words:** "how fast the loss reacts to my input" equals "how fast the loss reacts to my output" times "how fast my output reacts to my input". This single product is the chain rule applied locally to one node of a computation graph.
 
-    **Say it:** "del L by del x equals del L by del y, times del y by del x".
+    **Reading the formula** (read $\frac{\partial L}{\partial x}$ as "del $L$ by del $x$"):
 
-    **Reading the formula:**
+    - $L$: the scalar loss at the end of the graph.
+    - $y = f(x)$: the operation this node computes from its input $x$.
+    - $\frac{\partial L}{\partial y}$: the *upstream gradient* arriving from nodes closer to the loss, summarising how the entire rest of the network reacts to $y$.
+    - $\frac{\partial y}{\partial x}$: the node's *local derivative*, computed solely from $f$ and the forward value of $x$.
+    - $\frac{\partial L}{\partial x}$: the gradient for $x$, which becomes the upstream gradient handed to whatever node produced $x$.
 
-    - $L$: the loss, a single number at the end of the graph.
-    - $y = f(x)$: what this node computes from its input $x$.
-    - $\frac{\partial L}{\partial y}$: the *upstream* gradient, handed down from the nodes after this one.
-    - $\frac{\partial y}{\partial x}$: the node's *local* derivative, known from its own formula and the forward values.
-    - $\frac{\partial L}{\partial x}$: the result, which becomes the upstream gradient for the node that produced $x$.
+    **Why it holds:** nudging $x$ by a tiny amount $\Delta x$ shifts this node's output by $\Delta y \approx \frac{\partial y}{\partial x}\,\Delta x$. That change in $y$ then shifts the final loss by $\Delta L \approx \frac{\partial L}{\partial y}\,\Delta y \approx \frac{\partial L}{\partial y}\cdot\frac{\partial y}{\partial x}\,\Delta x$. Dividing both sides by $\Delta x$ gives the chain rule $\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y}\cdot\frac{\partial y}{\partial x}$—the exact same composition rule $\frac{d}{dx}g(f(x)) = g'(f(x))f'(x)$ from Derivatives, written with node names.
 
-    **Step by step**, a node $y = x^2$ that saw $x = 3$, with upstream gradient $\frac{\partial L}{\partial y} = -0.5$:
+    **Putting it together** (a squaring node $y = x^2$ that saw $x = 3$ during the forward pass and receives upstream gradient $\frac{\partial L}{\partial y} = -0.5$):
 
-    1. Local derivative: $\frac{\partial y}{\partial x} = 2x = 6$.
-    2. Multiply: $\frac{\partial L}{\partial x} = -0.5 \cdot 6 = -3$.
-    3. Pass $-3$ on to whatever computed $x$.
+    1. **Evaluate the local derivative at $x = 3$.** By the power rule, $\frac{\partial y}{\partial x} = 2x$:\
+       $\dfrac{\partial y}{\partial x} = 2 \cdot 3 = 6$
+    2. **Multiply upstream by local.** Combine the two rates:\
+       $\dfrac{\partial L}{\partial x} = (-0.5) \cdot 6 = -3$
+    3. **Pass $-3$ backwards.** Whatever node computed $x$ now receives $-3$ as its own upstream gradient.
 
-    **Why it exists:** each node only multiplies two numbers it already has, so the gradient for every value in the graph comes out of one sweep from the loss backwards.
-
-    > 🔙 **Refresher:** the chain rule for a composition: $\frac{d}{dx} f(g(x)) = f'(g(x)) \cdot g'(x)$.
+    **Why it exists:** because every node only multiplies two quantities it already has locally, one reverse walk from the loss computes gradients for every intermediate value and every parameter in the graph.

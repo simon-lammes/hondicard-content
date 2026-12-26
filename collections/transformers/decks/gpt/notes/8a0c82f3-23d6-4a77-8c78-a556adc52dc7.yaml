@@ -13,21 +13,20 @@ content:
     What shapes do `tok`, `pos` and `x` have?
   back: '`(2, 4, 768)`, `(4, 768)` and `(2, 4, 768)`'
   explanation: |-
-    **In plain words:** the token lookup gives one vector for every token of every text. The position lookup gives one vector per position, shared by all texts in the batch. PyTorch *broadcasts* the addition: it adds the same `(4, 768)` block to each of the 2 texts.
+    **In plain words:** looking up token ids replaces every integer with its $768$-number row, appending a trailing axis of $768$. Position vectors are identical across all texts in the batch, so `pos` has no batch axis—PyTorch *broadcasts* `pos` across the batch when adding `tok + pos`.
 
-    **Say it:** `torch.arange(4)` is "torch a-range four", the tensor `[0, 1, 2, 3]`.
+    **Reading the code:**
+
+    - `nn.Embedding(n, d)`: stores a learned table of shape `(n, d)`. Calling it with an integer tensor of any shape replaces each id with that row (equivalent to multiplying a one-hot vector by the table), adding a trailing axis of size `d`.
+    - `torch.arange(4)`: creates the 1D tensor `[0, 1, 2, 3]` of shape `(4,)`—zero-based position indices for a $4$-token sequence.
+    - `tok + pos`: adds two tensors with different numbers of axes using broadcasting.
 
     **Step by step:**
 
-    1. Each of the $2 \cdot 4 = 8$ ids picks its row of the token table: `(2, 4, 768)`.
-    2. The ids 0 to 3 pick the first 4 rows of the position table: `(4, 768)`.
-    3. Broadcasting lines the shapes up from the right. `(4, 768)` matches the last two axes of `(2, 4, 768)`, and the missing batch axis is repeated.
-    4. So `x` is `(2, 4, 768)`, and the third token of both texts gets the same position vector, row 2.
+    1. **Look up the token embeddings (`tok`).** `idx` has shape `(2, 4)` ($2$ texts, $4$ tokens each). Replacing each of the $8$ token ids with its $768$-number row from `tok_emb`'s `(50257, 768)` table yields shape `(2, 4, 768)`.
+    2. **Look up the position vectors (`pos`).** `torch.arange(4)` has shape `(4,)`. Replacing indices `0, 1, 2, 3` with the first $4$ rows of `pos_emb`'s `(1024, 768)` table yields shape `(4, 768)`.
+    3. **Broadcast `pos` across the batch to compute `x = tok + pos`.** PyTorch aligns tensor shapes from the right: `(4, 768)` matches the last two axes of `(2, 4, 768)` and behaves as `(1, 4, 768)`. A size-`1` axis repeats across size `2` without copying memory, adding the same `(4, 768)` block to both texts so `x` has shape `(2, 4, 768)`.
 
-    **Reading the code:** `nn.Embedding(n, d)` is a learned table of $n$ rows of $d$ numbers; calling it with integer ids returns those rows.
+    **Why it matters:** position vectors depend only on *where* a token sits, never on *which* text is in the batch, so one `(seq, d_model)` lookup serves every sequence in the batch at once.
 
-    **Why it matters:** position vectors depend on the position only, never on the text, so one set of rows serves the whole batch.
-
-    **Watch out:** code counts positions from 0. Position 1,023 is the last one GPT-2 small has a vector for.
-
-    > 🔙 **Refresher:** looking up row $i$ of an embedding table equals multiplying a one-hot vector for $i$ by the table.
+    **Watch out:** PyTorch counts positions from `0`, so GPT-2 small's $1{,}024$-row position table covers indices `0` through `1023`; passing index `1024` raises an out-of-range error.

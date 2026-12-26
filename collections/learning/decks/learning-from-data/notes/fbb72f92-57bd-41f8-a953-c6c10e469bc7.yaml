@@ -16,27 +16,25 @@ content:
     - text: Test sets are always harder than validation sets
       isCorrect: false
   explanation: |-
-    **In plain words:** choosing is a kind of fitting. Every score contains some luck, and picking
-    the best of many scores also picks the luckiest one. The test set, untouched by the choice,
-    shows the score without that luck.
+    **In plain words:** picking the winner out of many candidates is itself a form of fitting. Every validation score blends true skill with random luck on that finite set of examples; taking the maximum of 500 scores selectively rewards whichever setting got luckiest on those validation examples, and the untouched test set strips that luck away.
 
-    **Step by step**, a thought experiment:
+    **Why trying 500 settings inflates the validation score:**
 
-    1. Take 100 models that are all equally good: on new data, each is right 80 % of the time.
-    2. Score each on the same 200 validation examples. Chance alone spreads their scores out; a
-       quick simulation gives roughly 73 % to 87 %.
-    3. Pick the best: about 87 %.
-    4. On fresh test data it scores about 80 %. The 7 points were luck, selected for.
+    - **Any finite validation score carries random noise.** Measured on a finite sample, a model's score wobbles randomly above or below its true accuracy depending on which examples happened to land in the set.
+    - **Taking the best of many tries selects for lucky outliers.** For one model, random luck averages out to zero. Across 500 configurations, however, some will happen to fit quirks of that specific validation set unusually well—and keeping the top scorer picks those lucky outliers, effectively *overfitting the hyperparameters to the validation set*.
+    - **The untouched test set gives an uninflated reading.** Because the winning configuration was never chosen using the test set, its lucky edge on validation quirks disappears, bringing the score (86 %) back down toward true unseen accuracy.
 
-    With 500 tries the effect is even larger.
+    **Putting it together** (a thought experiment with 100 equally good models, each truly 80 % accurate on new data and making independent errors on 200 validation examples):
 
-    **Watch out:** the same thing happens slowly when a research field tunes on one popular
-    benchmark for years.
+    1. **Each model's score fluctuates by chance.** On 200 examples with 80 % true accuracy, random sampling gives each score a standard deviation of about $2.8$ percentage points ($\sqrt{\frac{0.8 \cdot 0.2}{200}} \approx 0.028$).
+    2. **Spread widens across many tries.** Across 100 such models, chance alone scatters their validation scores roughly from 73 % to 87 %.
+    3. **Keeping the winner picks the luckiest tail.** Selecting the highest validation scorer hands you about 87 %, even though every single model is genuinely 80 %.
+    4. **Fresh test data exposes the inflation.** Evaluated on an untouched test set, that winner falls back to about 80 %—the entire 7-point gap was luck selected by taking the maximum. With 500 tries, the selection inflation grows larger still.
 
     **Why the others are tempting:**
 
-    - "Overfitted its training data": that would already pull down the *validation* score, which
-      is 91 %. The drop happens between validation and test.
-    - "Labelling errors": possible, but nothing points to them, and the drop is exactly what
-      selection predicts.
-    - "Always harder": both sets come from the same distribution, so neither is harder on average.
+    - **The model overfitted its training data:** overfitting to the *training* set already pulls down the *validation* score (which is 91 % here). The 5-point drop happens *between* validation and test, pointing to overfitting the selection step to the validation set.
+    - **The test set must contain labelling errors:** bad test labels *could* lower test accuracy, but nothing points to labelling errors here, whereas selecting the best of 500 runs naturally predicts this exact drop.
+    - **Test sets are always harder than validation sets:** validation and test sets are split at random from the same distribution, so neither is harder on average.
+
+    **Watch out:** the exact same selection inflation happens slowly across an entire research field whenever hundreds of teams tune methods against one shared public benchmark for years.

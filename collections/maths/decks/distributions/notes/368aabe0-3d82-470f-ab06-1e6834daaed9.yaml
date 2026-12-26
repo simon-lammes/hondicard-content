@@ -4,27 +4,24 @@ content:
   front: What does $\arg\max_x P(X = x)$ give you?
   back: 'The most likely value $x$'
   explanation: |-
-    **In plain words:** $\max$ asks "what is the highest probability?"; $\arg\max$ asks "*which value*
-    has the highest probability?". One gives a number between 0 and 1, the other gives the winner.
+    **In plain words:** $\max$ asks "*how high* is the largest probability?", while $\arg\max$ asks "*which input* achieves that largest probability?". One gives a number between $0$ and $1$; the other gives the winning outcome itself.
 
-    **Say it:** "the arg max over x of P of X equals x", or "the x that maximises the probability".
-    *Arg* is short for *argument*, the input of a function.
+    **Breaking down the notation:**
 
-    **Step by step**, for *The sky is …* with *blue* $0.6$, *grey* $0.3$, *green* $0.1$:
+    - **$\max_x P(X = x)$:** check every possible value $x$ and return the *highest probability* found.
+    - **$\arg\max_x P(X = x)$** ("arg max over $x$ of $P(X = x)$"): *arg* is short for *argument*—the input you pass into a function. So $\arg\max$ returns the **input $x$** that maximizes the probability, not the probability itself.
 
-    | Expression | Result |
-    | --- | --- |
-    | $\max_x P(X = x)$ | $0.6$ |
-    | $\arg\max_x P(X = x)$ | *blue* |
+    **Putting it together** (for *The sky is …* with *blue* $0.6$, *grey* $0.3$, *green* $0.1$):
 
-    In NumPy, `np.max(p)` gives the first, `np.argmax(p)` the *position* of the winner.
+    | Expression | Question it asks | Result |
+    | --- | --- | --- |
+    | $\max_x P(X = x)$ | What is the highest probability? | $0.6$ |
+    | $\arg\max_x P(X = x)$ | Which value achieves that probability? | *blue* |
 
-    **Why it exists:** sometimes you want the single best guess rather than a random draw: a
-    classifier's answer, or the most likely next token.
+    In NumPy, for `p = np.array([0.6, 0.3, 0.1])`, `np.max(p)` returns `0.6`, whereas `np.argmax(p)` returns `0`—the *index* (position) of the winner.
 
-    **Where you'll meet it again:** always taking the argmax is called *greedy decoding*. It gives
-    the same text every time. *Temperature* (in the inference deck) reshapes the probabilities before
-    sampling: low temperatures make sampling behave more and more like the argmax.
+    **Why it exists:** when you want a single concrete decision instead of a random draw—such as a classifier's predicted label or the top next token—you need the winning option, not just its probability.
 
-    **Watch out:** the argmax ignores everything but the winner. $0.34$ against $0.33$ and $0.33$
-    gives the same argmax as $0.99$ against $0.005$ and $0.005$.
+    **Where you'll meet it again:** always picking $\arg\max$ at each step of text generation is called *greedy decoding*, and it yields the exact same text every time. *Temperature* (in a later deck) reshapes the probabilities before sampling: lowering the temperature makes sampling behave more and more like $\arg\max$.
+
+    **Watch out:** $\arg\max$ ignores everything except who finished first. Probabilities $(0.34, 0.33, 0.33)$ produce the exact same $\arg\max$ as $(0.99, 0.005, 0.005)$, hiding how confident or unsure the distribution actually was.

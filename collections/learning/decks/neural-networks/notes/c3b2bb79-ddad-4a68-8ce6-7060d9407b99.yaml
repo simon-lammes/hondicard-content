@@ -4,25 +4,27 @@ content:
   front: What is the GELU activation, used in GPT-2 and many other transformers?
   back: '$\mathrm{GELU}(x) = x \cdot \Phi(x)$'
   explanation: |-
-    **In plain words:** GELU multiplies the input by a smooth "how much to let through" factor between $0$ and $1$. Large positive inputs pass almost whole, large negative inputs are almost blocked, and in between the curve bends smoothly instead of having ReLU's sharp corner.
-
-    **Say it:** $\mathrm{GELU}(x) = x \cdot \Phi(x)$ is "gelu of x equals x times capital phi of x". GELU stands for *Gaussian error linear unit*.
+    **In plain words:** **GELU** ("gelu", short for *Gaussian error linear unit*) is a smooth cousin of ReLU. Whereas ReLU multiplies $x$ by a sharp on/off switch ($0$ for $x < 0$, $1$ for $x > 0$), GELU multiplies $x$ by $\Phi(x)$ ("capital phi of $x$"), a smooth gate that glides from $0$ to $1$—passing large positive inputs almost unchanged, shutting off large negative inputs, and rounding out the sharp corner at zero.
 
     **Reading the formula:**
 
     - $x$: the neuron's pre-activation.
-    - $\Phi(x)$: the probability that a value drawn from the standard normal distribution (mean $0$, standard deviation $1$) is below $x$. It rises smoothly from $0$ to $1$.
+    - $\Phi(x)$: the cumulative distribution function (CDF) of the standard normal distribution (mean $0$, standard deviation $1$)—the probability that a standard normal draw falls below $x$. By symmetry of the bell curve, $\Phi(0) = 0.5$; about $68\%$ of normal values lie within $1$ standard deviation of $0$, so $\Phi(1) \approx 0.5 + 0.34 = 0.84$ and $\Phi(-1) \approx 0.16$; and $\Phi(x)$ approaches $0$ for large negative $x$ and $1$ for large positive $x$.
 
-    **Step by step** (rounded to two decimals):
+    **How the three regimes behave:**
 
-    | $x$ | $\Phi(x)$ | $\mathrm{GELU}(x)$ | $\mathrm{ReLU}(x)$ |
+    1. **Large positive inputs ($x \gg 0$):** $\Phi(x)$ approaches $1$, so $\mathrm{GELU}(x) = x \cdot \Phi(x) \approx x$, matching ReLU.
+    2. **Large negative inputs ($x \ll 0$):** $\Phi(x)$ drops toward $0$ far faster than $x$ grows, so $\mathrm{GELU}(x) \approx 0$, also matching ReLU.
+    3. **Near zero (including small negative inputs):** instead of jumping abruptly from $0$ to $1$ at $x = 0$, $\Phi(x)$ rises smoothly through $0.5$. That gives $\mathrm{GELU}(0) = 0 \cdot 0.5 = 0$, and for small negative $x$ (where $x < 0$ while $\Phi(x) > 0$) the curve dips gently below $0$—reaching a minimum of about $-0.17$ near $x = -0.75$—before rising back toward $0$.
+
+    **Putting it together** (non-exact values rounded to three decimals):
+
+    | $x$ | $\Phi(x)$ | $\mathrm{GELU}(x) = x \cdot \Phi(x)$ | $\mathrm{ReLU}(x)$ |
     | --- | --- | --- | --- |
-    | $-2$ | $0.02$ | $-0.05$ | $0$ |
-    | $-1$ | $0.16$ | $-0.16$ | $0$ |
+    | $-2$ | $0.023$ | $-0.046$ | $0$ |
+    | $-1$ | $0.159$ | $-0.159$ | $0$ |
     | $0$ | $0.5$ | $0$ | $0$ |
-    | $1$ | $0.84$ | $0.84$ | $1$ |
-    | $2$ | $0.98$ | $1.95$ | $2$ |
+    | $1$ | $0.841$ | $0.841$ | $1$ |
+    | $2$ | $0.977$ | $1.954$ | $2$ |
 
-    **Why it exists:** it behaves like ReLU far from zero but is smooth everywhere, and it lets slightly negative inputs through as small negative outputs (its lowest value is about $-0.17$, near $x = -0.75$). Transformers such as BERT and GPT-2 adopted it; GPT-2's code uses a fast approximation built from tanh.
-
-    > 🔙 **Refresher:** in a normal distribution about 68 % of values lie within one standard deviation of the mean, so $\Phi(1) \approx 0.5 + 0.34 = 0.84$.
+    **Why it exists:** GELU keeps ReLU's clean behaviour far from zero while staying smooth everywhere (no sharp corner at $x = 0$) and keeping a small non-zero slope for moderately negative inputs rather than hard-zeroing them. Transformers such as BERT and GPT-2 adopted it; GPT-2's implementation uses a fast $\tanh$-based approximation rather than evaluating the exact normal CDF.

@@ -5,20 +5,29 @@ content:
     A mixture-of-experts model has 2 billion parameters shared by every token (embeddings, attention, norms) and 8 experts with 5 billion parameters each (counted over all layers). The router picks 2 experts per token. How many parameters does it have in total, and how many are *active* for one token?
   back: '42 billion in total, 12 billion active'
   explanation: |-
-    **In plain words:** the *total* counts everything that must be stored. The *active* count is what one token actually passes through: the shared parts plus its 2 chosen experts.
+    **In plain words:** a mixture-of-experts (MoE) model separates how much it can *store* from how much it must *compute* per token. **Total** parameters count the shared backbone plus all $8$ experts (everything that must sit in memory); **active** parameters count the shared backbone plus only the $2$ experts chosen for one token.
+
+    **Starting point:**
+
+    - **Shared vs expert parameters:** embeddings, attention layers, layer norms, and the unembedding layer run for every token, so they enter *both* total and active counts. Only the MLP experts are routed sparsely.
+    - **Compute rule per generated token:** from *Inference and sampling*, generating one token costs roughly $2N$ floating-point operations (FLOPs) for the $N$ parameters that token actually passes through (one multiply and one add per weight).
 
     **Step by step:**
 
-    | Count | Calculation | Parameters |
-    | --- | --- | --- |
-    | total | $2 + 8 \cdot 5$ | 42 billion |
-    | active per token | $2 + 2 \cdot 5$ | 12 billion |
+    1. **Add the shared weights and all $8$ experts to get total parameters.** Because the next token in a sequence—or another token in a batch—may route to any expert, all $8$ experts must be stored in memory:\
+       $N_{\text{total}} = 2 + 8 \cdot 5 = 2 + 40 = 42\text{ billion}$
+    2. **Add the shared weights and only the $2$ chosen experts to get active parameters.** For any single token, the router skips $6$ of the $8$ experts, so the token only touches:\
+       $N_{\text{active}} = 2 + 2 \cdot 5 = 2 + 10 = 12\text{ billion}$
+    3. **Link each count to its hardware cost.** Weight memory scales with $N_{\text{total}} = 42\text{ billion}$ (for example $84\text{ GB}$ at $16$-bit), while arithmetic compute per generated token scales only with $N_{\text{active}} = 12\text{ billion}$:\
+       $\text{compute per token} \approx 2 N_{\text{active}} = 2 \cdot 12 \cdot 10^{9} = 2.4 \cdot 10^{10}\text{ FLOPs}$
 
-    1. Memory follows the total: all 42 billion must be loaded, since the next token may need any expert.
-    2. Compute per token follows the active count: about $2 \cdot 12 \cdot 10^{9} = 2.4 \cdot 10^{10}$ FLOP per generated token.
+    **Putting it together:**
 
-    **Why it matters:** an MoE model aims for the quality of a larger model at the compute of a smaller one. Mistral AI's Mixtral 8x7B, for example, was reported with about 46.7 billion parameters in total and about 12.9 billion active per token.
+    | Quantity | Calculation | Parameters | Hardware cost it governs |
+    | --- | --- | --- | --- |
+    | Total | $2 + 8 \cdot 5$ | $42\text{ billion}$ | Memory needed to hold the weights |
+    | Active per token | $2 + 2 \cdot 5$ | $12\text{ billion}$ | Compute per token ($\approx 2N_{\text{active}}$ FLOPs) |
 
-    **Watch out:** the name "8x7B" suggests 56 billion, but only the expert MLPs are multiplied by 8; attention and embeddings are shared.
+    **Why it matters:** MoE aims for the knowledge capacity of a much larger model at the per-token compute budget of a smaller dense model. Mistral AI's Mixtral 8x7B, for example, was reported with about $46.7\text{ billion}$ parameters in total and about $12.9\text{ billion}$ active per token.
 
-    > 🔙 **Refresher:** generating one token costs about $2N$ FLOP for $N$ parameters that the token passes through.
+    **Watch out:** names like "8x7B" invite multiplying $8 \cdot 7 = 56\text{ billion}$, which overcounts because embeddings, attention layers, and norms are shared once rather than copied $8$ times—only the expert MLP blocks are multiplied by $8$.

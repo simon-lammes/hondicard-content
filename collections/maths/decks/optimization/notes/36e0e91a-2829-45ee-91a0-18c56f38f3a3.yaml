@@ -4,26 +4,22 @@ content:
   front: What does the **Adam** optimizer adapt separately for every single parameter?
   back: 'Its step size'
   explanation: |-
-    **In plain words:** plain gradient descent uses one learning rate for all parameters, so a
-    parameter with huge gradients takes huge steps and one with tiny gradients barely moves. Adam
-    divides each parameter's (averaged) gradient by the typical size of its recent gradients, so
-    every parameter takes steps of roughly the learning rate's size.
+    **In plain words:** plain gradient descent multiplies every parameter's gradient by the same global learning rate $\eta$, so a parameter with huge gradients takes huge jumps while one with tiny gradients barely moves. **Adam** tracks the typical size of each parameter's recent gradients and divides its update by that scale, giving every parameter its own effective step size—roughly $\eta$ regardless of how big or small its raw gradients are.
 
-    **Step by step**, two parameters whose gradients stay steady at $100$ and $0.01$, with
-    learning rate $\eta = 0.001$:
+    **How per-parameter step scaling works:**
 
-    | Parameter | Gradient | Gradient-descent step $\eta \cdot g$ | Adam step, roughly |
+    - **Why one learning rate fails across wildly different slopes.** In plain gradient descent, each weight moves by $\eta \cdot g$. If one parameter has gradient $100$ and another has gradient $0.01$ (a $10{,}000\times$ gap), any $\eta$ large enough to move the second parameter makes the first explode, while any $\eta$ safe for the first freezes the second.
+    - **Dividing by typical gradient magnitude equalises the stride.** For each parameter separately, Adam tracks a running average of its gradient (momentum) and a running average of its *squared* gradient, then divides the first by the square root of the second. When a parameter's gradient stays steady at $g$, its typical size is $\sqrt{g^2} = \lvert g \rvert$, so the update simplifies to:\
+      $\text{Adam step} \approx \eta \cdot \dfrac{g}{\lvert g \rvert} = \pm \eta$\
+      Here $\frac{g}{\lvert g \rvert}$ ("$g$ over the absolute value of $g$") cancels out the raw magnitude of $g$ and leaves just its sign ($+1$ or $-1$), scaling every parameter's move to roughly $\eta$.
+
+    **Putting it together** (two parameters whose gradients stay steady at $100$ and $0.01$, at learning rate $\eta = 0.001$):
+
+    | Parameter | Gradient $g$ | Plain GD step ($\eta \cdot g$) | Adam step (roughly) |
     | --- | --- | --- | --- |
-    | $a$ | $100$ | $0.1$ | $0.001$ |
-    | $b$ | $0.01$ | $0.00001$ | $0.001$ |
+    | $a$ | $100$ | $0.1$ (risks overshooting) | $0.001$ |
+    | $b$ | $0.01$ | $0.00001$ (barely moves) | $0.001$ |
 
-    Adam's step is about $\eta \cdot \frac{g}{\lvert g \rvert}$ here: the sign of the gradient,
-    scaled by $\eta$.
+    **Why it exists:** in deep neural networks, gradients across different layers and parameter types routinely span several orders of magnitude. Giving each parameter its own adaptive scale lets the entire network learn cleanly under a single learning rate $\eta$.
 
-    **Say it:** $\frac{g}{\lvert g \rvert}$ is "g over the absolute value of g", which is $+1$ or $-1$.
-
-    **Why it exists:** in a deep network, gradients for different parameters can differ by many
-    orders of magnitude. One learning rate cannot suit them all.
-
-    **Where you'll meet it again:** Adam ("adaptive moment estimation") and its variant AdamW are
-    what LLMs are actually trained with. It also includes momentum.
+    **Where you'll meet it again:** Adam ("Adaptive Moment Estimation") and its variant **AdamW** are the standard optimizers for training LLMs. Because Adam stores two running averages for every parameter (gradient average and squared-gradient average), it also adds substantial optimizer memory during training.

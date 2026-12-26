@@ -7,11 +7,15 @@ content:
     before a language model can read it?
   back: 'It is cut into tokens, and each token is replaced by its number, its id'
   explanation: |-
-    **In plain words:** "cat" means nothing to a network; it needs numbers. So a *tokenizer* first
-    cuts the text into pieces from a fixed list, its *vocabulary*, and then replaces every piece by
-    its position in that list.
+    **In plain words:** a language model is a mathematical function built from additions and multiplications—it cannot multiply the letters `"cat"` by a weight. Before the model ever sees your text, a separate program called a **tokenizer** translates the text into whole numbers in two steps: slicing it into pieces from a fixed list, then swapping each piece for its index in that list.
 
-    **Step by step**, with a made-up vocabulary of five entries:
+    **How text becomes numbers:**
+
+    - **Slice the text into tokens from a fixed vocabulary.** Every language model is paired with a fixed list of known text pieces called its **vocabulary** (common words, word parts, punctuation, digits, and spaces). The tokenizer cuts the raw string into pieces from that list, called **tokens**.
+    - **Replace each token with its integer id.** Every entry in the vocabulary has a fixed whole-number position starting at $0$, called its **token id**. Swapping each piece for its id turns the text into a plain sequence of integers that the model can accept.
+    - **Reverse the lookup to read the model's output.** When the model generates text, it produces a predicted token id rather than characters directly; the tokenizer looks that id back up in the same vocabulary to turn it back into text.
+
+    **Putting it together** (with a tiny made-up vocabulary of five entries):
 
     | Id | Token |
     | --- | --- |
@@ -21,15 +25,8 @@ content:
     | 3 | `.` |
     | 4 | ` dog` |
 
-    1. The text: `the cat sat.`
-    2. Cut into tokens: `the`, ` cat`, ` sat`, `.` (here the space belongs to the word after it).
-    3. Replace each by its id: $0, 1, 2, 3$.
+    1. **Start with raw text:** `the cat sat.`
+    2. **Cut into vocabulary pieces:** `the`, ` cat`, ` sat`, `.` (here the space before a word stays attached to that word's token).
+    3. **Swap each piece for its id:** `[0, 1, 2, 3]`. The model only ever receives that list of integers, never the letters themselves.
 
-    The model only ever receives the list $[0, 1, 2, 3]$, and it answers with an id too, which the
-    tokenizer turns back into text.
-
-    **Why it exists:** text has to become numbers somehow. Ids are the simplest form: every
-    possible piece gets exactly one whole number.
-
-    **Where you'll meet it again:** in the next deck, *Embeddings*, each id picks out a learned
-    vector of numbers, and those vectors are what the network actually computes with.
+    **Where you'll meet it again:** a token id is only a label, not a quantity you multiply directly (id `4` is not "four times" id `1`). In the *Embeddings* deck, the model's first layer uses each id to look up a row of learned numbers—a vector—and *those* vectors are what the network actually adds and multiplies.

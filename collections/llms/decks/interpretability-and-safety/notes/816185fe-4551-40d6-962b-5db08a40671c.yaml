@@ -5,21 +5,29 @@ content:
     Which facts is an LLM most likely to hallucinate about: ones repeated thousands of times in its training data, or ones that appeared once or twice?
   back: 'The rare ones, seen once or twice'
   explanation: |-
-    **In plain words:** a fact seen thousands of times, such as the capital of France, leaves a strong, consistent pattern. A fact seen once, such as a minor person's birthday, competes with all the other dates the model has seen in similar sentences, and the pattern for that one person is weak or missing.
+    **In plain words:** an arbitrary fact with no underlying rule—such as an obscure person's birth year—can only be learned by memorising it from training text. Facts repeated thousands of times receive thousands of consistent gradient updates that sharpen the next-token distribution onto the right token, whereas facts seen once or twice are swamped by generic patterns, leaving a flat distribution that guesses wrong.
 
-    **Step by step**, made-up but typical:
+    **Starting point:**
 
-    | Fact | Times in training text | Model's top answer has probability |
+    - **Peaked vs flat distributions (entropy):** a *peaked* distribution puts nearly all probability on one token (low entropy, consistent recall); a *flat* distribution spreads probability thinly across many candidates (high entropy, erratic guesses).
+
+    **Step by step:**
+
+    1. **Separate rule-governed skills from arbitrary facts.** Grammar and arithmetic follow general rules that transfer to unseen inputs, whereas a minor scientist's birth year has no rule linking the name to the number—the weights must memorise it directly.
+    2. **Trace what heavy repetition does to the weights.** Every time *"The capital of France is Paris"* appears in pretraining, cross-entropy nudges the parameters to push $p_\theta(\text{Paris} \mid \text{context})$ closer to $1$. Thousands of repetitions carve out a sharp, low-entropy peak on the right answer.
+    3. **Trace what happens to a rare fact.** A fact appearing once or twice generates tiny, infrequent gradient updates that are easily overwritten by billions of updates on other biographies. At inference, the model falls back on its generic template prior ("some plausible year"), yielding a flat distribution over dozens of wrong dates.
+    4. **Emit a token from the flat distribution.** Whether you sample randomly or pick the top candidate, drawing from a thin spread over many years almost always lands on a fabricated date—stated just as fluently as *Paris*.
+
+    **Putting it together**, a made-up but typical contrast:
+
+    | Fact | Appearances in training text | Shape of next-token distribution |
     | --- | --- | --- |
-    | capital of France | very many | close to 1 |
-    | birth year of a famous scientist | many | high |
-    | birth year of an obscure scientist | once | low, spread over many years |
+    | Capital of France | Very many | Sharply peaked near $1$ on *Paris* |
+    | Birth year of a famous scientist | Many | High probability on the right year |
+    | Birth year of an obscure scientist | Once or twice | Flat, spread thinly over many wrong years |
 
-    1. With a peaked distribution, sampling almost always gives the right answer.
-    2. With a flat one, sampling gives *some* year, usually a wrong one.
+    **Why it matters:** Kalai et al. (2025) argue along these lines that for arbitrary facts with no learnable pattern, the fraction of facts appearing only once in the training corpus sets an approximate statistical floor on how often a base model will hallucinate about such facts.
 
-    **Why it matters:** Kalai et al. (2025) argue along these lines that, for arbitrary facts with no pattern to learn from, the share of facts that appear only once in training gives a rough floor on how often a base model will err about such facts.
+    **Watch out:** "rare" is relative to the *training data*, not importance in the real world. A detail that is famous in one language or local domain can be rare or missing in a corpus dominated by English web text.
 
-    **Watch out:** "rare" is about the training data, not about the world. A detail that is famous in one language may be rare in a model trained mostly on another.
-
-    > 🔙 **Refresher:** a peaked distribution has low entropy and a flat one has high entropy; sampling from a flat one rarely repeats the same answer.
+    **Where it connects:** *Surprise, entropy and cross-entropy* defined entropy as average surprise across peaked versus flat distributions, and *Pretraining* covered how corpus frequency shapes what the weights absorb.

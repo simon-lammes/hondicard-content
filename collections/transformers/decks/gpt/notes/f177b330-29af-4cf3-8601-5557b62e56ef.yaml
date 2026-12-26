@@ -5,19 +5,19 @@ content:
   front: GPT is a *decoder-only* transformer. What does it leave out of the original 2017 transformer?
   back: 'The encoder, and the cross-attention that read from it'
   explanation: |-
-    **In plain words:** the 2017 transformer was built for translation. An *encoder* read the source sentence, every word seeing every other; a *decoder* wrote the translation token by token, attending causally to what it had written so far and, through *cross-attention*, to the encoder's output. A GPT has no source sentence: it simply continues a text. So it keeps only a stack of decoder blocks with causal self-attention.
+    **In plain words:** the original 2017 transformer was built for translation, so it needed two halves—an encoder to read the source sentence and a decoder to write the target sentence. A GPT has no separate source sentence; it simply continues one stream of text, so it drops the encoder and the cross-attention that connected to it.
 
-    **Step by step:**
+    - **Why the encoder disappears:** in translation, the *encoder* ran bidirectional attention over the entire source sentence—every word seeing every other—to build a representation of what to translate. Because GPT only predicts continuations of a single text, there is no separate source sequence to encode.
+    - **Why cross-attention disappears too:** each 2017 decoder block included a *cross-attention* sublayer that queried the encoder's output while generating each target word. With no encoder output to read from, that sublayer has nothing to attend to.
+    - **What GPT keeps:** one uniform stack of decoder blocks, each built from *causal self-attention* (where a causal mask lets every position attend only to itself and earlier positions, never future ones) and an MLP.
 
-    | | Original transformer | GPT |
+    | Component | Original 2017 transformer | GPT |
     | --- | --- | --- |
-    | Task | translate a sentence | continue a text |
-    | Encoder | yes, attending in all directions | none |
+    | Task | translate a source sentence into a target | continue a single text |
+    | Encoder | yes (bidirectional self-attention) | none |
     | Decoder self-attention | causal | causal |
-    | Cross-attention to the encoder | yes | none |
+    | Cross-attention to encoder | yes | none |
 
-    **Why it matters:** one stack and one objective, predicting the next token, which works on any text at all, with no pairs of sentences needed. That simplicity is a large part of why the design scaled so well. GPT stands for *Generative Pre-trained Transformer*.
+    **Why it matters:** one uniform stack trained on one objective—predicting the next token—works on any raw text without needing paired translations. That simplicity is a large part of why GPT (*Generative Pre-trained Transformer*) scaled so well.
 
-    **Where you'll meet it again:** *encoder-only* models such as BERT keep the other half: attention in all directions, used to understand text rather than to generate it. Some embedding models in *Retrieval, tools and agents* are built that way.
-
-    > 🔙 **Refresher:** a causal mask lets each position attend only to itself and earlier positions.
+    **Where you'll meet it again:** *encoder-only* models such as BERT keep the opposite half—bidirectional attention for understanding text rather than generating it—which shows up in some embedding models in *Retrieval, tools and agents*.

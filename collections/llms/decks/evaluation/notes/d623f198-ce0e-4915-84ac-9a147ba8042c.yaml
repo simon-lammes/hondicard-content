@@ -5,16 +5,16 @@ content:
     You are building a support chatbot on top of an LLM. Instead of public benchmarks, what should you evaluate it on first?
   back: 'A test set of realistic cases from your own task, with pass criteria, rerun after every change'
   explanation: |-
-    **In plain words:** public benchmarks measure general ability; you need to know whether *your* system does *your* job. So build a small exam out of your own users' questions, decide what a good answer looks like for each, and grade every version of the system on it.
+    **In plain words:** public benchmarks measure general academic skill; they cannot tell you whether *your* system handles *your* users, policies, and edge cases. Start by building a *golden test set* from realistic examples of your own task, paired with clear pass criteria, and rerun it on every change to catch regressions early.
 
-    **Step by step:**
+    **Step by step** (building and maintaining an application evaluation):
 
-    1. Collect cases: real questions (with personal data removed), plus hard ones written on purpose: ambiguous, off-topic, adversarial.
-    2. Write down for each what counts as a pass: "gives the refund deadline of 30 days", "asks for the order number", "declines to give legal advice".
-    3. Grade automatically where you can, with an LLM judge and a rubric where you must, and by hand on a sample.
-    4. Rerun the whole set whenever the prompt, the model or the retrieval changes, and compare with the previous run. A drop is a *regression*.
-    5. Add every new failure found in use to the set.
+    1. **Collect realistic cases and organise them into failure slices.** Gather real user questions (with personal data stripped) alongside deliberate stress cases—ambiguous, off-topic, and adversarial prompts—and tag them by category or *slice* (such as refunds, billing, and policy refusals) so an aggregate score cannot hide a broken slice.
+    2. **Write concrete pass criteria for every case.** Specify exactly what a good reply must include or avoid: for example, "quotes the $30$-day refund deadline", "asks for the order number", or "declines to give legal advice".
+    3. **Match each check to the most reliable grader.** Grade verifiable rules with deterministic code, use a rubric-guided LLM judge only where open-ended judgment is required, and audit a sample by hand to keep the automated graders honest.
+    4. **Rerun the entire suite on every change.** Whenever you edit the prompt, swap the model, or update your document lookup, rerun every case and compare both the overall pass rate and every failure slice against the previous run. A drop on previously passing cases is a *regression*.
+    5. **Turn real production failures into permanent tests.** Every mistake discovered by live users becomes a new test case so future edits cannot silently reintroduce the bug.
 
-    **Why it matters:** changing one prompt to fix one complaint often breaks something else. Without a fixed test set, nobody notices until users do.
+    **Why it matters:** LLM prompts are fragile—an edit that fixes one customer complaint frequently breaks a different kind of query. Without a fixed golden suite rerun automatically, nobody notices regressions until users do.
 
-    **Watch out:** keep some cases you never look at while tuning. Tune on every case, and your test set turns into a training set.
+    **Watch out:** keep a held-out portion of test cases you never inspect while tuning. Optimising prompts against every single case turns your test set into a training set and overstates real performance.

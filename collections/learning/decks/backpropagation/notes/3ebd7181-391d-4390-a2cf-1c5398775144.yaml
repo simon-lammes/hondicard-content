@@ -4,23 +4,21 @@ content:
   front: For a network with a million weights, how many backward passes does backprop need to get the gradient of the loss for all of them?
   back: 'One'
   explanation: |-
-    **In plain words:** the backward pass visits every node once, and at each node it computes the gradients for that node's inputs, weights included. When it reaches the start of the network, every weight has its gradient.
+    **In plain words:** one backward pass visits every node in reverse order once, computing each intermediate gradient a single time and reusing it for every weight beneath it. Because all parameters feed into the same scalar loss, one backward sweep computes all $n$ weight gradients at once—whether $n$ is ten or a trillion.
 
-    **Say it:** $\frac{\partial L}{\partial h}$ is "del L by del h": how the loss reacts to a hidden value $h$.
+    **Step by step** (why one sweep suffices, and what it costs):
 
-    **Step by step**, compare the two ways for $n$ weights:
+    1. **Share upstream gradients across all weights below a layer.** By the chain rule, every weight feeding into a hidden vector $\mathbf{h}$ needs the exact same upstream gradient $\frac{\partial L}{\partial \mathbf{h}}$ ("del $L$ by del $\mathbf{h}$"). Nudging weights one by one would recompute that upper part of the graph $n$ separate times ($1 + n$ forward passes); backprop computes $\frac{\partial L}{\partial \mathbf{h}}$ once and hands it to every weight and earlier layer below.
+    2. **Count the work per layer during that single backward pass.** While a linear layer $\mathbf{z} = W\mathbf{x}$ does **one** matrix multiplication in the forward pass ($W\mathbf{x}$), its backward pass does **two** matrix multiplications of the same size: one to get the weight gradient $\frac{\partial L}{\partial W}$ (to update this layer) and one to get the input gradient $\frac{\partial L}{\partial \mathbf{x}}$ (to send back to the previous layer).
+    3. **Combine forward and backward cost.** Because the backward pass does about twice the matrix-multiplication work of the forward pass, one full gradient evaluation (forward + backward) costs roughly $1 + 2 = 3$ forward passes—completely independent of the number of weights $n$.
 
-    | Method | Passes | For $n = 1{,}000{,}000$ |
+    **Putting it together** (comparing nudging vs. backprop for $n$ weights):
+
+    | Method | Passes per gradient | For $n = 1{,}000{,}000$ |
     | --- | --- | --- |
-    | nudge each weight | $1 + n$ forward | $1{,}000{,}001$ forward passes |
-    | backprop | $1$ forward $+ 1$ backward | $2$ passes |
+    | Nudge each weight | $1 + n$ forward | $1{,}000{,}001$ forward passes |
+    | Backpropagation | $1$ forward $+ 1$ backward ($\approx 3$ forward in compute) | $\approx 3$ forward passes |
 
-    A backward pass costs more than a forward one: a common rule of thumb puts it at about twice as much, so a full gradient costs roughly three forward passes, whatever $n$ is.
+    **Where you'll meet it again:** in the Pretraining and Scaling laws decks, training compute for a model with $N$ parameters over $D$ tokens is estimated as $\approx 6ND$ floating-point operations (FLOPs): each parameter performs one multiply and one add ($2$ FLOPs) per token in the forward pass ($2ND$) and roughly twice that in the backward pass ($4ND$), giving $2ND + 4ND = 6ND$.
 
-    **Why it exists:** the work is shared. The gradient at a hidden value, such as $\frac{\partial L}{\partial h}$, is computed once and then reused by every weight below it, instead of being recomputed for each weight separately.
-
-    **Where you'll meet it again:** the Pretraining deck estimates training compute as about $6ND$ ("six N D") operations for $N$ parameters and $D$ tokens: roughly 2 per parameter and token for the forward pass and 4 for the backward pass.
-
-    **Watch out:** "one backward pass" is per batch. Training repeats forward and backward passes for every batch, often hundreds of thousands of times.
-
-    > 🔙 **Refresher:** the chain rule multiplies local derivatives along each path from the loss back to a weight.
+    **Watch out:** "one backward pass" means one pass per *training batch* (one gradient calculation). Training still repeats forward, backward, and parameter updates over thousands or millions of batches.

@@ -5,32 +5,30 @@ content:
   front: What is the derivative of $e^{-x^2}$?
   back: '$-2x\,e^{-x^2}$'
   explanation: |-
-    **In plain words:** $e^{-x^2}$ is the bell-curve shape. It is $e^u$ with $u = -x^2$ inside, so the
-    chain rule gives: copy the outer $e^u$, then multiply by the inner slope.
+    **In plain words:** $e^{-x^2}$ is an outer exponential $e^u$ wrapped around an inner quadratic $u = -x^2$ (note that $-x^2$ means $-(x^2)$, so the exponent is never positive, giving a symmetric bell shape peaking at $x = 0$). By the chain rule, copy the outer $e^u$ and multiply by the derivative of the inner $-x^2$.
 
-    **Say it:** $e^{-x^2}$ is "e to the minus x squared". $-2x\,e^{-x^2}$ is "minus two x, e to the
-    minus x squared".
+    **Starting point:**
+
+    - **Chain rule:** $\dfrac{d}{dx}\,f(g(x)) = f'(g(x)) \cdot g'(x)$ (outer slope evaluated at the inner expression, times inner slope).
+    - **Building blocks:** $\dfrac{d}{du}\,e^u = e^u$, and by the power and constant-factor rules, $\dfrac{d}{dx}(-x^2) = -1 \cdot 2x = -2x$.
 
     **Step by step:**
 
-    1. Inner: $u = -x^2$, so $\frac{du}{dx} = -2x$.
-    2. Outer: $\frac{d}{du}\,e^u = e^u = e^{-x^2}$.
-    3. Multiply: $-2x\,e^{-x^2}$.
+    1. **Identify the inner function $u$ and differentiate it.** The exponent is $u = -x^2$, whose derivative is:\
+       $u = -x^2 \quad\text{so}\quad \dfrac{du}{dx} = -2x$
+    2. **Differentiate the outer function $e^u$ with respect to $u$, keeping $u = -x^2$ inside.** Because $e^u$ is its own derivative:\
+       $\dfrac{d}{du}\,e^u = e^u = e^{-x^2}$
+    3. **Multiply outer derivative by inner derivative (chain rule).** Combining Steps 1 and 2 gives:\
+       $\dfrac{d}{dx}\,e^{-x^2} = e^{-x^2} \cdot (-2x) = -2x\,e^{-x^2}$
 
-    Read the sign to check the shape:
+    **Check** (reading the sign of $-2x\,e^{-x^2}$ to verify it matches the bell shape, since $e^{-x^2} > 0$ everywhere and $2e^{-1} \approx 0.74$ rounded to two decimals):
 
-    | $x$ | Slope $-2x\,e^{-x^2}$ | The bell here |
+    | $x$ | Slope $-2x\,e^{-x^2}$ | The bell curve here |
     | --- | --- | --- |
-    | $-1$ | $\approx 0.74$ | rising |
-    | $0$ | $0$ | flat: the peak |
-    | $1$ | $\approx -0.74$ | falling |
+    | $-1$ | $+2e^{-1} \approx +0.74$ | rising toward the peak |
+    | $0$ | $0$ | flat—the peak of the bell |
+    | $1$ | $-2e^{-1} \approx -0.74$ | falling away from the peak |
 
-    ($2e^{-1} \approx 0.74$, rounded to two decimals.)
+    **Where you'll meet it again:** $e^{-x^2}$ is the core shape of the **normal (Gaussian) distribution** in the distributions deck—the bell curve used throughout statistics and neural network initialization.
 
-    **Where you'll meet it again:** this shape is the normal distribution's curve, in the
-    distributions deck.
-
-    **Watch out:** the minus sign is easy to lose. Without it, the slope would be positive to the
-    right of the peak, as if the bell kept rising.
-
-    > 🔙 **Refresher:** chain rule: $\frac{d}{dx} f(g(x)) = f'(g(x)) \cdot g'(x)$.
+    **Watch out:** the minus sign in $-2x$ is easy to drop. Without it, the slope would stay positive to the right of $x = 0$, as if the bell kept climbing forever instead of falling back down. And remember $-x^2$ means $-(x^2)$, *not* $(-x)^2 = x^2$.

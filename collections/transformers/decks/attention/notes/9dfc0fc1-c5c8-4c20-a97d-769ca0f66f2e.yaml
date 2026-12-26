@@ -14,20 +14,23 @@ content:
     - text: 'A zero vector, because identical keys cancel out'
       isCorrect: false
   explanation: |-
-    **In plain words:** within one row, the query is fixed. If every key is the same, the query scores every key the same, softmax of equal numbers is uniform, and the output is the plain average of the values.
+    **In plain words:** within any row of attention scores, the query $\mathbf{q}_i$ is fixed while the keys vary across columns. If every token shares the exact same key vector $\mathbf{k}$, every column in row $i$ receives the exact same score—so softmax gives uniform weights $\frac{1}{n}$, and every token outputs the plain average of all $n$ value vectors.
 
-    **Say it:** $\frac{1}{n}\sum_j \mathbf{v}_j$ is "one over n times the sum over j of v j", the average value.
+    **Step by step:**
 
-    **Step by step**, 3 tokens with the values $(1, 0)$, $(0, 1)$, $(1, 1)$:
+    1. **Compute row $i$'s scaled scores when every key equals $\mathbf{k}$.** Dotting query $\mathbf{q}_i$ with the identical key $\mathbf{k}$ across all columns $j = 1, \ldots, n$ yields the same constant number $c_i$ in every column:\
+       $s_{ij} = \dfrac{\mathbf{q}_i \cdot \mathbf{k}}{\sqrt{d_k}} = c_i \quad \text{for all } j = 1, \ldots, n$
+    2. **Apply row-wise softmax to $n$ identical scores.** Every numerator is $e^{c_i}$ and the denominator is $n$ copies of $e^{c_i}$, so $e^{c_i}$ cancels regardless of what $\mathbf{q}_i$ or $c_i$ is:\
+       $a_{ij} = \dfrac{e^{c_i}}{n\,e^{c_i}} = \dfrac{1}{n}$
+    3. **Compute the weighted sum of the values.** Plugging $a_{ij} = \frac{1}{n}$ into $\mathbf{o}_i = \sum_{j=1}^{n} a_{ij}\mathbf{v}_j$ gives the plain average of all values—with no dependence on $i$, so every token gets the identical vector:\
+       $\mathbf{o}_i = \dfrac{1}{n}\sum_{j=1}^{n} \mathbf{v}_j$
 
-    1. Row $i$'s scores are $\mathbf{q}_i \cdot \mathbf{k}$ three times: equal, whatever $\mathbf{q}_i$ is.
-    2. Softmax of three equal scores: $\left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right)$.
-    3. Output: $\frac{1}{3}\left((1, 0) + (0, 1) + (1, 1)\right) = \frac{1}{3}(2, 2) \approx (0.67, 0.67)$, for every token.
-
-    **Why it matters:** attention's selectivity comes entirely from *differences* between the scores in a row, here from differences between keys. Equal scores, however large, mean no preference, because softmax ignores a shift.
+    **Putting it together** ($3$ tokens with identical keys $\mathbf{k}$ and values $(1, 0)$, $(0, 1)$, and $(1, 1)$): every token receives weights $\left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right)$ and outputs $\frac{1}{3}\bigl((1, 0) + (0, 1) + (1, 1)\bigr) = \left(\frac{2}{3}, \frac{2}{3}\right) \approx (0.67, 0.67)$ (rounded).
 
     **Why the others are tempting:**
 
-    - Its own value would need a large weight on the diagonal, but identical keys give no position an edge.
-    - A larger query scales every score in its row equally; it never singles out a token.
-    - Nothing cancels: equal weights *average*, and averages of non-zero values are rarely zero.
+    - **Each token's own value vector:** that would require each row's weight to concentrate on the diagonal ($a_{ii} = 1$), but identical keys give no position any advantage over any other.
+    - **The value of the token whose query is largest:** a larger query $\mathbf{q}_i$ only raises the shared constant $c_i$ across *its own* row—which softmax cancels completely—and one token's query never competes against another token's query in the same softmax row.
+    - **A zero vector, because identical keys cancel out:** equal scores do not cancel to $0$; softmax turns equal scores into positive uniform weights $\frac{1}{n}$, and the average of non-zero vectors is generally non-zero.
+
+    **Why it matters:** because softmax is unchanged when every score in a row shifts by the same constant, attention's selectivity comes *entirely* from differences among keys within a row, never from the overall size of the scores.

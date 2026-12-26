@@ -5,20 +5,23 @@ content:
   front: In a neural network, what does a single *neuron* compute from its inputs?
   back: 'A weighted sum plus a bias, passed through an activation function'
   explanation: |-
-    **In plain words:** a neuron is the smallest working part of a network. It weighs its inputs, adds them up together with a bias, and then sends the total through a fixed bending function, the *activation*, which decides what to pass on.
+    **In plain words:** a neuron is the smallest working unit of a neural network. It scores its inputs with a linear weighted sum plus bias—just like a linear model—and then sends that score through a fixed non-linear curve, the *activation function*, to produce its output.
 
-    **Say it:** $\mathbf{w} \cdot \mathbf{x} + b$ is "w dot x plus b". $\mathrm{ReLU}(z)$ is "relu of z".
+    **Step by step**, what a neuron computes from an input vector $\mathbf{x}$:
 
-    **Step by step**, with weights $\mathbf{w} = (0.5, -1)$, bias $b = 1$, and the activation ReLU, which keeps positive numbers and turns negative ones into $0$:
+    1. **Take a weighted sum of the inputs.** Multiply each input entry $x_i$ by its learned weight $w_i$ and add the products—the dot product $\mathbf{w} \cdot \mathbf{x}$ (for example, $(0.5, -1) \cdot (3, 1) = 0.5 \cdot 3 + (-1) \cdot 1 = 0.5$).
+    2. **Add the bias $b$ to form the pre-activation $z$.** The learned offset $b$ shifts the score up or down even when all inputs are zero:\
+       $z = \mathbf{w} \cdot \mathbf{x} + b$
+    3. **Pass $z$ through the activation function $\phi$ ("phi").** Applying a fixed non-linear function—such as $\mathrm{ReLU}(z) = \max(0, z)$ ("relu of $z$"), which keeps positive numbers and turns negative ones into $0$—produces the neuron's output:\
+       $a = \phi(z)$
+
+    **Putting it together** (weights $\mathbf{w} = (0.5, -1)$, bias $b = 1$, activation $\mathrm{ReLU}$):
 
     | Inputs $\mathbf{x}$ | Weighted sum $\mathbf{w} \cdot \mathbf{x}$ | Plus bias: $z$ | Output $\mathrm{ReLU}(z)$ |
     | --- | --- | --- | --- |
-    | $(3, 1)$ | $1.5 - 1 = 0.5$ | $1.5$ | $1.5$ |
-    | $(1, 2)$ | $0.5 - 2 = -1.5$ | $-0.5$ | $0$ |
+    | $(3, 1)$ | $0.5 \cdot 3 + (-1) \cdot 1 = 0.5$ | $0.5 + 1 = 1.5$ | $1.5$ |
+    | $(1, 2)$ | $0.5 \cdot 1 + (-1) \cdot 2 = -1.5$ | $-1.5 + 1 = -0.5$ | $0$ |
 
     The first input switches the neuron on; the second leaves it silent.
 
-    **Why it exists:** the weighted sum alone is what a linear model already computes. The activation is the new ingredient. Without it, a whole network of neurons would be no more capable than a single linear model, as later cards in this deck show.
-
-    > 🔙 **Refresher:** a dot product multiplies matching entries and adds them up:
-    > $(0.5, -1) \cdot (3, 1) = 0.5 \cdot 3 + (-1) \cdot 1 = 0.5$.
+    **Why it exists:** the weighted sum plus bias alone is what a linear model already computes. The activation function is the non-linear ingredient that gives a network bends—without it, even a whole stack of neurons collapses back into a single linear model (proven in other notes of this deck).

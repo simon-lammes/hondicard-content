@@ -26,22 +26,26 @@ content:
     - text: '`(2,)` and `(2,)`; the product runs over the chunks'
       isCorrect: false
   explanation: |-
-    **In plain words:** with every vector of length 1, cosine similarity is just the dot product, and one matrix–vector product computes it for all chunks at once. Sorting by minus the score lists the best chunks first.
+    **In plain words:** because every row of `chunks` and `q` already has length $1$, cosine similarity simplifies to a plain dot product—and one matrix–vector product (`chunks @ q`, "chunks matrix-times q") scores every chunk at once. Negating `scores` inside `np.argsort` flips NumPy's ascending sort into descending order so `[:2]` picks the two highest-scoring chunk indices.
 
-    **Say it:** `chunks @ q` is "chunks matrix-times q"; `np.argsort(-scores)` is "arg-sort of minus scores".
+    **Starting point:**
+
+    - **Unit vectors and cosine similarity:** when $\lVert \mathbf{a} \rVert = \lVert \mathbf{b} \rVert = 1$, $\cos(\mathbf{a}, \mathbf{b}) = \dfrac{\mathbf{a} \cdot \mathbf{b}}{1 \cdot 1} = \mathbf{a} \cdot \mathbf{b}$. Here $\sqrt{0.6^2 + 0.8^2} = \sqrt{0.36 + 0.64} = 1$, and $(1.0, 0.0)$ and $(0.0, 1.0)$ also have length $1$.
+    - **Matrix–vector shape rule:** from *Matrices*, multiplying a `(n_chunks, d)` matrix by a `(d,)` vector takes each row's dot product with the vector, consuming the shared inner axis `d` and leaving shape `(n_chunks,)`.
 
     **Reading the code:**
 
-    - `chunks @ q`: `(3, 2) @ (2,)` gives `(3,)`, one dot product per row: $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.96$, then $0.8$, then $0.6$.
-    - `np.argsort(-scores)`: the indices that sort the scores from largest to smallest, `[0, 1, 2]`.
-    - `[:2]`: keep the best two, `(2,)`: chunks 0 and 1.
-
-    **Why it matters:** this is the whole of exact vector search: one matrix product and a sort. For a million chunks of 768 numbers, `chunks` is `(1000000, 768)` and the same two lines work.
+    1. **Compute every chunk's similarity with `scores = chunks @ q`.** The shapes `(3, 2) @ (2,)` contract the shared embedding dimension `d = 2`, returning a 1D array of shape `(3,)`—`[0.96 0.8  0.6 ]`, one dot product per chunk:\
+       Row 0: $0.6 \cdot 0.8 + 0.8 \cdot 0.6 = 0.48 + 0.48 = 0.96$\
+       Row 1: $1.0 \cdot 0.8 + 0.0 \cdot 0.6 = 0.80$\
+       Row 2: $0.0 \cdot 0.8 + 1.0 \cdot 0.6 = 0.60$
+    2. **Order indices from largest score to smallest with `np.argsort(-scores)`.** `np.argsort` returns the *indices* that sort an array from smallest to largest. Negating `scores` to `[-0.96, -0.8, -0.6]` makes the highest similarity the most negative number, putting index `0` first, then `1`, then `2`—giving `[0, 1, 2]`.
+    3. **Keep the top $2$ indices with `[:2]`.** Slicing the first two entries produces `top = [0 1]` with shape `(2,)`.
 
     **Why the others are tempting:**
 
-    - `(3, 2)` is what elementwise `chunks * q` would give; `@` sums each row's products into one number.
-    - `[2 1]` sorts from smallest to largest, which `argsort` does without the minus sign.
-    - The inner sizes that `@` consumes are `d = 2`, not the number of chunks.
+    - **`(3, 2)` and `(2,)`; it prints the three rows scaled by `q`, then `[0 1]`:** that is what elementwise multiplication (`chunks * q`, broadcasting `q` across rows) would give. Matrix multiplication (`@`) multiplies *and sums* across the inner axis `d`, collapsing each row into one scalar score.
+    - **`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`:** `[2, 1]` are the indices of the *smallest* scores ($0.60$, then $0.80$), which `np.argsort(scores)[:2]` returns if you forget the minus sign.
+    - **`(2,)` and `(2,)`; the product runs over the chunks:** `@` always contracts the inner matching dimension—here `d = 2`, not `n_chunks = 3`. You want one score per chunk (`(3,)`), not one value per embedding coordinate.
 
-    > 🔙 **Refresher:** for vectors of length 1, $\cos(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$.
+    **Why it matters:** those two lines are the whole of exact vector search. For $1{,}000{,}000$ unit-normalised chunks of $768$ numbers, `chunks` is `(1000000, 768)`, `q` is `(768,)`, and `chunks @ q` yields `(1000000,)` similarity scores with the exact same math.

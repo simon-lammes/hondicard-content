@@ -4,19 +4,20 @@ content:
   front: Why does training a network need far more memory than only running it?
   back: 'The forward pass must keep its intermediate values for the backward pass'
   explanation: |-
-    **In plain words:** when you only run a network, each layer's output can be thrown away as soon as the next layer has used it. When you train, the backward pass later needs those values (to multiply by inputs, to know which ReLUs were on), so every layer's outputs, the *activations*, must stay in memory until it is done.
+    **In plain words:** when you only run a network (inference), each layer's output can be overwritten as soon as the next layer has read it. When you train, the backward pass later needs every layer's outputs—the *activations*—to evaluate local derivatives in reverse order, so all of them must remain in memory until backprop reaches them.
 
-    **Step by step**, what each mode keeps for a network with many layers:
+    **Why training cannot discard activations:**
+
+    - **Local derivatives depend on forward values.** At a multiply node $z = w \cdot x$, the local derivative $\frac{\partial z}{\partial w} = x$ needs the saved input $x$; at a ReLU node $h = \mathrm{ReLU}(z)$, knowing whether the slope is $1$ or $0$ needs the sign of $z$; at a sigmoid $a = \sigma(z)$, the slope $a(1 - a)$ needs $a$.
+    - **Backprop consumes layers in reverse order.** Layer $1$'s activations are produced first in the forward pass but needed *last* in the backward pass, so every layer's activations stay alive in memory simultaneously—alongside one gradient per parameter and the optimiser's own state.
 
     | Mode | Kept in memory |
     | --- | --- |
-    | running | the parameters, plus the current layer's values |
-    | training | the parameters, **every layer's activations** for the whole batch, one gradient per parameter, and the optimiser's own numbers |
+    | Running (inference) | The parameters, plus only the current layer's activations |
+    | Training | The parameters, **every layer's activations** for the whole batch, one gradient per parameter, and optimiser state |
 
-    In the deck's tiny network, the backward pass reused $x$, $z$, $h$ and $\hat{y}$ from the forward pass. A large model stores such values for every layer, every example of the batch and, in an LLM, every token position.
+    **Putting it together** (a tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$): inference can discard $z$ once $h$ is computed and discard $h$ once $\hat{y}$ is computed. Training must retain $x$, $z$, $h$, and $\hat{y}$ until the backward pass uses $\hat{y}$ for the loss derivative, $h$ for $w_2$'s gradient, $z$'s sign for ReLU, and $x$ for $w_1$'s gradient. Scale that up to a deep LLM and the GPU caches activations for every layer, every example in the batch, and every token position.
 
-    **Why it matters:** activation memory grows with batch size, sequence length and depth, and it is often what limits how big a batch fits on a GPU. A common trick, *activation checkpointing*, stores only some layers' activations and recomputes the rest during the backward pass, trading extra computation for memory.
+    **Why it matters:** activation memory grows with depth, batch size, and sequence length, and often sets the limit on how large a batch fits on a GPU. A standard trick, *activation checkpointing*, keeps only selected layers' activations and recomputes the rest during the backward pass—trading extra compute for much lower memory use.
 
-    **Where you'll meet it again:** the Adam optimiser, from the optimisation deck, keeps two running averages per parameter, so the optimiser alone needs twice the memory of the weights.
-
-    > 🔙 **Refresher:** a multiply node's local derivative is its other input, so that input must still be known in the backward pass.
+    **Where you'll meet it again:** on top of activations and gradients, the Adam optimiser (from the Optimization deck) maintains two running averages per parameter, requiring twice the memory of the weights themselves.

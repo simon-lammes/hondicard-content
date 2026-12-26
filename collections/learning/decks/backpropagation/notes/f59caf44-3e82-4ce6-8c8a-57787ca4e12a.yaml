@@ -5,27 +5,26 @@ content:
   front: In PyTorch, what does `loss.backward()` compute, and where does it put the result?
   back: 'The gradient of the loss for every parameter, stored in each parameter''s `.grad`'
   explanation: |-
-    **In plain words:** while your code computes the loss, PyTorch quietly records every operation in a computation graph. `loss.backward()` walks that graph from the loss back to every tensor created with `requires_grad=True`, and leaves $\frac{\partial L}{\partial w}$ in `w.grad`.
+    **In plain words:** while your forward code computes the loss, PyTorch quietly records every operation involving tensors marked `requires_grad=True` into a computation graph. Calling `loss.backward()` walks that graph backwards from `loss`, computes the partial derivative $\frac{\partial L}{\partial w}$ ("del $L$ by del $w$") for every tracked parameter `w`, and stores it in `w.grad`.
 
-    **Say it:** `loss.backward()` is "loss dot backward". `w.grad` is "w dot grad". $\frac{\partial L}{\partial w}$ is "del L by del w".
-
-    **Step by step:**
+    **Putting it together** (a minimal PyTorch example):
 
     ```python
     import torch
     w = torch.tensor(3.0, requires_grad=True)
     loss = (2 * w - 4) ** 2     # forward: (6 - 4)^2 = 4
-    loss.backward()             # backward
+    loss.backward()             # backward: computes dL/dw
     print(w.grad)               # tensor(8.)
     ```
 
-    By hand, with $u = 2w - 4 = 2$:
+    **Step by step** (what PyTorch does on each line):
 
-    | Node | Local derivative | Upstream | Gradient |
-    | --- | --- | --- | --- |
-    | $L = u^2$ | $\frac{\partial L}{\partial u} = 2u = 4$ | $1$ | $4$ |
-    | $u = 2w - 4$ | $\frac{\partial u}{\partial w} = 2$ | $4$ | $8$ |
+    1. **Mark `w` as a tracked parameter (`requires_grad=True`).** This flag tells PyTorch to record operations involving `w` and keep a `w.grad` slot (starting as `None`). Tensors without it—like input data—get no `.grad`.
+    2. **Run the forward pass and record the graph.** PyTorch evaluates $u = 2w - 4 = 2 \cdot 3 - 4 = 2$ and then $L = u^2 = 4$, saving the intermediate value $u$ and the local backward rule of each operation.
+    3. **Walk the graph backwards (`loss.backward()`).** Starting from $\frac{\partial L}{\partial L} = 1$, PyTorch differentiates the outer square ($\frac{\partial L}{\partial u} = 2u = 4$) and multiplies by the inner slope ($\frac{\partial u}{\partial w} = 2$):\
+       $\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial u} \cdot \dfrac{\partial u}{\partial w} = 4 \cdot 2 = 8$
+    4. **Store the result in `w.grad`.** PyTorch writes `tensor(8.)` into `w.grad` while leaving `w` itself unchanged at `3.0`.
 
-    **Why it exists:** you write only the forward computation; PyTorch derives the backward pass for you. This is called *automatic differentiation* (autograd).
+    **Why it exists:** you only write the forward pass; PyTorch builds and runs the backward pass for you. This mechanism is called *automatic differentiation* (*autograd*).
 
-    **Watch out:** `backward()` only computes gradients. It does not change `w`; an optimiser does that afterwards.
+    **Watch out:** `loss.backward()` only computes gradients—it never changes `w` (an optimiser does that), and calling `backward()` again adds onto existing `.grad` values unless you clear them first.

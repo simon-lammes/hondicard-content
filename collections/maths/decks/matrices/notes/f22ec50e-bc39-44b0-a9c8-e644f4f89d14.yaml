@@ -5,24 +5,23 @@ content:
   front: Why does a GPU push 32 inputs through a layer as one matrix, rather than one input at a time?
   back: 'One big matrix product is much faster than 32 small ones'
   explanation: |-
-    **In plain words:** a GPU is built to do a huge number of multiply-adds side by side. One small
-    vector at a time leaves most of it idle, and each pass has to fetch the layer's weights from
-    memory again. Stack the inputs into one matrix, and a single product handles all 32 while the
-    weights are fetched once.
+    **In plain words:** stacking $32$ inputs into one matrix performs the exact same arithmetic as running them one at a time, but packaging them into a single matrix–matrix product lets a GPU use its hardware efficiently instead of sitting mostly idle and re-reading the same weights over and over.
 
-    **Step by step**, for a layer from 3 numbers to 2:
+    **Two reasons one big product beats 32 small ones:**
+
+    - **Parallel compute:** a GPU has thousands of small arithmetic units built to run multiply-adds side by side. One small vector leaves most of those units idle; a $32$-row matrix feeds them work in parallel.
+    - **Memory reuse:** fetching the layer's weight matrix $W$ from GPU memory is often slower than the multiplication itself. Running $32$ separate matrix–vector products loads $W$ from memory $32$ times, whereas one batched matrix–matrix product loads each chunk of $W$ once and reuses it across all $32$ inputs.
+
+    **How the packaging changes** (for a layer mapping $3$-number inputs to $2$-number outputs):
 
     | | One input | A batch of 32 |
     | --- | --- | --- |
-    | Input | a vector of 3 numbers | a $32 \times 3$ matrix, one input per row |
-    | Output | a vector of 2 numbers | a $32 \times 2$ matrix, one output per row |
-    | Products for all 32 inputs | 32 matrix–vector products | 1 matrix–matrix product |
+    | Input | a vector of $3$ numbers | a $32 \times 3$ matrix, one input per row |
+    | Output | a vector of $2$ numbers | a $32 \times 2$ matrix, one output per row |
+    | Operations for 32 inputs | $32$ matrix–vector products | $1$ matrix–matrix product |
 
-    The arithmetic is the same either way; only the packaging changes. Row 5 of the output is
-    exactly what input 5 alone would have given.
+    Every input stays completely independent: row $5$ of the $32 \times 2$ output matrix is the exact result you would get by running input $5$ on its own.
 
-    **Why it exists:** training an LLM takes an enormous number of multiplications; doing them in
-    big batches is what makes it feasible.
+    **Why it exists:** training and running LLMs require billions of multiply-adds; grouping inputs into batches is what makes GPU compute fast enough to train models in days instead of years and serve many users at once.
 
-    **Where you'll meet it again:** tensor shapes in LLM code start with a batch axis, as in
-    `(batch, seq, d_model)`.
+    **Where you'll meet it again:** tensor shapes in PyTorch and LLM code almost always begin with a batch axis, as in `(batch, seq, d_model)`.

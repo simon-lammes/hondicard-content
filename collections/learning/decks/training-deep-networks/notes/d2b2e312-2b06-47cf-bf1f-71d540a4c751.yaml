@@ -6,26 +6,25 @@ content:
     By what factor are the surviving activations multiplied?
   back: '$1.25$'
   explanation: |-
-    **In plain words:** dropping activations makes a layer's output smaller on average. Scaling the
-    survivors up keeps the average where it was, so the next layer sees signals of the same size in
-    training (with dropout) and at test time (without it).
+    **In plain words:** zeroing out $20\%$ of a layer's activations during training shrinks the total signal flowing into the next layer—yet at test time dropout turns off and $100\%$ of activations pass through. Scaling the surviving activations up by $\dfrac{1}{1 - p}$ during training keeps the *expected* (average) signal identical between training and test time.
 
-    **Say it:** $\dfrac{1}{1 - p}$ is "one over one minus p".
+    **Starting point:**
 
-    **Step by step**, five activations that are all $1$, where one happens to be dropped:
+    - **Test-time baseline:** when dropout is switched off at test time, an activation $a$ passes through unchanged, so the next layer expects its average value to be $a$.
+    - **Expected value:** $\mathbb{E}[X]$ is the probability-weighted average of the possible outcomes (each outcome times its probability, summed up).
 
-    1. Without scaling: $1, 1, 0, 1, 1$, sum $4$ instead of $5$.
-    2. Survivors times $\frac{1}{1 - 0.2} = \frac{1}{0.8} = 1.25$: $1.25, 1.25, 0, 1.25, 1.25$.
-    3. Sum: $4 \cdot 1.25 = 5$, as without dropout.
+    **Step by step:**
 
-    In general an activation $a$ survives with probability $1 - p$ and then becomes
-    $\frac{a}{1 - p}$, so its expected value is $(1 - p) \cdot \frac{a}{1 - p} = a$.
+    1. **List the two training-time outcomes for an activation $a$.** With probability $p$, dropout zeroes it to $0$. With the remaining probability $1 - p$, it survives and gets multiplied by an unknown scaling factor $s$, becoming $s \cdot a$.
+    2. **Compute the expected value during training.** Weight each outcome by its probability and add:\
+       $\mathbb{E}[a_{\text{drop}}] = p \cdot 0 + (1 - p)\cdot(s \cdot a) = (1 - p)\,s\,a$
+    3. **Match the training expectation to the test-time value $a$.** Setting $(1 - p)\,s\,a = a$ and dividing both sides by $(1 - p)a$ (for $a \neq 0$) yields the general scaling factor:\
+       $s = \dfrac{1}{1 - p}$
+    4. **Plug in $p = 0.2$.** With $20\%$ dropped, the survival fraction is $1 - 0.2 = 0.8$:\
+       $s = \dfrac{1}{1 - 0.2} = \dfrac{1}{0.8} = 1.25$
 
-    **Why it exists:** without the factor, every layer would see larger inputs at test time than in
-    training, and its learned weights would no longer fit them.
+    **Putting it together:** take five activations $(1, 1, 1, 1, 1)$ (sum $5$ at test time) and suppose one of them ($20\%$) is dropped during training. Unscaled, $(1, 1, 0, 1, 1)$ sums to only $4$. Multiplying each survivor by $1.25$ gives $(1.25, 1.25, 0, 1.25, 1.25)$, whose sum is $4 \cdot 1.25 = 5$—matching test time.
 
-    **Watch out:** this is why `model.train()` and `model.eval()` matter in PyTorch. `nn.Dropout`
-    drops and scales only in training mode; in evaluation mode it passes values through untouched.
+    **Why it exists:** doing the rescaling at training time (called *inverted dropout*) ensures every downstream layer sees inputs of the same average magnitude during training and testing, while keeping test-time inference clean with zero extra multiplication.
 
-    > 🔙 **Refresher:** an expected value is a probability-weighted average of the possible
-    > outcomes.
+    **Watch out:** this is why `model.train()` and `model.eval()` matter in PyTorch. `nn.Dropout` randomly drops and scales by $\frac{1}{1 - p}$ *only* in training mode; in evaluation mode it passes every value through untouched.

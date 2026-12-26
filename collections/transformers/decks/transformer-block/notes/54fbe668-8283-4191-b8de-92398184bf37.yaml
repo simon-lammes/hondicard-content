@@ -8,24 +8,31 @@ content:
 
     Then the MLP: {{c2::$\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$}}
   explanation: |-
-    **In plain words:** each sublayer works on a normalised *copy* of the stream and adds its result back. The stream itself is never normalised inside the block, only added to.
+    **In plain words:** a pre-norm block runs two rounds of the exact same pattern—normalise a copy of the stream, pass that copy through a sublayer, and add the sublayer's output straight back onto the untouched stream. The first round runs attention (gathering context across positions), and the second round runs the MLP on that updated stream (processing each position alone).
 
-    **Say it:** "h equals x plus attention of L N one of x", then "y equals h plus M L P of L N two of h".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Pre-norm residual pattern:** $\text{out} = \text{in} + f(\mathrm{LN}(\text{in}))$. Layer norm ($\mathrm{LN}$) standardises each position's vector to mean $0$ and standard deviation $1$, then applies a learned per-entry scale $\boldsymbol{\gamma}$ ("gamma") and shift $\boldsymbol{\beta}$ ("beta"). Putting $\mathrm{LN}$ on the copy entering $f$ keeps $f$'s inputs well scaled while leaving the main stream as pure additions.
 
-    - $\mathbf{x}$: the stream entering the block, $d_{\text{model}}$ numbers per position.
-    - $\mathrm{LN}_1$, $\mathrm{LN}_2$: two layer norms, each with its own learned scale and shift.
-    - $\mathrm{Attn}$: causal multi-head attention. It reads the normalised vectors of every position it may see.
-    - $\mathrm{MLP}$: $d_{\text{model}}$ to $4 d_{\text{model}}$ to $d_{\text{model}}$ with GELU, at each position on its own.
+    **Step by step:**
+
+    1. **Apply the pre-norm template to attention (first gap).** Normalise a copy of the incoming stream $\mathbf{x}$ with $\mathrm{LN}_1$, run causal multi-head attention across the visible positions, and add its output back onto the un-normalised $\mathbf{x}$ to form the intermediate stream $\mathbf{h}$:\
+       $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$
+    2. **Apply the same template to the MLP, starting from $\mathbf{h}$ (second gap).** Take $\mathbf{h}$ (so the MLP builds on what attention just added), normalise a copy with a *second* layer norm $\mathrm{LN}_2$ (which has its own $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$), run the position-wise MLP ($d_{\text{model}} \to 4 d_{\text{model}} \to d_{\text{model}}$ with GELU), and add the result back onto $\mathbf{h}$ to get the block's output $\mathbf{y}$:\
+       $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$
+
+    **Reading the formulas:**
+
+    - $\mathbf{x}$: the residual stream entering the block ($d_{\text{model}}$ numbers per position).
+    - $\mathrm{LN}_1$, $\mathrm{LN}_2$: two separate layer norms, one before each sublayer.
+    - $\mathrm{Attn}$: causal multi-head attention (including its output projection $W_O$).
+    - $\mathrm{MLP}$: the position-wise two-layer network applied identically to each position on its own.
     - $\mathbf{h}$: the stream between the two sublayers; $\mathbf{y}$: the stream leaving the block.
 
-    **Step by step**, one position with $d_{\text{model}} = 4$ and made-up sublayer outputs:
+    **Putting it together** (one position with $d_{\text{model}} = 4$ and made-up sublayer outputs):
 
-    1. The stream arrives: $\mathbf{x} = (2, 0, 1, 1)$.
-    2. Attention returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2.5, -0.5, 1, 1)$.
-    3. The MLP returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, 0.5, 1, 0)$.
+    - The stream enters at $\mathbf{x} = (2, 0, 1, 1)$.
+    - Attention reads $\mathrm{LN}_1(\mathbf{x})$ and returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2, 0, 1, 1) + (0.5, -0.5, 0, 0) = (2.5, -0.5, 1, 1)$.
+    - The MLP reads $\mathrm{LN}_2(\mathbf{h})$ and returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, -0.5, 1, 1) + (0, 1, 0, -1) = (2.5, 0.5, 1, 0)$.
 
-    **Why it exists:** the norms give each sublayer inputs at a steady scale, whatever the stream has grown to, and the plain additions keep a clean path for the gradient through every block.
-
-    > 🔙 **Refresher:** layer norm standardises one vector to mean 0 and standard deviation 1, then applies a learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$.
+    **Why it exists:** the two layer norms give attention and the MLP steady input scales no matter how large the residual stream grows with depth, while the plain additions preserve an unobstructed gradient highway through every block.

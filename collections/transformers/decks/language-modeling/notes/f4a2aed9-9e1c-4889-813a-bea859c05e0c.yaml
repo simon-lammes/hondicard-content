@@ -5,9 +5,14 @@ content:
     Besides ordinary tokens, a language model's vocabulary usually holds a special *end-of-text* token. What does predicting it let the model do?
   back: 'Decide that the text ends here'
   explanation: |-
-    **In plain words:** where a text ends is something to predict too. With an end-of-text token, "stop now" is one more option at every step, with its own probability, learned from where the training texts actually end.
+    **In plain words:** where a piece of text stops is something the model has to predict just like any word. Putting a special *end-of-text* token in the vocabulary turns "stop right here" into one ordinary choice at every step, with its own learned probability.
 
-    **Step by step**, scoring the complete text *Hi!* with made-up probabilities:
+    **Why a language model needs it:**
+
+    1. **To define a proper probability over complete texts of any length.** Without a stopping token, multiplying the probabilities of *Hi* and *!* gives only the probability that a text *begins* with *Hi!*—which includes *Hi! How are you?* and every longer continuation. Multiplying by $p_\theta(\text{end-of-text} \mid \text{Hi!})$ pins down the probability of *exactly* the finished two-token text *Hi!*, keeping probabilities across all lengths from double-counting and ensuring they sum to $1$.
+    2. **To give generation a natural stopping rule.** During autoregressive generation, the model keeps predicting and appending tokens until it picks the end-of-text token—so it can write a short answer or a long essay without needing a fixed output length in advance.
+
+    **Putting it together** (scoring *Hi!* with made-up next-token probabilities):
 
     | Context | Next token | Probability |
     | --- | --- | --- |
@@ -15,9 +20,7 @@ content:
     | Hi | ! | $0.4$ |
     | Hi! | end-of-text | $0.5$ |
 
-    1. The probability of the *complete* text *Hi!*: $0.1 \cdot 0.4 \cdot 0.5 = 0.02$.
-    2. Without the last factor, $0.1 \cdot 0.4 = 0.04$ is the probability that a text *starts* with *Hi!*, whatever follows.
+    - Probability of all texts *starting* with *Hi!*: $0.1 \cdot 0.4 = 0.04$.
+    - Probability of the *complete* text *Hi!* (stopping right there): $0.1 \cdot 0.4 \cdot 0.5 = 0.02$.
 
-    **Why it exists:** the factor for "and then it ends" turns "texts that begin like this" into "exactly this text". It also tells a generating model when to stop.
-
-    **Where you'll meet it again:** GPT-2's vocabulary has one such token, written `<|endoftext|>`, the one entry beyond its 256 bytes and 50,000 merges. In training it also separates one document from the next.
+    **Where you'll meet it again:** GPT-2's vocabulary of $50{,}257$ tokens is made of $256$ raw bytes, $50{,}000$ BPE merges, and $1$ special end-of-text token written `<|endoftext|>`. During pretraining, that same token also separates independent documents packed into one training sequence.

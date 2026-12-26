@@ -4,17 +4,17 @@ content:
   front: Beyond simple rules, how do many pretraining pipelines decide which web pages are "high quality"?
   back: 'A classifier trained to tell reference-like text from random web text scores every page'
   explanation: |-
-    **In plain words:** take text you trust, such as encyclopedia articles or books, as positive examples, and random crawled pages as negative ones. Train a classifier on them. It then gives every crawled page a score for "looks like the trusted text", and pages with low scores are dropped or used less.
+    **In plain words:** hand-written rules catch obvious junk like broken HTML or repeated lines, but writing explicit rules for "well-written and informative" is nearly impossible. Instead, pipelines treat quality filtering as a binary classification problem: train a fast classifier to tell trusted reference text apart from random crawled pages, then score every page in the crawl and keep the ones that resemble the reference set.
 
     **Step by step:**
 
-    1. Positives: a few million trusted documents.
-    2. Negatives: a similar number of random crawled pages.
-    3. Train a fast classifier on the two sets.
-    4. Score all crawled pages; keep the high scorers, and perhaps a random sample of the rest for variety.
+    1. **Assemble positive examples from trusted text.** Gather a large sample of documents you want the crawl to look like—such as Wikipedia articles, curated books, or vetted web links.
+    2. **Assemble negative examples from the raw crawl.** Sample a comparable number of random unfiltered web pages to represent typical crawl quality (mostly noisy or mixed).
+    3. **Train a fast binary classifier.** Using lightweight text features and a fast model (such as logistic regression from *Linear models and softmax*), train it to output a score for "resembles the trusted set" versus "resembles random crawl". Speed matters because the classifier must score billions of pages.
+    4. **Score every crawled page and filter.** Keep the high scorers—often using probabilistic sampling (keeping high scorers with high probability and a small random slice of lower scorers) to preserve diversity rather than drawing a brittle hard cutoff.
 
-    The GPT-3 paper (Brown et al., 2020) filtered its web crawl this way, with WebText, Wikipedia and books as the positives.
+    **Putting it together:** the GPT-3 paper (Brown et al., 2020) filtered Common Crawl this way, using WebText, Wikipedia, and books as positives and raw Common Crawl as negatives, then keeping crawled pages according to their classifier score.
 
-    **Why it exists:** simple rules catch obvious junk, but "is this well-written and informative?" is hard to write down as rules. A classifier learns it from examples.
+    **Why it exists:** a classifier learns subtle cues of clarity, coherence, and informative prose from examples—cues that brittle hand-crafted heuristics miss—while remaining cheap enough to run across trillions of tokens.
 
-    **Watch out:** the filter keeps what resembles its positives. Topics, dialects and styles that are rare in the trusted set get filtered out too, whatever their quality.
+    **Watch out:** the classifier only measures similarity to its positive set, not universal quality. Valuable writing in informal dialects, niche forums, technical communities, or languages under-represented in the trusted set can score low and be filtered out alongside real spam.

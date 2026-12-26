@@ -4,18 +4,19 @@ content:
   front: GPT-2 small runs 12 transformer blocks in a row. Do the 12 blocks share one set of weights?
   back: 'No: each block has its own parameters'
   explanation: |-
-    **In plain words:** the 12 blocks are built from the same blueprint, but each has its own numbers, and training turns each into something different. The same blueprint, 12 separately trained copies.
+    **In plain words:** all $12$ blocks follow the exact same architectural blueprint (same layer norms, attention layout, and MLP widths), but each block owns its own separate weights and biases. Training shapes each copy into a different specialist rather than repeating one identical transformation $12$ times.
 
-    **Say it:** $12 \cdot 7{,}087{,}872$ is "twelve times seven million eighty-seven thousand eight hundred seventy-two".
+    **Starting point:**
+
+    - **Parameters and depth:** a parameter is any learned weight or bias updated during training, and $n_{\text{layers}}$ counts the stacked blocks ($n_{\text{layers}} = 12$ in GPT-2 small).
 
     **Step by step:**
 
-    1. One GPT-2 small block holds $7{,}087{,}872$ parameters.
-    2. Twelve separate blocks hold $12 \cdot 7{,}087{,}872 = 85{,}054{,}464$, about 68 % of the model's 124 million.
-    3. Shared weights would mean $7{,}087{,}872$ parameters, applied 12 times over.
+    1. **Count one GPT-2 small block.** Summing its two layer norms, four attention projections, and two MLP layers gives $12 d_{\text{model}}^2 + 13 d_{\text{model}} = 7{,}087{,}872$ parameters for $d_{\text{model}} = 768$.
+    2. **Multiply across $12$ independent blocks.** Because no weights are reused across depth (shared weights would keep the entire stack at $7{,}087{,}872$ parameters applied $12$ times), the $12$ separate blocks hold roughly $68\%$ of GPT-2 small's $124$ million parameters:\
+       $12 \cdot 7{,}087{,}872 = 85{,}054{,}464$
+    3. **See what separate weights enable.** Giving block $1$ and block $10$ independent matrices lets them perform completely different operations—for instance, early blocks writing local syntactic cues into the stream while deeper blocks query those cues to resolve long-range meaning.
 
-    **Why it matters:** separate weights let blocks specialise. Researchers studying trained models report that early blocks tend to handle more local, surface-level patterns and later blocks more abstract ones.
+    **Why it matters:** researchers studying trained language models report that separate weights allow depth-wise specialisation—earlier blocks tend to handle local, surface-level patterns, whereas later blocks build more abstract features and refine the final next-token prediction.
 
-    **Watch out:** sharing does happen in a transformer, but along the other axis. *Within* a block, every position uses the same weights: one MLP for all positions, one $W_Q$ for all queries. Across blocks, GPT-style models share nothing. Sharing across layers has been tried, for example in the ALBERT model, but it is not the usual design.
-
-    > 🔙 **Refresher:** a parameter is a number the model learns: a weight or a bias. $n_{\text{layers}}$ counts the blocks, 12 in GPT-2 small.
+    **Watch out:** weight sharing *does* happen in a transformer, just along the *sequence* axis rather than across *depth*. Within any single block, every token position shares the same $W_Q, W_K, W_V, W_O$ and MLP weights. Sharing weights across layers has been tried in specialised models (such as ALBERT to reduce memory), but standard GPT-style models give every block its own parameters.

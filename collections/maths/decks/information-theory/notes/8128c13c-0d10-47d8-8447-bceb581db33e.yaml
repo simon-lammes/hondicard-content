@@ -3,30 +3,36 @@ type: cloze
 content:
   text: 'An LLM''s training loss on a text $x_1, \dots, x_T$ is its average surprise per token: $L =$ {{c1::$-\dfrac{1}{T} \sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$}}.'
   explanation: |-
-    **In plain words:** walk through the text. At each position, ask the model how likely the
-    token that really came was, given everything before it. Take the surprise, and average over
-    all positions.
+    **In plain words:** walk through the text one token at a time. At each position, score the model by its surprise at the token that really appeared given everything before it, then average those surprises over all $T$ positions.
 
-    **Say it:** "L equals minus one over T times the sum from t equals one to T of log p theta of x
-    t given x before t". $x_{<t}$ is "x before t" or "x less than t".
+    **Starting point:**
+
+    - **One-hot cross-entropy:** when one token is the true answer and the model assigns it probability $q$, the loss at that position is its surprise $-\ln q$.
+    - **Conditional probability $P(A \mid B)$:** the probability of $A$ given that $B$ has already occurred.
+
+    **Step by step:**
+
+    1. **Write the model's probability for token $t$ given its earlier context.** Letting $x_t$ be the true token at position $t$, $x_{<t}$ ("$x$ before $t$") be all preceding tokens $x_1, \dots, x_{t-1}$, and $p_\theta$ be the model with parameters $\theta$ ("theta"), that predicted probability is:\
+       $p_\theta(x_t \mid x_{<t})$
+    2. **Convert that probability into the surprise at position $t$.** Apply $-\ln$ to get the one-hot cross-entropy loss at position $t$:\
+       $-\ln p_\theta(x_t \mid x_{<t})$
+    3. **Sum across all $T$ positions and divide by $T$ to average.** Factoring the common minus sign out front gives the per-token loss ("$L$ equals minus one over $T$ times the sum from $t$ equals $1$ to $T$ of $\ln p_\theta$ of $x_t$ given $x$ before $t$"):\
+       $L = -\dfrac{1}{T} \sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{<t})$
 
     **Reading the formula:**
 
-    - $T$: the number of tokens; $t$: the position.
-    - $x_t$: the token at position $t$; $x_{<t}$: all tokens before it.
-    - $p_\theta$: the model, with parameters $\theta$ ("theta").
-    - $\ln p_\theta(\ldots)$: the log-probability the model gave the right token. Minus it is the
-      one-hot cross-entropy at that position.
+    - $T$: the total number of tokens in the text; $t$: the current position ($1$ through $T$).
+    - $x_t$: the true token at position $t$; $x_{<t}$: all tokens before position $t$ (at $t = 1$, there is no prior context).
+    - $p_\theta$: the model's probability distribution, determined by its parameters $\theta$.
 
-    **Step by step**, a 3-token text whose tokens got probabilities $0.5$, $0.25$ and $0.8$:
+    **Putting it together:** for a $3$-token text where the model gives probabilities $0.5$, $0.25$, and $0.8$ to the three true tokens (in nats, rounded to three decimals):
 
-    | $t$ | $p_\theta(x_t \mid x_{<t})$ | Surprise |
+    | $t$ | $p_\theta(x_t \mid x_{<t})$ | Surprise $-\ln p_\theta(x_t \mid x_{<t})$ |
     | --- | --- | --- |
-    | 1 | $0.5$ | $0.69$ |
-    | 2 | $0.25$ | $1.39$ |
-    | 3 | $0.8$ | $0.22$ |
+    | $1$ | $0.5$ | $0.693$ |
+    | $2$ | $0.25$ | $1.386$ |
+    | $3$ | $0.8$ | $0.223$ |
 
-    Sum $2.30$, divided by $T = 3$: $L \approx 0.77$ nats per token.
+    Summing gives $0.693 + 1.386 + 0.223 = 2.302$ nats; dividing by $T = 3$ gives $L \approx 0.77$ nats per token (rounded to two decimals).
 
-    > 🔙 **Refresher:** the chain rule of probability, $P(a, b, c) = P(a) P(b \mid a) P(c \mid a, b)$,
-    > makes the sum of these logs the log-probability of the whole text.
+    **Why it matters:** dividing by $T$ keeps the loss comparable across short and long texts. And by the chain rule of probability, $P(x_1, \dots, x_T) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t})$, so the sum of these log-probabilities is the log-probability of the entire sequence—linking this average loss directly to how probable the model thinks the whole text is.

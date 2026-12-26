@@ -5,22 +5,30 @@ content:
     A ReLU node received the inputs $z = (2, -1, 0.5)$ in the forward pass. The upstream gradient is $(1, 3, -2)$. What gradient does it pass back to $z$?
   back: '$(1, 0, -2)$'
   explanation: |-
-    **In plain words:** ReLU acts like a gate. Where its input was positive, it passed the value through unchanged (slope $1$), so it passes the gradient through unchanged too. Where its input was negative, it output a flat $0$ (slope $0$), so it blocks the gradient.
+    **In plain words:** ReLU acts as a gate controlled by the *forward* input $z$. Wherever an entry of $z$ was positive, ReLU passed it through with slope $1$, so the upstream gradient passes back unchanged; wherever an entry was negative, ReLU flattened it to $0$ with slope $0$, blocking the gradient completely.
 
-    **Say it:** $\mathrm{ReLU}(z) = \max(0, z)$ is "relu of z equals the max of zero and z".
+    **Starting point:**
 
-    **Step by step**, entry by entry:
+    - $\mathrm{ReLU}(z) = \max(0, z)$ applies element by element to a vector: it leaves positive entries alone ($h_i = z_i$) and replaces negative entries with $0$ ($h_i = 0$).
+    - Its local derivative is therefore $1$ when $z_i > 0$ and $0$ when $z_i < 0$. (At the corner $z_i = 0$ the derivative is undefined; libraries set it to $0$ by convention.)
 
-    | Entry | $z$ | Local slope | Upstream | Gradient to $z$ |
+    **Step by step** (multiplying each entry's upstream gradient by its local ReLU slope):
+
+    1. **Entry $1$ ($z_1 = 2$, upstream $= 1$).** Because $z_1 = 2 > 0$, the gate is open (local slope $1$), so the upstream gradient passes through unchanged:\
+       $1 \cdot 1 = 1$
+    2. **Entry $2$ ($z_2 = -1$, upstream $= 3$).** Because $z_2 = -1 < 0$, ReLU output a flat $0$ (local slope $0$), so even a large upstream gradient is zeroed out:\
+       $0 \cdot 3 = 0$
+    3. **Entry $3$ ($z_3 = 0.5$, upstream $= -2$).** Because $z_3 = 0.5 > 0$, the gate is open (local slope $1$), so the negative upstream gradient passes through untouched:\
+       $1 \cdot (-2) = -2$
+
+    **Putting it together:**
+
+    | Entry | Forward $z_i$ | Local slope | Upstream | Gradient to $z_i$ |
     | --- | --- | --- | --- | --- |
-    | 1 | $2$ | $1$ | $1$ | $1$ |
-    | 2 | $-1$ | $0$ | $3$ | $0$ |
-    | 3 | $0.5$ | $1$ | $-2$ | $-2$ |
+    | $1$ | $2$ | $1$ | $1$ | $1$ |
+    | $2$ | $-1$ | $0$ | $3$ | $0$ |
+    | $3$ | $0.5$ | $1$ | $-2$ | $-2$ |
 
-    Entry 2 had a large upstream gradient, but its neuron was off, so nothing gets through.
+    **Watch out:** the gate checks the sign of the **forward input $z$**, never the sign of the upstream gradient. Entry $3$ lets $-2$ straight through because $z_3 = 0.5$ was positive, even though its upstream gradient is negative.
 
-    **Why it matters:** the weights feeding an inactive neuron get no gradient from this example. If a neuron is off for *every* example, its weights never change again: a "dead ReLU".
-
-    **Watch out:** the gate depends on the forward input $z$, not on the sign of the upstream gradient. Entry 3 passes $-2$ because $z = 0.5$ was positive.
-
-    > 🔙 **Refresher:** ReLU outputs $z$ when $z > 0$ and $0$ otherwise. At exactly $0$ its slope is undefined; libraries use $0$.
+    **Why it matters:** weights feeding an inactive neuron ($z \le 0$) receive $0$ gradient on that example. If a neuron stays off for *every* training example, its weights never update again—a *dead ReLU*.

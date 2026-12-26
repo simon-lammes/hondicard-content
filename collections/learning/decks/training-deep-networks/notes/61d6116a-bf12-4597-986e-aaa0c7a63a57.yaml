@@ -7,26 +7,30 @@ content:
     changes the weights. What does a *normalisation layer* do to them?
   back: 'Shifts and rescales them to mean 0 and standard deviation 1'
   explanation: |-
-    **In plain words:** a layer works best when its inputs arrive at a predictable scale. A
-    normalisation layer subtracts the mean and divides by the standard deviation, so whatever comes
-    in, what goes out is centred on 0 with a spread of 1.
+    **In plain words:** a layer trains much more reliably when its incoming activations stay at a predictable location and spread rather than drifting to huge or tiny numbers as earlier weights change. A normalisation layer standardises the values—subtracting their mean to centre them on $0$, then dividing by their standard deviation to give them a spread of $1$.
 
-    **Step by step**, with the numbers $48, 50, 52$ (rounded to two decimals):
+    **Starting point:**
 
-    1. Mean: $(48 + 50 + 52)/3 = 50$.
-    2. Subtract it: $-2, 0, 2$.
-    3. Variance: $(4 + 0 + 4)/3 \approx 2.67$, so the standard deviation is $\sqrt{2.67} \approx 1.63$.
-    4. Divide: $-1.22, 0, 1.22$.
+    - For a collection of numbers $x_1, \dots, x_m$, the **mean** is $\mu = \dfrac{1}{m}\sum_{i=1}^{m} x_i$ ("mu").
+    - The **variance** is the average squared distance from the mean, $\sigma^2 = \dfrac{1}{m}\sum_{i=1}^{m} (x_i - \mu)^2$, and the **standard deviation** is its square root, $\sigma = \sqrt{\sigma^2}$ ("sigma").
 
-    The same numbers a hundred times smaller, $0.48, 0.50, 0.52$, give exactly the same output.
+    **Step by step** (why subtracting $\mu$ and dividing by $\sigma$ always lands at mean $0$ and standard deviation $1$):
 
-    **Why it exists:** if a layer's input scale keeps shifting, the layer must keep re-adapting,
-    and values can drift into ranges where gradients vanish or explode. Normalising usually makes
-    training steadier and tolerates larger learning rates.
+    1. **Centre on $0$ by subtracting the mean $\mu$.** Replacing every $x_i$ with $x_i - \mu$ shifts the entire list left or right by $\mu$, so the new average shifts by the same amount:\
+       $\text{new mean} = \mu - \mu = 0$
+    2. **Rescale the spread to $1$ by dividing by $\sigma$.** Because shifting does not change distances between values, the centred list still has standard deviation $\sigma$. Dividing every centred value by $\sigma$ divides every distance from $0$ by $\sigma$ (dividing the variance by $\sigma^2$ and the standard deviation by $\sigma$), giving the standardised value $\hat{x}_i$ (here the hat marks the normalised version):\
+       $\hat{x}_i = \dfrac{x_i - \mu}{\sigma}, \qquad \text{new std} = \dfrac{\sigma}{\sigma} = 1$
+    3. **Notice that overall scale cancels out.** If every input is multiplied by $100$ (or $0.01$), both $x_i - \mu$ and $\sigma$ scale by the same factor, which cancels in the ratio $\dfrac{x_i - \mu}{\sigma}$. (In code, a tiny positive constant $\epsilon$, "epsilon", such as $10^{-5}$ is added inside $\sqrt{\sigma^2 + \epsilon}$ so equal values never divide by $0$.)
 
-    **Where you'll meet it again:** *batch norm* and *layer norm*, later in this deck, differ in
-    which numbers they average over. Both then apply a learned scale and shift, so the network can
-    move the values back where it wants them.
+    **Putting it together** with the values $48, 50, 52$:
 
-    > 🔙 **Refresher:** the variance is the average squared distance from the mean, and the
-    > standard deviation is its square root.
+    - Mean: $\mu = \dfrac{48 + 50 + 52}{3} = 50$.
+    - Subtract $\mu$: $(48 - 50,\; 50 - 50,\; 52 - 50) = (-2, 0, 2)$.
+    - Variance and std: $\sigma^2 = \dfrac{(-2)^2 + 0^2 + 2^2}{3} = \dfrac{8}{3} \approx 2.667$, so $\sigma = \sqrt{8/3} \approx 1.633$ (rounded to three decimals).
+    - Divide by $\sigma$: $\dfrac{-2}{1.633} \approx -1.22$, $0$, $\dfrac{2}{1.633} \approx 1.22$ (rounded to two decimals).
+
+    The same values a hundred times smaller—$0.48, 0.50, 0.52$—produce the exact same output $(-1.22, 0, 1.22)$.
+
+    **Why it exists:** without normalisation, activations can drift across layers into ranges where gradients vanish or explode, forcing the network to use tiny learning rates. Standardising keeps signals well-behaved and usually lets training tolerate larger learning rates.
+
+    **Where you'll meet it again:** *batch norm* and *layer norm* (covered in other notes of this deck) differ in *which* numbers they average over. Both follow the standardisation step with a learned scale $\gamma$ and shift $\beta$, so the network can restore any mean and spread the next layer needs.

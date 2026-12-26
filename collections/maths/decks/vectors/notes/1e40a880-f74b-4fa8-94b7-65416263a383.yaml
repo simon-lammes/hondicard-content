@@ -4,26 +4,18 @@ content:
   front: 'What is $(1, 2, 3) \cdot (4, -5, 6)$?'
   back: '$12$'
   explanation: |-
-    **In plain words:** the *dot product* multiplies matching entries of two vectors and adds the
-    results. Two vectors go in, one single number comes out.
-
-    **Say it:** $\mathbf{a} \cdot \mathbf{b}$ is "a dot b", or "the dot product of a and b".
+    **In plain words:** the **dot product** $\mathbf{a} \cdot \mathbf{b}$ ("a dot b") pairs matching entries from two same-sized vectors, multiplies each pair, and adds all those products into a **single number**.
 
     **Step by step:**
 
-    | Entry | $a_i$ | $b_i$ | $a_i b_i$ |
-    | --- | --- | --- | --- |
-    | 1 | $1$ | $4$ | $4$ |
-    | 2 | $2$ | $-5$ | $-10$ |
-    | 3 | $3$ | $6$ | $18$ |
-    | **sum** | | | **12** |
+    1. **Multiply each pair of matching entries.** Pair 1st with 1st, 2nd with 2nd, and 3rd with 3rd (tracking minus signs carefully):\
+       $1 \cdot 4 = 4, \quad 2 \cdot (-5) = -10, \quad 3 \cdot 6 = 18$
+    2. **Add all the products into one scalar.** Sum the three products (notice how $-10$ pulls the total down while $4$ and $18$ push it up):\
+       $4 + (-10) + 18 = -6 + 18 = 12$
 
     **Watch out:**
 
-    - The result is a number, not a vector. $(4, -10, 18)$ is only the halfway point: the
-      entry-by-entry products, before adding them up.
-    - Both vectors need the same dimension, so that every entry has a partner.
+    - **The result is a single number, not a vector.** Stopping at $(4, -10, 18)$ leaves you halfway done—that is only the entry-by-entry product before adding.
+    - **Both vectors must have the same dimension**, so every entry has a matching partner.
 
-    **Where you'll meet it again:** attention, the core of a transformer, takes a dot product like
-    this between every pair of tokens, with vectors of 64 numbers per head in GPT-2. In NumPy it is
-    `a @ b` or `np.dot(a, b)`.
+    **Where you'll meet it again:** attention—the core operation of a transformer—computes a dot product like this between every pair of tokens (using vectors of $64$ numbers per head in GPT-2). In NumPy it is written `a @ b` or `np.dot(a, b)`.

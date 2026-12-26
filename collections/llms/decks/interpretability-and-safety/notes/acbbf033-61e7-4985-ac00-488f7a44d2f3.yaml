@@ -5,20 +5,24 @@ content:
     In interpretability research, what does the *linear representation hypothesis* say about how a model represents a concept such as "this text is in French"?
   back: 'As a direction in its activation space'
   explanation: |-
-    **In plain words:** at each position, the residual stream is a vector of $d_{\text{model}}$ numbers. The hypothesis says many concepts correspond to directions in that space: the more the vector points along the "French" direction, the more the model treats the text as French. A concept understood this way is called a *feature*.
+    **In plain words:** at each token position, a transformer's residual stream is a vector $\mathbf{h}$ of $d_{\text{model}}$ numbers. The *linear representation hypothesis* proposes that many human-interpretable concepts—such as "this text is in French"—correspond to specific *directions* in that vector space, so the further $\mathbf{h}$ points along the "French" direction, the more strongly the model represents that concept. A concept encoded this way is called a *feature*.
 
-    **Step by step**, how to read one feature from one vector:
+    **Starting point:**
 
-    1. Take a unit vector $\mathbf{u}$ for the feature's direction.
-    2. Take the activation $\mathbf{h}$ at some position.
-    3. The dot product $\mathbf{h} \cdot \mathbf{u}$ says how strongly the feature is present.
+    - **Unit direction ($\mathbf{u}$):** a vector of length $\lVert \mathbf{u} \rVert = 1$ specifying a pure direction in $d_{\text{model}}$-dimensional activation space.
+    - **Dot product as projection:** for a unit vector $\mathbf{u}$, the dot product $\mathbf{h} \cdot \mathbf{u}$ (read "$\mathbf{h}$ dot $\mathbf{u}$") measures how far $\mathbf{h}$ extends along direction $\mathbf{u}$—positive when aligned, $0$ when perpendicular, and negative when opposite.
 
-    With made-up 3-number vectors, $\mathbf{u} = (0.6, 0.8, 0)$ and $\mathbf{h} = (2, 1, 5)$: $\mathbf{h} \cdot \mathbf{u} = 1.2 + 0.8 + 0 = 2.0$.
+    **Step by step:**
 
-    **Say it:** $\mathbf{h} \cdot \mathbf{u}$ is "h dot u".
+    1. **Represent a concept as a direction rather than a single coordinate.** Transformer sublayers read the residual stream through linear matrix multiplications (query, key, and value projections, MLP input weights, and the unembedding matrix), which compute dot products with weight rows. That means any tilted direction $\mathbf{u}$ across many coordinates is just as easy for the next layer to read as a single neuron axis.
+    2. **Read the feature's strength with one dot product.** Given an activation vector $\mathbf{h}$ at some position and a unit feature direction $\mathbf{u}$, the scalar strength $s$ is:\
+       $s = \mathbf{h} \cdot \mathbf{u}$
+    3. **Adjust the feature by vector addition.** Because the residual stream is a sum of writes from attention heads and MLPs, adding a multiple $\alpha\mathbf{u}$ (for any scalar $\alpha$) shifts that feature's readout by $\alpha$ (since $(\mathbf{h} + \alpha\mathbf{u}) \cdot \mathbf{u} = \mathbf{h} \cdot \mathbf{u} + \alpha$, using $\mathbf{u} \cdot \mathbf{u} = 1$) while leaving every direction perpendicular to $\mathbf{u}$ unchanged.
 
-    **Why it matters:** if features are directions, they can be found with linear tools, such as probes and sparse autoencoders, and even nudged by adding a direction to the stream. Experiments of this kind have produced supporting evidence for many concepts.
+    **Putting it together:** with made-up 3-dimensional vectors, take unit direction $\mathbf{u} = (0.6, 0.8, 0)$ (norm $\sqrt{0.6^2 + 0.8^2 + 0^2} = 1$) and activation $\mathbf{h} = (2, 1, 5)$. Their dot product is $\mathbf{h} \cdot \mathbf{u} = 2(0.6) + 1(0.8) + 5(0) = 1.2 + 0.8 + 0 = 2.0$—the concept has strength $2.0$ even though it is spread across coordinates $1$ and $2$ rather than sitting on one neuron.
 
-    **Watch out:** it is a hypothesis with good evidence for many features, not a proven law, and researchers have reported representations that do not fit it neatly.
+    **Why it matters:** if concepts live along linear directions, linear tools—such as linear probes and sparse autoencoders—can locate them, and researchers can test whether the model actually uses a concept by adding or subtracting that direction during a forward pass.
 
-    > 🔙 **Refresher:** embeddings showed the same idea: *king − man + woman* lands near *queen* because some directions carry meaning.
+    **Watch out:** this is a working *hypothesis* with strong empirical support across many concepts, not a universal law—researchers have also found multidimensional or nonlinear representations (such as circular structures for cyclic concepts like days of the week) that do not reduce to a single 1D direction.
+
+    **Where it connects:** *Embeddings* showed an earlier instance of meaningful directions (*king − man + woman $\approx$ queen*), and *The transformer block* introduced the residual stream as a shared vector workspace that every sublayer reads and writes.

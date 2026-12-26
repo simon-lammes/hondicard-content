@@ -13,28 +13,30 @@ content:
     - text: Not a special point; the gradient is zero everywhere
       isCorrect: false
   explanation: |-
-    **In plain words:** a zero gradient means "flat in every direction right here". But the ground can
-    curve up one way and down another, like a horse's saddle or a mountain pass.
+    **In plain words:** a zero gradient $\nabla f = (0, 0)$ only means the surface is flat right here—not which way it curves. For $f(x, y) = x^2 - y^2$, the surface curves *upward* along $x$ and *downward* along $y$, forming a horse's saddle (or mountain pass) at $(0, 0)$.
 
-    **Say it:** $x^2 - y^2$ is "x squared minus y squared". $\nabla f$ is "grad f".
+    **Starting point:**
+
+    - Even with one input, $f'(a) = 0$ only guarantees a flat tangent; the point can be a minimum, a maximum, or a flat ledge.
+    - With multiple inputs, $\nabla f = (0, 0)$ means every partial derivative is zero, so you check what happens to $f$ as you step away from $(0, 0)$ in different directions.
 
     **Step by step:**
 
-    1. $\nabla f = (2x, -2y)$, which is $(0, 0)$ at the origin.
-    2. Walk along $x$ (keep $y = 0$): $f = x^2$, which rises both ways. Along $x$, the origin is a minimum.
-    3. Walk along $y$ (keep $x = 0$): $f = -y^2$, which falls both ways. Along $y$, it is a maximum.
+    1. **Check the gradient and height at $(0, 0)$.** Differentiating with the other coordinate held fixed gives $\frac{\partial f}{\partial x} = 2x$ and $\frac{\partial f}{\partial y} = -2y$:\
+       $\nabla f(x, y) = (2x, -2y)$\
+       At $(0, 0)$, both entries are $0$, so the surface is flat at height $f(0, 0) = 0$.
+    2. **Walk along the $x$-axis (hold $y = 0$).** Substituting $y = 0$ leaves:\
+       $f(x, 0) = x^2$\
+       Stepping either way along $x$ makes $x^2 > 0$ (for example, $f(1, 0) = 1$), rising above $0$. Along $x$, the origin looks like a minimum.
+    3. **Walk along the $y$-axis (hold $x = 0$).** Substituting $x = 0$ leaves:\
+       $f(0, y) = -y^2$\
+       Stepping either way along $y$ makes $-y^2 < 0$ (for example, $f(0, 1) = -1$), falling below $0$. Along $y$, the origin looks like a maximum.
+    4. **Classify $(0, 0)$.** Because points right next to $(0, 0)$ lie both *higher* and *lower* than $f(0, 0) = 0$, it is neither a minimum nor a maximum—it is a **saddle point**.
 
-    | Point | $f = x^2 - y^2$ |
-    | --- | --- |
-    | $(0, 0)$ | $0$ |
-    | $(1, 0)$ | $1$ (higher) |
-    | $(0, 1)$ | $-1$ (lower) |
+    **Why the others are tempting:**
 
-    **Where you'll meet it again:** loss landscapes with millions of parameters have many saddle
-    points. Gradient descent slows down near them, because the gradient is small there, but usually
-    finds the downhill way out. The optimisation deck returns to them.
+    - **A minimum:** true if you only inspect the $x$-axis slice (or mentally misread $x^2 - y^2$ as the bowl $x^2 + y^2$), but any tiny step along $y$ drops the value below $0$.
+    - **A maximum:** true if you only inspect the $y$-axis slice ($-y^2$ peaks at $0$), but any tiny step along $x$ lifts the value above $0$.
+    - **Not a special point; the gradient is zero everywhere:** $\nabla f(x, y) = (2x, -2y)$ vanishes *only* at $(0, 0)$; anywhere else—such as $(1, 0)$, where $\nabla f(1, 0) = (2, 0)$—the gradient is nonzero.
 
-    **Watch out:** "minimum" and "maximum" are each true along one axis only. And
-    the gradient is $(0, 0)$ only at the origin: at $(1, 0)$ it is $(2, 0)$.
-
-    > 🔙 **Refresher:** with one input, $f'(a) = 0$ also allows minima, maxima and flat ledges.
+    **Where you'll meet it again:** in high-dimensional loss landscapes with millions of parameters, a flat point is a true minimum only if *every* direction curves upward—far rarer than having some upward and some downward directions. So saddle points vastly outnumber local minima; the Optimisation deck looks at how gradient descent slows near them and escapes downhill.

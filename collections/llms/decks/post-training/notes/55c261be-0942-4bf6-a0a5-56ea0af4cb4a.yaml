@@ -4,20 +4,29 @@ content:
   text: |-
     A reward model $r$ is trained on pairs where people preferred one answer. It models the chance that the chosen answer wins as $P(\text{chosen wins}) =$ {{c1::$\sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}, and minimises the loss {{c2::$L = -\log \sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}.
   explanation: |-
-    **In plain words:** turn the score difference into a probability with the sigmoid, then pay the surprise at what people actually chose. A larger gap in favour of the chosen answer means a higher probability and a smaller loss.
+    **In plain words:** reward-model training treats each human comparison as a binary classification problem. Take the score gap between the chosen and rejected answers, push that gap through the sigmoid to turn it into a predicted win probability (first gap), and pay the cross-entropy surprise at the answer people actually picked (second gap).
 
-    **Say it:** "P of chosen wins equals sigma of r chosen minus r rejected"; "L equals minus log sigma of r chosen minus r rejected". $\log$ is the natural log.
+    **Starting point:**
+
+    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ smoothly maps any real number $z$ into a probability in $(0, 1)$, giving $0.5$ at $z = 0$, approaching $1$ for large positive $z$, and approaching $0$ for large negative $z$.
+    - **Cross-entropy for an observed outcome:** if a model gives probability $p$ to the event that actually happened, its loss (surprise) is $-\log p$, where $\log$ is the natural log. That loss approaches $0$ as $p \to 1$ and grows large as $p \to 0$.
+
+    **Step by step:**
+
+    1. **Compare the two answers by subtracting their scores.** Because raw reward scores have no absolute zero point, what matters is the margin $r_{\text{chosen}} - r_{\text{rejected}}$: positive when the model ranks the preferred answer higher, $0$ on a tie, and negative when it gets the pair backwards.
+    2. **Convert the score margin into a win probability with $\sigma$ (first gap).** Feeding $r_{\text{chosen}} - r_{\text{rejected}}$ into the sigmoid turns any score difference into a valid probability between $0$ and $1$:\
+       $P(\text{chosen wins}) = \sigma(r_{\text{chosen}} - r_{\text{rejected}})$
+    3. **Pay the surprise $-\log$ of that win probability as the loss (second gap).** Since human raters actually chose the winning answer, binary cross-entropy scores the model by $-\log P(\text{chosen wins})$. Minimising this loss pushes $r_{\text{chosen}}$ up and $r_{\text{rejected}}$ down, widening the gap in favour of the preferred reply:\
+       $L = -\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$
 
     **Reading the formula:**
 
-    - $r_{\text{chosen}}$, $r_{\text{rejected}}$: the reward model's scores for the two answers to the same prompt.
-    - $\sigma$: the sigmoid, $\sigma(z) = \frac{1}{1 + e^{-z}}$.
-    - $-\log$: the surprise at the observed preference.
+    - $r_{\text{chosen}}$, $r_{\text{rejected}}$: the reward model's scalar scores for the preferred and rejected answers to the same prompt.
+    - $\sigma(z) = \dfrac{1}{1 + e^{-z}}$: the sigmoid mapping a score gap into a win probability.
+    - $-\log$: negative natural log, penalising the model when it assigns low probability to the human choice.
 
-    **Step by step**, scores $3$ and $1$: $\sigma(2) \approx 0.88$, so $L = -\log 0.88 \approx 0.13$.
+    **Putting it together** ($r_{\text{chosen}} = 3$, $r_{\text{rejected}} = 1$; rounded to three decimals mid-calculation and two decimals for the final loss): the margin is $3 - 1 = 2$, so $\sigma(2) = \dfrac{1}{1 + e^{-2}} \approx 0.881$ and $L = -\log(0.881) \approx 0.127 \approx 0.13$. If the scores were reversed ($1$ vs. $3$, margin $-2$), $\sigma(-2) \approx 0.119$ and the loss jumps to $-\log(0.119) \approx 2.13$, giving a much stronger gradient to correct the mistake.
 
-    **Why it exists:** this is the *Bradley–Terry* model of comparisons, much older than LLMs: each item has a strength, and the chance that one beats another depends only on the difference of their strengths. Fitting it is logistic regression on that difference.
+    **Why it exists:** this is the *Bradley–Terry* model of pairwise comparisons, predating LLMs by decades: each item has an underlying strength, and the chance one beats another depends solely on their difference. Fitting it is literally logistic regression on $r_{\text{chosen}} - r_{\text{rejected}}$.
 
-    **Where you'll meet it again:** *Evaluating LLMs* ranks whole models from pairwise votes with the same idea.
-
-    > 🔙 **Refresher:** binary cross-entropy for a label that happened with predicted probability $p$ is $-\log p$.
+    **Where you'll meet it again:** *Evaluating LLMs* ranks whole models on leaderboards from pairwise human votes using the exact same Bradley–Terry model.

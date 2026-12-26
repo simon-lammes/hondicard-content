@@ -16,25 +16,23 @@ content:
     - text: '3,840'
       isCorrect: false
   explanation: |-
-    **In plain words:** one weight for every (output, input) pair, plus one bias per output.
+    **In plain words:** a linear layer's parameters are every entry in its weight matrix $W$ (one weight connecting each input to each output) plus every entry in its bias vector $\mathbf{b}$ (one baseline shift per output).
 
     **Step by step:**
 
-    1. $W$ has one row per output and one column per input: $3072 \times 768$.
-    2. Weights: $3072 \cdot 768 = 2{,}359{,}296$.
-    3. $\mathbf{b}$ has one entry per output: $3{,}072$.
-    4. Total: $2{,}359{,}296 + 3{,}072 = 2{,}362{,}368$.
+    1. **Find the shape of the weight matrix $W$.** In $W\mathbf{x}$, each row of $W$ dots with the $768$-entry input vector $\mathbf{x}$ to produce one output number. So $W$ needs **$3{,}072$ rows** (one per output) and **$768$ columns** (one per input):\
+       $W \text{ has shape } 3{,}072 \times 768$
+    2. **Count the weights in $W$.** A rectangular grid of $r$ rows and $c$ columns holds $r \cdot c$ numbers:\
+       $3{,}072 \cdot 768 = 2{,}359{,}296 \text{ weights}$
+    3. **Count the biases in $\mathbf{b}$.** Because $\mathbf{b}$ is added to the output vector $W\mathbf{x}$ entry by entry, $\mathbf{b}$ has one entry per **output** (matching the $3{,}072$ outputs):\
+       $3{,}072 \text{ biases}$
+    4. **Add weights and biases for the total parameter count:**\
+       $2{,}359{,}296 + 3{,}072 = 2{,}362{,}368 \text{ parameters}$
 
     **Why the others are tempting:**
 
-    - 2,359,296 counts the weights and forgets the bias.
-    - 2,360,064 adds a bias per *input* (768) instead of per output.
-    - 3,840 is $768 + 3072$: adding the sizes instead of multiplying them, as if each input had one
-      weight.
+    - **2,359,296:** counts only the weights ($3{,}072 \cdot 768$) and forgets the bias vector $\mathbf{b}$.
+    - **2,360,064:** computes $2{,}359{,}296 + 768$, mistakenly adding one bias per *input* instead of per *output*. Because $\mathbf{b}$ is added *after* $W\mathbf{x}$, it must match the output size ($3{,}072$).
+    - **3,840:** computes $768 + 3{,}072$—adding the input and output sizes instead of multiplying them, as if each input and output only needed one weight rather than a separate weight for every (output, input) pair.
 
-    **Where you'll meet it again:** counting $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$
-    layer by layer is how you add up an LLM's parameter count. Weight matrices like this one hold
-    most of them.
-
-    > 🔙 **Refresher:** $W\mathbf{x}$ needs as many columns in $W$ as entries in $\mathbf{x}$, and
-    > gives one output per row.
+    **Where you'll meet it again:** summing $d_{\text{out}} \cdot d_{\text{in}} + d_{\text{out}}$ across every linear layer is how you add up an LLM's total parameter count. Notice how weights completely dominate biases ($2{,}359{,}296$ out of $2{,}362{,}368$, about $99.87\%$ rounded to two decimals)—which is one reason many modern LLMs omit biases from their linear layers altogether.

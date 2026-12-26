@@ -3,28 +3,26 @@ type: cloze
 content:
   text: 'The derivative of $f$ at $x$ is the limit of rise over run: $f''(x) =$ {{c1::$\lim_{h \to 0} \dfrac{f(x+h) - f(x)}{h}$}}.'
   explanation: |-
-    **In plain words:** take a tiny step $h$, see how far $f$ moved, divide by the step, and let the
-    step shrink to nothing. What the ratio settles on is the slope at $x$.
-
-    **Say it:** "f prime of x equals the limit, as h goes to zero, of f of x plus h minus f of x, all
-    over h".
-
-    **Step by step**, exactly, for $f(x) = x^2$ at $x = 3$:
-
-    1. $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$.
-    2. Subtract $f(3) = 9$: the rise is $6h + h^2$.
-    3. Divide by $h$: $6 + h$.
-    4. As $h$ shrinks to $0$, $6 + h$ approaches $6$. So $f'(3) = 6$.
+    **In plain words:** to get the exact slope of a curve at one point $x$, pick a second point a tiny step $h$ away, compute rise over run between the two points, and watch which single number that ratio settles on as $h$ shrinks toward $0$. Read $f'(x) = \lim_{h \to 0} \dfrac{f(x+h) - f(x)}{h}$ as "$f$ prime of $x$ equals the limit, as $h$ goes to $0$, of $f$ of $x$ plus $h$ minus $f$ of $x$, all over $h$."
 
     **Reading the formula:**
 
-    - $h$: a small step in the input.
-    - $f(x+h) - f(x)$: how much the output moved (the rise).
-    - dividing by $h$: rise over run.
-    - $\lim_{h \to 0}$: "the value this approaches as $h$ shrinks towards $0$".
+    - $h$: the horizontal step (the **run**) from $x$ to a nearby input $x + h$.
+    - $f(x+h) - f(x)$: how much the output moved across that step (the **rise**).
+    - $\dfrac{f(x+h) - f(x)}{h}$: the two-point slope (rise over run) connecting $(x, f(x))$ and $(x+h, f(x+h))$.
+    - $\lim_{h \to 0}$: the **limit**—the number this ratio approaches as $h$ gets arbitrarily close to $0$ without ever setting $h = 0$ directly (which would yield the undefined $\dfrac{0}{0}$).
 
-    **Why it exists:** every derivative rule in this deck is proved from this formula. You rarely
-    compute with it, but it is what "derivative" *means*.
+    **Step by step** (using the definition to compute $f'(3)$ for $f(x) = x^2$, where $f(3) = 9$):
 
-    **Where you'll meet it again:** with a small fixed $h$ instead of the limit, it becomes a
-    *finite difference*, the standard way to check a computed gradient in code.
+    1. **Evaluate $f$ at the nudged input $3 + h$.** Expand $(3 + h)(3 + h)$:\
+       $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
+    2. **Subtract $f(3) = 9$ to get the rise.** The constant $9$ cancels cleanly:\
+       $f(3 + h) - f(3) = (9 + 6h + h^2) - 9 = 6h + h^2$
+    3. **Divide by the run $h$.** Because the limit keeps $h \neq 0$, we are allowed to factor out and cancel $h$:\
+       $\dfrac{6h + h^2}{h} = \dfrac{h(6 + h)}{h} = 6 + h$
+    4. **Take the limit as $h \to 0$.** As $h$ shrinks to nothing, $6 + h$ approaches $6$:\
+       $f'(3) = \lim_{h \to 0}(6 + h) = 6$
+
+    **Why it exists:** every shortcut rule in this deck (power rule, product rule, chain rule, $e^x$, $\ln x$) is proved once from this formula so you rarely need to expand limits by hand. Still, this limit is what "derivative" *means*.
+
+    **Where you'll meet it again:** replacing the limit with a small fixed $h$ (such as $10^{-5}$) turns this formula into a *finite difference*, the standard way to test whether a gradient computed in code is right.

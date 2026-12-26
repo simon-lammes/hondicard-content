@@ -4,21 +4,24 @@ content:
   front: 'For any vector $\mathbf{v}$, what is $\mathbf{v} + (-1)\,\mathbf{v}$?'
   back: 'The zero vector $\mathbf{0}$'
   explanation: |-
-    **In plain words:** adding a vector to its flipped copy cancels every entry. What is left is the
-    vector of all zeros: an arrow of length zero, a point sitting at the origin.
+    **In plain words:** multiplying a vector by $-1$ reverses the sign of every entry, turning the arrow straight around without changing its length. Adding any arrow to its flipped copy cancels every entry to $0$, leaving the **zero vector** $\mathbf{0}$ (written in bold to distinguish it from the scalar number $0$).
 
-    **Say it:** $\mathbf{0}$ (a bold zero) is "the zero vector". $(-1)\,\mathbf{v}$ is "minus one
-    times v", often written $-\mathbf{v}$, "minus v".
+    **Starting point:**
 
-    **Step by step**, with $\mathbf{v} = (3, -1, 2)$:
+    - Write an arbitrary $n$-dimensional vector by its entries as $\mathbf{v} = (v_1, v_2, \ldots, v_n)$.
+    - Scalar multiplication multiplies every entry by the scalar; vector addition adds matching entries position by position.
 
-    1. Flip it: $(-1)\,\mathbf{v} = (-3, 1, -2)$.
-    2. Add entry by entry: $3 + (-3) = 0$, $-1 + 1 = 0$, $2 + (-2) = 0$.
-    3. The result is $(0, 0, 0)$.
+    **Step by step:**
 
-    **Why it exists:** it plays the role that $0$ plays for numbers. Adding it changes nothing:
-    $\mathbf{v} + \mathbf{0} = \mathbf{v}$. There is one for every dimension, with as many zeros as
-    the vectors it is added to. In NumPy it is `np.zeros(3)`.
+    1. **Multiply every entry of $\mathbf{v}$ by $-1$.** This flips the sign of every entry (usually written compactly as $-\mathbf{v}$):\
+       $(-1)\,\mathbf{v} = (-v_1, -v_2, \ldots, -v_n)$
+    2. **Add $\mathbf{v}$ and $(-1)\,\mathbf{v}$ entry by entry.** Pair each entry $v_i$ with its opposite $-v_i$:\
+       $\mathbf{v} + (-1)\,\mathbf{v} = (v_1 + (-v_1),\; v_2 + (-v_2),\; \ldots,\; v_n + (-v_n))$
+    3. **Cancel every pair to $0$.** Any number plus its negative equals $0$, so every slot becomes $0$:\
+       $\mathbf{v} + (-1)\,\mathbf{v} = (0, 0, \ldots, 0) = \mathbf{0}$
 
-    **Watch out:** the zero vector has no direction. So any score that compares directions, such as
-    cosine similarity later in this deck, is undefined for it: it would divide by a length of 0.
+    **Putting it together** with $\mathbf{v} = (3, -1, 2)$: flipping gives $(-1)\,\mathbf{v} = (-3, 1, -2)$, and adding entry by entry gives $(3 - 3,\; -1 + 1,\; 2 - 2) = (0, 0, 0)$. As a walk, you step along $\mathbf{v}$ and then walk straight back to the origin.
+
+    **Why it exists:** the zero vector plays the same identity role for vectors that $0$ plays for numbers: adding it changes nothing ($\mathbf{v} + \mathbf{0} = \mathbf{v}$). There is one zero vector for each dimension—in NumPy, `np.zeros(3)` builds $(0, 0, 0)$.
+
+    **Watch out:** the zero vector has length $0$ and **no direction**. That is why normalising it or computing its cosine similarity is undefined: both divide by the vector's length, which would divide by $0$.

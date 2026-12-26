@@ -4,33 +4,24 @@ content:
   front: 'A language model computes $p_\theta(x_t \mid x_{<t})$. What does it condition on?'
   back: 'All the tokens before position $t$'
   explanation: |-
-    **In plain words:** at every position the model asks "given everything written so far, how
-    likely is each possible next token?". The text so far is the condition.
-
-    **Say it:** $p_\theta(x_t \mid x_{<t})$ is "p theta of x t, given x before t".
+    **In plain words:** read $p_\theta(x_t \mid x_{<t})$ as "$p$ theta of $x_t$ given $x$ before $t$." In any conditional probability $P(A \mid B)$, whatever sits to the right of the vertical bar $\mid$ is the *condition*—what is already known. At position $t$, the model takes every earlier *token* (text chunk—often a word or word piece) as its condition and predicts how likely each possible next token is.
 
     **Reading the formula:**
 
-    - $x_t$: the token at position $t$, the one being predicted.
-    - $x_{<t}$: all tokens before position $t$, from the first up to $x_{t-1}$.
-    - $\mid$: "given".
-    - $\theta$ ("theta"): the model's parameters, the numbers learned in training. The subscript
-      says that this distribution comes from the model, not from the world.
+    - **$x_t$:** the token at position $t$—the next token being predicted.
+    - **$\mid$:** "given"—separates what is being predicted (left) from what is already known (right).
+    - **$x_{<t}$:** shorthand for $(x_1, x_2, \dots, x_{t-1})$, meaning all tokens strictly before position $t$ (empty when $t = 1$).
+    - **$p_\theta$:** a probability distribution produced by a model whose learned weights (*parameters*) are written $\theta$ (Greek *theta*), distinguishing the model's estimate from the unknown true distribution $P$ of the world.
 
-    **Step by step**, with the text *The cat sat on the mat*, one token per word:
+    **Putting it together** (with *The cat sat on the mat*, treating each word as one token):
 
     | $t$ | Condition $x_{<t}$ | Token to predict $x_t$ |
     | --- | --- | --- |
-    | 1 | (nothing) | The |
-    | 2 | The | cat |
-    | 3 | The cat | sat |
-    | 6 | The cat sat on the | mat |
+    | $1$ | (nothing) | The |
+    | $2$ | The | cat |
+    | $3$ | The cat | sat |
+    | $6$ | The cat sat on the | mat |
 
-    Every row is a different conditional distribution, but one and the same model produces all of
-    them.
+    Each row produces a different probability distribution over the vocabulary (after *The cat sat on the*, *mat* becomes likely; at $t = 1$, sentence starters like *The* do), yet the exact same model—with the exact same parameters $\theta$—computes every row.
 
-    **Where you'll meet it again:** multiplying these conditionals along the text is the chain rule
-    of probability, and it gives the probability of the whole text.
-
-    > 🔙 **Refresher:** $P(A \mid B)$ is the probability of $A$ in the world where $B$ is known to
-    > have happened.
+    **Where you'll meet it again:** multiplying $p_\theta(x_t \mid x_{<t})$ across every position $t = 1, \dots, n$ is the chain rule of probability, which gives the model's probability for the whole text—the core equation of *Language modeling* and *GPT end to end*.

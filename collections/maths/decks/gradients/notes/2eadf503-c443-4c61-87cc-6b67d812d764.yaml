@@ -4,30 +4,24 @@ content:
   front: 'For $f(\mathbf{w}) = \mathbf{w} \cdot \mathbf{x}$, with $\mathbf{x}$ fixed, what is the gradient $\nabla_{\mathbf{w}} f$?'
   back: '$\mathbf{x}$'
   explanation: |-
-    **In plain words:** each weight $w_i$ appears in exactly one term, $w_i x_i$. Nudging $w_i$ moves
-    $f$ by $x_i$ times the nudge, so the partial derivative for $w_i$ is $x_i$.
+    **In plain words:** writing out the dot product $\mathbf{w} \cdot \mathbf{x}$ puts each weight $w_i$ in its own linear term $w_i x_i$. Differentiating with respect to $w_i$ leaves just its partner $x_i$, so collecting all the partial derivatives hands back the vector $\mathbf{x}$.
 
-    **Say it:** $\nabla_{\mathbf{w}} f$ is "grad of f with respect to w". $\mathbf{w} \cdot \mathbf{x}$
-    is "w dot x".
+    **Starting point:**
 
-    **Step by step**, with $\mathbf{w} = (1, 2, 3)$ and $\mathbf{x} = (4, 5, 6)$:
+    - The subscript in $\nabla_{\mathbf{w}} f$ ("grad of $f$ with respect to $\mathbf{w}$") tells you which vector holds the variables we differentiate; everything else ($\mathbf{x}$) is held fixed.
+    - Recall that the dot product of two $n$-entry vectors $\mathbf{w} = (w_1, \dots, w_n)$ and $\mathbf{x} = (x_1, \dots, x_n)$ multiplies matching entries and adds them up: $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + \dots + w_n x_n$.
 
-    1. $f = 1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32$.
-    2. Hold $w_2, w_3$ fixed: $f = 4w_1 + 28$, so $\frac{\partial f}{\partial w_1} = 4$.
-    3. Likewise $\frac{\partial f}{\partial w_2} = 5$ and $\frac{\partial f}{\partial w_3} = 6$.
-    4. So $\nabla_{\mathbf{w}} f = (4, 5, 6) = \mathbf{x}$.
+    **Step by step:**
 
-    **Reading the formula:**
+    1. **Expand the dot product as a sum of scalar terms.**\
+       $f(\mathbf{w}) = w_1 x_1 + w_2 x_2 + \dots + w_n x_n$
+    2. **Differentiate with respect to one weight $w_i$.** Hold every other weight $w_j$ ($j \neq i$) and every entry of $\mathbf{x}$ fixed. Every term without $w_i$ acts like a constant and drops to $0$; in the one surviving term $w_i x_i$, the fixed number $x_i$ acts like a constant coefficient on $w_i$ (just like $\frac{d}{dw}(5w) = 5$):\
+       $\dfrac{\partial f}{\partial w_i} = x_i$
+    3. **Collect every partial derivative into the gradient vector.** Since entry $i$ of $\nabla_{\mathbf{w}} f$ equals $x_i$ for every $i = 1, \dots, n$, the gradient reproduces $\mathbf{x}$ entry for entry:\
+       $\nabla_{\mathbf{w}} f = (x_1, x_2, \dots, x_n) = \mathbf{x}$
 
-    - $\mathbf{w}$: the weights, the inputs we differentiate with respect to.
-    - $\mathbf{x}$: the data, held fixed.
-    - The subscript in $\nabla_{\mathbf{w}}$ says which inputs the gradient is over.
+    **Putting it together** ($\mathbf{w} = (1, 2, 3)$ and $\mathbf{x} = (4, 5, 6)$): expanding gives $f(\mathbf{w}) = 4w_1 + 5w_2 + 6w_3$ (whose value here is $4 + 10 + 18 = 32$). Holding $w_2 = 2$ and $w_3 = 3$ fixed leaves $f = 4w_1 + 28$, so $\frac{\partial f}{\partial w_1} = 4$. Doing the same for $w_2$ and $w_3$ yields $5$ and $6$, giving $\nabla_{\mathbf{w}} f = (4, 5, 6) = \mathbf{x}$.
 
-    **Why it exists:** a neuron starts with exactly this weighted sum. Its gradient says that a weight
-    attached to a large input matters more, and a weight on a zero input gets no gradient at all.
+    **Why it matters:** every neuron begins with a weighted sum $\mathbf{w} \cdot \mathbf{x}$. This rule shows that a weight's gradient is proportional to the input it multiplies: a weight paired with a large input gets a strong learning signal, while a weight paired with a $0$ input gets zero gradient.
 
-    **Where you'll meet it again:** in attention, scores are dot products $\mathbf{q} \cdot \mathbf{k}$,
-    and by the same rule the score's gradient with respect to $\mathbf{q}$ is $\mathbf{k}$, and with
-    respect to $\mathbf{k}$ it is $\mathbf{q}$.
-
-    > 🔙 **Refresher:** $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + w_3 x_3$.
+    **Where you'll meet it again:** in attention, similarity scores are dot products $\mathbf{q} \cdot \mathbf{k}$. By the exact same symmetry, the score's gradient with respect to $\mathbf{q}$ is $\mathbf{k}$, and with respect to $\mathbf{k}$ is $\mathbf{q}$.

@@ -4,22 +4,32 @@ content:
   front: 'FlashAttention computes softmax over a row of scores chunk by chunk. After the chunk $(1, 2)$ it holds the running maximum $m = 2$ and the running sum $s = e^{1-2} + e^{2-2} \approx 1.37$. The next chunk is $(3, 0)$. What are the new $m$ and $s$?'
   back: '$m = 3$, $s \approx 1.55$'
   explanation: |-
-    **In plain words:** a stable softmax subtracts the row's maximum before taking $e^x$. When a later chunk brings a bigger maximum, the sum collected so far was computed against the old one, so it is rescaled by $e^{m_{\text{old}} - m_{\text{new}}}$. Then the new chunk's terms are added. No score needs to be kept.
+    **In plain words:** a numerically stable softmax subtracts the row's maximum score $m$ before exponentiating, keeping every exponent $\le 0$ so $e^x$ never overflows. When a later chunk reveals a larger maximum $m_{\text{new}}$, we do not need to revisit old scores—exponent rules let us update the old running sum in one multiplication by $e^{m_{\text{old}} - m_{\text{new}}}$, then add the new chunk's terms.
 
-    **Say it:** $s \cdot e^{m_{\text{old}} - m_{\text{new}}}$ is "s times e to the old m minus the new m".
+    **Starting point:**
 
-    **Step by step** (rounded to two decimals):
+    - **Shift invariance of softmax:** subtracting the same constant $m$ from every score $z_j$ multiplies numerator and denominator by $e^{-m}$, which cancels out, leaving the softmax probabilities identical while preventing overflow.
+    - **Why the rescaling factor $e^{m_{\text{old}} - m_{\text{new}}}$ is exact:** any earlier term was stored as $e^{z_j - m_{\text{old}}}$, whereas with the new maximum we need $e^{z_j - m_{\text{new}}}$. Splitting the exponent using $e^{a + b} = e^a \cdot e^b$ shows:\
+      $e^{z_j - m_{\text{new}}} = e^{(z_j - m_{\text{old}}) + (m_{\text{old}} - m_{\text{new}})} = e^{z_j - m_{\text{old}}} \cdot e^{m_{\text{old}} - m_{\text{new}}}$
 
-    | Step | Calculation | Result |
+      Because $e^{m_{\text{old}} - m_{\text{new}}}$ is identical for every earlier term $j$, it factors straight outside the entire previous sum $s_{\text{old}}$—so multiplying the single scalar $s_{\text{old}}$ by $e^{m_{\text{old}} - m_{\text{new}}}$ retroactively shifts every earlier score to $m_{\text{new}}$ without ever storing those scores.
+
+    **Step by step** (using three decimal places in intermediate steps so rounding stays consistent):
+
+    1. **Update the running maximum $m$.** Compare the old maximum $m_{\text{old}} = 2$ with the new chunk $(3, 0)$:\
+       $m_{\text{new}} = \max(2,\, 3,\, 0) = 3$
+    2. **Rescale the old running sum $s_{\text{old}} = e^{-1} + e^0 \approx 1.368$ to the new maximum.** Multiply by $e^{m_{\text{old}} - m_{\text{new}}} = e^{2 - 3} = e^{-1} \approx 0.368$:\
+       $s_{\text{old}} \cdot e^{2 - 3} \approx 1.368 \cdot 0.368 \approx 0.503$
+    3. **Compute the new chunk's contribution relative to $m_{\text{new}} = 3$.** Subtract $3$ from each new score $(3, 0)$ and exponentiate ($e^0 = 1$, $e^{-3} \approx 0.050$):\
+       $e^{3 - 3} + e^{0 - 3} \approx 1 + 0.050 = 1.050$
+    4. **Add the rescaled old sum and the new chunk's sum:**\
+       $s_{\text{new}} \approx 0.503 + 1.050 = 1.553 \approx 1.55$ (rounded to two decimals)
+
+    **Putting it together** (checking against computing all four scores $(1, 2, 3, 0)$ at once with $m = 3$, rounded to three decimals):
+
+    | Quantity | Expression | Value |
     | --- | --- | --- |
-    | new maximum | $\max(2, 3, 0)$ | $m = 3$ |
-    | rescale the old sum | $1.37 \cdot e^{2-3} = 1.37 \cdot 0.37$ | $0.50$ |
-    | add the new chunk | $e^{3-3} + e^{0-3} = 1 + 0.05$ | $1.05$ |
-    | new sum | $0.50 + 1.05$ | $s \approx 1.55$ |
-    | check, all at once | $e^{-2} + e^{-1} + e^{0} + e^{-3}$ | $\approx 1.55$ |
+    | Online update (chunk by chunk) | $1.368 \cdot e^{2 - 3} + (e^{3 - 3} + e^{0 - 3})$ | $0.503 + 1.050 = 1.553 \approx 1.55$ |
+    | Direct check (all four at once) | $e^{1 - 3} + e^{2 - 3} + e^{3 - 3} + e^{0 - 3}$ | $0.135 + 0.368 + 1.000 + 0.050 = 1.553 \approx 1.55$ |
 
-    The running weighted sum of values is rescaled by the same factor, and at the end divided by $s$.
-
-    **Why it matters:** this trick, the *online softmax*, is what lets FlashAttention process keys and values in tiles without ever holding a full row of scores, and still get the exact result.
-
-    > 🔙 **Refresher:** softmax is unchanged when the same number is subtracted from every score.
+    **Why it matters:** this *online softmax* recurrence is the mathematical engine of FlashAttention. While stepping through tiles of keys and values in fast on-chip SRAM, FlashAttention applies the exact same factor $e^{m_{\text{old}} - m_{\text{new}}}$ to the running unnormalised sum of weighted value vectors $\sum_j e^{z_j - m} \mathbf{v}_j$, and divides once by the final $s$ after the last tile—producing exact attention without ever storing a full row of $n$ scores in GPU main memory.

@@ -25,21 +25,27 @@ content:
     - text: '`True`, but only because the table is still untrained'
       isCorrect: false
   explanation: |-
-    **In plain words:** the lookup and the one-hot product are two ways of computing the same thing. Multiplying a one-hot row into the table keeps one row of it and multiplies all the others by 0.
+    **In plain words:** indexing rows out of `emb.weight` and multiplying one-hot rows into `emb.weight` compute the exact same numbers. Each one-hot row has a single $1$ and zeros everywhere else, so matrix multiplication wipes out every other row and copies the chosen row unchanged.
 
-    **Say it:** `x @ emb.weight` is "x matrix-multiplied by emb dot weight".
+    **Starting point:**
+
+    - **Matrix multiplication (`@`):** multiplying a matrix of shape `(m, n)` by one of shape `(n, p)` requires the inner dimension `n` to match and gives shape `(m, p)`. Entry `(i, j)` of the product is the dot product of row `i` of the left matrix with column `j` of the right matrix.
+    - **How `nn.Embedding(vocab, d_model)` stores its table:** `emb.weight` is a learnable parameter matrix of shape `(vocab, d_model)`—one row per vocabulary token.
 
     **Step by step:**
 
-    1. `x` holds the one-hot rows $(0, 0, 1)$ and $(1, 0, 0)$: shape `(2, 3)`.
-    2. `emb.weight` is the table, `(vocab, d_model)` = `(3, 2)`.
-    3. `x @ emb.weight`: $(2 \times 3)(3 \times 2) = (2 \times 2)$. Its first row is row 2 of the table, its second row is row 0.
-    4. `emb(ids)` looks up rows 2 and 0 directly: also `(2, 2)`, with the same numbers.
+    1. **Build the one-hot matrix `x`.** `ids = torch.tensor([2, 0])` contains two token ids, so `F.one_hot(ids, num_classes=3).float()` builds two one-hot rows of length $3$: row $0$ is $(0, 0, 1)$ (id $2$) and row $1$ is $(1, 0, 0)$ (id $0$), giving `x` shape `(2, 3)`.
+    2. **Check the shape of `emb.weight`.** `nn.Embedding(3, 2)` creates a table $E$ with $3$ rows (tokens $0, 1, 2$) and $2$ columns ($d_{\text{model}} = 2$), shape `(3, 2)`.
+    3. **Evaluate `x @ emb.weight`.** Shapes `(2, 3)` and `(3, 2)` match on the inner $3$ and produce `(2, 2)`. For the first row $(0, 0, 1)$, taking its dot product with column $j$ of $E$ gives $0 \cdot E_{0,j} + 0 \cdot E_{1,j} + 1 \cdot E_{2,j} = E_{2,j}$ for each column $j$—copying row $2$ of `emb.weight` verbatim. Likewise, the second row $(1, 0, 0)$ copies row $0$.
+    4. **Compare with `emb(ids)`.** `emb(ids)` directly gathers rows $2$ and $0$ from that exact same tensor `emb.weight`, producing the identical `(2, 2)` tensor, so `torch.allclose` prints `True`.
 
-    **Reading the code:** `F.one_hot(ids, num_classes=3)` builds the one-hot rows as whole numbers; `.float()` turns them into floats so they can be multiplied with the table. `torch.allclose` checks that two tensors agree up to rounding.
+    **Reading the code:**
+
+    - `F.one_hot(ids, num_classes=3).float()`: turns integer ids into $0$/$1$ one-hot rows and converts them from integers to floats so `@` can multiply them with the float weights in `emb.weight`.
+    - `torch.allclose(a, b)`: returns `True` if two tensors have the same shape and match in every entry (up to tiny floating-point rounding).
 
     **Why the others are tempting:**
 
-    - The product uses the very same learned matrix, `emb.weight`, so both sides change together in training.
-    - `nn.Linear` stores its weight as `(out, in)`, but `nn.Embedding` stores `(vocab, d_model)`, which is exactly what `x @` needs.
-    - The equality holds for any numbers in the table, random or trained.
+    - **`False`: the lookup uses learned numbers, the matrix product does not:** because `x` itself holds fixed $0$s and $1$s, it is easy to think the matrix product ignores learned weights—but it multiplies `x` against `emb.weight`, the exact same learnable matrix that `emb(ids)` indexes into.
+    - **An error: `emb.weight` has shape `(2, 3)`, which does not fit `x`:** PyTorch's linear layer `nn.Linear(in_features, out_features)` stores its weight transposed as `(out, in)`, which would be `(2, 3)`. `nn.Embedding(vocab, d_model)` stores its table untransposed as `(vocab, d_model)` = `(3, 2)`, matching `x`'s inner axis of `3`.
+    - **`True`, but only because the table is still untrained:** nothing in step 3 depended on the values inside `emb.weight`. Multiplying a one-hot row into a matrix selects that row for *any* numbers in the table—random at the start or fully trained at the end.

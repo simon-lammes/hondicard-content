@@ -14,25 +14,30 @@ content:
     - text: 'It shrinks to $4 \cdot 64^2 = 16{,}384$'
       isCorrect: false
   explanation: |-
-    **In plain words:** splitting into heads cuts the same matrices into slices; it does not add or remove any numbers. Each head's $W_Q$ is $768 \times 64$, and 12 of them side by side make exactly one $768 \times 768$ matrix.
-
-    **Say it:** $4 \cdot 768^2$ is "four times seven hundred sixty-eight squared".
+    **In plain words:** splitting $d_{\text{model}} = 768$ into $12$ heads of $d_k = 64$ slices the same projection matrices into $12$ narrower strips—it neither adds nor removes a single weight. Because $12 \times 64 = 768$, the total weight count stays fixed at $4\,d_{\text{model}}^2 = 2{,}359{,}296$.
 
     **Step by step:**
 
-    | Matrix | 1 head | 12 heads |
+    1. **Count the weights in $W_Q$, $W_K$, and $W_V$ for $n_{\text{heads}}$ heads.** Each head reads all $d_{\text{model}}$ input features and projects down to $d_k = d_{\text{model}} / n_{\text{heads}}$, so its $W_Q^{(h)}$ has shape $d_{\text{model}} \times d_k$. Summing across all $n_{\text{heads}}$ heads cancels $n_{\text{heads}}$ identically:\
+       $n_{\text{heads}} \cdot (d_{\text{model}} \cdot d_k) = n_{\text{heads}} \cdot d_{\text{model}} \cdot \dfrac{d_{\text{model}}}{n_{\text{heads}}} = d_{\text{model}}^2$\
+       The exact same cancellation holds for $W_K$ and $W_V$, giving $3\,d_{\text{model}}^2$ weights across all three projections regardless of $n_{\text{heads}}$.
+    2. **Add the output projection $W_O$.** Concatenating the $n_{\text{heads}}$ head outputs restores width $n_{\text{heads}} \cdot d_k = d_{\text{model}}$, so $W_O$ is always $d_{\text{model}} \times d_{\text{model}}$—another $d_{\text{model}}^2$ weights, making $4\,d_{\text{model}}^2$ in total.
+    3. **Substitute $d_{\text{model}} = 768$.** Computing $768^2 = 589{,}824$ and multiplying by $4$ gives:\
+       $4 \cdot 768^2 = 4 \cdot 589{,}824 = 2{,}359{,}296$
+
+    **Putting it together** (comparing $1$ head vs $12$ heads at $d_{\text{model}} = 768$):
+
+    | Matrix | $1$ head ($d_k = 768$) | $12$ heads ($d_k = 64$) |
     | --- | --- | --- |
-    | $W_Q$ | $768 \times 768$ | $12 \times (768 \times 64) = 589{,}824$ |
-    | $W_K$, $W_V$ | the same | the same |
-    | $W_O$ | $768 \times 768$ | $768 \times 768$ |
-    | total | $2{,}359{,}296$ | $2{,}359{,}296$ |
-
-    $768 \cdot 768 = 589{,}824$, and four of those make $2{,}359{,}296$.
-
-    **Why it matters:** more heads buy more *ways of looking* for free in parameters. What does grow is the number of $n \times n$ weight tables, 12 instead of 1.
+    | $W_Q$ | $768 \times 768 = 589{,}824$ | $12 \times (768 \times 64) = 589{,}824$ |
+    | $W_K$, $W_V$ | $589{,}824$ each | $589{,}824$ each |
+    | $W_O$ | $768 \times 768 = 589{,}824$ | $768 \times 768 = 589{,}824$ |
+    | **Total** | **$2{,}359{,}296$** | **$2{,}359{,}296$** |
 
     **Why the others are tempting:**
 
-    - "12-fold" pictures 12 full-size copies, but each head is 12 times narrower.
-    - "Shrinks 12-fold" counts the matrices of a single head and forgets the other 11.
-    - $4 \cdot 64^2$ uses $64 \times 64$ matrices, but each head still reads all 768 input numbers.
+    - **It grows 12-fold:** imagines creating $12$ full-width $768 \times 768$ heads instead of splitting $d_{\text{model}}$ so each head is $12$ times narrower ($768 \times 64$).
+    - **It shrinks 12-fold, to $196{,}608$:** counts the projection weights for only *one* $768 \times 64$ head (and a $1/12$ slice of $W_O$), forgetting the other $11$ heads.
+    - **It shrinks to $4 \cdot 64^2 = 16{,}384$:** mistakenly assumes each head uses $64 \times 64$ matrices (and counts only one head), forgetting that every head still reads the full $768$-dimensional input vector and $W_O$ mixes the full $768$-dimensional concatenated output.
+
+    **Why it matters:** splitting into more heads buys more parallel *ways of looking* for zero extra parameters—in code, all $12$ heads are typically computed with one $768 \times 768$ matrix multiply and reshaped. What *does* grow with $n_{\text{heads}}$ is the number of $n \times n$ attention-weight tables ($12$ instead of $1$).

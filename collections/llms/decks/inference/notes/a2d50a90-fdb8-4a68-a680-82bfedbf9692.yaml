@@ -7,24 +7,28 @@ content:
     - number: 1
       hint: five factors
   explanation: |-
-    **In plain words:** every token stores a key and a value, in every layer, and each of those is $d_{\text{model}}$ numbers long (all heads together). Multiply out, then convert numbers to bytes.
+    **In plain words:** build the cache size from the inside out—count the key and value numbers stored for one token in one layer, multiply across all layers and all tokens in the text, and convert numbers into bytes.
 
-    **Say it:** "two times n layers times n times d model times b".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Why queries are not cached:** at each decode step, only the single newest token needs a query vector to attend over the past, while every earlier token's key and value vectors are reused unchanged (under the causal mask). Queries are discarded as soon as their step finishes.
+    - **Combined width across heads:** in standard multi-head attention, $d_{\text{model}}$ is split evenly across $n_{\text{heads}}$ heads of width $d_k = d_{\text{model}} / n_{\text{heads}}$ (with value width $d_v = d_k$). Concatenating all heads' keys for one token therefore gives $n_{\text{heads}} \cdot d_k = d_{\text{model}}$ numbers, and all heads' values likewise give $d_{\text{model}}$ numbers.
 
-    - $2$: one key **and** one value per token and layer. Queries are not stored: only the newest token's query is ever needed.
-    - $n_{\text{layers}}$: the number of transformer blocks; each has its own attention and its own cache.
-    - $n$: the number of tokens in the text so far, prompt plus answer.
-    - $d_{\text{model}}$: the length of one key (or value) vector, summed over all heads, $n_{\text{heads}} \cdot d_k$.
-    - $b$: bytes per number: 4 for 32-bit floats, 2 for 16-bit.
+    **Step by step:**
 
-    **Step by step**, GPT-2 small with $n_{\text{layers}} = 12$, $d_{\text{model}} = 768$, a full context of 1,024 tokens:
+    1. **Count the numbers stored for one token in one layer.** Each token stores $2$ vectors—one key and one value—each $d_{\text{model}}$ numbers long across all heads:\
+       $2 \cdot d_{\text{model}}$
+    2. **Multiply across all $n_{\text{layers}}$ transformer blocks.** Every layer has its own attention projections and therefore keeps its own separate cache:\
+       $2 \cdot n_{\text{layers}} \cdot d_{\text{model}}$
+    3. **Multiply across all $n$ tokens in the text.** The cache holds every token seen so far (prompt plus generated answer), so $n$ tokens take $n$ times as many numbers:\
+       $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}}$
+    4. **Convert stored numbers into bytes using $b$.** Since $8\text{ bits} = 1\text{ byte}$, a 32-bit floating-point number uses $b = 4$ bytes and a 16-bit number uses $b = 2$ bytes:\
+       $\text{KV cache bytes} = 2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$
 
-    1. Numbers: $2 \cdot 12 \cdot 1{,}024 \cdot 768 = 18{,}874{,}368$.
-    2. In 32-bit floats: $18{,}874{,}368 \cdot 4 = 75{,}497{,}472$ bytes, about 75.5 MB.
-    3. In 16-bit: half that, about 37.7 MB.
+    **Putting it together** (GPT-2 small with $n_{\text{layers}} = 12$, $d_{\text{model}} = 768$, and a full context of $n = 1{,}024$ tokens):
 
-    **Watch out:** many recent models let several query heads share one key and value head, which divides the cache by the sharing factor. The formula then uses the smaller total width of keys and values instead of $d_{\text{model}}$.
+    - Stored numbers: $2 \cdot 12 \cdot 1{,}024 \cdot 768 = 18{,}874{,}368$.
+    - In 32-bit storage ($b = 4$): $18{,}874{,}368 \cdot 4 = 75{,}497{,}472\text{ bytes}$ (exactly $72\text{ MiB}$, or about $75.5\text{ MB}$).
+    - In 16-bit storage ($b = 2$): half that—$37{,}748{,}736\text{ bytes}$ (exactly $36\text{ MiB}$, or about $37.7\text{ MB}$).
 
-    > 🔙 **Refresher:** in multi-head attention, $d_k = d_{\text{model}} / n_{\text{heads}}$, so all heads' keys together are $d_{\text{model}}$ numbers.
+    **Watch out:** this formula assumes standard multi-head attention, where every query head has its own key and value head. Many newer models let several query heads share a single key–value head (covered in *Making LLMs efficient*), dividing the cache by the sharing factor by replacing $d_{\text{model}}$ with the smaller total key–value width.

@@ -5,21 +5,18 @@ content:
     A multiply node computes $z = w \cdot x$ with $w = 3$ and $x = -2$. It receives the upstream gradient $\frac{\partial L}{\partial z} = 0.5$. What are $\frac{\partial L}{\partial w}$ and $\frac{\partial L}{\partial x}$?
   back: '$-1$ and $1.5$'
   explanation: |-
-    **In plain words:** in a product, each input's local derivative is the *other* input. So the node hands $w$ the upstream gradient times $x$, and hands $x$ the upstream gradient times $w$: it swaps.
-
-    **Say it:** $\frac{\partial z}{\partial w} = x$ is "del z by del w equals x".
+    **In plain words:** in a product $z = w \cdot x$, nudging one input changes the output at a rate equal to the *other* input. During backpropagation, a multiply node therefore swaps its two forward values—sending the upstream gradient times $x$ back to $w$, and the upstream gradient times $w$ back to $x$.
 
     **Step by step:**
 
-    | Input | Local derivative | Upstream | Gradient |
-    | --- | --- | --- | --- |
-    | $w$ | $\frac{\partial z}{\partial w} = x = -2$ | $0.5$ | $0.5 \cdot (-2) = -1$ |
-    | $x$ | $\frac{\partial z}{\partial x} = w = 3$ | $0.5$ | $0.5 \cdot 3 = 1.5$ |
+    1. **Find the local derivatives of $z = w \cdot x$.** Holding $x$ fixed, $z$ is a constant multiple of $w$, so its slope with respect to $w$ is $x$ ($\frac{\partial z}{\partial w} = x$, read "del $z$ by del $w$ equals $x$"). Symmetrically, holding $w$ fixed gives slope $w$ with respect to $x$:\
+       $\dfrac{\partial z}{\partial w} = x = -2 \quad \text{and} \quad \dfrac{\partial z}{\partial x} = w = 3$
+    2. **Multiply each local derivative by the upstream gradient $\frac{\partial L}{\partial z} = 0.5$.** Applying the chain rule to each input gives:\
+       $\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial z} \cdot x = 0.5 \cdot (-2) = -1$\
+       $\dfrac{\partial L}{\partial x} = \dfrac{\partial L}{\partial z} \cdot w = 0.5 \cdot 3 = 1.5$
 
-    Check: nudge $w$ from $3$ to $3.01$. Then $z$ goes from $-6$ to $-6.02$, a change of $-0.02$, and the loss changes by about $0.5 \cdot (-0.02) = -0.01$: $-1$ per unit of nudge.
+    **Putting it together** (check by nudging $w$ from $3$ to $3.01$): $z$ moves from $3 \cdot (-2) = -6$ to $3.01 \cdot (-2) = -6.02$, a change of $-0.02$. Since the loss changes at rate $0.5$ per unit of $z$, $L$ changes by about $0.5 \cdot (-0.02) = -0.01$—which is $\frac{-0.01}{0.01} = -1$ per unit nudge of $w$.
 
-    **Why it matters:** this is why a weight's gradient is proportional to the input it multiplied. A weight attached to an input of $0$ gets no gradient at all for that example: it had no effect, so it gets no blame.
+    **Why it matters:** this swap rule explains two core facts of neural network training: first, a weight's gradient is proportional to its input $x$, so a weight attached to an input of $0$ gets $0$ gradient on that example (it contributed nothing, so it gets no blame); second, the forward pass *must* save $x$ and $w$ in memory so the multiply node has them ready during the backward pass.
 
-    **Where you'll meet it again:** a whole layer is many multiply and add nodes. Its weight gradient collects "upstream gradient times input" for every weight at once, as a matrix product.
-
-    > 🔙 **Refresher:** for $f = xy$, $\frac{\partial f}{\partial x} = y$ and $\frac{\partial f}{\partial y} = x$.
+    **Where you'll meet it again:** a full linear layer $\mathbf{z} = W\mathbf{x}$ is simply many multiply and add nodes combined, so its weight gradient applies this exact "upstream gradient times input" rule to every entry at once as an outer product $\boldsymbol{\delta}\mathbf{x}^\top$.

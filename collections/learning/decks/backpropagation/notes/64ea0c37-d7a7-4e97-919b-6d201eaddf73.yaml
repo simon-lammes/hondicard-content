@@ -5,20 +5,20 @@ content:
   front: In backpropagation, in which direction does the gradient travel through the network?
   back: 'Backwards: from the loss towards the inputs'
   explanation: |-
-    **In plain words:** the forward pass runs from the input to the loss. The backward pass retraces the same path in reverse, starting where "how wrong" is known, the loss, and handing each layer the information it needs to work out its share of the blame.
+    **In plain words:** the forward pass runs from the input to the loss to measure how wrong the prediction is; the backward pass retraces the exact same graph in reverse, starting at the loss and handing each layer the gradient it needs to assign blame to its own weights.
 
-    **Say it:** $\frac{\partial L}{\partial \mathbf{h}}$ is "del L by del h": how the loss changes when the layer output $\mathbf{h}$ is nudged.
+    **Starting point:**
 
-    **Step by step**, for a network with two layers:
+    - A neural network chains layers together: for example, input $\mathbf{x}$ feeds a hidden layer $\mathbf{h}$, which feeds the prediction $\hat{\mathbf{y}}$, which feeds the scalar loss $L$.
+    - By the chain rule, knowing how $L$ reacts to a layer's inputs or weights requires multiplying two things: how $L$ reacts to that layer's *output* (its upstream gradient) and the layer's own local derivative.
 
-    1. Forward: the input $\mathbf{x}$ gives the hidden layer $\mathbf{h}$.
-    2. Forward: $\mathbf{h}$ gives the output $\hat{\mathbf{y}}$, and the output gives the loss $L$.
-    3. Backward: start with $\frac{\partial L}{\partial \hat{\mathbf{y}}}$, how the loss reacts to the output.
-    4. Backward: from it, get $\frac{\partial L}{\partial \mathbf{h}}$ and the second layer's weight gradients.
-    5. Backward: from $\frac{\partial L}{\partial \mathbf{h}}$, get the first layer's weight gradients.
+    **Step by step** (tracing a two-layer network):
 
-    **Why it exists:** each step needs the result of the step after it in the network: you cannot know how a hidden value affects the loss before you know how the layers above it do. So the computation has to start at the loss.
+    1. **Run the forward pass to reach the loss.** Input $\mathbf{x}$ produces the hidden layer $\mathbf{h}$, which produces the prediction $\hat{\mathbf{y}}$, which is compared with the target to give the single number $L$.
+    2. **Start the backward pass at the loss.** Only at the end of the network can we compute a loss derivative immediately: $\frac{\partial L}{\partial \hat{\mathbf{y}}}$ ("del $L$ by del $\hat{\mathbf{y}}$") comes straight from the loss formula.
+    3. **Propagate backwards through the second layer.** Multiplying $\frac{\partial L}{\partial \hat{\mathbf{y}}}$ by the second layer's local derivatives gives both the second layer's weight gradients and $\frac{\partial L}{\partial \mathbf{h}}$ ("del $L$ by del $\mathbf{h}$"), how the loss reacts to $\mathbf{h}$.
+    4. **Propagate backwards through the first layer.** Only now that $\frac{\partial L}{\partial \mathbf{h}}$ is known can we multiply it by the first layer's local derivatives to get the first layer's weight gradients.
 
-    **Where you'll meet it again:** every training step of every LLM runs one forward and one backward pass. The name says it: *back-propagation*, the error signal propagated backwards.
+    **Why it must go backwards:** every layer depends on the upstream gradient from the layers *after* it—you cannot know how $\mathbf{h}$ affects $L$ until you know how $\hat{\mathbf{y}}$ affects $L$. Starting from the single scalar loss and walking backwards also lets one sweep produce gradients for every parameter at once.
 
-    > 🔙 **Refresher:** the chain rule multiplies local rates along a chain, link by link.
+    **Where you'll meet it again:** every training step of every neural network and LLM runs one forward pass followed by one backward pass. The name *back-propagation* literally describes propagating the error signal backwards from the loss.

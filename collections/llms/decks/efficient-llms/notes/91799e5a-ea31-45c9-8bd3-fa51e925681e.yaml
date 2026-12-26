@@ -4,29 +4,33 @@ content:
   front: 'LoRA with rank $r$ adapts one $d \times d$ weight matrix. How many trainable parameters does it add, and what is that for $d = 4{,}096$ and $r = 8$?'
   back: '$2dr$: $65{,}536$'
   explanation: |-
-    **In plain words:** the adapter is two thin matrices, each with $d \cdot r$ numbers. Together $2dr$, which grows only linearly with $d$, against $d^2$ for the full matrix.
+    **In plain words:** a LoRA adapter replaces a dense $d \times d$ update ($d^2$ numbers) with two thin matrices whose shared bottleneck width is $r$. Counting the entries in each matrix and adding them gives $2dr$ trainable parameters—growing only linearly with $d$ instead of quadratically.
 
-    **Say it:** $2dr$ is "two d r". $d^2$ is "d squared".
+    **Starting point:**
+
+    - **Entries of a matrix:** an $m \times n$ matrix is a grid with $m$ rows and $n$ columns, so it stores $m \cdot n$ numbers.
+    - **Shapes of a LoRA adapter:** to match a general $d_{\text{out}} \times d_{\text{in}}$ weight matrix $W$ with $\Delta W = BA$, LoRA uses $B$ of shape $d_{\text{out}} \times r$ and $A$ of shape $r \times d_{\text{in}}$, totaling $r(d_{\text{in}} + d_{\text{out}})$ trainable parameters. Here $W$ is square ($d_{\text{in}} = d_{\text{out}} = d$).
 
     **Step by step:**
 
-    | Part | Shape | Parameters |
+    1. **Count the trainable parameters in each square-adapter matrix.** With $B$ of shape $d \times r$ and $A$ of shape $r \times d$, each matrix holds $dr$ numbers:\
+       $\text{params}(B) = d \cdot r, \qquad \text{params}(A) = r \cdot d$
+    2. **Add both matrices to get the general formula.** Summing the two counts gives:\
+       $dr + rd = 2dr$
+    3. **Substitute $d = 4{,}096$ and $r = 8$.** Each adapter matrix holds $4{,}096 \cdot 8 = 32{,}768$ numbers, so together they hold:\
+       $2 \cdot 4{,}096 \cdot 8 = 65{,}536$
+    4. **Compare against updating the full $d \times d$ matrix.** Dividing $2dr$ by $d^2$ simplifies to $2r / d$, showing why the relative savings grow even bigger on wider models:\
+       $\dfrac{2dr}{d^2} = \dfrac{2r}{d} = \dfrac{2 \cdot 8}{4{,}096} = \dfrac{1}{256} \approx 0.39\%$ (rounded to two decimals)
+
+    **Putting it together** ($d = 4{,}096$, $r = 8$):
+
+    | Matrix | Shape | Parameters |
     | --- | --- | --- |
-    | $B$ | $4{,}096 \times 8$ | $32{,}768$ |
-    | $A$ | $8 \times 4{,}096$ | $32{,}768$ |
-    | adapter, total | | $65{,}536$ |
-    | full matrix $W$, for comparison | $4{,}096 \times 4{,}096$ | $16{,}777{,}216$ |
+    | $B$ (adapter up-projection) | $4{,}096 \times 8$ | $32{,}768$ |
+    | $A$ (adapter down-projection) | $8 \times 4{,}096$ | $32{,}768$ |
+    | **LoRA adapter total** | | **$65{,}536$** |
+    | Frozen matrix $W$ (for comparison) | $4{,}096 \times 4{,}096$ | $16{,}777{,}216$ |
 
-    The adapter is $65{,}536 / 16{,}777{,}216 \approx 0.39\,\%$ of the matrix.
+    **Why it matters:** even when LoRA is attached to several matrices in every transformer layer, a fine-tune typically trains well under $1\%$ of the model's parameters—so gradients and Adam optimizer states shrink proportionally, and each saved task adapter is megabytes instead of gigabytes.
 
-    **Reading the formula:**
-
-    - $d$: the size of the matrix, here $d_{\text{model}}$.
-    - $r$: the rank of the adapter.
-    - $2dr$: $dr$ for $B$ plus $rd$ for $A$.
-
-    **Why it matters:** with adapters on several matrices in every layer, a fine-tune trains well under 1 % of the parameters, so its gradients and optimizer state are tiny, and the saved adapter is megabytes rather than gigabytes.
-
-    **Watch out:** doubling the rank doubles the adapter. It does not square it.
-
-    > 🔙 **Refresher:** a matrix with $m$ rows and $n$ columns holds $m \cdot n$ numbers.
+    **Watch out:** the formula $2dr$ is linear in the rank $r$, so doubling $r$ from $8$ to $16$ doubles the adapter's parameter count (to $131{,}072$); it does not square it. And for a rectangular weight matrix such as an MLP up-projection ($4d \times d$), remember to use $r(d_{\text{in}} + d_{\text{out}}) = 5dr$ rather than $2dr$.

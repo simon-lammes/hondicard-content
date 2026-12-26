@@ -4,21 +4,30 @@ content:
   front: How does *speculative decoding* make a large model generate faster?
   back: 'A small draft model guesses several tokens, and the large model checks them all in one pass, keeping those it agrees with'
   explanation: |-
-    **In plain words:** the large model is slow per pass, but checking 4 known tokens costs it about as much as producing 1, because decode waits on memory, not arithmetic. So a cheap draft model writes ahead, and the large model verifies the draft like a short prefill.
+    **In plain words:** a large model is slow per decode step because it waits on reading its huge weight matrices from memory—not because its arithmetic units are busy. Checking $4$ already-guessed tokens in one parallel pass therefore costs the large model almost the same time as generating $1$ token, so a tiny fast *draft* model writes ahead and the large model verifies the whole draft at once like a short prefill.
 
-    **Step by step**, with greedy decoding for simplicity:
+    **Starting point:**
+
+    - **Why verifying $k$ tokens costs nearly the same as generating $1$:** two properties work together. First, a causal mask lets one forward pass compute the large model's next-token predictions at all $k$ drafted positions in parallel (just like prefill). Second, decode is memory-bandwidth-bound, so loading the large model's weights once for $k$ tokens takes nearly the same wall-clock time as loading them for $1$ token.
+
+    **Step by step** (using greedy decoding for simplicity, with a $4$-token draft):
+
+    1. **Draft several tokens cheaply.** The much smaller draft model runs $4$ fast passes to guess the next $4$ tokens.
+    2. **Verify all $4$ tokens in one large-model pass.** The large model processes all $4$ drafted tokens together in **one** parallel forward pass, producing its own next-token prediction at every drafted position simultaneously.
+    3. **Keep the matching prefix and replace the first mismatch.** Walking left to right, every drafted token that matches the large model's choice is accepted. At the first disagreement, the mismatched token and everything drafted after it are discarded (rolling back their KV cache entries), and the large model's own choice at that position is appended instead.
+    4. **Collect the speed-up—always at least $1$ token per large pass.** Even if the very first draft token is rejected, the large model's prediction at position $1$ still gives $1$ token (the same as normal decode). If $3$ match and the $4\text{th}$ is replaced, $1$ large-model pass yields $4$ tokens; if all $4$ match, the large model's logits at position $4$ even give a $5\text{th}$ bonus token for free.
+
+    **Putting it together** (illustrative $4$-token greedy check after *The cat sat*):
 
     | Position | Draft proposes | Large model's own choice | Result |
     | --- | --- | --- | --- |
-    | 1 | `on` | `on` | accept |
-    | 2 | `the` | `the` | accept |
-    | 3 | `mat` | `mat` | accept |
-    | 4 | `and` | `,` | reject: use the large model's `,` and discard the rest of the draft |
+    | $1$ | `on` | `on` | accept |
+    | $2$ | `the` | `the` | accept |
+    | $3$ | `mat` | `mat` | accept |
+    | $4$ | `and` | `,` | reject: use the large model's `,` and discard the rest of the draft |
 
-    1. The draft model runs 4 cheap passes.
-    2. The large model runs **1** pass over the 4 drafted tokens and computes its own choice at each position.
-    3. Three drafted tokens match, and at the first mismatch the large model's own token is used: 4 tokens for one large pass instead of four.
+    Three drafted tokens match and the fourth is replaced by `,`, yielding $4$ tokens (`on`, `the`, `mat`, `,`) for $1$ large-model pass instead of $4$.
 
-    **Why it exists:** decode leaves the arithmetic units mostly idle; checking several positions at once puts them to work. Two research groups proposed it independently, in 2022 and 2023.
+    **Why it exists:** ordinary decode leaves the GPU's arithmetic units idle over $99\%$ of the time; verifying several positions at once puts that idle compute to work without changing the output. Under random sampling, a probabilistic acceptance rule likewise reproduces the large model's exact distribution (shown in another note of this deck). Two research groups proposed the method independently, in 2022 and 2023.
 
-    **Watch out:** the speed-up depends on how often the draft is right. A draft that is usually wrong costs extra passes and saves nothing, though the text stays the large model's.
+    **Watch out:** the speed-up depends on how often the large model agrees with the draft. A poorly matched draft model that is usually rejected adds extra passes without saving large-model steps—though the output still stays faithful to the large model.

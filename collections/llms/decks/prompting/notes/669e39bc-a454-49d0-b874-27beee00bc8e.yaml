@@ -4,19 +4,25 @@ content:
   front: Given *What is the capital of France?*, a base model (pretrained only) may reply with more quiz questions. Why, and how do you prompt it instead?
   back: 'It continues the text as a document would; write the start of a document whose natural continuation is the answer'
   explanation: |-
-    **In plain words:** a base model has learned what text on the web tends to look like next. A lone question is often followed by more questions, in a quiz or a list of FAQs. It is not refusing to answer; it does not know it was asked.
+    **In plain words:** a base model was trained solely to continue documents—not to act as a helpful assistant—so it has no notion that a lone question is a request aimed at it. To get an answer, you frame the prompt as the start of a document (such as a Q&A sheet or an incomplete sentence) whose highest-probability continuation under $p_\theta(x_t \mid x_{<t})$ *is* the answer.
 
-    **Step by step**, two prompts for the same base model:
+    **Starting point:**
+
+    - **Base model vs. chat model:** a **base model** (*Pretraining*) learns only next-token prediction over raw web text, books, and code. Turning it into an assistant that answers direct questions takes post-training (*Instruction tuning and alignment*) on dialogue transcripts wrapped in chat templates.
+
+    **Why a lone question fails—and how reframing fixes it:**
+
+    1. **Follow what usually comes after a bare question on the web.** On real web pages—worksheets, trivia quizzes, and FAQ lists—one standalone question is very often followed by another question rather than an answer. Continuing with *What is the capital of Spain?* is simply a likely document completion, not a refusal.
+    2. **Establish a document pattern that includes answers.** Supplying a solved pair (`Q: ...` / `A: ...`) or writing an incomplete statement (*The capital of France is*) tells causal self-attention that the current document pairs each question with its answer.
+    3. **End right at the answer boundary.** Stopping the prompt immediately after `A:` places the next token position exactly where the answer belongs, concentrating $p_\theta(x_t \mid x_{<t})$ on *Paris*.
+
+    **Putting it together** (two prompts fed to the same base model):
 
     | Prompt | Likely continuation |
     | --- | --- |
     | *What is the capital of France?* | *What is the capital of Spain? What is…* |
     | *Q: What is the capital of Germany?* (newline) *A: Berlin* (newline) *Q: What is the capital of France?* (newline) *A:* | *Paris* |
 
-    The second prompt looks like a page of questions *with* answers, and it ends exactly where an answer must start.
+    **Why it matters:** prompting a base model exposes the core engine underneath every LLM: pure autoregressive conditioning. Chat models still run this exact mechanism—post-training simply reshaped their weights so that a user message inside a chat template naturally continues with a helpful assistant reply.
 
-    **Why it matters:** chat models follow questions directly only because post-training taught them to. Prompting a base model is the purest form of conditioning: you set up a document and let it be completed.
-
-    **Where you'll meet it again:** *Instruction tuning and alignment* covers the training that turns a base model into an assistant; a mastery note here shows how to stop a base model once it has answered.
-
-    > 🔙 **Refresher:** a base model was trained only to predict the next token of ordinary text.
+    **Where you'll meet it again:** another note in this deck shows why a base model prompted with `Q:` / `A:` pairs keeps generating new questions after it answers, and how a stop sequence halts it.

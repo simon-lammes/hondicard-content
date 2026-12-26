@@ -15,22 +15,23 @@ content:
     - text: The error is large on the training points but small on new points
       isCorrect: false
   explanation: |-
-    **In plain words:** a straight line cannot bend, so it cannot follow a U, whatever its numbers.
-    The model is too simple for the pattern. This is **underfitting**, the opposite of overfitting.
+    **In plain words:** a straight line can only tilt one way—it cannot bend. Because a U-shaped curve falls on one side and rises on the other, no straight line can stay close to it, so errors stay large on both training points and new points. This is **underfitting** (the opposite of overfitting).
 
-    **Step by step**, five points on the curve $y = x^2$ ("y equals x squared"):
-    $(-2, 4)$, $(-1, 1)$, $(0, 0)$, $(1, 1)$, $(2, 4)$.
+    **Why any straight line fails here:**
 
-    1. The U is symmetric, so the best straight line is flat, at the average height:
-       $\hat{y} = \frac{4 + 1 + 0 + 1 + 4}{5} = 2$.
-    2. It misses the five points by $2$, $1$, $2$, $1$ and $2$.
-    3. A new point on the curve, $(3, 9)$, is missed by $7$.
+    - **A straight line has one constant slope.** Every straight line has the form $\hat{y} = wx + b$, where $\hat{y}$ ("y hat") is the prediction, $w$ is the slope, and $b$ is the height at $x = 0$. Whatever $w$ you pick, the line climbs everywhere ($w > 0$), falls everywhere ($w < 0$), or stays flat ($w = 0$).
+    - **A U-shape changes direction.** The true curve goes *down* on the left half and *up* on the right half. Tilting the line upward to chase the right side pulls it further away from the left side, and tilting it downward hurts the right side instead.
+    - **Both training and new points have large error.** Because the model is too rigid to match the pattern even on the data it was fitted to, its training error stays high—and because it misses the curve everywhere else too, new points from the same U are missed just as badly (or worse farther out).
+
+    **Putting it together** (five training points on the U-shaped curve $y = x^2$: $(-2, 4)$, $(-1, 1)$, $(0, 0)$, $(1, 1)$, and $(2, 4)$):
+
+    1. **Find the best straight line.** Because the five points are mirror-symmetric around $x = 0$, tilting the line moves one side closer only by pushing the mirror side equally farther away—and because squared error penalises larger misses more heavily, any non-zero slope raises total error. The best line is therefore flat ($w = 0$) at the average height:\
+       $\hat{y} = \dfrac{4 + 1 + 0 + 1 + 4}{5} = 2$
+    2. **Check the training errors.** Even this best possible line misses the five training points by $2$, $1$, $2$, $1$, and $2$ (average squared error $\frac{4 + 1 + 4 + 1 + 4}{5} = 2.8$).
+    3. **Check a new point on the same curve.** At $(3, 9)$, the flat line still predicts $\hat{y} = 2$, missing by $7$.
 
     **Why the others are tempting:**
 
-    - "Small on training, large on new" describes overfitting: a model so flexible that it bends
-      to every point.
-    - "Small everywhere": simple models are safe from overfitting, but that does not help when
-      the pattern itself is curved.
-    - "Large on training, small on new": a model that cannot fit the data it was tuned on has no
-      reason to fit new data better.
+    - **The error is small on the training points but large on new points:** that describes *overfitting*, where a model is overly flexible and bends through every training point (noise included). A straight line lacks the flexibility to do that here.
+    - **The error is small everywhere, because a line is a simple model:** simplicity guards against overfitting, not against using the wrong shape. A simple model only achieves small error when the true relationship is also simple.
+    - **The error is large on the training points but small on new points:** training tunes the model directly on the training points; if it cannot fit the pattern even there, it has no way to suddenly fit new points from the same curve any better.

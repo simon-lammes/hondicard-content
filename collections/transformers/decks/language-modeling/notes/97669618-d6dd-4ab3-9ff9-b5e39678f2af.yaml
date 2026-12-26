@@ -6,18 +6,14 @@ content:
     Predicting the next token is a multiple-choice question. How many options does the model have at each step?
   back: 'One per vocabulary token: $\lvert V \rvert$'
   explanation: |-
-    **In plain words:** the model can only output tokens from its fixed vocabulary, so every next-token prediction is a choice among all of them, and its answer is a probability for each one. GPT-2, with its vocabulary of $50{,}257$ tokens, faces 50,257 options at every step.
+    **In plain words:** a language model can only emit symbols from its fixed tokenizer vocabulary $V$, so every next-token prediction is a multiple-choice question over all $\lvert V \rvert$ ("the size of $V$") entries in that vocabulary. For example, GPT-2 has $\lvert V \rvert = 50{,}257$ tokens, so it weighs $50{,}257$ candidates at every single step.
 
-    **Say it:** $\lvert V \rvert$ is "the size of V", the number of tokens in the vocabulary.
+    **Step by step** (what happens at one position):
 
-    **Step by step**, what the model produces at one position:
+    1. **Produce one raw score per vocabulary token.** From the context so far, the model outputs a list of $\lvert V \rvert$ unnormalised numbers (called *logits*), one for each token in $V$.
+    2. **Convert scores into a probability distribution.** A function called *softmax* turns those $\lvert V \rvert$ scores into strictly positive numbers that sum to $1$ while preserving their ranking—so higher scores become higher probabilities.
+    3. **Score the prediction on the true next token.** During training, we look up the probability $p$ assigned to the single token that actually came next and compute its cross-entropy loss $-\log p$ (where $\log$ is the natural logarithm).
 
-    1. A list of $\lvert V \rvert$ scores, one per token.
-    2. Softmax turns them into $\lvert V \rvert$ probabilities that add up to 1.
-    3. Training looks at one entry only: the probability of the token that really came next.
+    **Why it matters:** casting next-token prediction as $\lvert V \rvert$-way classification means language models use the exact same cross-entropy and softmax-classifier setup as any multi-class classifier (developed in detail in the *Linear models and softmax* deck)—just with tens of thousands of classes instead of a few.
 
-    **Why it matters:** this makes language modeling a *classification* problem, the kind earlier decks solved with softmax and cross-entropy, only with very many classes.
-
-    **Watch out:** the options are tokens, not words: pieces of words, punctuation, and words with their leading space all count as separate options.
-
-    > 🔙 **Refresher:** softmax turns any list of scores into positive numbers that add up to 1, keeping the order of the scores.
+    **Watch out:** the $\lvert V \rvert$ options are *tokens*, not dictionary words. Subword pieces, punctuation marks, special tokens, and even the same word with versus without a leading space (such as `cat` and ` cat`) are separate options in $V$.

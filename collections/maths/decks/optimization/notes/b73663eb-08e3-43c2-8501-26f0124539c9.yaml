@@ -14,28 +14,25 @@ content:
     ```
   back: '`1.536`'
   explanation: |-
-    **In plain words:** every pass through the loop is one gradient-descent step: compute the
-    slope, step against it. For $L(\theta) = \theta^2$ each step multiplies $\theta$ by
-    $1 - 2\eta = 0.8$.
-
-    **Step by step:**
-
-    | Step | `theta` before | `grad` | `theta` after |
-    | --- | --- | --- | --- |
-    | 0 | $3$ | $6$ | $3 - 0.6 = 2.4$ |
-    | 1 | $2.4$ | $4.8$ | $2.4 - 0.48 = 1.92$ |
-    | 2 | $1.92$ | $3.84$ | $1.92 - 0.384 = 1.536$ |
-
-    So it prints `2.4`, `1.92`, `1.536`: shrinking towards the minimum at $0$.
+    **In plain words:** the loop runs $3$ steps of gradient descent on the loss $L(\theta) = \theta^2$ starting from $\theta = 3.0$. Each iteration computes the current slope $2\theta$, subtracts $0.1$ times that slope from $\theta$, and prints the updated value—shrinking $\theta$ to $80\%$ of its previous value each time.
 
     **Reading the code:**
 
-    - `theta`: the single parameter $\theta$.
-    - `eta`: the learning rate $\eta$.
-    - `grad`: the derivative $L'(\theta) = 2\theta$, written out by hand here.
+    - `theta = 3.0`: the single parameter $\theta$ ("theta"), initialised at $3$.
+    - `eta = 0.1`: the learning rate $\eta$ ("eta").
+    - `for step in range(3):` repeats the loop body $3$ times (`step = 0`, `1`, `2`).
+    - `grad = 2 * theta`: the derivative $L'(\theta) = 2\theta$ of $L(\theta) = \theta^2$ (by the power rule), written out explicitly here.
+    - `theta = theta - eta * grad`: one gradient-descent update, $\theta \leftarrow \theta - \eta L'(\theta)$. Because `grad` is $2\theta$, each pass computes $\theta - 0.1 \cdot 2\theta = 0.8\,\theta$.
 
-    **Where you'll meet it again:** in PyTorch, the same loop becomes `loss.backward()` to compute
-    every gradient, then `optimizer.step()` to apply the update to every parameter.
+    **Step by step:**
 
-    > 🔙 **Refresher:** the update is $\theta \leftarrow \theta - \eta L'(\theta)$, "theta becomes
-    > theta minus eta times L prime of theta".
+    1. **Pass `0` (`theta` starts at `3.0`).** Evaluate the slope `grad = 2 * 3.0 = 6.0`, multiply by `eta = 0.1` to get `0.6`, and subtract:\
+       $\theta = 3.0 - 0.6 = 2.4$
+    2. **Pass `1` (`theta` is now `2.4`).** Re-evaluate the slope at the *new* position (`grad = 2 * 2.4 = 4.8`), multiply by `0.1` to get `0.48`, and subtract:\
+       $\theta = 2.4 - 0.48 = 1.92$
+    3. **Pass `2` (`theta` is now `1.92`).** Re-evaluate the slope (`grad = 2 * 1.92 = 3.84`), multiply by `0.1` to get `0.384`, and subtract:\
+       $\theta = 1.92 - 0.384 = 1.536$
+
+    **Check:** because each step multiplies `theta` by $1 - 2\eta = 1 - 0.2 = 0.8$, three steps give $3.0 \times 0.8^3 = 3.0 \times 0.512 = 1.536$, matching the printed sequence `2.4`, `1.92`, `1.536`. Notice that the step size shrinks on its own ($0.6$, then $0.48$, then $0.384$) as $\theta$ nears the flatter bottom of the bowl at $0$.
+
+    **Where you'll meet it again:** in PyTorch, this same loop becomes `optimizer.zero_grad()`, `loss.backward()` (computing gradients for every parameter automatically), and `optimizer.step()` (applying the update to all parameters at once).

@@ -15,22 +15,26 @@ content:
     - text: Only when the loss is measured in bits instead of nats
       isCorrect: false
   explanation: |-
-    **In plain words:** some of any text is genuinely unpredictable: which name comes next, which of
-    several good words a writer picked. Even a perfect model is surprised by that part.
+    **In plain words:** any real text source has genuine unpredictability built into it—which character name an author invents, or which of several good synonyms they choose. Even a perfect model that knows the exact true distribution $p$ is still surprised by that irreducible randomness, so $H(p)$ is an unbreakable lower bound on fresh text.
 
-    **Say it:** $H(p, q) \ge H(p)$ is "the cross-entropy of p and q is at least the entropy of p".
+    **Starting point:**
+
+    - **Cross-entropy** $H(p, q) = -\sum_x p(x) \ln q(x)$ ("the cross-entropy of $p$ and $q$") is model $q$'s average loss on fresh data from $p$.
+    - **KL divergence of $q$ from $p$** is $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$, where the first argument $p$ is the true distribution supplying the weights. By Gibbs' inequality, $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$ for every model $q$, hitting $0$ *only* when $q = p$.
 
     **Step by step:**
 
-    1. $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$.
-    2. $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$, and it is $0$ only when $q = p$.
-    3. So $H(p, q) \ge H(p)$, with equality only for the perfect model $q = p$.
+    1. **Decompose cross-entropy into true entropy plus KL divergence.** Add $H(p)$ to both sides of the KL definition to separate the source's randomness from the model's error:\
+       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$
+    2. **Apply the non-negativity of KL divergence.** No wrong belief can beat the true distribution on average, so the second term is never negative:\
+       $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$
+    3. **Add $H(p)$ to both sides.** Adding a non-negative number to $H(p)$ can never produce a value smaller than $H(p)$, with equality only for the perfect model $q = p$:\
+       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q) \ge H(p)$
 
     **Why the others are tempting:**
 
-    - "Loss 0" happens on text a model has *memorised*, never on fresh text with real randomness.
-    - Overconfidence raises cross-entropy: each time the less expected thing happens, it costs a lot.
-    - Bits and nats differ by a constant factor ($\ln 2$), which scales both sides equally.
+    - **"Yes, a big enough model can bring the loss to 0"** can happen on *training text the model has memorised*, where it recalls the exact continuation it already saw. On *fresh* text drawn from $p$, real uncertainty keeps $H(p) > 0$ regardless of model size.
+    - **"Yes, if the model is more confident than the data"** assumes that putting higher probability on one outcome shrinks $-\ln q$. It does on that outcome, but probabilities must sum to $1$, so overconfidence steals probability from other genuine continuations—and the steep penalties when those appear push $H(p, q)$ *up*, not down.
+    - **"Only when the loss is measured in bits instead of nats"** confuses units with inequalities. Switching from nats to bits divides both $H(p, q)$ and $H(p)$ by the same positive constant $\ln 2 \approx 0.693$, which preserves the $\ge$ direction completely.
 
-    **Where you'll meet it again:** LLM loss curves flatten out as they approach this floor.
-    Scaling-law fits include a constant term for the part of the loss no model size can remove.
+    **Where you'll meet it again:** LLM validation loss curves flatten out as they approach this irreducible floor $H(p)$ rather than dropping to $0$. Scaling-law equations explicitly include a constant term for the part of the loss that no increase in model size or data can remove.

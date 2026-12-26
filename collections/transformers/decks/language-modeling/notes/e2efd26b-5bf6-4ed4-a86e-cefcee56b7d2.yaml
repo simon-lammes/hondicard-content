@@ -14,22 +14,24 @@ content:
     - text: Both equally, because both use the chain rule of probability
       isCorrect: false
   explanation: |-
-    **In plain words:** a count-based model knows a context only by its exact tokens, and *kitten purrs* never occurred. A neural model computes its prediction from vectors, and related tokens have nearby vectors, so what it learned after *cat* carries over to *kitten*.
+    **In plain words:** a count-based model treats every token as an isolated table key, so observations after *cat* tell it nothing about *kitten*. A neural language model represents tokens as learned embedding vectors and computes next-token probabilities as a smooth function of those vectors—so because *kitten* and *cat* end up with nearby embeddings, what the model learned after *cat* transfers directly to *kitten*.
 
-    **Say it:** $P(\text{purrs} \mid \text{kitten})$ is "P of purrs given kitten".
+    **Starting point:**
+
+    - An unsmoothed **bigram model** estimates $P(\text{purrs} \mid \text{kitten}) = \dfrac{\text{count}(\text{kitten purrs})}{\text{count}(\text{kitten})}$ ("P of *purrs* given *kitten*") strictly from exact adjacent pairs in the training corpus.
+    - In an **embedding table**, words that appear in similar contexts elsewhere in training (such as *the cat sleeps* and *the kitten sleeps*) learn nearby vectors in embedding space.
 
     **Step by step:**
 
-    1. Bigram model: the count of *kitten purrs* is 0, so $P(\text{purrs} \mid \text{kitten}) = 0$, unless smoothing adds a little.
-    2. Neural model: *kitten* has an embedding close to *cat*'s, learned from other contexts both share, such as *the … sleeps*.
-    3. Nearly the same input vectors give nearly the same output, so *purrs* gets a probability close to the one it gets after *cat*.
-
-    **Why it matters:** sharing what is learned between similar words was a central argument for neural language models, made by Bengio and colleagues in 2003, and it is a big part of why neural models beat n-grams.
+    1. **Check the bigram model on the unseen pair.** Because *kitten purrs* never occurred in training, its numerator count is $0$, so an unsmoothed bigram model gives:\
+       $P(\text{purrs} \mid \text{kitten}) = \dfrac{0}{\text{count}(\text{kitten})} = 0$
+    2. **Look up the embeddings in the neural language model.** Both *cat* and *kitten* appear in many shared contexts in the training data, so training places their embedding vectors close together.
+    3. **Pass the nearby vector through the model's smooth mapping.** A neural language model maps context embedding vectors through a smooth learned function to raw scores and then probabilities (via softmax). Feeding a vector very close to *cat*'s embedding produces nearly the same output distribution—giving *purrs* a fair probability even though *kitten purrs* was never seen verbatim.
 
     **Why the others are tempting:**
 
-    - The bigram's counts of *purrs* all sit in the row of *cat*; the row of *kitten* has none.
-    - Unseen pairs get 0 only from unsmoothed counting; a neural model's softmax never gives exactly 0.
-    - Both use the chain rule, but it says nothing about how each factor is estimated.
+    - **"A bigram model, because it has counted *purrs* many times"** forgets that a bigram table conditions on the *exact* preceding word. All counts of *purrs* sit in the *cat* row; the *kitten* row has zero counts for *purrs* and cannot borrow from *cat*.
+    - **"Neither, because a pair never seen in training always gets probability 0"** treats unsmoothed counting as a rule for every language model. Neural models generalise smoothly across nearby embeddings (and softmax exponentiates every score with $e^{z_i} > 0$, never outputting exact $0$), and even count-based models can avoid $0$ with smoothing—though smoothing alone still would not know that *kitten* favours *purrs* over *barks*.
+    - **"Both equally, because both use the chain rule of probability"** confuses the factorisation with how each factor is estimated. The chain rule splits any sentence into $P(x_t \mid x_{<t})$, but whether each factor comes from exact lookup or a smooth function over embeddings is what determines generalisation.
 
-    > 🔙 **Refresher:** tokens used in similar contexts tend to get nearby embeddings.
+    **Why it matters:** sharing statistical strength across similar words through learned embeddings—a central insight of Bengio and colleagues' 2003 neural language model paper—is a major reason neural language models escape the data-sparsity wall of $n$-grams.

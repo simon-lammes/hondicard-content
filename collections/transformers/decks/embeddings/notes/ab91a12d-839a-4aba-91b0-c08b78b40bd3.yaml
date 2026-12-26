@@ -5,25 +5,29 @@ content:
     In one training step, which rows of the embedding table get a non-zero gradient?
   back: 'Only the rows of tokens that occur in that batch'
   explanation: |-
-    **In plain words:** a row that was not looked up took no part in the computation, so nudging it would not change the loss. Its gradient is 0.
+    **In plain words:** a row of the embedding table enters the loss only if its token actually occurs in the current batch. Nudging an unused row cannot change any prediction in that step, so its gradient is identically $0$; only the rows looked up in the batch receive non-zero gradients.
 
-    **Say it:** $x_i$ is "x sub i", entry $i$ of the one-hot vector.
+    **Starting point:**
 
-    **Step by step**, a vocabulary of 5 tokens and a batch holding the ids $[2, 0, 2]$:
+    - **Gradient as sensitivity:** the partial derivative $\frac{\partial L}{\partial w}$ measures how much the loss $L$ moves per tiny nudge of parameter $w$. If $w$ was never used to compute $L$, nudging it changes $L$ by $0$, so $\frac{\partial L}{\partial w} = 0$.
+    - **Lookup in one-hot form:** at position $t$ in a batch, the fetched embedding is $\mathbf{e}_t = \mathbf{x}_t^\top E = \sum_i x_{t,i} E_{i,:}$, where $x_{t,i}$ ("$x$ sub $t$, $i$") is $1$ if position $t$ holds token $i$ and $0$ otherwise.
 
-    | Row | Looked up | Gradient |
+    **Step by step:**
+
+    1. **Apply the chain rule at one sequence position $t$.** Inside $\mathbf{e}_t = \sum_i x_{t,i} E_{i,:}$, row $i$ of $E$ is multiplied by the scalar $x_{t,i}$. Multiplying the upstream gradient $\frac{\partial L}{\partial \mathbf{e}_t}$ by that local factor $x_{t,i}$ gives position $t$'s gradient contribution to row $i$:\
+       $\text{Contribution from position } t = x_{t,i} \dfrac{\partial L}{\partial \mathbf{e}_t}$
+    2. **See why absent rows get a gradient of $0$.** Whenever token $i$ is *not* at position $t$, $x_{t,i} = 0$, wiping out that position's contribution. If token $i$ does not appear anywhere in the batch, every position contributes $\mathbf{0}$, so row $i$'s total gradient is $\mathbf{0}$.
+    3. **Sum across all positions in the batch.** By the multivariable chain rule, if token $i$ appears at multiple positions in the batch, its row receives the sum of the gradients from every position where it was looked up:\
+       $\dfrac{\partial L}{\partial E_{i,:}} = \sum_{t} x_{t,i} \dfrac{\partial L}{\partial \mathbf{e}_t}$
+
+    **Putting it together** (a 5-token vocabulary and a batch containing token ids $[2, 0, 2]$):
+
+    | Row (token id) | Times looked up | Gradient in this step |
     | --- | --- | --- |
-    | 0 | once | from 1 position |
-    | 1 | never | 0 |
-    | 2 | twice | the sum of the gradients from 2 positions |
-    | 3 | never | 0 |
-    | 4 | never | 0 |
+    | $0$ | Once (position $1$) | Gradient from $1$ position |
+    | $1$ | Never | $0$ |
+    | $2$ | Twice (positions $0$ and $2$) | Sum of the gradients from both positions |
+    | $3$ | Never | $0$ |
+    | $4$ | Never | $0$ |
 
-    1. Row 2 was used twice, so the gradients from both positions add up.
-    2. Rows 1, 3 and 4 get no gradient: this step teaches them nothing.
-
-    **Why it matters:** a token's row is trained only as often as the token occurs. Frequent tokens get millions of updates, rare ones a handful, which is why rare tokens tend to have poorly trained embeddings.
-
-    **Watch out:** in the one-hot view the same fact reads: the gradient for row $i$ of the table is multiplied by $x_i$, and $x_i = 0$ for every token that is not there.
-
-    > 🔙 **Refresher:** a gradient says how much the loss would change if a number were nudged. A gradient of 0 means "no effect".
+    **Why it matters:** each token's row learns only on steps where that token occurs. Common tokens receive millions of updates over training, whereas rare tokens receive only a handful and often end up poorly trained.

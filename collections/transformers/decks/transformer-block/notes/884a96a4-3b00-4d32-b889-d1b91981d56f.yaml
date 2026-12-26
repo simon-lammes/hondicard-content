@@ -4,18 +4,23 @@ content:
   front: Why do most GPT-style models normalise *before* each sublayer (pre-norm) rather than after each residual addition (post-norm)?
   back: 'The stream stays a clean path of additions, so the gradient reaches the early blocks undisturbed'
   explanation: |-
-    **In plain words:** with pre-norm, the stream at the top is the embedding plus a sum of contributions, and the gradient of a sum passes straight back. With post-norm, a layer norm on the stream after every sublayer rescales the gradient on its way down, and those rescalings compound.
+    **In plain words:** in pre-norm, the main residual stream stays a pure chain of additions from bottom to top, so gradients travel straight back to the earliest blocks along an unobstructed $+1$ path. In post-norm, a layer norm sits directly *on* the stream after every sublayer, multiplying and rescaling the backward gradient at every single step—making deep stacks unstable early in training unless carefully cushioned with learning-rate warm-up.
 
-    **Say it:** $1 + f'(x)$ is "one plus f prime of x".
+    **Starting point:**
 
-    **Step by step**, one number per sublayer, as in the residual cards of *Training deep networks*:
+    - **Residual derivative:** for a scalar residual step $y = x + g(x)$, the sum rule gives $\dfrac{dy}{dx} = 1 + g'(x)$ ("one plus $g$ prime of $x$"), so the shortcut always adds a clean $1$ (in vectors, the identity matrix).
+    - **Chain rule across depth:** operations sitting *in series* along the main stream multiply their local derivatives together during backpropagation. Because layer norm divides a vector by its standard deviation, differentiating through $\mathrm{LN}$ inserts a rescaling factor $\mathrm{LN}'$ into that chain.
 
-    1. Pre-norm: each step is $x + f(\mathrm{LN}(x))$, whose derivative along the stream is $1$ plus a correction. The $1$ carries the gradient through all 24 sublayers of GPT-2 small.
-    2. Post-norm: each layer norm on the stream multiplies the gradient by a factor of its own. Suppose, for illustration, each scaled it by $0.9$.
-    3. After 24 of them: $0.9^{24} \approx 0.08$. The early blocks get less than a tenth of the signal.
+    **Step by step** (comparing the backward path in 1D across a deep stack):
 
-    **Why it matters:** researchers have reported that post-norm transformers are harder to train when deep and depend more on a careful learning-rate warm-up. Pre-norm trains more stably, which is why GPT-2 and most later LLMs use it.
+    1. **Differentiate one pre-norm step.** Because $\mathrm{LN}$ sits *inside* the sublayer branch $f(\mathrm{LN}(x))$, the main stream updates as $y = x + f(\mathrm{LN}(x))$. Expanding across all $n_{\text{layers}}$ blocks preserves an untouched $+1$ path straight from the loss down to block $1$, delivering balanced gradients to early blocks right from step $0$:\
+       $\dfrac{dy}{dx} = 1 + \dfrac{d}{dx} f(\mathrm{LN}(x))$
+    2. **Differentiate one post-norm step.** Here $\mathrm{LN}$ wraps the *entire* addition, $y = \mathrm{LN}(x + f(x))$. By the chain rule, $\mathrm{LN}'$ sits outside and multiplies *both* the $1$ shortcut and $f'(x)$:\
+       $\dfrac{dy}{dx} = \mathrm{LN}'\bigl(x + f(x)\bigr) \cdot \bigl(1 + f'(x)\bigr)$
+    3. **See what compounding $\mathrm{LN}'$ does in deep stacks.** Post-norm puts one $\mathrm{LN}'$ factor on the main highway at every sublayer ($24$ in a row for GPT-2 small's $12$ blocks). Multiplying many rescaling factors in series distorts gradient sizes between top and bottom layers at random initialisation, so training easily diverges unless the learning rate starts tiny and ramps up slowly via a fragile warm-up schedule.
 
-    **Watch out:** with nothing normalising the stream, its size tends to grow with depth; GPTs therefore add a final layer norm before the output layer.
+    **Putting it together** (illustrative compounding across GPT-2 small's $24$ sublayers): suppose each post-norm layer norm on the stream scaled the backward gradient by $0.9$. After $24$ sublayers in series, the surviving factor drops to $0.9^{24} \approx 0.08$ (rounded)—early blocks receive less than a tenth of the signal, whereas pre-norm's direct $+1$ highway keeps a factor of $1$ intact all the way down.
 
-    > 🔙 **Refresher:** a residual block $y = x + f(x)$ has derivative $1 + f'(x)$, so a gradient passing back always keeps its "1".
+    **Why it matters:** researchers have shown that pre-norm keeps gradient magnitudes balanced across depth from the start of training, allowing deep transformers to train reliably without depending as heavily on delicate learning-rate warm-up—which is why GPT-2 and most later LLMs use pre-norm.
+
+    **Watch out:** because nothing on the main stream normalises it inside the blocks, the stream's magnitude grows with depth; GPT-style models therefore place one final layer norm after the last block before predicting logits.

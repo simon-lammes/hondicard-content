@@ -4,24 +4,24 @@ content:
   front: What do you get when you *unroll* a recurrent network over a 5-token text?
   back: 'A 5-layer deep network whose layers all share the same weights'
   explanation: |-
-    **In plain words:** draw one copy of the RNN step per token, each passing its hidden state on to the next. The loop becomes a chain, and the chain is a deep network with one layer per token.
+    **In plain words:** a recurrent diagram draws one box looping back onto itself, which can hide what actually happens over a sequence. *Unrolling* replaces that loop with one copy of the box per token laid out in a chain—revealing an ordinary deep feedforward network whose depth equals the sequence length and whose layers all share the same weights.
 
     **Step by step:**
 
-    | Copy | Takes in | Passes on |
-    | --- | --- | --- |
-    | 1 | $\mathbf{x}_1$ and $\mathbf{h}_0$ | $\mathbf{h}_1$ |
-    | 2 | $\mathbf{x}_2$ and $\mathbf{h}_1$ | $\mathbf{h}_2$ |
-    | 3 | $\mathbf{x}_3$ and $\mathbf{h}_2$ | $\mathbf{h}_3$ |
-    | 4 | $\mathbf{x}_4$ and $\mathbf{h}_3$ | $\mathbf{h}_4$ |
-    | 5 | $\mathbf{x}_5$ and $\mathbf{h}_4$ | $\mathbf{h}_5$ |
+    1. **Lay out one copy of the RNN step per token.** Starting from the empty initial state $\mathbf{h}_0$ ("h zero"), copy $1$ takes $\mathbf{x}_1$ ("x one") and $\mathbf{h}_0$ to produce $\mathbf{h}_1$, copy $2$ takes $\mathbf{x}_2$ and $\mathbf{h}_1$ to produce $\mathbf{h}_2$, and so on up to copy $5$ producing $\mathbf{h}_5$.
+    2. **Keep the weights tied across every copy.** Every one of the $5$ layers computes $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$ using the *same* $W_h$, $W_x$, and $\mathbf{b}$—unrolling changes only how we view the computation graph, not the number of parameters.
+    3. **Train the unrolled chain with the chain rule (BPTT).** Because the unrolled loop is now a regular $5$-layer computation graph with no cycles, we compute gradients backward from the loss layer by layer by multiplying local derivatives along the chain—called *backpropagation through time* (BPTT). Because each shared weight ($W_h$, $W_x$, or $\mathbf{b}$) appears in all $5$ layers, nudging it shifts all $5$ steps at once, so by the multivariable chain rule its total gradient is the **sum** of the gradients from all $5$ copies.
 
-    Every copy uses the same $W_h$, $W_x$ and $\mathbf{b}$.
+    **Putting it together** (unrolling over a $5$-token text):
 
-    **Say it:** $\mathbf{x}_1$ is "x one", the first token; $\mathbf{h}_0$ is "h zero", the empty starting state.
+    | Copy (layer) | Takes in | Shared weights | Passes on |
+    | --- | --- | --- | --- |
+    | $1$ | $\mathbf{x}_1$ and $\mathbf{h}_0$ | $W_h, W_x, \mathbf{b}$ | $\mathbf{h}_1$ |
+    | $2$ | $\mathbf{x}_2$ and $\mathbf{h}_1$ | $W_h, W_x, \mathbf{b}$ | $\mathbf{h}_2$ |
+    | $3$ | $\mathbf{x}_3$ and $\mathbf{h}_2$ | $W_h, W_x, \mathbf{b}$ | $\mathbf{h}_3$ |
+    | $4$ | $\mathbf{x}_4$ and $\mathbf{h}_3$ | $W_h, W_x, \mathbf{b}$ | $\mathbf{h}_4$ |
+    | $5$ | $\mathbf{x}_5$ and $\mathbf{h}_4$ | $W_h, W_x, \mathbf{b}$ | $\mathbf{h}_5$ |
 
-    **Why it matters:** once unrolled, training is ordinary backpropagation through this deep network, called *backpropagation through time* (BPTT). Each shared weight receives the sum of the gradients from all its copies. And a 1,000-token text becomes a network 1,000 layers deep, with every problem such depth brings.
+    **Why it matters:** unrolling explains why training RNNs on long texts is so fragile—a $1{,}000$-token sequence unrolls into a $1{,}000$-layer deep network, so gradients traveling from the end back to early tokens must survive $1{,}000$ repeated multiplications.
 
-    **Where you'll meet it again:** other notes of this deck show the main one: gradients that shrink or blow up on their long way back.
-
-    > 🔙 **Refresher:** backpropagation sends the gradient of the loss backwards, layer by layer, multiplying local derivatives by the chain rule.
+    **Where you'll meet it again:** other notes in this deck show what happens to gradients across so many unrolled layers: they either shrink to zero (vanish) or blow up (explode).

@@ -14,19 +14,21 @@ content:
     - text: 'Attention weights are random and carry no information'
       isCorrect: false
   explanation: |-
-    **In plain words:** one head's attention map is one ingredient seen from one angle. The answer is assembled by many heads and MLPs over many layers, writing into a shared residual stream.
+    **In plain words:** one head's attention map in the final layer is a tiny slice of a deep pipeline. Many attention heads and MLPs across all $n_{\text{layers}}$ blocks write into one shared residual stream before the final logits appear, so seeing weight $0.8$ on *Louvre* never by itself proves that head caused the answer *Paris*.
 
-    **Say it:** $\sum_j a_{ij} \mathbf{v}_j$ is "the sum over j of a i j times v j".
+    **Starting point:**
 
-    **Step by step**, what lies between that weight and the answer:
+    - **How a head contributes to the residual stream:** at position $i$, a head computes a weighted sum of value vectors $\mathbf{o}_i = \sum_j a_{ij}\mathbf{v}_j$ (read "the sum over $j$ of $a_{ij}$ times $\mathbf{v}_j$"), concatenates all heads' outputs, multiplies by the output projection matrix $W_O$, and *adds* the result to the residual stream alongside the MLP and every earlier layer's writes.
 
-    1. The head outputs weights times *values*; a large weight on a small value contributes little.
-    2. Its output passes through the output projection and joins the outputs of every other head.
-    3. MLPs add their own contributions, and the fact *Louvre is in Paris* may well be retrieved by MLPs in earlier layers, already sitting in the stream.
-    4. Attention to *Louvre* may simply be how this head reads where the question points, not where the answer comes from.
+    **Step by step:**
 
-    **Why "random" is tempting:** the cautions above sound like "attention means nothing". It does mean something: the weights are computed, not random, and they are good evidence about where a head reads. They are just not an explanation on their own.
+    1. **Account for the value vector's size and direction.** Weight $0.8$ on *Louvre* enters the head's output as $0.8\,\mathbf{v}_{\text{Louvre}}$. If $\lVert \mathbf{v}_{\text{Louvre}} \rVert$ is tiny—or if $W_O$ shrinks that direction near zero—a huge attention weight contributes almost nothing to the residual stream.
+    2. **Account for other heads, MLPs, and earlier layers.** By the time the last layer runs, every earlier layer's attention heads and MLPs have already transformed the residual stream. Interpretability studies often find factual links like *Louvre $\to$ Paris* retrieved by earlier MLPs and moved to the final token position long before the last layer.
+    3. **Account for non-uniqueness of attention patterns.** Because earlier layers have already mixed token information across positions and downstream components can compensate, quite different attention patterns—even ones putting much less weight on *Louvre*—can sometimes yield nearly identical outputs.
+    4. **Test causality with an intervention rather than weights alone.** To find out whether this last-layer head actually matters for *Paris*, you have to ablate it or *activation-patch* its output from a counterfactual prompt (such as *Which city is the Prado in?*) and measure whether the probability of *Paris* really drops.
 
-    **Where you'll meet it again:** interventions, such as patching the head's output, test whether it matters.
+    **Why the others are tempting:**
 
-    > 🔙 **Refresher:** a head's output is $\sum_j a_{ij} \mathbf{v}_j$, its attention weights times the value vectors.
+    - **Attention weights are random and carry no information:** hearing three strong caveats about attention maps makes it tempting to conclude they are meaningless. In fact, attention weights are learned, input-dependent softmax scores computed from queries $Q$, keys $K$, and key dimension $d_k$ via $\mathrm{softmax}(QK^\top / \sqrt{d_k})$—they give real diagnostic clues about where a head reads, just not a complete causal explanation on their own.
+
+    **Where it connects:** *Attention* derived the weighted sum $\sum_j a_{ij}\mathbf{v}_j$ and projection $W_O$, and *The transformer block* showed how heads and MLPs accumulate into one shared residual stream across all $n_{\text{layers}}$ blocks.

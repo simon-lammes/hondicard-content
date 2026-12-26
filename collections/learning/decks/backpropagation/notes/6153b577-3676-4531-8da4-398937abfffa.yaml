@@ -5,25 +5,30 @@ content:
     Backprop gave $\frac{\partial L}{\partial w_1} = -8$, $\frac{\partial L}{\partial b_1} = -4$ and $\frac{\partial L}{\partial w_2} = -1$ at $w_1 = 0.5$, $b_1 = -0.5$, $w_2 = 2$. After one gradient descent step with learning rate $\eta = 0.01$, what is $w_1$?
   back: '$0.58$'
   explanation: |-
-    **In plain words:** backprop tells each parameter which way is uphill and how steep. Gradient descent then moves every parameter a small step the other way, all at the same time.
+    **In plain words:** backpropagation only tells each parameter which way is uphill and how steep; gradient descent then steps every parameter a small distance *opposite* to its gradient to lower the loss. Because $w_1$'s gradient is negative, stepping downhill means *increasing* $w_1$.
 
-    **Say it:** $w \leftarrow w - \eta \frac{\partial L}{\partial w}$ is "w becomes w minus eta times del L by del w". $\eta$ is the Greek letter *eta*.
+    **Starting point:**
 
-    **Step by step**, every parameter at once:
+    - Plain gradient descent updates every parameter $\theta$ by subtracting the learning rate $\eta$ ("eta") times its partial derivative: $\theta \leftarrow \theta - \eta \frac{\partial L}{\partial \theta}$.
+    - The minus sign moves *against* the gradient—since the gradient points uphill (toward higher loss), subtracting it steps downhill.
 
-    | Parameter | Old value | Gradient | $-\eta \cdot$ gradient | New value |
+    **Step by step:**
+
+    1. **Check what the negative gradient $\frac{\partial L}{\partial w_1} = -8$ means.** A negative derivative says nudging $w_1$ *up* makes the loss go *down*, so the update must add a positive amount to $w_1$.
+    2. **Compute the step $-\eta \frac{\partial L}{\partial w_1}$.** Multiply the learning rate $\eta = 0.01$ by the gradient $-8$ and negate:\
+       $-\eta \dfrac{\partial L}{\partial w_1} = -0.01 \cdot (-8) = +0.08$
+    3. **Apply the step to the old value $w_1 = 0.5$.** Add $+0.08$ to obtain the updated weight:\
+       $w_1 \leftarrow 0.5 + 0.08 = 0.58$
+    4. **Update the other parameters simultaneously from the same gradients.** Using the same rule gives $b_1 \leftarrow -0.5 - 0.01(-4) = -0.46$ and $w_2 \leftarrow 2 - 0.01(-1) = 2.01$.
+
+    **Putting it together** (checking the effect on the tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$ at $x = 2$, $y = 2$, where these gradients came from):
+
+    | Parameter | Old value | Gradient | Update ($-\eta \cdot \text{grad}$) | New value |
     | --- | --- | --- | --- | --- |
     | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
     | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
     | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
 
-    Forward again with $x = 2$, $y = 2$: $z = 0.58 \cdot 2 - 0.46 = 0.7$, $h = 0.7$, $\hat{y} = 2.01 \cdot 0.7 = 1.407$, and $L = (1.407 - 2)^2 \approx 0.35$. The loss fell from $1$ to about $0.35$ (rounded to two decimals).
+    Before the step, $z = 0.5 \cdot 2 - 0.5 = 0.5$, $h = 0.5$, $\hat{y} = 1$, and $L = (1 - 2)^2 = 1$. Running forward again with the new parameters gives $z = 0.58 \cdot 2 - 0.46 = 0.7$, $h = 0.7$, $\hat{y} = 2.01 \cdot 0.7 = 1.407$, and $L = (1.407 - 2)^2 \approx 0.35$ (rounded to two decimals)—the loss dropped from $1$ down to about $0.35$ in one step.
 
-    **Reading the formula:**
-
-    - $\eta$: the learning rate, the step size.
-    - The minus sign: step against the gradient, downhill.
-
-    **Why it matters:** this is one complete training step: forward, backward, update. Training an LLM is this loop, repeated with billions of parameters and an optimiser such as Adam in place of the plain rule.
-
-    > 🔙 **Refresher:** these gradients come from the deck's tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$.
+    **Why it matters:** forward pass, backward pass, and parameter update together form one complete training step. Training an LLM repeats this exact cycle across billions of parameters, substituting an adaptive optimiser such as Adam for the plain update rule.

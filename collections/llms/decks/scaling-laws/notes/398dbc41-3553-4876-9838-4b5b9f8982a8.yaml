@@ -13,20 +13,43 @@ content:
     - text: An S-shaped curve
       isCorrect: false
   explanation: |-
-    **In plain words:** a power law multiplies the loss by the same factor every time compute is multiplied by the same factor. On log axes, equal factors are equal distances, so equal steps along one axis give equal steps along the other: a straight line.
+    **In plain words:** taking the logarithm of both sides turns a power law $L = a C^{-\alpha}$ into the equation of a straight line whose slope is $-\alpha$. Because $\alpha > 0$, the slope is negative, so the points form a straight line sloping downward.
 
-    **Say it:** $L = a\,C^{-\alpha}$ is "L equals a times C to the minus alpha". $\log L = \log a - \alpha \log C$ is "log L equals log a minus alpha log C".
+    **Starting point:**
 
-    **Step by step**, take the log of both sides, using $\log(xy) = \log x + \log y$ and $\log(x^k) = k \log x$:
+    - **Power law:** $L = a C^{-\alpha}$, where $L > 0$ is the loss (or reducible loss), $C > 0$ is training compute, $a > 0$ sets the overall height, and $\alpha > 0$ ("alpha") sets how fast loss drops with compute.
+    - **Log rules:** here $\log$ is the natural logarithm. Logarithms turn multiplication into addition, $\log(xy) = \log x + \log y$, and pull exponents out front as multipliers, $\log(x^k) = k \log x$.
+    - **Log–log axes:** plotting $(C, L)$ with both axes on a logarithmic scale places the point at horizontal coordinate $x = \log C$ and vertical coordinate $y = \log L$, where equal multiplicative factors become equal distances.
 
-    1. $\log L = \log a + \log C^{-\alpha}$.
-    2. $\log L = \log a - \alpha \log C$.
-    3. That is a line in $\log C$ with slope $-\alpha$.
+    **Step by step:**
 
-    **Why it matters:** this is how scaling laws are spotted and read: a straight line on a log-log plot, whose slope is the exponent.
+    1. **Take the logarithm of both sides of $L = a C^{-\alpha}$.** Both sides are positive, so applying $\log$ preserves equality and switches directly into the plotted axis coordinates:\
+       $\log L = \log(a C^{-\alpha})$
+    2. **Split the product into a sum.** Apply $\log(xy) = \log x + \log y$ with $x = a$ and $y = C^{-\alpha}$:\
+       $\log L = \log a + \log(C^{-\alpha})$
+    3. **Pull the exponent $-\alpha$ out in front.** Apply $\log(x^k) = k \log x$ so the exponent becomes a linear multiplier:\
+       $\log L = \log a - \alpha \log C$
+    4. **Read off the line equation.** Substituting $y = \log L$ and $x = \log C$ gives:\
+       $y = \log a - \alpha x$\
+       This is the equation of a straight line with intercept $\log a$ and slope $-\alpha$. Since $\alpha > 0$, the slope is negative, so the line slopes down. (Using base-$10$ logs instead of natural logs gives the exact same straight line with the exact same slope $-\alpha$, because both axes simply rescale by the same constant.)
+
+    **Putting it together** (made-up power law $L = 10\,C^{-0.5}$, where every $4\times$ increase in $C$ halves $L$; logs rounded to three decimals):
+
+    | Compute $C$ | Loss $L$ | $x = \log C$ | $y = \log L$ |
+    | --- | --- | --- | --- |
+    | $1$ | $10.00$ | $0.000$ | $2.303$ |
+    | $4$ | $5.00$ | $1.386$ | $1.609$ |
+    | $16$ | $2.50$ | $2.773$ | $0.916$ |
+    | $64$ | $1.25$ | $4.159$ | $0.223$ |
+
+    Every step adds $1.386$ to $\log C$ and subtracts $0.693$ from $\log L$—a constant slope of $-0.693 / 1.386 = -0.500 = -\alpha$.
 
     **Why the others are tempting:**
 
-    - On ordinary axes a power law does drop fast and then flatten; the log scale straightens it.
-    - Loss falls with compute, so the line slopes down, not up.
-    - S-shapes appear for some benchmark scores, not for the loss.
+    - **A curve that drops fast and then flattens out:** that is what a power law looks like on *ordinary* (linear) axes, where each tenfold jump in compute stretches ten times wider while absolute drops shrink. Putting both axes on log scales straightens that curve into a line.
+    - **A straight line sloping up:** a positive slope $+\alpha$ would mean loss *rises* as compute grows. Because more compute lowers the loss, the exponent is $-\alpha < 0$ and the line slopes downward.
+    - **An S-shaped curve:** S-shapes can appear for bounded downstream metrics (such as task accuracy climbing from near $0\,\%$ to near $100\,\%$), not for a pure power-law loss on log–log axes.
+
+    **Why it matters:** spotting a straight line on a log–log plot—and reading off its slope $-\alpha$—is the standard way researchers check whether a scaling law holds and estimate its exponent.
+
+    **Watch out:** real language-model loss includes an irreducible floor $E$ ($L(C) = E + a C^{-\alpha}$). Plotting *total* loss $L$ on log–log axes bends flat as $L$ nears $E$; it is the *reducible* loss $L - E$ that stays a straight line.

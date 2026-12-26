@@ -6,25 +6,31 @@ content:
 
     Through 10 such blocks, each with $f'(x) = 0.01$, the gradient is multiplied by about {{c2::$1.10$}}, instead of $10^{-20}$ without the shortcuts.
   explanation: |-
-    **In plain words:** the shortcut passes $x$ straight through, and the derivative of $x$ is 1.
-    So whatever the layer $f$ does, the gradient flowing back gets "1 plus something", not just
-    "something". Even when $f'$ is tiny, the 1 survives.
+    **In plain words:** adding the shortcut $x$ means each block passes its input straight through alongside the layer $f(x)$. Because the derivative of $x$ is $1$, every block multiplies the backward gradient by "$1$ plus something" rather than just "something"—so even when $f'(x)$ is tiny, the $1$ keeps the gradient alive across many layers.
 
-    **Say it:** "dy by dx equals one plus f prime of x".
+    **Starting point:**
 
-    **Step by step**, 10 blocks in a row (one number instead of a vector, to keep it simple):
+    - **Sum rule of derivatives:** the derivative of a sum is the sum of the derivatives, $\dfrac{d}{dx}\big[g(x) + h(x)\big] = g'(x) + h'(x)$, and $\dfrac{dx}{dx} = 1$.
+    - **Chain rule across layers:** passing a gradient backward through a sequence of blocks multiplies the local derivatives of all those blocks together.
 
-    | | Factor per block | After 10 blocks |
+    **Step by step:**
+
+    1. **Differentiate one residual block (first gap).** Apply the sum rule to $y = x + f(x)$, where $f'(x)$ ("f prime of $x$") is the derivative of $f$:\
+       $\dfrac{dy}{dx} = \dfrac{d}{dx}(x) + \dfrac{d}{dx}\big(f(x)\big) = 1 + f'(x)$
+    2. **Evaluate one block when $f'(x) = 0.01$.** Substituting $f'(x) = 0.01$ into $1 + f'(x)$ gives the per-block gradient multiplier:\
+       $\dfrac{dy}{dx} = 1 + 0.01 = 1.01$
+    3. **Multiply across $10$ blocks by the chain rule (second gap).** Backpropagating through $10$ identical residual blocks multiplies the gradient by $1.01$ ten times:\
+       $1.01^{10} \approx 1.10$ (rounded to two decimals)
+    4. **Compare with $10$ plain blocks.** Without the shortcut, each block computes $y = f(x)$ and multiplies the gradient by $f'(x) = 0.01 = 10^{-2}$ alone. Across $10$ blocks, that compounds to:\
+       $(0.01)^{10} = (10^{-2})^{10} = 10^{-20}$
+
+    **Putting it together** (one scalar per block, $f'(x) = 0.01$):
+
+    | Block type | Factor per block | Combined factor after $10$ blocks |
     | --- | --- | --- |
     | Plain, $y = f(x)$ | $0.01$ | $0.01^{10} = 10^{-20}$ |
-    | Residual, $y = x + f(x)$ | $1 + 0.01 = 1.01$ | $1.01^{10} \approx 1.10$ |
+    | Residual, $y = x + f(x)$ | $1 + 0.01 = 1.01$ | $1.01^{10} \approx 1.10$ (rounded) |
 
-    **Why it matters:** this is why residual connections are called a *gradient highway*: the first
-    layers still receive a usable gradient, however deep the network is.
+    **Why it matters:** this is why residual connections are called a *gradient highway*: even in very deep networks where individual layer derivatives are small, a clean gradient still reaches the earliest layers.
 
-    **Watch out:** with vectors, the "1" becomes the identity matrix, and real blocks do not all
-    have the same derivative, so this is a simplification. What carries over is the key point:
-    there is always a path along which the gradient passes back unchanged.
-
-    > 🔙 **Refresher:** by the chain rule, the derivative through a chain of functions is the
-    > product of their local derivatives. $f'(x)$, "f prime of x", is the derivative of $f$.
+    **Watch out:** in real networks, activations are vectors (so the "$1$" becomes the identity matrix $I$) and each block $k$ has its own matrix of local derivatives $J_k$ (its Jacobian) rather than a single constant $0.01$. Expanding the product of $(I + J_k)$ across blocks still always contains a bare $I$ term—a direct, unobstructed path along which the gradient flows straight back.

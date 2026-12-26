@@ -3,28 +3,29 @@ type: cloze
 content:
   text: 'If the world follows $p$ but you predict with $q$, your average surprise is the **cross-entropy** $H(p, q) =$ {{c1::$-\sum_x p(x) \ln q(x)$}}.'
   explanation: |-
-    **In plain words:** outcomes happen as often as the *world* says ($p$), but each one surprises
-    you according to *your* belief ($q$). Cross-entropy is entropy with your beliefs swapped in
-    for the truth inside the log.
+    **In plain words:** outcomes occur as often as the *world* dictates ($p$), but each outcome surprises you according to *your model's* probability ($q$). Cross-entropy—written $H(p, q)$ ("the cross-entropy of $p$ and $q$" or "$H$ of $p$ and $q$")—is the entropy formula with your predictions $q$ swapped inside the log.
 
-    **Say it:** $H(p, q)$ is "the cross-entropy of p and q" or "H of p and q". The formula is
-    "minus the sum over x of p of x times log q of x".
+    **Starting point:**
+
+    - **Entropy** is the average surprise when your odds match reality: $H(p) = -\sum_x p(x) \ln p(x)$.
+    - **Expectation under $p$:** when outcomes follow $p$, the average value of any score $s(x)$ is $\sum_x p(x) s(x)$.
+
+    **Step by step:**
+
+    1. **Write your model's surprise when outcome $x$ happens.** Because your model gave $x$ probability $q(x)$, its surprise in nats is:\
+       $s(x) = -\ln q(x)$
+    2. **Average those surprises using the true weights $p(x)$.** Weight each outcome by how often the world actually produces it, then pull the common minus sign outside the sum ("minus the sum over $x$ of $p(x)$ times $\ln q(x)$"):\
+       $H(p, q) = \sum_x p(x) \cdot (-\ln q(x)) = -\sum_x p(x) \ln q(x)$
 
     **Reading the formula:**
 
-    - $x$: one possible outcome; the sum runs over all of them.
-    - $p(x)$: how often $x$ really happens, the weight.
-    - $q(x)$: the probability your model gave $x$.
-    - $-\ln q(x)$: your surprise when $x$ happens.
+    - $x$: one possible outcome; $\sum_x$ sums over all possible outcomes.
+    - $p(x)$: how often $x$ really occurs—the weight outside the log.
+    - $q(x)$: the probability your model assigned to $x$—inside the log.
+    - $-\ln q(x)$: your surprise when $x$ occurs.
 
-    **Why it exists:** you rarely know the true $p$, but you can see samples from it and score your
-    model $q$ on them. Cross-entropy is that score, and it is lowest when $q = p$.
+    **Watch out:** the order of $p$ and $q$ matters. The true distribution $p$ stays outside the log as the weights and the model $q$ goes inside, so $H(p, q)$ and $H(q, p)$ are generally different numbers. Also, assigning $q(x) = 0$ to any outcome with $p(x) > 0$ sends $-\ln q(x)$ to $\infty$.
 
-    **Watch out:** the order matters. $p$ stays outside the log as the weight, $q$ goes inside.
-    $H(q, p)$ is a different number.
+    **Why it exists:** you almost never have a formula for the true distribution $p$, yet you can draw samples from it (such as real sentences) and average $-\ln q(x)$ over those samples to estimate $H(p, q)$. That score hits its minimum precisely when $q = p$.
 
-    **Where you'll meet it again:** in LLM training, $p$ is the training text and $q$ is the model,
-    written $p_\theta$.
-
-    > 🔙 **Refresher:** entropy is $H(p) = -\sum_x p(x) \ln p(x)$: the same formula with $p$ in
-    > both places.
+    **Where you'll meet it again:** in LLM training, $p$ is the distribution of real training text and $q$ is the language model's predicted distribution, written $p_\theta$.

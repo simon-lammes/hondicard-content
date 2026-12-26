@@ -4,11 +4,16 @@ content:
   front: A network uses only ReLU activations and has a single input $x$. What does its output look like, plotted against $x$?
   back: 'Straight pieces joined at corners'
   explanation: |-
-    **In plain words:** each ReLU neuron is a straight line with one corner, where its input crosses zero. Weighted sums of such shapes stay straight between the corners, so the whole output is a chain of straight segments, bending only at the corners. Mathematicians call this *piecewise linear*.
+    **In plain words:** every ReLU neuron is flat on one side of its switch point and a straight line on the other, bending at a single corner. Between the input values where neurons switch on or off, every neuron acts like a plain linear function, and combining linear functions always yields another straight line—so the network's output is a continuous chain of straight segments joined at corners (*piecewise linear*).
 
-    **Say it:** $f(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1)$ is "f of x equals relu of x, minus two relu of x minus one".
+    **Step by step**, why any single-input ReLU network draws straight pieces joined at corners:
 
-    **Step by step**, two hidden neurons with corners at $x = 0$ and $x = 1$:
+    1. **Locate where each ReLU neuron switches.** A ReLU neuron applies $\mathrm{ReLU}(z) = \max(0, z)$ ("relu of $z$") to its pre-activation $z$: it outputs $0$ when $z \le 0$ ("off") and passes $z$ unchanged when $z > 0$ ("on"), switching right where $z = 0$.
+    2. **Pick an interval where no neuron switches.** Between any two consecutive switch points along the $x$-axis, every neuron in the network stays strictly in one mode—either permanently outputting $0$ or permanently passing its linear input straight through.
+    3. **Combine the active neurons on that interval.** Sums, weighted combinations, and stacked layers of linear functions are always linear, so on each such interval the entire network collapses into a single straight line $mx + c$.
+    4. **Cross a switch point to form a corner.** Whenever $x$ crosses a point where some neuron flips between off and on, that neuron's slope suddenly enters or leaves the sum, changing the overall slope $m$ and creating a corner. Because ReLU is continuous at $0$ (both halves meet at $0$), the straight pieces always join cleanly with no jumps or gaps.
+
+    **Putting it together** ($f(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1)$, two hidden neurons switching at $x = 0$ and $x = 1$):
 
     | $x$ | $\mathrm{ReLU}(x)$ | $-2\,\mathrm{ReLU}(x - 1)$ | $f(x)$ |
     | --- | --- | --- | --- |
@@ -18,8 +23,8 @@ content:
     | $2$ | $2$ | $-2$ | $0$ |
     | $3$ | $3$ | $-4$ | $-1$ |
 
-    Flat up to $0$, rising with slope $1$ up to $1$, then falling with slope $-1$: three straight pieces, two corners.
+    Three straight pieces meet at two corners: flat (slope $0$) for $x \le 0$, rising with slope $+1$ on $[0, 1]$, and falling with slope $1 - 2 = -1$ for $x \ge 1$.
 
-    **Why it matters:** the more neurons, the more corners, and the more closely the chain of segments can follow a curved target, like a polygon with many sides approximating a circle.
+    **Why it matters:** more neurons allow more corners, letting the chain of straight segments hug a smooth curve ever more closely—just as a polygon with many sides approximates a circle.
 
-    **Watch out:** "straight pieces" does not mean "linear". A single straight line is the special case with no corners, and that is all a network *without* activations can produce.
+    **Watch out:** "made of straight pieces" does *not* mean "linear". A single straight line is the special case with zero corners, which is all a network *without* non-linear activations can ever produce.

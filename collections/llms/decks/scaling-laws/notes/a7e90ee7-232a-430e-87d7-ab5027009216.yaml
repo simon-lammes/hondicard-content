@@ -4,22 +4,27 @@ content:
   front: 'Why can no model''s loss on real text fall below the irreducible term $E$ of a scaling law?'
   back: 'Text itself is partly unpredictable, and cross-entropy cannot fall below the entropy of the text'
   explanation: |-
-    **In plain words:** even a perfect model cannot know which of several fitting words a writer chose, or which name comes next in a story it has never read. That leftover uncertainty belongs to the text, not to the model. The loss the model is trained on is a cross-entropy, and cross-entropy is always at least the entropy of the true distribution.
+    **In plain words:** even an ideal language model cannot know which of several equally fitting words an author chose, or which name starts a story it has never read. That leftover uncertainty belongs to the text itself, not to any flaw in the model—and because training minimises cross-entropy, which can never fall below the true distribution's entropy, the loss has an unavoidable floor.
 
-    **Say it:** $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$ is "the cross-entropy of q relative to p equals the entropy of p plus the KL divergence of q from p".
+    **Starting point** (here $\log$ is the natural logarithm, so all quantities are in nats per token):
 
-    **Reading the formula:**
-
-    - $p$: the true distribution of the text; $q$: the model's distribution.
-    - $H(p)$: the entropy of the text, its built-in unpredictability.
-    - $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$: the extra surprise from predicting with $q$ instead of $p$; zero only when $q = p$.
+    - **Cross-entropy $H(p, q)$:** the average surprise $-\log q(x)$ when next tokens truly come from distribution $p$ but your model predicts with $q$. Pretraining minimises this quantity.
+    - **Entropy $H(p)$:** the average surprise $-\log p(x)$ even when predicting with the *true* distribution $p$ itself—the unavoidable uncertainty built into the text.
+    - **KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$:** "the KL divergence of $q$ from $p$" (with the true distribution $p$ providing the weights). It measures the *extra* average surprise caused by using $q$ instead of $p$, and it is always non-negative ($D_{\mathrm{KL}}(p \,\|\, q) \ge 0$), equalling $0$ only when $q = p$.
 
     **Step by step:**
 
-    1. Training lowers the cross-entropy $H(p, q)$.
-    2. It can only shrink the KL part; $H(p)$ is fixed by the text.
-    3. So the loss approaches, at best, $H(p)$: that is what $E$ estimates.
+    1. **Decompose cross-entropy into text entropy plus model error.** Every cross-entropy equals the true entropy plus the KL divergence of $q$ from $p$:\
+       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$
+    2. **Separate what training controls from what it cannot.** Training adjusts the model's distribution $q$, so it can shrink $D_{\mathrm{KL}}(p \,\|\, q)$. By contrast, $H(p)$ is fixed by the text and context alone—no amount of parameters or data can change it.
+    3. **Apply $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$ to get the floor.** Because the KL divergence can never drop below $0$, the cross-entropy loss is always at least $H(p)$:\
+       $H(p, q) \ge H(p)$\
+       Even a perfect model that matches the true distribution ($q = p$, making $D_{\mathrm{KL}}(p \,\|\, q) = 0$) still incurs loss $H(p)$, which is what the irreducible constant $E$ in a scaling law estimates.
 
-    **Watch out:** $E$ is a fitted number, valid for one dataset and tokenizer. It is not a measured entropy of language.
+    **Putting it together** (a toy next-token choice where the true distribution $p$ splits $(0.5, 0.5)$ between two equally natural words, while a model predicts $q = (0.8, 0.2)$; values rounded to three decimals):
 
-    > 🔙 **Refresher:** cross-entropy is the average surprise when the world follows $p$ but you predict with $q$.
+    - **True entropy:** $H(p) = -(0.5\log 0.5 + 0.5\log 0.5) \approx 0.693$ nats.
+    - **Extra surprise (KL divergence of $q$ from $p$):** $D_{\mathrm{KL}}(p \,\|\, q) = 0.5\log\dfrac{0.5}{0.8} + 0.5\log\dfrac{0.5}{0.2} \approx 0.223$ nats.
+    - **Total cross-entropy loss:** $H(p, q) = 0.693 + 0.223 = 0.916$ nats. Training can drive the $0.223$ down to $0$, but can never push the loss below $0.693$.
+
+    **Watch out:** in a scaling law, $E$ is an empirical fit tied to one dataset, context length, and tokenizer (changing how text is broken into tokens changes nats per token). It is an estimate of the floor for that specific setup, not a universal "true entropy of language."

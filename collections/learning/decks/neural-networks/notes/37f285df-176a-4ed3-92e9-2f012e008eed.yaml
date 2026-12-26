@@ -6,25 +6,29 @@ content:
 
     Its activation function $\phi$ then gives the neuron's output $a =$ {{c2::$\phi(z)$}}.
   explanation: |-
-    **In plain words:** two steps, always in this order: a weighted vote of the inputs, then a fixed bend applied to the result.
+    **In plain words:** every neuron runs two steps in strict order: first a linear weighted vote of its inputs plus a bias (first gap), then a fixed non-linear bend applied to that single number (second gap).
 
-    **Say it:** $z = \mathbf{w} \cdot \mathbf{x} + b$ is "z equals w dot x plus b". $a = \phi(z)$ is "a equals phi of z"; $\phi$ is the Greek letter *phi*.
+    **What each gap tests:**
+
+    - **Pre-activation $z = \mathbf{w} \cdot \mathbf{x} + b$ (first gap):** multiplies each input entry $x_i$ by its learned weight $w_i$, adds the products (the dot product $\mathbf{w} \cdot \mathbf{x}$), and adds the learned bias $b$. This produces a single unrestricted score $z$—the exact same calculation a linear model performs.
+    - **Activation $a = \phi(z)$ (second gap):** sends $z$ through the activation function $\phi$ ("phi", the Greek letter), chosen by the designer (such as ReLU, sigmoid, $\tanh$, or GELU) rather than learned. Without this non-linear step, stacking neurons would collapse back into one linear score.
 
     **Reading the formula:**
 
-    - $\mathbf{x}$: the inputs, one number each.
-    - $\mathbf{w}$: the weights, one per input, learned in training.
-    - $b$: the bias, one number, also learned.
-    - $z$: the *pre-activation*, a plain number that can be anything.
-    - $\phi$: the activation function, such as ReLU, sigmoid, tanh or GELU. It is chosen by the designer, not learned.
-    - $a$: the *activation*, the neuron's output.
+    - $\mathbf{x}$: the input vector, one number per incoming feature.
+    - $\mathbf{w}$: the neuron's learned weights, one per input.
+    - $b$: the neuron's learned bias, shifting the score up or down.
+    - $z$: the *pre-activation*, an unconstrained scalar before the activation function.
+    - $\phi$: the activation function (read "phi"), applied to $z$.
+    - $a$: the *activation*, the neuron's output passed to the next layer.
 
-    **Step by step**, with $\mathbf{x} = (2, 1)$, $\mathbf{w} = (1, -1)$, $b = 0.5$ and $\phi = \mathrm{ReLU}$:
+    **Putting it together** ($\mathbf{x} = (2, 1)$, $\mathbf{w} = (1, -1)$, $b = 0.5$, and $\phi = \mathrm{ReLU}$, "relu", which keeps positive numbers and turns negative ones into $0$):
 
-    1. $\mathbf{w} \cdot \mathbf{x} = 1 \cdot 2 + (-1) \cdot 1 = 1$.
-    2. $z = 1 + 0.5 = 1.5$.
-    3. $a = \mathrm{ReLU}(1.5) = 1.5$.
+    1. **Compute the weighted sum $\mathbf{w} \cdot \mathbf{x}$.** Multiply matching entries and add them:\
+       $\mathbf{w} \cdot \mathbf{x} = 1 \cdot 2 + (-1) \cdot 1 = 2 - 1 = 1$
+    2. **Add the bias to get the pre-activation $z$.**\
+       $z = 1 + 0.5 = 1.5$
+    3. **Apply the activation function $\phi(z)$.** Because $1.5 > 0$, ReLU passes it unchanged:\
+       $a = \mathrm{ReLU}(1.5) = 1.5$
 
-    **Where you'll meet it again:** with $\phi$ the sigmoid, one neuron is exactly logistic regression. A network is many of these, wired layer after layer.
-
-    > 🔙 **Refresher:** logistic regression computes $\sigma(\mathbf{w} \cdot \mathbf{x} + b)$, where the sigmoid $\sigma$ ("sigma") squashes any score into a probability between $0$ and $1$.
+    **Where you'll meet it again:** setting $\phi$ to the sigmoid $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma", which squashes any score into a probability between $0$ and $1$) turns a single neuron into logistic regression: $a = \sigma(\mathbf{w} \cdot \mathbf{x} + b)$. A neural network wires many of these neurons together layer after layer.

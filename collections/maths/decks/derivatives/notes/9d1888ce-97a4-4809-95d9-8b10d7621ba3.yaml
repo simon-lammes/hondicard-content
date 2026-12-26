@@ -5,25 +5,28 @@ content:
   front: What is the derivative of $\ln(1 + e^x)$?
   back: '$\dfrac{e^x}{1 + e^x}$'
   explanation: |-
-    **In plain words:** an outer $\ln$ wrapped around an inner $1 + e^x$. The chain rule says: outer
-    slope (taken at the inner value) times inner slope.
+    **In plain words:** $\ln(1 + e^x)$ is an outer natural log ($\ln u$) wrapped around an inner sum ($u = 1 + e^x$). By the chain rule, take the outer slope evaluated at the inner expression ($\frac{1}{1 + e^x}$) and multiply by the inner slope ($e^x$).
 
-    **Say it:** $\ln(1 + e^x)$ is "log of one plus e to the x". $\frac{e^x}{1 + e^x}$ is "e to the x
-    over one plus e to the x".
+    **Starting point:**
+
+    - **Chain rule:** $\dfrac{d}{dx}\,f(g(x)) = f'(g(x)) \cdot g'(x)$ (outer slope at the inner value, times inner slope).
+    - **Building blocks:** $\dfrac{d}{du}\,\ln u = \dfrac{1}{u}$ (valid here for every real $x$ because $e^x > 0$, so $1 + e^x > 1 > 0$) and $\dfrac{d}{dx}\,e^x = e^x$.
 
     **Step by step:**
 
-    1. Inner: $u = 1 + e^x$. Its derivative: $0 + e^x = e^x$.
-    2. Outer: $\ln u$. Its derivative: $\frac{1}{u} = \frac{1}{1 + e^x}$.
-    3. Multiply: $\frac{1}{1 + e^x} \cdot e^x = \frac{e^x}{1 + e^x}$.
+    1. **Identify the inner function $u$ and differentiate it.** Differentiating $1 + e^x$ term by term (the constant $1$ has derivative $0$, and $e^x$ copies itself):\
+       $u = 1 + e^x \quad\text{so}\quad \dfrac{du}{dx} = 0 + e^x = e^x$
+    2. **Differentiate the outer function $\ln u$ with respect to $u$, keeping $u = 1 + e^x$ inside.** Applying $\dfrac{d}{du}\,\ln u = \dfrac{1}{u}$:\
+       $\dfrac{d}{du}\,\ln u = \dfrac{1}{u} = \dfrac{1}{1 + e^x}$
+    3. **Multiply outer derivative by inner derivative (chain rule).** Combining Steps 1 and 2 gives:\
+       $\dfrac{d}{dx}\,\ln(1 + e^x) = \dfrac{1}{1 + e^x} \cdot e^x = \dfrac{e^x}{1 + e^x}$
 
-    Check at $x = 0$: $\frac{1}{1 + 1} = 0.5$. At $x = 2$: $\frac{e^2}{1 + e^2} \approx 0.88$.
+    **Check** (sampling three points, rounded to two decimals where approximate):
 
-    **Where you'll meet it again:** $\ln(1 + e^x)$ is called *softplus*, a smooth version of the ReLU
-    activation used in neural networks. Its derivative is the **sigmoid** $\sigma(x) = \frac{e^x}{1 + e^x}$,
-    which squashes any number into the range 0 to 1 and is the heart of logistic regression.
+    - At $x = 0$: $\dfrac{e^0}{1 + e^0} = \dfrac{1}{2} = 0.5$ (and a tiny nudge $h = 0.001$ gives $\dfrac{\ln(1 + e^{0.001}) - \ln 2}{0.001} \approx 0.5001$, matching $0.5$).
+    - At $x = 2$: $\dfrac{e^2}{1 + e^2} \approx 0.88$ (for large positive $x$, $\ln(1 + e^x) \approx \ln(e^x) = x$, so the slope approaches $1$).
+    - At $x = -2$: $\dfrac{e^{-2}}{1 + e^{-2}} \approx 0.12$ (for large negative $x$, $e^x \approx 0$ so $\ln(1 + e^x) \approx \ln 1 = 0$, and the slope approaches $0$).
 
-    **Watch out:** a common slip is stopping after step 2, giving $\frac{1}{1 + e^x}$: that forgets
-    the inner derivative $e^x$.
+    **Where you'll meet it again:** $\ln(1 + e^x)$ is called **softplus**, a smooth version of the ReLU activation function in neural networks. Its derivative $\sigma(x) = \dfrac{e^x}{1 + e^x}$ ("sigma of $x$", often written equivalently as $\dfrac{1}{1 + e^{-x}}$ after dividing top and bottom by $e^x$) is the **sigmoid** function, which maps any real number into $(0, 1)$ and sits at the heart of logistic regression.
 
-    > 🔙 **Refresher:** $\frac{d}{dx}\,\ln u = \frac{1}{u}$ and $\frac{d}{dx}\,e^x = e^x$.
+    **Watch out:** stopping after Step 2 gives $\dfrac{1}{1 + e^x}$—a classic chain-rule slip that forgets to multiply by the inner derivative $e^x$.

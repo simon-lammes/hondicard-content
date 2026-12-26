@@ -14,25 +14,34 @@ content:
     - text: 'All of it, because the same weights are used at every step'
       isCorrect: false
   explanation: |-
-    **In plain words:** the signal is not cut once but at every step, so the factors multiply. Halving twenty times in a row leaves almost nothing, like a whisper passed along a line of twenty people who each repeat it half as loud.
+    **In plain words:** the learning signal is not cut just once—it is halved at *every* step on its way back through the sequence. Because those per-step factors multiply together, twenty halvings in a row shrink the signal exponentially, leaving roughly one millionth of what started out (like a whisper passed down a line of twenty people who each repeat it half as loud).
 
-    **Say it:** $0.5^{20}$ is "zero point five to the twentieth" or "a half to the power of twenty".
+    **Starting point:**
+
+    - **The learning signal is the gradient**, which measures how much the loss changes per small nudge of an earlier weight or hidden state.
+    - **By the chain rule** (from *Gradients and the chain rule*), sending a sensitivity backward across a chain of steps *multiplies* the local rate of change at each step rather than adding them.
 
     **Step by step:**
 
-    | Steps back | What is left |
-    | --- | --- |
-    | 1 | $0.5$ |
-    | 2 | $0.25$ |
-    | 10 | $0.5^{10} \approx 0.001$ |
-    | 20 | $0.5^{20} \approx 0.00000095$, about one millionth |
+    1. **Multiply one factor of $0.5$ for each step backward.** Crossing $1$ step leaves $0.5$ of the signal, crossing $2$ steps leaves $0.5 \cdot 0.5 = 0.5^2$, and crossing $k$ steps multiplies by $0.5$ a total of $k$ times:\
+       $\text{fraction remaining after } k \text{ steps} = 0.5^k$
+    2. **Evaluate the product for $k = 20$ steps.** Writing $0.5 = \frac{1}{2}$, multiplying by $\frac{1}{2}$ twenty times divides by $2^{20}$:\
+       $0.5^{20} = \dfrac{1}{2^{20}} = \dfrac{1}{1{,}048{,}576} \approx 9.5 \times 10^{-7}$
+    3. **Compare to one millionth.** Because $1{,}048{,}576$ is just over one million, $9.5 \times 10^{-7}$ (rounded to two significant digits) is about one millionth of the original signal.
 
-    **Why it matters:** the learning signal is the gradient. A gradient of one millionth barely moves the weights, so the network can hardly learn that a word 20 steps back mattered. This is the *vanishing gradient* problem, and the core of this deck comes back to it.
+    **How quickly halving compounds:**
+
+    | Steps back | Calculation | Fraction left |
+    | --- | --- | --- |
+    | $1$ | $0.5^1$ | $0.5$ |
+    | $2$ | $0.5^2$ | $0.25$ |
+    | $10$ | $0.5^{10} = 1 / 1{,}024$ | $\approx 0.00098$ (rounded) |
+    | $20$ | $0.5^{20} = 1 / 1{,}048{,}576$ | $\approx 9.5 \times 10^{-7}$ (about one millionth) |
 
     **Why the others are tempting:**
 
-    - $\frac{1}{40} = \frac{1}{2 \cdot 20}$ treats the twenty halvings as if they added up; they multiply.
-    - "About half" applies the factor once, as if the 20 steps were a single one.
-    - Sharing the weights is exactly why a similar factor comes back at every step, rather than a cure for it.
+    - **About $\frac{1}{40}$:** $\frac{1}{40} = \frac{1}{2 \cdot 20}$ treats twenty halvings as if dividing by $2$ twenty times added the denominators ($2 + 2 + \dots$) instead of multiplying them ($2 \cdot 2 \cdots = 2^{20}$).
+    - **About half:** applies the $0.5$ factor only once, overlooking that the chain rule applies one factor at *every* step in the chain.
+    - **All of it, because the same weights are used at every step:** reusing the same weights does not cancel the per-step scaling—in fact, reusing the same weights is precisely why a similar shrinking factor repeats at every step.
 
-    > 🔙 **Refresher:** the gradient says how much the loss changes per small nudge of a weight. Backpropagation computes it by multiplying the local rates along the path from the loss back to the weight.
+    **Why it matters:** when a gradient shrinks to one millionth, gradient descent makes an essentially zero update for that long-range link, so the RNN can barely learn that a word $20$ steps earlier mattered. This is the *vanishing gradient* problem, and other notes in this deck derive exactly where the per-step factor comes from and how LSTMs fight it.

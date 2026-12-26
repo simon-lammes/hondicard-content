@@ -5,20 +5,32 @@ content:
     Made-up embeddings: *king* $= (0.9, 0.7)$, *man* $= (0.1, 0.8)$, *woman* $= (0.1, -0.7)$, *queen* $= (0.8, -0.8)$. Compute *king* − *man* + *woman*. Which of the four words is it closest to?
   back: '$(0.9, -0.8)$, closest to *queen*'
   explanation: |-
-    **In plain words:** in some trained embeddings, the *difference* between two vectors acts like a direction with a meaning. The step from *man* to *woman* is roughly the same as the step from *king* to *queen*. So starting at *king*, taking away *man* and adding *woman* lands near *queen*.
+    **In plain words:** when a relation such as male-to-female corresponds to a consistent *direction* in embedding space, taking *king*, subtracting *man*, and adding *woman* applies the "man $\to$ woman" shift to *king*—landing right next to *queen*.
 
-    **Say it:** $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}}$ is "v king minus v man plus v woman", where $\mathbf{v}_{\text{king}}$ is the vector of *king*.
+    **Starting point:**
 
-    **Step by step**, entry by entry:
+    - **Entrywise vector addition and subtraction:** add or subtract matching coordinates one entry at a time.
+    - **Euclidean distance between two vectors:** $\lVert \mathbf{a} - \mathbf{b} \rVert = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2}$ measures the straight-line gap between two points.
 
-    | Step | 1st entry | 2nd entry |
-    | --- | --- | --- |
-    | start at king | $0.9$ | $0.7$ |
-    | minus man | $0.9 - 0.1 = 0.8$ | $0.7 - 0.8 = -0.1$ |
-    | plus woman | $0.8 + 0.1 = 0.9$ | $-0.1 - 0.7 = -0.8$ |
+    **Step by step:**
 
-    Distances from $(0.9, -0.8)$, rounded to two decimals: *queen* $0.10$, *woman* $0.81$, *king* $1.50$, *man* $1.79$.
+    1. **Subtract *man* from *king* entry by entry.** Removing $\mathbf{v}_{\text{man}}$ from $\mathbf{v}_{\text{king}}$ isolates what separates *king* from *man*:\
+       $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} = (0.9 - 0.1,\; 0.7 - 0.8) = (0.8, -0.1)$
+    2. **Add *woman* entry by entry.** Equivalently, this shifts $\mathbf{v}_{\text{king}}$ by the "man $\to$ woman" difference vector $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}} = (0.0, -1.5)$:\
+       $\mathbf{v} = (0.8 + 0.1,\; -0.1 + (-0.7)) = (0.9, -0.8)$
+    3. **Measure the distance from $\mathbf{v} = (0.9, -0.8)$ to *queen* $= (0.8, -0.8)$.** Their first entries differ by $0.1$ and their second entries match:\
+       $\lVert \mathbf{v} - \mathbf{v}_{\text{queen}} \rVert = \sqrt{(0.9 - 0.8)^2 + (-0.8 - (-0.8))^2} = \sqrt{0.01} = 0.10$
+    4. **Compare against the other three words.** Every other word sits much farther away (table below; cosine similarity gives the same winner, with *queen* at $0.998$, rounded), so *queen* is clearly closest.
 
-    **Why it matters:** with the word2vec embeddings of 2013, this kind of arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
+    **Distance from $\mathbf{v} = (0.9, -0.8)$ to each word:**
 
-    **Watch out:** these toy numbers were chosen to work. In real embeddings the result is only *near* *queen*, the search usually skips *king*, *man* and *woman* themselves (otherwise *king* often comes out on top), and many relations work far less reliably.
+    | Word | Vector | Difference $\mathbf{v} - \mathbf{v}_{\text{word}}$ | Distance |
+    | --- | --- | --- | --- |
+    | *queen* | $(0.8, -0.8)$ | $(0.1, 0.0)$ | $\sqrt{0.01} = 0.10$ |
+    | *woman* | $(0.1, -0.7)$ | $(0.8, -0.1)$ | $\sqrt{0.65} \approx 0.81$ (rounded) |
+    | *king* | $(0.9, 0.7)$ | $(0.0, -1.5)$ | $\sqrt{2.25} = 1.50$ |
+    | *man* | $(0.1, 0.8)$ | $(0.8, -1.6)$ | $\sqrt{3.20} \approx 1.79$ (rounded) |
+
+    **Why it matters:** with word2vec (2013), this kind of vector arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
+
+    **Watch out:** these toy numbers were chosen to make the geometry work cleanly. In real embeddings, the result only lands *near* *queen*, the nearest-neighbour search usually excludes *king*, *man*, and *woman* themselves (otherwise *king* often comes out on top), and many other relations work far less reliably.

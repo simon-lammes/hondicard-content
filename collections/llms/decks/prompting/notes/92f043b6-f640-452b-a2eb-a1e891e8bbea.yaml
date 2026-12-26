@@ -4,9 +4,15 @@ content:
   front: Few-shot classification results can change when you merely reorder the examples. Which two biases did researchers find behind this?
   back: 'A pull towards the label seen most often in the examples, and towards the label of the examples nearest the end'
   explanation: |-
-    **In plain words:** the model does not only read the task from the examples; it also picks up their statistics. Labels that are frequent among the examples, and labels that appeared just before the question, get extra probability whatever the new input says. Zhao et al. (2021) called these *majority label bias* and *recency bias*.
+    **In plain words:** a language model does not extract a pure classification rule cleanly isolated from surface statistics—it predicts the next token from the entire prompt prefix $x_{<t}$. As a result, its prior over the label tokens gets pulled both toward whichever label appears most frequently in the prompt (**majority label bias**) and toward whichever label appeared closest to the end right before the new input (**recency bias**), as Zhao et al. (2021) documented.
 
-    **Step by step**, four prompts with the same new review (made-up probabilities for *positive*):
+    **How the two biases distort $p_\theta(x_t \mid x_{<t})$:**
+
+    1. **Majority label bias tracks label frequency.** In natural text, a category or word that dominates a list tends to keep recurring. When three of four examples carry *positive*, conditioning raises the baseline probability of *positive* even before the model evaluates the new review.
+    2. **Recency bias favours labels nearest the prediction slot.** Ordinary documents often group similar items together, and attention often puts heavy weight on recent tokens—so whichever label closed the last example or two gets an extra probability boost regardless of the new input.
+    3. **Reordering flips predictions without changing the task.** Because both biases shift the label prior independently of the test review, swapping the exact same examples into a different order can tip a borderline—or even a clear—prediction from one class to the other.
+
+    **Putting it together** (illustrative probabilities for *positive* on the exact same new review):
 
     | Example labels, in order | $P(\text{positive})$ |
     | --- | --- |
@@ -15,9 +21,8 @@ content:
     | pos, pos, pos, neg | $0.75$ |
     | neg, neg, neg, pos | $0.35$ |
 
-    1. Rows 1 and 2 hold the same examples; only the order differs. The labels at the end pull the answer their way.
-    2. Rows 3 and 4 shift the balance, and the answer follows the majority.
+    Rows 1 and 2 contain the exact same balanced set of examples in reversed order, yet the label at the end pulls the probability its way (recency bias). Rows 3 and 4 tip the class counts, pulling the probability toward the frequent label (majority label bias).
 
-    **Why it matters:** an evaluation that tries one ordering may hide a large spread. Balancing labels, shuffling orders and testing on many inputs makes few-shot results trustworthy.
+    **Why it matters:** evaluating a few-shot prompt with one fixed example ordering can hide large swings in accuracy. Balancing class counts, alternating or shuffling example orders across runs, and testing across many inputs (or calibrating label probabilities against a neutral input) makes few-shot classifiers far more trustworthy.
 
-    **Watch out:** how strong these biases are varies between models and tasks, so measure them for yours rather than assume them away. The table's numbers are made up to show the pattern.
+    **Watch out:** how strongly majority and recency biases show up depends heavily on the model, its size, and the task—measure them on your own workload rather than assuming a newer model is immune. The probabilities in the table are illustrative to show the pattern.

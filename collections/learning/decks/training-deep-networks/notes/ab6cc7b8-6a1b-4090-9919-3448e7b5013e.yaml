@@ -7,29 +7,28 @@ content:
     hundred or thousand steps, a *warm-up*. Why not start at the full rate?
   back: 'Early gradients are erratic, and big steps on them can derail training'
   explanation: |-
-    **In plain words:** at step 0 the weights are random, and the first gradients are large and
-    point in unreliable directions. The optimizer's own running averages have seen only a handful
-    of gradients. Full-size steps at that moment can throw the network into a bad region it never
-    recovers from. A warm-up lets things settle before the big steps start.
+    **In plain words:** the very first steps of training are the most fragile. At step $0$ the weights are random, early gradients are noisy and poorly aligned, and adaptive optimisers have almost no gradient history yet—so taking full-sized steps right away can catapult the parameters into a bad region of the loss landscape that the run never recovers from.
 
-    **Say it:** $\eta_{\max}$ is "eta max", the peak learning rate.
+    **Starting point:**
 
-    **Step by step**, a linear warm-up to $\eta_{\max} = 0.001$ over 1,000 steps: the rate at step
-    $t$ is $\eta_{\max} \cdot \frac{t}{1000}$.
+    - **Adaptive step sizes in Adam:** optimisers like Adam divide each parameter's update by an estimate of its typical recent gradient magnitude, tracked as a running average of past squared gradients.
+    - **Step size scales every mistake:** a parameter update scales directly with the learning rate $\eta$ ("eta"), so when a gradient points in a wild direction, a full-size peak rate $\eta_{\max}$ ("eta max") turns that bad direction into a massive jump.
 
-    | Step $t$ | Learning rate |
+    **How a warm-up stabilises the start:**
+
+    1. **Step $0$ starts from random weights.** Before the network has organised any features, mini-batch gradients tend to be large and erratic across batches.
+    2. **Early optimiser statistics have high variance.** After only a handful of batches, Adam's running average of each parameter's gradient scale rests on just a few noisy samples, so its per-parameter scaling can accidentally amplify a noisy update.
+    3. **Ramping $\eta$ up gradually caps early damage.** Keeping $\eta$ tiny over the first $T_{\text{warm}}$ steps lets the weights move gently away from random initialisation and gives Adam enough batches for its running averages to settle before full-size steps at $\eta_{\max}$ begin.
+
+    **Putting it together**, a linear warm-up from $0$ to $\eta_{\max} = 0.001$ over $T_{\text{warm}} = 1{,}000$ steps sets $\eta(t) = \eta_{\max} \cdot \dfrac{t}{1{,}000}$:
+
+    | Step $t$ | Learning rate $\eta(t)$ |
     | --- | --- |
-    | 0 | $0$ |
-    | 250 | $0.00025$ |
-    | 500 | $0.0005$ |
-    | 1,000 and later | $0.001$ |
+    | $0$ | $0$ |
+    | $250$ | $0.00025$ |
+    | $500$ | $0.0005$ |
+    | $1{,}000$ and later | $0.001$ |
 
-    **Why it exists:** the original transformer paper (2017) already used a warm-up, and LLM
-    training has kept it. Why exactly it helps is still studied; one argument is that Adam's
-    estimate of each parameter's typical gradient size is poor during the first steps.
+    **Why it exists:** the original transformer paper (2017) introduced a warm-up, and LLM pretraining still relies on it. Researchers continue to study the exact reasons warm-up helps so much; widely discussed factors include Adam's noisy early variance estimates and large early curvature in deep architectures.
 
-    **Where you'll meet it again:** after the warm-up, the learning rate is usually lowered slowly
-    again until the end of training, the *decay*.
-
-    > 🔙 **Refresher:** Adam divides each parameter's step by the typical size of its recent
-    > gradients, which it tracks as a running average.
+    **Where you'll meet it again:** once the warm-up reaches $\eta_{\max}$, most schedules gradually lower the learning rate again toward the end of training—the *decay* phase (such as cosine decay).

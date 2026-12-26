@@ -4,21 +4,35 @@ content:
   front: How much memory do the weights of a model with 7 billion parameters take at 16, 8 and 4 bits per weight?
   back: '14 GB, 7 GB and 3.5 GB'
   explanation: |-
-    **In plain words:** memory is the number of weights times the bytes per weight. Halving the bits halves the memory.
+    **In plain words:** weight memory is simply the number of parameters multiplied by the bytes stored for each weight. Because $1\text{ byte} = 8\text{ bits}$, halving the bit width cuts the model's weight footprint exactly in half.
 
-    **Say it:** "GB" is "gigabytes", here $10^{9}$ bytes.
+    **Starting point:**
+
+    - **Weight memory formula:** for a model with $N$ parameters stored at $b$ bytes per parameter, total weight memory is $N \cdot b$ bytes.
+    - **Gigabytes (GB):** in model-sizing estimates, $1\text{ GB} = 10^9\text{ bytes}$ (decimal gigabytes), so $7\text{ billion} = 7 \cdot 10^9$ weights at $1\text{ byte}$ each equals $7\text{ GB}$.
 
     **Step by step:**
 
-    | Format | Bytes per weight | Calculation | Memory |
-    | --- | --- | --- | --- |
-    | 32-bit float | 4 | $7 \cdot 10^{9} \cdot 4$ | 28 GB |
-    | 16-bit float | 2 | $7 \cdot 10^{9} \cdot 2$ | 14 GB |
-    | 8-bit integer | 1 | $7 \cdot 10^{9} \cdot 1$ | 7 GB |
-    | 4-bit integer | 0.5 | $7 \cdot 10^{9} \cdot 0.5$ | 3.5 GB |
+    1. **Convert each bit width to bytes per weight by dividing by $8$.** That gives $2\text{ bytes}$ at $16$ bits, $1\text{ byte}$ at $8$ bits, and $0.5\text{ bytes}$ at $4$ bits (two $4$-bit integers packed per byte).
+    2. **Multiply $N = 7 \cdot 10^9$ parameters by bytes per weight at $16$ bits:**\
+       $7 \cdot 10^9 \cdot 2\text{ bytes} = 14 \cdot 10^9\text{ bytes} = 14\text{ GB}$
+    3. **Halve again for $8$ bits and $4$ bits:**\
+       $7 \cdot 10^9 \cdot 1\text{ byte} = 7\text{ GB}, \qquad 7 \cdot 10^9 \cdot 0.5\text{ bytes} = 3.5\text{ GB}$
 
-    **Why it matters:** this decides which hardware can run a model at all. At 16 bits the model needs a large GPU; at 4 bits it fits a laptop.
+    **Putting it together** (including $32$-bit float for reference):
 
-    **Watch out:** this is the weights only. Running the model also needs memory for activations and the KV cache, which grows with the context length; and quantized formats store a few scale factors on top, slightly more than the bare bits.
+    | Format | Bits | Bytes per weight | Calculation | Weight memory |
+    | --- | --- | --- | --- | --- |
+    | `fp32` (32-bit float) | $32$ | $4$ | $7 \cdot 10^{9} \cdot 4$ | $28\text{ GB}$ |
+    | `fp16` / `bf16` (16-bit float) | $16$ | $2$ | $7 \cdot 10^{9} \cdot 2$ | $14\text{ GB}$ |
+    | `int8` (8-bit integer) | $8$ | $1$ | $7 \cdot 10^{9} \cdot 1$ | $7\text{ GB}$ |
+    | `int4` (4-bit integer) | $4$ | $0.5$ | $7 \cdot 10^{9} \cdot 0.5$ | $3.5\text{ GB}$ |
 
-    **Where you'll meet it again:** *Inference and sampling* worked out that reading these bytes sets the pace of generation.
+    **Why it matters:** this calculation decides which hardware can run a model at all—at $16$ bits a $7$B model needs a dedicated GPU with at least $16\text{ GB}$ of memory, whereas at $4$ bits it fits comfortably on a laptop.
+
+    **Watch out:** weights are only part of the runtime memory bill:
+
+    - **Quantization metadata:** practical $4$-bit formats also store a higher-precision scale factor for every small group of weights (for example one $16$-bit scale per $64$ weights adds $0.25$ bits/weight, nudging $3.5\text{ GB}$ up to $\approx 3.72\text{ GB}$).
+    - **Activations and the KV cache:** during inference, the KV cache grows linearly with context length and batch size. Alongside weight quantization, models shrink the KV cache itself by quantizing cached keys and values (e.g. to `int8`) or by sharing key–value heads across multiple query heads—**grouped-query attention (GQA)** shares $n_{\text{kv}}$ key–value heads across $n_{\text{heads}}$ query heads (shrinking the KV cache by a factor of $n_{\text{heads}} / n_{\text{kv}}$), and **multi-query attention (MQA)** takes that to the limit with $n_{\text{kv}} = 1$ (shrinking by $n_{\text{heads}}$).
+
+    **Where you'll meet it again:** *Inference and sampling* showed that streaming these weight bytes from GPU memory sets the speed limit of single-user text generation.

@@ -13,21 +13,20 @@ content:
     - text: Nothing yet; gradients are only computed when the optimiser runs
       isCorrect: false
   explanation: |-
-    **In plain words:** backpropagation *measures*; the optimiser *moves*. `loss.backward()` fills in the gradients. `optimizer.step()` then reads them and updates the weights.
+    **In plain words:** PyTorch separates *measuring* the slope from *moving* the weights. `loss.backward()` runs backpropagation to fill in each parameter's `.grad` attribute, leaving the weights themselves completely unchanged until `optimizer.step()` runs.
 
-    **Say it:** $w \leftarrow w - \eta \frac{\partial L}{\partial w}$ is "w becomes w minus eta times del L by del w"; $\eta$ (*eta*) is the learning rate.
+    **Step by step** (one complete PyTorch training iteration, where $\eta$—"eta"—is the learning rate):
 
-    **Step by step**, one training step:
-
-    1. `loss = ...`: the forward pass computes the loss.
-    2. `loss.backward()`: the backward pass stores $\frac{\partial L}{\partial w}$ in `w.grad` for every parameter.
-    3. `optimizer.step()`: each weight becomes $w - \eta \cdot$ `w.grad` (for plain gradient descent).
-    4. `optimizer.zero_grad()`: the gradients are cleared for the next step.
-
-    **Why it matters:** keeping the two apart means the same gradients can feed any update rule, plain gradient descent, momentum or Adam, without touching the backward pass.
+    1. **Run the forward pass (`loss = ...`).** Compute the model's prediction and scalar loss $L$, while PyTorch quietly records the operations on tracked parameters (`requires_grad=True`) into a computation graph.
+    2. **Compute gradients (`loss.backward()`).** Walk that graph backwards from `loss` and store each parameter's partial derivative $\frac{\partial L}{\partial w}$ ("del $L$ by del $w$") in `w.grad`. At this point, `w` itself has not changed and `loss` still holds the value from step 1.
+    3. **Update the weights (`optimizer.step()`).** The optimiser now reads every `w.grad` and moves the weights—for plain gradient descent, applying:\
+       $w \leftarrow w - \eta \dfrac{\partial L}{\partial w}$
+    4. **Clear stored gradients (`optimizer.zero_grad()`).** Reset `.grad` before the next backward pass, because PyTorch *adds* new gradients into `.grad` instead of overwriting them.
 
     **Why the others are tempting:**
 
-    - "Moved downhill" merges two steps into one; the move is `optimizer.step()`.
-    - "The loss is smaller" would need the weights to change *and* a new forward pass. The stored loss is still the old number.
-    - "Only when the optimiser runs" gets the order backwards: the optimiser needs the gradients to exist already, and `backward()` is what computes them.
+    - **Every weight has moved one step downhill:** merges backpropagation and gradient descent into one call. `loss.backward()` only calculates the slopes; `optimizer.step()` is what updates the weights.
+    - **The loss has become smaller:** lowering the loss requires both updating the weights *and* running a fresh forward pass. Right after `loss.backward()`, neither has happened, so `loss` is still the old number.
+    - **Nothing yet; gradients are only computed when the optimiser runs:** reverses the order. The optimiser does not differentiate the network—it expects `.grad` to already be populated by `loss.backward()`.
+
+    **Why it matters:** keeping gradient computation separate from the update rule lets the same `loss.backward()` work with any optimiser—plain gradient descent, momentum, or Adam—and lets you inspect, clip, or accumulate gradients before moving a single weight.

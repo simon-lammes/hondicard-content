@@ -4,30 +4,32 @@ content:
   front: At a point where the gradient $\nabla f$ is not zero, in which direction does $f$ increase the fastest?
   back: 'The direction of $\nabla f$'
   explanation: |-
-    **In plain words:** the rate at which $f$ changes in any direction is a dot product of the
-    gradient with that direction. A dot product is largest when the two vectors point the same way.
+    **In plain words:** the rate at which $f$ rises in any direction is the dot product of the gradient $\nabla f$ ("grad $f$") with a unit vector pointing that way—and a dot product is largest when the two vectors point in the exact same direction.
 
-    **Say it:** $\nabla f$ is "grad f". $\nabla f \cdot \mathbf{u}$ is "grad f dot u".
+    **Starting point:**
 
-    **Step by step**, with $\nabla f = (3, 4)$. For a step direction $\mathbf{u}$ of length 1, the rate
-    of change is $\nabla f \cdot \mathbf{u}$:
+    - To compare directions fairly without mixing in step length, represent any direction by a **unit vector** $\mathbf{u}$ (a vector of length $\lVert \mathbf{u} \rVert = 1$).
+    - Recall from the Vectors deck that the dot product of two vectors $\mathbf{a}$ and $\mathbf{b}$ satisfies $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$, where $\theta$ is the angle between them and $\cos\theta$ always lies between $-1$ and $+1$.
 
-    | Direction $\mathbf{u}$ | Rate $3u_1 + 4u_2$ |
+    **Step by step:**
+
+    1. **Write the rate of change along direction $\mathbf{u}$.** Stepping along $\mathbf{u} = (u_1, u_2, \dots)$ changes $f$ by each input's partial derivative times its component of $\mathbf{u}$, summed up—which is the dot product $\nabla f \cdot \mathbf{u}$ ("grad $f$ dot $\mathbf{u}$"):\
+       $\text{rate along }\mathbf{u} = \nabla f \cdot \mathbf{u}$
+    2. **Rewrite the dot product using the angle $\theta$ between $\nabla f$ and $\mathbf{u}$.** Because $\lVert \mathbf{u} \rVert = 1$, the geometric dot-product formula simplifies to:\
+       $\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cdot 1 \cdot \cos\theta = \lVert \nabla f \rVert \cos\theta$
+    3. **Maximize $\cos\theta$ over all directions.** At a fixed point, $\lVert \nabla f \rVert > 0$ is fixed, so only $\cos\theta$ depends on $\mathbf{u}$. The largest possible value of $\cos\theta$ is $+1$, achieved solely when $\theta = 0^\circ$—meaning $\mathbf{u}$ points in the exact direction of $\nabla f$:\
+       $\max_{\lVert \mathbf{u} \rVert = 1} (\nabla f \cdot \mathbf{u}) = \lVert \nabla f \rVert \cdot 1 = \lVert \nabla f \rVert$
+
+    **Putting it together** ($\nabla f = (3, 4)$, which has length $\sqrt{3^2 + 4^2} = 5$):
+
+    | Unit direction $\mathbf{u}$ | Rate $\nabla f \cdot \mathbf{u} = 3u_1 + 4u_2$ |
     | --- | --- |
     | $(1, 0)$, along $x$ | $3$ |
     | $(0, 1)$, along $y$ | $4$ |
     | $(0.6, 0.8)$, along $\nabla f$ | $1.8 + 3.2 = 5$ |
-    | $(0.8, -0.6)$, at right angles | $2.4 - 2.4 = 0$ |
-    | $(-0.6, -0.8)$, against $\nabla f$ | $-5$ |
+    | $(0.8, -0.6)$, at right angles ($\theta = 90^\circ$) | $2.4 - 2.4 = 0$ |
+    | $(-0.6, -0.8)$, opposite $\nabla f$ ($\theta = 180^\circ$) | $-5$ |
 
-    No direction beats $5$.
+    No unit direction beats $+5$, and the opposite direction ($-\nabla f$) gives the steepest drop, $-5$.
 
-    **Reading the formula:**
-
-    - $\mathbf{u}$: a direction, as a vector of length 1.
-    - $\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta$, with $\theta$ the angle between
-      them: largest at $\theta = 0$, zero at right angles, most negative when opposite.
-
-    **Why it exists:** it turns "which way is up?" in a million dimensions into one computation.
-
-    > 🔙 **Refresher:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$.
+    **Why it exists:** in a million dimensions you could never test directions one by one. This dot-product identity turns "which way is steepest up (or steepest down)?" into a single gradient calculation.

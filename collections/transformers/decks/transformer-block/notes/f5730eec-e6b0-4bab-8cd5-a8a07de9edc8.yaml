@@ -5,23 +5,26 @@ content:
   front: In a transformer, what is the *residual stream*?
   back: 'The running vector at each position that every sublayer reads from and adds to'
   explanation: |-
-    **In plain words:** each position carries one vector of $d_{\text{model}}$ numbers from the embedding at the bottom to the output at the top. No sublayer replaces it. Each one reads it, computes something, and adds its result back. It is a shared whiteboard: everyone reads the board and adds a note, nobody wipes it.
+    **In plain words:** each token position carries one running vector of $d_{\text{model}}$ numbers from the embedding at the bottom to the output layer at the top. No sublayer ever erases or replaces it; each attention or MLP sublayer reads the vector, computes an update, and adds that update back in—like a shared whiteboard where every sublayer reads the board and adds a note without wiping it clean.
 
-    **Where the analogy breaks:** the notes are not written side by side; they are added into the same numbers, so a later sublayer sees only their sum. Interpretability researchers have argued that sublayers often write into different directions of the vector, which keeps their notes apart.
+    **Starting point:**
 
-    **Say it:** $\mathbf{x} \leftarrow \mathbf{x} + f(\mathbf{x})$ is "x becomes x plus f of x". $d_{\text{model}}$ is "d model", the vector's length.
+    - **Residual connection:** from *Training deep networks*, wrapping a layer $f$ in a residual shortcut computes $\mathbf{x} \leftarrow \mathbf{x} + f(\mathbf{x})$ ("$\mathbf{x}$ becomes $\mathbf{x}$ plus $f(\mathbf{x})$"). Because $\mathbf{x}$ passes straight through, $f$ only needs to learn a *correction* rather than rebuilding the whole representation—and if $f$ has nothing useful to contribute on an input, outputting zeros leaves $\mathbf{x}$ untouched.
 
-    **Step by step**, one position with $d_{\text{model}} = 3$ and made-up sublayer outputs:
+    **How the residual stream works:**
 
-    | Step | Added | Stream afterwards |
+    - **Every sublayer communicates through one shared vector.** At a given position, the stream starts as the token's embedding plus its position vector. Block $1$'s attention reads it and adds a vector; block $1$'s MLP reads the updated sum and adds another; block $2$ reads *that*, and so on up through all $n_{\text{layers}}$ blocks.
+    - **It serves as both a workspace and a gradient highway.** Forward, notes written by early blocks remain available to every later block unless actively cancelled. Backward, because every update is an addition whose derivative along the stream carries a $+1$ term, gradients flow straight down to the earliest blocks without vanishing.
+
+    **Putting it together** (one position with $d_{\text{model}} = 3$ and made-up sublayer updates):
+
+    | Step | Added update | Residual stream afterwards |
     | --- | --- | --- |
-    | embedding | | $(1, 0, 2)$ |
-    | attention, block 1 | $(0, 1, 0)$ | $(1, 1, 2)$ |
-    | MLP, block 1 | $(0.5, 0, -1)$ | $(1.5, 1, 1)$ |
-    | attention, block 2 | $(0, 0, 0.5)$ | $(1.5, 1, 1.5)$ |
+    | input (embedding + position) | | $(1, 0, 2)$ |
+    | attention, block $1$ | $(0, 1, 0)$ | $(1, 1, 2)$ |
+    | MLP, block $1$ | $(0.5, 0, -1)$ | $(1.5, 1, 1)$ |
+    | attention, block $2$ | $(0, 0, 0.5)$ | $(1.5, 1, 1.5)$ |
 
-    **Why it exists:** it is the residual connection from *Training deep networks*, wrapped around every sublayer. The gradient flows straight down the stream, and a sublayer with nothing to add can simply output zeros.
+    **Where the analogy breaks:** notes on a real whiteboard sit in separate corners, whereas sublayer outputs are summed into the *same* $d_{\text{model}}$ coordinates—a later sublayer sees only their running sum. Interpretability researchers have argued that in high dimensions (such as $d_{\text{model}} = 768$), sublayers can still avoid overwriting each other by writing along nearly perpendicular directions that later sublayers read apart with dot products.
 
-    **Where you'll meet it again:** interpretability research reads the stream between blocks to see what a model has worked out so far.
-
-    > 🔙 **Refresher:** a residual connection outputs $\mathbf{x} + f(\mathbf{x})$, so the layer $f$ only has to learn a correction to its input.
+    **Where you'll meet it again:** interpretability research frequently inspects the residual stream between blocks to trace what a model has worked out so far on its way to predicting the next token.

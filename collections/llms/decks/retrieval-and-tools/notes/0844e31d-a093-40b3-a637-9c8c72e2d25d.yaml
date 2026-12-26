@@ -5,20 +5,28 @@ content:
   front: What turns an LLM that can call tools into an *agent*?
   back: 'A loop: it chooses an action, sees the result, and decides the next action, until the task is done'
   explanation: |-
-    **In plain words:** a single tool call answers a single question. An agent keeps going: the program runs each action the model picks and feeds the result back, and the model decides what to do next in the light of it. The model, not the programmer, chooses the sequence of steps.
+    **In plain words:** a single tool call follows a fixed script: call once, get one result, write one answer. Wrapping tool calls in a feedback loop turns the model into an *agent*: the host program executes each action the model picks and feeds the result back into the context, and the model—not the programmer—decides the next step in light of what came back.
 
-    **Step by step**, planning a meeting:
+    **Starting point:**
 
-    1. The model searches the calendar for free slots next week.
-    2. It sees: Tuesday 10:00 and Thursday 14:00.
-    3. It checks the meeting room for both slots.
-    4. It sees: only Thursday is free.
-    5. It drafts an invitation for Thursday 14:00 and stops to ask the user to confirm it.
+    - **Tool calling:** a tool call is structured text the model generates; the host program carries it out and appends the result back into the prompt so the model can read it on its next forward pass.
 
-    No step was fixed in advance; step 3 exists only because of what step 2 returned.
+    **Why a loop changes what the system can do:**
 
-    **Why it matters:** many real tasks (fixing a bug, researching a question, filling in a form) need several steps whose order depends on what turns up. A loop lets the model adapt.
+    1. **Each result conditions the next decision.** Because every tool output re-enters the context window, the model chooses its next action based on live evidence rather than following a hard-coded sequence.
+    2. **Observations let the plan branch dynamically.** If a tool returns unexpected data, partial results, or an error, the model can adapt—calling a different tool or trying a follow-up query—instead of failing immediately.
+    3. **The loop continues until the task finishes (or hits a cap).** The host repeats the cycle of model action and returned result until the model stops requesting tools and writes a final response, or reaches a safety limit on turns.
 
-    **Watch out:** every turn of the loop is a chance for a mistake, and mistakes can build on each other. A later note puts numbers on this.
+    **Putting it together** (planning a meeting—notice that turn 3 exists only because of what turn 2 returned):
 
-    > 🔙 **Refresher:** a tool call is structured text the model writes; the program carries it out and returns the result into the context.
+    | Turn | Actor | Action or returned result |
+    | --- | --- | --- |
+    | 1 | Model | searches the calendar for free slots next week |
+    | 2 | Program | returns: Tuesday 10:00 and Thursday 14:00 |
+    | 3 | Model | checks meeting-room availability for both slots |
+    | 4 | Program | returns: only Thursday 14:00 is free |
+    | 5 | Model | drafts the Thursday 14:00 invite and stops to ask the user to confirm |
+
+    **Why it matters:** many real tasks—fixing a software bug, researching a topic, or coordinating a schedule—require a sequence of steps that cannot be known in advance; a loop lets the model steer its own workflow.
+
+    **Watch out:** every extra turn of the loop adds another opportunity for an error, and mistakes can compound across long chains (or trap an unguarded agent in an infinite loop). Another note of this deck puts numbers on compounding error rates.

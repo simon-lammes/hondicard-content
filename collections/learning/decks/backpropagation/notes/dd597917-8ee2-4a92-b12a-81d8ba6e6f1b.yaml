@@ -5,26 +5,29 @@ content:
     A sigmoid neuron's input is $z = 6$, so its output is $\sigma(6) \approx 0.9975$. Roughly what fraction of the upstream gradient gets through it to $z$?
   back: 'About $0.0025$, a quarter of a percent'
   explanation: |-
-    **In plain words:** at $z = 6$ the sigmoid is on its flat top. Nudging $z$ barely moves the output, so backprop reports that $z$, and the weights that produced it, barely affect the loss. The neuron is *saturated*.
+    **In plain words:** at $z = 6$, the sigmoid curve has nearly flattened out against its ceiling of $1$. Nudging $z$ barely moves the neuron's output, so its local derivative is tiny and backprop lets almost none of the upstream gradient through—the neuron is *saturated*.
 
-    **Say it:** $\sigma'(6) = \sigma(6)\big(1 - \sigma(6)\big)$ is "sigma prime of six equals sigma of six times one minus sigma of six".
+    **Starting point:**
+
+    - The sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$ squashes large positive inputs close to $1$ and large negative inputs close to $0$, leaving the curve nearly horizontal at both ends.
+    - During backpropagation, a sigmoid node multiplies its upstream gradient by its local derivative $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$"), where $a = \sigma(z)$ is the forward output.
 
     **Step by step:**
 
-    1. $a = \sigma(6) \approx 0.9975$.
-    2. $1 - a \approx 0.0025$.
-    3. $\sigma'(6) = a(1 - a) \approx 0.9975 \cdot 0.0025 \approx 0.0025$.
+    1. **Find the gap $1 - a$ from the forward output.** Given $a = \sigma(6) \approx 0.9975$, the distance left to $1$ is:\
+       $1 - a \approx 1 - 0.9975 = 0.0025$
+    2. **Compute the local derivative $\sigma'(6) = a(1 - a)$.** Multiply $a$ and $1 - a$ (rounded to two significant digits):\
+       $\sigma'(6) \approx 0.9975 \cdot 0.0025 \approx 0.0025$
+    3. **Read off the surviving fraction of the gradient.** Because $\frac{\partial L}{\partial z} = \frac{\partial L}{\partial a} \cdot \sigma'(6)$, only about $0.0025$—roughly $0.25\,\%$, a quarter of a percent—of the upstream gradient reaches $z$ and the weights feeding it.
 
-    Compared with other inputs (rounded):
+    **Putting it together** (comparing how much gradient survives as $z$ moves into the flat tail, values rounded):
 
-    | $z$ | $\sigma'(z)$ | Share of gradient passed |
-    | --- | --- | --- |
-    | $0$ | $0.25$ | $25\,\%$ |
-    | $2$ | $0.105$ | $10.5\,\%$ |
-    | $6$ | $0.0025$ | $0.25\,\%$ |
+    | $z$ | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ | Share of gradient passed |
+    | --- | --- | --- | --- |
+    | $0$ | $0.500$ | $0.25$ | $25\,\%$ |
+    | $2$ | $0.881$ | $0.105$ | $10.5\,\%$ |
+    | $6$ | $0.9975$ | $0.0025$ | $0.25\,\%$ |
 
-    **Why it matters:** a saturated neuron learns very slowly, even when its output is badly wrong, because almost no correction reaches its weights. Large weights or large inputs push sigmoid neurons into saturation, which is one reason the scale of the initial weights matters.
+    **Why it matters:** a saturated sigmoid neuron learns painfully slowly even when its output is badly wrong, because multiplying by $\approx 0.0025$ wipes out almost the entire error signal before it reaches the weights. Large initial weights or unscaled inputs push neurons straight into saturation, which is why careful initialisation and activations like ReLU (which never saturate for $z > 0$) are essential in deep networks.
 
-    **Watch out:** saturation is about the *slope*, not the output being wrong. The upstream gradient can be large; it just gets multiplied by a tiny number.
-
-    > 🔙 **Refresher:** $\sigma(z) = \frac{1}{1 + e^{-z}}$ flattens towards $1$ for large $z$ and towards $0$ for very negative $z$.
+    **Watch out:** saturation is about the *flat slope*, not the error being small. The upstream gradient arriving at the neuron can be huge; multiplying by $0.0025$ still shrinks it by about a factor of $400$.

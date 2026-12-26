@@ -13,25 +13,32 @@ content:
     - text: The model's weights take twice the memory
       isCorrect: false
   explanation: |-
-    **In plain words:** anything stored or computed *per token* doubles with twice the tokens. Anything computed *per pair of tokens* grows with the square. The weights belong to the model, not to the prompt, and stay as they are.
+    **In plain words:** doubling the prompt length $n$ doubles anything stored or computed *per token*, roughly quadruples anything computed *per pair of tokens*, and leaves the model's fixed weights completely unchanged.
 
-    **Say it:** $n^2$ is "n squared".
+    **Starting point:**
 
-    **Step by step:**
+    - **What each part of a transformer block does during prefill:** attention compares every token's query against every allowed earlier token's key, while the MLP transforms each token's vector independently without mixing positions. Both reuse the exact same learned weight matrices regardless of how long the prompt is.
 
-    | Cost | Grows like | 4,096 tokens | 8,192 tokens |
+    **Step by step** (doubling the prompt length $n$ from $4{,}096$ to $8{,}192$, replacing $n$ with $2n$):
+
+    1. **Its KV cache doubles (scales linearly, $\propto n$).** For standard multi-head attention, the cache stores $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$ bytes (across $n_{\text{layers}}$ layers, model width $d_{\text{model}}$, and $b$ bytes per stored number)—one key and one value vector per token in every layer. Replacing $n$ with $2n$ multiplies the cache size by exactly $2$.
+    2. **Prefill attention scores grow about 4-fold (scale quadratically, $\propto n^2$).** Computing $QK^\top$ (every query row in $Q$ dotted with every key column in $K^\top$) produces an $n \times n$ grid of $n^2$ scores per head and layer (and under a causal mask, the unmasked lower triangle holds $\dfrac{n(n+1)}{2}$ pairs). Replacing $n$ with $2n$ multiplies $n^2$ by $2^2 = 4$ (and multiplies the causal triangle by $\dfrac{8{,}192 \cdot 8{,}193}{4{,}096 \cdot 4{,}097} \approx 4.00$).
+    3. **Prefill MLP work doubles (scales linearly, $\propto n$).** Because the MLP applies the same feed-forward network separately to each token position, $n$ tokens require $n$ independent passes through the MLP—so $2n$ tokens require exactly $2\times$ the MLP arithmetic.
+    4. **Model weights stay constant (independent of $n$).** The parameters are fixed matrices learned during training; feeding a longer prompt changes the activations and cache, never the number of weights.
+
+    **Putting it together** (illustrative 7-billion-parameter model: $32$ layers, $d_{\text{model}} = 4{,}096$, 16-bit storage):
+
+    | Cost | Grows like | $4{,}096$ tokens | $8{,}192$ tokens |
     | --- | --- | --- | --- |
-    | KV cache, 32 layers, $d_{\text{model}} = 4{,}096$, 16-bit | $n$ | 2 GiB | 4 GiB |
-    | attention scores in prefill, per head and layer | $n^2$ | $\approx 16.8$ million | $\approx 67.1$ million |
+    | KV cache | $n$ | $2$ GiB | $4$ GiB |
+    | Prefill attention scores per head & layer (full $n^2$ grid; causal triangle) | $n^2$ | $\approx 16.8$ million ($\approx 8.39$ million) | $\approx 67.1$ million ($\approx 33.6$ million) |
     | MLP work in prefill | $n$ | $\times 1$ | $\times 2$ |
-    | weights | constant | 14 GB | 14 GB |
+    | Model weights | constant | $14$ GB | $14$ GB |
 
-    In decode, each new token's attention reads the whole cache, so its cost per token also grows linearly with the context.
-
-    **Why it matters:** for short prompts the per-token parts dominate. Past some length, the quadratic attention takes over, which is why long contexts are priced and engineered with care.
+    During *decode*, each new token attends across all $n$ cached keys, so its attention cost per generated token also grows linearly with context length.
 
     **Why the others are tempting:**
 
-    - The weights feel like "the model getting bigger", but they are fixed numbers, the same for any input length.
+    - **The model's weights take twice the memory:** confuses total GPU memory usage with weight memory. A longer prompt does consume more GPU memory—because the KV cache and temporary activations grow—not because the fixed weight matrices double in size.
 
-    > 🔙 **Refresher:** attention scores every query against every key it may see: $n^2$ pairs, about half of them under a causal mask.
+    **Why it matters:** on short prompts, linear per-token work (MLPs and projections) dominates prefill. Past a long enough context, quadratic attention takes over, which is why very long prompts are slower and more expensive to process.

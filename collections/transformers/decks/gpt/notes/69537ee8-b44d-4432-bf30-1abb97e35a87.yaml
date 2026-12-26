@@ -5,26 +5,30 @@ content:
     A toy GPT with weight tying has three tokens, with embeddings *a* $= (1, 0)$, *b* $= (0, 1)$ and *c* $= (1, 1)$. Its final vector at some position is $\mathbf{h} = (2, 1)$. What are the logits of *a*, *b* and *c*?
   back: '$(2, 1, 3)$'
   explanation: |-
-    **In plain words:** with weight tying, the output layer scores each token by the dot product of the final vector with that token's own embedding. The token whose embedding points most like $\mathbf{h}$ wins.
+    **In plain words:** with weight tying, the output layer has no separate weight matrix—it scores each candidate token by taking the dot product of the final vector $\mathbf{h}$ with that token's own embedding row. The token whose embedding points most closely along $\mathbf{h}$ gets the largest logit.
 
-    **Say it:** $\mathbf{z} = E\mathbf{h}$ is "z equals E h". $\mathbf{h} \cdot \mathbf{e}_c$ is "h dot e c".
+    **Starting point:**
 
-    **Reading the formula:**
+    - The embedding table $E$ has shape $\lvert V \rvert \times d_{\text{model}}$ (here $3 \times 2$), holding one token's vector per row.
+    - Multiplying $E$ by a column vector $\mathbf{h}$ computes $\mathbf{z} = E\mathbf{h}$, whose $i\text{th}$ entry is the dot product $\mathbf{h} \cdot \mathbf{e}_i$ with row $i$ of $E$. (For a matrix $H$ whose rows are positions, the same operation is written $H E^\top$.)
 
-    - $E$: the embedding table, one row per token, $\lvert V \rvert \times d_{\text{model}}$.
-    - $\mathbf{h}$: the final vector at a position, after the final layer norm.
-    - $\mathbf{z}$: the logits, one per token; row $i$ of $E$ times $\mathbf{h}$ is the logit of token $i$.
+    **Step by step:**
 
-    **Step by step** (rounded to two decimals):
+    1. **Stack the token embeddings as rows of $E$.** The three rows are $\mathbf{e}_a = (1, 0)$, $\mathbf{e}_b = (0, 1)$, and $\mathbf{e}_c = (1, 1)$.
+    2. **Compute each token's logit as $\mathbf{h} \cdot \mathbf{e}_i$.** Multiply matching coordinates of $\mathbf{h} = (2, 1)$ with each row and sum:\
+       $z_a = \mathbf{h} \cdot \mathbf{e}_a = 2 \cdot 1 + 1 \cdot 0 = 2$\
+       $z_b = \mathbf{h} \cdot \mathbf{e}_b = 2 \cdot 0 + 1 \cdot 1 = 1$\
+       $z_c = \mathbf{h} \cdot \mathbf{e}_c = 2 \cdot 1 + 1 \cdot 1 = 3$
+    3. **Read off the logits vector.** Collecting the three scores gives $\mathbf{z} = (2, 1, 3)$, with token *c* scoring highest.
 
-    | Token | Embedding | $\mathbf{h} \cdot \mathbf{e}$ | Logit | $e^{\text{logit}}$ | Probability |
-    | --- | --- | --- | --- | --- | --- |
-    | *a* | $(1, 0)$ | $2 \cdot 1 + 1 \cdot 0$ | $2$ | $7.39$ | $0.24$ |
-    | *b* | $(0, 1)$ | $2 \cdot 0 + 1 \cdot 1$ | $1$ | $2.72$ | $0.09$ |
-    | *c* | $(1, 1)$ | $2 \cdot 1 + 1 \cdot 1$ | $3$ | $20.09$ | $0.67$ |
+    **Putting it together** (turning those logits into next-token probabilities via softmax, $p_i = e^{z_i} / \sum_j e^{z_j}$, rounded to three decimals):
 
-    The probabilities divide each $e^{\text{logit}}$ by their sum, $\approx 30.19$.
+    | Token | Embedding | Logit $z_i$ | $e^{z_i}$ | Probability $p_i$ |
+    | --- | --- | --- | --- | --- |
+    | *a* | $(1, 0)$ | $2$ | $7.389$ | $0.245$ |
+    | *b* | $(0, 1)$ | $1$ | $2.718$ | $0.090$ |
+    | *c* | $(1, 1)$ | $3$ | $20.086$ | $0.665$ |
 
-    **Why it matters:** this is the whole output layer of GPT-2: one matrix product with the embedding table, no bias, then softmax.
+    The exponentials sum to $7.389 + 2.718 + 20.086 = 30.193$. Dividing each $e^{z_i}$ by $30.193$ yields probabilities $(0.245, 0.090, 0.665)$, which add up to $1.000$ and put roughly two-thirds of the probability mass on *c*.
 
-    > 🔙 **Refresher:** softmax turns logits into probabilities, $p_i = e^{z_i} / \sum_j e^{z_j}$.
+    **Why it matters:** this is GPT-2's entire output head in miniature—one bias-free matrix product with $E^\top$ across all $50{,}257$ rows, followed by softmax.

@@ -4,24 +4,24 @@ content:
   front: Why don't LLMs simply read text one character at a time?
   back: 'The sequences would become several times longer'
   explanation: |-
-    **In plain words:** characters are tempting: the list is tiny and no word is ever unknown. But
-    every word then costs several positions, the model has to rebuild words from letters before it
-    can work with their meaning, and its cost grows with the number of positions.
+    **In plain words:** character-level tokens look tempting—the vocabulary is tiny and no word is ever unknown—but splitting every word into single letters stretches every text into several times as many positions, driving up computation and shrinking how much text fits in the model's memory.
 
-    **Step by step**, the sentence `the cat sat on the mat`:
+    **Why longer sequences are so costly:**
 
-    | Unit | Pieces | Count |
-    | --- | --- | --- |
-    | Characters, spaces included | `t`, `h`, `e`, ` `, `c`, … | 22 |
-    | Words, or subwords of common words | `the`, ` cat`, ` sat`, ` on`, ` the`, ` mat` | 6 |
+    - **Computation grows faster than the token count.** A transformer's core step (*attention*) compares every token position in a sequence with every other position, so the number of pairwise comparisons scales with the square of the sequence length ($n^2$ for $n$ tokens). Making sequences $3$ to $4$ times longer multiplies that work by roughly $9$ to $16$ times.
+    - **Fixed context windows hold far less text.** If a model accepts a fixed maximum number of token positions at once, feeding single characters instead of word-sized pieces cuts the amount of readable text to a fraction of the same page count.
+    - **The model spends capacity rebuilding spelling.** Instead of starting from meaningful chunks like `cat` or `un`, early layers must first combine raw letters back into words before reasoning about sentence meaning.
 
-    1. 22 positions instead of 6: about $3.7$ times as many.
-    2. Attention, the core of a transformer, compares every position with every other, so its
-       work grows with the square of the length: $22^2 = 484$ comparisons against $6^2 = 36$.
-    3. A context window of fixed size holds that many times less text.
+    **Putting it together** (comparing single characters against typical subwords on the $22$-character sentence `the cat sat on the mat`, spaces included):
 
-    **Why it exists:** subword tokens keep the "never unknown" advantage of characters for rare
-    words while paying only one token for common ones.
+    | Unit | Pieces | Token count ($n$) | Pairwise comparisons ($n^2$) |
+    | --- | --- | --- | --- |
+    | Characters | `t`, `h`, `e`, ` `, `c`, `a`, `t`, … | $22$ | $22^2 = 484$ |
+    | Subwords (common words stay whole) | `the`, ` cat`, ` sat`, ` on`, ` the`, ` mat` | $6$ | $6^2 = 36$ |
 
-    **Watch out:** character- and byte-level models do exist, and research on them continues. They
-    are not impossible, just more expensive at the same text length.
+    1. **Compare sequence length.** Characters take $\dfrac{22}{6} \approx 3.67$ (rounded) times as many positions for the exact same sentence.
+    2. **Compare pairwise comparisons.** Squaring those lengths gives $\dfrac{484}{36} \approx 13.44$ (rounded) times as many position-to-position comparisons—over ten times the pairwise work for one short sentence.
+
+    **Why it exists:** subword tokenizers keep the "never unknown" safety net of characters for rare words while paying only one position for everyday words.
+
+    **Watch out:** character- and byte-level language models do exist, and research on them continues. They are not impossible—just much more expensive per page of text unless the architecture compresses nearby characters into larger chunks internally.

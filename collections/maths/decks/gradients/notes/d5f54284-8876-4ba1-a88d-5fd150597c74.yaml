@@ -16,27 +16,30 @@ content:
     - text: Exactly $0$
       isCorrect: false
   explanation: |-
-    **In plain words:** the chain rule *multiplies* the local derivatives along the chain. Multiply
-    many numbers below 1 and the product shrinks exponentially.
-
-    **Say it:** $0.25^{10}$ is "zero point two five to the tenth".
+    **In plain words:** the chain rule *multiplies* local derivatives along a sequential chain rather than adding them. Multiplying a number below $1$ by itself $10$ times shrinks the gradient exponentially—here to roughly one millionth of its starting size.
 
     **Step by step:**
 
-    | Links passed | Product |
-    | --- | --- |
-    | 1 | $0.25$ |
-    | 2 | $0.0625$ |
-    | 5 | $\approx 0.00098$ |
-    | 10 | $0.25^{10} \approx 0.00000095$ |
+    1. **Apply the chain rule across all $10$ links.** Each link scales the passing gradient by its local derivative $0.25$, so crossing $10$ links multiplies by $10$ factors of $0.25$:\
+       $0.25^{10}$
+    2. **Rewrite $0.25$ as a fraction to make the size easy to compute.** Since $0.25 = \frac{1}{4} = \frac{1}{2^2}$, raising a power to a power multiplies the exponents:\
+       $0.25^{10} = \left(\dfrac{1}{4}\right)^{10} = \dfrac{1}{4^{10}} = \dfrac{1}{2^{20}}$
+    3. **Evaluate the denominator.** Recall that $2^{10} = 1{,}024 \approx 10^3$, so $2^{20} = (2^{10})^2 = 1{,}024^2 = 1{,}048{,}576$:\
+       $0.25^{10} = \dfrac{1}{1{,}048{,}576} \approx 0.00000095 \approx 0.000001$
 
-    So the gradient reaching the start is about a millionth of what it was at the end.
+    **Putting it together** (watching the gradient shrink link by link; values for $5$ and $10$ links rounded to two significant digits):
 
-    **Where you'll meet it again:** the sigmoid activation has a slope of at most $0.25$, so a deep
-    stack of sigmoids does exactly this. Early layers barely learn: the *vanishing gradient* problem,
-    in the backpropagation deck. Residual connections give the gradient a path that skips the
-    multiplication.
+    | Links passed | Exact fraction | Decimal factor |
+    | --- | --- | --- |
+    | $1$ | $\frac{1}{4}$ | $0.25$ |
+    | $2$ | $\frac{1}{16}$ | $0.0625$ |
+    | $5$ | $\frac{1}{1{,}024}$ | $\approx 0.00098$ |
+    | $10$ | $\frac{1}{1{,}048{,}576}$ | $\approx 0.00000095$ |
 
-    **Watch out:** $2.5$ adds the rates ($10 \cdot 0.25$), but the chain rule
-    multiplies. $0.25$ treats the chain as one link. "Exactly $0$" is too strong: the number is
-    tiny, not zero.
+    **Why the others are tempting:**
+
+    - **$2.5$:** comes from *adding* the $10$ local derivatives ($10 \cdot 0.25 = 2.5$). Parallel branches add, but sequential links along a chain multiply.
+    - **$0.25$:** treats the whole chain as if the gradient were scaled only once, forgetting that every single link applies another factor of $0.25$.
+    - **Exactly $0$:** a product of nonzero numbers is never mathematically $0$—it becomes astronomically tiny, not strictly zero (though in low-precision floating-point arithmetic, a long enough chain can eventually underflow to $0$).
+
+    **Where you'll meet it again:** the sigmoid activation function has a maximum derivative of $0.25$, so stacking $10$ sigmoid layers shrinks gradients by at least a factor of a million—early layers barely learn. That is the **vanishing gradient** problem, explored further in *Backpropagation* and solved in *Training deep networks* (with ReLU-family activations and residual connections that let gradients bypass repeated shrinking).

@@ -29,24 +29,30 @@ content:
     - text: '`(5,)`, and 45'
       isCorrect: false
   explanation: |-
-    **In plain words:** the loop overwrites one hidden state per text; it does not collect them. And the weights are the same at every step, so their count does not depend on `seq`.
+    **In plain words:** inside the `for` loop, `h` is overwritten at every step rather than collected into a sequence, so after all `10` steps it still holds just one hidden vector per text in the batch—shape `(4, 5)`. And because `W_x`, `W_h`, and `b` are defined once before the loop and reused on every iteration, the parameter count depends only on `d_in` and `d_h`, never on `seq`.
 
-    **Say it:** `X[:, t]` is "X, every text, token t". `@` is "matrix-multiplied by".
+    **Reading the code** (where `X[:, t]` slices token `t` across all texts in the batch and `@` is matrix multiplication):
 
-    **Reading the code:**
+    - `X[:, t]` takes the `t`-th token vector for all `4` texts: shape `(4, 3)`.
+    - `X[:, t] @ W_x` multiplies `(4, 3) @ (3, 5)`, giving shape `(4, 5)`.
+    - `h @ W_h` multiplies `(4, 5) @ (5, 5)`, also giving shape `(4, 5)`.
+    - `+ b` broadcasts the `5` biases across each of the `4` rows, and `np.tanh` operates entry by entry, keeping shape `(4, 5)`.
+    - `h = ...` replaces the old `h`, so when the loop finishes `h` holds only the final hidden state (`t = 9`) for each of the `4` texts.
 
-    - `X[:, t]` takes token `t` of every text: shape `(4, 3)`.
-    - `X[:, t] @ W_x` is `(4, 3) @ (3, 5)`, giving `(4, 5)`.
-    - `h @ W_h` is `(4, 5) @ (5, 5)`, giving `(4, 5)`.
-    - `+ b` adds the 5 biases to every row, and `np.tanh` keeps the shape.
-    - `h = …` replaces the old state, so after the loop `h` holds the last state of each of the 4 texts.
+    Because NumPy and PyTorch stack batch examples as *rows* rather than columns, we multiply on the right (`X[:, t] @ W_x` and `h @ W_h`), so `W_x` has shape `(d_in, d_h)`—the transpose of the $d_h \times d_{\text{in}}$ matrix $W_x$ written in column-vector formulas.
 
-    Code stacks vectors as rows, so `W_x` is the transpose of the $d_h \times d_{\text{in}}$ matrix $W_x$ in the formula.
+    **Step by step:**
 
-    **Step by step**, the parameters: `W_x` has $3 \cdot 5 = 15$, `W_h` has $5 \cdot 5 = 25$, `b` has $5$. Total: $15 + 25 + 5 = 45$.
+    1. **Read the final shape of `h`.** `h` starts at `(batch, d_h) = (4, 5)`, every line inside the loop preserves `(4, 5)`, and the loop overwrites `h` in place—so `print(h.shape)` prints `(4, 5)`.
+    2. **Count the learned numbers in each parameter array.** Multiply each array's dimensions to get its entry count (none of them uses `seq = 10`):\
+       $\text{parameters in } W_x = d_{\text{in}} \cdot d_h = 3 \cdot 5 = 15$\
+       $\text{parameters in } W_h = d_h \cdot d_h = 5 \cdot 5 = 25$\
+       $\text{parameters in } \mathbf{b} = d_h = 5$
+    3. **Add the three counts.** Summing them gives the total number of learned numbers stored in the cell:\
+       $15 + 25 + 5 = 45$
 
     **Why the others are tempting:**
 
-    - `(4, 10, 5)` needs a list of every state, appended at each step. PyTorch's `nn.RNN` does return that as well, but this loop keeps only the last.
-    - 450 counts the weights once per step, $45 \cdot 10$. Shared weights are stored once.
-    - `(5,)` forgets the batch: each of the 4 texts has its own hidden state.
+    - **`(4, 10, 5)`, and 45:** you only get `(batch, seq, d_h) = (4, 10, 5)` if you append each step's `h` to a list or write into a preallocated `(4, 10, 5)` array (as PyTorch's `nn.RNN` returns alongside the final state). This loop keeps only the latest `h`.
+    - **`(4, 5)`, and 450:** multiplies the $45$ parameters by `seq = 10` ($45 \cdot 10 = 450$), as if each step had its own separate weight matrices. Weight sharing stores those $45$ parameters once and reuses them across all `10` iterations.
+    - **`(5,)`, and 45:** drops the batch dimension `4`. Because the RNN runs on `4` independent texts in parallel, `h` keeps one $5$-number hidden state per text, giving `(4, 5)`.

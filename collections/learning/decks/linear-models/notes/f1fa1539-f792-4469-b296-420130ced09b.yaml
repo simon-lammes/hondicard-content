@@ -7,22 +7,22 @@ content:
     before turning them into probabilities. What are such raw scores called?
   back: '*Logits*'
   explanation: |-
-    **In plain words:** a classifier first gives every class a score, any number at all, where
-    higher means "more likely". Only then does a separate step turn the scores into probabilities.
-    The scores are the logits.
+    **In plain words:** a classifier splits its job into two stages. First it produces one unrestricted raw score per class—where higher means stronger evidence for that class—and only afterwards does a dedicated conversion step (sigmoid or softmax) turn those scores into probabilities.
 
-    **Step by step**, why logits are not yet probabilities:
+    **Why raw scores are not yet probabilities:**
 
-    | | Logits here | Probabilities need |
+    - **Unrestricted range:** weighted sums like $\mathbf{w} \cdot \mathbf{x} + b$ can land anywhere on the number line—negative, zero, or well above $1$—whereas every probability must sit between $0$ and $1$.
+    - **Arbitrary sum:** raw scores across classes can add up to any number (including $0$ or a negative total), whereas probabilities over mutually exclusive classes must sum to exactly $1$.
+    - **Order already carries meaning:** higher scores still indicate more likely classes, so the conversion step only needs to rescale them into valid probabilities without changing their ranking.
+
+    **Putting it together** (for the scores *cat* $3.1$, *dog* $-0.4$, *fish* $0.2$):
+
+    | Property | Logits here | Probabilities require |
     | --- | --- | --- |
-    | range | $-0.4$ is negative, $3.1$ is above 1 | every value between 0 and 1 |
-    | total | $3.1 - 0.4 + 0.2 = 2.9$ | a total of exactly 1 |
-    | order | *cat* highest | the same order is fine |
+    | range | $-0.4$ is negative; $3.1$ exceeds $1$ | every value between $0$ and $1$ |
+    | total | $3.1 - 0.4 + 0.2 = 2.9$ | a total of exactly $1$ |
+    | order | *cat* highest, *dog* lowest | preserved by the conversion |
 
-    **Why it exists:** the weighted sums a model computes can come out as any number. Letting the
-    model work freely with such scores, and converting once at the very end, keeps every earlier
-    step simple.
+    **Why it exists:** letting every layer compute unrestricted real numbers avoids awkward range constraints inside the model; converting once at the very end keeps the rest of the architecture simple.
 
-    **Where you'll meet it again:** an LLM's last layer produces one logit for every token in its
-    vocabulary. The name comes from the *logit* function of logistic regression; a later note in
-    this deck shows that it is a log of odds.
+    **Where you'll meet it again:** an LLM's last layer outputs one logit for every token in its vocabulary. The name comes from the *logit* function of logistic regression, which another note in this deck shows is the log of the odds.

@@ -13,22 +13,29 @@ content:
     - text: It needs fewer arithmetic operations, because it skips most of the scores
       isCorrect: false
   explanation: |-
-    **In plain words:** FlashAttention computes exactly the same function; it only reorders the work so that the $n \times n$ score matrix never sits in the GPU's main memory. The weights do not care how the arithmetic is scheduled.
+    **In plain words:** FlashAttention computes the exact same mathematical function $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ as standard attention; it merely schedules the work in tiles inside fast on-chip SRAM so the $n \times n$ score matrix is never materialised in main GPU memory (HBM). That makes it a drop-in replacement that changes memory growth from quadratic $O(n^2)$ to linear $O(n)$ without changing the model's outputs.
 
-    **Step by step**, memory for one head's scores at $n$ tokens, 4 bytes each:
+    **Starting point:**
 
-    | $n$ | Full score matrix | FlashAttention |
+    - **How FlashAttention stays exact without storing $n \times n$ scores:** it streams blocks of $Q$, $K$, and $V$ into SRAM and computes each row's softmax incrementally via *online softmax*—keeping a running maximum $m$ and running exponential sum $s$, and rescaling earlier partial sums by $e^{m_{\text{old}} - m_{\text{new}}}$ whenever a later block brings a larger score.
+
+    **Step by step:**
+
+    1. **Check whether the outputs change.** Because every query–key pair is still scored and combined with exact rescaling, the mathematical result is identical to standard attention. The only differences come from floating-point rounding: computer addition is not perfectly associative ($(a + b) + c$ can differ from $a + (b + c)$ in the last bits), so reordering sums across tiles shifts outputs only by tiny rounding noise.
+    2. **Check how attention memory scales with sequence length $n$.** Standard attention writes the full $n \times n$ score and probability matrices to HBM—for one head at $4$ bytes per score, doubling $n$ from $4{,}096$ to $8{,}192$ quadruples memory from $4{,}096^2 \cdot 4 \approx 67.11\text{ MB}$ to $8{,}192^2 \cdot 4 \approx 268.44\text{ MB}$. FlashAttention keeps fixed-size tiles in SRAM and stores only the output plus two summary numbers per row in HBM (used for the backward pass), so memory scales linearly as $O(n)$.
+
+    **Putting it together** (one attention head's score-matrix footprint in HBM at $4\text{ bytes/score}$):
+
+    | Sequence length $n$ | Standard attention ($n^2 \cdot 4\text{ bytes}$) | FlashAttention in HBM |
     | --- | --- | --- |
-    | $4{,}096$ | about 67 MB | small tiles, plus a few numbers per row |
-    | $8{,}192$ | about 268 MB | the same tiles, plus twice as many rows |
-
-    **Why it matters:** this is why it could be adopted across existing models at once: faster, far less memory, same answers.
+    | $4{,}096$ | $\approx 67.11\text{ MB}$ | Fixed SRAM tiles + $O(n)$ per-row stats |
+    | $8{,}192$ | $\approx 268.44\text{ MB}$ ($4\times$ larger) | Same SRAM tiles + $2\times$ as many row stats |
 
     **Why the others are tempting:**
 
-    - Retraining would be needed for an approximation of attention; FlashAttention is exact, so the weights fit as before.
-    - Its speed comes from moving fewer bytes, not from fewer operations; every score is still computed, and in the backward pass some are even recomputed.
+    - **The model must be retrained, because the weights were fitted to the old attention:** retraining is only needed when you *approximate* attention (for example dropping far-away keys). Because FlashAttention is algebraically exact, pretrained weights behave identically without any retraining.
+    - **It needs fewer arithmetic operations, because it skips most of the scores:** FlashAttention does *not* skip any query–key pairs—its forward pass performs the same $O(n^2)$ score dot products, and its backward pass actually performs *more* arithmetic because it recomputes score tiles on the fly instead of storing them. Its speedup comes purely from slashing slow HBM memory traffic.
 
-    **Watch out:** "the same up to rounding" is literal: adding numbers in a different order can change the last bits.
+    **Why it matters:** exact drop-in compatibility is why FlashAttention spread across nearly every modern LLM codebase almost immediately—giving both faster training/prefill and much longer context lengths with zero loss in accuracy.
 
-    > 🔙 **Refresher:** a stable softmax can be computed chunk by chunk with a running maximum and a running sum.
+    **Watch out:** "up to tiny floating-point rounding differences" is literal: when comparing outputs token by token, especially at greedy temperature $0$ where two candidate tokens have almost tied logits, a last-bit rounding nudge can occasionally flip a tie.

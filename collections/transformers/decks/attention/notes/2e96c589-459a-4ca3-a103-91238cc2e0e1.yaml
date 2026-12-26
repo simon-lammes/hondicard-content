@@ -4,26 +4,33 @@ content:
   front: To hide a future position, why does a causal mask set its score to $-\infty$ rather than to $0$?
   back: 'A score of 0 still gets weight after the softmax; only $-\infty$ gets exactly 0'
   explanation: |-
-    **In plain words:** softmax works with $e^{\text{score}}$, and $e^0 = 1$ is a perfectly ordinary positive number. A score of 0 is no veto, merely an average score. Only $e^{-\infty} = 0$ removes a position completely.
+    **In plain words:** softmax passes every score $z$ through $e^z$ before dividing by the row total. Because $e^0 = 1$ is a normal positive number, setting a future score to $0$ still leaves that future token with a real chunk of attention weight—whereas $e^{-\infty} = 0$ removes it completely.
 
-    **Say it:** $e^{-\infty}$ is "e to the minus infinity".
+    **Step by step:**
 
-    **Step by step**, *cat*'s scaled scores $(0, 1.41, 0.71)$ for *the*, *cat*, *sat*, hiding *sat* two ways (rounded to two decimals):
+    1. **Plug a score of $0$ into softmax.** Softmax computes $a_j = \dfrac{e^{z_j}}{\sum_m e^{z_m}}$. At $z_j = 0$, the exponential is strictly positive:\
+       $e^0 = 1 > 0$\
+       Far from blocking the token, a score of $0$ competes normally with every other score—and even outweighs any visible token whose score is negative.
+    2. **Plug a score of $-\infty$ ("minus infinity") into softmax.** As $z \to -\infty$, $e^z = \frac{1}{e^{|z|}}$ shrinks to $0$:\
+       $e^{-\infty} = 0$\
+       The masked token contributes $0$ to both the numerator and the denominator, so its weight is exactly $0$ and the visible tokens share the entire weight of $1$ among themselves.
 
-    | *sat*'s score set to | $e^{\text{score}}$ for *sat* | Weights for *the*, *cat*, *sat* |
-    | --- | --- | --- |
-    | $0$ | $1$ | $(0.16, 0.67, 0.16)$ |
-    | $-\infty$ | $0$ | $(0.20, 0.80, 0)$ |
+    **Putting it together** (*cat*'s scaled scores $(0, 1.41, 0.71)$ for *the*, *cat*, *sat*, trying to hide *sat*; $e^0 = 1.000$ and $e^{1.41} \approx 4.096$, weights rounded to three decimals):
 
-    With 0, *cat* still takes about 16 % of its information from *sat*: the future leaks in.
+    | *sat*'s score set to | $e^{\text{score}}$ for *sat* | Row total | Weights for *the*, *cat*, *sat* |
+    | --- | --- | --- | --- |
+    | $0$ | $1.000$ | $6.096$ | $(0.164, 0.672, 0.164)$ |
+    | $-\infty$ | $0$ | $5.096$ | $(0.196, 0.804, 0)$ |
 
-    In PyTorch the mask is applied as:
+    With $0$, *cat* still pulls $16.4\%$ of its output from the future token *sat*—leaking information from ahead.
+
+    **Reading the code** (applying the mask before softmax in PyTorch):
 
     ```python
-    scores = scores.masked_fill(mask, float('-inf'))   # mask: True where j > i
-    weights = torch.softmax(scores, dim=-1)
+    scores = scores.masked_fill(mask, float('-inf'))  # mask: True where j > i
+    weights = torch.softmax(scores, dim=-1)           # weights are exactly 0 where masked
     ```
 
-    `masked_fill` writes $-\infty$ wherever `mask` is `True` and leaves the rest alone. Some code uses a huge negative number such as `-1e9` instead, which gives a weight that is 0 for all practical purposes.
+    `masked_fill` overwrites every entry where `mask` is `True` with $-\infty$ and leaves visible scores untouched. (Some codebases use a very large negative finite number like `-1e9` instead, which produces weights indistinguishable from $0$ in floating-point arithmetic.)
 
-    **Watch out:** setting the *weights* to 0 after the softmax would leave rows that no longer add up to 1. The mask belongs before the softmax.
+    **Watch out:** you cannot skip masking before softmax and simply zero out the *weights* afterward—zeroing weights post-softmax breaks the normalisation so rows no longer sum to $1$.

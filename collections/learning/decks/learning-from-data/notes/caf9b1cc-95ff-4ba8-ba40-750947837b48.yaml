@@ -6,25 +6,20 @@ content:
     you expect to happen to the gap between training loss and validation loss?
   back: 'It shrinks'
   explanation: |-
-    **In plain words:** to memorise, the model must fit the noise of every single example. With
-    few examples that is easy. With many, the noise of different examples pulls in different
-    directions and cannot all be fitted, while the pattern they share pulls the same way every
-    time, and wins.
+    **In plain words:** to memorise, a model must bend to the random noise of every training example. Keep the model fixed and give it ten times as much data, and it runs out of flexibility to chase every quirk—random noise cancels out across examples while the shared pattern reinforces itself.
 
-    **Step by step**, a curve with five adjustable numbers:
+    **Why the gap shrinks from both sides:**
 
-    1. With 5 training points, it can pass through all of them: training loss 0, noise fitted
-       completely, poor on new points.
-    2. With 50 points, it cannot hit them all. The best it can do is run through the middle of
-       the cloud, which is close to the true pattern.
-    3. The training loss rises a little, since memorising is no longer possible; the validation
-       loss falls. The gap shrinks from both sides.
+    - **Noise averages out while the true pattern adds up.** By the law of large numbers, averaging over more independent draws settles closer to the true expected behaviour: random noise pushes upward on some points and downward on others, whereas the underlying rule pulls in the same direction every time.
+    - **Training loss rises slightly.** With model capacity unchanged, ten times as many examples leave far less wiggle room per example, so the model can no longer hit every noisy training point with near-zero loss.
+    - **Validation loss falls.** Unable to memorise individual quirks, training settles closer to the genuine pattern, cutting error on unseen data. Training loss moves up a little while validation loss moves down, narrowing the gap from both ends.
 
-    **Why it matters:** this is one reason LLMs are trained on so much text: with billions of
-    parameters, they need a great deal of data to learn patterns rather than memorise.
+    **Putting it together** (a curve with five adjustable numbers fitted to noisy points around a smooth trend):
 
-    **Watch out:** more data does not cure underfitting. A straight line stays straight however
-    many points it sees.
+    1. **With 5 training points:** five parameters can thread straight through all five points—training loss hits $0$, noise is memorised completely, and predictions on new points swing badly.
+    2. **With 50 training points:** five parameters cannot bend to pass through 50 scattered points. The best fit cuts smoothly through the middle of the cloud, tracking the true trend.
+    3. **Result:** training loss rises off $0$, validation loss drops sharply, and the gap between them shrinks.
 
-    > 🔙 **Refresher:** the law of large numbers: an average over more independent draws settles
-    > closer to the expected value. Noise averages out; the pattern stays.
+    **Why it matters:** this is a central reason LLMs are trained on vast corpora—with billions of parameters, they need enormous amounts of text so learning general patterns beats memorising passages.
+
+    **Watch out:** more data helps *overfitting*, not *underfitting*. A straight line stays straight no matter how many points from a curved pattern you show it.

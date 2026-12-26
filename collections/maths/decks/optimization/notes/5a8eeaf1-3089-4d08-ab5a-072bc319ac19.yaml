@@ -7,22 +7,19 @@ content:
     single gradient-descent step?
   back: 'Each step would take far too long'
   explanation: |-
-    **In plain words:** to see roughly which way is downhill, you do not need every example. A
-    small random sample, a **mini-batch**, gives a good enough direction at a tiny fraction of the
-    cost, so you can take many more steps.
+    **In plain words:** computing the exact loss and gradient over a billion examples forces the computer to process the entire dataset just to nudge the parameters *once*. A small random sample—a **mini-batch**—already points roughly downhill at a tiny fraction of the cost, so you can take far more updates in the same time.
 
-    **Step by step**, with a billion examples:
+    **Why a sample beats the whole dataset per step:**
 
-    | Strategy | Examples per step | Steps for the cost of one full pass |
+    - **Full-dataset steps are enormously expensive.** Because total loss is an average over every training example, computing the exact gradient means running all billion examples through the model before making a single parameter update.
+    - **Large datasets are heavily redundant.** Especially early in training, you do not need ten-digit precision on the downhill direction—a rough direction is plenty. Spending a billion examples' worth of compute to polish a direction you will immediately step away from wastes almost all of that work.
+    - **Many cheap steps move much further downhill.** For the exact same total work as $1$ full pass over $1{,}000{,}000{,}000$ examples, mini-batches of $1{,}000$ buy $1{,}000{,}000$ slightly wobbly steps—which carry the model vastly further down the landscape:
+
+    | Strategy | Examples per step | Updates for the cost of one full pass |
     | --- | --- | --- |
-    | Full data | $1{,}000{,}000{,}000$ | $1$ |
-    | Mini-batch of 1,000 | $1{,}000$ | $1{,}000{,}000$ |
+    | Full dataset | $1{,}000{,}000{,}000$ | $1$ |
+    | Mini-batch of $1{,}000$ | $1{,}000$ | $1{,}000{,}000$ |
 
-    A million slightly wobbly steps get much further downhill than one perfect step.
+    **An analogy:** an opinion poll surveys around a thousand people rather than every citizen in a country. The estimate wobbles slightly, yet it is close enough to act on and vastly faster. **Where the analogy breaks:** a poll is taken once, whereas training draws a fresh mini-batch at every step—so random errors from different batches tend to average out over time, and the slight wobble can even help nudge training off flat spots.
 
-    **An analogy:** an opinion poll asks about a thousand people to estimate what a whole country
-    thinks. It is never exactly right, but it is close and cheap. Where it breaks: a poll is taken
-    once, while training takes a fresh sample at every step, so the errors tend to average out.
-
-    **Where you'll meet it again:** this is *stochastic* (random) gradient descent. LLMs are trained
-    on batches of many sequences at a time, never on the whole dataset per step.
+    **Where you'll meet it again:** updating on random subsets is **mini-batch gradient descent** (often loosely called *stochastic gradient descent*, or SGD). LLMs are trained on batches of sequences at every step, never on the entire training corpus at once.

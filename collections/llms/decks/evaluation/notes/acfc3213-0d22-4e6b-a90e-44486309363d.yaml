@@ -6,18 +6,24 @@ content:
     Why can't you grade a chatbot's answer to *Explain why the sky is blue* the way a machine grades a multiple-choice test?
   back: 'Many different answers are good, so there is no single correct string to match'
   explanation: |-
-    **In plain words:** a multiple-choice test has one right letter, and checking it is trivial. An explanation can be short or long, use an analogy or a formula, and still be excellent; two excellent answers may share hardly a word. And a fluent answer can be subtly wrong.
+    **In plain words:** a multiple-choice test collapses correctness into one symbol (`A`, `B`, `C`, or `D`), so automatic matching is trivial. Open-ended answers live in a vast space of valid phrasings, depths, and styles—while wrong answers can look just as smooth—so matching against a single reference string fails in every direction.
 
-    **Step by step**, three answers a grader might see:
+    **Why exact string matching breaks down:**
 
-    | Answer | Matches a model answer word for word? | Good? |
+    - **Many valid phrasings exist:** a one-sentence summary, an everyday analogy, and a physics paragraph with equations can all be completely right while sharing almost no exact words.
+    - **Word overlap does not equal truth:** an answer can reuse key terms ("blue light", "atmosphere", "scattering") and still get the physics backwards—or skip those terms and still explain the idea accurately.
+    - **Fluency hides factual errors:** language models are trained to write natural-sounding prose, so a confident misconception reads just as smoothly as a sound explanation.
+
+    **Putting it together** (three candidate replies graded against one fixed reference string):
+
+    | Answer | Matches one reference string word for word? | Good answer? |
     | --- | --- | --- |
     | "Air scatters blue light more than red light." | no | yes |
     | A paragraph on Rayleigh scattering, with a formula | no | yes |
     | "Because the sky reflects the ocean." | no | no, a myth |
 
-    Matching words fails all three ways: it cannot reward either good answer, and it cannot tell the myth from them.
+    Exact matching marks all three as "no match": it fails to reward either good explanation and fails to separate the myth from them.
 
-    **Why it matters:** this is why evaluating LLMs uses several tools, each covering what the others miss: benchmarks with checkable answers, people judging answers, and LLMs judging answers. This deck takes them one at a time.
+    **Why it matters:** because no single automatic rule works for open-ended generation, LLM evaluation combines several tools—programmatic checks where answers are verifiable, human preference judgments, and LLM judges guided by rubrics. Other notes in this deck examine each approach and its trade-offs.
 
-    **Watch out:** "it sounds right" is not a grade. Fluency is exactly what a language model is best at, true or not.
+    **Watch out:** never mistake fluency for correctness. Sounding clear and authoritative is what next-token training makes easy, whether the claim is true or false.

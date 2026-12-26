@@ -15,26 +15,30 @@ content:
     - text: '$5$'
       isCorrect: false
   explanation: |-
-    **In plain words:** averaging shrinks the spread, but only by the *square root* of how many
-    values you average. 100 flips make the average 10 times steadier, not 100 times.
+    **In plain words:** averaging $n$ independent draws shrinks the spread, but only by $\sqrt{n}$—not by $n$. Adding $100$ independent flips expands the spread of the *sum* by $\sqrt{100} = 10$, and dividing by $100$ then shrinks it by $100$, leaving a net $10$-fold reduction.
 
-    **Say it:** $\dfrac{\sigma}{\sqrt{n}}$ is "sigma over the square root of n".
+    **Starting point:**
+
+    - **Independent sums add variances:** for independent variables $X_1, \dots, X_n$, $\mathrm{Var}(X_1 + \dots + X_n) = \mathrm{Var}(X_1) + \dots + \mathrm{Var}(X_n)$, where each variance is $\sigma^2$.
+    - **Scaling scales standard deviation linearly:** multiplying a random variable by a positive constant $a$ multiplies its standard deviation by $a$ (and its variance by $a^2$).
 
     **Step by step:**
 
-    1. The sum of 100 independent flips: variances add, $100 \cdot 0.5^2 = 25$, so its standard
-       deviation is $\sqrt{25} = 5$.
-    2. The average is the sum divided by 100, which divides the spread by 100 too: $\dfrac{5}{100} = 0.05$.
-    3. In one formula: $\dfrac{\sigma}{\sqrt{n}} = \dfrac{0.5}{\sqrt{100}} = \dfrac{0.5}{10} = 0.05$.
+    1. **Find the variance of a single coin flip.** Given $\sigma = 0.5$, square it to get the variance:\
+       $\mathrm{Var}(X_i) = \sigma^2 = 0.5^2 = 0.25$
+    2. **Add the variances of all $100$ independent flips.** Let $S = X_1 + X_2 + \dots + X_{100}$ be the sum (total heads). Because the flips are independent, their variances add directly:\
+       $\mathrm{Var}(S) = 100 \cdot 0.25 = 25$
+    3. **Take the square root to get the standard deviation of the sum $S$.** Converting back from variance to standard deviation:\
+       $\sigma_S = \sqrt{25} = 5$
+    4. **Divide by $100$ to go from the sum $S$ to the average $\bar{X} = \frac{1}{100} S$.** Scaling $S$ by $\frac{1}{100}$ scales its standard deviation by $\frac{1}{100}$:\
+       $\sigma_{\bar{X}} = \dfrac{5}{100} = 0.05$
+
+    **The general shortcut:** for $n$ independent draws with standard deviation $\sigma$, the sum has variance $n\sigma^2$ and standard deviation $\sqrt{n}\,\sigma$. Dividing by $n$ gives $\frac{\sqrt{n}\,\sigma}{n} = \frac{\sigma}{\sqrt{n}}$ ("$\sigma$ over the square root of $n$", since $\frac{\sqrt{n}}{n} = \frac{1}{\sqrt{n}}$). Checking here: $\frac{0.5}{\sqrt{100}} = \frac{0.5}{10} = 0.05$.
 
     **Why the others are tempting:**
 
-    - $0.005 = \frac{0.5}{100}$ divides by $n$ instead of $\sqrt{n}$.
-    - $0.5$ forgets that averaging helps at all.
-    - $5$ is the spread of the *sum*, not of the average.
+    - **$0.005$** computes $\frac{0.5}{100}$, dividing by $n$ instead of $\sqrt{n}$—forgetting that summing $100$ independent flips first widened the spread by $\sqrt{100} = 10$.
+    - **$0.5$** is the standard deviation of a *single* flip, ignoring that averaging many independent draws cancels out randomness.
+    - **$5$** is the standard deviation of the *sum* (total number of heads), forgetting the final division by $100$ to turn the sum into an average.
 
-    **Where you'll meet it again:** a mini-batch gradient is an average over examples. Making the
-    batch 4 times bigger only halves its noise, since $\sqrt{4} = 2$.
-
-    > 🔙 **Refresher:** for independent variables, variances add; scaling by $a$ scales the
-    > standard deviation by $|a|$.
+    **Where you'll meet it again:** a mini-batch gradient during training is an average over $n$ examples. Because its noise shrinks like $\frac{1}{\sqrt{n}}$, making a batch $4$ times larger only halves the noise ($\sqrt{4} = 2$), and cutting noise by $10\times$ takes $100\times$ as many examples.

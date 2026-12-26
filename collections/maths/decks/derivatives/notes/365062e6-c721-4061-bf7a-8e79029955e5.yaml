@@ -13,26 +13,30 @@ content:
     - text: A single dot with no direction
       isCorrect: false
   explanation: |-
-    **In plain words:** smooth curves are "locally straight". Under a strong enough magnifier, the
-    bend disappears and you see a straight line. That line is the **tangent**, and its slope is the
-    **derivative** at that point.
+    **In plain words:** smooth curves are **locally straight**—zoom in far enough on any point and the bend fades away until the curve looks just like a straight line. That line is the **tangent**, and its slope is the **derivative** at that point.
 
-    **Say it:** $y = x^2$ is "y equals x squared". $|x|$ is "the absolute value of x".
+    **Why zooming in erases the bend:** look at $y = x^2$ near $x = 1$. Moving a small step $h$ to the right gives:\
+    $(1 + h)^2 = 1 + 2h + h^2$
 
-    **Step by step**, with $y = x^2$ at $x = 1$ (where the derivative is $2$): look at the slope
-    between $x = 1$ and a point a little to the right.
+    The change in height splits into two pieces: a straight-line part ($2h$, proportional to the step $h$) and a bending part ($h^2$). When $h$ gets tiny, $h^2$ shrinks *much* faster than $h$:
 
-    | Window width | Slope across the window |
-    | --- | --- |
-    | $1$ | $\frac{4 - 1}{1} = 3$ |
-    | $0.1$ | $\frac{1.21 - 1}{0.1} = 2.1$ |
-    | $0.01$ | $\frac{1.0201 - 1}{0.01} = 2.01$ |
+    - At $h = 0.1$, the straight part is $2(0.1) = 0.2$ while the bend is $0.1^2 = 0.01$ ($20$ times smaller).
+    - At $h = 0.01$, the straight part is $0.02$ while the bend is $0.0001$ ($200$ times smaller).
 
-    The narrower the window, the closer the slope gets to $2$: the curve straightens into a line of slope $2$.
+    Keep zooming in and the bend disappears relative to the straight part, leaving a line of slope $2$.
 
-    **Where you'll meet it again:** gradient descent trusts this straightness: for a small step, the
-    loss behaves like a straight line (or a flat plane), so the slope predicts what the step does.
+    **Putting it together** (slope of $y = x^2$ across shrinking windows starting at $x = 1$):
 
-    **Watch out:** "the same bend" does happen at a sharp corner, like $|x|$ at $0$, but a corner is
-    not smooth. "Horizontal" holds only at peaks and valleys. And a dot is what you see
-    *at* the point, but the curve around it still has a direction.
+    | Window width $h$ | Straight part $2h$ | Bend $h^2$ | Slope $\dfrac{(1+h)^2 - 1}{h} = 2 + h$ |
+    | --- | --- | --- | --- |
+    | $1$ | $2$ | $1$ | $3$ |
+    | $0.1$ | $0.2$ | $0.01$ | $2.1$ |
+    | $0.01$ | $0.02$ | $0.0001$ | $2.01$ |
+
+    **Why the others are tempting:**
+
+    - **The same bend as before, just bigger:** that happens at a sharp corner, like the V-shape of $\lvert x \rvert$ (absolute value of $x$) at $x = 0$, where no amount of zooming smooths out the kink. That is precisely why a sharp corner is *not* smooth and has no single derivative there.
+    - **Always a horizontal line:** the zoomed-in line is horizontal (slope $0$) only at peaks, valleys, or flat ledges—like $y = x^2$ at $x = 0$. At $x = 1$, the zoomed-in line tilts upward with slope $2$.
+    - **A single dot with no direction:** zooming in magnifies the curve *around* the point too, so it still runs through the view with a clear direction and slope.
+
+    **Where you'll meet it again:** gradient descent trusts this local straightness. For a small enough step, a curved loss surface behaves like a straight line (or a flat plane in higher dimensions), so the slope right where you stand accurately predicts what a small step will do.

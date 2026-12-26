@@ -4,26 +4,30 @@ content:
   front: 'A teacher gives the next token the probabilities $(0.7, 0.2, 0.1)$, a student $(0.5, 0.25, 0.25)$. Distillation trains on the cross-entropy against the teacher, $-\sum_i p_i \log q_i$. What is it?'
   back: 'About $0.90$ nats'
   explanation: |-
-    **In plain words:** ordinary training uses a one-hot target and only scores the probability of the token that came. Distillation uses the teacher's full distribution as the target, so every option counts, weighted by how much the teacher believes in it. Here $\log$ is the natural log.
+    **In plain words:** ordinary next-token training uses a one-hot target and scores only the single token that occurred. Distillation replaces that one-hot label with the teacher's full probability vector $p$, so the cross-entropy averages the student's surprise $-\log q_i$ across *every* vocabulary token, weighted by how probable the teacher thinks each token is. Here $\log$ is the natural logarithm (base $e$), so the result is in **nats**.
 
-    **Say it:** $-\sum_i p_i \log q_i$ is "minus the sum over i of p i times log q i".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Cross-entropy of $q$ under $p$:** $H(p, q) = -\sum_i p_i \log q_i$ ("minus the sum over $i$ of $p_i$ times $\log q_i$") is the average surprise when true outcomes follow $p$ (here the teacher's probabilities) while you predict with $q$ (here the student's probabilities). Because $0 < q_i \le 1$, each $\log q_i$ is negative and $-\log q_i \ge 0$ measures how surprised the student would be by token $i$.
 
-    - $p_i$: the teacher's probability for token $i$, the target.
-    - $q_i$: the student's probability for token $i$.
+    **Step by step** (rounding intermediates to three decimals so the sum stays accurate):
 
-    **Step by step** (rounded to three decimals):
+    1. **Compute the student's log-probabilities $\log q_i$.** Since $q = (0.5, 0.25, 0.25)$:\
+       $\log(0.5) \approx -0.693, \qquad \log(0.25) = \log(0.5^2) = 2 \log(0.5) \approx -1.386$
+    2. **Weight each surprise $-\log q_i$ by the teacher's probability $p_i$.** Tokens the teacher considers more likely carry more weight in the loss:\
+       Token 1: $-0.7 \cdot (-0.693) \approx 0.485$; Token 2: $-0.2 \cdot (-1.386) \approx 0.277$; Token 3: $-0.1 \cdot (-1.386) \approx 0.139$
+    3. **Sum all weighted terms to obtain the cross-entropy:**\
+       $H(p, q) \approx 0.485 + 0.277 + 0.139 = 0.901\text{ nats} \approx 0.90\text{ nats}$ (rounded to two decimals)
 
-    | Token | $p_i$ | $q_i$ | $\log q_i$ | $-p_i \log q_i$ |
+    **Putting it together** (rounded to three decimals):
+
+    | Token $i$ | Teacher $p_i$ | Student $q_i$ | $\log q_i$ | $-p_i \log q_i$ |
     | --- | --- | --- | --- | --- |
-    | 1 | $0.7$ | $0.5$ | $-0.693$ | $0.485$ |
-    | 2 | $0.2$ | $0.25$ | $-1.386$ | $0.277$ |
-    | 3 | $0.1$ | $0.25$ | $-1.386$ | $0.139$ |
-    | **sum** | | | | **$0.901$** |
+    | $1$ | $0.7$ | $0.5$ | $-0.693$ | $0.485$ |
+    | $2$ | $0.2$ | $0.25$ | $-1.386$ | $0.277$ |
+    | $3$ | $0.1$ | $0.25$ | $-1.386$ | $0.139$ |
+    | **Sum** | **$1.0$** | **$1.0$** | | **$0.901$** |
 
-    **Why it matters:** minimising this over the student equals minimising $D_{\mathrm{KL}}(p \,\|\, q)$, the KL divergence of the student's distribution from the teacher's, since the teacher's entropy is fixed. Here that entropy is about $0.80$, so the KL part is about $0.10$: what the student still has to learn.
+    **Why it matters:** cross-entropy splits cleanly into $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$, where $H(p) = -\sum_i p_i \log p_i$ is the teacher's fixed entropy and $D_{\mathrm{KL}}(p \,\|\, q) = \sum_i p_i \log(p_i / q_i)$ is **the KL divergence of the student's distribution $q$ from the teacher's distribution $p$** (with the teacher $p$ providing the weights). Because $H(p)$ does not depend on the student's weights, minimising cross-entropy against the teacher has the exact same gradient as minimising the KL divergence of $q$ from $p$. Here $H(p) \approx 0.802\text{ nats}$, so $D_{\mathrm{KL}}(p \,\|\, q) \approx 0.901 - 0.802 = 0.099\text{ nats}$ (about $0.10\text{ nats}$)—the exact gap remaining before the student matches the teacher.
 
-    **Watch out:** teachers are often softened with a temperature above 1 first, so the small probabilities of near-misses carry more signal.
-
-    > 🔙 **Refresher:** cross-entropy is the average surprise when the world follows $p$ but you predict with $q$.
+    **Watch out:** a confident teacher often puts nearly $100\%$ probability on its top token and near-zero on runners-up, hiding useful similarity information. Distillation therefore commonly softens both models' logits with a temperature $T > 1$ ($\mathrm{softmax}(\mathbf{z} / T)$) so near-miss probabilities become larger and provide stronger gradients (scaling the soft-target loss by $T^2$ when combined with a hard-label loss to keep gradient magnitudes balanced).

@@ -16,23 +16,19 @@ content:
     - text: '$0.45$'
       isCorrect: false
   explanation: |-
-    **In plain words:** the next word is one word. It cannot be *milk* and *sugar* at once, so the
-    two chances do not overlap and simply add up.
-
-    **Say it:** $P(\text{milk or sugar})$ is "the probability of milk or sugar".
+    **In plain words:** the model chooses a single next word, so it cannot output *milk* and *sugar* in the exact same slot. Because those two outcomes cannot overlap, their shares of probability simply add together.
 
     **Step by step:**
 
-    1. *Milk* and *sugar* are different outcomes of the same choice: they *exclude* each other.
-    2. For outcomes that exclude each other, "or" means add: $0.6 + 0.3 = 0.9$.
-    3. Check: everything else gets $0.1$, and $0.9 + 0.1 = 1$.
+    1. **Check whether the two outcomes can overlap.** In one next-word choice, picking *milk* rules out picking *sugar* (the two events are *mutually exclusive*, or *disjoint*). There is no overlap that could be double-counted.
+    2. **Add the probabilities for a disjoint "or."** When two events cannot happen at the same time, the probability of one *or* the other—written $P(\text{milk or sugar})$—is the sum of their individual probabilities:\
+       $P(\text{milk or sugar}) = P(\text{milk}) + P(\text{sugar}) = 0.6 + 0.3 = 0.9$
+    3. **Check against the remaining words.** Every other word combined holds $0.1$, and $0.9 + 0.1 = 1$, accounting for all $100\%$ of possibilities.
 
     **Why the others are tempting:**
 
-    - $0.18 = 0.6 \cdot 0.3$ multiplies. Multiplying belongs to "and" (two things both happening),
-      and here "milk and sugar" as one next word has probability 0.
-    - $0.6$ is just the more likely word.
-    - $0.45$ averages the two. Averaging has no place in "or".
+    - **$0.18$** ($0.6 \cdot 0.3$) multiplies the two probabilities. Multiplication belongs to "both happening" (for independent events), not "either one or the other"—and here *milk* and *sugar* in the same single-word slot can never both happen ($P(\text{milk and sugar}) = 0$).
+    - **$0.6$** keeps only the more likely word, throwing away the extra $0.3$ chance that *sugar* appears instead. Accepting either *milk* **or** *sugar* must be more likely than *milk* alone.
+    - **$0.45$** ($\frac{0.6 + 0.3}{2}$) averages the two probabilities. That lands *below* the chance of *milk* alone ($0.6$), which is impossible—allowing a second acceptable outcome can never make an event less likely.
 
-    **Where you'll meet it again:** the probability that the next token is *any* punctuation mark is
-    the sum over all punctuation tokens.
+    **Where you'll meet it again:** whenever you ask for the probability of a *category* of next tokens—such as *any* punctuation mark or *any* digit—you add up the probabilities of all individual tokens in that category.

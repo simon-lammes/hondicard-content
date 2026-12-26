@@ -5,23 +5,19 @@ content:
   front: When you take the *partial derivative* of a many-input function with respect to one input, what do you do with all the other inputs?
   back: 'Hold them fixed'
   explanation: |-
-    **In plain words:** turn one knob, leave every other knob where it is, and see how fast the
-    output moves. That rate is the partial derivative for that knob.
+    **In plain words:** to measure how sensitive a many-input function is to one input on its own, you freeze every other input as a constant number and take the ordinary derivative with respect to the one input you are moving.
 
-    **Say it:** $\frac{\partial f}{\partial x}$ is "the partial derivative of f with respect to x", or
-    "del f by del x".
+    **Why holding the others fixed works:**
 
-    **Step by step**, with the rectangle area $f(x, y) = x \cdot y$ at width $x = 2$, height $y = 5$:
+    - **A single-variable derivative needs one moving input.** Recall that an ordinary derivative measures how much the output moves per tiny nudge of its input. With multiple inputs—say $f(x, y)$—asking for "the slope" is ambiguous, because moving $x$, moving $y$, or moving both together changes $f$ differently.
+    - **Freezing the other inputs collapses the problem.** Turn one knob ($x$) while holding every other knob ($y$) completely still. With $y$ treated as a fixed number, $f(x, y)$ temporarily becomes a one-input function of $x$ alone, so every single-variable derivative rule applies directly.
+    - **The notation flags what is frozen.** This isolated slope is written $\frac{\partial f}{\partial x}$ ("the partial derivative of $f$ with respect to $x$", or "del $f$ by del $x$"). The curly $\partial$ reminds you that $f$ has other inputs that are being held fixed.
 
-    1. Hold $y = 5$ fixed. Then $f$ is just $5x$, a function of $x$ alone.
-    2. Its slope in $x$ is $5$: each extra unit of width adds a strip of area $5$.
-    3. So $\frac{\partial f}{\partial x} = 5$ here. Likewise, holding $x = 2$ fixed,
-       $\frac{\partial f}{\partial y} = 2$.
+    **Putting it together** (rectangle area $f(x, y) = x \cdot y$ at width $x = 2$, height $y = 5$):
 
-    **Why it exists:** with many inputs, "the slope" is ambiguous: it depends on which way you move.
-    Moving along one input at a time gives one clean, ordinary derivative per input.
+    1. **Hold $y = 5$ fixed to find $\dfrac{\partial f}{\partial x}$.** Substituting $y = 5$ leaves $f(x, 5) = 5x$, a line of slope $5$ (each extra unit of width adds a strip of area $5$):\
+       $\dfrac{\partial f}{\partial x} = 5$
+    2. **Hold $x = 2$ fixed to find $\dfrac{\partial f}{\partial y}$.** Substituting $x = 2$ leaves $f(2, y) = 2y$, a line of slope $2$:\
+       $\dfrac{\partial f}{\partial y} = 2$
 
-    **Where you'll meet it again:** for an LLM, $\frac{\partial L}{\partial w}$ says how the loss
-    reacts to one weight $w$ while all the other billions stay put.
-
-    > 🔙 **Refresher:** a derivative is how much the output moves per tiny nudge of the input.
+    **Where you'll meet it again:** in an LLM, $\frac{\partial L}{\partial w}$ tells you how fast the training loss $L$ reacts to nudging one single weight $w$ while all the other billions of weights stay put.

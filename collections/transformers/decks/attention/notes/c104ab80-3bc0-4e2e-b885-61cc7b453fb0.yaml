@@ -4,22 +4,26 @@ content:
   front: A transformer's input grows from 1,000 to 2,000 tokens. Roughly how does the work for the attention scores grow, and how does the work for the MLPs grow?
   back: 'Attention scores: about 4 times; MLPs: about 2 times'
   explanation: |-
-    **In plain words:** an MLP processes every token on its own, so twice the tokens means twice the work. The attention scores pair every token with every token, $n^2$ pairs, so twice the tokens means four times the work.
+    **In plain words:** an MLP applies the exact same layers independently to each of the $n$ tokens, so doubling $n$ doubles its work. Attention scores pair *every* token against *every* token ($n \times n = n^2$ pairs), so doubling $n$ quadruples its work.
 
-    **Say it:** $n^2$ is "n squared"; $n$ is the number of tokens.
+    **Step by step:**
 
-    **Step by step**, per head and layer:
+    1. **Scale the MLP work (linear in $n$).** An MLP multiplies each token's vector by fixed weight matrices without comparing positions to one another. Processing $n$ tokens takes $n$ identical passes, so doubling $n$ to $2n$ scales the work by:\
+       $\dfrac{2n}{n} = 2$
+    2. **Scale the attention-score work (quadratic in $n$).** Forming $QK^\top$ computes a dot product for every (query, key) pair—$n^2$ scores per head per layer. Doubling $n$ to $2n$ produces $(2n)^2 = 4n^2$ pairs, scaling the work by:\
+       $\dfrac{4n^2}{n^2} = 4$
+    3. **Separate the per-token vs pairwise parts inside attention.** Projecting into $Q = XW_Q$, $K = XW_K$, $V = XW_V$ and multiplying by $W_O$ run per token and therefore scale linearly ($2\times$), just like the MLPs. Only the pairwise steps—computing $QK^\top$, running softmax over the $n \times n$ matrix, and multiplying those $n \times n$ weights by $V$—scale quadratically ($4\times$).
 
-    | Tokens $n$ | Score pairs $n^2$ | MLP passes $n$ |
+    **Putting it together** (per head and layer as context length $n$ grows):
+
+    | Tokens $n$ | Attention score pairs $n^2$ | MLP token passes $n$ |
     | --- | --- | --- |
     | $1{,}000$ | $1{,}000{,}000$ | $1{,}000$ |
     | $2{,}000$ | $4{,}000{,}000$ | $2{,}000$ |
     | $8{,}192$ | $67{,}108{,}864$ | $8{,}192$ |
 
-    Stored as 4-byte numbers, one $8{,}192 \times 8{,}192$ score matrix would take about 268 MB, for a single head in a single layer.
+    Memory scales the same way: stored in $4$-byte floats, a single $8{,}192 \times 8{,}192$ score matrix takes $67{,}108{,}864 \times 4 = 268{,}435{,}456\text{ bytes}$—$256\text{ MiB}$ (about $268\text{ MB}$) for just *one* head in *one* layer.
 
-    The projections to $Q$, $K$, $V$ and the output matrix $W_O$ are also per token, so they grow like the MLPs.
+    **Why it matters:** for short texts, the large per-token MLP and projection matrices dominate total compute; as context length grows into thousands of tokens, the quadratic $n^2$ term takes over—making long contexts expensive and motivating specialised attention optimisations.
 
-    **Why it matters:** for short texts the per-token parts dominate the cost; as the context grows, the quadratic part takes over. That is why long context windows are expensive, and why so many efficiency tricks target attention.
-
-    **Where you'll meet it again:** FlashAttention, in *Making LLMs efficient*, computes exactly the same result without ever storing the full score matrix.
+    **Where you'll meet it again:** *Making LLMs efficient* introduces FlashAttention, which computes the exact same mathematical output in tiles without ever storing the full $n \times n$ score matrix in GPU memory.

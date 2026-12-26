@@ -5,21 +5,27 @@ content:
     Made-up embeddings: ` cat` $= (0.9, 0.2)$, ` dog` $= (0.8, 0.3)$, ` tea` $= (0.1, 0.9)$. Which token is most similar to ` cat` by cosine similarity, and how similar?
   back: '` dog`, about $0.99$'
   explanation: |-
-    **In plain words:** cosine similarity compares directions only: 1 means the same direction, 0 a right angle. In a trained table, tokens that are used alike tend to point alike, so a high value hints at related meaning.
+    **In plain words:** cosine similarity compares directions only—$1$ means the exact same direction, $0$ means a right angle ($90°$), and $-1$ means opposite directions. Computing it for both pairs shows that ` cat` and ` dog` point almost the exact same way ($\approx 0.99$), while ` cat` and ` tea` point in very different directions ($\approx 0.32$).
 
-    **Say it:** $\cos(\mathbf{a}, \mathbf{b}) = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$ is "the cosine similarity of a and b is a dot b over the length of a times the length of b".
+    **Starting point:**
 
-    **Step by step**, rounded:
+    - **Cosine similarity:** $\cos(\mathbf{a}, \mathbf{b}) = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$, where $\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i$ is the dot product and dividing by both vector lengths removes scale so only the angle between them remains.
+    - **Vector length (norm):** $\lVert \mathbf{v} \rVert = \sqrt{v_1^2 + v_2^2 + \dots}$ ("the norm of $\mathbf{v}$"), from Pythagoras's theorem.
 
-    | Pair | Dot product | Lengths | Cosine similarity |
-    | --- | --- | --- | --- |
-    | cat, dog | $0.9 \cdot 0.8 + 0.2 \cdot 0.3 = 0.78$ | $0.922$, $0.854$ | $\frac{0.78}{0.922 \cdot 0.854} \approx 0.99$ |
-    | cat, tea | $0.9 \cdot 0.1 + 0.2 \cdot 0.9 = 0.27$ | $0.922$, $0.906$ | $\frac{0.27}{0.922 \cdot 0.906} \approx 0.32$ |
+    **Step by step** (keeping three decimals on intermediate lengths before rounding the final scores to two decimals):
 
-    The length of ` cat` is $\sqrt{0.9^2 + 0.2^2} = \sqrt{0.85} \approx 0.922$.
+    1. **Compute each vector's length.** Square each entry, add them, and take the square root:\
+       $\lVert \mathbf{v}_{\text{cat}} \rVert = \sqrt{0.9^2 + 0.2^2} = \sqrt{0.81 + 0.04} = \sqrt{0.85} \approx 0.922$\
+       $\lVert \mathbf{v}_{\text{dog}} \rVert = \sqrt{0.8^2 + 0.3^2} = \sqrt{0.64 + 0.09} = \sqrt{0.73} \approx 0.854$\
+       $\lVert \mathbf{v}_{\text{tea}} \rVert = \sqrt{0.1^2 + 0.9^2} = \sqrt{0.01 + 0.81} = \sqrt{0.82} \approx 0.906$
+    2. **Compute the dot product of each pair.** Multiply matching entries and sum them:\
+       $\mathbf{v}_{\text{cat}} \cdot \mathbf{v}_{\text{dog}} = 0.9 \cdot 0.8 + 0.2 \cdot 0.3 = 0.72 + 0.06 = 0.78$\
+       $\mathbf{v}_{\text{cat}} \cdot \mathbf{v}_{\text{tea}} = 0.9 \cdot 0.1 + 0.2 \cdot 0.9 = 0.09 + 0.18 = 0.27$
+    3. **Divide each dot product by the product of its two lengths.** This isolates the cosine of the angle between the arrows:\
+       $\cos(\mathbf{v}_{\text{cat}}, \mathbf{v}_{\text{dog}}) \approx \dfrac{0.78}{0.922 \cdot 0.854} \approx 0.99$ (rounded)\
+       $\cos(\mathbf{v}_{\text{cat}}, \mathbf{v}_{\text{tea}}) \approx \dfrac{0.27}{0.922 \cdot 0.906} \approx 0.32$ (rounded)
+    4. **Compare the two similarities.** Because $0.99$ is far closer to $1$ than $0.32$ is, ` dog` is much more similar to ` cat` than ` tea` is.
 
-    **Why it matters:** this turns "similar meanings, nearby vectors" into a number. Search systems built on embeddings rank documents in exactly this way.
+    **Why it matters:** cosine similarity turns "similar meanings, nearby directions" into a single score. Embedding-based search systems rank documents against a query in exactly this way.
 
-    **Watch out:** how neatly an LLM's own input table sorts tokens by meaning varies. Search systems usually take their vectors from models trained specially for that, which the deck *Retrieval, tools and agents* covers.
-
-    > 🔙 **Refresher:** the length of a vector is $\lVert \mathbf{v} \rVert = \sqrt{v_1^2 + v_2^2 + \dots}$, "the length of v is the square root of the sum of its squared entries".
+    **Watch out:** how neatly an LLM's own input embedding table sorts tokens by meaning varies, because those vectors are optimised for next-token prediction rather than retrieval. Search systems usually rely on models trained specifically to produce searchable embeddings (covered in *Retrieval, tools and agents*).

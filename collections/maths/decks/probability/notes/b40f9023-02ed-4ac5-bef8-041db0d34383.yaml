@@ -15,27 +15,37 @@ content:
     - text: About 1 %
       isCorrect: false
   explanation: |-
-    **In plain words:** the disease is rare, so even a small false-alarm rate among the many healthy
-    people produces far more positive tests than the few sick people do.
+    **In plain words:** even though the test sounds accurate ($90\%$ detection, only $10\%$ false alarms), the disease is rare ($1\%$). Because healthy people outnumber sick people $99$ to $1$, a $10\%$ false-alarm rate across that huge healthy group produces *eleven times* as many false positives as true positives—leaving most positive tests healthy.
 
-    **Step by step**, imagine 1,000 people:
+    **Starting point:**
 
-    | | People | Test positive |
+    - **Bayes' rule:** $P(\text{sick} \mid \text{pos}) = \dfrac{P(\text{pos} \mid \text{sick})\,P(\text{sick})}{P(\text{pos})}$ reverses the test's known detection rate $P(\text{pos} \mid \text{sick})$ into the probability we want.
+    - **Law of total probability:** a positive test comes from either a sick person or a healthy person, so $P(\text{pos}) = P(\text{pos} \mid \text{sick})\,P(\text{sick}) + P(\text{pos} \mid \text{healthy})\,P(\text{healthy})$.
+
+    **Step by step:**
+
+    1. **List the given probabilities.** $P(\text{sick}) = 0.01$, so by the complement rule $P(\text{healthy}) = 1 - 0.01 = 0.99$. For the test, $P(\text{pos} \mid \text{sick}) = 0.90$ and $P(\text{pos} \mid \text{healthy}) = 0.10$.
+    2. **Find the joint share of true positives (sick *and* positive).** By the product rule:\
+       $P(\text{sick}, \text{pos}) = P(\text{pos} \mid \text{sick})\,P(\text{sick}) = 0.90 \cdot 0.01 = 0.009$
+    3. **Find the total probability of testing positive $P(\text{pos})$.** Add the true-positive share ($0.009$) and the false-positive share ($0.10 \cdot 0.99 = 0.099$):\
+       $P(\text{pos}) = 0.009 + 0.099 = 0.108$
+    4. **Apply Bayes' rule.** Divide the true-positive share by all positive tests:\
+       $P(\text{sick} \mid \text{pos}) = \dfrac{0.009}{0.108} = \dfrac{9}{108} = \dfrac{1}{12} \approx 0.083\text{ (about } 8\%\text{)}$
+
+    **Check with counts** (imagine $1{,}000$ people):
+
+    | Group | People | Test positive |
     | --- | --- | --- |
-    | sick | $10$ | $90\,\%$ of 10 $= 9$ |
-    | healthy | $990$ | $10\,\%$ of 990 $= 99$ |
-    | **total** | $1000$ | $108$ |
+    | sick | $10$ | $90\%$ of $10 = 9$ |
+    | healthy | $990$ | $10\%$ of $990 = 99$ |
+    | **total** | $1{,}000$ | $108$ |
 
-    1. $108$ people test positive, and only $9$ of them are sick.
-    2. $P(\text{sick} \mid \text{positive}) = \dfrac{9}{108} = \dfrac{1}{12} \approx 8\,\%$.
+    Only $9$ of the $108$ positive results come from sick people: $\dfrac{9}{108} = \dfrac{1}{12} \approx 8.3\%$.
 
     **Why the others are tempting:**
 
-    - 90 % is $P(\text{positive} \mid \text{sick})$, the conditional the wrong way round. Ignoring how
-      rare the disease is, the *base rate*, is called *base-rate neglect*.
-    - 50 % feels right for "either sick or not", but the two cases are far from equally likely.
-    - 1 % is the prior. A positive test *is* evidence: it raised the chance about eightfold.
+    - **"About 90 %"** is $P(\text{pos} \mid \text{sick})$—the conditional the wrong way round. Focusing on the test's accuracy while ignoring how rare the disease is ($1\%$) is called *base-rate neglect*.
+    - **"About 50 %"** treats "sick or healthy" as equally likely, ignoring that healthy false positives ($99$) vastly outnumber sick true positives ($9$).
+    - **"About 1 %"** is the *prior* $P(\text{sick})$ before taking the test. A positive test *is* meaningful evidence—it raised the probability more than eightfold (from $1\%$ to about $8.3\%$), even though the posterior stays well below $50\%$.
 
-    **Where you'll meet it again:** this is Bayes' rule,
-    $\dfrac{P(\text{pos} \mid \text{sick})\,P(\text{sick})}{P(\text{pos})} = \dfrac{0.9 \cdot 0.01}{0.108}$.
-    The same trap waits whenever a detector, such as a classifier, hunts for something rare.
+    **Where you'll meet it again:** the same base-rate trap hits every machine-learning classifier hunting for something rare—fraud detection, toxic-content filters, or rare-bug alarms. Even a seemingly accurate detector can flood you with false alarms unless you account for the base rate and track *precision*, which is literally $P(\text{true} \mid \text{flagged})$.

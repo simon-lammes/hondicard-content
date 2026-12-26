@@ -6,17 +6,21 @@ content:
     A language model has a *perplexity* of 4 on some text. What does that mean in plain words?
   back: 'On average it was as unsure as if choosing evenly among 4 tokens'
   explanation: |-
-    **In plain words:** perplexity turns a model's average surprise into a number of options. A perplexity of 4 means that, per token, the model was as uncertain as someone picking at random among 4 equally likely tokens. Lower is better; 1 would mean always certain and always right.
+    **In plain words:** perplexity turns a model's abstract log-scale loss back into a concrete count of options. A perplexity of $4$ means that, on average across the text, the model was as unsure about each next token as someone picking uniformly at random among $4$ equally likely tokens.
 
-    **Say it:** $-\log \frac{1}{4}$ is "minus log of a quarter". $e^{\log 4}$ is "e to the log of four".
+    **Starting point:**
 
-    **Step by step**, a model that gives the right token probability $\frac{1}{4}$ every time, with $\log$ the natural log:
+    - For a true next token given probability $p$, the cross-entropy loss (surprise) is $-\log p$ nats, where $\log$ is the natural logarithm (base $e$). Raising $e$ to a natural log undoes it: $e^{\log x} = x$.
+    - Choosing uniformly among $k$ equally likely tokens assigns each option probability $p = \frac{1}{k}$.
 
-    1. Its loss per token is $-\log \frac{1}{4} = \log 4 \approx 1.39$.
-    2. Its perplexity is $e^{\log 4} = 4$: back to the number of equally likely choices.
+    **Step by step** (why perplexity equals the effective number of choices $k$):
 
-    **Why it exists:** a loss of 1.39 is hard to picture; "like choosing among 4" is not.
+    1. **Find the loss of a uniform $k$-way guess.** Assigning $p = \frac{1}{k}$ to the true token every time gives a constant loss per token (using $-\log \frac{1}{k} = -\log(k^{-1}) = \log k$):\
+       $L = -\log \dfrac{1}{k} = \log k$
+    2. **Undo the logarithm with $e^L$.** Perplexity is defined as $\mathrm{PPL} = e^L$. Because $e^{\log k} = k$, exponentiating the loss converts $\log k$ straight back into the count of equally likely choices:\
+       $\mathrm{PPL} = e^{\log k} = k$
+    3. **Read the scale.** Lower is better: a model that is always certain and right ($p = 1$) has loss $-\log 1 = 0$ and perplexity $e^0 = 1$ (choosing among $1$ option—no uncertainty left).
 
-    **Where you'll meet it again:** language-model papers often report perplexity rather than loss. The core of this deck shows how to compute it from any text.
+    **Putting it together** ($k = 4$): giving the true token probability $\frac{1}{4}$ at every step yields loss $L = -\log \frac{1}{4} = \log 4 \approx 1.39$ nats (rounded), and $\mathrm{PPL} = e^{\log 4} = 4$. A loss of $1.39$ nats is hard to picture; "as unsure as choosing among $4$ equally likely tokens" is immediate.
 
-    **Watch out:** it is an average. The model may be nearly certain of some tokens and lost on others; a perplexity of 4 does not mean exactly 4 candidates every time.
+    **Watch out:** perplexity is an *average* over the text, not a fixed menu size at every token. A model with perplexity $4$ may be almost certain ($p \approx 0.99$) on easy function words and spread across dozens of candidates on an unexpected noun.

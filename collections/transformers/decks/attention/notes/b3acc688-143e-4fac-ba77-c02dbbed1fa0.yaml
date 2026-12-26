@@ -5,22 +5,19 @@ content:
     With a causal mask, the attention weights of *the*, *cat*, *sat* are the rows $(1, 0, 0)$, $(0.20, 0.80, 0)$ and $(0.07, 0.62, 0.31)$ (rounded). The values are $(1, 0)$, $(0, 1)$ and $(1, 1)$. What is the output matrix?
   back: '$\begin{pmatrix} 1 & 0 \\ 0.20 & 0.80 \\ 0.38 & 0.93 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** same last step as before: each token's output is its weighted average of the values. The mask only changed the weights.
+    **In plain words:** once the causal mask has produced the weight matrix $A$ (with $0$s above the diagonal), the output is still the matrix product $AV$: each token's output row is the weighted average of the value rows, automatically restricted to itself and earlier tokens because future weights are $0$.
 
-    **Say it:** $AV$ is "A V", the weights times the values.
+    **Step by step** (multiplying the $3 \times 3$ weight matrix $A$ by the $3 \times 2$ value matrix $V$, giving a $3 \times 2$ output):
 
-    **Step by step**, one row per token:
+    1. **Compute row $1$ (*the*, weights $(1, 0, 0)$).** Only *the* has non-zero weight, so *the* outputs its own value untouched:\
+       $1 \cdot (1, 0) + 0 \cdot (0, 1) + 0 \cdot (1, 1) = (1,\; 0)$
+    2. **Compute row $2$ (*cat*, weights $(0.20, 0.80, 0)$).** *cat* blends *the* and itself while ignoring *sat*:\
+       $0.20 \cdot (1, 0) + 0.80 \cdot (0, 1) + 0 \cdot (1, 1) = (0.20,\; 0.80)$
+    3. **Compute row $3$ (*sat*, weights $(0.07, 0.62, 0.31)$).** As the final token, *sat* blends all three values coordinate by coordinate:\
+       $0.07 \cdot (1, 0) + 0.62 \cdot (0, 1) + 0.31 \cdot (1, 1) = (0.07 + 0.31,\; 0.62 + 0.31) = (0.38,\; 0.93)$
+    4. **Stack the three rows into the $3 \times 2$ output matrix.**\
+       $AV = \begin{pmatrix} 1 & 0 \\ 0.20 & 0.80 \\ 0.38 & 0.93 \end{pmatrix}$
 
-    | Token | Weights times values | Output |
-    | --- | --- | --- |
-    | *the* | $1 \cdot (1, 0)$ | $(1, 0)$ |
-    | *cat* | $0.20 \cdot (1, 0) + 0.80 \cdot (0, 1)$ | $(0.20, 0.80)$ |
-    | *sat* | $0.07 \cdot (1, 0) + 0.62 \cdot (0, 1) + 0.31 \cdot (1, 1)$ | $(0.38, 0.93)$ |
+    **Why it matters:** notice how every row uses only itself and earlier values: row $1$ depends only on $\mathbf{v}_1$, row $2$ only on $\mathbf{v}_1$ and $\mathbf{v}_2$, and row $3$ only on $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$. If a fourth token is appended to the text, none of these three outputs can change by even a single bit.
 
-    The shapes: $(3 \times 3)(3 \times 2) = 3 \times 2$, as without the mask.
-
-    Compared with no mask, *the* changed from $(0.80, 0.60)$ to exactly its own value, and *cat* from $(0.42, 0.86)$ to $(0.20, 0.80)$. *sat* stayed $(0.38, 0.93)$.
-
-    **Why it matters:** with the mask, no output depends on any later token. Add a fourth token, and the outputs of these three stay exactly as they are. That is what lets a model generating text keep and reuse its work on earlier tokens.
-
-    **Where you'll meet it again:** that reuse is the *KV cache*, in the deck *Inference and sampling*.
+    **Where you'll meet it again:** that invariance is what makes the **KV cache** possible during text generation (introduced in another note of this deck and examined in *Inference and sampling*).

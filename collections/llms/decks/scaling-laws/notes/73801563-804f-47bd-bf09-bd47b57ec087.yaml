@@ -5,15 +5,15 @@ content:
   front: Many labs train small models on far more tokens than the compute-optimal amount. Why spend training compute on a model that is not "optimal"?
   back: 'A smaller model is cheaper to run for every token it will ever generate'
   explanation: |-
-    **In plain words:** "compute-optimal" only counts the cost of training. But a popular model then answers questions for millions of people, and every generated token costs compute in proportion to the model's size. Training a smaller model for longer buys a similar quality at a fraction of the running cost.
+    **In plain words:** "compute-optimal" only minimises the one-time bill for *training*, ignoring what it costs to run the model afterward. Every token a deployed model generates costs compute (and memory bandwidth) in proportion to its parameter count $N$, so spending extra training compute to make a *smaller* model strong can save far more compute over its lifetime.
 
-    **Step by step**, made-up but typical choices:
+    **Step by step:**
 
-    1. Option A: the compute-optimal model for the training budget, large, cheapest to train for its quality.
-    2. Option B: a model a few times smaller, trained on many more tokens to reach about the same quality. Training costs more.
-    3. Each generated token costs in proportion to the parameters, so B is several times cheaper to run.
-    4. Over billions of answers, B's savings dwarf its extra training cost.
+    1. **Compare training cost with serving cost.** Training a model of $N$ parameters on $D$ tokens costs roughly $6ND$ FLOP once (about $2$ forward and $4$ backward operations per weight per token). Serving that model later runs only a forward pass per generated token, costing roughly $2N$ FLOP per token—paid over and over for every response it produces.
+    2. **See what compute-optimal training optimises.** A compute-optimal model (following the Chinchilla rule of thumb of about $20$ tokens per parameter) reaches a target loss with the smallest *training* budget $6ND$, using a relatively large $N$.
+    3. **Trade extra training compute for a smaller $N$.** Because loss continues to fall—slowly—as you feed a fixed small model more tokens, you can reach roughly the same quality with a model several times smaller by training it on far more tokens. That raises the one-time training bill.
+    4. **Add up the lifetime bill.** Because the smaller model has a fraction of the parameters $N$, every token it ever generates is several times cheaper (and faster, and fits on smaller hardware). Once the model serves billions or trillions of tokens to users, those ongoing serving savings dwarf the extra training cost.
 
-    **Why it matters:** it explains why many widely used open models are small for their quality and were trained on far more than 20 tokens per parameter. Training such a model beyond the compute-optimal point is often called *overtraining*.
+    **Why it matters:** this trade-off explains why many widely used open-weight models are intentionally small for their capability level and trained on far more than $20$ tokens per parameter—a practice called **overtraining** (training beyond the compute-optimal point).
 
-    **Watch out:** "overtrained" here is not the overfitting of earlier decks. The model still sees mostly new text; it simply trains past the compute-optimal point.
+    **Watch out:** "overtraining" here is **not** the *overfitting* of earlier decks (memorising a small dataset so validation loss gets worse). Overtrained LLMs still see vast amounts of mostly fresh text and keep lowering their held-out loss; they simply go past the training-only optimum to buy a smaller model at serving time.

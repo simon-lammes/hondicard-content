@@ -14,25 +14,30 @@ content:
     - text: 'RNN: 99 steps; attention: $100 \times 100$ steps'
       isCorrect: false
   explanation: |-
-    **In plain words:** an RNN passes information along a chain, one hidden state to the next. Attention connects position 100 to position 1 directly: the weight $a_{100,1}$ multiplies $\mathbf{v}_1$ once.
+    **In plain words:** an RNN has no shortcut across time—information from token $1$ must pass through $99$ sequential hidden-state rewrites to reach token $100$, and the gradient must multiply back through those same $99$ steps. One attention layer connects position $100$ directly to position $1$ in a single hop through the weight $a_{100,1}$.
 
-    **Say it:** $a_{100,1}$ is "a one hundred, one", the weight token 100 gives token 1.
+    **Starting point:**
 
-    **Step by step**, if each RNN step scaled the gradient by $0.9$ (rounded):
+    - By the **chain rule**, when an influence passes through $k$ sequential steps, the gradient flowing backward is the *product* of the $k$ local derivatives along that path. When those factors sit below $1$, their product shrinks exponentially toward $0$ (*vanishing gradients*).
 
-    | | Steps | Gradient factor |
+    **Step by step:**
+
+    1. **Count the path length in an RNN.** Hidden state $\mathbf{h}_1$ feeds $\mathbf{h}_2$, which feeds $\mathbf{h}_3$, all the way to $\mathbf{h}_{100}$. Moving from position $1$ to position $100$ requires $100 - 1 = 99$ sequential updates forward—and multiplying $99$ local derivative factors backward.
+    2. **Count the path length in one attention layer.** Token $100$'s output is the direct weighted sum $\mathbf{o}_{100} = \sum_{j=1}^{100} a_{100,j}\,\mathbf{v}_j$. Token $1$'s value $\mathbf{v}_1$ enters $\mathbf{o}_{100}$ directly via the single scalar weight $a_{100,1}$ ("$a$ one hundred, one")—a path of length $1$ forward and $1$ step backward, regardless of how many tokens sit in between.
+
+    **Putting it together** (illustrating gradient decay if each RNN update scales the gradient by $0.9$; rounded):
+
+    | Architecture | Path length | Gradient factor from token $100$ to token $1$ |
     | --- | --- | --- |
-    | RNN | 99 | $0.9^{99} \approx 0.00003$ |
-    | one attention layer | 1 | $a_{100,1}$, set by learned scores |
-
-    **Why it matters:** short paths make long-range patterns learnable. This, together with processing all positions at once, is a main reason attention replaced recurrence.
-
-    **Watch out:** a short path is an opportunity, not a guarantee. Whether token 100 really looks at token 1 depends on what the scores learn.
+    | RNN | $99$ sequential steps | $0.9^{99} \approx 0.000030$ ($3.0 \times 10^{-5}$) |
+    | One attention layer | $1$ direct step | $a_{100,1}$, set by learned scores |
 
     **Why the others are tempting:**
 
-    - "Both 99": the position numbers suggest a distance, but attention has no chain to walk.
-    - The reversed option swaps the two designs.
-    - $100 \times 100$ counts all the scores of the layer, not the path between two tokens.
+    - **Both: 99 steps:** the gap between position indices $1$ and $100$ feels like a distance of $99$, but attention has no sequential chain to traverse—every pair of tokens is $1$ direct hop apart.
+    - **RNN: 1 step; attention: 99 steps:** reverses the two designs—recurrence passes information sequentially step by step, whereas attention connects positions directly.
+    - **RNN: 99 steps; attention: $100 \times 100$ steps:** confuses the *total number of pairwise scores* computed across the whole layer ($100 \times 100 = 10{,}000$) with the *path length* between two specific tokens, which is still just $1$ direct lookup.
 
-    > 🔙 **Refresher:** an RNN's gradient back through $k$ steps is a product of $k$ local factors, and it vanishes when they are below 1.
+    **Why it matters:** constant $1$-step paths between any two positions make long-range dependencies far easier to learn—and, alongside parallel processing of all positions at once, are a primary reason attention replaced recurrence.
+
+    **Watch out:** a $1$-step path creates the *opportunity* for long-range flow, not a guarantee—token $100$ actually uses token $1$ only if the learned queries and keys give $a_{100,1}$ meaningful weight.

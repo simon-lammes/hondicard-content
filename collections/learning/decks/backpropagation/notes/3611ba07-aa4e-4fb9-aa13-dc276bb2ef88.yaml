@@ -27,22 +27,25 @@ content:
     - text: '`None None None`'
       isCorrect: false
   explanation: |-
-    **In plain words:** this is the deck's tiny network in PyTorch. The forward lines build the computation graph; `loss.backward()` runs exactly the backward table you can do by hand and stores each $\frac{\partial L}{\partial \theta}$ in `.grad`.
+    **In plain words:** the code builds a one-hidden-layer computation graph in PyTorch, evaluates `loss` in the forward pass, and calls `loss.backward()` to store each tracked parameter's partial derivative $\frac{\partial L}{\partial \theta}$ ("del $L$ by del $\theta$") in its `.grad` attribute. Because `loss.backward()` only computes gradients—never updating the weights—printing `.grad` returns the raw negative slopes.
 
-    **Say it:** `w1.grad` is "w one dot grad". $\frac{\partial L}{\partial \theta}$ is "del L by del theta", for any parameter $\theta$.
+    **Step by step** (tracing the forward and backward passes):
 
-    **Step by step:**
+    1. **Run the forward pass and cache intermediates.** Plugging $x = 2$, $y = 2$, $w_1 = 0.5$, $b_1 = -0.5$, and $w_2 = 2$ into `h = torch.relu(w1 * x + b1)` and `loss = (w2 * h - y) ** 2` produces:\
+       $z = 0.5 \cdot 2 + (-0.5) = 0.5, \quad h = \mathrm{ReLU}(0.5) = 0.5, \quad \hat{y} = 2 \cdot 0.5 = 1, \quad L = (1 - 2)^2 = 1$
+    2. **Differentiate the squared-error loss.** By the power rule on $L = (\hat{y} - y)^2$ at $\hat{y} = 1, y = 2$, the starting upstream gradient is:\
+       $\dfrac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = 2(1 - 2) = -2$
+    3. **Backprop through the multiply node $\hat{y} = w_2 h$.** Each input's local derivative is the *other* input ($\frac{\partial \hat{y}}{\partial w_2} = h = 0.5$ and $\frac{\partial \hat{y}}{\partial h} = w_2 = 2$), giving `w2.grad` and the upstream gradient reaching $h$:\
+       $\dfrac{\partial L}{\partial w_2} = (-2) \cdot 0.5 = -1 \quad \text{and} \quad \dfrac{\partial L}{\partial h} = (-2) \cdot 2 = -4$
+    4. **Pass through `torch.relu`.** Because $z = 0.5 > 0$, ReLU's local slope is $1$, so the gradient passes through unchanged:\
+       $\dfrac{\partial L}{\partial z} = (-4) \cdot 1 = -4$
+    5. **Backprop through $z = w_1 x + b_1$ to get `w1.grad` and `b1.grad`.** The multiply node scales by $x = 2$, while the add node copies the upstream gradient unchanged to $b_1$:\
+       $\dfrac{\partial L}{\partial w_1} = (-4) \cdot 2 = -8 \quad \text{and} \quad \dfrac{\partial L}{\partial b_1} = (-4) \cdot 1 = -4$
 
-    1. Forward: $z = 0.5 \cdot 2 - 0.5 = 0.5$, $h = 0.5$, $\hat{y} = 1$, $L = (1 - 2)^2 = 1$.
-    2. $\frac{\partial L}{\partial \hat{y}} = 2(1 - 2) = -2$.
-    3. $\frac{\partial L}{\partial w_2} = -2 \cdot h = -1$; $\frac{\partial L}{\partial h} = -2 \cdot w_2 = -4$.
-    4. ReLU is on ($z > 0$): $\frac{\partial L}{\partial z} = -4$.
-    5. $\frac{\partial L}{\partial w_1} = -4 \cdot x = -8$; $\frac{\partial L}{\partial b_1} = -4$.
-
-    `x` and `y` were created without `requires_grad`, so PyTorch computes nothing for them: `x.grad` stays `None`.
+    Printing `w1.grad, b1.grad, w2.grad` in that order outputs `tensor(-8.) tensor(-4.) tensor(-1.)`. Meanwhile `x` and `y` do not set `requires_grad=True`, so PyTorch computes no gradients for them and `x.grad` remains `None`.
 
     **Why the others are tempting:**
 
-    - The positive numbers are the step *direction*, minus the gradient. `.grad` stores the gradient itself; the optimiser subtracts it.
-    - $0.58$, $-0.46$, $2.01$ are the weights after a gradient descent step with learning rate $0.01$. `backward()` takes no step.
-    - `None` is what `.grad` holds *before* any backward pass, or for tensors without `requires_grad=True`.
+    - **`tensor(8.) tensor(4.) tensor(1.)`:** flips the sign to the *descent direction* $-\nabla L$. Raising any of these parameters lowers the loss, so their derivatives are negative; `.grad` stores the gradient itself, and the optimiser is what subtracts it.
+    - **`tensor(0.5800) tensor(-0.4600) tensor(2.0100)`:** these are the updated *weights* after a gradient descent step with learning rate $\eta = 0.01$ (for instance, $0.5 - 0.01(-8) = 0.58$). Calling `loss.backward()` takes no optimisation step, and the code prints `.grad`, not `w1, b1, w2`.
+    - **`None None None`:** that is what `.grad` holds *before* any `backward()` call, or for tensors without `requires_grad=True`. Here all three parameters set `requires_grad=True` and `loss.backward()` has just run.

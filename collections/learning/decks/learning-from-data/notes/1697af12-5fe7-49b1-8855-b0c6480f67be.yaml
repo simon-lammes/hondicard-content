@@ -8,23 +8,24 @@ content:
 
     Data used once, at the very end, to estimate how the model does on new data is the {{c3::test}} set.
   explanation: |-
-    **In plain words:** every decision made by looking at some data quietly fits the model to that
-    data. So each kind of decision needs fresh data: one pile for the parameters, one for your own
-    choices, and one that nobody touches until the end.
+    **In plain words:** every decision made by looking at a dataset's score quietly fits the model to that data, quirks included. Because building a model involves two kinds of decisions (fitting parameters and picking settings) plus one honest final evaluation, you need three separate piles of data.
 
-    **Step by step**, 10,000 labelled emails, split at random:
+    **What each split does (and why none can do another's job):**
+
+    - **Training set (`training`):** the data gradient descent learns from. Because the parameters are repeatedly adjusted to push loss down on these examples, training performance measures fit—not how well the model generalises.
+    - **Validation set (`validation`):** fresh data held out from gradient descent and used to compare *your* choices—model size, learning rate, when to stop training—and select the best setup. Because you choose the winner by its validation score, repeated tuning also fits (and mildly flatters) the score on this pile.
+    - **Test set (`test`):** data locked away until every parameter and setting is final, then evaluated **once** to give an unbiased estimate of how the finished model will perform on truly unseen inputs.
+
+    **Putting it together** (10,000 labelled emails, shuffled and split at random):
 
     | Pile | Emails | Used for |
     | --- | --- | --- |
     | training | 8,000 | gradient descent adjusts the parameters on these |
-    | validation | 1,000 | compare learning rates and model sizes, pick the best |
+    | validation | 1,000 | compare learning rates, model sizes, and stopping points; pick the best |
     | test | 1,000 | report the final score, once |
 
-    80/10/10 is a common split, not a rule.
+    An 80/10/10 split is a common default for moderate datasets, not a rigid rule (with millions of examples, even 1 % can give plenty of validation and test data).
 
-    **Why it exists:** picking the best of 50 settings by their *test* score would also pick the one
-    that got luckiest on those 1,000 emails, and its test score would flatter it. Tuning on a
-    separate validation set keeps the test set an honest judge.
+    **Why three splits instead of two:** picking the winner out of 50 settings by their *test* score would also reward whichever setting got luckiest on those 1,000 emails, inflating the reported score. Keeping all tuning on the validation set preserves the test set as an honest final judge.
 
-    **Watch out:** the validation set is also called the *development* or *dev* set, and some
-    people say "test" loosely for any held-out data.
+    **Watch out:** the validation set is also called the *development* (*dev*) set, and in casual speech people sometimes say "test" loosely for any held-out data.

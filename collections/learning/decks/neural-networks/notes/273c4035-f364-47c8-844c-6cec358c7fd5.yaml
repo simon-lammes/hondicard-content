@@ -5,11 +5,17 @@ content:
   front: What does the activation function ReLU do to a negative input, and to a positive one?
   back: 'A negative input becomes $0$; a positive one passes unchanged'
   explanation: |-
-    **In plain words:** ReLU, short for *rectified linear unit*, is a one-way valve: positive numbers flow through, negative ones are blocked and come out as $0$.
+    **In plain words:** **ReLU** ("relu", short for *rectified linear unit*) works like a one-way valve: negative numbers are blocked and turned into $0$, while positive numbers pass straight through unchanged.
 
-    **Say it:** $\mathrm{ReLU}(x) = \max(0, x)$ is "relu of x equals the max of zero and x", the larger of the two numbers.
+    **How the formula works:** ReLU is defined as $\mathrm{ReLU}(x) = \max(0, x)$ (pick whichever of $0$ and $x$ is larger):
 
-    **Step by step:**
+    - **Negative input ($x < 0$):** $0$ is larger than any negative number, so $\mathrm{ReLU}(x) = 0$.
+    - **Positive input ($x > 0$):** $x$ is larger than $0$, so $\mathrm{ReLU}(x) = x$.
+    - **Zero ($x = 0$):** both values match, so $\mathrm{ReLU}(0) = 0$.
+
+    Geometrically, its graph lies flat along $0$ for negative inputs and then rises as a straight line of slope $1$ for positive inputs, creating one sharp corner at $x = 0$.
+
+    **Putting it together:**
 
     | $x$ | $\max(0, x)$ | $\mathrm{ReLU}(x)$ |
     | --- | --- | --- |
@@ -18,10 +24,8 @@ content:
     | $0$ | both are $0$ | $0$ |
     | $2$ | larger of $0$ and $2$ | $2$ |
 
-    Its graph is flat along zero, then a straight line rising at slope $1$: one corner at $x = 0$.
+    **Why it exists:** a network needs a non-linear bend between layers so stacked layers do not collapse into one linear model, and ReLU is about the cheapest bend possible—just a comparison with zero. Because its slope is exactly $1$ for every positive input, it does not shrink training signals across layers, which is widely credited with making deep networks far easier to train than with the older S-shaped sigmoid.
 
-    **Why it exists:** a network needs some bend between its layers, and ReLU is about the cheapest bend there is. Its slope is exactly $1$ for every positive input, which is widely credited with making deep networks much easier to train than with the older S-shaped sigmoid.
+    **Watch out:** even though each half of the graph is a straight line, ReLU as a whole is *not* linear. A linear function $f$ must satisfy $f(a + b) = f(a) + f(b)$, yet $\mathrm{ReLU}(-1) + \mathrm{ReLU}(1) = 0 + 1 = 1$, whereas $\mathrm{ReLU}(-1 + 1) = \mathrm{ReLU}(0) = 0$.
 
-    **Watch out:** although each half is a straight line, ReLU as a whole is not linear. $\mathrm{ReLU}(-1) + \mathrm{ReLU}(1) = 0 + 1 = 1$, but $\mathrm{ReLU}(-1 + 1) = \mathrm{ReLU}(0) = 0$.
-
-    **Where you'll meet it again:** GPT-2 and many other transformers use GELU, a smooth cousin of ReLU.
+    **Where you'll meet it again:** GPT-2 and many other transformers use GELU, a smooth cousin of ReLU that rounds off the corner at $x = 0$.

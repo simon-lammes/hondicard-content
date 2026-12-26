@@ -24,27 +24,38 @@ content:
     - text: '`922`'
       isCorrect: false
   explanation: |-
-    **In plain words:** `model.parameters()` yields every weight matrix and bias vector; `p.numel()` counts the numbers in each; the sum is the model's parameter count.
+    **In plain words:** `model.parameters()` yields every learned weight matrix and bias vector in the network, `p.numel()` ("number of elements") counts the entries in each tensor, and `sum(...)` adds them up to get the total parameter count: `101770`.
 
-    **Say it:** `nn.Sequential` is "n n sequential": it runs its layers one after the other. `p.numel()` is "p dot num-el", the number of elements.
+    **Starting point:**
+
+    - **`nn.Sequential(...)`** runs its layers one after another in the order listed.
+    - **Parameters in `nn.Linear(d_in, d_out)`:** each of the $d_{\text{out}}$ output neurons connects to all $d_{\text{in}}$ inputs (giving a weight matrix of shape `(d_out, d_in)`, with $d_{\text{in}} \cdot d_{\text{out}}$ weights) and has $1$ bias of its own (a vector of shape `(d_out,)`, with $d_{\text{out}}$ biases), for $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters in total. Fixed activations like `nn.ReLU()` hold $0$ parameters.
 
     **Step by step:**
+
+    1. **Count `nn.Linear(784, 128)`.** Its weight matrix has shape `(128, 784)` and its bias vector has shape `(128,)`:\
+       $784 \cdot 128 + 128 = 100{,}352 + 128 = 100{,}480$
+    2. **Check `nn.ReLU()`.** ReLU applies $\max(0, z)$ with no learned numbers, contributing $0$ parameters.
+    3. **Count `nn.Linear(128, 10)`.** Its weight matrix has shape `(10, 128)` and its bias vector has shape `(10,)`:\
+       $128 \cdot 10 + 10 = 1{,}280 + 10 = 1{,}290$
+    4. **Sum across all parameter tensors.**\
+       $100{,}480 + 0 + 1{,}290 = 101{,}770$
+
+    **Putting it together:**
 
     | Parameter | Shape | Count |
     | --- | --- | --- |
     | layer 1 weight | `(128, 784)` | $128 \cdot 784 = 100{,}352$ |
     | layer 1 bias | `(128,)` | $128$ |
-    | ReLU | none | $0$ |
-    | layer 2 weight | `(10, 128)` | $1{,}280$ |
+    | `nn.ReLU()` | none | $0$ |
+    | layer 2 weight | `(10, 128)` | $10 \cdot 128 = 1{,}280$ |
     | layer 2 bias | `(10,)` | $10$ |
     | **total** | | **$101{,}770$** |
 
-    **Where you'll meet it again:** the same sum, over about 150 tensors, gives GPT-2 small's roughly 124 million parameters.
-
-    > 🔙 **Refresher:** a layer from $d_{\text{in}}$ to $d_{\text{out}}$ ("d in to d out") has $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters.
-
     **Why the others are tempting:**
 
-    - `101632` counts only the weights, $100{,}352 + 1{,}280$, and forgets the biases.
-    - `101898` adds $128$ for the ReLU, as if it had a learned number per neuron. It has no parameters at all.
-    - `922` is $784 + 128 + 10$, the neuron counts: adding sizes instead of multiplying them.
+    - **`101632`:** sums only the two weight matrices ($100{,}352 + 1{,}280 = 101{,}632$) and forgets the $128 + 10 = 138$ biases (`nn.Linear` includes a bias term by default).
+    - **`101898`:** adds an extra $128$ for `nn.ReLU()`, as if ReLU held one learned parameter per hidden neuron—it has none.
+    - **`922`:** adds the layer sizes ($784 + 128 + 10 = 922$) instead of multiplying consecutive sizes to count every weight connecting two layers.
+
+    **Where you'll meet it again:** this exact one-liner, summed over about 150 tensors, gives GPT-2 small's roughly 124 million parameters.

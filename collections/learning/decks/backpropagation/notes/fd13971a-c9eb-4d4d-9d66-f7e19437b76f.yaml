@@ -14,27 +14,35 @@ content:
     - text: The middle layers
       isCorrect: false
   explanation: |-
-    **In plain words:** the gradient starts at the loss and travels backwards. Every sigmoid it passes multiplies it by its slope, which is at most $0.25$. The first layer's gradient has passed through the most sigmoids, so it is the smallest: it has *vanished*.
+    **In plain words:** gradients start at the loss and travel backwards layer by layer, multiplying by each activation's local derivative along the way. Because every sigmoid's slope is at most $0.25$, the gradient shrinks repeatedly as it travels deeper—leaving the earliest layers (closest to the input) with exponentially tiny gradients and the slowest weight updates.
 
-    **Say it:** $\sigma'(z) \le 0.25$ is "sigma prime of z is at most zero point two five". $0.25^9$ is "zero point two five to the ninth".
+    **Starting point:**
 
-    **Step by step**, the shrinking from the sigmoids alone, in the best case where each slope is $0.25$:
+    - A sigmoid layer $a = \sigma(z)$ has local derivative $\sigma'(z) = a(1 - a)$, which reaches its peak at $z = 0$ with $\sigma'(0) = 0.5 \cdot 0.5 = 0.25$ and falls even closer to $0$ whenever $z$ moves away from $0$ (saturation).
+    - By the chain rule, a layer's gradient multiplies together the local derivatives of *every* layer between it and the loss.
 
-    | Sigmoids passed on the way back | Factor |
+    **Step by step:**
+
+    1. **Count how many sigmoids sit between each layer and the loss.** The gradient for the 10th (last) hidden layer's weights passes through only $1$ sigmoid, whereas the gradient for the 1st (first) hidden layer's weights must pass backwards through all $10$ sigmoids.
+    2. **Multiply the upper bound of $0.25$ at each sigmoid.** Even in the absolute best case where every neuron sits right at $z = 0$ with $\sigma'(0) = 0.25$, crossing $k$ sigmoids multiplies the gradient by at most:\
+       $0.25^k = \left(\dfrac{1}{4}\right)^k$
+    3. **Compare the surviving signal at layer $1$.** Crossing all $10$ sigmoids shrinks the gradient by at least $0.25^{10} \approx 0.00000095$ (less than one-millionth, and relative to layer $10$, the extra $9$ sigmoids shrink it by $0.25^9 \approx 0.0000038$, rounded to two significant digits). Because gradient descent updates weights by $-\eta \frac{\partial L}{\partial w}$, the first layers barely move.
+
+    **Putting it together** (best-case factor $0.25^k$ from the sigmoids alone, rounded to two significant digits where very small):
+
+    | Sigmoids crossed ($k$) | Best-case factor $0.25^k$ |
     | --- | --- |
-    | 1 | $0.25$ |
-    | 3 | $\approx 0.016$ |
-    | 5 | $\approx 0.001$ |
-    | 9 | $\approx 0.000004$ |
+    | $1$ (layer $10$) | $0.25$ |
+    | $3$ (layer $8$) | $\approx 0.016$ |
+    | $5$ (layer $6$) | $\approx 0.00098$ |
+    | $10$ (layer $1$) | $\approx 0.00000095$ |
 
-    The weight matrices between the layers multiply the gradient too, and could in principle make up for it. But with typical small weights they usually don't, and saturated sigmoids (slope near $0$) make it worse.
-
-    **Why it matters:** the early layers, which should learn the basic features everything else builds on, barely learn. This *vanishing gradient* problem long made deep networks hard to train. ReLU activations, careful initialisation, normalisation and residual connections are the usual fixes, the topic of the Training deep networks deck.
-
-    > 🔙 **Refresher:** $\sigma'(z) = \sigma(z)(1 - \sigma(z))$, largest at $z = 0$ with value $0.5 \cdot 0.5 = 0.25$.
+    The weight matrices between layers multiply the gradient too, and very large weights could in principle offset $0.25$—but large weights also push $z$ into the flat tails of $\sigma(z)$ where $\sigma'(z) \approx 0$, making the shrinkage even worse.
 
     **Why the others are tempting:**
 
-    - The last layers get the *largest* gradients: nothing has shrunk theirs yet.
-    - Sharing one loss does not mean sharing one gradient size; each layer's gradient is a different product of local derivatives.
-    - The middle layers do shrink, but less than the first ones; the shrinking only grows towards the input.
+    - **The last layers, closest to the loss:** reverses the direction of backprop. Gradients start at the loss, so the last layers receive the largest, least-shrunk gradients.
+    - **All layers equally, since they share one loss:** sharing one scalar loss does not give every layer the same gradient size; each layer's gradient is a different chain-rule product, and earlier layers multiply far more factors below $1$.
+    - **The middle layers:** middle layers do experience shrinking, but the shrinking only compounds further on the way to the input, so the first layers are always the slowest.
+
+    **Why it matters:** the earliest layers are supposed to learn foundational features that all later layers build on, yet *vanishing gradients* freeze them in place. ReLU-family activations, careful initialisation, normalisation, and residual connections are the standard remedies, covered in the Training deep networks deck.

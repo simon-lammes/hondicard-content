@@ -6,17 +6,15 @@ content:
     In a *preference arena* for chatbots, such as Chatbot Arena, what does a visitor do?
   back: 'Types a prompt, reads two anonymous answers side by side and votes for the better one'
   explanation: |-
-    **In plain words:** instead of a fixed exam, the arena lets real people ask whatever they want and judge blind. The model names are revealed only after the vote, so brand loyalty cannot steer it.
+    **In plain words:** a preference arena turns chatbot evaluation into a crowdsourced blind taste test. Real users bring fresh prompts, compare two unlabelled answers side by side, and vote before learning which models wrote them.
 
-    **Step by step:**
+    **Step by step** (how one arena match works and feeds a leaderboard):
 
-    1. A visitor writes a prompt of their own.
-    2. Two models, picked at random, each answer it.
-    3. The visitor votes: left better, right better, tie, or both bad.
-    4. Across many thousands of votes, each model gets a rating that predicts how often it wins against the others.
+    1. **Write a fresh prompt.** The visitor types whatever question or task they want, generating live inputs that never sat in a static public test file.
+    2. **Read two anonymous answers side by side.** The arena picks two models at random and hides their identities until after the vote, preventing brand loyalty or expectations from swaying the judgment.
+    3. **Cast a pairwise vote.** The visitor chooses left better, right better, tie, or both bad—a direct comparison that people judge much more consistently than assigning an absolute score from $1$ to $10$.
+    4. **Reveal the models and aggregate ratings.** Once the vote is recorded, the model names appear. Across many thousands of pairwise votes, a rating model (such as Elo / Bradley–Terry) fits one scalar rating per model predicting how often it beats any other model.
 
-    Chatbot Arena was introduced by LMSYS researchers (Zheng et al., 2023).
+    **Why it exists:** static public benchmarks eventually leak into training crawls or saturate, and programmatic rules cannot score open-ended qualities like clarity, helpfulness, and tone. Introduced by LMSYS researchers (Zheng et al., 2023), Chatbot Arena gathers fresh human preference data at scale.
 
-    **Why it exists:** fixed benchmarks go stale and leak into training data; fresh prompts from many people do not. And pairwise votes capture qualities that are hard to check automatically, such as clarity and tone.
-
-    **Watch out:** the ranking reflects what *these visitors* ask and what *they* like. Style can win votes on its own, and the visitors are not a random sample of users.
+    **Watch out:** the resulting leaderboard reflects what *these visitors* ask and what *they* reward on a quick read. Polished formatting, length, and confident style can win votes on their own, and self-selected arena visitors are not a random sample of every real-world user group.

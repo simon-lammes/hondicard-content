@@ -8,21 +8,31 @@ content:
 
     And powers into factors: $\ln(a^n) =$ {{c3::$n \ln a$}}.
   explanation: |-
-    **In plain words:** a logarithm is an exponent, and exponents add when numbers multiply. So
-    every power rule has a log rule as its mirror image.
+    **In plain words:** a logarithm is an exponent in disguise, so every rule for combining powers has an exact mirror-image rule for logarithms—multiplying becomes adding, dividing becomes subtracting, and raising to a power becomes multiplying by that exponent.
 
-    **Say it:** $\ln(ab)$ is "log of a times b", $\ln\left(\frac{a}{b}\right)$ "log of a over b", $\ln(a^n)$ "log of a to the n".
+    **Starting point:**
 
-    **Step by step**, why the first rule holds:
+    - **Writing positive numbers as powers of $e$:** because $\ln a$ is the exponent on $e$ that gives $a$, we have $a = e^{\ln a}$ and $b = e^{\ln b}$ for any $a, b > 0$ (just as $8 = 2^{\log_2 8} = 2^3$).
+    - **Reading off an exponent as $\ln$:** whenever $z = e^w$, the power on $e$ that produces $z$ is $w$, so $\ln z = w$.
+    - **Exponent laws for base $e$:** $e^u \cdot e^v = e^{u+v}$, $\frac{e^u}{e^v} = e^{u-v}$, and $(e^u)^n = e^{n \cdot u}$.
 
-    1. Write $a = e^{\ln a}$ and $b = e^{\ln b}$.
-    2. Then $ab = e^{\ln a} \cdot e^{\ln b} = e^{\ln a + \ln b}$, because multiplying powers adds the
-       exponents.
-    3. The power $e$ is raised to here is $\ln a + \ln b$, so that is $\ln(ab)$.
+    **Step by step:**
 
-    Check with numbers: $\ln(2 \cdot 3) = \ln 6 \approx 1.792$ and $\ln 2 + \ln 3 \approx 0.693 + 1.099 = 1.792$.
+    1. **Rewrite $a$ and $b$ in base $e$.** Putting both numbers in base $e$ lets ordinary exponent rules do all the work:\
+       $a = e^{\ln a}, \quad b = e^{\ln b}$
+    2. **Derive the product rule $\ln(ab) = \ln a + \ln b$.** Multiply $a$ and $b$—multiplying powers of $e$ adds their exponents, so the exponent on $e$ that gives $ab$ is $\ln a + \ln b$:\
+       $ab = e^{\ln a} \cdot e^{\ln b} = e^{\ln a + \ln b}$
+    3. **Derive the quotient rule $\ln\left(\frac{a}{b}\right) = \ln a - \ln b$.** Divide $a$ by $b$—dividing powers of $e$ subtracts their exponents, so the exponent on $e$ that gives $\frac{a}{b}$ is $\ln a - \ln b$:\
+       $\dfrac{a}{b} = \dfrac{e^{\ln a}}{e^{\ln b}} = e^{\ln a - \ln b}$
+    4. **Derive the power rule $\ln(a^n) = n \ln a$.** Raise $a$ to the $n$-th power—raising a power to another power multiplies the exponents (just like $(10^2)^3 = 10^{3 \cdot 2}$), so the exponent on $e$ that gives $a^n$ is $n \ln a$:\
+       $a^n = (e^{\ln a})^n = e^{n \ln a}$
 
-    **Why it exists:** sums are easier than products: easier to compute, to differentiate, and they
-    never underflow.
+    **Putting it together** (values rounded to 3 decimals):
 
-    **Watch out:** there is no rule for $\ln(a + b)$. It is **not** $\ln a + \ln b$.
+    - **Product:** $\ln(2 \cdot 3) = \ln 6 \approx 1.792$, matching $\ln 2 + \ln 3 \approx 0.693 + 1.099 = 1.792$.
+    - **Quotient:** $\ln\left(\frac{8}{2}\right) = \ln 4 \approx 1.386$, matching $\ln 8 - \ln 2 \approx 2.079 - 0.693 = 1.386$.
+    - **Power:** $\ln(2^3) = \ln 8 \approx 2.079$, matching $3 \ln 2 \approx 3 \cdot 0.693 = 2.079$.
+
+    **Watch out:** there is **no** rule for splitting a *sum* inside a logarithm: $\ln(a + b)$ is **not** $\ln a + \ln b$ (for example, $\ln(2 + 3) = \ln 5 \approx 1.609$, whereas $\ln 2 + \ln 3 = \ln 6 \approx 1.792$). Also note that all three rules work in *any* base $b$, not just base $e$, as long as every log uses the same base.
+
+    **Why it exists:** sums and scalar multiples are far easier to work with than products and powers—they differentiate term by term, never underflow when combining thousands of probabilities, and pull unknown exponents down where ordinary division can solve for them.

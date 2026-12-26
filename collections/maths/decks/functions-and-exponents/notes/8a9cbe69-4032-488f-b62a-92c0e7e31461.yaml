@@ -13,17 +13,24 @@ content:
     - text: '20'
       isCorrect: false
   explanation: |-
-    **In plain words:** growth compounds: each step adds 10 % of an ever larger amount, so it takes
-    fewer than the 10 steps that adding a flat 10 % of the start would take.
+    **In plain words:** growth compounds—each step adds $10\%$ of the *new, larger* amount rather than $10\%$ of the starting amount. Because gains earn gains, doubling takes fewer than $10$ steps; taking logarithms pulls the unknown step count out of the exponent so we can solve for it.
 
-    **Step by step:** after $n$ steps the amount is $1.1^n$ times the start. We want
-    $1.1^n = 2$.
+    **Step by step:**
 
-    1. Take logs: $n \ln 1.1 = \ln 2$, using $\ln(a^n) = n \ln a$.
-    2. $n = \dfrac{\ln 2}{\ln 1.1} \approx \dfrac{0.693}{0.0953} \approx 7.3$.
-    3. Check: $1.1^7 \approx 1.95$ and $1.1^8 \approx 2.14$.
+    1. **Turn "grows by $10\%$" into a per-step multiplier.** Keeping $100\%$ ($1$) and adding $10\%$ ($0.1$) multiplies the current amount by $1.1$ on each step, so after $n$ steps the amount has been multiplied by $1.1^n$.
+    2. **Set up the doubling equation.** Doubling means reaching $2$ times the starting amount, so we want the step count $n$ where the multiplier hits $2$:\
+       $1.1^n = 2$
+    3. **Take $\ln$ of both sides to bring $n$ out of the exponent.** Applying $\ln$ to both sides preserves equality, and the log power rule $\ln(a^n) = n \ln a$ turns the exponent $n$ into an ordinary multiplier:\
+       $n \ln 1.1 = \ln 2$
+    4. **Divide by $\ln 1.1$ to solve for $n$.** Using $\ln 2 \approx 0.693$ and $\ln 1.1 \approx 0.0953$:\
+       $n = \dfrac{\ln 2}{\ln 1.1} \approx \dfrac{0.693}{0.0953} \approx 7.3$
 
-    "10" is the linear guess: $10 \cdot 10\,\% = 100\,\%$. It ignores that interest earns interest.
+    **Check:** $1.1^7 \approx 1.95$ (just under double) and $1.1^8 \approx 2.14$ (just past double), confirming that doubling happens right around $7$ steps.
 
-    **Why it matters:** logs answer "how many steps?" questions. The same move gives you how many
-    times a learning rate must be halved, or how many bits a choice takes.
+    **Why the others are tempting:**
+
+    - **"10"** is the linear guess ($10 \times 10\% = 100\%$). It ignores compounding: after $10$ compounding steps you actually reach $1.1^{10} \approx 2.59$ times the start, well past double.
+    - **"5"** overestimates how quickly compounding kicks in (or mistakes doubling for adding $50\%$): after $5$ steps you are only at $1.1^5 \approx 1.61$ times the start.
+    - **"20"** doubles the linear guess ($2 \times 10$), perhaps confusing "multiply by $2$" (adding $+100\%$) with adding $+200\%$: after $20$ steps you reach $1.1^{20} \approx 6.73$ times the start.
+
+    **Why it matters:** logarithms are the standard tool for answering "how many multiplicative steps?"—whether computing how many decay steps halve a learning rate or how many yes/no splits ($\log_2$) separate $N$ options.

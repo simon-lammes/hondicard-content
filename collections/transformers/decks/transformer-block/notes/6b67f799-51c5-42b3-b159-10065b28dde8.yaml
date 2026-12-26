@@ -4,31 +4,39 @@ content:
   text: |-
     In a pre-norm transformer with $n_{\text{layers}}$ blocks, the residual stream at the top of a position is its input vector $\mathbf{x}_0$ plus every sublayer's output: {{c1::$\mathbf{x}_0 + \sum_{\ell=1}^{n_{\text{layers} } } (\mathbf{a}_\ell + \mathbf{m}_\ell)$}}
   explanation: |-
-    **In plain words:** blocks never overwrite the stream; they only add to it. So what arrives at the top is the starting vector plus a long sum of contributions, each attention and each MLP output written in once and kept.
+    **In plain words:** because a pre-norm block never overwrites or rescales the main residual stream—it only adds each sublayer's output onto it—unrolling all $n_{\text{layers}}$ blocks produces one long sum: the starting input vector plus every attention contribution and every MLP contribution written along the way.
 
-    **Say it:** "x zero plus the sum over ell from one to n layers of a ell plus m ell". $\ell$ is the letter "ell".
+    **Starting point:**
+
+    - **One pre-norm block:** given incoming stream $\mathbf{x}_{\ell-1}$ entering block $\ell$ ("ell"), attention computes an update $\mathbf{a}_\ell = \mathrm{Attn}_\ell(\mathrm{LN}_{1,\ell}(\mathbf{x}_{\ell-1}))$ to form $\mathbf{h}_\ell = \mathbf{x}_{\ell-1} + \mathbf{a}_\ell$, and the MLP computes an update $\mathbf{m}_\ell = \mathrm{MLP}_\ell(\mathrm{LN}_{2,\ell}(\mathbf{h}_\ell))$ to form $\mathbf{x}_\ell = \mathbf{h}_\ell + \mathbf{m}_\ell$.
+
+    **Step by step:**
+
+    1. **Combine the two additions inside block $\ell$.** Substitute $\mathbf{h}_\ell = \mathbf{x}_{\ell-1} + \mathbf{a}_\ell$ into $\mathbf{x}_\ell = \mathbf{h}_\ell + \mathbf{m}_\ell$ so the net effect of one whole block is simply adding $(\mathbf{a}_\ell + \mathbf{m}_\ell)$ to the stream:\
+       $\mathbf{x}_\ell = \mathbf{x}_{\ell-1} + (\mathbf{a}_\ell + \mathbf{m}_\ell)$
+    2. **Unroll block by block starting from $\mathbf{x}_0$.** Block $1$ gives $\mathbf{x}_1 = \mathbf{x}_0 + (\mathbf{a}_1 + \mathbf{m}_1)$. Block $2$ adds its pair on top, giving $\mathbf{x}_2 = \mathbf{x}_0 + (\mathbf{a}_1 + \mathbf{m}_1) + (\mathbf{a}_2 + \mathbf{m}_2)$. Every earlier term stays untouched as you climb through all $n_{\text{layers}}$ blocks.
+    3. **Write the accumulated updates in $\sum$ ("sigma") notation.** Summing $(\mathbf{a}_\ell + \mathbf{m}_\ell)$ over $\ell = 1, \dots, n_{\text{layers}}$ yields the top stream vector:\
+       $\mathbf{x}_{n_{\text{layers}}} = \mathbf{x}_0 + \sum_{\ell=1}^{n_{\text{layers}}} (\mathbf{a}_\ell + \mathbf{m}_\ell)$
 
     **Reading the formula:**
 
-    - $\mathbf{x}_0$: what enters the first block, the token's embedding plus its position vector.
-    - $\ell$: the number of the block.
-    - $\mathbf{a}_\ell$: what block $\ell$'s attention added at this position.
-    - $\mathbf{m}_\ell$: what block $\ell$'s MLP added.
+    - $\mathbf{x}_0$: the vector entering block $1$ (the token's embedding, plus its position vector if added at the input).
+    - $\ell$ ("ell"): the block number, running from $1$ to $n_{\text{layers}}$.
+    - $\mathbf{a}_\ell$: what block $\ell$'s attention sublayer added at this position.
+    - $\mathbf{m}_\ell$: what block $\ell$'s MLP sublayer added at this position.
 
-    **Step by step**, two blocks and one number per position, with made-up contributions:
+    **Putting it together** ($2$ blocks and $1$ number per position, with made-up contributions):
 
-    | Step | Added | Stream |
+    | Step | Added | Stream afterwards |
     | --- | --- | --- |
     | start, $x_0$ | | $1$ |
-    | attention 1, $a_1$ | $0.5$ | $1.5$ |
-    | MLP 1, $m_1$ | $-0.2$ | $1.3$ |
-    | attention 2, $a_2$ | $0.1$ | $1.4$ |
-    | MLP 2, $m_2$ | $0.4$ | $1.8$ |
+    | attention $1$, $a_1$ | $0.5$ | $1.5$ |
+    | MLP $1$, $m_1$ | $-0.2$ | $1.3$ |
+    | attention $2$, $a_2$ | $0.1$ | $1.4$ |
+    | MLP $2$, $m_2$ | $0.4$ | $1.8$ |
 
-    And indeed $1 + (0.5 - 0.2) + (0.1 + 0.4) = 1.8$.
+    Indeed $1 + (0.5 - 0.2) + (0.1 + 0.4) = 1.8$.
 
-    **Why it matters:** every sublayer can read whatever earlier ones wrote, and each contribution can be studied on its own, a starting point of much interpretability research. It also shows why the stream tends to grow with depth: nothing ever shrinks it back.
+    **Why it matters:** every sublayer reads a direct sum of what earlier sublayers wrote, which lets interpretability research decompose a model's prediction into individual head and MLP contributions. It also explains why the stream's size tends to grow with depth—nothing on the main path ever shrinks it back, so GPT-2 adds one final layer norm after the last block.
 
-    **Watch out:** this clean sum holds for pre-norm. In post-norm, a layer norm on the stream after every sublayer rescales everything written so far.
-
-    > 🔙 **Refresher:** a pre-norm block computes $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$, then $\mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$.
+    **Watch out:** this clean sum holds for *pre-norm*. In *post-norm*, a layer norm sits on the stream after every sublayer and rescales all previous contributions at every step.

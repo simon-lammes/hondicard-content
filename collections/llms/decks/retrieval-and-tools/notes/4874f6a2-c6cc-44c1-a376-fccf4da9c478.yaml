@@ -13,23 +13,27 @@ content:
     - text: Both search the same set of items, the tokens in the context window
       isCorrect: false
   explanation: |-
-    **In plain words:** both answer "which stored items match what I am looking for?" with a similarity score. Attention does it softly, inside the model, over the tokens in the context. Retrieval does it hard, outside the model, over a collection that can be far larger than any context, and then puts the winners *into* the context, where attention takes over.
+    **In plain words:** transformer self-attention and RAG retrieval use the same geometric core—scoring candidate vectors against a query vector with a dot product or cosine similarity—but operate at opposite scales. Retrieval performs a **hard, external** top-$k$ lookup over a huge document collection, then inserts those winners into the prompt where self-attention performs **soft, internal** weighted blending over every visible token.
 
-    **Step by step:**
+    **How the two lookups compare:**
 
-    | | Attention | RAG retrieval |
+    1. **Both score candidates by vector alignment.** Inside a transformer head (*Attention*), token $i$'s query vector $\mathbf{q}_i$ scores every visible token's key vector $\mathbf{k}_j$ with the scaled dot product $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$ (where $d_k$ is the head's key dimension). In RAG, the question embedding $\mathbf{q}$ scores each chunk embedding $\mathbf{c}$ with cosine similarity (which reduces to $\mathbf{q} \cdot \mathbf{c}$ for unit-length vectors).
+    2. **Soft blending inside the model vs. hard top-$k$ outside it.** Self-attention applies softmax to each row of scores so all visible value vectors contribute via smooth, differentiable weights that sum to $1$. RAG retrieval makes a hard, discrete cutoff—keeping only the top $k$ chunks (say $5$ out of a million) and discarding the rest so the prompt stays compact.
+    3. **Quadratic all-pairs attention vs. linear one-to-many exact retrieval.** Over a prompt of $n$ tokens, self-attention pairs *every* token's query with every visible key, so cost grows as $n^2$. Exact RAG retrieval compares *one* question vector against $N$ chunk vectors, so cost grows linearly with $N$ (and approximate indexes make it much faster still).
+
+    **Comparison:**
+
+    | | Transformer self-attention | RAG retrieval |
     | --- | --- | --- |
-    | searches | the tokens in the context | a collection of chunks, possibly millions |
-    | score | $\mathbf{q} \cdot \mathbf{k} / \sqrt{d_k}$ | cosine similarity of question and chunk |
-    | selection | soft: softmax weights, all visible tokens contribute | hard: the top $k$ chunks, the rest ignored |
-    | cost of one search | grows with the context length | grows with the collection size |
-    | learned with | the model's next-token loss | usually its own training, separate from the LLM |
-
-    **Why it matters:** RAG extends attention's reach. The search picks a few chunks from a huge collection, and attention reads them closely.
+    | Searches | tokens inside the context window | an external collection of chunks (possibly millions) |
+    | Score | $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$ | $\cos(\mathbf{q}, \mathbf{c})$ (dot product if normalised) |
+    | Selection | soft: softmax-weighted sum over all visible values | hard: top $k$ chunks kept, the rest dropped |
+    | Cost scaling | quadratic in context length ($n$ queries $\times$ $n$ keys) | linear in chunks for exact ($1$ query $\times$ $N$ chunks) |
+    | Trained with | the LLM's next-token loss | typically a separate search embedding model |
 
     **Why the others are tempting:**
 
-    - Attention is quadratic because *every* token queries every token. Retrieval runs *one* query against $N$ chunks, which grows only with $N$.
-    - The collection lives outside the model; only the retrieved chunks enter the context window.
+    - **Exact retrieval costs grow with the square of the number of chunks, like attention with the context length:** it is easy to associate "dot-product lookup" with $n^2$, yet self-attention is quadratic only because *all* $n$ tokens query all $n$ tokens. Exact RAG runs *one* query against $N$ chunks—$N$ dot products, not $N^2$.
+    - **Both search the same set of items, the tokens in the context window:** the entire purpose of RAG is searching an external store far larger than the context window; only the top-$k$ retrieved chunks enter the context window where attention takes over.
 
-    > 🔙 **Refresher:** attention turns each row of scores into weights with a softmax and averages the values with them.
+    **Why it matters:** RAG and self-attention complement each other cleanly—fast external search extends the model's reach to millions of passages, and internal attention reads the selected few in fine detail.

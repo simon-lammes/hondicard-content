@@ -5,13 +5,23 @@ content:
   front: Which S-shaped function turns any number into a value between 0 and 1, sending $0$ to exactly $0.5$?
   back: 'The *sigmoid*, $\sigma$'
   explanation: |-
-    **In plain words:** the sigmoid squashes the whole number line into the gap between 0 and 1.
-    Big positive inputs come out close to 1, big negative ones close to 0, and the middle, 0, maps
-    to a half. Its output can be read as a probability.
+    **In plain words:** a yes-or-no classifier computes one raw score $z$ that can be any real number, yet needs to output a probability between $0$ and $1$. The function $\sigma(z)$ ("sigma of $z$", written with the Greek small letter sigma) achieves this with $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, whose formula naturally creates an S-shaped curve centred at $0.5$.
 
-    **Say it:** $\sigma(z)$ is "sigma of z" ($\sigma$ is the Greek small letter sigma).
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **$e^x$ is always strictly positive**, with $e \approx 2.718$ and $e^0 = 1$.
+    - **$e^{-z} = \dfrac{1}{e^z}$ flips the direction of growth:** as $z$ grows positive, $e^{-z}$ shrinks rapidly toward $0$; as $z$ grows deeply negative, $-z$ is large and positive, so $e^{-z}$ grows huge.
+
+    **Step by step** (why $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ is S-shaped and sends $0$ to $0.5$):
+
+    1. **Bound the output strictly between $0$ and $1$.** Because $e^{-z} > 0$ for every real $z$, the denominator $1 + e^{-z}$ is always strictly greater than $1$. Dividing $1$ by a number larger than $1$ always stays strictly between $0$ and $1$—it can never reach or cross either endpoint.
+    2. **Pin the midpoint $z = 0$ to $0.5$.** Plugging in $z = 0$ makes $e^{-0} = e^0 = 1$, splitting the fraction exactly in half:\
+       $\sigma(0) = \dfrac{1}{1 + e^0} = \dfrac{1}{1 + 1} = 0.5$
+    3. **Flatten just below $1$ for large positive $z$.** When $z$ is large and positive, $e^{-z} = \frac{1}{e^z}$ becomes tiny, so the denominator $1 + e^{-z}$ approaches $1$ and $\sigma(z)$ levels off near $\frac{1}{1} = 1$.
+    4. **Flatten just above $0$ for large negative $z$.** When $z$ is large and negative, $-z$ is large and positive, so $e^{-z}$ explodes; dividing $1$ by a huge denominator pushes $\sigma(z)$ flat against $0$.
+    5. **Climb smoothly across the middle to form an S.** Around $z = 0$, $e^{-z}$ changes smoothly through $1$, so $\sigma(z)$ rises steeply through $0.5$ before flattening at both ends. Opposite scores are mirror images: $\sigma(z) + \sigma(-z) = 1$.
+
+    **Putting it together** (rounded to two decimals):
 
     | $z$ | $\sigma(z)$ |
     | --- | --- |
@@ -21,10 +31,6 @@ content:
     | $2$ | $0.88$ |
     | $4$ | $0.98$ |
 
-    It never quite reaches 0 or 1, and the values for $z$ and $-z$ add up to 1: $0.12 + 0.88 = 1$.
+    Notice the mirror symmetry: $\sigma(-2) + \sigma(2) = 0.12 + 0.88 = 1$, and $\sigma(-4) + \sigma(4) = 0.02 + 0.98 = 1$.
 
-    **Why it exists:** a yes-or-no classifier computes one score that can be any number, but has to
-    answer with a probability. The sigmoid converts the one into the other.
-
-    **Where you'll meet it again:** it is the last step of *logistic regression*, and it appears
-    inside neural networks as an activation function and inside LSTM gates.
+    **Where you'll meet it again:** it is the final step of *logistic regression*, and it also appears inside neural networks as an activation function and inside LSTM gates.

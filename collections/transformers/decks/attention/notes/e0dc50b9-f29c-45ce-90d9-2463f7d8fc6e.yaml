@@ -6,25 +6,30 @@ content:
 
     If $X$ is $n \times d_{\text{model} }$ and $W_Q$ is $d_{\text{model} } \times d_k$, then $Q$ is {{c2::$n \times d_k$}}.
   explanation: |-
-    **In plain words:** each token's vector is multiplied by three different matrices, giving three different views of the same token: what it looks for, what it offers to be found by, and what it hands over.
-
-    **Say it:** $Q = XW_Q$ is "Q equals X W Q". $d_{\text{model}}$ is "d model", $d_k$ is "d k".
+    **In plain words:** each token arrives as one row vector of length $d_{\text{model}}$ ("$d$ model") inside the input matrix $X$. Multiplying $X$ on the right by three separate learned weight matrices $W_Q$, $W_K$, and $W_V$ transforms every token row in parallel into three distinct views: what it looks for, how it can be matched, and what it delivers.
 
     **Reading the formula:**
 
-    - $X$: the input, one row per token, $n$ tokens of $d_{\text{model}}$ numbers each.
-    - $W_Q$, $W_K$, $W_V$: learned weight matrices, each $d_{\text{model}} \times d_k$.
-    - $Q$, $K$, $V$: one query, key and value per token, each $n \times d_k$.
+    - $X$: input matrix of shape $n \times d_{\text{model}}$, holding $n$ token vectors stacked as rows.
+    - $W_Q$, $W_K$, $W_V$: learned weight matrices, each of shape $d_{\text{model}} \times d_k$ (or $d_{\text{model}} \times d_v$ for values, usually with $d_v = d_k$).
+    - $Q$, $K$, $V$: the projected queries, keys, and values, one row per token, each of shape $n \times d_k$.
 
-    **Step by step**, one token $\mathbf{x} = (1, 0, 2)$ and $W_Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$:
+    **Step by step:**
 
-    | Query entry | Column of $W_Q$ | $\mathbf{x}$ dotted with it |
+    1. **Multiply $X$ on the right by each projection matrix (gap 1).** In a matrix product $XW_Q$, row $i$ of the result is row $i$ of $X$ (token $i$'s vector) dotted with every column of $W_Q$. Because token vectors sit as *rows* of $X$, placing the weight matrix on the right applies the exact same linear projection to every token independently:\
+       $Q = XW_Q, \quad K = XW_K, \quad V = XW_V$
+    2. **Apply the matrix-product shape rule (gap 2).** Multiplying an $(m \times p)$ matrix by a $(p \times r)$ matrix matches the shared inner dimension $p$ and keeps the outer dimensions $(m \times r)$. Here the inner dimension $d_{\text{model}}$ cancels, leaving one vector of length $d_k$ ("$d$ k") for each of the $n$ tokens:\
+       $(n \times d_{\text{model}})(d_{\text{model}} \times d_k) = n \times d_k$
+
+    **Putting it together** (one token $\mathbf{x} = (1, 0, 2)$ with $d_{\text{model}} = 3$, and $W_Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$ of shape $3 \times 2$):
+
+    | Query entry | Column of $W_Q$ | Dot product with $\mathbf{x} = (1, 0, 2)$ |
     | --- | --- | --- |
-    | 1 | $(1, 0, 1)$ | $1 + 0 + 2 = 3$ |
-    | 2 | $(0, 1, 1)$ | $0 + 0 + 2 = 2$ |
+    | $1$ | $(1, 0, 1)$ | $1 \cdot 1 + 0 \cdot 0 + 2 \cdot 1 = 3$ |
+    | $2$ | $(0, 1, 1)$ | $1 \cdot 0 + 0 \cdot 1 + 2 \cdot 1 = 2$ |
 
-    So this token's query is $(3, 2)$: 3 numbers in, 2 out. In GPT-2's smallest model each head maps 768 numbers to 64.
+    This single $1 \times 3$ token maps to the $1 \times 2$ query $(3, 2)$. In GPT-2's smallest model, each attention head projects $d_{\text{model}} = 768$ numbers down to $d_k = 64$.
 
-    **Why it exists:** without separate matrices one vector would have to play all three roles; with them, "what I look for" can differ from "what I offer".
+    **Why it exists:** without separate learned projections, a token's raw embedding would have to serve as query, key, and value all at once—making it hard to look for tokens *different* from itself.
 
-    **Watch out:** here $V$ means the values. The vocabulary size is written $\lvert V \rvert$.
+    **Watch out:** here $V$ is the **value** matrix; vocabulary size is always written with bars as $\lvert V \rvert$ so the two never collide.

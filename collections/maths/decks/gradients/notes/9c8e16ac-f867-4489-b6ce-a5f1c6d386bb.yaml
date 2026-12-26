@@ -4,31 +4,23 @@ content:
   front: 'At some point, $\nabla f = (2, -1)$. You step by $(0.1, 0.3)$. About how much does $f$ change?'
   back: 'It falls by about $0.1$'
   explanation: |-
-    **In plain words:** each input's nudge times its partial derivative gives its share of the change.
-    Add the shares. That sum is a dot product.
+    **In plain words:** for a small step, each input nudges $f$ by roughly its partial derivative times its own nudge, and the total change is the sum of those shares—which is the dot product $\Delta f \approx \nabla f \cdot \Delta \mathbf{x}$ ("delta $f$ is about grad $f$ dot delta $\mathbf{x}$").
 
-    **Say it:** $\Delta f \approx \nabla f \cdot \Delta \mathbf{x}$ is "the change in f is about grad f
-    dot the change in x".
+    **Starting point:**
+
+    - For a one-input function, a tiny nudge $\Delta x$ changes the output by roughly $\text{slope} \times \text{nudge} = f'(x)\,\Delta x$ (following the tangent line).
+    - With two inputs, $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right) = (2, -1)$ gives the tangent slope along $x$ ($2$) and along $y$ ($-1$), while $\Delta \mathbf{x} = (\Delta x, \Delta y) = (0.1, 0.3)$ holds the two nudges.
 
     **Step by step:**
 
-    | Input | Partial derivative | Nudge | Share |
-    | --- | --- | --- | --- |
-    | $x$ | $2$ | $0.1$ | $0.2$ |
-    | $y$ | $-1$ | $0.3$ | $-0.3$ |
-    | **total** | | | **$-0.1$** |
+    1. **Find the change contributed by nudging $x$.** Multiply the $x$-partial derivative by the $x$-nudge:\
+       $\dfrac{\partial f}{\partial x}\,\Delta x = 2 \cdot 0.1 = +0.2$
+    2. **Find the change contributed by nudging $y$.** Multiply the $y$-partial derivative by the $y$-nudge (the negative slope means raising $y$ pulls $f$ down):\
+       $\dfrac{\partial f}{\partial y}\,\Delta y = (-1) \cdot 0.3 = -0.3$
+    3. **Add the two shares together.** For a small step, the combined linear approximation is the sum of each input's share (the dot product $\nabla f \cdot \Delta \mathbf{x}$):\
+       $\Delta f \approx 0.2 + (-0.3) = -0.1$\
+       The minus sign means $f$ *falls* by about $0.1$.
 
-    Check with $f(x, y) = x^2 - y$ at $(1, 0.5)$, whose gradient $(2x, -1)$ is $(2, -1)$ there:
-    $f(1, 0.5) = 0.5$ and $f(1.1, 0.8) = 1.21 - 0.8 = 0.41$, a change of $-0.09$. Close to $-0.1$.
+    **Check:** take $f(x, y) = x^2 - y$ at $(1, 0.5)$, where $\nabla f = (2x, -1) = (2, -1)$. Starting from $f(1, 0.5) = 1 - 0.5 = 0.5$ and stepping by $(0.1, 0.3)$ to $(1.1, 0.8)$ gives $f(1.1, 0.8) = 1.21 - 0.8 = 0.41$—an actual change of $-0.09$, very close to our $-0.1$ tangent estimate (the $0.01$ gap comes from the curve of $x^2$).
 
-    **Reading the formula:**
-
-    - $\Delta \mathbf{x}$: the step, one nudge per input.
-    - $\nabla f \cdot \Delta \mathbf{x}$: sum of partial derivative times nudge.
-
-    **Why it exists:** it is the many-input version of $f(x + h) \approx f(x) + f'(x)\,h$. It
-    predicts a step's effect before you take it.
-
-    **Where you'll meet it again:** it is why a small step $\Delta \mathbf{x} = -\eta \nabla L$
-    lowers the loss: then $\nabla L \cdot \Delta \mathbf{x} = -\eta \lVert \nabla L \rVert^2$, never
-    positive.
+    **Where you'll meet it again:** this approximation proves why gradient descent works: plugging in a small downhill step $\Delta \mathbf{x} = -\eta \nabla L$ (with $\eta > 0$) gives $\Delta L \approx \nabla L \cdot (-\eta \nabla L) = -\eta \lVert \nabla L \rVert^2 \le 0$, guaranteeing the loss goes down whenever the gradient is nonzero and $\eta$ is small enough.

@@ -4,20 +4,21 @@ content:
   front: GPT-2 small *learns* its position vectors as a table with one row per position. What shape does that table have?
   back: '`(1024, 768)`'
   explanation: |-
-    **In plain words:** the table works exactly like the token embedding table, but it is indexed by position instead of by token id. Row 0 holds the vector for the first position, row 1023 the one for the last. The rows start random and are trained by gradient descent along with everything else.
+    **In plain words:** a learned position table works just like the token embedding table, except its rows are indexed by *position number* instead of *token id*. Its shape is `(context_length, d_model)`—one row for each slot the model can read, and one column for each entry of the residual stream.
 
-    **Say it:** `(1024, 768)` is "one thousand twenty-four by seven hundred sixty-eight": context length by $d_{\text{model}}$.
+    **Starting point:**
+
+    - **Lookup table shape:** a learned embedding table holding $R$ distinct vectors of length $d$ is stored as a matrix of shape `(R, d)`. Looking up index $t$ simply picks row $t$.
+    - **Vector addition requires matching length:** before block $1$, GPT-2 adds each token's embedding $\mathbf{e}$ and its position vector $\mathbf{p}_t$ entry by entry ($\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$), so every row of the position table must have the exact same length $d_{\text{model}}$ as a token embedding.
 
     **Step by step:**
 
-    1. One row per position the model can read: its context length, 1,024.
-    2. One column per number of the residual stream: $d_{\text{model}} = 768$.
-    3. Parameters: $1{,}024 \cdot 768 = 786{,}432$, about 0.6 % of GPT-2 small's 124 million.
+    1. **Count the rows from the maximum context length.** GPT-2 small supports sequences of up to $1{,}024$ tokens (positions $0$ through $1{,}023$). Each position needs its own row, giving $1{,}024$ rows.
+    2. **Count the columns from the residual stream width.** Each token vector in GPT-2 small has $d_{\text{model}} = 768$ numbers, so each position vector must also have $768$ entries, giving $768$ columns.
+    3. **Combine them into the table's shape and parameter count.** Putting rows and columns together yields `(1024, 768)`. These $1{,}024 \cdot 768 = 786{,}432$ numbers start random and are trained by gradient descent with the rest of the model—about $0.6\%$ of GPT-2 small's $124$ million parameters.
 
-    **Why it exists:** it is the simplest option: let the data decide what each position's vector should look like, instead of fixing sine waves by hand.
+    **Why it exists:** a learned lookup table is the simplest positional design—rather than hand-crafting sine waves, you let gradient descent learn whatever position vectors minimise the loss.
 
-    **Watch out:** there is no row 1,024. A GPT-2 cannot process a 1,025th position at all: its context length is baked into this table. Sine waves can be computed for any position, though a model meets positions beyond its training lengths unprepared either way.
+    **Watch out:** there is no row $1{,}024$. A GPT-2 cannot even look up a $1{,}025$th position, so its hard context limit is baked straight into this table's row count. Sinusoidal encodings and RoPE can be computed for any position index, though models still meet positions beyond their training lengths unprepared unless adapted.
 
-    **Where you'll meet it again:** in *GPT end to end*, the generation loop keeps only the last 1,024 tokens for exactly this reason.
-
-    > 🔙 **Refresher:** an embedding table is a learned lookup: an index selects one row, and that row is the vector.
+    **Where you'll meet it again:** in *GPT end to end*, the generation loop keeps only the last $1{,}024$ tokens for exactly this reason.

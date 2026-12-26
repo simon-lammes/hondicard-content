@@ -6,20 +6,26 @@ content:
     You read a long story one word at a time, and you may keep only one small notepad page of notes, which you rewrite after every word. Which kind of neural network works like this?
   back: 'A *recurrent* neural network (RNN)'
   explanation: |-
-    **In plain words:** an RNN reads a sequence one token at a time and keeps a fixed-size summary of everything so far, its *hidden state*. After each token it rewrites that summary from the old summary and the new token. "Recurrent" means the same step comes round again and again.
+    **In plain words:** a recurrent neural network (RNN) reads a sequence one token at a time and maintains a fixed-size running summary of everything seen so far, called its *hidden state*. "Recurrent" refers to this loop: the exact same update rule runs again and again at every token.
 
-    **Step by step**, reading *the cat sat*:
+    **How the notepad maps to an RNN:**
 
-    | Step | Reads | Notepad before | Notepad after |
+    - **One word at a time** means the network processes tokens sequentially instead of requiring the whole text to fit in a fixed input window.
+    - **One small notepad page** is the fixed-size *hidden state*—a vector of numbers whose length stays constant whether the story is $3$ words or $3{,}000$ words long.
+    - **Rewriting after every word** means each step combines the previous hidden state with the new token's vector using the same learned weights to produce the updated summary.
+
+    **Putting it together** (illustrating what a running summary could track while reading *the cat sat*):
+
+    | Step | Token read | Summary before | Summary after |
     | --- | --- | --- | --- |
-    | 1 | *the* | empty | "a noun is coming" |
-    | 2 | *cat* | "a noun is coming" | "subject: a cat" |
-    | 3 | *sat* | "subject: a cat" | "a cat sat; where?" |
+    | $1$ | *the* | empty | "a noun is coming" |
+    | $2$ | *cat* | "a noun is coming" | "subject: a cat" |
+    | $3$ | *sat* | "subject: a cat" | "a cat sat; where?" |
 
-    The real notepad is a vector of numbers, and nobody writes its contents by hand: training decides what is worth keeping.
+    In a real RNN, the summary is a vector of numbers rather than English notes, and training—not a human—decides which patterns are worth keeping.
 
-    **Where the analogy breaks:** you decide consciously what to note, and you can flip back and reread a page. An RNN can do neither. Its notes are numbers pushed through the same learned rule at every step, and each word is gone the moment it has been read.
+    **Where the analogy breaks:** a human reader chooses consciously what to write down and can always flip back to reread an earlier page. A plain RNN can do neither: every token passes through the exact same learned math rule, and once a token has been folded into the hidden state, the raw token itself is gone.
 
-    **Why it exists:** text has no fixed length, and what a word means depends on what came before it. A running summary copes with both.
+    **Why it exists:** text has no fixed length, and a word's meaning depends on what came before it. Updating one running summary handles both at once.
 
-    **Where you'll meet it again:** the rest of this deck shows what such a notepad cannot hold, and the Attention deck replaces it with something better.
+    **Where you'll meet it again:** other notes in this deck show where this single-notepad design hits its limits (forgetting long-range details and running too sequentially), and the Attention deck introduces the architecture that lets a model look back at every earlier token directly.

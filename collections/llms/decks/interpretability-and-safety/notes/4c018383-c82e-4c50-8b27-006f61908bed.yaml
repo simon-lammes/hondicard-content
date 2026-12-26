@@ -5,20 +5,26 @@ content:
     A model is *well calibrated*. Of all the answers it gives with 70 % confidence, about how many are right?
   back: 'About 70 %'
   explanation: |-
-    **In plain words:** calibration means confidence can be taken at face value. A weather forecaster is calibrated if it rains on about 70 % of the days they say "70 % chance of rain".
+    **In plain words:** calibration means a model's stated probabilities can be taken at face value. Just like a weather forecaster whose "70 % chance of rain" days actually rain about 70 % of the time, a well-calibrated model is right about 70 % of the time across all predictions it makes with 70 % confidence.
 
-    **Say it:** $-\log 0.01$ is "minus log of zero point zero one".
+    **Step by step:**
 
-    **Step by step**, checking calibration with made-up answers grouped by the model's confidence:
+    1. **Check calibration by grouping predictions of equal confidence.** Collect many answers to which the model assigned roughly the same probability—say $70\%$—and count what fraction turned out right. If the actual accuracy matches $70\%$, the model is calibrated there; if it is lower, the model is *overconfident*, and if higher, *underconfident*.
+    2. **See why pretraining cross-entropy encourages calibration.** Suppose an event truly happens with probability $p$ (and fails with probability $1 - p$), while the model predicts probability $q$ (and $1 - q$). Writing $H(p, q)$ for the cross-entropy and $H(p)$ for the true entropy (with $\log$ as the natural log), the expected cross-entropy loss splits into the true entropy plus the KL divergence of the predicted distribution $q$ from the true distribution $p$:\
+       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$
+    3. **Note that honest probabilities uniquely minimise this loss.** Because the KL divergence of $q$ from $p$ is always non-negative and equals $0$ only when $q = p$, exaggerating or downplaying confidence strictly raises expected cross-entropy.
+    4. **Feel the steep penalty on confident mistakes.** Because cross-entropy charges $-\log q$ ("minus log of $q$") when the predicted outcome occurs and $-\log(1 - q)$ when it fails, putting $q = 0.99$ on an event whose true chance is $p = 0.7$ pays only $-\log 0.99 \approx 0.010$ nats when right, but suffers $-\log 0.01 \approx 4.605$ nats the $30\%$ of the time it fails—pushing expected loss up from $-0.7\log 0.7 - 0.3\log 0.3 \approx 0.611$ nats (at honest $q = 0.7$) to $-0.7\log 0.99 - 0.3\log 0.01 \approx 1.389$ nats (at overconfident $q = 0.99$, all rounded).
+
+    **Putting it together**, checking calibration with made-up answers grouped by confidence:
 
     | Confidence | Answers | Right | Share right | Calibrated? |
     | --- | --- | --- | --- | --- |
-    | 50 % | 100 | 52 | 52 % | yes |
-    | 70 % | 100 | 69 | 69 % | yes |
-    | 90 % | 100 | 64 | 64 % | no: overconfident |
+    | $50\%$ | $100$ | $52$ | $52\%$ | Yes |
+    | $70\%$ | $100$ | $69$ | $69\%$ | Yes |
+    | $90\%$ | $100$ | $64$ | $64\%$ | No—overconfident |
 
-    **Why it matters:** a calibrated model's confidence tells you when to double-check, and could tell the model when to say "I'm not sure". Cross-entropy training rewards honest probabilities, and the GPT-4 technical report (OpenAI, 2023) showed its pretrained model well calibrated on a multiple-choice benchmark, and noticeably less so after post-training.
+    **Why it matters:** calibrated confidence tells you when to double-check an answer and could let a model decide when to abstain. Because cross-entropy rewards honest probabilities while preference post-training (RLHF) optimises human ratings instead, post-training can hurt calibration—the GPT-4 technical report (OpenAI, 2023) showed its pretrained model well calibrated on a multiple-choice benchmark, and noticeably less calibrated after post-training.
 
-    **Watch out:** the probabilities behind a single token are not the confidence the model *states* in words. A model may say "I'm certain" while its distribution is flat, or the reverse.
+    **Watch out:** internal token probabilities are not the same as the confidence a model *states in words*. A model can write *"I am certain"* while its underlying distribution is flat, or sound cautious when its token distribution is sharp.
 
-    > 🔙 **Refresher:** cross-entropy punishes overconfidence: putting $0.99$ on an outcome that then fails costs $-\log 0.01 \approx 4.6$ nats ($\log$ is the natural log).
+    **Where it connects:** *Surprise, entropy and cross-entropy* showed why $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$ and why surprise $-\log p$ shoots toward infinity as $p \to 0$.

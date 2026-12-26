@@ -4,27 +4,22 @@ content:
   front: 'What is $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 \\ 6 \end{pmatrix}$?'
   back: '$\begin{pmatrix} 17 \\ 39 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** a matrix times a vector is one dot product per row: each row of the matrix
-    is dotted with the vector, and each result becomes one entry of the answer.
+    **In plain words:** multiplying a matrix by a vector computes **one dot product per row**—each row of the matrix pairs up with the column vector to produce one entry of the answer.
 
-    **Say it:** $A\mathbf{x}$ is "A x" or "A times x". The matrix here is "the two-by-two matrix
-    with rows one, two and three, four".
+    **Starting point:**
+
+    - **Dot product:** for two lists of the same length, multiply matching entries and add the products—for example, $(a, b) \cdot (c, d) = ac + bd$.
+    - **Matrix–vector rule:** entry $i$ of $A\mathbf{x}$ is row $i$ of $A$ dotted with $\mathbf{x}$. For the entries to pair up, $A$ must have as many columns as $\mathbf{x}$ has entries (here both are $2$).
 
     **Step by step:**
 
-    | Row of the matrix | Dot product with $(5, 6)$ | Entry |
-    | --- | --- | --- |
-    | $(1, 2)$ | $1 \cdot 5 + 2 \cdot 6 = 5 + 12$ | $17$ |
-    | $(3, 4)$ | $3 \cdot 5 + 4 \cdot 6 = 15 + 24$ | $39$ |
+    1. **Compute the top output entry from row $1$, $(1, 2)$.** Dot row $1$ with $(5, 6)$ by multiplying matching entries and adding:\
+       $1 \cdot 5 + 2 \cdot 6 = 5 + 12 = 17$
+    2. **Compute the bottom output entry from row $2$, $(3, 4)$.** Dot row $2$ with $(5, 6)$ the same way:\
+       $3 \cdot 5 + 4 \cdot 6 = 15 + 24 = 39$
+    3. **Stack the two numbers into a column vector.** Because the matrix has $2$ rows, the output vector has $2$ entries:\
+       $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 \\ 6 \end{pmatrix} = \begin{pmatrix} 17 \\ 39 \end{pmatrix}$
 
-    Vectors that get multiplied by matrices are written as columns, standing up, so that rows of the
-    matrix can lie across them.
+    **Watch out:** vectors multiplied on the right of a matrix are written standing upright as columns so the horizontal rows of the matrix can sweep across them. If the matrix had $3$ columns instead of $2$, each row would have $3$ numbers with only $2$ partners in the vector, and the product would not be defined.
 
-    **Watch out:** the matrix needs exactly as many columns as the vector has entries, otherwise
-    the dot products have no partners.
-
-    **Where you'll meet it again:** this one operation is most of the arithmetic inside an LLM.
-    In NumPy it is `A @ x`.
-
-    > 🔙 **Refresher:** a dot product multiplies matching entries and adds:
-    > $(1, 2) \cdot (5, 6) = 5 + 12 = 17$.
+    **Where you'll meet it again:** matrix–vector multiplication is the workhorse arithmetic inside neural networks and LLMs. In NumPy and PyTorch it is written `A @ x`.

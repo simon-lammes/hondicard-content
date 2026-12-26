@@ -6,28 +6,33 @@ content:
     others. An email contains *free*. What is the probability that it is spam?
   back: '$\dfrac{5}{7} \approx 0.71$'
   explanation: |-
-    **In plain words:** *free* is ten times more common in spam than in normal mail. That is strong
-    evidence, but spam starts out rare (20 %), so the result lands at about 71 %, not near 100 %.
+    **In plain words:** seeing *free* is strong evidence of spam—it appears $10$ times more often in spam ($50\%$) than in normal mail ($5\%$). Yet spam starts out as a minority ($20\%$), so the much larger volume of normal emails still produces plenty of *free* messages, pulling the final probability to about $71\%$ rather than near $100\%$.
 
-    **Say it:** $P(\text{spam} \mid \text{free})$ is "the probability of spam given free".
+    **Starting point:**
 
-    **Step by step**, imagine 1,000 emails:
+    - **Bayes' rule:** $P(\text{spam} \mid \text{free}) = \dfrac{P(\text{free} \mid \text{spam})\,P(\text{spam})}{P(\text{free})}$, where $\mid$ reads as "given."
+    - **Law of total probability:** to compute the denominator $P(\text{free})$, add the two non-overlapping ways an email can contain *free* (being spam with *free*, or being normal mail with *free*).
 
-    | | Emails | Contain *free* |
+    **Step by step:**
+
+    1. **Write down the given probabilities.** From the prompt, $P(\text{spam}) = 0.2$, so by the complement rule $P(\text{not spam}) = 1 - 0.2 = 0.8$. Within those two groups, $P(\text{free} \mid \text{spam}) = 0.5$ and $P(\text{free} \mid \text{not spam}) = 0.05$.
+    2. **Find the joint share of emails that are spam *and* contain *free*.** By the product rule, multiply the spam prior by the chance of *free* inside spam (this is the numerator of Bayes' rule):\
+       $P(\text{spam}, \text{free}) = P(\text{free} \mid \text{spam})\,P(\text{spam}) = 0.5 \cdot 0.2 = 0.10$
+    3. **Find the overall probability $P(\text{free})$ across all emails.** Add the spam-with-*free* share ($0.10$) and the normal-with-*free* share ($0.05 \cdot 0.8 = 0.04$):\
+       $P(\text{free}) = (0.5 \cdot 0.2) + (0.05 \cdot 0.8) = 0.10 + 0.04 = 0.14$
+    4. **Divide the spam share by the total *free* share.** Plug the numerator and denominator into Bayes' rule:\
+       $P(\text{spam} \mid \text{free}) = \dfrac{0.10}{0.14} = \dfrac{10}{14} = \dfrac{5}{7} \approx 0.71$ (rounded to two decimals)
+
+    **Check with counts** (imagine $1{,}000$ emails):
+
+    | Category | Emails | Contain *free* |
     | --- | --- | --- |
-    | spam | $200$ | $50\,\%$ of 200 $= 100$ |
-    | not spam | $800$ | $5\,\%$ of 800 $= 40$ |
-    | **total** | $1000$ | $140$ |
+    | spam | $200$ | $50\%$ of $200 = 100$ |
+    | not spam | $800$ | $5\%$ of $800 = 40$ |
+    | **total** | $1{,}000$ | $140$ |
 
-    1. $140$ emails contain *free*; $100$ of them are spam.
-    2. $P(\text{spam} \mid \text{free}) = \dfrac{100}{140} = \dfrac{5}{7} \approx 0.71$ (rounded).
+    Out of $140$ emails containing *free*, $100$ are spam: $\dfrac{100}{140} = \dfrac{5}{7} \approx 0.71$—the exact same arithmetic in whole numbers.
 
-    The same with Bayes' rule:
-    $\dfrac{P(\text{free} \mid \text{spam})\,P(\text{spam})}{P(\text{free})} = \dfrac{0.5 \cdot 0.2}{0.14} \approx 0.71$,
-    where $P(\text{free}) = 0.5 \cdot 0.2 + 0.05 \cdot 0.8 = 0.14$.
+    **Why it exists:** classic spam filters (*Naive Bayes classifiers*) use this exact update—combining how common spam is overall with how telling each word in the message is.
 
-    **Why it exists:** this is the idea behind classic spam filters: combine how common spam is with
-    how telling each word is.
-
-    **Watch out:** counting imaginary emails (*natural frequencies*) is often the easiest way to get
-    Bayes right. It is the same arithmetic as the formula.
+    **Watch out:** counting an imaginary batch of $1{,}000$ items (*natural frequencies*) is often the cleanest sanity check for Bayes' rule—the rows in the table are literally the terms in the numerator and denominator.

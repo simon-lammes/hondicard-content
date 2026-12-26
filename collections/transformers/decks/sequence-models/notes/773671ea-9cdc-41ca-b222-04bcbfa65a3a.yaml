@@ -4,20 +4,25 @@ content:
   front: Gradients flowing back through an RNN get multiplied by about $1.5$ per step instead of $0.5$. What happens over 20 steps, and what is the usual fix?
   back: 'They grow about 3,000-fold; gradient clipping'
   explanation: |-
-    **In plain words:** factors above 1 compound just as relentlessly as factors below 1, only upwards. A gradient thousands of times too big throws the weights far off in a single update and can wreck training.
+    **In plain words:** just as per-step factors below $1$ shrink gradients exponentially toward zero, factors above $1$ compound upward just as fast. Over $20$ steps, multiplying by $1.5$ inflates the gradient more than $3{,}000$-fold—huge enough to throw the weights off a cliff in one update—so training uses *gradient clipping* to cap the gradient's size.
 
-    **Say it:** $1.5^{20}$ is "one point five to the twentieth".
+    **Step by step:**
 
-    **Step by step**, what a gradient of 1 becomes:
+    1. **Compound the per-step factor over $20$ steps.** By the chain rule, sending a gradient backward across $20$ unrolled steps multiplies it by $1.5$ twenty times:\
+       $1.5^{20} \approx 3{,}325$ (rounded)
+    2. **See why an exploding gradient wrecks training.** Gradient descent updates parameters by $\theta \leftarrow \theta - \eta \mathbf{g}$. If the gradient $\mathbf{g}$ suddenly blows up by more than $3{,}000\times$, a single update hurls the weights into a terrible region of the loss landscape (or overflows floating-point numbers to `NaN`).
+    3. **Cap the gradient's length with gradient clipping.** Compute the gradient vector's length (its norm), $\lVert \mathbf{g} \rVert = \sqrt{g_1^2 + \dots + g_k^2}$ ("the norm of $\mathbf{g}$"). Whenever $\lVert \mathbf{g} \rVert$ exceeds a chosen threshold $c$, scale the entire vector down to length $c$ before applying the update:\
+       $\mathbf{g}_{\text{clipped}} = \dfrac{c}{\lVert \mathbf{g} \rVert}\,\mathbf{g}$
+    4. **Preserve the direction while taming the step.** Multiplying every entry of $\mathbf{g}$ by the same positive scalar $\frac{c}{\lVert \mathbf{g} \rVert}$ keeps the update pointing strictly downhill in the exact same direction—only the step length is capped.
 
-    | Steps back | Factor $0.5$ per step | Factor $1.5$ per step |
+    **How factors below and above $1$ compound** (starting from a gradient of $1$, rounded):
+
+    | Steps back | Factor $0.5$ per step (vanishing) | Factor $1.5$ per step (exploding) |
     | --- | --- | --- |
-    | 1 | $0.5$ | $1.5$ |
-    | 10 | $\approx 0.001$ | $\approx 58$ |
-    | 20 | $\approx 0.000001$ | $\approx 3{,}325$ |
+    | $1$ | $0.5$ | $1.5$ |
+    | $10$ | $\approx 0.00098$ | $\approx 58$ |
+    | $20$ | $\approx 9.5 \times 10^{-7}$ | $\approx 3{,}325$ |
 
-    **Why it exists:** gradient clipping is the cheap fix for this. If the gradient's length is above a chosen threshold, scale the whole gradient down to that length before the update. The direction stays; only the size of the step is capped.
+    **Putting it together** (clipping check): if a $2$-entry gradient is $\mathbf{g} = (30, 40)$, its norm is $\lVert \mathbf{g} \rVert = \sqrt{30^2 + 40^2} = 50$. With threshold $c = 5$, clipping multiplies $\mathbf{g}$ by $\frac{5}{50} = 0.1$ to get $(3, 4)$—the exact same direction, now capped at length $5$.
 
-    **Watch out:** clipping fixes exploding gradients only. A gradient that has vanished stays vanished: scaling down cannot restore a signal that is no longer there. Vanishing gradients need a change to the network itself, such as the LSTM.
-
-    > 🔙 **Refresher:** the length of a vector is $\lVert \mathbf{g} \rVert = \sqrt{g_1^2 + \cdots + g_n^2}$, "the norm of g".
+    **Watch out:** gradient clipping only solves *exploding* gradients. It never scales a gradient *up*, so a signal that has vanished to $10^{-15}$ stays gone; fixing vanishing gradients requires changing the architecture itself (such as switching to an LSTM).

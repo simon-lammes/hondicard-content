@@ -14,22 +14,36 @@ content:
     - text: 'The code stops with an error, because the shapes no longer match'
       isCorrect: false
   explanation: |-
-    **In plain words:** with $d_k = 256$, raw scores spread by about $\sqrt{256} = 16$. A gap of 16 between two scores makes one weight about $e^{16} \approx 9$ million times the other: softmax all but picks one position, and it barely reacts when the scores are nudged.
+    **In plain words:** at initialisation, the dot product of two random $256$-element vectors spreads by roughly $\sqrt{256} = 16$ instead of $1$. Softmax exponentiates those huge score gaps ($e^{16} \approx 8.9\text{ million}$), slamming nearly $100\%$ of each row's weight onto a single lucky token—where softmax goes completely flat, its derivative collapses near $0$, and gradients through $W_Q$ and $W_K$ nearly vanish.
 
-    **Say it:** $e^{16}$ is "e to the sixteen".
+    **Starting point:**
+
+    - **Dot-product spread:** if two vectors of length $d_k$ have independent random entries with mean $0$ and variance $1$, each term $q_m k_m$ also has mean $0$ and variance $\mathbb{E}[q_m^2]\mathbb{E}[k_m^2] = 1$. Summing $d_k$ independent terms adds their variances to $d_k$, so the dot product's standard deviation is $\sqrt{d_k}$.
+    - **Softmax local slope:** nudging a score $z$ changes its own softmax weight $p$ at rate $\dfrac{\partial p}{\partial z} = p(1 - p)$ (and shifts another weight $p_{\text{other}}$ at rate $-p\,p_{\text{other}}$). When one weight is $p \approx 1$ and the rest are $\approx 0$, every partial derivative of softmax collapses toward $0$.
 
     **Step by step:**
 
-    | | Without scaling | With scaling |
+    1. **Find the typical spread of unscaled scores for $d_k = 256$.** Summing $256$ variance-$1$ products gives variance $256$, so the typical score size is:\
+       $\mathrm{SD}(\mathbf{q} \cdot \mathbf{k}) = \sqrt{256} = 16$
+    2. **Pass a one-spread gap through softmax's exponentials.** Because softmax weights are proportional to $e^{\text{score}}$, a gap of $16$ between two scores makes one weight larger than the other by a factor of:\
+       $\dfrac{e^{16}}{e^{0}} = e^{16} \approx 8{,}886{,}111$\
+       With $\sqrt{256} = 16$ scaling restored, the same relative gap is $1$, giving a moderate ratio of $e^1 \approx 2.72$.
+    3. **See why rows become nearly one-hot.** With one random score's exponential millions of times larger than its neighbours', almost all probability mass lands on that single position ($p \approx 0.9999999$) while every other position gets nearly $0$.
+    4. **Trace the gradient through the saturated softmax.** For a two-score pair $(16, 0)$, the softmax slope $p(1 - p)$ collapses to:\
+       $p(1 - p) \approx 1.1 \times 10^{-7}$\
+       Compare that with scaled scores $(1, 0)$, where $p \approx 0.73$ and $p(1 - p) \approx 0.20$—more than a *million times* larger. By the chain rule, gradients flowing back into $W_Q$ and $W_K$ multiply by this tiny softmax derivative, so learning *where* to attend becomes slow or unstable.
+
+    **Putting it together** (comparing $d_k = 256$ without vs with $1/\sqrt{d_k}$ scaling):
+
+    | Quantity | Without scaling | With scaling ($\div 16$) |
     | --- | --- | --- |
-    | typical spread of the scores | $\sqrt{256} = 16$ | $16 / 16 = 1$ |
-    | weight ratio for a gap of one spread | $e^{16} \approx 8{,}900{,}000$ | $e^{1} \approx 2.7$ |
-    | rows of weights | nearly one-hot | real blends |
+    | Typical score spread | $\sqrt{256} = 16$ | $16 / 16 = 1$ |
+    | Weight ratio for a one-spread gap | $e^{16} \approx 8{,}886{,}111$ | $e^{1} \approx 2.72$ |
+    | Two-score slope $p(1 - p)$ | $\approx 1.1 \times 10^{-7}$ | $\approx 0.20$ |
+    | Typical weight rows | nearly one-hot | smooth blends |
 
     **Why the others are tempting:**
 
-    - "Softmax ignores constants" is true for *adding* a constant. Dividing by one is scaling, which changes every gap, exactly like a temperature.
-    - Nearly uniform weights is what a *very large* divisor would do, the opposite mistake.
-    - Dividing by a number changes no shape, so nothing crashes. The bug is silent, which makes it nasty.
-
-    > 🔙 **Refresher:** the dot product of two random vectors with $d_k$ entries of variance 1 has standard deviation $\sqrt{d_k}$.
+    - **Nothing changes, because softmax ignores constants:** softmax is invariant to *adding* a constant to every score in a row ($e^{z_j + c} = e^c e^{z_j}$, so $e^c$ cancels between numerator and denominator). *Dividing* by $\sqrt{d_k}$ is multiplicative scaling, which changes every gap between scores just like a temperature.
+    - **The weights become nearly uniform, so every token averages all positions:** that is the *opposite* mistake—dividing by a divisor that is far *too large* crushes scores toward $0$ and flattens softmax to uniform weights, whereas forgetting the divisor leaves scores too *large* and sharpens weights toward one-hot.
+    - **The code stops with an error, because the shapes no longer match:** dividing by a scalar changes no tensor shapes at all, so the code executes without any error—making a missing $\sqrt{d_k}$ scale a silent, hard-to-spot bug.

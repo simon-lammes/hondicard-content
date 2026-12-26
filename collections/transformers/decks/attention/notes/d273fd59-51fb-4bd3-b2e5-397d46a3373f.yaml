@@ -5,21 +5,28 @@ content:
   front: The attention weights that one token gives to all the positions it looks at add up to what?
   back: '$1$'
   explanation: |-
-    **In plain words:** attention turns a token's scores into weights with a softmax, and softmax always gives positive numbers that add up to 1. So the token's output is a *weighted average* of the values it looks at.
+    **In plain words:** attention turns one token's raw relevance scores into weights using softmax, which gives each position a positive fraction of a shared total. Because those fractions are shares of one whole, they always sum to $1$, making the output a *weighted average* of the values.
 
-    **Say it:** $\mathrm{softmax}(2, 1, 0)$ is "softmax of two, one, zero".
+    **Starting point:**
 
-    **Step by step**, one token with scores $2$, $1$, $0$ for three positions, rounded to two decimals:
+    - **Softmax** turns any list of scores $z_1, z_2, \ldots, z_n$ into weights by taking $e^{z_j}$ (always strictly positive, even for negative scores) and dividing by the sum across all positions the token can see: $a_j = \dfrac{e^{z_j}}{\sum_{m=1}^{n} e^{z_m}}$.
+
+    **Step by step:**
+
+    1. **Sum all weights for one token.** Add the softmax formula over every visible position $j$:\
+       $\sum_{j=1}^{n} a_j = \sum_{j=1}^{n} \dfrac{e^{z_j}}{\sum_{m=1}^{n} e^{z_m}}$
+    2. **Pull out the common denominator.** Every term divides by the exact same total $S = \sum_{m=1}^{n} e^{z_m}$, so the numerator and denominator match identically:\
+       $\sum_{j=1}^{n} a_j = \dfrac{\sum_{j=1}^{n} e^{z_j}}{\sum_{m=1}^{n} e^{z_m}} = \dfrac{S}{S} = 1$
+
+    **Putting it together** (one token with scores $2$, $1$, $0$ across three positions; $e^{\text{score}}$ rounded to three decimals, weights to two):
 
     | Position | Score | $e^{\text{score}}$ | Weight |
     | --- | --- | --- | --- |
-    | 1 | $2$ | $7.39$ | $7.39 / 11.11 = 0.67$ |
-    | 2 | $1$ | $2.72$ | $2.72 / 11.11 = 0.24$ |
-    | 3 | $0$ | $1.00$ | $1.00 / 11.11 = 0.09$ |
-    | total | | $11.11$ | $1.00$ |
+    | $1$ | $2$ | $7.389$ | $7.389 / 11.107 \approx 0.67$ |
+    | $2$ | $1$ | $2.718$ | $2.718 / 11.107 \approx 0.24$ |
+    | $3$ | $0$ | $1.000$ | $1.000 / 11.107 \approx 0.09$ |
+    | **Total** | | $11.107$ | $1.00$ |
 
-    **Why it matters:** because the weights are positive and add up to 1, the output always lies between the smallest and the largest value in each entry. Attention *mixes* what it finds; it cannot amplify it.
+    **Why it matters:** because the weights are non-negative and sum to $1$, every coordinate of the output stays between the smallest and largest value across the positions it reads. Attention *mixes* existing values without inflating their scale, no matter how many tokens are in the sequence.
 
-    **Watch out:** the weights a token *gives* add up to 1. The weights a token *receives* from all the others can add up to anything: a popular token may get a lot of attention, an ignored one almost none.
-
-    > 🔙 **Refresher:** softmax turns scores $z_i$ into $\frac{e^{z_i}}{\sum_j e^{z_j}}$: make each positive, then take its share of the total.
+    **Watch out:** the weights a token *gives* (one row of the weight matrix) sum to $1$, not the weights a token *receives* (one column). A key word can be attended to heavily by many tokens—so its column can sum to far more than $1$—while an ignored word's column can sum to near $0$.

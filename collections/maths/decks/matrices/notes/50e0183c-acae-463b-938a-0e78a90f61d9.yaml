@@ -7,27 +7,22 @@ content:
     $\mathbf{x} = \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$?
   back: '$\begin{pmatrix} 8 \\ -2 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** a layer takes a weighted sum of its inputs for each output (one row of $W$
-    per output), then adds a bias to each.
+    **In plain words:** a linear layer computes $W\mathbf{x} + \mathbf{b}$ in two stages—first multiply the weight matrix $W$ by the input vector $\mathbf{x}$ (giving one weighted sum per output), then add the bias vector $\mathbf{b}$ entry by entry.
 
-    **Say it:** $W\mathbf{x} + \mathbf{b}$ is "W x plus b".
+    **Starting point:**
+
+    - **Roles and shapes:** $\mathbf{x}$ is the $3$-entry input vector; $W$ is $2 \times 3$ ($1$ row per output, $1$ column per input); $\mathbf{b}$ is the $2$-entry bias vector ($1$ baseline shift per output). Because $W$ has $3$ columns matching $\mathbf{x}$'s $3$ entries and $2$ rows, $W\mathbf{x}$ is a $2$-entry vector—matching $\mathbf{b}$ so the two can be added.
+    - **Operations:** each entry of $W\mathbf{x}$ is a row of $W$ dotted with $\mathbf{x}$ (multiply matching entries and add); adding $\mathbf{b}$ then adds matching positions.
 
     **Step by step:**
 
-    | Output | Row of $W$ · $\mathbf{x}$ | Plus bias | Result |
-    | --- | --- | --- | --- |
-    | 1 | $1 \cdot 1 + 0 \cdot 2 + 2 \cdot 3 = 7$ | $7 + 1$ | $8$ |
-    | 2 | $0 \cdot 1 + 1 \cdot 2 + (-1) \cdot 3 = -1$ | $-1 + (-1)$ | $-2$ |
+    1. **Compute entry $1$ of $W\mathbf{x}$ by dotting row $1$ of $W$, $(1, 0, 2)$, with $\mathbf{x} = (1, 2, 3)$:**\
+       $1 \cdot 1 + 0 \cdot 2 + 2 \cdot 3 = 1 + 0 + 6 = 7$
+    2. **Compute entry $2$ of $W\mathbf{x}$ by dotting row $2$ of $W$, $(0, 1, -1)$, with $\mathbf{x} = (1, 2, 3)$:**\
+       $0 \cdot 1 + 1 \cdot 2 + (-1) \cdot 3 = 0 + 2 - 3 = -1$
+    3. **Add the bias vector $\mathbf{b} = \begin{pmatrix} 1 \\ -1 \end{pmatrix}$ entry by entry:**\
+       $W\mathbf{x} + \mathbf{b} = \begin{pmatrix} 7 \\ -1 \end{pmatrix} + \begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 7 + 1 \\ -1 + (-1) \end{pmatrix} = \begin{pmatrix} 8 \\ -2 \end{pmatrix}$
 
-    **Reading the formula:**
+    **Why it exists:** $W\mathbf{x} + \mathbf{b}$ is the simplest learnable rule that turns one list of numbers into another—training simply adjusts the entries of $W$ and $\mathbf{b}$.
 
-    - $\mathbf{x}$: the input vector, here 3 numbers.
-    - $W$: the weight matrix, one row per output and one column per input, here $2 \times 3$.
-    - $\mathbf{b}$: the bias vector, one number per output.
-    - The result: the output vector, here 2 numbers.
-
-    **Why it exists:** it is the simplest learnable way to turn one list of numbers into another:
-    training only has to adjust the entries of $W$ and $\mathbf{b}$.
-
-    **Where you'll meet it again:** in PyTorch this layer is `nn.Linear(3, 2)`, and an LLM is
-    mostly a stack of such layers with other steps in between.
+    **Where you'll meet it again:** in PyTorch this exact layer is `nn.Linear(3, 2)` ($3$ inputs, $2$ outputs), and an LLM is largely a stack of linear layers like this with non-linear operations in between.

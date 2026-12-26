@@ -6,28 +6,30 @@ content:
     values instead of from letters. What problem does that solve?
   back: 'No text is ever unknown: anything can fall back to single bytes'
   explanation: |-
-    **In plain words:** computers store every text as bytes, numbers from 0 to 255, using an
-    encoding called UTF-8. If those 256 values are all in the vocabulary, then any text, in any
-    script, with any emoji, can be written as tokens, even if no merge ever covered it.
+    **In plain words:** if a tokenizer's starting vocabulary is a list of characters, any unseen symbol, emoji, or script missing from that list collapses into an "unknown" token. Starting from all $256$ possible byte values creates a tiny, complete base alphabet from which *any* computer text can be built.
 
-    **Step by step**, how many UTF-8 bytes some characters take:
+    **Starting point:**
 
-    | Character | Bytes | Byte values |
+    - A **byte** is a computer's basic $8$-bit unit of storage, holding one whole number from $0$ to $255$—so there are exactly $256$ possible byte values in existence.
+    - **UTF-8** is the standard text encoding that represents every character in every writing system (and every emoji) as a sequence of $1$ to $4$ bytes.
+
+    **Step by step:**
+
+    1. **Put all $256$ byte values in the starting vocabulary.** Because every digital string is already stored as a sequence of bytes, *any* text—in any language, script, or emoji—can be written as tokens before a single merge happens.
+    2. **Learn BPE merges over frequent byte sequences.** Common English words and frequent multi-byte characters merge into single tokens, keeping ordinary text compact.
+    3. **Fall back to raw bytes for anything rare.** If an unfamiliar script or brand-new emoji appears at test time with no matching merges, the tokenizer simply emits its $1$ to $4$ individual byte tokens—never needing an `<unk>` ("unknown") token.
+
+    **Putting it together** (UTF-8 byte sequences for four characters):
+
+    | Character | UTF-8 bytes | Byte values |
     | --- | --- | --- |
-    | `a` | 1 | 97 |
-    | `é` | 2 | 195, 169 |
-    | `猫` (Chinese for "cat") | 3 | 231, 140, 171 |
-    | 🐈 | 4 | 240, 159, 144, 136 |
+    | `a` | $1$ | `97` |
+    | `é` | $2$ | `195`, `169` |
+    | `猫` (Chinese for "cat") | $3$ | `231`, `140`, `171` |
+    | `🐈` | $4$ | `240`, `159`, `144`, `136` |
 
-    1. The starting vocabulary is the 256 byte values.
-    2. Merges then glue frequent byte sequences, such as whole common words, into longer tokens.
-    3. Anything rare is still covered, at worst one token per byte.
+    **Why it exists:** Unicode defines well over $100{,}000$ distinct characters. Including all of them as starting tokens would spend an enormous chunk of the vocabulary budget on rare characters before doing a single merge—and leaving characters out brings back `<unk>`. Starting from $256$ bytes avoids both problems.
 
-    **Why it exists:** starting from characters instead would need every Unicode character in the
-    vocabulary, well over 100,000 of them, or else accept unknown characters.
+    **Where you'll meet it again:** GPT-2's vocabulary follows this exact recipe: $256$ base bytes, plus $50{,}000$ learned merges, plus $1$ special end-of-text token, giving $\lvert V \rvert = 256 + 50{,}000 + 1 = 50{,}257$ entries.
 
-    **Where you'll meet it again:** GPT-2's vocabulary is exactly this recipe: 256 bytes, plus
-    50,000 merges, plus one special end-of-text token, $50{,}257$ in all.
-
-    **Watch out:** a token can then hold only part of a character. Cut off at the wrong place,
-    generated text can show broken symbols.
+    **Watch out:** because multi-byte characters can split across byte tokens, a single token can hold *only part* of a character. If text generation stops mid-character (or emits an invalid byte sequence), decoding produces a broken replacement symbol.

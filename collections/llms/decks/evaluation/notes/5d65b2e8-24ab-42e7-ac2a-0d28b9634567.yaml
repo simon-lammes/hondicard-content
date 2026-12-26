@@ -6,18 +6,22 @@ content:
     In LLM evaluation, what is a *benchmark*?
   back: 'A fixed set of tasks with an agreed way of scoring, run the same way for every model'
   explanation: |-
-    **In plain words:** a benchmark is a standard exam. Because every model sits the same questions under the same rules, their scores can be compared, across labs and across years.
+    **In plain words:** a benchmark is a standardised exam for models. Because every model faces the exact same tasks under the exact same prompting and scoring rules, scores can be compared fairly across labs, versions, and years.
 
-    **Step by step**, three well-known benchmarks and what each one checks:
+    **What makes a benchmark work:**
+
+    - **Fixed tasks:** every model sits the same frozen collection of inputs, so one model cannot look better just by getting easier questions.
+    - **Agreed scoring rule:** outputs are graded by a fixed automatic check (or fixed protocol), so no model wins because of a more lenient grader.
+    - **Shared evaluation setup:** prompt formatting, any worked examples shown, and how the final answer is extracted stay constant, keeping the measurement focused on the model rather than the test harness.
+
+    **Putting it together** (three well-known benchmarks and what each one checks):
 
     | Benchmark | Tasks | Scored by |
     | --- | --- | --- |
-    | MMLU (Hendrycks et al.) | multiple-choice questions from 57 subjects | share of correct letters |
+    | MMLU (Hendrycks et al.) | multiple-choice questions from 57 subjects | share of correct option letters |
     | GSM8K (Cobbe et al.) | grade-school maths word problems | whether the final number is right |
-    | HumanEval (Chen et al.) | short Python functions to write | whether they pass hidden tests |
+    | HumanEval (Chen et al.) | short Python functions to write | whether the code passes hidden unit tests |
 
-    **Why it exists:** without a shared exam, every claim that "our model is better" rests on hand-picked examples.
+    **Why it exists:** without a shared exam, any claim that "our model is better" rests on hand-picked demos—and almost any model can be made to look impressive on five curated prompts.
 
-    **Watch out:** a benchmark measures exactly what is in it, scored exactly as its rules say. "Good at MMLU" means good at answering those questions in that format, which is related to, but not the same as, being knowledgeable or useful.
-
-    **Where you'll meet it again:** the rest of this deck is about the ways a benchmark score can mislead: contamination, format sensitivity, and benchmarks becoming targets.
+    **Watch out:** a benchmark measures only what is inside it, under its exact rules. "Strong on MMLU" means strong at answering those multiple-choice questions in that format—which relates to, but is not the same as, real-world usefulness. Once top models cluster near the ceiling (*saturation*), the benchmark also stops separating stronger models from weaker ones. Other notes in this deck examine how contamination, prompt formatting, and optimising directly for a benchmark can distort scores.

@@ -6,17 +6,26 @@ content:
     In LLM safety, what is a *jailbreak*?
   back: 'An input crafted to make a model do what its safety training was meant to make it refuse'
   explanation: |-
-    **In plain words:** safety training teaches a model to decline certain requests. A jailbreak is a way of asking that slips past that training, so the model complies after all.
+    **In plain words:** safety post-training teaches a model to refuse certain harmful requests, but refusal is a learned statistical habit in the weights rather than a hard-coded security lock. A *jailbreak* crafts the prompt so it slips past that learned refusal boundary and gets the model to comply anyway.
 
-    **Step by step**, kinds of tricks that have worked on some models at some time, described loosely:
+    **How jailbreaks get around safety training:**
+
+    - **Refusal is learned from finite examples.** Post-training (SFT and RLHF) teaches the model to emit refusal responses on inputs that resemble its safety training data, without deleting the underlying capabilities learned during pretraining.
+    - **Reframing shifts the input off the refusal pattern.** Wrapping the request in fiction, splitting it into innocent-looking steps, obfuscating the text, or filling the context with fake compliant dialogues moves the prompt away from the patterns that trigger refusal—so the model's helpfulness and text-continuation habits take over.
+
+    **Putting it together**, broad families of jailbreak tactics that have worked on some models:
 
     | Trick | Idea |
     | --- | --- |
-    | role-play | "you are an actor playing a villain who explains …" |
-    | split the task | ask harmless-looking pieces one by one |
-    | change the surface | the same request encoded, misspelt or in another language |
-    | pile on examples | a long context full of fake dialogues where the assistant complied |
+    | Role-play | Frame the request as fiction: *"you are an actor playing a villain who explains …"* |
+    | Split the task | Ask harmless-looking sub-questions one by one and assemble the result |
+    | Change the surface | Express the same request encoded, misspelt, or in a less-covered language |
+    | Pile on examples | Fill a long context with fake dialogues where the assistant always complied |
 
-    **Why it matters:** refusals are learned behaviour, not a lock. They generalise imperfectly, so there are inputs where they fail, and attackers search for them.
+    **Why it matters:** because learned refusal boundaries generalise imperfectly across the huge space of possible inputs, attackers keep finding new ways around them—making safety an ongoing defence-in-depth problem rather than a one-time patch.
 
-    **Watch out:** a jailbreak attacks the model's own rules, through the user's own message. When malicious instructions hide in content the model reads on someone else's behalf, such as a web page or an email, that is *prompt injection*, covered in *Prompting and in-context learning*.
+    **Watch out:** in a jailbreak, the *user* tries to bypass the model's own safety rules through their own message. When malicious instructions are hidden inside external content the model reads on someone else's behalf (such as a web page or an email), that is *prompt injection*—a distinct attack with a third-party attacker targeting the user.
+
+    **Where you'll meet it again:** *Prompting and in-context learning* and *Retrieval, tools and agents* examine prompt injection and system-level defences.
+
+    **Where it connects:** *Instruction tuning and alignment* covered how post-training shapes refusal behaviour on top of a pretrained base model.

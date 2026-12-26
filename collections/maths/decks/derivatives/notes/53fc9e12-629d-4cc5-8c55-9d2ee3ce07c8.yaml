@@ -3,26 +3,29 @@ type: cloze
 content:
   text: 'A constant on its own has derivative {{c1::$0$}}, and a constant factor stays in front: $\dfrac{d}{dx}\big[c\,f(x)\big] =$ {{c2::$c\,f''(x)$}}.'
   explanation: |-
-    **In plain words:** a constant never changes, so its rate of change is zero: its graph is a flat
-    line. A constant factor stretches the whole graph up or down, so every slope is stretched by the
-    same factor.
+    **In plain words:** a constant on its own never changes when $x$ moves, so its graph is flat and its slope is $0$. Multiplying a function by a fixed number $c$ stretches its graph vertically by $c$, which stretches every rise—and therefore every slope—by that exact same factor $c$. (Read $\dfrac{d}{dx}\big[c\,f(x)\big]$ as "$d$ by $d\,x$ of $c$ times $f$ of $x$.")
 
-    **Say it:** $c\,f'(x)$ is "c times f prime of x". $\frac{d}{dx}[c\,f(x)]$ is "d by d x of c times
-    f of x".
+    **Starting point:**
 
-    **Step by step:**
+    - The derivative of any function $g(x)$ is the limit of rise over run: $g'(x) = \lim_{h \to 0} \dfrac{g(x + h) - g(x)}{h}$.
+    - Here $c$ is any **constant**—a fixed number like $7$, $-3$, or $\frac{1}{N}$ that does not depend on $x$.
 
-    - $f(x) = 7$: a flat line at height 7, so $f'(x) = 0$.
-    - $f(x) = 5x^2$: the power rule gives $x^2 \to 2x$, then the factor 5 stays: $f'(x) = 5 \cdot 2x = 10x$.
-    - Check $5x^2$ at $x = 1$ with a nudge of $0.01$: $\frac{5 \cdot 1.01^2 - 5}{0.01} = 10.05$, close to $10$.
+    **Step by step** (deriving both gaps from rise over run):
 
-    **Reading the formula:**
+    1. **Standalone constant (gap 1): compute the rise of $g(x) = c$.** Nudging the input from $x$ to $x + h$ leaves the output stuck at $c$, so the rise is $0$ for every $h \neq 0$:\
+       $\dfrac{d}{dx}(c) = \lim_{h \to 0} \dfrac{c - c}{h} = \lim_{h \to 0} \dfrac{0}{h} = 0$
+    2. **Constant factor (gap 2): factor $c$ out of the rise of $c\,f(x)$.** Both terms in the numerator share the constant multiplier $c$, so pulling $c$ out in front leaves the rise over run of $f$:\
+       $\dfrac{c\,f(x + h) - c\,f(x)}{h} = c \cdot \dfrac{f(x + h) - f(x)}{h}$
+    3. **Take the limit as $h \to 0$.** Because $c$ does not change with $h$, it stays outside while the fraction approaches $f'(x)$:\
+       $\dfrac{d}{dx}\big[c\,f(x)\big] = c \cdot \lim_{h \to 0} \dfrac{f(x + h) - f(x)}{h} = c\,f'(x)$
 
-    - $c$: any fixed number, such as $5$ or $-3$.
-    - $f'(x)$: the derivative of $f$.
+    **Putting it together:**
 
-    **Why it exists:** together with the sum rule, these two rules let you take polynomials apart and
-    differentiate them term by term.
+    - For $f(x) = 7$ (a flat horizontal line at height $7$), $f'(x) = 0$.
+    - For $f(x) = 5x^2$, the derivative of $x^2$ is $2x$ and the factor $5$ stays in front, giving $f'(x) = 5 \cdot 2x = 10x$. (Check at $x = 1$ with a nudge of $h = 0.01$: $\dfrac{5(1.01)^2 - 5(1)^2}{0.01} = 10.05$, right beside $10$.)
 
-    **Where you'll meet it again:** a training loss is often the average of $N$ examples' losses.
-    The $\frac{1}{N}$ in front is a constant factor, so it scales every derivative by the same amount.
+    **Why it exists:** together with the sum rule, these two rules let you split polynomials and weighted sums into simple pieces and differentiate them term by term.
+
+    **Where you'll meet it again:** a training loss is typically the average of $N$ examples' losses, $\dfrac{1}{N}\sum_{i=1}^{N} L_i$. The $\dfrac{1}{N}$ in front is a constant factor, so it simply scales every example's derivative by $\dfrac{1}{N}$.
+
+    **Watch out:** do not mix up an **added** constant and a **multiplied** constant. In $5x^2 + 7$, the $+7$ vanishes (shifting a curve up or down does not tilt it), whereas the $5$ stays in front (stretching the curve vertically makes it $5$ times as steep).

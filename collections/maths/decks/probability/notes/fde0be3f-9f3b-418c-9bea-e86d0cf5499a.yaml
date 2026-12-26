@@ -21,25 +21,25 @@ content:
     - text: '$0.08$'
       isCorrect: false
   explanation: |-
-    **In plain words:** the condition is "the first word is *New*", so look only at the *New* row and
-    ask how often *York* follows there.
+    **In plain words:** the condition after the vertical bar $\mid$ ("given") is "the first word is *New*." Throw away every phrase starting with another word, keep only the *New* row, and ask what fraction of *that* row has *York* as its second word.
 
-    **Say it:** "the probability that the second word is York, given that the first word is New".
+    **Starting point:**
+
+    - **Conditional probability from counts:** by definition, $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$. When probabilities are estimated from a corpus of $N$ phrases, the factor $\frac{1}{N}$ cancels from top and bottom, leaving $\dfrac{\text{count}(A \text{ and } B)}{\text{count}(B)}$.
 
     **Step by step:**
 
-    1. The *New* row holds $60 + 40 = 100$ phrases.
-    2. In $60$ of them the second word is *York*.
-    3. $P(\text{York} \mid \text{New}) = \dfrac{60}{100} = 0.6$.
+    1. **Count all phrases matching the condition (*1st word is New*).** Add across the entire *New* row to find the denominator:\
+       $\text{count}(\text{1st} = \text{New}) = 60 + 40 = 100$
+    2. **Count the phrases in that row whose 2nd word is *York*.** Read the top-left cell where both conditions hold:\
+       $\text{count}(\text{1st} = \text{New}, \text{2nd} = \text{York}) = 60$
+    3. **Divide the overlap count by the condition count.** (Equivalently, $\frac{60/1000}{100/1000} = \frac{0.06}{0.10} = 0.6$ in probabilities:)\
+       $P(\text{2nd} = \text{York} \mid \text{1st} = \text{New}) = \dfrac{60}{100} = 0.6$
 
     **Why the others are tempting:**
 
-    - $0.75 = \frac{60}{80}$ divides by the *York* column: that is the reverse,
-      $P(\text{New} \mid \text{York})$.
-    - $0.06 = \frac{60}{1000}$ is the joint probability $P(\text{New}, \text{York})$: it forgets to
-      restrict to the *New* row.
-    - $0.08 = \frac{80}{1000}$ is $P(\text{York})$ in general, ignoring the first word.
+    - **$0.75$** ($\frac{60}{80}$) divides by the *York* column total ($60 + 20 = 80$) instead of the *New* row total. That computes the reverse conditional $P(\text{1st} = \text{New} \mid \text{2nd} = \text{York})$ ("given the second word is *York*, how often did *New* precede it?").
+    - **$0.06$** ($\frac{60}{1{,}000}$) divides by all $1{,}000$ phrases in the corpus. That is the *joint* probability $P(\text{New}, \text{York})$—it forgets to restrict the denominator to the *New* row.
+    - **$0.08$** ($\frac{80}{1{,}000}$) divides all occurrences of *York* ($60 + 20 = 80$) by $1{,}000$. That is the unconditional *marginal* probability $P(\text{2nd} = \text{York})$, ignoring the condition that the first word is *New*.
 
-    **Where you'll meet it again:** counting which word follows which and dividing by row totals is
-    exactly how a *bigram model*, the simplest language model, estimates its next-word
-    probabilities.
+    **Where you'll meet it again:** counting how often each word follows another word and dividing every row by its row total is literally how a *bigram model*—the simplest statistical language model—estimates next-word probabilities.

@@ -4,24 +4,27 @@ content:
   front: Why compare embeddings with *cosine similarity* instead of the plain dot product?
   back: 'To ignore their lengths and compare only their directions'
   explanation: |-
-    **In plain words:** the dot product grows with the lengths of the vectors. A long vector gets a
-    big score with almost anything that points roughly its way, even when another vector points
-    much more exactly in the same direction.
+    **In plain words:** the plain dot product multiplies directional alignment by both vectors' lengths. A much longer vector pointing only loosely in the right direction can outscore a shorter vector pointing in the *exact* same direction—unless you divide both lengths out, which is what cosine similarity does.
 
-    **Step by step**, compare $\mathbf{a} = (1, 0)$ with two candidates:
+    **Step by step:**
 
-    | Candidate | Direction | $\mathbf{a} \cdot$ candidate | Cosine similarity |
-    | --- | --- | --- | --- |
-    | $(2, 0)$ | exactly like $\mathbf{a}$ | $2$ | $1$ |
-    | $(5, 5)$ | $45°$ off | $5$ | $\approx 0.71$ |
+    1. **Look at all three factors inside a plain dot product.** Geometrically, the dot product mixes lengths with angle:\
+       $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$
+    2. **See how length can overpower alignment.** Even when $\cos\theta$ is mediocre (the arrows are far apart in angle), a large length $\lVert \mathbf{b} \rVert$ can inflate $\mathbf{a} \cdot \mathbf{b}$ above a perfectly aligned ($\cos\theta = 1$) but shorter vector.
+    3. **Divide out both lengths to compare direction alone.** Dividing the dot product by $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert$ cancels both lengths and leaves pure alignment:\
+       $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \cos\theta$
 
-    The dot product prefers $(5, 5)$ just because it is long. Cosine similarity, which divides by
-    both lengths, correctly says $(2, 0)$ points the same way. For $(5, 5)$: $\frac{5}{1 \cdot \sqrt{50}} \approx 0.71$.
+    **Putting it together:** compare $\mathbf{a} = (1, 0)$ (length $1$) with two candidates (values marked $\approx$ rounded to two decimals):
 
-    **Why it exists:** an embedding's length can depend on things other than meaning. When you ask
-    "do these mean similar things?", you want direction alone.
+    | Candidate $\mathbf{b}$ | Alignment with $\mathbf{a}$ | Length $\lVert \mathbf{b} \rVert$ | Dot product $\mathbf{a} \cdot \mathbf{b}$ | Cosine similarity $\cos\theta$ |
+    | --- | --- | --- | --- | --- |
+    | $(2, 0)$ | Exact same direction ($0°$) | $2$ | $2$ | $\frac{2}{1 \cdot 2} = 1$ |
+    | $(5, 5)$ | $45°$ off | $\sqrt{50} \approx 7.07$ | $5$ | $\frac{5}{1 \cdot \sqrt{50}} \approx 0.71$ |
 
-    **Watch out:** attention does *not* use cosine similarity. It uses (scaled) dot products, so the
-    lengths of queries and keys matter there, and the model learns to use them.
+    The plain dot product prefers $(5, 5)$ ($5 > 2$) purely because it is much longer; cosine similarity correctly picks $(2, 0)$ ($1 > 0.71$).
 
-    **Where you'll meet it again:** embedding search and retrieval rank results by cosine similarity.
+    **Why it exists:** in trained embedding spaces, a vector's length can reflect side effects like word frequency or regularisation rather than meaning. When your question is "do these two texts mean similar things?", you want direction alone.
+
+    **Watch out:** transformer **attention** deliberately does *not* use cosine similarity—it uses scaled dot products, so query and key lengths *do* matter there, letting the model learn to make certain tokens stand out more strongly than others.
+
+    **Where you'll meet it again:** embedding search and retrieval-augmented generation (RAG) rank candidate passages by cosine similarity.

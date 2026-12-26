@@ -5,26 +5,27 @@ content:
   front: In a neural network layer, how is each output number computed from the inputs?
   back: 'A weighted sum of all the inputs, plus a bias'
   explanation: |-
-    **In plain words:** each output has its own *weights*, one per input, saying how much that input
-    counts. Multiply each input by its weight, add up, then add one extra number, the *bias*.
+    **In plain words:** each output in a layer looks at every input, scales each one by how strongly it should count (its *weight*), adds those scaled inputs together, and shifts the total by one baseline number (its *bias*).
 
-    **Step by step**, with inputs $(1, 2, 3)$, weights $(0.5, -1, 2)$ and bias $1$:
+    **How one output is built:**
+
+    1. **Take a weighted sum of all inputs.** Each output has its own weight $w_j$ for every input $x_j$—a positive weight pushes the output up when that input is positive, a negative weight pulls it down, and $0$ ignores it. Multiplying matching entries of the weights $\mathbf{w}$ and inputs $\mathbf{x}$ and summing them is a dot product:\
+       $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n$
+    2. **Add one bias $b$.** Adding a single learned offset shifts the result to $\mathbf{w} \cdot \mathbf{x} + b$. Without a bias, an all-zero input $\mathbf{x} = \mathbf{0}$ would always force the output to $0$; the bias lets the output have any baseline value.
+    3. **Stack every output into one matrix formula.** A layer with multiple outputs gives each output its own row of weights and its own bias entry. Stacking the weight rows into a **weight matrix** $W$ and the biases into a vector $\mathbf{b}$ computes every output at once:\
+       $W\mathbf{x} + \mathbf{b}$
+
+    **Putting it together:** suppose a layer receives inputs $(1, 2, 3)$, and one output has weights $(0.5, -1, 2)$ and bias $1$:
 
     | Input | Weight | Product |
     | --- | --- | --- |
     | $1$ | $0.5$ | $0.5$ |
     | $2$ | $-1$ | $-2$ |
     | $3$ | $2$ | $6$ |
-    | | **sum** | $4.5$ |
+    | | **Weighted sum** | **$4.5$** |
 
-    Add the bias: $4.5 + 1 = 5.5$.
+    Adding the bias $1$ gives the output $4.5 + 1 = 5.5$.
 
-    The weighted sum is just a dot product of the inputs with the weights. A layer with several
-    outputs has one row of weights per output. Stacked, those rows form a **weight matrix** $W$, and
-    all outputs at once are $W\mathbf{x} + \mathbf{b}$ ("W x plus b").
+    **Why it exists:** weights let training decide which inputs matter for each output (and in which direction), while the bias lets each output slide its baseline threshold up or down independently of the inputs.
 
-    **Why it exists:** weights let training decide which inputs matter for which output, and the
-    bias lets an output be non-zero even when every input is zero.
-
-    **Where you'll meet it again:** most of an LLM's parameters are entries of weight matrices like
-    this one.
+    **Where you'll meet it again:** almost all of an LLM's learned parameters live inside weight matrices $W$ like this one.

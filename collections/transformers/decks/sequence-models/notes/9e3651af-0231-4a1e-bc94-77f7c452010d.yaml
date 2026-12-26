@@ -14,22 +14,26 @@ content:
     - text: 'Its tanh is much slower to compute than the softmax of attention'
       isCorrect: false
   explanation: |-
-    **In plain words:** the cost is not in how much arithmetic there is but in how it is scheduled. Each RNN step needs the previous hidden state, so a GPU built for thousands of simultaneous multiplications spends most of its time waiting for the chain.
+    **In plain words:** the slowdown is not about parameter count or exotic math—it is about *scheduling* on a GPU. Because each RNN step must wait for the previous hidden state, a $2{,}000$-token sequence turns into $2{,}000$ tiny sequential operations, leaving a massively parallel GPU spending most of its time waiting.
 
-    **Step by step**, one layer and one text:
+    **Step by step:**
 
-    | | RNN | Transformer |
+    1. **Trace the hidden-state dependency chain.** In $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, step $t$ cannot finish until step $t - 1$ produces $\mathbf{h}_{t-1}$. Even though all $2{,}000$ training tokens are known in advance, the RNN must run $2{,}000$ forward steps in strict order (and $2{,}000$ backward steps during training).
+    2. **Match the workload to GPU hardware.** GPUs achieve high throughput by multiplying huge matrices across thousands of parallel cores at once. Feeding a GPU $2{,}000$ small vector–matrix products one after another underuses its cores and pays launch and memory-wait overhead on every single step.
+    3. **Compare with how a transformer schedules the same $2{,}000$ tokens.** With no hidden-state loop from $t - 1$ to $t$, a transformer stacks all $2{,}000$ token embeddings into one matrix and computes all $2{,}000$ positions together in a handful of big parallel matrix multiplications.
+
+    **Comparing one layer on one $2{,}000$-token training text:**
+
+    | Property | RNN | Transformer |
     | --- | --- | --- |
-    | matrix products | 2,000 small ones | a few big ones |
-    | must they wait for each other? | yes, each for the last | no |
-    | positions handled at once | 1 | 2,000 |
-
-    **Why it matters:** "can train on more data in the same time" turned out to matter enormously as models grew, which is widely seen as a main reason transformers took over.
+    | Matrix products across the text | $2{,}000$ small ones | a few big ones |
+    | Must steps wait for the previous one? | yes, strictly in order | no |
+    | Positions processed at once | $1$ | all $2{,}000$ |
 
     **Why the others are tempting:**
 
-    - Parameters: an RNN shares one set of weights across all steps, so its parameter count does not depend on the length.
-    - Backpropagation: unrolled over time, an RNN is an ordinary deep network, and *backpropagation through time* trains it.
-    - tanh versus softmax: both are cheap entry-by-entry operations. The time goes into matrix products and into waiting.
+    - **It has far more parameters, because it needs weights for each of the 2,000 positions:** an RNN shares a single set of weights ($W_h$, $W_x$, $\mathbf{b}$) across all positions, so its parameter count never grows with sequence length—and the prompt explicitly states both models are of *similar size*.
+    - **Backpropagation does not work through a loop, so an RNN must be trained by trial and error:** unrolling the loop over $2{,}000$ steps turns the RNN into an ordinary $2{,}000$-layer computation graph with shared weights, which trains cleanly with the chain rule (*backpropagation through time*, BPTT).
+    - **Its tanh is much slower to compute than the softmax of attention:** elementwise activations like $\tanh$ take a tiny fraction of runtime compared to matrix multiplications (and softmax over $2{,}000$ positions uses exponentials and sums too). The real bottleneck is waiting on $2{,}000$ sequential steps instead of running big parallel products.
 
-    > 🔙 **Refresher:** an RNN computes $\mathbf{h}_t$ from $\mathbf{h}_{t-1}$, so step $t$ cannot start before step $t - 1$ ends.
+    **Why it matters:** being able to train on vastly more tokens in the same GPU wall-clock time mattered enormously as datasets and models scaled up—widely seen as a primary reason transformers took over from RNNs.

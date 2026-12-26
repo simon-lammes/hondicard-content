@@ -7,20 +7,19 @@ content:
     gets smaller. For one weight, what does the derivative of the error tell you?
   back: 'Which way and how strongly a nudge to that weight changes the error'
   explanation: |-
-    **In plain words:** the error is a function of the weights. The derivative with respect to one
-    weight is its "sensitivity dial": the sign says whether increasing the weight makes the error go
-    up or down, the size says how much.
+    **In plain words:** a neural network's error (its *loss*) is a function whose inputs are the network's weights. The derivative of that error with respect to one weight is its local "sensitivity dial"—telling you **which direction** to move that weight and **how strongly** a nudge will change the error.
 
-    **Step by step**, for a single weight with derivative $-2$:
+    **Two pieces of information in one number:**
 
-    1. Nudge the weight up by $0.01$.
-    2. The error changes by about $-2 \cdot 0.01 = -0.02$: it goes **down**.
-    3. So increase this weight. A derivative of $+2$ would say: decrease it.
+    - **The sign tells you the direction.** Over a tiny weight nudge $\Delta w$, the error changes by roughly $(\text{derivative}) \cdot \Delta w$. If the derivative is **negative**, increasing the weight lowers the error (so nudge it up); if it is **positive**, increasing the weight raises the error (so nudge it down).
+    - **The size (magnitude) tells you the strength.** A derivative of $-20$ means the error is $10$ times more sensitive to this weight than to one with derivative $-2$. A derivative near $0$ means nudging this weight barely affects the error right now.
 
-    **Why it exists:** without derivatives you would have to try changes blindly: nudge one weight,
-    run the model, see what happened, and repeat for each of millions of weights. Derivatives give the
-    direction for every weight from one calculation.
+    **Putting it together** (a single weight whose error derivative is $-2$):
 
-    **Where you'll meet it again:** "follow the derivatives downhill" is gradient descent, the way
-    every LLM is trained. The algorithm that computes all these derivatives at once is
-    *backpropagation*, which is the chain rule from this deck applied over and over.
+    1. **Apply a small positive nudge.** Increase the weight by $\Delta w = +0.01$:\
+       $\Delta \text{error} \approx (-2) \cdot (+0.01) = -0.02$
+    2. **Decide how to update the weight.** Because the error dropped by about $0.02$, **increasing** this weight helps. Had the derivative been $+2$ instead, increasing the weight would have raised the error by $+0.02$, telling you to **decrease** it.
+
+    **Why it exists:** without derivatives, you would have to adjust weights blindly—nudge one weight, run the whole network to measure the error, undo it, and repeat millions of times. Calculus gives the direction and sensitivity for *every* weight from a single coordinated calculation.
+
+    **Where you'll meet it again:** stepping every weight opposite its derivative is **gradient descent**, the way every LLM is trained. The algorithm that computes all of those derivatives at once is **backpropagation**—the chain rule from this deck applied layer after layer.

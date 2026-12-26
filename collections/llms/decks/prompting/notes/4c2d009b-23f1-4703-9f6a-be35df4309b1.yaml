@@ -14,21 +14,23 @@ content:
     - text: Invalid JSON, because the model refuses to answer
       isCorrect: false
   explanation: |-
-    **In plain words:** constrained decoding guarantees the *shape* of the output, not its truth. At every step, only tokens that keep the JSON valid are allowed, and both fields are required. So the model must write *some* string and *some* number, even when the honest answer is "there is none".
+    **In plain words:** constrained decoding enforces *syntax*, never *truth*. Because this schema requires both a string and a number—with no legal way to say "this is not an invoice"—logit masking forbids any prose refusal and forces the model to emit the most plausible-looking string and number it can invent.
+
+    **Starting point:**
+
+    - **How constrained decoding works:** before softmax at each step, every token that would violate the target grammar has its logit set to $-\infty$ (probability $0$), so the decoder can sample *only* schema-valid continuations.
 
     **Step by step:**
 
-    1. The model would like to write something like *This is not an invoice*.
-    2. The mask allows only `{` first, then the field name, then a string.
-    3. Among the allowed tokens, the model picks the likeliest: a plausible-looking invoice number.
-    4. The same happens for `total`. A program receives valid JSON and has no reason to doubt it.
-
-    **Why it matters:** design the schema so that "not found" can be said: make fields optional, allow `null`, or add a field such as `"is_invoice": true/false`. Then check it in code.
+    1. **The mask blocks any prose refusal.** Even if the model clearly sees a cat and gives its highest unmasked probability to *This is not an invoice*, those tokens cannot legally start the JSON object `{`, so their masked probability is $0$.
+    2. **The grammar walks the model through the required keys.** At every position, only tokens matching `{"invoice_number": <string>, "total": <number>}` remain unmasked.
+    3. **Renormalisation forces invented values.** Inside each required value slot, softmax renormalises strictly over legal tokens, so the model picks whatever string and number seem likeliest—a made-up invoice number and total.
+    4. **The parser accepts valid fiction.** Downstream code receives cleanly formatted JSON with no syntax error to warn it that the fields are fabricated.
 
     **Why the others are tempting:**
 
-    - The mask knows the grammar, not the document; it cannot detect anything about the content.
-    - Empty fields would need the schema to allow them; a required number cannot be empty.
-    - A refusal in prose is exactly the kind of text the mask rules out.
+    - **An error, because constrained decoding detects that the document is no invoice:** constrained decoding checks only formal output grammar over tokens; it has no semantic awareness of whether the input photo is an invoice or a cat.
+    - **Empty fields, because the model has nothing to extract:** leaving a field empty or `null` is only possible if the schema explicitly permits it; a required `<number>` slot cannot legally be blank in JSON, so the mask forces digits.
+    - **Invalid JSON, because the model refuses to answer:** writing a prose refusal would break the JSON grammar, which is precisely what $-\infty$ logit masking prevents—tokens outside the grammar have probability $0$ and can never be emitted.
 
-    > 🔙 **Refresher:** constrained decoding sets the logits of every token that would break the format to $-\infty$ before sampling.
+    **Why it matters:** always design extraction schemas with an explicit escape hatch for missing or invalid inputs—such as nullable fields (`"total": null`), optional keys, or a boolean flag (`"is_invoice": false`)—and check that flag in application code before trusting extracted numbers.

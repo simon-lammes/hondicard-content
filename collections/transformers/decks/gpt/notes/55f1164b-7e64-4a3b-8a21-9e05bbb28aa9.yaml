@@ -4,19 +4,28 @@ content:
   front: GPT-2 has layer norms inside every block, yet adds one more, `ln_f`, after the last block. Why?
   back: 'In pre-norm the stream itself is never normalised, so it is normalised once before the unembedding'
   explanation: |-
-    **In plain words:** a pre-norm block only normalises the copies it feeds to attention and the MLP. The stream itself collects 24 additions in GPT-2 small, and its scale drifts. The unembedding takes dot products with it, so a stream twice as long would make every logit twice as big and the softmax sharper, for no reason of meaning. The final norm fixes the scale; its learned $\boldsymbol{\gamma}$ then sets the size the output layer wants.
+    **In plain words:** a pre-norm block only normalises the copy sent *into* attention or the MLP, leaving the residual stream untouched. After $12$ blocks in GPT-2 small, the stream has accumulated $24$ sublayer additions and its magnitude can drift—directly inflating logits and artificially sharpening softmax confidence unless `ln_f` resets the scale right before unembedding.
 
-    **Say it:** $\mathrm{LN}(\mathbf{h})$ is "L N of h", the layer norm of $\mathbf{h}$.
+    **Starting point:**
 
-    **Step by step**, token vectors *a* $= (1, 0)$ and *b* $= (0, 1)$, two streams pointing the same way (rounded):
+    - **Pre-norm residual update:** each sublayer adds to the unnormalised stream: $\mathbf{h} \leftarrow \mathbf{h} + f(\mathrm{LN}(\mathbf{h}))$.
+    - **Layer norm ($\mathrm{LN}$):** standardises one position's vector to mean $0$ and standard deviation $1$ (subtracting its mean, dividing by its standard deviation), then applies a learned elementwise scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$.
 
-    | Stream $\mathbf{h}$ | Logits | Probability of *a* | After layer norm, scale 1 and shift 0 |
+    **Step by step:**
+
+    1. **See why the residual stream's scale drifts.** Because every attention sublayer and MLP adds its output directly onto $\mathbf{h}$ without normalising the running sum, the length of $\mathbf{h}$ grows and varies across positions and training steps.
+    2. **See how vector length distorts logits and probabilities.** The unembedding scores each token $i$ with a dot product $z_i = \mathbf{h} \cdot \mathbf{e}_i$. Multiplying $\mathbf{h}$ by a factor $c > 1$ scales every logit by $c$—just like lowering softmax temperature—making the output probabilities dramatically more confident even though $\mathbf{h}$ points in the exact same direction.
+    3. **Normalise once right before unembedding.** Applying `ln_f` strips out that arbitrary scale drift so rescaled copies of the same direction produce identical standardised vectors, and `ln_f`'s learned $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$ then set the scale the unembedding layer wants.
+
+    **Putting it together** (two-token vocabulary with embeddings *a* $= (1, 0)$ and *b* $= (0, 1)$, comparing $\mathbf{h} = (1, -1)$ against $3\mathbf{h} = (3, -3)$, with `ln_f` at $\gamma = 1, \beta = 0$; probabilities rounded):
+
+    - Both vectors have mean $0$. For $(1, -1)$, the standard deviation is $\sqrt{(1^2 + (-1)^2)/2} = 1$, so dividing by it leaves $(1, -1)$. For $(3, -3)$, the standard deviation is $\sqrt{(3^2 + (-3)^2)/2} = 3$, so dividing by $3$ also produces $(1, -1)$.
+
+    | Stream $\mathbf{h}$ | Logits $(z_a, z_b)$ | Softmax $P(a)$ | After `ln_f` ($\gamma = 1, \beta = 0$) |
     | --- | --- | --- | --- |
     | $(1, -1)$ | $(1, -1)$ | $0.88$ | $(1, -1)$ |
     | $(3, -3)$ | $(3, -3)$ | $0.998$ | $(1, -1)$ |
 
-    Same direction, very different confidence, until the norm makes them equal.
+    Same direction, very different confidence ($0.88$ versus $0.998$), until `ln_f` removes the scale difference.
 
-    **Why it exists:** the GPT-2 paper added it together with the move to pre-norm. Post-norm models had no need for it: their stream was normalised after every sublayer.
-
-    > 🔙 **Refresher:** layer norm standardises a vector to mean 0 and standard deviation 1, then applies a learned scale and shift.
+    **Why it exists:** the GPT-2 paper added `ln_f` together with the switch to pre-norm blocks. Earlier post-norm transformers did not need it because they normalised the residual stream itself after every sublayer.

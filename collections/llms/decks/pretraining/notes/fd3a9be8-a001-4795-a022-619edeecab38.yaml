@@ -5,13 +5,27 @@ content:
     A deduplication step cuts texts into overlapping word pairs and compares them by *Jaccard similarity*: shared pairs divided by all distinct pairs. What is it for *the cat sat on the mat today* and *the cat sat on the mat yesterday*?
   back: '$\dfrac{5}{7} \approx 0.71$'
   explanation: |-
-    **In plain words:** two texts that share most of their short word sequences are near-copies, even if a few words differ. Jaccard similarity measures that overlap from 0 (nothing shared) to 1 (identical sets).
+    **In plain words:** exact string matching treats these two sentences as completely different because their last word changed, even though they are near-copies. Breaking each text into its set of overlapping word pairs (often called *shingles* or word $2$-grams) and computing **Jaccard similarity** scores their overlap from $0$ (nothing shared) to $1$ (identical sets).
 
-    **Say it:** $J(A, B) = \dfrac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}$ is "J of A and B is the size of A intersect B over the size of A union B".
+    **Starting point:**
+
+    - **Jaccard similarity** of two sets $A$ and $B$ is $J(A, B) = \dfrac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}$ ("the size of $A$ intersect $B$ divided by the size of $A$ union $B$"). The intersection $A \cap B$ holds items in **both** sets; the union $A \cup B$ holds all **distinct** items in either set, counting shared items only once.
 
     **Step by step:**
 
-    | Word pair | In the first? | In the second? |
+    1. **Slide a 2-word window across each sentence to form sets $A$ and $B$.** Moving one word at a time across each $7$-word sentence produces $6$ overlapping word pairs:\
+       $A = \{\text{the cat},\; \text{cat sat},\; \text{sat on},\; \text{on the},\; \text{the mat},\; \text{mat today}\}$\
+       $B = \{\text{the cat},\; \text{cat sat},\; \text{sat on},\; \text{on the},\; \text{the mat},\; \text{mat yesterday}\}$
+    2. **Count the shared pairs (the intersection $A \cap B$).** The first five word pairs appear in both sentences, while *mat today* appears only in $A$ and *mat yesterday* only in $B$:\
+       $\lvert A \cap B \rvert = 5$
+    3. **Count all distinct pairs across both sentences (the union $A \cup B$).** Add the $5$ shared pairs, the $1$ pair unique to $A$, and the $1$ pair unique to $B$ (without double-counting the $5$ shared pairs):\
+       $\lvert A \cup B \rvert = 5 + 1 + 1 = 7$
+    4. **Divide intersection size by union size.** This gives the share of combined distinct pairs that overlap:\
+       $J(A, B) = \dfrac{5}{7} \approx 0.71$ (rounded)
+
+    **Pair-by-pair check:**
+
+    | Word pair | In first ($A$)? | In second ($B$)? |
     | --- | --- | --- |
     | the cat | yes | yes |
     | cat sat | yes | yes |
@@ -21,8 +35,4 @@ content:
     | mat today | yes | no |
     | mat yesterday | no | yes |
 
-    1. Shared pairs: 5.
-    2. Distinct pairs in either text: 7.
-    3. $J = \frac{5}{7} \approx 0.71$ (rounded). A pipeline marks pairs above a chosen threshold as near-duplicates and keeps one copy.
-
-    **Why it exists:** exact matching misses copies with tiny edits. With billions of documents, comparing every pair is impossible, so methods such as *MinHash* estimate the Jaccard similarity from short fingerprints and only compare documents whose fingerprints collide.
+    **Why it exists:** a deduplication pipeline flags document pairs above a chosen threshold (such as $0.8$) as near-duplicates and keeps one copy, catching small edits that exact hashing misses. Comparing every pair among billions of web pages directly is infeasible, so methods such as *MinHash* compute compact fingerprints that approximate Jaccard similarity and only compare pages whose fingerprints collide.

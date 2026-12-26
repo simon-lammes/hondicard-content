@@ -22,20 +22,27 @@ content:
     Which part does the model rely on to decide *whether* to call the tool?
   back: 'The `description`'
   explanation: |-
-    **In plain words:** the definition is text placed into the model's context, and the model reads it like any other text. The description says what the tool does and when to use it; the model compares that with the user's request. The parameters then say how to fill in a call.
+    **In plain words:** tool definitions are not code hooks wired inside the neural network—they are simply structured text inserted into the prompt (usually inside the system prompt). The model reads them like any other text: the `description` tells it *what* the tool does and *when* to use it, while `parameters` tells it *how* to format the arguments once it decides to make the call.
+
+    **Starting point:**
+
+    - **JSON Schema:** a standard JSON format describing the valid shape of a JSON object—which fields exist (`properties`), what type or allowed values each field accepts (`string`, `enum`), and which fields must not be omitted (`required`).
+
+    **Why `description` drives the "whether" decision:**
+
+    - **Linking user intent to a tool:** the `parameters` schema only specifies argument names and types (`city`, `unit`); it never explains *when* calling `get_weather` makes sense instead of answering directly. Only the plain-language `description` ("Current weather for a city. Use when the user asks about weather.") tells the model when the tool applies.
+    - **Tool descriptions are prompting:** because self-attention reads tool descriptions just like any other system instruction, vague or overlapping descriptions across tools make the model invoke the wrong tool, call a tool unnecessarily, or skip a tool it should have used.
 
     **Reading the code:**
 
-    - `name`: the identifier the model writes when it calls the tool, and the program uses to find the function.
-    - `description`: plain language for the model: what the tool does and when to use it.
-    - `parameters`: a JSON Schema for the arguments, here an object.
-    - `properties`: each argument with its type; `city` is any string, `unit` one of two fixed strings (`enum`).
-    - `required`: `city` must always be given; `unit` may be left out.
+    - `name`: the exact identifier the model writes when calling the tool, and the key the host program uses to look up the real function.
+    - `description`: plain language for the model explaining what the tool does and when to invoke it.
+    - `parameters`: a JSON Schema describing the arguments object expected by the tool.
+    - `properties`: each argument and its rules—`city` accepts any string (with an example hint), while `unit` is limited by `enum` to `"celsius"` or `"fahrenheit"`.
+    - `required`: lists arguments that must always be supplied (`city`); any property left out (`unit`) is optional.
 
-    **Why it matters:** a vague description gives vague tool use: called when it should not be, or not called when it should. Writing tool descriptions is prompting.
+    **Why it matters:** crisp, specific tool descriptions—including clear boundaries on when *not* to call a tool—directly govern how reliably a model selects tools.
 
-    **Where you'll meet it again:** another note of this deck follows one call through the program and back.
+    **Watch out:** placing a schema in the prompt guides generation, but does not by itself guarantee valid arguments—the model can still emit `"unit": "kelvin"` unless constrained decoding enforces the schema. The host program must always validate every generated call before executing it.
 
-    **Watch out:** the model may still produce arguments that break the schema, such as `"unit": "kelvin"`. The program must validate every call before running it.
-
-    > 🔙 **Refresher:** a JSON Schema describes which fields a JSON object has and what type each must be.
+    **Where you'll meet it again:** another note of this deck traces one complete `get_weather` call from model output through the host program and back into the context.

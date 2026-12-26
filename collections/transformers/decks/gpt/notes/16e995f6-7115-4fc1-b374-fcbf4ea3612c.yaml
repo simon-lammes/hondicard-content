@@ -14,31 +14,40 @@ content:
     - text: '123,653,376'
       isCorrect: false
   explanation: |-
-    **In plain words:** count station by station: two lookup tables, twelve identical-looking blocks, one final layer norm, and an output layer that costs nothing because it reuses the token table.
+    **In plain words:** walk through the architecture station by station: two input lookup tables, twelve identical transformer blocks, one final layer norm, and zero extra parameters at the output layer because it reuses the token embedding table.
 
-    **Say it:** $12 \cdot 7{,}087{,}872$ is "twelve times the parameters of one block".
+    **Starting point:**
+
+    - A linear layer from $d_{\text{in}}$ to $d_{\text{out}}$ with bias holds $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters (weight matrix plus bias vector).
+    - A layer norm over width $d$ holds $2d$ parameters (learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$, each of length $d$).
+    - An embedding table of $r$ rows and width $d$ holds $r \cdot d$ parameters (no bias).
 
     **Step by step:**
+
+    1. **Count the two input lookup tables.** Token embeddings take $50{,}257 \cdot 768 = 38{,}597{,}376$, and learned position embeddings take $1{,}024 \cdot 768 = 786{,}432$, totalling:\
+       $38{,}597{,}376 + 786{,}432 = 39{,}383{,}808$
+    2. **Count one block's attention sublayer.** Projecting width $768$ to $Q$, $K$, and $V$ (three $768 \times 768$ maps, often fused into one $768 \to 2{,}304$ linear layer since $3 \cdot 768 = 2{,}304$) takes $768 \cdot 2{,}304 + 2{,}304 = 1{,}771{,}776$ parameters, and the output projection $W_O$ ($768 \to 768$) takes $768 \cdot 768 + 768 = 590{,}592$. Splitting into $12$ heads only reshapes those $768$ channels into $12 \times 64$ and adds zero parameters, so attention holds:\
+       $1{,}771{,}776 + 590{,}592 = 2{,}362{,}368$
+    3. **Count one block's MLP and two layer norms.** Expanding $768 \to 3{,}072$ takes $768 \cdot 3{,}072 + 3{,}072 = 2{,}362{,}368$, and projecting back $3{,}072 \to 768$ takes $3{,}072 \cdot 768 + 768 = 2{,}360{,}064$, giving $4{,}722{,}432$ for the MLP. Two pre-norm layer norms add $2 \cdot (2 \cdot 768) = 3{,}072$. One complete block therefore holds:\
+       $2{,}362{,}368 + 4{,}722{,}432 + 3{,}072 = 7{,}087{,}872$
+    4. **Multiply by $12$ blocks and finish with `ln_f` and the tied head.** Twelve blocks hold $12 \cdot 7{,}087{,}872 = 85{,}054{,}464$ parameters, the final layer norm adds $2 \cdot 768 = 1{,}536$, and the tied output layer adds $0$. Summing every station gives GPT-2 small's exact "124M" count:\
+       $38{,}597{,}376 + 786{,}432 + 85{,}054{,}464 + 1{,}536 = 124{,}439{,}808$
 
     | Part | Calculation | Parameters |
     | --- | --- | --- |
     | token embeddings | $50{,}257 \cdot 768$ | $38{,}597{,}376$ |
     | position vectors | $1{,}024 \cdot 768$ | $786{,}432$ |
-    | one block: 2 layer norms | $2 \cdot 2 \cdot 768$ | $3{,}072$ |
-    | one block: attention | $768 \cdot 2{,}304 + 2{,}304 + 768 \cdot 768 + 768$ | $2{,}362{,}368$ |
+    | one block: $2$ layer norms | $2 \cdot 2 \cdot 768$ | $3{,}072$ |
+    | one block: attention ($Q, K, V, W_O$) | $768 \cdot 2{,}304 + 2{,}304 + 768 \cdot 768 + 768$ | $2{,}362{,}368$ |
     | one block: MLP | $768 \cdot 3{,}072 + 3{,}072 + 3{,}072 \cdot 768 + 768$ | $4{,}722{,}432$ |
     | one block, total | | $7{,}087{,}872$ |
-    | 12 blocks | $12 \cdot 7{,}087{,}872$ | $85{,}054{,}464$ |
+    | $12$ blocks | $12 \cdot 7{,}087{,}872$ | $85{,}054{,}464$ |
     | final layer norm | $2 \cdot 768$ | $1{,}536$ |
-    | output layer | tied | $0$ |
+    | output layer | tied to token embeddings | $0$ |
     | **total** | | **$124{,}439{,}808$** |
-
-    That is the "124M" in GPT-2 small's usual description. The 12 heads never appear: they split the attention matrices without adding any.
 
     **Why the others are tempting:**
 
-    - $163{,}037{,}184$ gives the output layer its own $38{,}597{,}376$ weights, forgetting the tying.
-    - $85{,}054{,}464$ counts only the blocks, as if the embedding tables were not parameters.
-    - $123{,}653{,}376$ forgets the position table, which GPT-2 learns.
-
-    > 🔙 **Refresher:** a linear layer from $d_{\text{in}}$ to $d_{\text{out}}$ has $d_{\text{in}} d_{\text{out}} + d_{\text{out}}$ parameters; a layer norm over $d$ numbers has $2d$.
+    - **163,037,184:** gives the output layer its own separate $38{,}597{,}376$-parameter matrix, forgetting that GPT-2 ties it to the token embedding table.
+    - **85,054,464:** counts only the $12$ transformer blocks, leaving out both lookup tables and the final layer norm.
+    - **123,653,376:** leaves out the $786{,}432$-parameter position table (`1024 * 768`), treating positions as fixed sinusoids even though GPT-2 learns them.

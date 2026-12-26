@@ -6,11 +6,22 @@ content:
     You may only add up "hinges", shapes that are flat and then rise in a straight line, like $\mathrm{ReLU}(x - c)$, each scaled up, down or flipped. With enough hinges, which curves can you draw?
   back: 'Approximately any continuous curve, over a limited range'
   explanation: |-
-    **In plain words:** three hinges make a little tent. Tents of different heights, placed side by side, trace a curve like a connect-the-dots drawing, and more dots make a closer fit.
+    **In plain words:** combining three hinges with the right slopes creates a self-contained "tent" bump that is zero outside one narrow strip. Placing scaled tents side by side connects sample points along any continuous curve like a connect-the-dots drawing, and using narrower tents makes the fit as tight as you want.
 
-    **Say it:** $\mathrm{ReLU}(x - c)$ is "relu of x minus c": zero up to $x = c$, then rising at slope $1$. A *continuous* curve is one you can draw without lifting the pen.
+    **Starting point:**
 
-    **Step by step**, the tent $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$:
+    - A **hinge** $\mathrm{ReLU}(x - c)$ ("relu of $x$ minus $c$") equals $0$ for $x \le c$ and rises as a straight line of slope $1$ for $x > c$. Multiplying it by a constant $a$ adds a slope change of $a$ starting at $x = c$, without affecting anything to the left of $c$.
+    - A **continuous** curve is one you can draw without lifting the pen (no sudden jumps).
+
+    **Step by step**, how hinges assemble any continuous curve:
+
+    1. **Start rising at $x = 0$.** Take $\mathrm{ReLU}(x)$: it stays at $0$ for $x \le 0$ and climbs with slope $+1$ once $x > 0$, reaching height $1$ at $x = 1$.
+    2. **Bend the slope downward at $x = 1$.** Add $-2\,\mathrm{ReLU}(x - 1)$: nothing changes before $x = 1$, and after $x = 1$ the combined slope shifts from $+1$ to $1 - 2 = -1$, so the curve drops back to $0$ at $x = 2$.
+    3. **Flatten back to zero at $x = 2$.** Add $+\mathrm{ReLU}(x - 2)$: after $x = 2$ the three slopes cancel to $1 - 2 + 1 = 0$, leaving a localised tent that is $0$ everywhere outside $(0, 2)$:\
+       $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$
+    4. **Tile a bounded range with scaled, shifted tents.** Shifting the three hinges places a narrow tent at any spot along the $x$-axis, and multiplying it by $h$ sets its peak to $h$. Adding narrow tents whose peaks match the target curve at evenly spaced points traces out straight segments joining those points—and making the tents narrower hugs any continuous curve over a bounded range within any tolerance you choose.
+
+    **Putting it together** (checking the tent $t(x) = \mathrm{ReLU}(x) - 2\,\mathrm{ReLU}(x - 1) + \mathrm{ReLU}(x - 2)$):
 
     | $x$ | $\mathrm{ReLU}(x)$ | $-2\,\mathrm{ReLU}(x - 1)$ | $\mathrm{ReLU}(x - 2)$ | $t(x)$ |
     | --- | --- | --- | --- | --- |
@@ -21,8 +32,6 @@ content:
     | $2$ | $2$ | $-2$ | $0$ | $0$ |
     | $3$ | $3$ | $-4$ | $1$ | $0$ |
 
-    It rises from $0$ to $1$ and falls back: a tent between $0$ and $2$, flat everywhere else.
+    **Why it matters:** each hinge is one ReLU neuron, so a sum of scaled hinges is a neural network with a single hidden layer. This construction is the intuition behind the *universal approximation theorem* (covered in another note of this deck).
 
-    **Why it matters:** each hinge is one ReLU neuron, so this is a network with one hidden layer. It is the intuition behind the *universal approximation theorem*, a Core card of this deck.
-
-    **Watch out:** "can draw" is not "will learn". Nothing here says training finds the right hinges, and a wiggly curve may need a great many of them.
+    **Watch out:** the bounded range matters—an unbounded domain could take infinitely many tents—and "can draw" is not "will learn": nothing here promises training will find the right hinges, and a wiggly curve can need a great many of them.

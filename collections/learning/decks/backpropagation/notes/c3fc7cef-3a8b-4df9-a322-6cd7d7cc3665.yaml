@@ -5,26 +5,26 @@ content:
     A tiny network computes $z = w_1 x + b_1$, then $h = \mathrm{ReLU}(z)$, then $\hat{y} = w_2 h$, with loss $L = (\hat{y} - y)^2$. For $x = 2$, target $y = 2$, $w_1 = 0.5$, $b_1 = -0.5$ and $w_2 = 2$, what is $L$?
   back: '$1$'
   explanation: |-
-    **In plain words:** the forward pass evaluates the nodes in order, from the input to the loss, and **keeps** every intermediate value, because the backward pass will need them. This network is the running example of this deck.
+    **In plain words:** the forward pass evaluates the network's computation graph from input to loss one operation at a time and **keeps** every intermediate value ($z$, $h$, $\hat{y}$), because the backward pass will need them to compute local derivatives.
 
-    **Say it:** $z = w_1 x + b_1$ is "z equals w one x plus b one". $\hat{y} = w_2 h$ is "y hat equals w two h". $L = (\hat{y} - y)^2$ is "L equals y hat minus y, squared".
+    **Reading the symbols:**
 
-    **Step by step:**
+    - $x = 2$: the input; $y = 2$: the target value the prediction should match.
+    - $w_1 = 0.5$, $b_1 = -0.5$: the hidden neuron's weight and bias.
+    - $w_2 = 2$: the output weight (omitting an output bias to keep the graph small).
+    - $\hat{y}$ ("$y$ hat"): the network's prediction; $L = (\hat{y} - y)^2$: the squared-error loss measuring how far $\hat{y}$ missed $y$.
 
-    | Step | Node | Computation | Value kept |
-    | --- | --- | --- | --- |
-    | 1 | $z = w_1 x + b_1$ | $0.5 \cdot 2 + (-0.5)$ | $z = 0.5$ |
-    | 2 | $h = \mathrm{ReLU}(z)$ | $\max(0, 0.5)$ | $h = 0.5$ |
-    | 3 | $\hat{y} = w_2 h$ | $2 \cdot 0.5$ | $\hat{y} = 1$ |
-    | 4 | $L = (\hat{y} - y)^2$ | $(1 - 2)^2$ | $L = 1$ |
+    **Step by step** (walking forward through the computation graph):
 
-    **Reading the formula:**
+    1. **Compute the hidden pre-activation $z = w_1 x + b_1$.** Multiply the input by $w_1$ and add $b_1$, saving $z$ so ReLU knows its sign during the backward pass:\
+       $z = 0.5 \cdot 2 + (-0.5) = 1 - 0.5 = 0.5$
+    2. **Apply the activation $h = \mathrm{ReLU}(z)$.** Because $\mathrm{ReLU}(z) = \max(0, z)$ leaves positive numbers unchanged and $0.5 > 0$, we get $h = 0.5$ (saved so the output multiply node can compute $w_2$'s gradient later):\
+       $h = \max(0, 0.5) = 0.5$
+    3. **Compute the prediction $\hat{y} = w_2 h$.** Scale the hidden activation by $w_2$ (saved so the loss node can differentiate $(\hat{y} - y)^2$ later):\
+       $\hat{y} = 2 \cdot 0.5 = 1$
+    4. **Compute the squared-error loss $L = (\hat{y} - y)^2$.** Square the gap between prediction $\hat{y} = 1$ and target $y = 2$:\
+       $L = (1 - 2)^2 = (-1)^2 = 1$
 
-    - $x$: the input; $y$: the target the output should hit.
-    - $w_1$, $b_1$: the hidden neuron's weight and bias.
-    - $w_2$: the output neuron's weight (no bias, to keep it small).
-    - $\hat{y}$: the prediction. Here it is too low by $1$.
+    **As a computation graph:** $w_1$ and $x$ enter a multiply node, whose result and $b_1$ enter an add node to produce $z$; $z$ enters a ReLU node to produce $h$; $h$ and $w_2$ enter a multiply node to produce $\hat{y}$; finally $\hat{y}$ and $y$ enter the squared-error node to produce $L$.
 
-    As a computation graph: $w_1$ and $x$ go into a multiply node, its result and $b_1$ into an add node, then a ReLU node, then a multiply node with $w_2$, then the squared-error node.
-
-    **Why it matters:** the loss alone says only "wrong by this much". The backward pass, next, turns it into one gradient per parameter.
+    **Why it matters:** the forward pass tells you *how wrong* the model is ($L = 1$, because $\hat{y} = 1$ undershoots $y = 2$ by $1$) and caches the intermediate values that let the backward pass turn that single loss into one gradient per parameter.

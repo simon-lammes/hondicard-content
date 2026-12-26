@@ -5,30 +5,20 @@ content:
   front: Gear A turns 3 times for every turn of gear B, and gear B turns 2 times for every turn of gear C. How many times does A turn for every turn of C?
   back: '$6$'
   explanation: |-
-    **In plain words:** rates along a chain multiply. One turn of C makes B turn twice, and each of
-    those turns makes A turn 3 times.
-
-    **Say it:** $\frac{dA}{dC} = \frac{dA}{dB} \cdot \frac{dB}{dC}$ is "d A d C equals d A d B times
-    d B d C".
+    **In plain words:** when one quantity drives a second, which in turn drives a third, the overall rate of change is the product of the individual link rates. Turning gear C drives gear B, and each turn of B triggers multiple turns of gear A.
 
     **Step by step:**
 
-    1. C turns once.
-    2. B turns $2 \cdot 1 = 2$ times.
-    3. A turns $3 \cdot 2 = 6$ times.
+    1. **Count how many times B turns for one turn of C.** By the gear ratio between C and B, $1$ turn of C makes B turn $2$ times:\
+       $\dfrac{dB}{dC} = 2$
+    2. **Count how many times A turns for those $2$ turns of B.** Each single turn of B makes A turn $3$ times ($\frac{dA}{dB} = 3$), so $2$ turns of B drive A through:\
+       $3 \cdot 2 = 6\text{ turns}$
+    3. **Write the combined rate as a product.** Putting both ratios together gives the **chain rule**:\
+       $\dfrac{dA}{dC} = \dfrac{dA}{dB} \cdot \dfrac{dB}{dC} = 3 \cdot 2 = 6$\
+       In words: "d $A$ by d $C$ equals d $A$ by d $B$ times d $B$ by d $C$."
 
-    **Reading the formula:**
+    **Why it matters:** this is the core idea of the chain rule. Even across a long chain of dependencies, each link only needs to know its own local rate—multiplying those local rates recovers the end-to-end sensitivity.
 
-    - $\frac{dB}{dC} = 2$: turns of B per turn of C.
-    - $\frac{dA}{dB} = 3$: turns of A per turn of B.
-    - $\frac{dA}{dC}$: what you want, turns of A per turn of C.
+    **Where you'll meet it again:** a neural network is a long chain of functions: weights drive one layer, which drives the next layer, and so on until the loss. Backpropagation computes how strongly the loss reacts to any weight by multiplying local derivatives backward along that chain.
 
-    **Why it exists:** this is the **chain rule**. When one quantity drives another, which drives a
-    third, the overall rate of change is the product of the rates of each link.
-
-    **Where you'll meet it again:** a neural network is a long chain: weights drive a layer, which
-    drives the next layer, …, which drives the loss. Backpropagation finds how the loss reacts to a
-    weight by multiplying the rates along that chain.
-
-    **Watch out:** the analogy works because gears have *fixed* rates. In most functions the rate
-    changes from point to point, so each link's rate is taken at the current point.
+    **Where the analogy breaks:** gears have *fixed* ratios that never change as they spin. In most functions (like $x^2$ or $e^x$), a link's rate changes from point to point, so you evaluate each link's derivative at its current value.

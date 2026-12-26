@@ -14,24 +14,23 @@ content:
     - text: Both are large, because the loss is large
       isCorrect: false
   explanation: |-
-    **In plain words:** the hidden neuron is switched off: $z$ is negative, so $h = 0$. A tiny nudge to $w_1$ leaves $z$ negative and $h$ at $0$, and a nudge to $w_2$ multiplies $h = 0$. Neither moves the loss, so both gradients are $0$, even though the prediction is badly wrong.
+    **In plain words:** changing $b_1$ to $-2$ pushes the hidden pre-activation $z$ below zero, switching the ReLU off so $h = 0$. Once the neuron is off, a tiny nudge to $w_1$ leaves $z$ negative (so $h$ stays $0$), and a tiny nudge to $w_2$ multiplies $h = 0$—neither moves the loss, so both gradients are $0$ even though the loss is $4$.
 
-    **Say it:** $\frac{\partial L}{\partial w_1}$ is "del L by del w one".
+    **Step by step:**
 
-    **Step by step**, forward: $z = 0.5 \cdot 2 - 2 = -1$, $h = \mathrm{ReLU}(-1) = 0$, $\hat{y} = 2 \cdot 0 = 0$, $L = (0 - 2)^2 = 4$. Backward:
-
-    | Gradient | Local derivative | Upstream | Result |
-    | --- | --- | --- | --- |
-    | $\frac{\partial L}{\partial \hat{y}}$ | $2(0 - 2) = -4$ | $1$ | $-4$ |
-    | $\frac{\partial L}{\partial w_2}$ | $h = 0$ | $-4$ | $0$ |
-    | $\frac{\partial L}{\partial h}$ | $w_2 = 2$ | $-4$ | $-8$ |
-    | $\frac{\partial L}{\partial z}$ | ReLU slope at $z = -1$: $0$ | $-8$ | $0$ |
-    | $\frac{\partial L}{\partial w_1}$ | $x = 2$ | $0$ | $0$ |
-
-    **Why it matters:** gradient descent is stuck here: a loss of 4 and no direction to move. If a neuron is off for every training example, it never recovers: a *dead ReLU*. Smaller learning rates, careful initialisation and leaky variants of ReLU are common remedies.
+    1. **Run the forward pass to find $z$, $h$, and $\hat{y}$.** Substituting $x = 2$, $y = 2$, $w_1 = 0.5$, $b_1 = -2$, and $w_2 = 2$ shows that ReLU zeroes out the hidden neuron:\
+       $z = 0.5 \cdot 2 + (-2) = -1, \quad h = \mathrm{ReLU}(-1) = 0, \quad \hat{y} = 2 \cdot 0 = 0, \quad L = (0 - 2)^2 = 4$
+    2. **Start backprop at the loss.** By the power rule on $L = (\hat{y} - y)^2$ at $\hat{y} = 0, y = 2$, the upstream gradient is large and non-zero:\
+       $\dfrac{\partial L}{\partial \hat{y}} = 2(0 - 2) = -4$
+    3. **Backprop through the multiply node $\hat{y} = w_2 h$.** A multiply node scales the upstream gradient by the *other* input. Because $h = 0$, $w_2$'s gradient becomes $0$ right here, while $h$ still receives a non-zero upstream gradient:\
+       $\dfrac{\partial L}{\partial w_2} = (-4) \cdot h = (-4) \cdot 0 = 0 \quad \text{and} \quad \dfrac{\partial L}{\partial h} = (-4) \cdot w_2 = (-4) \cdot 2 = -8$
+    4. **Pass backwards through ReLU at $z = -1$.** Because $z = -1 < 0$, ReLU's local slope is $0$, blocking the $-8$ gradient before it reaches $z$ or $w_1$:\
+       $\dfrac{\partial L}{\partial z} = (-8) \cdot 0 = 0 \quad \text{and} \quad \dfrac{\partial L}{\partial w_1} = 0 \cdot x = 0$
 
     **Why the others are tempting:**
 
-    - $-4$ for $w_2$ is the upstream gradient, but it must still be multiplied by the local derivative $h$, which is $0$.
-    - $-16$ for $w_1$ lets $-8$ through the ReLU as if its slope were $1$. The slope is $0$ for a negative input.
-    - A large loss suggests large gradients, but the gradient measures *sensitivity*, not error. Here nothing nearby changes the loss.
+    - **$\frac{\partial L}{\partial w_1} = 0$ and $\frac{\partial L}{\partial w_2} = -4$:** mistakes the upstream gradient $\frac{\partial L}{\partial \hat{y}} = -4$ for $w_2$'s gradient, forgetting to multiply by the local derivative $\frac{\partial \hat{y}}{\partial w_2} = h = 0$.
+    - **$\frac{\partial L}{\partial w_1} = -16$ and $\frac{\partial L}{\partial w_2} = 0$:** passes $\frac{\partial L}{\partial h} = -8$ straight through ReLU as if its slope were $1$ (giving $-8 \cdot x = -16$). For a negative input $z = -1$, ReLU's slope is $0$.
+    - **Both are large, because the loss is large:** confuses the *size of the error* with the *sensitivity* of the error to small weight changes. Here the loss is large ($4$), yet the loss surface is completely flat around these weights.
+
+    **Why it matters:** gradient descent is stuck on this example—zero gradient means zero update. If a neuron ends up with $z \le 0$ for *every* training example, it never wakes up again: a *dead ReLU*. Moderate learning rates, careful initialisation, and activations such as leaky ReLU or GELU help prevent neurons from dying.

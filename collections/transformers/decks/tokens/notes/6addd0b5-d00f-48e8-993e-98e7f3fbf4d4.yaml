@@ -15,28 +15,27 @@ content:
     Which 4 new tokens does it create, in order?
   back: '`ug`, `hug`, `bug`, `hugs`'
   explanation: |-
-    **In plain words:** each round, count the neighbouring pairs in the words as they are *now*,
-    merge the winner, rewrite the words, and count again. Earlier merges create the pieces that
-    later merges glue together.
+    **In plain words:** in every round, BPE counts neighbouring symbol pairs in the words as they are *now*, merges the single most frequent pair into a new token, and rewrites the words before counting again. Because each merge changes which symbols sit next to each other, newly created tokens immediately become building blocks for later merges.
 
-    **Step by step**, one merge per row; the last column shows how each word is split afterwards:
+    **Step by step:**
 
-    | Merge | Winning pair | Count | New token | Words afterwards |
-    | --- | --- | --- | --- | --- |
-    | 1 | `u` + `g` | 14 | `ug` | `h ug`, `h ug s`, `b ug`, `b ug s`, `b u n` |
-    | 2 | `h` + `ug` | $6 + 3 = 9$ | `hug` | `hug`, `hug s`, `b ug`, `b ug s`, `b u n` |
-    | 3 | `b` + `ug` | $4 + 1 = 5$ | `bug` | `hug`, `hug s`, `bug`, `bug s`, `b u n` |
-    | 4 | `hug` + `s` | $3$ | `hugs` | `hug`, `hugs`, `bug`, `bug s`, `b u n` |
+    1. **Round 1 — merge `u` + `g` into `ug` ($14$ times).** Starting from single letters (`h u g`, `h u g s`, `b u g`, `b u g s`, `b u n`), `u` + `g` occurs in `hug` ($6$), `hugs` ($3$), `bug` ($4$), and `bugs` ($1$) for $6 + 3 + 4 + 1 = 14$—ahead of `h` + `u` ($9$) and `b` + `u` ($7$). Replacing every `u g` with `ug` gives `h ug`, `h ug s`, `b ug`, `b ug s`, and `b u n`.
+    2. **Round 2 — merge `h` + `ug` into `hug` ($9$ times).** Recount on the rewritten symbols: `h` + `ug` appears $6 + 3 = 9$ times, beating `b` + `ug` ($4 + 1 = 5$), `ug` + `s` ($3 + 1 = 4$), `b` + `u` ($2$), and `u` + `n` ($2$). Notice why `b` + `u` dropped from $7$ to $2$: the `u` in `bug` and `bugs` was absorbed into `ug`, leaving `b` + `u` only inside `bun`. Rewriting gives `hug`, `hug s`, `b ug`, `b ug s`, and `b u n`.
+    3. **Round 3 — merge `b` + `ug` into `bug` ($5$ times).** Recount again: `b` + `ug` occurs $4 + 1 = 5$ times, beating `hug` + `s` ($3$), `b` + `u` ($2$), `u` + `n` ($2$), and `ug` + `s` ($1$). Rewriting gives `hug`, `hug s`, `bug`, `bug s`, and `b u n`.
+    4. **Round 4 — merge `hug` + `s` into `hugs` ($3$ times).** The remaining pairs are `hug` + `s` ($3$), `b` + `u` ($2$), `u` + `n` ($2$), and `bug` + `s` ($1$). `hug` + `s` wins and becomes `hugs`, leaving `hug`, `hugs`, `bug`, `bug s`, and `b u n`.
 
-    In round 4, `hug` + `s` (3 times) beats `b` + `u` and `u` + `n` (2 each) and `bug` + `s`
-    (once).
+    **Summary of the four merges:**
 
-    The vocabulary is now the 6 letters `b`, `g`, `h`, `n`, `s`, `u` plus the 4 new tokens: 10 in
-    all. The whole text shrank from 52 letters to 21 tokens.
+    | Round | Winning pair | Count | New token | Words afterwards | Total tokens in text |
+    | --- | --- | --- | --- | --- | --- |
+    | Start | — | — | — | `h u g`, `h u g s`, `b u g`, `b u g s`, `b u n` | $52$ |
+    | 1 | `u` + `g` | $14$ | `ug` | `h ug`, `h ug s`, `b ug`, `b ug s`, `b u n` | $38$ |
+    | 2 | `h` + `ug` | $9$ | `hug` | `hug`, `hug s`, `b ug`, `b ug s`, `b u n` | $29$ |
+    | 3 | `b` + `ug` | $5$ | `bug` | `hug`, `hug s`, `bug`, `bug s`, `b u n` | $24$ |
+    | 4 | `hug` + `s` | $3$ | `hugs` | `hug`, `hugs`, `bug`, `bug s`, `b u n` | $21$ |
 
-    **Why it matters:** frequent words (`hug`, `hugs`, `bug`) became single tokens; the rarer
-    `bugs` is two pieces, and `bun` is still three letters. That is the subword compromise,
-    produced by nothing but counting.
+    The vocabulary now holds the $6$ starting letters (`b`, `g`, `h`, `n`, `s`, `u`) plus the $4$ new tokens—$\lvert V \rvert = 10$ entries in all—and every merge shrinks the corpus by exactly its pair count ($52 - 14 - 9 - 5 - 3 = 21$ tokens).
 
-    **Watch out:** a fifth merge would face a tie between `b` + `u` and `u` + `n`. Real
-    implementations break ties by a fixed rule, so the result stays reproducible.
+    **Why it matters:** the three most frequent words (`hug`, `hugs`, `bug`) became single tokens, the rarer `bugs` split into two pieces (`bug`, `s`), and the rarest `bun` remained three letters (`b`, `u`, `n`)—producing the subword compromise purely by counting.
+
+    **Watch out:** a fifth merge would tie between `b` + `u` ($2$) and `u` + `n` ($2$). Real implementations break ties with a fixed rule (such as alphabetical or vocabulary-index order) so training stays reproducible.

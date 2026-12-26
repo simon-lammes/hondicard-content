@@ -6,34 +6,33 @@ content:
 
     To keep that variance at 1, layer after layer, the weights need $\sigma =$ {{c2::$\dfrac{1}{\sqrt{n} }$}}.
   explanation: |-
-    **In plain words:** a sum of many random terms spreads out more than each term does. Weights
-    that are too large widen the spread at every layer until the signal explodes; weights that are
-    too small shrink it until it fades. The right size depends on how many inputs get added.
+    **In plain words:** adding up $n$ random weighted inputs makes the sum spread out wider as $n$ grows. If starting weights are too big, the spread blows up layer by layer; if they are too small, the signal shrinks to zero. Scaling each weight's standard deviation inversely with $\sqrt{n}$ balances the sum so every layer keeps variance $1$.
 
-    **Say it:** $n \sigma^2$ is "n sigma squared". $\dfrac{1}{\sqrt{n}}$ is "one over the square
-    root of n".
+    **Starting point:**
 
-    **Step by step**, a neuron with $n = 100$ inputs (no activation function, to keep it simple):
+    - **Neuron weighted sum:** $z = \sum_{i=1}^{n} w_i x_i$, where $n$ is the neuron's number of inputs (its *fan-in*), and the weights $w_i$ and inputs $x_i$ are mutually independent with $\mathbb{E}[w_i] = 0$, $\mathrm{Var}(w_i) = \sigma^2$ ("sigma squared", where $\sigma$ is the weight standard deviation), $\mathbb{E}[x_i] = 0$, and $\mathrm{Var}(x_i) = 1$.
+    - **Variance of a zero-mean variable:** for any random variable $U$ with $\mathbb{E}[U] = 0$, $\mathrm{Var}(U) = \mathbb{E}[U^2] - (\mathbb{E}[U])^2 = \mathbb{E}[U^2]$.
+    - **Independence rules:** for independent random variables, the expectation of a product is the product of expectations ($\mathbb{E}[UV] = \mathbb{E}[U]\,\mathbb{E}[V]$), and the variance of a sum is the sum of variances ($\mathrm{Var}(\sum U_i) = \sum \mathrm{Var}(U_i)$).
 
-    | Weight std $\sigma$ | Variance of $z$, $n\sigma^2$ | Std of $z$ |
+    **Step by step:**
+
+    1. **Find the mean of one product term $w_i x_i$.** Because $w_i$ and $x_i$ are independent and each has mean $0$:\
+       $\mathbb{E}[w_i x_i] = \mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0 \cdot 0 = 0$
+    2. **Find the variance of one product term $w_i x_i$.** Since $w_i x_i$ has mean $0$, its variance equals $\mathbb{E}[(w_i x_i)^2]$. Because $w_i^2$ and $x_i^2$ are independent, and zero mean gives $\mathbb{E}[w_i^2] = \sigma^2$ and $\mathbb{E}[x_i^2] = 1$:\
+       $\mathrm{Var}(w_i x_i) = \mathbb{E}[w_i^2 x_i^2] = \mathbb{E}[w_i^2]\,\mathbb{E}[x_i^2] = \sigma^2 \cdot 1 = \sigma^2$
+    3. **Add the variances of all $n$ terms (first gap).** Because the $n$ terms $w_i x_i$ are independent, their variances add:\
+       $\mathrm{Var}(z) = \sum_{i=1}^{n} \mathrm{Var}(w_i x_i) = \underbrace{\sigma^2 + \sigma^2 + \dots + \sigma^2}_{n\text{ times}} = n\sigma^2$
+    4. **Solve for $\sigma$ to keep $\mathrm{Var}(z) = 1$ (second gap).** Set $n\sigma^2 = 1$, divide both sides by $n$ to get $\sigma^2 = \dfrac{1}{n}$, and take the positive square root:\
+       $\sigma = \dfrac{1}{\sqrt{n}}$
+
+    **Putting it together**, a linear layer with $n = 100$ inputs (so $\dfrac{1}{\sqrt{100}} = 0.1$):
+
+    | Weight std $\sigma$ | Variance of $z$ ($n\sigma^2$) | Std of $z$ ($\sqrt{n\sigma^2}$) |
     | --- | --- | --- |
     | $1$ | $100$ | $10$ |
     | $0.1$ | $1$ | $1$ |
     | $0.01$ | $0.01$ | $0.1$ |
 
-    Only $\sigma = 1/\sqrt{100} = 0.1$ keeps the spread. With $\sigma = 1$, ten such layers in a row
-    would multiply the spread by $10^{10}$.
+    Only $\sigma = 0.1$ keeps the spread at $1$. With $\sigma = 1$, ten such layers in a row would multiply the standard deviation by $10^{10}$.
 
-    **Reading the formula:**
-
-    - $n$: the number of inputs of the neuron, its *fan-in*.
-    - $\sigma$ ("sigma"): the standard deviation of the random starting weights.
-    - Each product $w_i x_i$ has variance $\sigma^2 \cdot 1$, and $n$ independent ones add up to
-      $n \sigma^2$.
-
-    **Why it exists:** this reasoning is behind standard initialisations such as LeCun
-    initialisation; Xavier (Glorot) initialisation uses the same idea, averaging over inputs and
-    outputs.
-
-    > 🔙 **Refresher:** the variance of a sum of independent random numbers is the sum of their
-    > variances.
+    **Why it exists:** keeping activation variance steady across layers is the principle behind standard weight initialisations: *LeCun initialisation* uses $\sigma = 1/\sqrt{n_{\text{in}}}$ (using the fan-in $n_{\text{in}}$), *Xavier (Glorot) initialisation* averages fan-in and fan-out to balance both forward activations and backward gradients, and *He initialisation* (another note of this deck) adds a factor of $\sqrt{2}$ to compensate for ReLU zeroing out half of the values.

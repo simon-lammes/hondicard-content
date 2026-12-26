@@ -7,21 +7,17 @@ content:
     by the sum of all three?
   back: 'The negative score would get a negative probability'
   explanation: |-
-    **In plain words:** dividing by the total does make values add up to 1, but only gives
-    probabilities if every value was positive to begin with. Scores can be negative.
+    **In plain words:** dividing every entry by their sum forces the results to add up to $1$, but it only produces valid probabilities when every starting entry is positive. Classifier scores (logits) can be negative, which breaks naive division.
 
-    **Step by step:**
+    **Starting point:** a valid probability distribution over classes must obey two rules at once—every probability lies between $0$ and $1$, and all probabilities sum to $1$.
 
-    1. Sum of the scores: $2 + 1 + (-1) = 2$.
-    2. Divide each by it: $\frac{2}{2} = 1$, $\frac{1}{2} = 0.5$, $\frac{-1}{2} = -0.5$.
-    3. They add up to 1, but $-0.5$ is no probability, and the first class gets probability 1,
-       certainty, while the second still gets $0.5$.
+    **Step by step** (testing naive division on $(2, 1, -1)$):
 
-    It gets worse with scores like $(1, -1)$: their sum is 0, and dividing by 0 is impossible.
+    1. **Add up the raw scores.** Because one score is negative, it partially cancels the positive scores:\
+       $2 + 1 + (-1) = 2$
+    2. **Divide each score by that total.** Dividing by a positive number preserves each score's sign:\
+       $\dfrac{2}{2} = 1,\quad \dfrac{1}{2} = 0.5,\quad \dfrac{-1}{2} = -0.5$
+    3. **Check the probability rules.** Although $1 + 0.5 + (-0.5) = 1$, the negative score turns into $-0.5$—which is not a probability—and the positive classes alone exceed $1$ (giving class 1 probability $1$, certainty, while class 2 still claims $0.5$).
+    4. **See even worse edge cases.** If scores cancel completely, like $(1, -1)$, their sum is $0$ and dividing by $0$ is undefined. If the sum is negative, like $(-1, -2)$ with sum $-3$, dividing by a negative number flips the ranking so the *worst* score gets the largest share ($\frac{-2}{-3} \approx 0.67$).
 
-    **Why it matters:** the fix is to make every score positive *first*, without changing which is
-    biggest, and only then divide by the total. $e^x$ does exactly that: it is positive for every
-    $x$ and grows with $x$. That recipe is **softmax**.
-
-    > 🔙 **Refresher:** $e^x$ ("e to the x"), with $e \approx 2.718$, is never zero or negative:
-    > $e^{-1} \approx 0.37$, $e^0 = 1$, $e^2 \approx 7.39$.
+    **Why it matters:** to fix every failure at once, first pass every score through a function that is strictly positive for all inputs and preserves their order, and *only then* divide by the total. The exponential $e^z$ (with $e \approx 2.718$) is always strictly positive ($e^{-1} \approx 0.37$, $e^0 = 1$, $e^2 \approx 7.39$) and strictly increasing—applying $e^z$ and dividing by the sum is **softmax**.

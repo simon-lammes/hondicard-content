@@ -5,16 +5,17 @@ content:
   front: 'If $e^{a} = 3\,e^{b}$, what is $a - b$?'
   back: '$\ln 3 \approx 1.10$'
   explanation: |-
-    **In plain words:** a *ratio* between two exponentials is a *difference* between their
-    exponents. To go from the ratio back to the difference, take the log.
-
-    **Say it:** $e^{a} = 3\,e^{b}$ is "e to the a equals three e to the b".
+    **In plain words:** a *ratio* between two exponentials ($e^a$ is $3$ times $e^b$) translates directly into a *difference* between their exponents ($a - b$). Isolating the ratio gives $e^{a-b} = 3$, and taking $\ln$ strips off the base $e$.
 
     **Step by step:**
 
-    1. Divide both sides by $e^b$: $\dfrac{e^a}{e^b} = 3$.
-    2. The left side is $e^{a-b}$, so $e^{a-b} = 3$.
-    3. Take $\ln$ of both sides: $a - b = \ln 3 \approx 1.10$.
+    1. **Divide both sides by $e^b$ to form a ratio.** Because $e^b$ is strictly positive for every real number $b$ (never $0$), dividing both sides by $e^b$ is always valid:\
+       $\dfrac{e^a}{e^b} = 3$
+    2. **Combine the quotient into a single exponential.** Dividing powers of the same base subtracts their exponents ($\frac{e^a}{e^b} = e^{a-b}$):\
+       $e^{a-b} = 3$
+    3. **Take $\ln$ of both sides to isolate $a - b$.** Since $\ln$ and $e^x$ are inverses ($\ln(e^y) = y$, because $y$ is the exponent on $e$ that gives $e^y$), taking $\ln$ recovers $a - b$ directly:\
+       $a - b = \ln 3 \approx 1.10$
 
-    **Where you'll meet it again:** in softmax, if a model thinks one word is 3 times as likely as
-    another, their scores (*logits*) differ by $\ln 3$. Scores are log-odds in disguise.
+    **Check:** suppose $e^b = 2$ (so $b = \ln 2 \approx 0.693$) and $e^a = 6 = 3 \cdot 2$ (so $a = \ln 6 \approx 1.792$). Then $a - b \approx 1.792 - 0.693 = 1.099$, matching $\ln 3 \approx 1.099$ (about $1.10$).
+
+    **Where you'll meet it again:** in **softmax**, a model gives every candidate word a raw score (*logit*) and makes its probability proportional to $e^{\text{score}}$. Whenever one word is $3$ times as likely as another, their logits differ by exactly $\ln 3 \approx 1.10$—whether the two scores are $(1.10, 0)$ or $(101.10, 100)$. Raw logits are log-probabilities (up to a shared offset) in disguise.

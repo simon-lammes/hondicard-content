@@ -4,27 +4,21 @@ content:
   front: 'A coin is fair, $p = (0.5, 0.5)$, but your model says $q = (0.8, 0.2)$. What is the cross-entropy $H(p, q)$, in nats?'
   back: '$\approx 0.92$ nats'
   explanation: |-
-    **In plain words:** weight your surprise at each side by how often that side *really* comes up.
+    **In plain words:** compute how surprised your model $q$ is by each face of the coin, then average those surprises using how often each face *actually* lands according to the fair coin $p$.
 
-    **Say it:** $H(p, q)$ is "the cross-entropy of p and q". $q = (0.8, 0.2)$ is "q is zero point
-    eight, zero point two".
+    **Starting point:**
 
-    **Step by step**, rounded to three decimals:
+    - **Cross-entropy** $H(p, q)$ ("the cross-entropy of $p$ and $q$") weights the model's surprise $-\ln q(x)$ by the true probability $p(x)$: $H(p, q) = -\sum_x p(x) \ln q(x)$.
 
-    | Side | $p(x)$ | $q(x)$ | Surprise $-\ln q(x)$ |
-    | --- | --- | --- | --- |
-    | heads | $0.5$ | $0.8$ | $0.223$ |
-    | tails | $0.5$ | $0.2$ | $1.609$ |
+    **Step by step** (rounded to three decimals until the final answer):
 
-    Weighted by $p$: $0.5 \cdot 0.223 + 0.5 \cdot 1.609 = 0.5 \cdot 1.832 = 0.916$.
+    1. **Compute the model's surprise on heads ($q(\text{heads}) = 0.8$).** Because the model expects heads often, heads gives a small surprise:\
+       $-\ln 0.8 \approx 0.223\text{ nats}$
+    2. **Compute the model's surprise on tails ($q(\text{tails}) = 0.2$).** Because the model treats tails as unlikely, tails gives a much larger surprise:\
+       $-\ln 0.2 \approx 1.609\text{ nats}$
+    3. **Average both surprises using the fair coin's true probabilities $p = (0.5, 0.5)$.** Factor out the common weight $0.5$ to keep the arithmetic clean:\
+       $H(p, q) = 0.5 \cdot 0.223 + 0.5 \cdot 1.609 = 0.5 \cdot 1.832 = 0.916 \approx 0.92\text{ nats}$
 
-    Compare with the entropy of the fair coin itself: $H(p) = \ln 2 \approx 0.693$ nats. The model
-    pays $0.916 - 0.693 \approx 0.22$ nats extra per flip for its wrong beliefs. That extra is the
-    KL divergence.
+    **Putting it together:** compare $0.916$ nats with the entropy of the fair coin itself, $H(p) = \ln 2 \approx 0.693$ nats. Your model pays $0.916 - 0.693 = 0.223$ nats extra per flip because of its wrong odds—that extra $0.223$ nats is $D_{\mathrm{KL}}(p \,\|\, q)$, the KL divergence of $q$ from $p$.
 
-    **Watch out:** compared with the honest $0.5$, the confident $0.8$ saves $0.47$ nats on heads
-    ($0.693 - 0.223$) but costs $0.92$ extra on tails ($1.609 - 0.693$). Overconfidence is
-    expensive under cross-entropy.
-
-    > 🔙 **Refresher:** $H(p, q) = -\sum_x p(x) \ln q(x)$: the weights come from the world $p$, the
-    > surprise from the model $q$.
+    **Watch out:** compared with the true probability $0.5$, predicting $0.8$ saves $0.693 - 0.223 = 0.470$ nats when heads appears, but costs an extra $1.609 - 0.693 = 0.916$ nats when tails appears. Overconfidence is expensive under cross-entropy.

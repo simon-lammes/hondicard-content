@@ -7,27 +7,27 @@ content:
     its learned scale and shift?
   back: '$-1, -1, 1, 1$'
   explanation: |-
-    **In plain words:** batch norm looks at one feature at a time, across all examples in the
-    batch, and standardises it: subtract the batch's mean, divide by the batch's standard
-    deviation.
+    **In plain words:** batch norm treats one feature channel at a time, gathers that feature's values across all examples in the current mini-batch, and standardises them to mean $0$ and standard deviation $1$—subtracting the batch mean and dividing by the batch standard deviation.
 
-    **Step by step:**
+    **Starting point:**
 
-    1. Mean: $(2 + 2 + 6 + 6)/4 = 4$.
-    2. Distances from it: $-2, -2, 2, 2$.
-    3. Variance: $(4 + 4 + 4 + 4)/4 = 4$, so the standard deviation is $2$.
-    4. Divide: $-1, -1, 1, 1$.
+    - For a mini-batch of $B$ values $x_1, \dots, x_B$ of one feature, batch norm computes the batch mean $\mu_B = \dfrac{1}{B}\sum_{i=1}^{B} x_i$ ("mu"), the batch variance $\sigma_B^2 = \dfrac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$ ("sigma squared"), and standardises each value as $\hat{x}_i = \dfrac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$ (here the hat marks the standardised value; the tiny positive constant $\epsilon$, "epsilon", such as $10^{-5}$ prevents dividing by $0$ when all values match and is negligible here).
 
-    Then each value is multiplied by a learned scale $\gamma$ ("gamma") and shifted by a learned
-    $\beta$ ("beta"), so the network can undo the normalisation where that helps.
+    **Step by step**, for the four batch values $2, 2, 6, 6$:
 
-    **Why it exists:** batch norm, introduced in 2015, made deep image networks train faster and
-    more reliably, with larger learning rates. *Why* it helps so much is still debated.
+    1. **Compute the batch mean $\mu_B$.** Average this feature over all $B = 4$ examples:\
+       $\mu_B = \dfrac{2 + 2 + 6 + 6}{4} = \dfrac{16}{4} = 4$
+    2. **Centre each value around $0$.** Subtract $\mu_B = 4$ from every example's value:\
+       $(2 - 4,\; 2 - 4,\; 6 - 4,\; 6 - 4) = (-2, -2, 2, 2)$
+    3. **Compute the batch variance $\sigma_B^2$ and standard deviation $\sigma_B$.** Average the squared distances from the mean, then take the square root:\
+       $\sigma_B^2 = \dfrac{(-2)^2 + (-2)^2 + 2^2 + 2^2}{4} = \dfrac{4 + 4 + 4 + 4}{4} = 4, \qquad \sigma_B = \sqrt{4} = 2$
+    4. **Divide by $\sigma_B = 2$ to rescale the spread to $1$.**\
+       $\left(\dfrac{-2}{2},\; \dfrac{-2}{2},\; \dfrac{2}{2},\; \dfrac{2}{2}\right) = (-1, -1, 1, 1)$
 
-    **Watch out:** each example's result depends on which other examples share its batch. At test
-    time there may be only one example, so batch norm switches to running averages of mean and
-    variance collected during training. That difference between training and testing is a classic
-    source of bugs.
+    After standardising, batch norm applies a learned scale $\gamma$ ("gamma") and shift $\beta$ ("beta") to that feature—$y_i = \gamma \hat{x}_i + \beta$—so the network can recover any mean and spread the next layer needs (even undoing standardisation if $\gamma = \sigma_B$ and $\beta = \mu_B$).
 
-    **Where you'll meet it again:** transformers use *layer norm* instead, which normalises each
-    example on its own.
+    **Why it exists:** introduced in 2015, batch norm made deep image networks train much faster and more reliably with larger learning rates. Researchers still debate the exact mechanism behind why it helps so much.
+
+    **Watch out:** because $\mu_B$ and $\sigma_B$ are computed across the batch, each example's output depends on which other examples happen to share its mini-batch. At test time you may score only one example at a time, so batch norm switches (`model.eval()`) to fixed running averages of $\mu_B$ and $\sigma_B^2$ tracked during training—forgetting that switch is a classic source of bugs.
+
+    **Where you'll meet it again:** transformers use *layer norm* instead, which normalises each example's features on its own so batch size never interferes.

@@ -4,20 +4,24 @@ content:
   front: Why do applications ask an LLM for output in a fixed structure, such as JSON that follows a given schema?
   back: 'So that a program can read the answer reliably'
   explanation: |-
-    **In plain words:** a person can read *Sure! The customer seems unhappy, I'd say about 2 out of 5*. A program cannot. If the answer must feed a database, a dashboard or another tool, it has to arrive in an exact, predictable form.
+    **In plain words:** a person can easily understand *Sure! The customer seems unhappy, I'd say about 2 out of 5*, whereas software cannot reliably parse free-form prose. Asking for a fixed format—such as JSON matching a schema—turns the model's reply into structured, typed fields that downstream code can read without fragile text hacks.
 
-    **Step by step**, asking for a review's analysis as JSON with two fields:
+    **Starting point:**
+
+    - **JSON and schemas:** JSON encodes structured data as plain text—`{}` wraps an object of named fields, `""` wraps text strings, and plain digits represent numbers. A **schema** specifies which field names must appear and what data type or allowed values each field must have.
+
+    **How software uses structured LLM output:**
+
+    1. **Define the expected fields and types.** The prompt (and often a structured-output API option) specifies the exact keys and types—for example, `sentiment` must be `"positive"` or `"negative"`, and `stars` must be an integer from $1$ to $5$.
+    2. **Parse and validate the reply in code.** When generation finishes, the program parses the JSON text and checks it against the schema, retrying or raising a clean error if a field is missing or has the wrong type.
+    3. **Read typed values directly downstream.** Once parsed into `result`, the program uses `result["stars"]` as the integer `2` to update a database, fill a dashboard, or call another API.
+
+    **Putting it together** (a review analysis returned as two-field JSON):
 
     ```json
     {"sentiment": "negative", "stars": 2}
     ```
 
-    1. The prompt describes the fields and their types, often with an example: `sentiment` is one of two words, `stars` a whole number from 1 to 5.
-    2. The program parses the reply. If it fails, or a field is missing, it can retry or report an error.
-    3. On success, `result["stars"]` is the number 2, ready to use.
+    **Why it matters:** structured output turns an LLM from a chat partner into a dependable software component. Tool calling, covered in *Retrieval, tools and agents*, builds directly on this by having the model emit a structured function name and argument object.
 
-    **Why it matters:** structured output turns an LLM from a chat partner into a component of software. Tool calls, in *Retrieval, tools and agents*, are built on exactly this.
-
-    **Watch out:** asking nicely is not a guarantee. Models sometimes add a friendly sentence around the JSON, or leave out a comma. Libraries and APIs offer *constrained decoding*, which makes invalid output impossible; another note of this deck shows how.
-
-    > 🔙 **Refresher:** JSON writes data as text: `{}` for an object of named fields, `""` around strings, plain digits for numbers.
+    **Watch out:** asking nicely in the prompt does *not* guarantee valid JSON—models still occasionally add conversational prose around it or miss a closing brace. Production libraries and APIs offer **constrained decoding**, which masks invalid tokens during generation so syntax errors become impossible; another note in this deck shows how that masking works.

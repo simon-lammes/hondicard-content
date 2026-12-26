@@ -13,21 +13,26 @@ content:
     - text: They are the same, because the coin is the same
       isCorrect: false
   explanation: |-
-    **In plain words:** wrong odds can make some outcomes feel unsurprising, but they make others
-    feel shocking, and on average you always lose. Nobody beats the true odds.
+    **In plain words:** overestimating heads gives you a modest discount whenever heads lands, but forces you to underestimate tails. Because surprise grows steeply as predicted probability nears $0$, the penalty on tails far outweighs the discount on heads—so on average, wrong beliefs always lose to the truth.
 
-    **Step by step**, with surprise $-\ln p$ ("minus log p") in *nats* (the natural-log unit), rounded to two
-    decimals. Heads and tails each come half the time:
+    **Starting point:**
 
-    | | Surprise at heads | Surprise at tails | Average |
-    | --- | --- | --- | --- |
-    | Knows it is fair | $-\ln 0.5 = 0.69$ | $-\ln 0.5 = 0.69$ | $0.69$ |
-    | Believes 90 % heads | $-\ln 0.9 = 0.11$ | $-\ln 0.1 = 2.30$ | $1.20$ |
+    - **Surprise in nats** (using the natural logarithm $\ln$) for an outcome you gave probability $q$ is $-\ln q$ ("minus the natural log of $q$").
+    - **Average surprise** weights each outcome's surprise by how often that outcome *actually* happens—here $0.5$ for heads and $0.5$ for tails, because the real coin is fair.
 
-    Your average: $0.5 \cdot 0.11 + 0.5 \cdot 2.30 \approx 1.20$ nats, which is $0.51$ more.
+    **Step by step** (rounded to three decimals):
 
-    **Why "lower" is tempting:** heads does surprise you less. But tails comes just as often, and
-    each one costs you $2.30$.
+    1. **Compute your surprise on each side under your $90\% / 10\%$ belief.** Expecting $q(\text{heads}) = 0.9$ and $q(\text{tails}) = 0.1$ makes heads calm and tails shocking:\
+       $-\ln 0.9 \approx 0.105\text{ nats (heads)}, \quad -\ln 0.1 \approx 2.303\text{ nats (tails)}$
+    2. **Average your surprises using the coin's true $50/50$ frequencies.** Both sides happen half the time:\
+       $0.5 \cdot 0.105 + 0.5 \cdot 2.303 = 1.204\text{ nats}$
+    3. **Compare with someone who knows the coin is fair.** They assign $0.5$ to both sides, so every flip costs $-\ln 0.5 \approx 0.693$ nats:\
+       $0.5 \cdot 0.693 + 0.5 \cdot 0.693 = 0.693\text{ nats}$
+    4. **See why your average is higher.** Compared with $0.693$ nats, predicting $0.9$ saves about $0.59$ nats on heads ($0.693 - 0.105$), but costs about $1.61$ extra nats on tails ($2.303 - 0.693$). Averaged equally, you pay an extra $1.204 - 0.693 = 0.511$ nats per flip.
 
-    **Why it exists:** that extra $0.51$ nats is the **KL divergence**, the price of wrong beliefs.
-    It is never negative, and it is zero only when your odds match the truth.
+    **Why the others are tempting:**
+
+    - **"Yours is lower, because heads hardly surprises you"** looks only at heads. You do save surprise on heads, but probabilities must sum to $1$, so betting $90\%$ on heads forces you to bet only $10\%$ on tails—which still comes up half the time and hits you with a $2.303$-nat shock.
+    - **"They are the same, because the coin is the same"** confuses the *coin's randomness* with *your surprise*. The coin produces the same flips for both people, but surprise depends on the probabilities each observer assigned beforehand.
+
+    **Why it exists:** that extra $0.511$ nats per flip is the **KL divergence** of your belief from the true distribution—the exact price of wrong odds. It is never negative, and it reaches $0$ only when your odds match reality.

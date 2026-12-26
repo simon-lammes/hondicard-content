@@ -4,18 +4,28 @@ content:
   front: What changes between training the small GPT of *GPT end to end* and pretraining a large LLM?
   back: 'The scale: data, parameters and compute. The objective and the loop stay the same.'
   explanation: |-
-    **In plain words:** there is no secret extra ingredient in pretraining. It is the same loop: take a batch of token ids, predict the next token at every position, compute the cross-entropy, backpropagate, update. What grows is everything around it.
+    **In plain words:** pretraining a frontier LLM introduces no secret extra objective or radically new training algorithm—it runs the exact same next-token prediction loop from *GPT end to end*. What transforms completely is the scale of the model, the dataset, and the distributed systems engineering required to run that loop across thousands of chips.
 
-    **Step by step**, the same recipe at two scales (the large column gives typical orders of magnitude):
+    **Starting point:**
+
+    - **The unchanged training loop:** take a batch of token ids, run one causally masked forward pass to predict the next token at every position, compute the average cross-entropy loss $L = -\frac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_{t+1} \mid x_{\le t})$ (with $\log$ the natural log, averaged over all $n$ predicted positions in the batch), backpropagate to get gradients, and update the weights.
+
+    **What stays fixed vs. what scales up:**
+
+    1. **The objective and core architecture stay the same.** Whether the model has $10^{8}$ or $10^{12}$ parameters, every step minimizes next-token cross-entropy through stacked transformer blocks—large models add engineering refinements, not a different learning paradigm.
+    2. **Parameters, tokens, and compute grow by orders of magnitude.** Moving from a small GPT ($\sim 10^{8}$ parameters on $\sim 10^{9}$ tokens) to a large run ($10^{10}$ to $10^{12}$ parameters on $10^{12}$ to $10^{13}$ tokens) multiplies total arithmetic work ($C \approx 6ND$) by many orders of magnitude—far more than any single accelerator can finish in a reasonable time.
+    3. **Scale forces distributed systems engineering.** Once the weights, gradients, and optimizer states no longer fit in one chip's memory—and one chip would take decades to finish the work—a short script turns into a distributed job splitting both data batches and model matrices across thousands of accelerators, with checkpointing to recover whenever hardware fails mid-run.
+
+    **The same recipe at two scales** (large column gives typical orders of magnitude):
 
     | | Toy GPT | Large pretraining run |
     | --- | --- | --- |
-    | objective | next-token cross-entropy | the same |
-    | parameters | about $10^{8}$ | $10^{10}$ to $10^{12}$ |
-    | training tokens | about $10^{9}$ | $10^{12}$ to $10^{13}$ |
-    | hardware | one GPU | thousands of accelerators |
-    | engineering | a short script | splitting the model and data across machines, recovering from failures |
+    | Objective | next-token cross-entropy | the same |
+    | Parameters | about $10^{8}$ | $10^{10}$ to $10^{12}$ |
+    | Training tokens | about $10^{9}$ | $10^{12}$ to $10^{13}$ |
+    | Hardware | one GPU | thousands of accelerators |
+    | Engineering | a short script | splitting the model and data across machines, recovering from failures |
 
-    **Why it matters:** when you understand the toy GPT's training loop, you understand what a large run optimises. The hard parts of a large run are data, engineering and choosing the sizes, which *Scaling laws* is about.
+    **Why it matters:** once you understand a small GPT's training loop, you already know what a giant pretraining run optimizes. The hard parts of a large run are curating clean data, keeping thousands of accelerators running reliably, and balancing model size against tokens.
 
-    > 🔙 **Refresher:** a GPT's loss averages $-\log p_\theta(x_{t+1} \mid x_{\le t})$ over every position of every text in the batch, with $\log$ the natural log.
+    **Where you'll meet it again:** *Scaling laws* asks how to choose the best parameter count and token count for a fixed compute budget.

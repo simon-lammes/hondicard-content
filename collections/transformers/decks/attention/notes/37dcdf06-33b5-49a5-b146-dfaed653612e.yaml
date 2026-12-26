@@ -4,21 +4,29 @@ content:
   front: Why does attention divide its scores by $\sqrt{d_k}$ before the softmax?
   back: 'So that large dot products do not push the softmax towards one-hot, where its gradients nearly vanish'
   explanation: |-
-    **In plain words:** with $d_k = 64$, raw scores typically spread by about 8. Softmax of numbers that far apart puts almost all the weight on one position. That hurts twice: the token stops blending information, and the gradients through the softmax become tiny, so learning *where* to look stalls.
+    **In plain words:** as queries and keys get wider, their dot products naturally grow larger (standard deviation $\sqrt{d_k}$). Feeding large scores into softmax's exponentials dumps almost all weight onto one position—flattening softmax so its slope drops near zero and learning *where* to attend stalls.
 
-    **Say it:** $p(1 - p)$ is "p times one minus p".
+    **Starting point:**
 
-    **Step by step**, three scores with a spread typical of $d_k = 64$, before and after dividing by $\sqrt{64} = 8$ (rounded):
+    - **Dot-product spread:** when two vectors of length $d_k$ have independent entries of mean $0$ and standard deviation $1$, their dot product sums $d_k$ variance-$1$ terms, so its standard deviation is $\sqrt{d_k}$ (for $d_k = 64$, typical scores reach $\pm 8$).
+    - **Softmax local slope:** the rate at which a softmax weight $p$ changes when you nudge its own score $z$ is $\dfrac{\partial p}{\partial z} = p(1 - p)$ ("$p$ times one minus $p$"). Whenever $p$ is very close to $1$ or very close to $0$, one of those two factors is tiny, so the product $p(1 - p)$ collapses toward $0$.
 
-    | Scores | Weights | Slope of the top weight, $p(1 - p)$ |
+    **Step by step:**
+
+    1. **Wider heads create wider gaps between unscaled scores.** Because typical dot products scale with $\sqrt{d_k}$, two random keys in a $d_k = 64$ head easily differ by $8$ or more instead of about $1$.
+    2. **Softmax's exponentials turn wide score gaps into near one-hot weights.** Softmax compares scores through $e^z$. A score lead of $8$ translates to a weight ratio of $e^8 \approx 2{,}981$, so one position grabs almost $100\%$ of the weight and every other position gets nearly $0$—stopping the token from blending multiple sources.
+    3. **Near one-hot weights flatten the derivative and shrink the gradients.** With $p \approx 1$ (or $p \approx 0$), $p(1 - p)$ is nearly $0$: nudging the scores barely moves the weights. By the chain rule, gradients flowing back into $W_Q$ and $W_K$ multiply by this tiny softmax slope, so gradient descent can barely learn *where* to look.
+    4. **Dividing by $\sqrt{d_k}$ brings score spread back to $1$.** Dividing a score of standard deviation $\sqrt{d_k}$ by $\sqrt{d_k}$ restores standard deviation $1$ for any head size, keeping softmax in its responsive region where weights blend smoothly and gradients stay healthy.
+
+    **Putting it together** (three scores with a spread typical of $d_k = 64$, before and after dividing by $\sqrt{64} = 8$; rounded):
+
+    | Scores | Softmax weights | Top-weight slope $p(1 - p)$ |
     | --- | --- | --- |
-    | $(8, 0, -8)$, raw | $(0.9997, 0.0003, 0.0000)$ | $\approx 0.0003$ |
-    | $(1, 0, -1)$, divided by 8 | $(0.67, 0.24, 0.09)$ | $\approx 0.22$ |
+    | $(8, 0, -8)$ (unscaled) | $(0.9997, 0.0003, 0.0000)$ | $\approx 0.00033$ |
+    | $(1, 0, -1)$ (divided by $8$) | $(0.67, 0.24, 0.09)$ | $\approx 0.22$ |
 
-    The slope says how much the top weight moves when its own score is nudged. Unscaled, it is more than 600 times smaller.
+    Unscaled, the slope is over $660$ times smaller than after dividing by $\sqrt{64} = 8$.
 
-    **Why it exists:** dividing by $\sqrt{d_k}$, rather than by $d_k$ or not at all, brings the typical spread of the scores back to about 1 for every head size.
+    **Why it exists:** dividing by $\sqrt{d_k}$—rather than skipping scaling or dividing by $d_k$ (which would crush scores toward $0$ and force uniform weights)—keeps attention dynamics consistent across head sizes.
 
-    **Where you'll meet it again:** it is a softmax *temperature*, $T = \sqrt{d_k}$, fixed by the architecture instead of chosen for sampling.
-
-    > 🔙 **Refresher:** a softmax output $p$ changes with its own logit at the rate $p(1 - p)$, the same slope formula as the sigmoid's.
+    **Where you'll meet it again:** dividing scores by a constant $T$ before softmax is softmax with **temperature**—here a fixed architectural temperature $T = \sqrt{d_k}$.

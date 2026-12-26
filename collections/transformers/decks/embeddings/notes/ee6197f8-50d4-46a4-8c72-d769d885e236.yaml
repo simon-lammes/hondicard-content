@@ -6,19 +6,19 @@ content:
     Where do the numbers in a language model's embedding table come from?
   back: 'They start random and are learned in training, like every other weight'
   explanation: |-
-    **In plain words:** nobody writes embeddings by hand. The table starts filled with random numbers, and gradient descent adjusts its rows, step after step, in whatever direction lowers the loss.
+    **In plain words:** nobody hand-writes embedding numbers. Every entry of the embedding table begins as a small random number, and during training gradient descent adjusts those rows step by step—just like every other weight in the model—in whatever direction lowers the prediction loss.
 
-    **Step by step**, one training step on the text *the cat sat*:
+    **Starting point:**
 
-    1. The ids look up their rows, and the rest of the network predicts each next token from them.
-    2. The loss measures how badly those predictions missed.
-    3. Backpropagation works out how each number in the rows that were used should move to lower the loss.
-    4. Gradient descent nudges those rows a little.
+    - **Gradient descent on weights:** a model's weights (parameters $\theta$) start random and update repeatedly via $\theta \leftarrow \theta - \eta \nabla L$, nudging each weight a small step downhill to reduce the loss $L$.
 
-    After many steps, the rows of tokens that are used in similar ways have drifted to similar values.
+    **Step by step** (one training step on the text *the cat sat*):
 
-    **Why it exists:** hand-made features ("is it an animal?", "is it plural?") would never cover everything a model needs, and nobody knows the right list. Learning them from data finds whatever helps prediction.
+    1. **Look up the current rows.** Each token id (`the`, ` cat`, ` sat`) fetches its current row from the embedding table $E$ (random numbers at step 1), and the rest of the network uses those vectors to predict each next token.
+    2. **Measure the prediction loss.** The loss scores how badly the predicted next-token probabilities missed the actual tokens in the text.
+    3. **Compute gradients back to the used rows.** Applying the chain rule backward through the network (*backpropagation*) calculates how nudging each entry in the looked-up rows would raise or lower the loss.
+    4. **Nudge the used rows downhill.** Gradient descent updates every entry of those looked-up rows slightly opposite its gradient. After millions of steps across huge amounts of text, rows of tokens that appear in similar contexts drift into similar directions.
 
-    **Watch out:** the embedding table *is* a layer of weights, not a separate preparation step. In PyTorch it is `nn.Embedding`, whose numbers sit in `emb.weight` and receive gradients like any other parameter.
+    **Why it exists:** hand-designed features ("is it an animal?", "is it plural?") could never capture all the subtle patterns in language, and nobody knows the right list. Learning the entries from data discovers whatever structure best supports prediction.
 
-    > 🔙 **Refresher:** gradient descent moves every parameter a small step in the direction that lowers the loss, and backpropagation computes that direction for all parameters at once.
+    **Watch out:** the embedding table is a regular trainable layer, not a fixed preprocessing step. In PyTorch, `nn.Embedding` stores the table in `emb.weight`, which receives gradients and updates alongside every other parameter.

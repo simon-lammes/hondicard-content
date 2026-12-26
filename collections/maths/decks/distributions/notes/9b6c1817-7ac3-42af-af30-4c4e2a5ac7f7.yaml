@@ -4,31 +4,22 @@ content:
   front: What is a *categorical distribution*?
   back: 'A distribution over a fixed list of $K$ options, each with its own probability'
   explanation: |-
-    **In plain words:** a categorical distribution is a loaded die with $K$ faces. You list the
-    options, give each a probability, and the probabilities add up to 1. Nothing else.
+    **In plain words:** a categorical distribution is a loaded die with $K$ faces. You fix a list of $K$ mutually exclusive options and assign every option its own probability—with no requirement on the pattern except that probabilities cannot be negative and must add up to $1$.
 
-    **Say it:** $p_k$ is "p sub k", the probability of option $k$. $\sum_{k=1}^{K} p_k = 1$ is "the
-    sum of p k for k from one to K is one".
+    **The defining rules:**
 
-    **Step by step:**
+    - **$K$ fixed options:** each random draw picks exactly one option $k$ from $1, \dots, K$.
+    - **One probability per option:** option $k$ has probability $p_k$ ("$p$ sub $k$"), with $p_k \geq 0$.
+    - **Probabilities sum to $1$:** $\sum_{k=1}^{K} p_k = 1$ ("the sum of $p_k$ for $k$ from $1$ to $K$ equals $1$"), guaranteeing that one—and only one—of the $K$ options happens.
 
-    | Example | $K$ | Probabilities |
-    | --- | --- | --- |
-    | fair die | 6 | $\frac{1}{6}$ each |
-    | loaded die | 6 | e.g. $0.5$ for the six, $0.1$ for each other face |
-    | weather | 3 | sunny $0.5$, rainy $0.2$, cloudy $0.3$ |
+    **Putting it together:**
 
-    Check the loaded die: $0.5 + 5 \cdot 0.1 = 1$.
+    | Example | $K$ | Probabilities | Sum check |
+    | --- | --- | --- | --- |
+    | Fair die | $6$ | $\frac{1}{6}$ on each face | $6 \cdot \frac{1}{6} = 1$ |
+    | Loaded die | $6$ | $0.5$ on six, $0.1$ on each other face | $0.5 + 5 \cdot 0.1 = 1$ |
+    | Weather | $3$ | sunny $0.5$, rainy $0.2$, cloudy $0.3$ | $0.5 + 0.2 + 0.3 = 1$ |
 
-    **Reading the formula:**
+    **Why it exists:** it can describe *any* choice among a fixed set of categories, however lopsided, because it imposes no symmetry or formula on the probabilities. The categories also need no numerical order ("rainy" is not bigger than "sunny").
 
-    - $K$: the number of options.
-    - $p_k$: the probability of option $k$, for $k = 1, \dots, K$, each $p_k \geq 0$.
-    - $\sum_{k=1}^{K} p_k = 1$: exactly one option happens.
-
-    **Why it exists:** it can describe *any* choice among a fixed set of options, however lopsided,
-    because it puts no pattern on the probabilities. It needs no order among the options either:
-    "rainy" is not bigger than "sunny".
-
-    **Where you'll meet it again:** a language model's prediction for the next token is a
-    categorical distribution whose $K$ is the size of the vocabulary.
+    **Where you'll meet it again:** a language model's prediction for the next token is a categorical distribution whose $K$ is $\lvert V \rvert$, the size of the vocabulary.

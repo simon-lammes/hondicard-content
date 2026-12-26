@@ -7,23 +7,15 @@ content:
     does that mean?
   back: 'It was rarely surprised by the tokens that actually came next'
   explanation: |-
-    **In plain words:** before each token, the model gives a probability to every possible next
-    token. Its loss at that position is its surprise at the token that really came. A low average
-    loss means it usually gave the real next token a high probability.
+    **In plain words:** as an LLM reads a text piece by piece (each piece is a **token**, roughly a word or part of a word), it assigns a probability to every possible next token before seeing the real one. Its loss at each position is its surprise at the token that actually appeared—so a low average loss means it consistently gave high probability to the real next tokens.
 
-    **Step by step**, with surprise written as $-\ln p$ ("minus log p"), where $p$ is the
-    probability the model gave the real next token:
+    **Putting it together:** in information theory, the surprise of an outcome given probability $p$ is $-\ln p$ ("minus the natural log of $p$"). Because $\ln 1 = 0$ and $\ln p$ becomes deeply negative as $p$ approaches $0$, $-\ln p$ is near $0$ when the model is confident and right, and large when the model is caught off guard (illustrative probabilities, losses rounded to two decimals):
 
-    | Text so far | Real next token | $p$ | Loss $-\ln p$ |
+    | Text so far | Real next token | Model probability $p$ | Loss $-\ln p$ |
     | --- | --- | --- | --- |
     | "The cat sat on the" | "mat" | $0.9$ | $0.11$ |
     | "My favourite number is" | "47" | $0.01$ | $4.61$ |
 
-    (Probabilities made up; losses rounded to two decimals.)
+    **Why it exists:** a model that is rarely surprised by fresh text cannot just guess—it has to absorb grammar, facts, reasoning patterns, and style. Turning "be less surprised" into a single number gives training one unified target that pushes the model toward all of those at once.
 
-    **Why it exists:** a model that is rarely surprised by real text must have picked up how text
-    works: grammar, facts, style. So "be less surprised" is a single number that pushes towards
-    all of that.
-
-    **Watch out:** this only means something on text the model has *not* trained on. Text it has
-    memorised can look unsurprising without any understanding.
+    **Watch out:** low loss only proves real learning on text the model has *not* trained on. On text it has memorised, a model can predict the next token with probability near $1$ without understanding anything.

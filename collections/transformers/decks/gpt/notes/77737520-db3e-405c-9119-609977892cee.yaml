@@ -4,22 +4,30 @@ content:
   front: How many parameters do GPT-2 small's token embedding table and position table hold together?
   back: '$39{,}383{,}808$'
   explanation: |-
-    **In plain words:** each table is rows times columns. The token table has a row per vocabulary entry, the position table a row per position, and both have $d_{\text{model}} = 768$ columns.
+    **In plain words:** an embedding table is a 2D matrix of learned weights—one row per vocabulary token or context position, and $d_{\text{model}}$ columns per row—with no bias vector. Counting parameters for each table is just rows times columns, then adding the two tables together.
 
-    **Say it:** $\lvert V \rvert \cdot d_{\text{model}}$ is "size of V times d model".
+    **Starting point:**
+
+    - GPT-2 small has vocabulary size $\lvert V \rvert = 50{,}257$, context length $1{,}024$, and embedding width $d_{\text{model}} = 768$.
+    - Looking up a token id or position index simply returns one row of $768$ learned numbers.
 
     **Step by step:**
 
+    1. **Count the token embedding table ($\lvert V \rvert \cdot d_{\text{model}}$).** One row of $768$ weights for each of the $50{,}257$ vocabulary tokens:\
+       $50{,}257 \cdot 768 = 38{,}597{,}376$
+    2. **Count the position embedding table.** One row of $768$ weights for each of the $1{,}024$ context positions:\
+       $1{,}024 \cdot 768 = 786{,}432$
+    3. **Add both tables together.** Combining the two input lookup tables gives:\
+       $38{,}597{,}376 + 786{,}432 = 39{,}383{,}808$
+
     | Table | Shape | Parameters |
     | --- | --- | --- |
-    | token embeddings | $50{,}257 \times 768$ | $38{,}597{,}376$ |
-    | position vectors | $1{,}024 \times 768$ | $786{,}432$ |
+    | token embeddings | `(50257, 768)` | $38{,}597{,}376$ |
+    | position vectors | `(1024, 768)` | $786{,}432$ |
     | **total** | | **$39{,}383{,}808$** |
 
-    The token table is about 49 times the position table, because the vocabulary is about 49 times the context length.
+    The token table is about $49$ times larger than the position table because the vocabulary is about $49$ times the context length ($50{,}257 / 1{,}024 \approx 49.08$).
 
-    **Why it matters:** the two tables are about 32 % of GPT-2 small's 124 million parameters. In larger models the share falls: the blocks grow with $d_{\text{model}}^2$, the tables only with $d_{\text{model}}$.
+    **Why it matters:** these two lookup tables make up about $31.7\,\%$ (nearly a third) of GPT-2 small's $124{,}439{,}808$ parameters. In much larger models that share shrinks sharply because transformer blocks grow quadratically with $d_{\text{model}}^2$, whereas lookup tables grow only linearly with $d_{\text{model}}$.
 
-    **Watch out:** with weight tying, the output layer reuses the token table and adds nothing. Untied, it would add another $38{,}597{,}376$.
-
-    > 🔙 **Refresher:** an embedding table holds one learned vector per row; a token id or a position picks the row.
+    **Watch out:** because GPT-2 ties its output head to the token embedding table, the unembedding adds $0$ extra parameters; without weight tying it would add another $38{,}597{,}376$.

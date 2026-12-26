@@ -7,18 +7,15 @@ content:
     probabilities on a computer. What do you get?
   back: '$0$'
   explanation: |-
-    **In plain words:** multiplying many numbers below 1 makes the result shrink extremely fast,
-    until it is smaller than anything a computer number can hold, and it silently becomes 0. This
-    is called *underflow*.
+    **In plain words:** multiplying many numbers below $1$ shrinks the product extraordinarily fast—so fast that it falls below the smallest positive number a computer can represent and silently rounds to exact $0$. This failure is called *underflow*.
 
     **Step by step:**
 
-    1. $0.01 = 10^{-2}$.
-    2. Multiplying 1,000 of them adds the exponents: $10^{-2} \cdot 10^{-2} \cdots = 10^{-2 \cdot 1000} = 10^{-2000}$.
-    3. A standard computer number (a 64-bit float) cannot go much below about $10^{-308}$.
-    4. So the result is stored as exactly $0$, and every probability, however different, looks the
-       same.
+    1. **Rewrite $0.01$ as a power of $10$.** One hundredth is $\frac{1}{100} = \frac{1}{10^2}$, and a negative exponent means "one over" ($a^{-n} = \frac{1}{a^n}$):\
+       $0.01 = 10^{-2}$
+    2. **Multiply all $1{,}000$ probabilities together.** Multiplying powers of the same base adds their exponents (just like $10^{-2} \cdot 10^{-2} = 10^{-4}$), so multiplying $1{,}000$ copies adds $-2$ a thousand times:\
+       $(10^{-2})^{1000} = 10^{-2 \cdot 1000} = 10^{-2000}$
+    3. **Compare with a computer's precision limit.** A standard 64-bit floating-point number loses full precision below roughly $10^{-308}$ and rounds every positive number below about $5 \times 10^{-324}$ to exact $0$.
+    4. **See why the information is lost.** Because $10^{-2000}$ is vastly smaller than $10^{-324}$, the computer stores `0.0`—making a terrible paragraph and a much better paragraph indistinguishable.
 
-    **Why it matters:** the probability of a text is a product of one probability per word. The fix
-    is to add **logarithms** of the probabilities instead of multiplying the probabilities, which
-    later notes in this deck show.
+    **Why it matters:** a language model scores an entire text by multiplying one probability per word. Even a short document would underflow to `0.0` if multiplied directly. As other notes in this deck show, the fix is to take the **logarithm** of each probability first and *add* those logs instead: adding $1{,}000$ ordinary negative numbers never underflows.

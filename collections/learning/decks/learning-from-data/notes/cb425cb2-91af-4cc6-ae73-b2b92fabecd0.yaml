@@ -7,30 +7,26 @@ content:
     want to make small?
   back: 'The expected loss on new examples from the same distribution'
   explanation: |-
-    **In plain words:** the training examples are a sample. What counts is the average loss over
-    *all* examples the world could produce, weighted by how often they occur. The training loss is
-    an estimate of that, and training leans on the estimate.
+    **In plain words:** the training set is only a finite sample of the world. What training truly aims to minimise is the average loss across *all* examples the real-world process could generate, weighted by how likely each one is—the **expected loss**. We minimise the training average only because it is a computable proxy for that ideal target.
 
-    **Say it:** $\mathbb{E}_{(x, y) \sim P}\big[\ell(f_\theta(x), y)\big]$ is "the expected loss of
-    f theta of x against y, for x and y drawn from P".
+    **Starting point:**
 
-    **Reading the formula:**
+    - **Expectation $\mathbb{E}[X]$** is a probability-weighted average (for discrete outcomes, $\mathbb{E}[X] = \sum_x x \, P(X = x)$).
+    - **Law of large numbers:** for any *fixed* function, the ordinary average over $N$ independent random draws gets closer to the true expectation as $N$ grows.
 
-    - $P$: the distribution real examples come from.
-    - $(x, y) \sim P$: an input and its right answer, drawn from $P$.
-    - $f_\theta$: the model with parameters $\theta$; $\ell$: the loss on one example.
-    - $\mathbb{E}$: the probability-weighted average.
+    **Reading the target formula** ($\mathbb{E}_{(x, y) \sim P}\big[\ell(f_\theta(x), y)\big]$, read "the expected loss of $f$ theta of $x$ against $y$, for $x$ and $y$ drawn from $P$"):
 
-    **Step by step**, why the estimate turns rosy:
+    - **$P$:** the underlying probability distribution that real `(input, answer)` pairs come from.
+    - **$(x, y) \sim P$:** a fresh input $x$ and its true answer $y$, drawn at random from $P$.
+    - **$f_\theta(x)$:** the model's prediction on $x$ using parameters $\theta$ ("theta").
+    - **$\ell(f_\theta(x), y)$:** the loss on that single example.
+    - **$\mathbb{E}_{(x, y) \sim P}[\,\cdot\,]$:** the probability-weighted average of that loss across every possible draw from $P$.
 
-    1. For a *fixed* $\theta$, the average loss over $N$ random examples is a fair estimate, and by
-       the law of large numbers it gets closer as $N$ grows.
-    2. But training picks $\theta$ *by looking at* those same $N$ examples, favouring parameters
-       that happen to suit them.
-    3. So for the chosen $\theta$, the training loss tends to come out lower than the expected loss.
-       Examples not used for choosing, the validation set, give a fair estimate again.
+    **Step by step**, why the training average turns systematically rosy:
 
-    **Why it matters:** that tilt is the generalisation gap.
+    1. **For a *fixed* $\theta$, a sample average is fair.** If you freeze parameters $\theta$ *before* seeing $N$ independent draws from $P$, their average loss is an unbiased estimate of the true expected loss—and gets sharper as $N$ grows.
+    2. **Training breaks that independence.** Gradient descent does not freeze $\theta$ beforehand; it actively chooses parameters $\theta^*$ by looking at those *exact* $N$ training examples, rewarding settings that happen to suit their particular quirks and noise.
+    3. **The chosen $\theta^*$ looks better on training data than in the world.** Because $\theta^*$ was tailored to those $N$ examples, its average training loss systematically comes out lower than its true expected loss on fresh draws from $P$.
+    4. **Unseen splits restore an honest estimate.** Evaluating the now-fixed $\theta^*$ on fresh examples that never guided parameter updates (validation or test sets) yields a fair estimate of the true expected loss again.
 
-    > 🔙 **Refresher:** $\mathbb{E}[X] = \sum_x x \, P(X = x)$: each value times its probability,
-    > added up.
+    **Why it matters:** that systematic downward tilt—the difference between true expected loss and training loss—is the exact mathematical origin of the **generalisation gap**.

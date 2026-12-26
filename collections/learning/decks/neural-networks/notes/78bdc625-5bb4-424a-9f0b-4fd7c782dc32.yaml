@@ -14,25 +14,37 @@ content:
     - text: '4,724,736'
       isCorrect: false
   explanation: |-
-    **In plain words:** it is an ordinary one-hidden-layer MLP: widen each token's vector from $768$ to $3{,}072$ numbers, bend with GELU, and narrow back to $768$. Count both layers.
+    **In plain words:** this transformer MLP is an ordinary one-hidden-layer network that widens each token's $768$-number vector fourfold to $3{,}072$, bends it with GELU (no parameters), and narrows it back to $768$. Count weights plus biases for both linear layers and add them together.
 
-    **Say it:** $d_{\text{model}} = 768$ is "d model equals seven hundred sixty-eight", the length of each token's vector.
+    **Starting point:**
+
+    - Each `nn.Linear(d_in, d_out)` stores $d_{\text{in}} \cdot d_{\text{out}}$ weights (one for every input–output pair) and $d_{\text{out}}$ biases (one per *output* neuron), giving $d_{\text{in}} \cdot d_{\text{out}} + d_{\text{out}}$ parameters. Fixed activation functions like GELU hold $0$ parameters.
 
     **Step by step:**
 
+    1. **Count the up-projection `nn.Linear(768, 3072)`.** Multiply $768 \cdot 3{,}072$ for the weights and add $3{,}072$ biases:\
+       $768 \cdot 3{,}072 + 3{,}072 = 2{,}359{,}296 + 3{,}072 = 2{,}362{,}368$
+    2. **Check GELU.** GELU applies a fixed curve to each of the $3{,}072$ numbers, contributing $0$ learned parameters.
+    3. **Count the down-projection `nn.Linear(3072, 768)`.** The weight matrix has the exact same number of entries ($3{,}072 \cdot 768 = 2{,}359{,}296$), but the bias vector now has one entry per *output* ($768$, not $3{,}072$):\
+       $3{,}072 \cdot 768 + 768 = 2{,}359{,}296 + 768 = 2{,}360{,}064$
+    4. **Sum both layers.**\
+       $2{,}362{,}368 + 2{,}360{,}064 = 4{,}722{,}432$
+
+    **Putting it together:**
+
     | Part | Weights | Biases | Parameters |
     | --- | --- | --- | --- |
-    | $768 \to 3072$ | $768 \cdot 3072 = 2{,}359{,}296$ | $3{,}072$ | $2{,}362{,}368$ |
-    | GELU | | | $0$ |
-    | $3072 \to 768$ | $3072 \cdot 768 = 2{,}359{,}296$ | $768$ | $2{,}360{,}064$ |
-    | **total** | | | **$4{,}722{,}432$** |
-
-    **Why it matters:** with 12 blocks, the MLPs hold about $12 \cdot 4.72 \approx 56.7$ million parameters, close to half of GPT-2 small's roughly 124 million. The MLP is where much of a transformer's capacity sits; attention mixes information between positions, the MLP then processes each position on its own.
-
-    **Where you'll meet it again:** the Transformer block deck counts a whole block's parameters, attention included.
+    | $768 \to 3{,}072$ | $768 \cdot 3{,}072 = 2{,}359{,}296$ | $3{,}072$ | $2{,}362{,}368$ |
+    | GELU | — | — | $0$ |
+    | $3{,}072 \to 768$ | $3{,}072 \cdot 768 = 2{,}359{,}296$ | $768$ | $2{,}360{,}064$ |
+    | **total** | **$4{,}718{,}592$** | **$3{,}840$** | **$4{,}722{,}432$** |
 
     **Why the others are tempting:**
 
-    - 4,718,592 counts the two weight matrices and forgets the biases.
-    - 2,362,368 is only the first layer: the way back down to 768 has just as many weights.
-    - 4,724,736 gives both layers $3{,}072$ biases. The second layer has one bias per *output*, $768$.
+    - **4,718,592:** sums the two weight matrices ($2{,}359{,}296 + 2{,}359{,}296$) and leaves out all $3{,}072 + 768 = 3{,}840$ biases.
+    - **2,362,368:** counts only the first layer ($768 \to 3{,}072$) and forgets that projecting back down ($3{,}072 \to 768$) has just as many weights.
+    - **4,724,736:** doubles the first layer's total ($2 \cdot 2{,}362{,}368$), accidentally giving the second layer $3{,}072$ biases instead of $768$ (one bias per output).
+
+    **Why it matters:** GPT-2 small stacks $12$ transformer blocks (each with width $d_{\text{model}} = 768$), so its $12$ MLPs alone hold $12 \cdot 4{,}722{,}432 = 56{,}669{,}184$ (about $56.7$ million) parameters—nearly half of GPT-2 small's roughly $124$ million total. Attention mixes information across token positions, while the MLP processes each position independently and carries much of a transformer's capacity.
+
+    **Where you'll meet it again:** the Transformer block deck counts every parameter in a full block, attention included.

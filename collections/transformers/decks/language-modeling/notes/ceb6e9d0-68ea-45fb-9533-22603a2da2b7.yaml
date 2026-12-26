@@ -4,26 +4,29 @@ content:
   text: |-
     An $n$-gram model keeps only the last $n - 1$ tokens of the context. A bigram model assumes $P(x_t \mid x_{<t}) \approx$ {{c1::$P(x_t \mid x_{t-1})$}}, a trigram model $P(x_t \mid x_{<t}) \approx$ {{c2::$P(x_t \mid x_{t-2}, x_{t-1})$}}.
   explanation: |-
-    **In plain words:** the true next-token probability depends on all of the text so far. An n-gram model pretends that it depends only on the last few tokens. This simplification, the *Markov assumption*, is what makes counting possible.
+    **In plain words:** the exact chain rule conditions each token on the *entire* preceding text $x_{<t}$, which grows without limit and rarely repeats verbatim. An $n$-gram model makes counting feasible by truncating the history to a fixed sliding window of the last $n - 1$ tokens—a simplification called the *Markov assumption*.
 
-    **Say it:** $P(x_t \mid x_{t-1})$ is "P of x t given x t minus one". $P(x_t \mid x_{t-2}, x_{t-1})$ is "P of x t given x t minus two and x t minus one".
+    **Starting point:**
 
-    **Reading the formula:**
+    - By the **chain rule of probability**, the exact probability of a text is $\prod_{t=1}^{n} P(x_t \mid x_{<t})$, where $x_{<t}$ stands for all tokens before position $t$.
+    - An **$n$-gram** is a span of $n$ adjacent tokens: the target token $x_t$ plus the $n - 1$ context tokens right before it ($x_{t-1}$ is $1$ step back, $x_{t-2}$ is $2$ steps back, and so on).
 
-    - $x_t$: the token at position $t$; $x_{<t}$: every token before it.
-    - $x_{t-1}$: only the previous token; $x_{t-2}$: the one before that.
-    - $\approx$: "is approximately". This is an assumption, not a rule of probability.
+    **Step by step** (applying the $n - 1$ context rule to both gaps):
 
-    **Step by step**, predicting the last word of *I grew up in France, so I speak …*:
+    1. **First gap — bigram model ($n = 2$).** Keep only the last $n - 1 = 1$ token ($x_{t-1}$), approximating the full-history probability by conditioning solely on the immediate predecessor (read *"P of $x_t$ given $x_{t-1}$"*):\
+       $P(x_t \mid x_{<t}) \approx P(x_t \mid x_{t-1})$
+    2. **Second gap — trigram model ($n = 3$).** Keep the last $n - 1 = 2$ tokens ($x_{t-2}$ and $x_{t-1}$, read *"P of $x_t$ given $x_{t-2}$ and $x_{t-1}$"*):\
+       $P(x_t \mid x_{<t}) \approx P(x_t \mid x_{t-2}, x_{t-1})$
+    3. **Notice the $\approx$ symbol ("is approximately").** Unlike the chain rule itself, which is exact, throwing away earlier tokens is a modelling assumption: it pretends tokens older than $n - 1$ steps carry no extra clue once you see the recent window.
 
-    | Model | Context it uses |
-    | --- | --- |
-    | full context | I grew up in France, so I speak |
-    | trigram | I speak |
-    | bigram | speak |
+    **Putting it together** (predicting the last word of *"I grew up in France, so I speak …"*):
 
-    Only the full context still contains *France*, the clue for *French*.
+    | Model | Context it keeps | Sees *France*? |
+    | --- | --- | --- |
+    | full context | I grew up in France, so I speak | yes |
+    | trigram ($n = 3$) | I speak | no |
+    | bigram ($n = 2$) | speak | no |
 
-    **Why it matters:** the chain rule itself is exact. An n-gram model goes wrong only at this step, by throwing context away.
+    Only the full context retains *France*, the clue that makes *French* far more likely than *Japanese* or *Spanish*.
 
-    > 🔙 **Refresher:** the chain rule of probability: a text's probability is the product of $P(x_t \mid x_{<t})$ over all positions $t$.
+    **Why it matters:** the autoregressive chain-rule split loses nothing. An $n$-gram model's blindness to long-range clues enters entirely at this truncation step—which is what neural language models aim to overcome.

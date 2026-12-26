@@ -12,25 +12,25 @@ content:
     How does it tokenize the word *snug*, which never appeared in its training text?
   back: '`s`, `n`, `ug`'
   explanation: |-
-    **In plain words:** to tokenize, split the word into letters, then go through the merge rules in
-    the order they were learned, and apply each one wherever its pair occurs. Whatever is left
-    at the end are the tokens.
+    **In plain words:** when tokenizing a new word, BPE does not search a dictionary of whole words. It splits the word into base symbols (here single letters), then walks through its saved merge rules in the exact order they were learned, applying every rule whose pair currently stands side by side.
 
     **Step by step:**
 
-    | Rule | Applies? | Word afterwards |
+    1. **Split the word into base symbols.** Break `snug` into its starting letters: `s`, `n`, `u`, `g`.
+    2. **Apply rule 1 (`u` + `g` becomes `ug`).** `u` and `g` sit right next to each other, so fuse them into `ug`. The sequence becomes `s`, `n`, `ug`.
+    3. **Check rules 2, 3, and 4 in learned order.** Rule 2 needs `h` before `ug`, rule 3 needs `b` before `ug`, and rule 4 needs `hug` before `s`. None of those pairs appear in `s`, `n`, `ug`, so nothing else changes.
+    4. **Read off the remaining symbols.** Whatever pieces are left after the last rule are the final tokens: `s`, `n`, `ug`.
+
+    **Trace across all four rules:**
+
+    | Rule | Pair present? | Symbols afterwards |
     | --- | --- | --- |
-    | start | | `s n u g` |
-    | 1: `u` + `g` | yes | `s n ug` |
-    | 2: `h` + `ug` | no `h` in front of `ug` | `s n ug` |
-    | 3: `b` + `ug` | no `b` in front of `ug` | `s n ug` |
-    | 4: `hug` + `s` | no `hug` | `s n ug` |
+    | Start | — | `s`, `n`, `u`, `g` |
+    | 1: `u` + `g` becomes `ug` | Yes | `s`, `n`, `ug` |
+    | 2: `h` + `ug` becomes `hug` | No (`n`, not `h`, precedes `ug`) | `s`, `n`, `ug` |
+    | 3: `b` + `ug` becomes `bug` | No (`n`, not `b`, precedes `ug`) | `s`, `n`, `ug` |
+    | 4: `hug` + `s` becomes `hugs` | No (`hug` never formed) | `s`, `n`, `ug` |
 
-    Three tokens: `s`, `n`, `ug`.
+    **Why it matters:** even though *snug* never appeared in training, BPE reuses the `ug` chunk it learned from words like *hug* and *bug* and fills in the rest with known base letters—so nothing becomes `<unk>` ("unknown").
 
-    **Why it matters:** a word the tokenizer has never seen still gets tokens, built from smaller
-    pieces it does know. Nothing is "unknown".
-
-    **Watch out:** that only works because `s` and `n` are in the starting vocabulary. A word with
-    a letter that never occurred in training, such as *pug*, would be stuck on the `p`. That is why
-    real tokenizers start from all 256 possible bytes, from which any text can be built.
+    **Watch out:** this letter-level fallback only works because `s` and `n` were already in the starting vocabulary (from training words like `hugs` and `bun`). A word containing a letter never seen in training—such as `p` in *pug*—would get stuck on `p`. That is why modern tokenizers start from all $256$ possible byte values rather than just the letters seen in training.

@@ -3,29 +3,36 @@ type: cloze
 content:
   text: 'The sigmoid squashes any number $z$ into the range from 0 to 1: $\sigma(z) =$ {{c1::$\dfrac{1}{1 + e^{-z} }$}}.'
   explanation: |-
-    **In plain words:** $e^{-z}$ is huge for very negative $z$ and tiny for very positive $z$. So
-    one over one-plus-that slides from almost 0 to almost 1, passing $\frac{1}{2}$ at $z = 0$.
+    **In plain words:** putting $e^{-z}$ in the denominator turns any real score $z$ into a smooth probability between $0$ and $1$: the exponential handles the entire number line from $-\infty$ to $+\infty$, while the "$1 +$" keeps the output strictly below $1$ and anchors $z = 0$ at $0.5$.
 
-    **Say it:** "sigma of z equals one over one plus e to the minus z".
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **$\sigma(z)$** is read "sigma of $z$".
+    - **$e^{-z} = \dfrac{1}{e^z}$** (with $e \approx 2.718$) is strictly positive for every real $z$, equals $1$ at $z = 0$, shrinks toward $0$ when $z$ is large and positive, and grows huge when $z$ is large and negative.
 
-    | $z$ | $e^{-z}$ | $1 + e^{-z}$ | $\sigma(z)$ |
-    | --- | --- | --- | --- |
-    | $-2$ | $7.39$ | $8.39$ | $\frac{1}{8.39} = 0.12$ |
-    | $0$ | $1$ | $2$ | $\frac{1}{2} = 0.50$ |
-    | $2$ | $0.14$ | $1.14$ | $\frac{1}{1.14} = 0.88$ |
+    **Step by step** (why $\dfrac{1}{1 + e^{-z}}$ behaves as a smooth probability converter):
+
+    1. **Guarantee the output stays strictly between $0$ and $1$.** Because $e^{-z} > 0$ for every real $z$, the denominator $1 + e^{-z}$ is always strictly greater than $1$. Dividing $1$ by a number larger than $1$ always gives a positive value strictly below $1$.
+    2. **Check the centre ($z = 0$).** Since $e^0 = 1$, a neutral score splits the denominator into $1 + 1 = 2$:\
+       $\sigma(0) = \dfrac{1}{1 + e^0} = \dfrac{1}{2} = 0.5$
+    3. **Check both extremes.** When $z$ is large and positive, $e^{-z} = \frac{1}{e^z}$ shrinks toward $0$, so the fraction approaches $\frac{1}{1 + 0} = 1$. When $z$ is large and negative, $-z$ is large and positive, so $e^{-z}$ blows up and $\frac{1}{\text{huge}}$ approaches $0$.
+    4. **Derive the symmetry $\sigma(-z) = 1 - \sigma(z)$.** Subtracting from $1$ and multiplying numerator and denominator by $e^z$ (valid because $e^z > 0$, never zero) gives:\
+       $1 - \sigma(z) = 1 - \dfrac{1}{1 + e^{-z}} = \dfrac{e^{-z}}{1 + e^{-z}} = \dfrac{1}{e^z + 1} = \sigma(-z)$
 
     **Reading the formula:**
 
-    - $z$: a score, any real number.
-    - $e^{-z}$: always positive, so the bottom is always above 1 and $\sigma(z)$ stays below 1.
-    - $\sigma(z)$: the result, read as a probability.
+    - **$z$:** the raw score (logit), any real number.
+    - **$e^{-z}$:** the positive term that slides from $+\infty$ (very negative $z$) through $1$ ($z = 0$) down toward $0$ (very positive $z$).
+    - **$\sigma(z)$:** the resulting probability of "yes"; by symmetry, the probability of "no" is simply $1 - \sigma(z) = \sigma(-z)$.
 
-    **Why it exists:** a yes-or-no model computes one score; the sigmoid turns it into the
-    probability of "yes" in a smooth way that gradient descent can follow.
+    **Putting it together** (values rounded to three decimals):
 
-    **Watch out:** $\sigma(-z) = 1 - \sigma(z)$: $0.12$ and $0.88$ add to 1. So the probability of
-    "no" needs no formula of its own.
+    | $z$ | $e^{-z}$ | $1 + e^{-z}$ | $\sigma(z)$ |
+    | --- | --- | --- | --- |
+    | $-2$ | $7.389$ | $8.389$ | $0.119$ |
+    | $0$ | $1.000$ | $2.000$ | $0.500$ |
+    | $2$ | $0.135$ | $1.135$ | $0.881$ |
 
-    > 🔙 **Refresher:** $e^{-z} = \frac{1}{e^{z}}$, so $e^{-2} = \frac{1}{7.39} \approx 0.14$.
+    Notice the symmetry check: $\sigma(-2) + \sigma(2) = 0.119 + 0.881 = 1.000$.
+
+    **Why it exists:** a binary classifier computes one unbounded score; the sigmoid maps it into a probability smoothly enough that gradient descent always has a well-behaved derivative to follow.

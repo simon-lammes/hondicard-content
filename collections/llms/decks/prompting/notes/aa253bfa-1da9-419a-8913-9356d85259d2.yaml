@@ -4,19 +4,30 @@ content:
   text: |-
     Given a prompt $c$, a model gives an answer $y_1, \dots, y_m$ the probability {{c1::$p_\theta(y \mid c) = \prod_{t=1}^{m} p_\theta(y_t \mid c, y_{<t})$}}.
   explanation: |-
-    **In plain words:** an answer is generated token by token, and every token is conditioned on the prompt *and* on the answer tokens already written. The prompt never stops acting: it sits in front of every single prediction.
+    **In plain words:** a language model cannot score an entire multi-token answer in one leap—it assigns probabilities one token at a time, conditioned on both the prompt $c$ and every answer token written so far. Multiplying those step-by-step conditional probabilities gives the probability of the whole answer.
 
-    **Say it:** "p theta of y given c equals the product over t from one to m of p theta of y t given c and y before t".
+    **Starting point:**
+
+    - **Chain rule of probability:** the joint probability of a sequence equals the product of step-by-step conditionals. For two tokens $a, b$, $P(a, b) = P(a)\,P(b \mid a)$; conditioned on a fixed prompt $c$, $P(a, b \mid c) = P(a \mid c)\,P(b \mid c, a)$.
+    - **Autoregressive generation:** a language model with fixed parameters $\theta$ predicts one next-token distribution at a time from every token to its left, using causal self-attention so the prompt and earlier answer tokens remain visible at every step.
+
+    **Step by step:**
+
+    1. **Factorise the answer token by token.** Apply the chain rule of probability to the $m$-token answer $y = (y_1, y_2, \dots, y_m)$ while keeping the prompt $c$ in the condition of every factor:\
+       $p_\theta(y \mid c) = p_\theta(y_1 \mid c) \cdot p_\theta(y_2 \mid c, y_1) \cdots p_\theta(y_m \mid c, y_1, \dots, y_{m-1})$
+    2. **Keep both the prompt and prior answer tokens in the condition.** Notice that $c$ never drops out: at position $t$, the model conditions on $(c, y_{<t})$, where $y_{<t}$ means all answer tokens before $t$ (empty when $t = 1$). Every single token of the answer can attend back to the entire prompt as well as the partial answer already generated.
+    3. **Compress the repeated multiplication with product notation.** Using $\prod_{t=1}^{m}$ ("the product over $t$ from $1$ to $m$") writes the $m$-factor product compactly:\
+       $p_\theta(y \mid c) = \prod_{t=1}^{m} p_\theta(y_t \mid c, y_{<t})$
 
     **Reading the formula:**
 
-    - $c$: the context, everything in the prompt.
-    - $y = y_1, \dots, y_m$: the answer, $m$ tokens long.
-    - $y_{<t}$: the answer tokens before position $t$.
-    - $p_\theta(y_t \mid c, y_{<t})$: the model's probability for answer token $t$.
-    - $\prod$: multiply over all positions.
+    - $p_\theta(y \mid c)$ ("p theta of $y$ given $c$"): the probability the model with parameters $\theta$ assigns to the complete answer $y$ given prompt $c$.
+    - $c$: the prompt (every token supplied before generation starts).
+    - $y = (y_1, \dots, y_m)$: the generated answer, $m$ tokens long, with $y_{<t}$ standing for $y_1, \dots, y_{t-1}$.
+    - $p_\theta(y_t \mid c, y_{<t})$: the model's probability for the $t$-th answer token given the prompt and all earlier answer tokens.
+    - $\prod_{t=1}^{m}$: multiply the factors for every position from $t = 1$ to $t = m$.
 
-    **Step by step**, the two-token answer `Paris` and `.` to *The capital of France is* (made-up probabilities):
+    **Putting it together** (illustrative two-token answer `Paris` followed by `.` to *The capital of France is*):
 
     | $t$ | Conditioned on | Token | Probability |
     | --- | --- | --- | --- |
@@ -24,6 +35,4 @@ content:
     | 2 | prompt, `Paris` | `.` | $0.5$ |
     | | | **answer** | $0.9 \cdot 0.5 = 0.45$ |
 
-    **Why it matters:** prompting is choosing $c$ so that the answers you want get high probability. Decoding (greedy, sampling, top-p) then picks one $y$ from this distribution.
-
-    > 🔙 **Refresher:** the chain rule of probability, $P(a, b) = P(a)\,P(b \mid a)$, is how a language model scores any text.
+    **Why it matters:** prompting is choosing $c$ so that good answers $y$ get high probability under $p_\theta(y \mid c)$; decoding rules from *Inference and sampling* (greedy, temperature, top-$k$, top-$p$) then draw one concrete sequence $y$ from those step-by-step distributions.

@@ -22,27 +22,33 @@ content:
     - text: The parameters are reset to zero before every step
       isCorrect: false
   explanation: |-
-    **In plain words:** `loss.backward()` *adds* each new gradient to whatever is already stored
-    in the parameters' `.grad`. Without `optimizer.zero_grad()`, nothing ever clears it, so the
-    stored gradient piles up from every batch since the start.
+    **In plain words:** in PyTorch, `loss.backward()` does not overwrite each parameter's `.grad` buffer—it *adds* the new batch's gradient onto whatever is already stored there. Because the loop never calls `optimizer.zero_grad()`, gradients from every earlier batch keep piling up in `.grad` and distorting every later update.
 
-    **Step by step**, one parameter whose batch gradients are $2$, $3$, $1$:
+    **Reading the code:**
 
-    | Batch | Its own gradient | Stored `.grad` without `zero_grad()` |
-    | --- | --- | --- |
-    | 1 | $2$ | $2$ |
-    | 2 | $3$ | $5$ |
-    | 3 | $1$ | $6$ |
+    - `optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)`: creates an Adam optimizer tracking every parameter tensor in `model`, with learning rate $\eta = 10^{-3}$.
+    - `loss = loss_fn(model(x), y)`: runs one mini-batch forward through the model and computes its scalar loss.
+    - `loss.backward()`: computes this batch's gradient for every parameter and performs `param.grad += new_grad`, accumulating onto any leftover value.
+    - `optimizer.step()`: updates each parameter using whatever is currently stored in `param.grad`—without clearing `.grad` afterward.
 
-    The fix: call `optimizer.zero_grad()` at the start of each iteration, before
-    `loss.backward()`.
+    **Step by step** (tracing one parameter whose individual batch gradients are $2$, $3$, and $1$):
+
+    1. **Batch 1 (`.grad` starts empty, becomes $2$).** `loss.backward()` stores $2$, and `optimizer.step()` updates using $2$.
+    2. **Batch 2 (new gradient is $3$, added onto $2$).** Without clearing first, `loss.backward()` adds $3$ onto the leftover $2$, leaving `.grad = 5` instead of $3$.
+    3. **Batch 3 (new gradient is $1$, added onto $5$).** `loss.backward()` adds $1$ onto $5$, leaving `.grad = 6`—the cumulative sum of all batches so far:
+
+    | Batch | This batch's gradient | Stored `.grad` without `zero_grad()` | Stored `.grad` with `zero_grad()` |
+    | --- | --- | --- | --- |
+    | 1 | $2$ | $2$ | $2$ |
+    | 2 | $3$ | $2 + 3 = 5$ | $3$ |
+    | 3 | $1$ | $5 + 1 = 6$ | $1$ |
+
+    **The fix:** call `optimizer.zero_grad()` at the start of every iteration (before `loss.backward()`) so each batch starts from clean zero gradients.
 
     **Why the others are tempting:**
 
-    - PyTorch adds gradients up on purpose: it lets you sum gradients over several small batches
-      to simulate a larger one, so it never clears them for you.
-    - `backward()` fails only when called twice on the *same* graph; each batch builds a new one.
-    - "zero grad" zeroes the gradients, never the parameters.
+    - **Nothing, PyTorch clears the gradients automatically after each step:** PyTorch accumulates gradients on purpose so you can call `loss.backward()` across several small micro-batches before a single `optimizer.step()`—a trick called *gradient accumulation* that simulates a larger batch size than fits in GPU memory.
+    - **`loss.backward()` raises an error on the second batch:** `backward()` only fails when called twice on the *same* computation graph without retaining it; here each batch runs `model(x)` anew, building a fresh graph every iteration.
+    - **The parameters are reset to zero before every step:** even when added, `optimizer.zero_grad()` clears only the *gradients* (`.grad`), never the model's learned parameters themselves.
 
-    **Where you'll meet it again:** `zero_grad`, `backward`, `step` is the heartbeat of every
-    PyTorch training loop, LLMs included.
+    **Where you'll meet it again:** the three-step rhythm—`optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`—is the heartbeat of every PyTorch training loop, from tiny models to frontier LLMs.

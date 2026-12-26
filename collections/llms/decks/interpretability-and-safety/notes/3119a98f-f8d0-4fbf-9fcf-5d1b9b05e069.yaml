@@ -5,26 +5,31 @@ content:
     A benchmark gives 1 point for a right answer and 0 for a wrong one or for "I don't know". A model thinks its best guess has a 20 % chance of being right. Which response maximises its expected score?
   back: 'Guessing'
   explanation: |-
-    **In plain words:** when a wrong answer costs nothing more than abstaining, a guess can only help. Kalai et al. (2025) argue that most evaluations score this way, so models tuned to do well on them are, in effect, trained to bluff.
+    **In plain words:** when a wrong guess costs nothing more than saying *"I don't know"*, guessing has zero downside and some chance of winning $1$ point. Even a $20\%$ long shot strictly beats abstaining on average.
+
+    **Starting point:**
+
+    - **Expected value ($\mathbb{E}[X]$):** multiply each outcome's score by its probability and add the results across all possible outcomes.
 
     **Step by step:**
 
-    | Response | Chance right | Expected score |
-    | --- | --- | --- |
-    | guess | $0.2$ | $0.2 \cdot 1 + 0.8 \cdot 0 = 0.2$ |
-    | "I don't know" | | $0$ |
+    1. **Compute the expected score of guessing.** With probability $0.2$ the guess earns $+1$, and with the remaining probability $1 - 0.2 = 0.8$ it earns $0$:\
+       $\mathbb{E}[\text{guess}] = 0.2 \cdot 1 + 0.8 \cdot 0 = 0.2$
+    2. **Compute the expected score of abstaining.** Saying *"I don't know"* gives $0$ points with probability $1$:\
+       $\mathbb{E}[\text{abstain}] = 0$
+    3. **Compare the two actions.** Because $0.2 > 0$, guessing wins—in fact, under $(+1, 0, 0)$ scoring, *any* non-zero chance $p > 0$ gives expected score $p > 0$, so abstaining never maximises expected score.
+    4. **See how adding a wrong-answer penalty reverses the incentive.** If a wrong answer instead costs $1$ point (score $-1$), the exact same $20\%$ guess becomes a losing bet:\
+       $\mathbb{E}[\text{guess with penalty}] = 0.2 \cdot 1 + 0.8 \cdot (-1) = 0.2 - 0.8 = -0.6 < 0$
 
-    Now change the rule so that a wrong answer costs 1 point:
+    **Putting it together**, comparing both scoring rules at $20\%$ confidence:
 
-    | Response | Expected score |
-    | --- | --- |
-    | guess | $0.2 \cdot 1 + 0.8 \cdot (-1) = -0.6$ |
-    | "I don't know" | $0$ |
+    | Scoring rule (right / wrong / abstain) | Expected score of guessing | Expected score of abstaining | Optimal action |
+    | --- | --- | --- | --- |
+    | $+1 / 0 / 0$ | $0.2$ | $0$ | Guess |
+    | $+1 / -1 / 0$ | $-0.6$ | $0$ | Abstain |
 
-    Under the new rule, abstaining wins unless the chance of being right is high enough.
+    **Why it matters:** the pressure to bluff does not come from the model architecture alone—it also comes from how answers are graded in post-training and on leaderboards. Kalai et al. (2025) argue that because most mainstream evaluations score wrong answers and abstentions identically at $0$, optimising for them effectively trains models to bluff, and propose penalising confident errors in standard benchmarks rather than relying only on separate hallucination tests.
 
-    **Why it matters:** the incentive does not come from the model alone, but from how its answers are graded, in training and on leaderboards. The authors propose penalising confident errors in mainstream benchmarks rather than adding separate hallucination tests.
+    **Where you'll meet it again:** *Evaluating LLMs* covers how benchmark scoring rules shape model behaviour—some multiple-choice exams for people deduct points for wrong guesses for the exact same reason.
 
-    **Where you'll meet it again:** this is exam scoring, the topic of *Evaluating LLMs*; multiple-choice exams for people sometimes subtract points for wrong answers for the same reason.
-
-    > 🔙 **Refresher:** an expected value weights each outcome's value by its probability and adds them up.
+    **Where it connects:** *Distributions, expectation and sampling* introduced expected value as a probability-weighted average.

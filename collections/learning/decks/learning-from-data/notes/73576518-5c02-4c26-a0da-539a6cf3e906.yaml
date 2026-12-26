@@ -6,23 +6,18 @@ content:
     its test set. Customers then send it dim phone photos. Why can it do much worse?
   back: 'The new photos come from a different distribution than the training and test photos'
   explanation: |-
-    **In plain words:** a test set can only vouch for data like itself. Training, validation and
-    test data are assumed to come from one and the same distribution, the one the model will meet
-    in use. When the data in use differs, that is called **distribution shift**, and test scores
-    stop predicting how the model will do.
+    **In plain words:** a test score can only vouch for new data that looks like the test set. Training, validation, and test splits all assume the real world draws examples from that same process; when deployment data differs—called **distribution shift**—test scores stop predicting how the model will perform.
 
-    **Step by step**, what the 95 % does and does not promise:
+    **Starting point:**
 
-    1. The studio photos were split at random into training and test sets, so both are draws from
-       the same distribution.
-    2. 95 % on the test set says: on *more studio photos*, expect about 95 %.
-    3. Dim phone photos are draws from a different distribution. The 95 % says nothing about them.
+    - A **distribution** specifies how likely each possible input–output pair is—the underlying random process generating the data. "Drawn from the same distribution" means two datasets come from that same process.
 
-    **Why it matters:** the whole promise "good on the test set, so good on new data" rests on that
-    assumption. When you collect a test set, make it look like what the model will really face.
+    **Step by step**, what the 95 % test score does and does not promise:
 
-    **Where you'll meet it again:** an LLM trained on text up to some date is asked about later
-    events. Its *knowledge cutoff* is a distribution shift in time.
+    1. **Train and test share one process.** Splitting the bright studio photos at random puts draws from the exact same distribution into both splits (even lighting, sharp focus, plain backgrounds).
+    2. **The 95 % score guarantees studio performance only.** Scoring 95 % on that held-out test set tells you: on *more bright studio photos*, expect roughly 95 %.
+    3. **Customer phone photos come from a different distribution.** Dim lighting, motion blur, cluttered backgrounds, and awkward angles change the visual cues the model relied on, so accuracy can collapse even though the model did not overfit its studio data.
 
-    > 🔙 **Refresher:** a distribution says how likely each possible outcome is. "Drawn from the same
-    > distribution" means produced by the same random process.
+    **Why it matters:** the whole promise "good on the test set means good in use" rests on matching distributions. Whenever you collect validation and test sets, make them mirror what the model will truly encounter after launch.
+
+    **Where you'll meet it again:** an LLM trained on text up to a cutoff date and asked about later events faces a *knowledge cutoff*—a distribution shift across time.

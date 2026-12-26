@@ -4,9 +4,19 @@ content:
   front: When a RAG system puts retrieved chunks into the prompt, why does it usually number them and ask the model to cite them, and to say when they do not contain the answer?
   back: 'So that every claim can be checked against its source, and so that a missing answer is reported instead of invented'
   explanation: |-
-    **In plain words:** the model will write *something* either way. Numbering the sources and asking for citations turns its answer into claims with addresses that a person or a program can check. Permission to say "not in the sources" gives the model an honest way out when retrieval failed.
+    **In plain words:** left without explicit guardrails, a chat LLM tries to produce a fluent answer even when retrieval came up empty—and mixes retrieved text with its pretrained weights without telling you which is which. Numbered citations make every claim auditable against an exact passage, while permission to abstain gives the model an honest way out when the sources lack the answer.
 
-    **Step by step**, a typical prompt layout:
+    **Starting point:**
+
+    - **Prompt conditioning:** every instruction and retrieved passage sits in the same context window and shapes next-token probabilities $p_\theta(x_t \mid x_{<t})$ (the model's probability for the next token $x_t$ given earlier tokens $x_{<t}$). Post-trained assistant models are strongly inclined to answer helpfully rather than decline, so they need clear instructions to report missing evidence instead of guessing.
+
+    **Why RAG prompts include both mechanisms:**
+
+    1. **Numbered sources with citations turn claims into checkable links.** Labelling each retrieved chunk `[1]`, `[2]`, … along with its source metadata and requiring inline citations attaches an address to every factual claim. A user—or an automated verification step—can jump directly to passage `[1]` and confirm it actually says what the model claims.
+    2. **Explicit permission to abstain counters the bias to invent.** When search misses the right passage, the model still holds broad world knowledge in its weights and can easily guess a plausible-sounding figure. Telling it to answer *only* from the provided sources and say when they lack the answer shifts probability mass away from guessing and toward an honest "not in the sources."
+    3. **Structured layout separates rules, evidence, and question.** Putting instructions first, numbered sources next, and the user's question last keeps evidence cleanly delimited and places the question right where generation starts.
+
+    **Putting it together** (a typical grounded RAG prompt):
 
     ```text
     Answer the question using only the sources below.
@@ -18,12 +28,8 @@ content:
     Question: How many days off do new staff get?
     ```
 
-    1. Instructions first, sources next, the question last, close to where the answer begins.
-    2. Each source carries a label and its origin, so a citation can link back to the document.
-    3. A good answer: *25 vacation days per year [1].*
+    A well-grounded answer: *25 vacation days per year [1].*
 
-    **Why it matters:** citations make errors visible: a reader can follow [1] and spot a misreading. Without them, a wrong answer and a right one look the same.
+    **Why it matters:** without citations, a grounded fact and an ungrounded guess look identical on the page; citations make errors inspectable.
 
-    **Watch out:** models sometimes cite a source that does not support the claim. A citation is a pointer to check, not a proof.
-
-    > 🔙 **Refresher:** the model conditions on the whole prompt; instructions and passages alike shape every next token.
+    **Watch out:** models sometimes attach `[1]` to a claim that passage `[1]` only partly supports—or does not support at all. A citation is a pointer to verify, not a proof.

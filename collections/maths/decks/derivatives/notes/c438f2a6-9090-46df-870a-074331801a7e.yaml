@@ -4,28 +4,34 @@ content:
   front: What is the derivative of $e^x$?
   back: '$e^x$'
   explanation: |-
-    **In plain words:** $e^x$ is the function whose slope at every point equals its own height. That
-    is the property that makes $e$ the "natural" base: it grows at a rate equal to its size.
+    **In plain words:** $e^x$ is the unique exponential function whose slope at every point equals its own height. That exact self-matching property is what makes $e \approx 2.718$ the "natural" base: it grows at a rate equal to its current size.
 
-    **Say it:** $\frac{d}{dx}\,e^x = e^x$ is "d by d x of e to the x is e to the x".
+    **Starting point:**
 
-    **Step by step:** estimate the slope with a nudge of $h = 0.001$ and compare it with $e^x$:
+    - **Exponent addition rule:** $e^{x+h} = e^x \cdot e^h$ (adding exponents multiplies powers with the same base).
+    - **Definition of $e$:** from continuous compound interest, $e = \lim_{n \to \infty}\left(1 + \frac{1}{n}\right)^n$. Setting $h = \frac{1}{n}$ (so $h \to 0$ as $n \to \infty$) writes this same definition as $\lim_{h \to 0}(1 + h)^{1/h} = e$.
 
-    | $x$ | $e^x$ | $\frac{e^{x + 0.001} - e^x}{0.001}$ |
+    **Step by step** (deriving $\dfrac{d}{dx}\,e^x = e^x$ from the limit definition):
+
+    1. **Write rise over run for $e^x$.** Start from the limit definition of a derivative:\
+       $\dfrac{d}{dx}\,e^x = \lim_{h \to 0} \dfrac{e^{x+h} - e^x}{h}$
+    2. **Split $e^{x+h} = e^x \cdot e^h$ and factor $e^x$ out in front.** Because $e^x$ does not depend on $h$, it pulls outside the limit:\
+       $\dfrac{d}{dx}\,e^x = e^x \cdot \lim_{h \to 0} \dfrac{e^h - 1}{h}$\
+       (This already shows that for *any* base $a > 0$, the derivative of $a^x$ is $a^x$ times its slope at $x = 0$, namely $\lim_{h \to 0}\frac{a^h - 1}{h}$.)
+    3. **Evaluate $\lim_{h \to 0} \dfrac{e^h - 1}{h}$ using the definition of $e$.** Since $(1 + h)^{1/h}$ approaches $e$ as $h \to 0$, raising both sides to the $h$-th power tells us $1 + h \approx e^h$ for tiny $h$—meaning $e^h - 1 \approx h$, so the ratio approaches exactly $1$:\
+       $\lim_{h \to 0} \dfrac{e^h - 1}{h} = 1$
+    4. **Multiply Step 2 and Step 3.** Multiplying $e^x$ by $1$ leaves $e^x$ unchanged:\
+       $\dfrac{d}{dx}\,e^x = e^x \cdot 1 = e^x$
+
+    **Check** (comparing height $e^x$ against a finite-difference slope with $h = 0.001$, rounded to four decimals):
+
+    | $x$ | Height $e^x$ | Slope estimate $\dfrac{e^{x+0.001} - e^x}{0.001}$ |
     | --- | --- | --- |
     | $0$ | $1$ | $\approx 1.0005$ |
     | $1$ | $\approx 2.7183$ | $\approx 2.7196$ |
 
-    Slope and height agree, up to the small error of a finite nudge.
+    **Why it matters:** for any other base $a > 0$, the slope at $x = 0$ is $\ln a$ instead of $1$, so $\dfrac{d}{dx}\,a^x = (\ln a)\,a^x$ (for example, $\dfrac{d}{dx}\,2^x = (\ln 2)\,2^x \approx 0.69 \cdot 2^x$, and $\dfrac{d}{dx}\,10^x = (\ln 10)\,10^x \approx 2.30 \cdot 10^x$). Base $e$ is the one base where that extra factor is $\ln e = 1$.
 
-    **Why it exists:** for any other base the slope is only *proportional* to the height:
-    $\frac{d}{dx}\,2^x = \ln 2 \cdot 2^x \approx 0.69 \cdot 2^x$. Base $e$ is the one where the factor
-    is exactly $1$, because $\ln e = 1$.
+    **Where you'll meet it again:** softmax and the sigmoid activation are built from $e^x$, and this self-derivative rule is why their derivatives come out short and clean.
 
-    **Where you'll meet it again:** softmax and the sigmoid are built from $e^x$, and this rule is why
-    their derivatives come out short and clean.
-
-    **Watch out:** the power rule does not apply here ($x$ is in the exponent), so $x\,e^{x-1}$ is
-    wrong.
-
-    > 🔙 **Refresher:** $e \approx 2.718$ is the limit of compound interest, $\left(1 + \frac{1}{n}\right)^n$ for ever larger $n$.
+    **Watch out:** the power rule does **not** apply here because $x$ sits in the *exponent*, not the base—so $x\,e^{x-1}$ is wrong.

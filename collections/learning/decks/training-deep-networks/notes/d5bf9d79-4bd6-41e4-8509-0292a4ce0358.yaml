@@ -4,29 +4,25 @@ content:
   text: |-
     With **weight decay** $\lambda$, a gradient-descent step also pulls every weight towards 0: $w \leftarrow$ {{c1::$w - \eta \dfrac{\partial L}{\partial w} - \eta \lambda w$}}.
   explanation: |-
-    **In plain words:** besides the usual gradient step, every weight loses a small fixed fraction
-    of itself, $\eta\lambda$, at every step. Weights the loss has no use for slowly shrink towards
-    0; weights the loss needs are held up by their gradients.
+    **In plain words:** alongside the normal gradient step that lowers the data loss, weight decay trims a small fixed fraction $\eta\lambda$ off every weight on every step. Weights that are no longer needed slowly fade toward $0$, while useful weights stay non-zero only if the data gradient keeps holding them up.
 
-    **Say it:** "w becomes w minus eta times partial L by partial w, minus eta lambda w".
-    $\lambda$ is "lambda", $\eta$ is "eta", the learning rate.
+    **Starting point:**
 
-    **Step by step**, with $w = 2$, $\eta = 0.1$, $\lambda = 0.5$, and a weight whose gradient is 0:
+    - Plain gradient descent updates a weight by $w \leftarrow w - \eta \dfrac{\partial L}{\partial w}$, where $\eta$ ("eta") is the learning rate and $\dfrac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") is the derivative of the data loss $L$.
+    - $\lambda$ ("lambda") is the positive weight-decay strength.
 
-    1. The pull: $\eta \lambda w = 0.1 \cdot 0.5 \cdot 2 = 0.1$.
-    2. New weight: $2 - 0.1 = 1.9$, which is $2 \cdot 0.95$.
-    3. Every step multiplies it by $1 - \eta\lambda = 0.95$, so after 10 steps it is
-       $2 \cdot 0.95^{10} \approx 1.20$ (rounded).
+    **Step by step**, deriving the extra $-\eta\lambda w$ term from an L2 penalty:
 
-    Real settings are much smaller, such as $\lambda = 0.1$ with $\eta = 0.0003$, so the shrinking
-    is slow.
+    1. **Add an L2 penalty to the loss.** To penalise large weights, add $\dfrac{\lambda}{2} w^2$ to the loss (the factor $\frac{1}{2}$ is chosen to cancel the $2$ from differentiating $w^2$):\
+       $L_{\text{reg}} = L + \dfrac{\lambda}{2} w^2$
+    2. **Differentiate the penalised loss with respect to $w$.** Apply the sum rule and power rule ($\frac{d}{dw}(w^2) = 2w$):\
+       $\dfrac{\partial L_{\text{reg}}}{\partial w} = \dfrac{\partial L}{\partial w} + \lambda w$
+    3. **Substitute into the gradient-descent update.** Subtracting $\eta$ times the combined derivative gives the weight-decay update:\
+       $w \leftarrow w - \eta \dfrac{\partial L}{\partial w} - \eta \lambda w$
+    4. **Group the $w$ terms to see the multiplicative shrink.** Rewriting $w - \eta\lambda w$ as $(1 - \eta\lambda)w$ shows why the name is *weight decay*: every step retains only the fraction $1 - \eta\lambda$ of $w$ before adding the data-gradient step $-\eta\dfrac{\partial L}{\partial w}$.
 
-    **Reading the formula:** the extra term $\eta \lambda w$ is the gradient step for an added
-    penalty $\frac{\lambda}{2} w^2$ in the loss, which punishes large weights.
+    **Putting it together:** take $w = 2$, $\eta = 0.1$, $\lambda = 0.5$, and suppose this weight's data gradient is $0$. One step subtracts $\eta\lambda w = 0.1 \cdot 0.5 \cdot 2 = 0.1$, leaving $1.9 = 2 \cdot 0.95$. Multiplying by $1 - \eta\lambda = 0.95$ ten times leaves $2 \cdot 0.95^{10} \approx 1.20$ (rounded to two decimals). Real LLM settings are much gentler—for example, $\lambda = 0.1$ with $\eta = 0.0003$ multiplies each weight by $1 - 0.00003 = 0.99997$ per step.
 
-    **Why it exists:** it is a *regulariser*. Networks with smaller weights tend to compute
-    smoother functions that fit noise less, and often generalise better.
+    **Why it exists:** weight decay is a *regulariser*. Smaller weights generally produce smoother functions that are less able to wiggle wildly to fit training noise, often improving generalisation on unseen data.
 
-    **Watch out:** in Adam, adding $\lambda w$ to the gradient lets Adam's per-parameter scaling
-    distort the decay. **AdamW** applies the shrink directly instead ("decoupled" weight decay),
-    and it is the usual optimizer for LLMs.
+    **Watch out (weight decay vs. L2 in Adam):** for plain SGD, adding an L2 penalty $\frac{\lambda}{2}w^2$ to the loss and subtracting $\eta\lambda w$ directly are identical. In **Adam**, they diverge: Adam divides the *entire* gradient by each parameter's running gradient scale, so folding $\lambda w$ into the gradient shrinks the decay for weights with large gradients and amplifies it for weights with small ones. **AdamW** decouples the two—applying Adam's adaptive scaling only to $\frac{\partial L}{\partial w}$ and then subtracting $\eta\lambda w$ uniformly—which is why AdamW is the standard optimiser for LLMs. (Biases and normalisation scales are usually excluded from weight decay so shifting or rescaling activations is not penalised.)

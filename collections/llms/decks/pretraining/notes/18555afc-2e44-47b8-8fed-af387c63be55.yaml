@@ -5,18 +5,24 @@ content:
   front: Where does most of an LLM's pretraining text come from?
   back: 'Crawls of the public web, plus books, code, encyclopedias and scientific papers'
   explanation: |-
-    **In plain words:** the web is the only source big enough for trillions of tokens, so it makes up the bulk. Smaller, cleaner sources are mixed in for what the web lacks: long coherent books, correct code, careful reference text.
+    **In plain words:** modern pretraining runs consume trillions of tokens—far more text than all encyclopedias or curated book collections hold—so crawls of the public web supply the bulk. Teams then blend in smaller, cleaner sources to supply the long-range coherence, strict logic, and dense factual accuracy that ordinary web pages rarely provide on their own.
 
-    **Step by step**, typical ingredients:
+    **Why pretraining combines bulk web crawls with curated sources:**
+
+    1. **Web crawls supply sheer scale and variety.** Public web archives—such as *Common Crawl*, a public archive of billions of crawled pages—capture everyday prose, news, forums, and tutorials at trillion-token scale. No curated collection comes close in volume, though raw crawls need heavy cleaning and filtering first.
+    2. **Curated sources fill specific capability gaps.** Ordinary web pages are often short, noisy, or loosely edited. Books teach coherent narrative over thousands of tokens; code repositories supply strict syntax and algorithmic structure; encyclopedias such as Wikipedia pack dense, vetted facts; and scientific papers contribute mathematical notation and technical argument.
+    3. **Sampling weights balance volume against quality.** Because a web crawl can be hundreds of times larger than Wikipedia or a book corpus, teams do not mix sources strictly by raw file size—they deliberately sample smaller, high-signal sources more frequently so those domains shape the model meaningfully.
+
+    **Typical pretraining ingredients:**
 
     | Source | Why it is used |
     | --- | --- |
-    | web crawls, such as *Common Crawl*, a public archive of crawled pages | sheer size and variety |
-    | books | long, coherent text |
-    | code repositories | programming, and text with strict structure |
-    | encyclopedias such as Wikipedia | dense, mostly accurate facts |
-    | scientific papers | technical language and maths |
+    | Web crawls (such as *Common Crawl*) | sheer size and breadth of everyday text |
+    | Books | long, coherent writing across thousands of tokens |
+    | Code repositories | programming languages and strict logical structure |
+    | Encyclopedias (such as Wikipedia) | dense, mostly accurate reference facts |
+    | Scientific papers | technical vocabulary, notation, and maths |
 
-    **Why it matters:** a model can only pick up what is in its data. Languages, topics and styles that are rare in the mix are learned less well, and the data's errors and biases are learned too.
+    **Why it matters:** a model can only internalize patterns present in its training corpus. Languages, topics, and styles that are scarce in the mix are learned poorly, and the corpus's errors and biases are learned right alongside its knowledge.
 
-    **Watch out:** the exact mixtures of many recent models are not published. What labs report varies, so treat the table as typical ingredients, not a recipe.
+    **Watch out:** many labs no longer publish exact training mixtures—and some newer pipelines also mix in synthetic data—so treat this table as typical ingredients rather than a universal recipe.

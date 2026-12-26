@@ -4,27 +4,19 @@ content:
   front: A layer's weight matrix $W$ has shape `(3, 4)`, and $L$ is the loss. What is the shape of $\dfrac{\partial L}{\partial W}$?
   back: '`(3, 4)`'
   explanation: |-
-    **In plain words:** there is one partial derivative per parameter, so the gradient has one entry
-    for every entry of $W$, arranged the same way.
+    **In plain words:** a gradient always has the exact same shape as the parameters it differentiates with respect to—every single entry of $W$ gets its own partial derivative, stored in the matching slot.
 
-    **Say it:** $\frac{\partial L}{\partial W}$ is "del L by del W", "the gradient of L with respect to
-    W". $W_{ij}$ is "W i j", the entry in row $i$, column $j$.
+    **Starting point:**
+
+    - A **matrix** $W$ of shape `(3, 4)` is simply a rectangular grid of numbers with $3$ rows and $4$ columns, where $W_{ij}$ ("$W$ $i$ $j$") names the number in row $i$, column $j$.
+    - $\frac{\partial L}{\partial W}$ ("del $L$ by del $W$", the gradient of the scalar loss $L$ with respect to $W$) collects how sensitive $L$ is to every entry in that grid.
 
     **Step by step:**
 
-    1. $W$ has $3 \cdot 4 = 12$ entries, each a separate input of $L$.
-    2. Each entry $W_{ij}$ gets its own $\frac{\partial L}{\partial W_{ij}}$: 12 numbers.
-    3. Arranged in the same rows and columns, they form a `(3, 4)` table.
+    1. **Count the scalar weight inputs in $W$.** A `(3, 4)` grid contains $3 \cdot 4 = 12$ separate numbers, each acting as one input to the scalar loss $L$.
+    2. **Take one partial derivative per weight.** Each entry $W_{ij}$ gets its own partial derivative $\frac{\partial L}{\partial W_{ij}}$—how fast $L$ moves when you nudge $W_{ij}$ alone and hold the other $11$ weights fixed—giving $12$ numbers in total.
+    3. **Store them in the matching grid layout.** Putting $\frac{\partial L}{\partial W_{ij}}$ into row $i$, column $j$ produces a table with the exact same dimensions as $W$: $3$ rows and $4$ columns, shape `(3, 4)`.
 
-    **Reading the formula:**
+    **Why it exists:** matching shapes make the gradient-descent update a clean entry-by-entry subtraction, $W \leftarrow W - \eta \frac{\partial L}{\partial W}$, where each weight is updated by the partial derivative sitting in the same slot. In PyTorch, `W.grad` always has the exact same shape as `W`.
 
-    - $W$: a matrix, a table of weights.
-    - `(3, 4)`: 3 rows, 4 columns.
-    - Entry $(i, j)$ of $\frac{\partial L}{\partial W}$ says how the loss reacts to nudging $W_{ij}$.
-
-    **Why it exists:** matching shapes make the update one line: $W - \eta \frac{\partial L}{\partial W}$
-    subtracts entry by entry. In PyTorch, `W.grad` always has the same shape as `W`.
-
-    **Where you'll meet it again:** an LLM's gradient is as big as the model itself. For a
-    7-billion-parameter model, every training step produces 7 billion partial derivatives, which is
-    part of why training needs far more memory than running the model.
+    **Where you'll meet it again:** because every parameter produces one matching gradient entry, training a 7-billion-parameter LLM computes $7$ billion partial derivatives on every step. Storing those gradients alongside the weights (plus optimiser states) is a major reason training requires far more GPU memory than running inference.

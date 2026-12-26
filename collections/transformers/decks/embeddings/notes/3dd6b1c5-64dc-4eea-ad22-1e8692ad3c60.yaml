@@ -5,19 +5,20 @@ content:
     Nobody tells a language model that *cat* and *dog* are similar. Why do their embeddings still end up close together?
   back: 'They occur in similar contexts, so similar predictions must follow from both'
   explanation: |-
-    **In plain words:** training rewards only good predictions of the next token. After *the cat* and after *the dog*, the likely next words largely overlap: *sat*, *ran*, *was hungry*. Whatever the network does with the two rows, it has to reach similar predictions from them, and the simplest way is for the rows themselves to become similar.
+    **In plain words:** training only rewards predicting the next token well. Because *cat* and *dog* appear in heavily overlapping contexts—after *the cat* or *the dog*, words like *sat*, *ran*, or *was hungry* are all likely—the rest of the network must produce similar predictions from both vectors, and gradient descent pushes their rows into the same neighbourhood to make that easy.
 
-    **Step by step**, one way to picture it:
+    **Starting point:**
 
-    1. At the start, the rows of *cat* and *dog* are random and unrelated.
-    2. In a sentence like "the … chased the ball", the loss pushes the row that was used towards whatever helps predict *chased*.
-    3. Both rows receive many such pushes, from the same kinds of contexts.
-    4. Pushed the same way often enough, they drift towards each other.
+    - **Shared downstream network:** every looked-up embedding passes through the *exact same* later layers, so two vectors that sit close together naturally produce similar next-token predictions.
+    - **Gradient descent on rows:** on each training step, gradient descent nudges every parameter that contributed to a prediction—including the looked-up embedding rows—in the direction that reduces the loss.
 
-    A word with very different contexts, such as *invoice*, is pushed elsewhere.
+    **Step by step:**
 
-    **Why it matters:** this is how similarity in embedding space comes for free from raw text, and why it reflects how words are *used*.
+    1. **Start from unrelated random rows.** At initialisation, the rows for *cat* and *dog* are filled with random numbers and have nothing in common.
+    2. **Nudge *cat* toward predicting its next token.** When a training sentence reads "the **cat** chased the ball", the loss measures how much probability the model missed on *chased*, and gradient descent nudges *cat*'s row in a direction that makes the downstream network assign higher probability to *chased*.
+    3. **Apply a matching nudge to *dog*.** When another sentence reads "the **dog** chased the ball", the exact same downstream layers need the exact same prediction (*chased*), so *dog*'s row receives a very similar gradient push.
+    4. **Accumulate shared pushes over millions of contexts.** Across thousands of overlapping contexts (*fed the …*, *the … slept*, *a stray …*), both rows are repeatedly pulled toward the same region of embedding space and drift close together. A token with completely different contexts, such as *invoice* (*paid the …*, *overdue …*), receives different nudges and settles elsewhere.
 
-    **Watch out:** it is a tendency, not a guarantee. Opposites such as *hot* and *cold* share many contexts and often end up close too.
+    **Why it matters:** similarity in embedding space comes for free from raw unlabelled text, reflecting how words are actually *used* rather than hand-written definitions.
 
-    > 🔙 **Refresher:** gradient descent moves every weight that took part in a prediction, including each row of the table that was looked up, a small step in the direction that lowers the loss.
+    **Watch out:** this is a tendency about *usage*, not strict synonymy. Opposites such as *hot* and *cold* fit almost the exact same sentences ("the water is …", "a … day") and often end up close together too.

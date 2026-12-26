@@ -15,24 +15,26 @@ content:
     - text: It is not defined, because the shapes do not match
       isCorrect: false
   explanation: |-
-    **In plain words:** one score for every pair (query token, key token): 10 queries times 10 keys.
+    **In plain words:** $QK^\top$ ("$Q$ times $K$ transpose") produces a grid with one similarity score for every (query token, key token) pair—$10$ query tokens scored against $10$ key tokens, while the $64$-number vector length is summed away inside each dot product.
 
-    **Say it:** $QK^\top$ is "Q K transpose".
+    **Starting point:**
+
+    - **Transpose ($K^\top$):** flips a matrix's rows into columns, turning shape $r \times c$ into $c \times r$.
+    - **Matrix-product shape rule:** $(m \times n)(n \times p) = (m \times p)$—the two inner sizes must match (they are the length of every dot product), and the outer sizes give the output shape.
 
     **Step by step:**
 
-    1. $K^\top$ flips $10 \times 64$ to $64 \times 10$.
-    2. $(10 \times 64)(64 \times 10)$: the inner sizes, $64$ and $64$, match.
-    3. The outer sizes give $10 \times 10$.
-    4. Entry $(i, j)$ is row $i$ of $Q$ dotted with column $j$ of $K^\top$, which is row $j$ of $K$:
-       query $i$ against key $j$.
+    1. **Find the shape of $K^\top$.** $K$ is $10 \times 64$ ($10$ key vectors stored as rows). Transposing swaps rows and columns so the $10$ keys now stand as columns:\
+       $K^\top \text{ has shape } 64 \times 10$
+    2. **Check the inner sizes of $QK^\top$.** Putting $Q$ ($10 \times 64$) next to $K^\top$ ($64 \times 10$) lines up $64$ with $64$, so every dot product pairs a $64$-number query with a $64$-number key.
+    3. **Read off the outer sizes.** The shared inner $64$ disappears into each dot product, leaving the outer dimensions:\
+       $(10 \times 64)(64 \times 10) = (10 \times 10)$
+    4. **Verify what entry $(i, j)$ means.** Entry $(i, j)$ dots row $i$ of $Q$ (token $i$'s query) with column $j$ of $K^\top$ (which is row $j$ of $K$, token $j$'s key)—the raw attention score from token $i$ to token $j$.
 
     **Why the others are tempting:**
 
-    - $64 \times 64$ is the shape of $Q^\top K$, the transpose on the wrong matrix.
-    - $10 \times 64$ assumes the result keeps the input's shape; a product takes the outer sizes.
-    - "Not defined" is true of $QK$ without the transpose: $(10 \times 64)(10 \times 64)$ has inner
-      sizes 64 and 10. The transpose is there to fix exactly that.
+    - **$64 \times 64$:** this is the shape of $Q^\top K$, putting the transpose on the wrong matrix—$(64 \times 10)(10 \times 64) = 64 \times 64$, which pairs feature axes across tokens instead of scoring tokens against tokens.
+    - **$10 \times 64$:** assumes the product inherits the shape of $Q$ and $K$. Matrix multiplication never copies an input shape; it takes the rows of the left matrix and the columns of the right matrix.
+    - **It is not defined, because the shapes do not match:** true for $QK$ *without* the transpose, because $(10 \times 64)(10 \times 64)$ has mismatched inner sizes ($64 \neq 10$). Transposing $K$ is specifically what makes the inner $64$s match.
 
-    **Where you'll meet it again:** the table of scores has one row and one column per token, so it
-    grows with the *square* of the text length. That is one reason long contexts are expensive.
+    **Where you'll meet it again:** for a prompt of $n$ tokens, $QK^\top$ has shape $n \times n$, meaning the attention score table contains $n^2$ entries and grows with the **square** of the sequence length. Doubling the context length quadruples the score table—one of the main reasons very long contexts are expensive.

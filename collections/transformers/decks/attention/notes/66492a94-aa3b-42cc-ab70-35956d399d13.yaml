@@ -13,20 +13,21 @@ content:
     - text: 'It depends on how well the first query matches the other keys'
       isCorrect: false
   explanation: |-
-    **In plain words:** the first token may look only at itself. A softmax over a single score gives that one score a weight of exactly 1, so the output is the first token's value, whatever its query and key are.
-
-    **Say it:** $\mathbf{o}_1 = \mathbf{v}_1$ is "o one equals v one".
+    **In plain words:** under a causal mask, the first token is allowed to attend only to itself—every later column is masked to $-\infty$. Softmax over a single visible score always assigns it weight exactly $1$, no matter what that score is, so the output is always $\mathbf{v}_1$ regardless of $\mathbf{q}_1$ and $\mathbf{k}_1$.
 
     **Step by step:**
 
-    1. Row 1 of the scores is $(s_{11}, -\infty, -\infty, \ldots)$, where $s_{11}$ is the first token's score with itself.
-    2. Softmax: $e^{s_{11}} / e^{s_{11}} = 1$ for position 1, and $e^{-\infty} = 0$ for every other position.
-    3. Output: $1 \cdot \mathbf{v}_1 = \mathbf{v}_1$. In this deck's three-token example, *the* got exactly $(1, 0)$, its own value.
-
-    **Why it matters:** it is the simplest case of a general rule: under a causal mask, no output depends on any later token. That rule is what makes the KV cache possible.
+    1. **Mask every future column ($j > 1$) in row $1$.** Position $1$ can only see $j = 1$, so its scaled score row is:\
+       $(s_{11},\; -\infty,\; -\infty,\; \ldots,\; -\infty)$
+    2. **Apply softmax across row $1$.** Exponentiating gives $e^{s_{11}}$ at position $1$ and $e^{-\infty} = 0$ everywhere else, so $e^{s_{11}}$ cancels completely—even if $s_{11}$ is negative or zero:\
+       $a_{11} = \dfrac{e^{s_{11}}}{e^{s_{11}} + 0 + \cdots + 0} = 1, \quad a_{1j} = 0 \text{ for all } j > 1$
+    3. **Take the weighted sum of value vectors.** Multiplying every value by its weight leaves only the first token's own value vector:\
+       $\mathbf{o}_1 = 1 \cdot \mathbf{v}_1 + 0 \cdot \mathbf{v}_2 + \cdots + 0 \cdot \mathbf{v}_n = \mathbf{v}_1$
 
     **Why the others are tempting:**
 
-    - Zero vector: the diagonal is not masked. A token always sees itself.
-    - Average of all values: that would need equal weights *and* no mask.
-    - "Depends on the other keys" is true without a mask; with it, those keys get weight 0.
+    - **A zero vector, since there is nothing earlier to look at:** a causal mask hides strictly future tokens ($j > i$), never the main diagonal ($j = i$). Every token always sees itself, so position $1$ has one visible key, not zero.
+    - **The average of all the value vectors:** uniform averaging across all positions would require *no* causal mask *and* equal scores across every key.
+    - **It depends on how well the first query matches the other keys:** that is true without a mask, where later keys compete for weight. Under a causal mask, every later key's score is overwritten with $-\infty$ and gets weight $0$, so those dot products have zero effect.
+
+    **Why it matters:** this is the simplest instance of causal invariance: under a causal mask, no position's output can depend on any later token—which is the exact property that makes the KV cache possible.

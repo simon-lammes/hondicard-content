@@ -4,24 +4,24 @@ content:
   text: |-
     For one token $i$, attention turns its scores into weights, $a_{ij} =$ {{c1::$\dfrac{\exp(\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k})}{\sum_{m} \exp(\mathbf{q}_i \cdot \mathbf{k}_m / \sqrt{d_k})}$}}, and outputs $\mathbf{o}_i =$ {{c2::$\sum_{j} a_{ij}\, \mathbf{v}_j$}}.
   explanation: |-
-    **In plain words:** the matrix formula, one row at a time. Token $i$ scores every key with its query, softmax turns the scores into weights, and the weights average the values.
-
-    **Say it:** "a i j equals e to the q i dot k j over root d k, divided by the sum over m of the same thing for every key m". "o i equals the sum over j of a i j times v j".
+    **In plain words:** this is the matrix formula $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ written out for a single token $i$. Token $i$ scores every visible key against its query, turns those scores into positive weights summing to $1$, and uses those weights to average the value vectors.
 
     **Reading the formula:**
 
-    - $\mathbf{q}_i$: the query of token $i$, the one doing the looking.
-    - $\mathbf{k}_j$, $\mathbf{v}_j$: the key and value of token $j$.
-    - $a_{ij}$: the weight token $i$ gives token $j$; for each $i$ they add up to 1.
-    - $m$: runs over every position token $i$ may look at; with a causal mask, $m \leq i$.
-    - $\exp(x)$: the same as $e^x$.
-    - $\mathbf{o}_i$: the output of token $i$.
+    - $\mathbf{q}_i$: query vector of token $i$ (the token doing the looking), of length $d_k$.
+    - $\mathbf{k}_j$, $\mathbf{v}_j$: key and value vectors of token $j$ (the token being looked at).
+    - $a_{ij}$ ("$a$ $i$ $j$"): attention weight token $i$ places on token $j$; across all visible $j$, the weights sum to $1$.
+    - $\exp(x)$: another way to write $e^x$, often used when the exponent is a fraction.
+    - $m$: summation index running over every position token $i$ is allowed to see (all positions without a mask, or $m \leq i$ with a causal mask). Using $m$ instead of $j$ keeps the denominator's sum distinct from the specific target position $j$ in the numerator.
+    - $\mathbf{o}_i$: output vector produced for token $i$.
 
-    **Step by step**, token *sat* in the three-token example with keys $(1, 0)$, $(0, 2)$, $(1, 1)$ and $\mathbf{q} = (1, 2)$:
+    **Step by step:**
 
-    1. Dot products: $1$, $4$, $3$.
-    2. Divided by $\sqrt{2}$: $0.71$, $2.83$, $2.12$.
-    3. Softmax: $a = (0.07, 0.62, 0.31)$.
-    4. Weighted values: $\mathbf{o} = (0.38, 0.93)$ (all rounded).
+    1. **Convert token $i$'s scaled dot-product scores into softmax weights (gap 1).** Score query $\mathbf{q}_i$ against key $\mathbf{k}_j$ via the dot product $\mathbf{q}_i \cdot \mathbf{k}_j$, divide by $\sqrt{d_k}$ so wide vectors do not saturate softmax, exponentiate so every term is positive, and divide by the sum across every visible key $m$:\
+       $a_{ij} = \dfrac{\exp(\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k})}{\sum_{m} \exp(\mathbf{q}_i \cdot \mathbf{k}_m / \sqrt{d_k})}$
+    2. **Take the weighted average of the value vectors (gap 2).** Multiply each visible position's value vector $\mathbf{v}_j$ by its weight $a_{ij}$ and sum across all $j$:\
+       $\mathbf{o}_i = \sum_{j} a_{ij}\, \mathbf{v}_j$
 
-    **Why it matters:** when a model generates, only the newest token needs a fresh output, and this one-row form is exactly what it computes.
+    **Putting it together** (token *sat* with query $\mathbf{q} = (1, 2)$, $d_k = 2$, keys $\mathbf{k}_1 = (1, 0)$, $\mathbf{k}_2 = (0, 2)$, $\mathbf{k}_3 = (1, 1)$, and values $\mathbf{v}_1 = (1, 0)$, $\mathbf{v}_2 = (0, 1)$, $\mathbf{v}_3 = (1, 1)$, all rounded to two decimals): dot products give $(1, 4, 3)$; dividing by $\sqrt{2}$ gives $(0.71, 2.83, 2.12)$; softmax turns that row into weights $(0.07, 0.62, 0.31)$; and the weighted sum $0.07(1, 0) + 0.62(0, 1) + 0.31(1, 1)$ gives $\mathbf{o} = (0.38, 0.93)$.
+
+    **Why it matters:** when a language model generates text one token at a time using a KV cache, only the newest token needs an output—and this single-row form is the exact calculation it runs instead of recomputing earlier rows.

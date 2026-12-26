@@ -5,18 +5,18 @@ content:
   front: Attention borrows its vocabulary from searching a library. Which part plays the *query*, which the *keys*, and which the *values*?
   back: 'Query: your search request; keys: the labels on the books; values: the books'' contents'
   explanation: |-
-    **In plain words:** every token produces three vectors. Its **query** says what it is looking for. Its **key** advertises what it holds, so that others can find it. Its **value** is what it actually hands over once found. Query-against-key decides *how much* to take; the value is *what* is taken.
+    **In plain words:** every token produces three separate vectors with distinct roles. Its **query** states what it is looking for, its **key** advertises what it holds so others can match it, and its **value** is the information it actually hands over once matched.
 
-    **Step by step**, in the library:
+    **Step by step** (tracing the library search):
 
-    1. You arrive with a request, "books about cats": your query.
-    2. You compare it with the label on every book: the keys. "Pets" matches well, "Tax law" badly.
-    3. You take home the contents of the good matches: the values.
+    1. **State what you need (the query).** You walk into the library with a search request, "books about cats"—a description of the information you want right now.
+    2. **Match your query against every label (the keys).** You compare your request against the label on every book: "Pets" scores high, "Tax law" scores low. Query-against-key decides *how much* attention each book gets.
+    3. **Retrieve the contents of the best matches (the values).** Guided by those match scores, you pull out the actual contents of the relevant books—that is *what* gets passed on.
+
+    **Why it exists:** separating "what I look for" (query), "how I am found" (key), and "what I pass on" (value) lets a token search for something *unlike* itself—such as a verb looking for its subject—and lets a matched token deliver richer information than the tag it was found by.
 
     **Where the analogy breaks:**
 
-    - A library hands you whole books or nothing. Attention takes a *blend* of every value, weighted by how well each key matched.
-    - Every token is both a visitor and a book: it sends a query and also offers a key and a value.
-    - Nobody writes the labels. Queries, keys and values come out of learned matrices, and what they "mean" is whatever helped training.
-
-    **Why it exists:** separating "what I look for" from "what I can be found by" lets a token search for something unlike itself, such as a verb looking for its subject.
+    - **A weighted blend, not whole books.** A library gives you whole books or nothing. Attention computes a *weighted average* of *every* token's value, where poor matches still get tiny non-zero weights (unless masked out).
+    - **Every token plays all three roles.** In a library, visitors search and books wait on shelves. In self-attention, every token simultaneously sends out a query *and* offers a key and a value to all the other tokens.
+    - **Learned vectors, not human labels.** Nobody hand-writes labels like "subject" or "cats": queries, keys, and values are produced by learned weight matrices, and they encode whatever directions helped reduce training loss.

@@ -6,18 +6,24 @@ content:
     Why can't engineers find out why an LLM gave a particular answer by reading its source code?
   back: 'The behaviour lives in billions of learned weights, not in code anyone wrote'
   explanation: |-
-    **In plain words:** the code of a GPT is short: embeddings, attention, MLPs, a loop. It is the same code for a model that writes poems and one that writes nonsense. What differs is the weights, numbers set by gradient descent, and no person chose any of them or knows what each one does.
+    **In plain words:** the source code of a GPT only defines the plumbing—embeddings, attention, MLPs, normalisation, and a generation loop. The exact same code produces fluent prose or random gibberish depending on its learned weights, which are millions or billions of floating-point numbers set by gradient descent rather than written by hand.
 
-    **Step by step**, where a decision "lives":
+    **Step by step:**
 
-    | Part | Size, for a GPT-2-sized model | Written by |
+    1. **Separate the written architecture from the learned parameters.** Engineers write the architecture and the training loss, not rules for answering questions. Nothing in the Python code says *"the capital of France is Paris"* or *"refuse dangerous requests"*.
+    2. **Let optimisation fill in the weights.** During training, gradient descent nudges millions or billions of parameters across huge text corpora to reduce next-token cross-entropy loss; no human picks individual values or labels what role each weight plays.
+    3. **Trace an answer through dense matrix products.** Answering a single prompt multiplies vectors through dozens of dense weight matrices across every layer, so the decision emerges from vast numerical combinations rather than inspectable `if/else` branches.
+
+    **Putting it together**, for a GPT-2-small-sized model:
+
+    | Part | Scale | Where it comes from |
     | --- | --- | --- |
-    | model code | a few hundred lines | people |
-    | weights | about 124 million numbers | training |
-    | behaviour | answers to any prompt | emerges from both |
+    | Model source code | A few hundred lines | Written by people |
+    | Learned weights | About $124$ million numbers (billions in larger LLMs) | Adjusted automatically by training |
+    | Model behaviour | Answers to any prompt | Emerges from running inputs through both |
 
-    **Why it exists:** this is the problem *interpretability* research works on: reverse-engineering what the weights compute, the way one might reverse-engineer a compiled program with no source.
+    **Why it exists:** this gap between readable code and opaque weights is the motivation for *interpretability* research—trying to reverse-engineer what learned parameters actually compute, much like disassembling a compiled binary without its source.
 
-    **Why it matters:** if we cannot see why a model answers as it does, we must judge it by testing its behaviour, and tests can miss what was never tried.
+    **Why it matters:** if we cannot inspect *why* a model produced an answer, we have to rely on black-box behavioural testing, which can always miss failure modes on prompts nobody thought to test.
 
-    > 🔙 **Refresher:** training learns the parameters from data; the programmer only fixes the architecture and the loss.
+    **Where it connects:** *What it means to learn from data* introduced the shift from hand-coded rules to learned parameters, and *GPT end to end* showed how a compact forward pass holds roughly $124$ million weights even at GPT-2 small scale.

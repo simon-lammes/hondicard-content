@@ -14,21 +14,26 @@ content:
     - text: 'Show the attention map of layer 12 on negated sentences'
       isCorrect: false
   explanation: |-
-    **In plain words:** a probe finds that information is *present*; only an *intervention* shows it is *used*. Change the thing, and see whether the behaviour changes. This is the difference between correlation and cause.
+    **In plain words:** a probe is purely observational—it shows that negation is *correlated* with layer-12 activations, not that downstream layers actually read it. To prove *causal* use, you have to intervene inside the forward pass, alter that specific direction, and verify that the model's output changes as negation predicts.
 
-    **Step by step**, an intervention experiment:
+    **Starting point:**
 
-    1. Take *The film was not good*, whose sentiment the model reads as negative.
-    2. At layer 12, remove the activation's component along the probe's "negated" direction, or add the opposite.
-    3. Run the rest of the model.
-    4. If the model now treats the sentence as positive, the direction played a causal part. If nothing changes, the model may compute negation another way, and the probe only found a by-product.
+    - **Linear probe direction:** a linear probe trains a weight vector $\mathbf{w}$ on frozen layer-12 activations $\mathbf{h}$ to predict negation; normalising it gives a unit direction $\mathbf{u} = \mathbf{w} / \lVert \mathbf{w} \rVert$ along which negated and non-negated sentences separate.
 
-    Such edits are called *ablation* (removing) and *steering* or *patching* (replacing).
+    **Step by step:**
+
+    1. **Pick a prompt whose answer hinges on negation.** Feed *"The film was not good"* into the model and confirm its unmodified forward pass treats the sentiment as negative.
+    2. **Intervene along the probed direction $\mathbf{u}$ at layer 12.** Replace the layer-12 activation $\mathbf{h}$ by removing its component along $\mathbf{u}$ (*ablation*), flipping or shifting it (*steering*), or swapping it from a counterfactual run such as *"The film was good"* (*activation patching*). For ablation, subtracting the projection onto $\mathbf{u}$ zeros out that direction while leaving perpendicular directions intact:\
+       $\mathbf{h}_{\text{ablated}} = \mathbf{h} - (\mathbf{h} \cdot \mathbf{u})\mathbf{u}$
+    3. **Run the rest of the model unchanged.** Pass the edited activation through layer 13 to the final logits with every weight untouched so the intervention is the only difference.
+    4. **Check whether behaviour shifts as predicted.** If *"The film was not good"* is now treated as positive (while matched edits along random control directions have no such effect), the direction played a real causal role. If the output stays negative, the model likely computes negation elsewhere and the probe merely picked up an unused by-product.
 
     **Why the others are tempting:**
 
-    - A better probe still only shows the information can be read, by the probe.
-    - Comparing layers locates information; it does not test use.
-    - Attention maps show where a head reads, not whether a feature matters.
+    - **Train a bigger probe and see if it reaches 99 %:** a stronger classifier still only measures whether the *probe* can extract negation from layer 12—and a nonlinear probe can even reconstruct negation itself from raw token clues, telling you even less about what the model uses.
+    - **Probe every other layer too and find the most accurate one:** comparing accuracy across layers locates *where* negation is easiest to read out, which is helpful context, but repeating an observational readout never tests causation.
+    - **Show the attention map of layer 12 on negated sentences:** attention weights show where heads route from, not whether a representation direction drives the prediction—attending to *"not"* does not verify causal reliance on the probed direction.
 
-    > 🔙 **Refresher:** a linear probe is a small classifier trained on a model's activations to predict some property.
+    **Why it matters:** stepping from observational probes to causal interventions (*ablation*, *steering*, and *activation patching*) is the core experimental test separating "this property is present in activations" from "this circuit actually causes the model's output".
+
+    **Where it connects:** *Vectors and the dot product* introduced projecting a vector onto a unit direction, $(\mathbf{h} \cdot \mathbf{u})\mathbf{u}$—the exact component ablation subtracts out.

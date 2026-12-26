@@ -5,17 +5,25 @@ content:
   front: Why does an LLM get through the tokens of a long prompt much faster, per token, than it writes the tokens of its answer?
   back: 'The prompt''s tokens are all known, so they go through in parallel; answer tokens must come one at a time'
   explanation: |-
-    **In plain words:** the prompt is already written, so every position can be run through the model at once, in one big pass, just like a training text. The answer does not exist yet: token 2 of the answer depends on token 1, which must be picked first. So the answer costs one full pass per token: like taking in a page at a glance, then writing a reply word by word.
+    **In plain words:** every token of the prompt is already written before generation starts, so the GPU runs the whole prompt together in one parallel pass—like taking in a page at a glance. The answer does not exist yet, so the model has to write it word by word, running one full pass for every new token.
 
-    **Where the analogy breaks:** a person slows down on hard words and speeds up on easy ones. The model spends exactly the same work on every pass, whether the token is hard or trivial.
+    **Starting point:**
 
-    **Step by step**, a 1,000-token prompt and a 100-token answer:
+    - **Parallel forward pass with a causal mask:** when a sequence of tokens is already known, a transformer stacks all its token vectors into a matrix and processes every position at once in a single pass, while the causal mask prevents each position from seeing later tokens (the same parallel pass used during training).
+
+    **Why reading and writing move at different speeds:**
+
+    1. **Reading the prompt (*prefill*) runs all positions in parallel.** Because every prompt token is already fixed, one matrix–matrix forward pass processes all $n$ prompt tokens simultaneously, fills the KV cache with their keys and values, and predicts the first answer token.
+    2. **Writing the answer (*decode*) is strictly sequential.** Autoregressive generation means token $2$ of the answer depends on whichever token was chosen for token $1$, so token $2$ cannot even start until token $1$ finishes—forcing one full pass per output token.
+    3. **Sharing weight reads makes parallel passes vastly faster per token.** Fetching the model's weights from GPU memory is slow; prefill pays that transfer cost once across all prompt tokens, whereas decode pays it all over again for every single generated token.
+
+    **Putting it together** (a $1{,}000$-token prompt and a $100$-token answer):
 
     | Phase | Tokens | Passes through the model |
     | --- | --- | --- |
-    | reading the prompt (*prefill*) | 1,000 | 1 |
-    | writing the answer (*decode*) | 100 | 100, one per token |
+    | Reading the prompt (*prefill*) | $1{,}000$ | $1$ |
+    | Writing the answer (*decode*) | $100$ | $100$, one per token |
 
-    **Why it matters:** this explains a familiar experience: a short wait before the first word appears, then words trickling out at a steady pace. The two phases also hit different hardware limits, which the core of this deck works out in numbers.
+    **Why it matters:** this split explains the familiar chat rhythm—a short pause before the first word appears, then words streaming out at a steady pace. The two phases hit different hardware bottlenecks, which another note of this deck works out in numbers.
 
-    > 🔙 **Refresher:** with a causal mask, one forward pass computes every position of a known text at once.
+    **Where the analogy breaks:** a person slows down on hard words and speeds up on easy ones. A standard LLM runs the exact same computation on every decode pass, whether the next token is hard or trivial.

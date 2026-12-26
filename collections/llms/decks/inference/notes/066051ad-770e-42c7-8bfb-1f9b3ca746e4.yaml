@@ -5,11 +5,15 @@ content:
   front: In text generation, what does *greedy decoding* do at every step?
   back: 'It takes the single most likely next token'
   explanation: |-
-    **In plain words:** no dice at all. At each step the model's distribution is computed, and the token with the highest probability is appended. The same prompt then always gives the same text.
+    **In plain words:** no dice at all—at every step, the decoder ignores every runner-up and locks in whichever single token has the highest probability. Because no randomness ever enters, the same prompt always produces the exact same continuation.
 
-    **Say it:** $\arg\max_x p_\theta(x \mid \text{text})$ is "the arg max over x of p theta of x given the text": the token $x$ to which the model, with parameters $\theta$, gives the highest probability.
+    **How greedy decoding works:**
 
-    **Step by step**, with the distribution after *The cat sat on the*:
+    1. **Compute the next-token distribution.** Given the text so far, the model (with learned parameters $\theta$) runs a forward pass and outputs a probability $p_\theta(x \mid \text{text})$ for every token $x$ in the vocabulary.
+    2. **Select the highest-probability token.** Instead of sampling, greedy decoding takes $\arg\max_x p_\theta(x \mid \text{text})$ ("the arg max over $x$": the token $x$ that maximises the probability, not the probability value itself). Only which token is first matters, never how confident the model is—a leader with $0.21$ wins just as surely as a leader with $0.99$.
+    3. **Append and repeat.** The winning token is added to the text and fed back in for the next step. In terms of temperature, this is the limiting case as temperature $T \to 0$, where dividing logits by a tiny $T$ piles essentially all softmax probability onto the single top token.
+
+    **Putting it together** (illustrative probabilities after *The cat sat on the*):
 
     | Token | Probability | Greedy picks it? |
     | --- | --- | --- |
@@ -19,10 +23,8 @@ content:
     | *roof* | $0.10$ | no |
     | *moon* | $0.05$ | no |
 
-    *mat* wins whether it has 0.50 or 0.21: only the order counts, not how sure the model is.
+    *mat* wins every single time, whether its probability is $0.50$ or $0.21$, and the remaining four tokens are never explored.
 
-    **Why it exists:** it is the simplest rule, and a good one when there is one right answer, such as a short fact or a line of code.
+    **Why it exists:** greedy decoding is the simplest deterministic rule and works well when there is one clear right answer, such as a short factual lookup or a canonical line of code.
 
-    **Watch out:** taking the best token at each step does not always give the most likely *text*. A later note shows why with numbers.
-
-    > 🔙 **Refresher:** softmax with a temperature close to 0 puts almost all probability on the top token, so sampling becomes greedy decoding.
+    **Watch out:** picking the locally best token at each step does not guarantee the highest-probability *overall* sequence (another note of this deck demonstrates why with numbers), and on long open-ended text greedy decoding easily falls into repetitive loops.

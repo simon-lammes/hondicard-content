@@ -14,24 +14,33 @@ content:
     - text: A has memorised these articles
       isCorrect: false
   explanation: |-
-    **In plain words:** once grammar is equal, what is left to predict is content: which city, which year, which person. Such tokens carry much of the loss, and only a model that has picked up the facts can give them high probability.
+    **In plain words:** cross-entropy averages the surprise $-\log p$ across *every* token in the article, covering both grammatical glue and factual content. When two models are equally good at grammar, they pay roughly the same loss on syntax; a clearly lower loss on unseen encyclopedia articles has to come from assigning higher probability to the right names, places, dates, and facts.
 
-    **Say it:** $-\log p$ is "minus log p", the loss at one token; $\log$ is the natural log.
+    **Starting point:**
 
-    **Step by step**, the sentence *Marie Curie was born in Warsaw in 1867*, with made-up probabilities and *1867* treated as one token for simplicity:
+    - Average cross-entropy loss on a text is $L = \frac{1}{n} \sum_{t=1}^{n} (-\log p_t)$ (where $\log$ is the natural logarithm): putting higher probability $p_t$ on the true next token yields a smaller loss $-\log p_t$.
+    - Evaluating on **held-out** articles that neither model saw in training rules out verbatim memorisation of those pages and measures what each model genuinely generalised from other texts.
 
-    | Next token | Needs | A's $p$ | B's $p$ | A's loss | B's loss |
+    **Step by step:**
+
+    1. **Separate grammar tokens from factual content tokens.** Function words and endings (*was*, *in*, *the*) are predictable from grammar alone; specific names, cities, and dates (*Warsaw*, *1867*) are not.
+    2. **Hold grammar equal between A and B.** Because both models write equally fluent, grammatical English, they assign similar probabilities—and pay similar losses—on the grammatical tokens.
+    3. **Pinpoint what creates the loss gap.** To achieve a clearly lower average loss across encyclopedia articles, model A must systematically give higher probability $p_t$ (and thus much smaller $-\log p_t$) to the factual tokens that syntax alone cannot determine.
+
+    **Putting it together** (*Marie Curie was born in Warsaw in 1867*, with made-up probabilities, *1867* treated as one token for simplicity, and losses rounded to two decimals):
+
+    | Next token | Needs | A's $p$ | B's $p$ | A's loss ($-\log p$) | B's loss ($-\log p$) |
     | --- | --- | --- | --- | --- | --- |
     | was | grammar | $0.9$ | $0.9$ | $0.11$ | $0.11$ |
     | Warsaw | a fact | $0.6$ | $0.05$ | $0.51$ | $3.00$ |
     | 1867 | a fact | $0.5$ | $0.02$ | $0.69$ | $3.91$ |
 
-    The grammar token costs both the same; the facts make the difference.
-
-    **Why it matters:** it is a widely held view that this pressure is what makes plain next-token prediction yield knowledgeable models. How far it also yields reasoning is debated.
+    Both models pay $0.11$ nats on *was*, while B's lack of factual knowledge costs it $3.00$ and $3.91$ nats on *Warsaw* and *1867*, creating the gap.
 
     **Why the others are tempting:**
 
-    - Always preferring common words is punished every time the text uses a rare one; the loss rewards matching the text, not playing safe.
-    - Grammar is equal by assumption, but the content tokens still differ.
-    - Memorising would explain it on training text, but these articles were held out.
+    - **"A prefers common words, and common words always lower the loss"** gets cross-entropy backwards. Always favouring common words saves little on frequent tokens while incurring huge $-\log p$ penalties whenever a rare name or date actually appears; cross-entropy rewards matching the true text, not playing it safe.
+    - **"Nothing real, because with equal grammar the loss can only differ by chance"** assumes language modeling only reflects grammar. In factual prose, a huge share of total surprise comes from content tokens, not syntax.
+    - **"A has memorised these articles"** could explain a gap on *training* text, but these articles were unseen during training—so A is applying knowledge learned from other documents, not reciting cached pages.
+
+    **Why it matters:** it is a widely held view among researchers that this pressure is why plain next-token prediction yields knowledgeable models—once grammar is learned, the only way to keep lowering cross-entropy is to learn facts about the world (how far it also yields reasoning remains debated).

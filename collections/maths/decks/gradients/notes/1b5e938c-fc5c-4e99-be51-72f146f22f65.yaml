@@ -4,28 +4,26 @@ content:
   front: In a *computation graph*, what do the nodes and the edges stand for?
   back: 'Nodes are operations; edges carry the values between them'
   explanation: |-
-    **In plain words:** a computation graph is a formula drawn as a flowchart. Inputs flow in, each
-    node does one small operation, and the result flows on to the next node.
+    **In plain words:** a computation graph draws a mathematical formula as a flowchart of tiny elementary steps—each box (node) does one simple operation, and each arrow (edge) passes a computed value into the next step.
 
-    **Say it:** $f = (a + b) \cdot c$ is "f equals a plus b, times c".
+    **How the two parts work:**
 
-    **Step by step**, with $f = (a + b) \cdot c$ at $a = 1$, $b = 2$, $c = 4$. The *forward pass*
-    computes the nodes in order:
+    - **Nodes (operations):** each node performs one basic operation—such as add, multiply, square, or $\exp$—on the numbers arriving along its incoming edges.
+    - **Edges (values):** directed arrows carry the output value of one operation to the input of the next, showing the exact order in which intermediate values depend on each other.
 
-    | Node | Operation | Inputs | Value |
+    **Putting it together** ($f = (a + b) \cdot c$ at $a = 1$, $b = 2$, $c = 4$):
+
+    Running the graph from inputs to output—the **forward pass**—evaluates one node at a time:
+
+    | Node | Operation | Inputs | Output value |
     | --- | --- | --- | --- |
     | $s$ | add | $a = 1$, $b = 2$ | $3$ |
     | $f$ | multiply | $s = 3$, $c = 4$ | $12$ |
 
-    Drawn: $a$ and $b$ have edges into the "add" node, whose output $s$ and the input $c$ have edges
-    into the "multiply" node, which gives $f$.
+    Here, edges carry $a$ and $b$ into the add node, an edge carries its result $s = 3$ alongside $c = 4$ into the multiply node, and the final edge outputs $f = 12$.
 
-    **Why it exists:** every node is simple, so its *local* derivatives are simple too: an add node
-    passes changes through unchanged, a multiply node scales them by the other input. The chain rule
-    then combines these local pieces, walking the graph backwards from the output.
+    **Why it exists:** differentiating a giant formula in one leap is error-prone, but every atomic node has a trivial *local* derivative (an add node passes changes through with factor $1$; a multiply node scales each input's change by the other input). Once the graph is built, the chain rule can walk it backward mechanically from the output to compute every input's gradient.
 
-    **Where you'll meet it again:** PyTorch records a computation graph while your model runs. Calling
-    `loss.backward()` walks it backwards to get every gradient. That walk is *backpropagation*.
+    **Where you'll meet it again:** PyTorch records a computation graph automatically as your model runs its forward pass. Calling `loss.backward()` walks that graph in reverse to compute every parameter's gradient—that reverse walk is *backpropagation*.
 
-    **Watch out:** the graph is about the order of operations, not about a network's neurons. Even one
-    neuron is a graph of several nodes (multiply, add, activation).
+    **Watch out:** a computation graph tracks elementary maths operations, not a network's high-level neuron diagram. Even a single neuron breaks into several computation-graph nodes (multiply weights by inputs, sum them, add bias, apply an activation).

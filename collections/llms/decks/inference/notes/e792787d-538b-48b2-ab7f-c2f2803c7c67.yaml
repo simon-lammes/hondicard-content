@@ -5,9 +5,15 @@ content:
   front: You send the same prompt to the same chatbot twice and get two different answers. Where does the difference come from?
   back: 'From sampling: each next token is drawn at random from the model''s distribution'
   explanation: |-
-    **In plain words:** for a given text, the network computes the same next-token probabilities every time, up to tiny rounding differences. The randomness comes afterwards, in the *decoding* step, which draws one token from those probabilities like a weighted die. One different draw early on, and everything after it continues a different text.
+    **In plain words:** given the same text, the neural network itself computes the same next-token probabilities every time (up to tiny floating-point rounding differences). The variety enters *after* the network finishes, when the decoding step rolls a weighted die to pick one token—and one early difference changes the input for every token that follows.
 
-    **Step by step**, after *The cat sat on the*, made-up probabilities that this deck keeps coming back to (rounded):
+    **How the two runs split apart:**
+
+    1. **The forward pass is deterministic.** In a GPT, the prompt passes through embeddings, attention blocks, MLPs, and a final softmax to yield a probability distribution $p_\theta(x \mid \text{text})$ over every token $x$ in the vocabulary. Feed the exact same prompt twice, and both runs arrive at the same probabilities.
+    2. **Sampling picks randomly from that distribution.** Instead of always taking the top token, the decoder draws one token at random weighted by its probability—like rolling a loaded die. Even a runner-up token with probability $0.15$ will win roughly $1$ time in $7$.
+    3. **Autoregressive generation amplifies the first difference.** Because a GPT generates in a loop—append the chosen token, feed the extended text back in, compute the next distribution—picking a different token at step 1 changes the context for step 2. From that moment on, the two runs no longer see the same input, so their subsequent distributions and full replies diverge.
+
+    **Putting it together** (illustrative probabilities after *The cat sat on the*):
 
     | Token | Probability |
     | --- | --- |
@@ -17,12 +23,8 @@ content:
     | *roof* | $0.10$ |
     | *moon* | $0.05$ |
 
-    1. Run 1 draws *mat*, the likeliest token.
-    2. Run 2 draws *sofa*, which happens 15 % of the time.
-    3. From here on the two runs condition on different texts, so their next distributions differ too, and the answers drift apart.
+    If run 1 draws *mat* ($50\%$ chance) and run 2 draws *sofa* ($15\%$ chance), run 1 continues from *The cat sat on the mat* while run 2 continues from *The cat sat on the sofa*, steering the rest of each story down a different path.
 
-    **Why it exists:** always taking the top token makes open-ended text dull and repetitive. Drawing keeps variety.
+    **Why it exists:** always picking the single highest-probability token makes open-ended writing flat and prone to repetitive loops. Random sampling keeps responses varied and natural.
 
-    **Where you'll meet it again:** the rest of this deck reshapes and trims this distribution before the draw: temperature, top-k and top-p.
-
-    > 🔙 **Refresher:** a GPT generates in a loop: compute the distribution at the last position, pick a token, append it, run again.
+    **Where you'll meet it again:** other notes in this deck shape and trim this distribution before the draw using temperature, top-k, and top-p sampling.

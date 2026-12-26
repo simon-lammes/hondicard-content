@@ -12,22 +12,20 @@ content:
     What is $P(\text{clear} \mid \text{no rain})$?
   back: '$\dfrac{2}{3} \approx 0.67$'
   explanation: |-
-    **In plain words:** "given no rain" means: look only at the days without rain, then ask what
-    share of them were clear.
+    **In plain words:** "given no rain" narrows your world to just the *no rain* column. We add up that column to find the total probability of a dry day, then ask what fraction of it comes from *clear* days.
 
-    **Say it:** $P(\text{clear} \mid \text{no rain})$ is "the probability of clear, given no rain".
+    **Starting point:**
+
+    - **Conditional probability formula:** $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$ (read "the probability of $A$ given $B$"), the joint probability of both happening divided by the probability of the condition $B$.
+    - **Marginalizing a table column:** each cell is a joint probability $P(\text{sky}, \text{rain status})$, and adding down a column gives that column's overall probability.
 
     **Step by step:**
 
-    1. The condition is *no rain*, so keep only that column: $0.2$ (cloudy) and $0.4$ (clear).
-    2. The column adds up to $P(\text{no rain}) = 0.2 + 0.4 = 0.6$.
-    3. The clear part of it is $P(\text{clear}, \text{no rain}) = 0.4$.
-    4. $P(\text{clear} \mid \text{no rain}) = \dfrac{0.4}{0.6} = \dfrac{2}{3} \approx 0.67$
-       (rounded to two decimals).
+    1. **Find the probability of the condition $P(\text{no rain})$.** Sum the *no rain* column to combine the two non-overlapping ways a dry day can happen (cloudy without rain, or clear without rain):\
+       $P(\text{no rain}) = P(\text{cloudy}, \text{no rain}) + P(\text{clear}, \text{no rain}) = 0.2 + 0.4 = 0.6$
+    2. **Read off the joint probability of both events.** Locate the cell in the *clear* row and *no rain* column:\
+       $P(\text{clear}, \text{no rain}) = 0.4$
+    3. **Divide the overlap by the condition's total.** Plug both numbers into $P(A \mid B) = \frac{P(A, B)}{P(B)}$ and simplify:\
+       $P(\text{clear} \mid \text{no rain}) = \dfrac{0.4}{0.6} = \dfrac{4}{6} = \dfrac{2}{3} \approx 0.67$ (rounded to two decimals)
 
-    **Watch out:** the condition picks the row or column, and it is the one you divide by. Dividing
-    by the *clear* row instead, $\frac{0.4}{0.5} = 0.8$, answers a different question:
-    $P(\text{no rain} \mid \text{clear})$.
-
-    > 🔙 **Refresher:** $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$: the joint probability divided by
-    > the probability of the condition.
+    **Watch out:** the condition (after $\mid$) selects the row or column you restrict to, and it is always what goes in the denominator. Dividing by the *clear* row total instead ($0.1 + 0.4 = 0.5$) gives $\frac{0.4}{0.5} = 0.8$, which answers the reverse question $P(\text{no rain} \mid \text{clear})$ ("among clear days, how many are dry?").

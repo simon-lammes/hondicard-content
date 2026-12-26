@@ -4,13 +4,28 @@ content:
   front: 'In information theory, what is the *surprise* of an outcome that has probability $p$?'
   back: '$-\ln p$'
   explanation: |-
-    **In plain words:** the less likely an outcome, the more it surprises you when it happens. A
-    certain outcome surprises you not at all.
+    **In plain words:** a good measure of surprise should be $0$ for a sure thing, grow larger as an outcome gets rarer, and *add up* when two independent events happen together. Taking minus the natural log of the probability delivers all three properties at once.
 
-    **Say it:** $-\ln p$ is "minus log p" or "negative log p". Surprise is also called
-    *information content* or *self-information*.
+    **Starting point:**
 
-    **Step by step**, rounded to two decimals:
+    - **Log product rule:** for any positive numbers $a$ and $b$, $\ln(a \cdot b) = \ln a + \ln b$, and $\ln 1 = 0$.
+    - **Logs of numbers below $1$ are negative:** because $e^0 = 1$ and negative exponents shrink $e^x$ below $1$ (for instance, $e^{-0.693} \approx 0.5$, so $\ln 0.5 \approx -0.693$, rounded to three decimals).
+
+    **Step by step:**
+
+    1. **Turn multiplying probabilities into adding.** If two independent events have probabilities $p_1$ and $p_2$, their joint probability is $p_1 \cdot p_2$. Applying $\ln$ turns that product into a sum:\
+       $\ln(p_1 \cdot p_2) = \ln p_1 + \ln p_2$
+    2. **Put a minus sign in front so surprise is non-negative and grows for rarer events.** Because every probability satisfies $0 < p \le 1$, $\ln p$ is always $0$ or negative—and becomes *more* negative as $p$ gets closer to $0$. Flipping the sign makes surprise positive, keeps additivity intact, and makes smaller probabilities give larger surprise:\
+       $-\ln(p_1 \cdot p_2) = (-\ln p_1) + (-\ln p_2)$
+    3. **Verify a certain outcome ($p = 1$).** Because $\ln 1 = 0$, a guaranteed event carries zero surprise:\
+       $-\ln 1 = 0$
+
+    **Reading the formula:**
+
+    - $p$: the probability of the outcome, between $0$ and $1$.
+    - $-\ln p$: read "minus the natural log of $p$" (or "negative log $p$"), also called *information content* or *self-information*. Using $\ln$ gives units of **nats**; using $\log_2$ gives **bits**.
+
+    **Putting it together** (in nats, rounded to two decimals):
 
     | Probability $p$ | $\ln p$ | Surprise $-\ln p$ |
     | --- | --- | --- |
@@ -19,18 +34,6 @@ content:
     | $0.25$ | $-1.39$ | $1.39$ |
     | $0.01$ | $-4.61$ | $4.61$ |
 
-    Each halving of $p$ adds the same $0.69$.
+    Notice that every time $p$ is cut in half, surprise increases by the exact same amount: $\ln 2 \approx 0.69$ nats.
 
-    **Reading the formula:**
-
-    - $p$: the probability the outcome had, between 0 and 1.
-    - $\ln$: the natural logarithm. With it, surprise is measured in **nats**; with $\log_2$, in
-      **bits**.
-    - The minus sign: $\ln p$ is never positive for $p \le 1$, so the minus makes surprise a
-      positive number.
-
-    **Watch out:** as $p$ approaches 0, the surprise grows without limit. An outcome you gave
-    probability 0 is infinitely surprising.
-
-    > 🔙 **Refresher:** for $0 < x < 1$, $\ln x$ is negative: $\ln 0.5 \approx -0.69$ because
-    > $e^{-0.69} \approx 0.5$.
+    **Watch out:** as $p$ approaches $0$, $\ln p$ plunges toward $-\infty$, so $-\ln p$ grows without bound. Assigning probability $0$ to an outcome that actually happens produces infinite surprise.

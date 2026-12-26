@@ -4,12 +4,23 @@ content:
   front: Which values can $e^x$ take, for any real number $x$?
   back: 'Only positive values'
   explanation: |-
-    **In plain words:** $e^x$ is $e \approx 2.718$ raised to some power. Large $x$ make it huge,
-    negative $x$ make it a small fraction, but it never reaches 0 and never goes below it.
+    **In plain words:** $e^x$ is a positive constant ($e \approx 2.718$) raised to a power $x$. Positive powers make it large, zero makes it $1$, and negative powers turn it into a tiny positive fraction—so it gets arbitrarily close to $0$, yet never touches $0$ and never turns negative.
 
-    **Say it:** $e^x$ is "e to the x"; $e^{-2}$ is "e to the minus two".
+    **Starting point:**
+
+    - **$e \approx 2.718$** is a fixed positive constant (like $\pi$).
+    - **Zero and negative exponent rules:** $e^0 = 1$, and for any positive number $k$, $e^{-k} = \frac{1}{e^k}$ ("one over $e^k$").
 
     **Step by step:**
+
+    1. **Check positive inputs ($x > 0$).** Raising the base $e \approx 2.718 > 1$ to any positive power multiplies positive quantities together, producing values strictly greater than $1$ (and growing without bound as $x$ grows):\
+       $e^x > 1 \quad \text{whenever } x > 0$
+    2. **Check zero ($x = 0$).** Any nonzero base raised to the power $0$ equals $1$, which is positive:\
+       $e^0 = 1$
+    3. **Check negative inputs ($x < 0$).** Write a negative $x$ as $-k$ (with $k > 0$). Because $e^k > 1$ is positive, taking "one over" yields a fraction between $0$ and $1$—never negative, and never $0$ because $1$ divided by any finite number is never zero:\
+       $e^{-k} = \dfrac{1}{e^k} > 0$
+
+    **Putting it together:**
 
     | $x$ | $e^x$ |
     | --- | --- |
@@ -18,10 +29,4 @@ content:
     | $-2$ | $\frac{1}{e^2} \approx 0.135$ |
     | $-10$ | $\approx 0.000045$ |
 
-    A negative exponent means "one over" ($e^{-2} = 1/e^2$), and one over a positive number is still
-    positive.
-
-    **Why it matters:** this is exactly why softmax applies $e^x$ to a model's scores. Scores can be
-    negative, probabilities cannot, and $e^x$ makes every score positive while keeping their order.
-
-    > 🔙 **Refresher:** $e \approx 2.718$ is a fixed number, like $\pi$.
+    **Why it matters:** a neural network's raw scores (*logits*) can be any real number, including large negative ones, whereas probabilities must be strictly positive. Applying $e^x$ makes every score positive while keeping bigger scores bigger—which is the first step of **softmax**.

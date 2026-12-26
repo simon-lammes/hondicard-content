@@ -15,30 +15,26 @@ content:
     - text: 'About $0.2\,\eta$'
       isCorrect: false
   explanation: |-
-    **In plain words:** both averages start at 0, so after one step they hold only a sliver of the
-    gradient. Bias correction scales them back up, and then the ratio is simply the gradient over
-    its own size.
+    **In plain words:** because both running averages start at $0$, after step $1$ they hold only small fractions of $g_1$ and $g_1^2$. Adam's bias correction divides out those exact fractions, recovering $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$—so the ratio becomes $\frac{g_1}{\sqrt{g_1^2}} = \frac{g_1}{\lvert g_1 \rvert} = \pm 1$, giving an update of size $1 \cdot \eta$ for *any* non-zero first gradient.
 
-    **Step by step:**
+    **Starting point:**
 
-    | Quantity | Computation | Value |
-    | --- | --- | --- |
-    | $m_1$ | $0.9 \cdot 0 + 0.1 \cdot 2$ | $0.2$ |
-    | $v_1$ | $0.999 \cdot 0 + 0.001 \cdot 2^2$ | $0.004$ |
-    | $\hat{m}_1$ | $\frac{0.2}{1 - 0.9^1}$ | $2$ |
-    | $\hat{v}_1$ | $\frac{0.004}{1 - 0.999^1}$ | $4$ |
-    | Update | $\eta \cdot \frac{2}{\sqrt{4}}$ | $1 \cdot \eta$ |
+    - At step $t$, Adam updates $m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$ and $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$, bias-corrects them with $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}$ ("$m$ hat $t$") and $\hat{v}_t = \frac{v_t}{1 - \beta_2^t}$ ("$v$ hat $t$"), and updates the parameter by $\theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$.
 
-    Any gradient gives the same: at step 1, Adam moves each parameter by about $\eta$, against the
-    gradient's sign.
+    **Step by step** (at $t = 1$, with $m_0 = v_0 = 0$, $\beta_1 = 0.9$, $\beta_2 = 0.999$, and $g_1 = 2$):
 
-    **Say it:** $\hat{m}_1$ is "m hat one".
+    1. **Compute the raw averages $m_1$ and $v_1$.** Because $m_0 = 0$ and $v_0 = 0$, the previous-step terms vanish, leaving only the $(1 - \beta)$ shares of $g_1$ and $g_1^2$:\
+       $m_1 = 0.9 \cdot 0 + (1 - 0.9) \cdot 2 = 0.1 \cdot 2 = 0.2$\
+       $v_1 = 0.999 \cdot 0 + (1 - 0.999) \cdot 2^2 = 0.001 \cdot 4 = 0.004$
+    2. **Apply bias correction to remove the zero-start shrinkage.** Divide $m_1$ by $1 - \beta_1^1 = 0.1$ and $v_1$ by $1 - \beta_2^1 = 0.001$:\
+       $\hat{m}_1 = \dfrac{0.2}{1 - 0.9^1} = \dfrac{0.2}{0.1} = 2$\
+       $\hat{v}_1 = \dfrac{0.004}{1 - 0.999^1} = \dfrac{0.004}{0.001} = 4$
+    3. **Plug $\hat{m}_1$ and $\hat{v}_1$ into Adam's update (ignoring $\epsilon$).**\
+       $\text{update size} = \eta \cdot \dfrac{\hat{m}_1}{\sqrt{\hat{v}_1}} = \eta \cdot \dfrac{2}{\sqrt{4}} = \eta \cdot \dfrac{2}{2} = 1 \cdot \eta$
+    4. **See why the gradient's size cancels completely at step 1.** For *any* non-zero $g_1$, the factors $(1 - \beta_1)$ and $(1 - \beta_2)$ cancel out in step 2, leaving $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$, so $\frac{\hat{m}_1}{\sqrt{\hat{v}_1}} = \frac{g_1}{\lvert g_1 \rvert} = \pm 1$: at step $1$, Adam moves every parameter by about $\eta$ against its gradient's sign.
 
     **Why the others are tempting:**
 
-    - $2\eta$ is plain gradient descent, $\eta \cdot g$.
-    - $3.16\,\eta$ is what you get *without* bias correction: $\frac{0.2}{\sqrt{0.004}} = \sqrt{10}$.
-      $m$ and $v$ are pulled towards 0 by different amounts, so their ratio comes out too big.
-    - $0.2\,\eta$ uses the uncorrected $m_1$ and forgets to divide by $\sqrt{v}$.
-
-    > 🔙 **Refresher:** Adam's update is $\theta \leftarrow \theta - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$.
+    - **About $2\eta$:** that is plain gradient descent ($\eta \cdot g_1 = 2\eta$), without dividing by the gradient's scale.
+    - **About $3.16\,\eta$:** that is what you get if you *omit bias correction*: $\eta \cdot \frac{m_1}{\sqrt{v_1}} = \eta \cdot \frac{0.2}{\sqrt{0.004}} = \eta \cdot \sqrt{10} \approx 3.16\,\eta$ (rounded to two decimals). Because $\beta_2 = 0.999$ shrinks $v_1$ by $1{,}000\times$ (shrinking $\sqrt{v_1}$ by $\sqrt{1{,}000} \approx 31.6\times$) while $\beta_1 = 0.9$ shrinks $m_1$ by only $10\times$, their uncorrected ratio comes out $\sqrt{10} \approx 3.16$ times too big.
+    - **About $0.2\,\eta$:** uses the uncorrected $m_1 = 0.2$ directly as $\eta \cdot m_1$, skipping both bias correction and the division by $\sqrt{\hat{v}_1}$.

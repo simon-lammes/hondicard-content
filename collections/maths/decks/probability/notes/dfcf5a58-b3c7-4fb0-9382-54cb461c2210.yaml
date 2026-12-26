@@ -15,26 +15,26 @@ content:
     - text: Exactly as likely as for a short stranger
       isCorrect: false
   explanation: |-
-    **In plain words:** "almost all players are tall" is $P(\text{tall} \mid \text{player})$. The
-    question asks the reverse, $P(\text{player} \mid \text{tall})$, and that is tiny: tall people are
-    many, professional players are very few.
+    **In plain words:** "nearly every pro basketball player is tall" tells you $P(\text{tall} \mid \text{player})$ (read "the probability of tall given player"), which is close to $1$. The question asks for the *reverse* conditional, $P(\text{player} \mid \text{tall})$—and that stays tiny because tall strangers are common while professional basketball players are extraordinarily rare.
 
-    **Say it:** $P(\text{player} \mid \text{tall})$ is "the probability of player given tall".
+    **Starting point:**
 
-    **Step by step**, with Bayes' rule:
+    - **Bayes' rule:** $P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$ turns a forward conditional $P(B \mid A)$ into the reverse conditional $P(A \mid B)$ by multiplying by the ratio of base rates $\dfrac{P(A)}{P(B)}$.
 
-    1. $P(\text{player} \mid \text{tall}) = \dfrac{P(\text{tall} \mid \text{player})\,P(\text{player})}{P(\text{tall})}$.
-    2. $P(\text{tall} \mid \text{player})$ is close to 1.
-    3. But $P(\text{player})$, the prior, is minute, while $P(\text{tall})$ is a sizeable share of
-       all people.
-    4. Close to 1, times something minute, divided by something sizeable: still minute.
+    **Step by step:**
+
+    1. **Write Bayes' rule for the probability asked.** Set $A = \text{"player"}$ and $B = \text{"tall"}$:\
+       $P(\text{player} \mid \text{tall}) = \dfrac{P(\text{tall} \mid \text{player})\,P(\text{player})}{P(\text{tall})}$
+    2. **Compare the size of each term.** $P(\text{tall} \mid \text{player})$ is near $1$ (almost every pro player exceeds $1.80\text{ m}$). Meanwhile, the prior $P(\text{player})$—the share of all people who play pro basketball—is tiny, while $P(\text{tall})$—the share of all people taller than $1.80\text{ m}$—is a sizeable fraction of the population.
+    3. **Combine the magnitudes.** Multiplying near-$1$ by a tiny prior $P(\text{player})$ and dividing by a sizeable $P(\text{tall})$ boosts the prior by only a modest factor (roughly $\frac{1}{P(\text{tall})}$), leaving the posterior tiny:\
+       $P(\text{player} \mid \text{tall}) = \dfrac{(\text{near } 1) \cdot (\text{tiny})}{\text{sizeable}} \quad \text{(still very small)}$
+
+    **Putting it together** (illustrative numbers): if $P(\text{player}) = 0.00001$ ($1$ in $100{,}000$), $P(\text{tall} \mid \text{player}) = 0.99$, and $P(\text{tall}) = 0.20$, then $P(\text{player} \mid \text{tall}) = \dfrac{0.99 \cdot 0.00001}{0.20} \approx 0.000050$ (rounded to two significant digits)—roughly $5$ times higher than before, yet still only about $1$ in $20{,}000$.
 
     **Why the others are tempting:**
 
-    - "Very likely" swaps the two conditionals. In general $P(A \mid B) \neq P(B \mid A)$.
-    - "50 %" counts the possibilities instead of weighting them.
-    - "As likely as for a short stranger" is wrong the other way: being tall *does* raise the chance
-      a lot, from minute to slightly less minute.
+    - **"Very likely, since nearly all players are that tall"** swaps the two sides of the bar, confusing $P(\text{tall} \mid \text{player})$ with $P(\text{player} \mid \text{tall})$. In general $P(A \mid B) \neq P(B \mid A)$ whenever the base rates $P(A)$ and $P(B)$ differ.
+    - **"About 50 %, since they either do or they don't"** assumes two outcomes must split probability equally. Counting possibilities without weighting how common each one is fails whenever one outcome is far rarer than the other.
+    - **"Exactly as likely as for a short stranger"** overcorrects in the opposite direction. Being over $1.80\text{ m}$ *is* genuine evidence—it raises the chance severalfold over a random stranger (and vastly over a short stranger, since almost no pro players are under $1.80\text{ m}$)—it just cannot overcome a tiny base rate.
 
-    **Watch out:** this swap has a name in court: the *prosecutor's fallacy*, mistaking
-    $P(\text{evidence} \mid \text{innocent})$ for $P(\text{innocent} \mid \text{evidence})$.
+    **Watch out:** reversing $P(A \mid B)$ and $P(B \mid A)$ is so common in courtrooms that it has a name: the *prosecutor's fallacy*, mistaking $P(\text{matching evidence} \mid \text{innocent})$ (very small) for $P(\text{innocent} \mid \text{matching evidence})$ (which can still be large if a huge population was searched).

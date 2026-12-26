@@ -5,18 +5,24 @@ content:
   front: In a chat application built on an LLM, what is the *system prompt*?
   back: 'Instructions placed at the start of the conversation by whoever builds the application, usually unseen by the user'
   explanation: |-
-    **In plain words:** before your first message, the application quietly puts its own text into the context: who the assistant is, what it should and should not do, the format of its answers, sometimes today's date or a list of tools. Every reply is then conditioned on it.
+    **In plain words:** before your first message reaches the model, the chat application quietly prepends its own setup instructions—defining the assistant's persona, rules, output format, and sometimes extra context such as today's date or available tools. Because those tokens sit at the front of the context, every reply in the conversation is conditioned on them via $p_\theta(x_t \mid x_{<t})$.
 
-    **Step by step**, what the model actually reads for a cooking app (simplified):
+    **How a system prompt shapes a conversation:**
+
+    1. **The developer places it in the chat template's system slot.** Recall from *Instruction tuning and alignment* that a chat template wraps each role—system, user, assistant—with reserved special tokens so the model can tell who wrote each stretch of text.
+    2. **Attention reads it on every reply.** Because the system prompt stays at the beginning of the conversation sent on each turn, causal self-attention lets every generated token attend back to those developer instructions.
+    3. **End users normally do not see it.** The chat interface displays only user messages and assistant replies, even though the system prompt is part of the model's actual input sequence.
+
+    **Putting it together** (what the model actually receives in a cooking app, simplified):
 
     | Part | Written by | Example |
     | --- | --- | --- |
-    | system prompt | the app's developer | *You are a cooking assistant. Answer briefly. Use metric units.* |
-    | user message | the user | *How long do I boil an egg?* |
-    | assistant reply | the model, being generated | *About 7 minutes for a firm yolk.* |
+    | System prompt | the app's developer | *You are a cooking assistant. Answer briefly. Use metric units.* |
+    | User message | the user | *How long do I boil an egg?* |
+    | Assistant reply | the model, being generated | *About 7 minutes for a firm yolk.* |
 
-    **Why it exists:** it lets one general model behave like many specialised products, each configured by its developer without any training.
+    **Why it exists:** a system prompt lets one general-purpose LLM power thousands of distinct applications—a strict JSON extractor, a coding tutor, a metric-only cooking assistant—simply by changing the opening instructions, with zero retraining.
 
-    **Where you'll meet it again:** a core note shows how the model tells the system prompt apart from the rest, and why that separation is learned rather than enforced.
+    **Where you'll meet it again:** another note in this deck explains how the model distinguishes the system prompt from user messages—and why prioritising it is a habit learned in post-training rather than a hard architectural rule.
 
-    **Watch out:** a system prompt is not a security boundary. Users have often coaxed models into revealing or ignoring theirs, so it should never hold secrets.
+    **Watch out:** a system prompt is *not* a security boundary. Users have often coaxed models into ignoring or repeating their system prompts verbatim, so never place secrets, passwords, or hard access controls inside one.

@@ -5,19 +5,21 @@ content:
   front: In building an LLM, what is *pretraining*?
   back: 'The first and largest training phase: next-token prediction on a huge amount of text'
   explanation: |-
-    **In plain words:** before an LLM can chat, follow instructions or write code on request, it reads an enormous pile of text and learns to predict each next token. That phase is pretraining. Everything later is fine-tuning on top of it, with far less data.
+    **In plain words:** before an LLM can chat, answer questions, or follow instructions, it goes through a massive first training phase where it reads trillions of tokens of ordinary text and learns to predict each next token. Everything that turns it into a helpful assistant happens afterward, in a much smaller *post-training* phase built on top of those pretrained weights.
 
-    **Step by step**, how an LLM comes about:
+    **How the two phases build an LLM:**
+
+    1. **Start from self-supervised next-token prediction.** Recall from *Language modeling* and *GPT end to end* that a GPT reads text, outputs a probability distribution over the vocabulary for the next token at every position, and trains with cross-entropy loss. Because the "correct label" at every position is simply the actual next token already sitting in the text, documents label themselves without any human annotation.
+    2. **Scale that objective to trillions of tokens.** Free from human-labelling limits, pretraining runs over trillions of tokens of web pages, books, and code. Pushing next-token prediction loss down across all that text forces the model's weights to capture grammar, world facts, programming syntax, and recurring patterns of reasoning. The finished result of pretraining alone is called a **base model**.
+    3. **Shape the base model during post-training.** A base model only knows how to continue documents, not how to answer prompts like an assistant. A much smaller *post-training* phase then fine-tunes those pretrained weights on curated examples and human preferences so the model follows instructions, uses a chat format, and respects safety boundaries.
+
+    **Comparing the two phases:**
 
     | Phase | Data | What the model gains |
     | --- | --- | --- |
-    | pretraining | trillions of tokens of web pages, books, code | language, facts, patterns of reasoning |
-    | post-training | far fewer, carefully chosen examples and human preferences | following instructions, a chat format, a manner |
+    | Pretraining | trillions of tokens of web pages, books, code | language fluency, facts, patterns of reasoning |
+    | Post-training | far fewer, carefully chosen examples and human preferences | following instructions, chat format, helpful manner |
 
-    The result of pretraining alone is called a *base model*.
+    **Why it matters:** pretraining typically takes the vast majority of the compute invested in an LLM, and almost all of the language skill and world knowledge stored in its weights comes from this phase.
 
-    **Why it exists:** text labels itself, so there is no limit from human labelling: any text is training data. Pretraining has usually taken most of the compute that goes into a model, and most of what the model knows comes from this phase.
-
-    **Where you'll meet it again:** *Instruction tuning and alignment* turns the base model into an assistant.
-
-    > 🔙 **Refresher:** in next-token prediction the label at every position is simply the token that comes next in the text.
+    **Where you'll meet it again:** *Instruction tuning and alignment* takes the pretrained base model and turns it into an assistant.

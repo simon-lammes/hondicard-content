@@ -4,31 +4,26 @@ content:
   front: 'For $f(x, y) = x^2 + y^2$, you are at $(3, 4)$ and step along $-\nabla f$ with step size $\eta = 0.1$. Where do you land?'
   back: '$(2.4,\ 3.2)$'
   explanation: |-
-    **In plain words:** compute the gradient where you are, scale it by the step size, and subtract
-    it from your position.
-
-    **Say it:** $(x, y) - \eta \nabla f$ is "x y minus eta times grad f". $\eta$ is the Greek letter
-    *eta*.
+    **In plain words:** a gradient-descent step follows the update $(x, y) - \eta \nabla f$ ("$(x, y)$ minus eta times grad $f$", where $\eta$ is Greek *eta*, the step size or learning rate): find the uphill gradient where you stand, scale it down by $\eta$, and subtract it to move downhill.
 
     **Step by step:**
 
-    1. Partials: $\frac{\partial f}{\partial x} = 2x$ and $\frac{\partial f}{\partial y} = 2y$.
-    2. At $(3, 4)$: $\nabla f = (6, 8)$.
-    3. Scale: $0.1 \cdot (6, 8) = (0.6, 0.8)$.
-    4. Subtract: $(3 - 0.6,\ 4 - 0.8) = (2.4,\ 3.2)$.
+    1. **Compute the partial derivatives of $f(x, y) = x^2 + y^2$.** To get $\frac{\partial f}{\partial x}$, hold $y$ fixed (so $y^2$ is constant and differentiates to $0$) and apply the power rule to $x^2$; repeat with $x$ fixed for $\frac{\partial f}{\partial y}$:\
+       $\dfrac{\partial f}{\partial x} = 2x,\quad \dfrac{\partial f}{\partial y} = 2y$
+    2. **Evaluate the gradient at your starting point $(3, 4)$.** Plug $x = 3$ and $y = 4$ into $\nabla f = (2x, 2y)$:\
+       $\nabla f(3, 4) = (2 \cdot 3,\ 2 \cdot 4) = (6, 8)$
+    3. **Scale the gradient by the step size $\eta = 0.1$.** Multiply each entry by $\eta$ so you take a small, controlled step instead of jumping past the minimum:\
+       $\eta \nabla f = 0.1 \cdot (6, 8) = (0.6, 0.8)$
+    4. **Subtract from your current position.** Because $\nabla f$ points uphill, subtracting $\eta \nabla f$ moves downhill along $-\nabla f$, coordinate by coordinate:\
+       $(3, 4) - (0.6, 0.8) = (3 - 0.6,\ 4 - 0.8) = (2.4,\ 3.2)$
 
-    | | Point | $f = x^2 + y^2$ |
+    **Check:** did $f$ actually decrease?
+
+    | Stage | Point | $f(x, y) = x^2 + y^2$ |
     | --- | --- | --- |
-    | before | $(3, 4)$ | $9 + 16 = 25$ |
-    | after | $(2.4, 3.2)$ | $5.76 + 10.24 = 16$ |
+    | Before | $(3, 4)$ | $3^2 + 4^2 = 9 + 16 = 25$ |
+    | After | $(2.4, 3.2)$ | $2.4^2 + 3.2^2 = 5.76 + 10.24 = 16$ |
 
-    The value fell from 25 to 16: downhill, towards the bowl's bottom at $(0, 0)$.
+    The value dropped from $25$ to $16$, moving straight toward the bowl's bottom at $(0, 0)$.
 
-    **Reading the formula:**
-
-    - $\eta$: the step size, called the *learning rate* in training.
-    - $-\nabla f$: the direction of steepest descent.
-
-    **Where you'll meet it again:** this is one step of gradient descent, $\theta \leftarrow \theta - \eta \nabla L$,
-    the update behind all LLM training. The optimisation deck studies what happens when $\eta$ is too
-    big or too small.
+    **Where you'll meet it again:** this exact move is one step of gradient descent, $\theta \leftarrow \theta - \eta \nabla L$, the update behind all LLM training. The Optimisation deck explores what happens when $\eta$ is too large (overshooting) or too small (crawling).

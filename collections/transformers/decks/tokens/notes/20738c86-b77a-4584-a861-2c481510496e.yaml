@@ -13,28 +13,22 @@ content:
     ```
   back: '`[8, 4]`'
   explanation: |-
-    **In plain words:** a *vocabulary* is a numbered list of every token the model knows. A token's
-    *id* is simply its number in that list. Encoding text means looking up each token's id;
-    decoding means looking the ids up the other way and gluing the pieces together.
+    **In plain words:** a **vocabulary** is a numbered dictionary mapping every token the model knows to a unique whole number called its **token id**. Encoding text means looking up each token's id in order; decoding means flipping that dictionary and gluing the pieces back into a string.
 
     **Step by step:**
 
-    1. `vocab["bug"]` is `8`.
-    2. `vocab["s"]` is `4`.
-    3. So `ids` is the list `[8, 4]`: plain whole numbers, one per token.
+    1. **Read the list comprehension left to right.** `[vocab[t] for t in tokens]` steps through each token string `t` in `tokens = ["bug", "s"]` and fetches its dictionary value `vocab[t]`.
+    2. **Look up the first token.** In `vocab`, `"bug"` maps to `8`.
+    3. **Look up the second token.** In `vocab`, `"s"` maps to `4`.
+    4. **Collect the ids in order.** Storing both results in a list gives `[8, 4]`—plain whole numbers, one per token.
 
-    Decoding goes back:
+    **Going the other way (decoding):** because each id identifies exactly one token, flipping the dictionary turns any list of ids back into text:
 
     ```python
     id_to_token = {i: t for t, i in vocab.items()}
     print("".join(id_to_token[i] for i in [8, 4]))   # bugs
     ```
 
-    **Say it:** $|V|$ is "the size of V", the number of entries in the vocabulary.
+    **Watch out:** ids start at $0$, not $1$. Writing the vocabulary size as $\lvert V \rvert$ ("the size of $V$", always with bars so it never reads as the value matrix $V$), this vocabulary has $\lvert V \rvert = 10$ entries, so every valid id lies between $0$ and $\lvert V \rvert - 1 = 9$. Real vocabularies follow the exact same rule at larger scale—GPT-2's has $\lvert V \rvert = 50{,}257$ entries (ids $0$ through $50{,}256$).
 
-    **Watch out:** ids start at 0. This vocabulary has $|V| = 10$ entries, so every valid id lies
-    between $0$ and $|V| - 1 = 9$. Real vocabularies have tens of thousands of
-    entries; GPT-2's has $50{,}257$.
-
-    **Where you'll meet it again:** the model's input is exactly such a list of ints, and its output
-    layer gives one score per vocabulary entry: $|V|$ scores for every next-token prediction.
+    **Where you'll meet it again:** a language model's input is exactly a list of integer ids like `[8, 4]` (each id selects a learned vector of numbers), and its output layer produces $\lvert V \rvert$ scores—one per vocabulary entry—for every next-token prediction.

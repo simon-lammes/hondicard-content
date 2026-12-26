@@ -4,18 +4,20 @@ content:
   front: If $f(x) = x^2$ and $g(x) = x + 1$, what is $f(g(2))$?
   back: '$9$'
   explanation: |-
-    **In plain words:** $f(g(x))$ is a *composition*: feed $x$ to $g$, then feed what comes out to
-    $f$. Read it from the inside out.
+    **In plain words:** $f(g(x))$ (read "$f$ of $g$ of $x$") is a *composition*—a pipeline of two functions. You run the inner machine $g$ first, then feed its output straight into the outer machine $f$.
 
-    **Say it:** $f(g(x))$ is "f of g of x". $f(x)$ alone is "f of x".
+    **Starting point:**
+
+    - **$g(x) = x + 1$** is the rule "take whatever sits inside the parentheses and add $1$."
+    - **$f(x) = x^2$** is the rule "take whatever sits inside the parentheses and square it (multiply it by itself)."
 
     **Step by step:**
 
-    1. Innermost first: $g(2) = 2 + 1 = 3$.
-    2. Then the outer function: $f(3) = 3^2 = 9$.
+    1. **Evaluate the inner function $g(2)$ first.** Because $f$ needs a single input number, start inside the parentheses by plugging $2$ into $g(x) = x + 1$:\
+       $g(2) = 2 + 1 = 3$
+    2. **Feed that output into the outer function $f$.** Replace $g(2)$ with $3$ so $f(g(2))$ becomes $f(3)$, then apply $f(x) = x^2$:\
+       $f(3) = 3^2 = 3 \cdot 3 = 9$
 
-    **Watch out:** the order matters. $g(f(2)) = g(4) = 5$, not 9.
+    **Watch out:** order matters because the pipeline runs from the inside out. Swapping $f$ and $g$ squares first and adds $1$ second: $g(f(2)) = g(2^2) = g(4) = 4 + 1 = 5$, not $9$.
 
-    **Where you'll meet it again:** a neural network is a long composition, layer after layer:
-    $f_3(f_2(f_1(x)))$. The *chain rule* for derivatives of compositions is what makes training it
-    possible.
+    **Where you'll meet it again:** a deep neural network is one tall composition of layers, $f_3(f_2(f_1(x)))$, where each layer's output becomes the next layer's input. The *chain rule* for derivatives of compositions is what lets backpropagation train every layer at once.

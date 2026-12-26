@@ -14,22 +14,22 @@ content:
     - text: '$100$'
       isCorrect: false
   explanation: |-
-    **In plain words:** perplexity undoes the natural log inside the loss: raise $e$ to the loss.
+    **In plain words:** a loss in nats was computed using the natural logarithm (base $e$), so turning it back into a perplexity means undoing that exact base: raise $e$ to the average loss $L$.
 
-    **Say it:** $e^{2.0}$ is "e to the two", or "e squared".
+    **Starting point:**
+
+    - Average cross-entropy loss in **nats** is the mean of $-\log p_t$ across the text, where $\log$ is the natural logarithm (base $e \approx 2.718$).
+    - Choosing uniformly among $k$ equally likely tokens assigns each probability $p = \frac{1}{k}$ and incurs loss $L = -\log \frac{1}{k} = \log k$, so undoing $\log$ with $\mathrm{PPL} = e^{L}$ recovers $k$.
 
     **Step by step:**
 
-    1. A loss in nats was computed with $\log$, the natural log.
-    2. $\mathrm{PPL} = e^{2.0} \approx 7.39$.
-    3. Check backwards: if every true token had probability $\frac{1}{7.39} \approx 0.135$, the loss would be $-\log 0.135 \approx 2.0$.
-
-    So the model is, on average, as unsure as when choosing among about 7.4 equally likely tokens.
+    1. **Match the exponential base to the loss unit.** Because the loss is in *nats* (base $e$), perplexity uses $e^{L}$—not $2^{L}$ or $10^{L}$.
+    2. **Exponentiate the average loss $L = 2.0$.** Raising $e$ to the power $2.0$ gives:\
+       $\mathrm{PPL} = e^{2.0} \approx 7.389 \approx 7.39$ (rounded)
+    3. **Check the result backwards in probabilities.** If every true token received probability $p = \frac{1}{e^{2.0}} = e^{-2.0} \approx 0.135$ (rounded to three decimals), its loss would be $-\log(e^{-2.0}) = 2.0$ nats. On average, the model is as unsure as if choosing evenly among about $7.4$ tokens.
 
     **Why the others are tempting:**
 
-    - $4 = 2^{2}$ is the right move for a loss in *bits*; this one is in nats.
-    - $0.135 = e^{-2}$ forgets that the loss is a *minus* log. It is the average probability of the true token (a geometric mean), one over the perplexity.
-    - $100 = 10^{2}$ undoes a base-10 log that the loss never used.
-
-    > 🔙 **Refresher:** the loss is the average of $-\log p$ over the tokens, and $e^{\log x} = x$ undoes a natural log.
+    - **$4$** computes $2^{2.0}$, which is the right formula for a loss in *bits* (base-$2$ log), not nats. In bits, $2.0$ nats is $\frac{2.0}{\log 2} \approx 2.885$ bits (rounded to three decimals), and $2^{2.885} \approx 7.39$.
+    - **About $0.135$** computes $e^{-2.0}$, forgetting that the loss $-\log p$ already includes a minus sign. $0.135$ is the geometric mean probability of the true token—one over the perplexity ($\frac{1}{\mathrm{PPL}}$), not the perplexity itself.
+    - **$100$** computes $10^{2.0}$, undoing a base-$10$ logarithm that language-model losses never use.

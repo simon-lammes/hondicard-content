@@ -5,24 +5,21 @@ content:
   front: A ticket wins 10 € with probability $0.1$ and nothing otherwise. Over many tickets, how much do you win per ticket on average?
   back: '1 €'
   explanation: |-
-    **In plain words:** the long-run average of something random is each possible value weighted by
-    how often it happens. This average is called the *expected value*.
+    **In plain words:** to find the long-run average of a random payoff, weight each possible amount by how often it happens. That probability-weighted average is the *expected value*, written $\mathbb{E}[X]$ ("the expected value of $X$", or "the expectation of $X$").
 
-    **Say it:** $\mathbb{E}[X]$ is "the expected value of X", or "the expectation of X".
+    **Step by step** (imagining $100$ tickets so probabilities turn into concrete counts):
 
-    **Step by step**, imagine buying 100 tickets:
+    1. **Count how many tickets win and lose.** Probability $0.1$ means $1$ in $10$ tickets wins, and the remaining $1 - 0.1 = 0.9$ lose (since probabilities add up to $1$). Out of $100$ tickets, you expect:\
+       $0.1 \cdot 100 = 10\text{ winning tickets}$ and $0.9 \cdot 100 = 90\text{ losing tickets}$
+    2. **Add up the total payout across all $100$ tickets.** Multiply each count by what that kind of ticket pays:\
+       $10 \cdot 10\text{ €} + 90 \cdot 0\text{ €} = 100\text{ €}$
+    3. **Divide by the $100$ tickets to get the average per ticket.** Spreading the total winnings evenly across every ticket bought gives:\
+       $\dfrac{100\text{ €}}{100} = 1\text{ €}$
+    4. **See the shortcut without picking $100$.** Dividing by $100$ cancels the $100$ we multiplied by in step 1, leaving each payoff multiplied directly by its probability:\
+       $\mathbb{E}[X] = 10 \cdot 0.1 + 0 \cdot 0.9 = 1\text{ €}$
 
-    1. About $0.1 \cdot 100 = 10$ of them win.
-    2. They pay $10 \cdot 10\text{ €} = 100\text{ €}$ in total.
-    3. Per ticket: $\dfrac{100\text{ €}}{100} = 1\text{ €}$.
+    **Why it exists:** it turns an uncertain gamble into a single benchmark number you can compare against a price. If this ticket costs more than $1\text{ €}$, you lose money in the long run; if it costs less, you come out ahead.
 
-    The same in one line: $\mathbb{E}[X] = 10 \cdot 0.1 + 0 \cdot 0.9 = 1$.
+    **Watch out:** you never actually win $1\text{ €}$ on any single ticket—each one pays either $10\text{ €}$ or nothing. The expected value describes the long-run average over many tries, not a prediction for one draw.
 
-    **Why it exists:** it squeezes an uncertain payoff into one number you can compare. A ticket that
-    costs more than 1 € loses money in the long run.
-
-    **Watch out:** you never actually win 1 €: each ticket pays 10 € or nothing. The expected value
-    is an average over many tries, not a prediction for one.
-
-    **Where you'll meet it again:** a model's training loss is an expected value: the average loss
-    over all the texts it might see.
+    **Where you'll meet it again:** a model's training loss is an expected value—the average error across all the examples it might see.

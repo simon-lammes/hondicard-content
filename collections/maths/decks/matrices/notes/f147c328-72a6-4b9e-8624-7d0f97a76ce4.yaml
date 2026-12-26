@@ -4,26 +4,21 @@ content:
   front: 'Which $2 \times 2$ matrix $I$ leaves every vector unchanged, so that $I\mathbf{x} = \mathbf{x}$?'
   back: '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$'
   explanation: |-
-    **In plain words:** the *identity matrix* has 1s on the diagonal from top left to bottom right
-    and 0s everywhere else. It is the matrix version of the number 1: multiplying by it changes
-    nothing.
+    **In plain words:** the *identity matrix* $I$ is the matrix version of the number $1$—it puts $1$s down its main diagonal (top left to bottom right) and $0$s everywhere else, so each output entry copies the matching input entry and ignores all others.
 
-    **Say it:** $I$ is "the identity matrix", or just "I".
+    **Step by step:** write any 2D vector as $\mathbf{x} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$ and an unknown $2 \times 2$ matrix as $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Remember that row $i$ of the matrix dots with $\mathbf{x}$ to give output entry $i$.
 
-    **Step by step**, with $\mathbf{x} = (5, -2)$:
+    1. **Choose row $1$ so the top output is always $x_1$.** We need $a x_1 + b x_2 = x_1$ for every choice of $x_1$ and $x_2$. That requires $1$ copy of $x_1$ and $0$ copies of $x_2$, forcing row $1$ to be $(1, 0)$:\
+       $1 \cdot x_1 + 0 \cdot x_2 = x_1$
+    2. **Choose row $2$ so the bottom output is always $x_2$.** Similarly, $c x_1 + d x_2 = x_2$ for every $x_1$ and $x_2$ requires $0$ copies of $x_1$ and $1$ copy of $x_2$, forcing row $2$ to be $(0, 1)$:\
+       $0 \cdot x_1 + 1 \cdot x_2 = x_2$
+    3. **Assemble $I$ and confirm $I\mathbf{x} = \mathbf{x}$ for every vector:**\
+       $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$
 
-    | Row of $I$ | Dot product with $(5, -2)$ | Entry |
-    | --- | --- | --- |
-    | $(1, 0)$ | $1 \cdot 5 + 0 \cdot (-2)$ | $5$ |
-    | $(0, 1)$ | $0 \cdot 5 + 1 \cdot (-2)$ | $-2$ |
+    **Column view:** column $1$ is $(1, 0)$ and column $2$ is $(0, 1)$, so both coordinate-axis arrows stay exactly where they started—meaning every combination of them stays put too.
 
-    Column view: its columns are $(1, 0)$ and $(0, 1)$, so both axis arrows stay where they are,
-    and so does everything else.
+    **Check** ($\mathbf{x} = \begin{pmatrix} 5 \\ -2 \end{pmatrix}$): row $1$ gives $1 \cdot 5 + 0 \cdot (-2) = 5$, and row $2$ gives $0 \cdot 5 + 1 \cdot (-2) = -2$, returning $\begin{pmatrix} 5 \\ -2 \end{pmatrix}$ unchanged.
 
-    It also works for matrices, from either side: $AI = IA = A$.
+    **Why it exists:** just as $0$ is the "do nothing" value for addition and $1$ is the "do nothing" value for multiplying numbers, $I$ is the "do nothing" matrix. It also leaves any compatible matrix unchanged from either side ($AI = IA = A$), and it lets us define what *undoing* a matrix (an inverse, $A^{-1}A = I$) means.
 
-    **Why it exists:** like 0 for adding and 1 for multiplying, it is the "do nothing" step that
-    lets formulas be written in general, for example to say what undoing a matrix means.
-
-    **Watch out:** the identity is always square, and its size must fit: for vectors with 3 entries
-    it is $3 \times 3$. In NumPy, `np.eye(3)`.
+    **Watch out:** an identity matrix is always square, and its size must match the vectors it acts on—for $3$-entry vectors it is $3 \times 3$ with $1$s on the diagonal and $0$s elsewhere (`np.eye(3)` in NumPy, `torch.eye(3)` in PyTorch).

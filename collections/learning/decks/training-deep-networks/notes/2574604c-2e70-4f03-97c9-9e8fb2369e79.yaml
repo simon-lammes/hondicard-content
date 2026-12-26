@@ -22,24 +22,24 @@ content:
     - text: After `optimizer.step()`
       isCorrect: false
   explanation: |-
-    **In plain words:** clipping rescales the gradients stored in each parameter's `.grad`. It
-    must run after they are computed and before they are used. (The trailing `_` in the name marks
-    a PyTorch function that changes its input in place.)
+    **In plain words:** `clip_grad_norm_` inspects and rescales the gradients stored in every parameter's `.grad` attribute in place (the trailing `_` is PyTorch's convention for an in-place operation). It can only do its job during the one window when the current batch's gradients exist and have not yet been applied to the weights.
 
-    **Step by step:**
+    **Starting point:**
 
-    1. `zero_grad()` empties every `.grad`.
-    2. `backward()` fills them with this batch's gradients.
-    3. `clip_grad_norm_` measures the length of all gradients together, as one long vector, and if
-       it is above $1.0$, scales them all down to length $1.0$.
-    4. `step()` updates the parameters with the clipped gradients.
+    - In PyTorch, each learnable parameter `p` carries a `.grad` tensor holding the partial derivative of the loss with respect to `p`.
+    - `clip_grad_norm_` combines all parameters' `.grad` tensors into one global gradient vector $\mathbf{g}$ of length $\lVert \mathbf{g} \rVert = \sqrt{\sum_p \lVert \text{p.grad} \rVert^2}$; if $\lVert \mathbf{g} \rVert > \text{max\_norm}$, it multiplies every `p.grad` by $\dfrac{\text{max\_norm}}{\lVert \mathbf{g} \rVert}$ so the global length becomes `max_norm` without changing direction.
 
-    `clip_grad_norm_` also returns the length it measured before clipping. Logging it is useful:
-    a jump in the gradient length often comes just before a spike in the loss.
+    **Step by step**, tracing what each line does to `.grad`:
+
+    1. **Clear old gradients with `optimizer.zero_grad()`.** Every parameter's `.grad` is emptied (set to `None` or $0$) so the previous batch's gradients do not carry over.
+    2. **Compute fresh gradients with `loss = loss_fn(model(x), y)` and `loss.backward()`.** The forward pass builds the computation graph, and `backward()` runs backpropagation to populate every `p.grad` with this batch's derivatives.
+    3. **Cap the gradients with `clip_grad_norm_(model.parameters(), max_norm=1.0)`.** Now—and only now—every `p.grad` holds the current batch's unclipped gradient, so rescaling them in place caps any exploding spike before the weights move.
+    4. **Update the weights with `optimizer.step()`.** The optimiser reads the already-clipped `.grad` tensors and updates every parameter safely.
 
     **Why the others are tempting:**
 
-    - Before `zero_grad()`, it would clip the previous step's gradients, which are about to be
-      erased anyway.
-    - Between `zero_grad()` and `backward()`, there is nothing to clip yet.
-    - After `step()`, the update has already used the unclipped gradient.
+    - **Before `optimizer.zero_grad()`:** at the top of the loop, `.grad` still holds the *previous* iteration's already-used gradients (or nothing on step $1$), and `zero_grad()` immediately erases them on the very next line—so clipping here does nothing.
+    - **Between `optimizer.zero_grad()` and `loss.backward()`:** `zero_grad()` has just wiped `.grad`, and `backward()` has not run yet, so there are no gradients to measure or clip.
+    - **After `optimizer.step()`:** `step()` has already updated the parameters using the raw, unclipped gradients, so an exploding spike has already damaged the weights before clipping runs.
+
+    **Why it matters:** `clip_grad_norm_` also returns the total gradient norm measured *before* clipping. Logging that number is a standard diagnostic in deep learning and LLM training: a sudden climb in the pre-clipping gradient norm often warns of instability right before the loss spikes.
