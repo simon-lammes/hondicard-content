@@ -23,3 +23,23 @@ content:
         result: '$e^L=e^{\log4}=4$'
         reasoning: |-
           Use the exact loss before rounding. This text is as surprising on average as four equally likely choices per token.
+    supplementary:
+      - title: 'The four log-probabilities'
+        content: |-
+          For model parameters $\theta$, each probability conditions on the prefix $x_{<t}$ before token $x_t$. Expressing a probability as $2^{-k}$ gives its natural log as $-k\log 2$. Each column is rounded from exact values.
+
+          | $t$ | Context $x_{<t}$ | Token $x_t$ | $p_\theta(x_t \mid x_{<t})$ | $\log p_\theta(x_t \mid x_{<t})$ |
+          | --- | --- | --- | --- | --- |
+          | 1 | (start of text) | `The` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+          | 2 | `The` | ` cat` | $0.125 = 2^{-3}$ | $-3 \log 2 \approx -2.079$ |
+          | 3 | `The cat` | ` sat` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+          | 4 | `The cat sat` | `.` | $0.5 = 2^{-1}$ | $-1 \log 2 \approx -0.693$ |
+
+          The chain rule gives the sentence probability as a product of conditional probabilities. Taking the natural log turns that product into a sum.
+
+          The exponents add to $-(2+3+2+1)=-8$, so the log-probability is $-8\log 2\approx-5.545$. Negating and dividing by four gives $2\log 2\approx1.386$ nats of cross-entropy per token. The exact perplexity is $(e^{\log 2})^2=4$.
+      - title: 'A check with four equal guesses'
+        content: |-
+          Multiplying the raw probabilities gives $0.25 \cdot 0.125 \cdot 0.25 \cdot 0.5$, or $\frac{1}{256} \approx 0.0039$ (rounded). Because $\frac{1}{256} = \left(\frac{1}{4}\right)^{4}$, the model assigned the exact same overall probability as if it had put $p = \frac{1}{4}$ (choosing evenly among $4$ tokens) at every single position.
+
+          Training minimises the loss $L$, while papers often report perplexity $e^{L}$—both come straight from the same column of per-token log-probabilities.

@@ -35,3 +35,21 @@ content:
         result: '`(batch, seq + 1)` for the growing sequence'
         reasoning: |-
           Concatenation along `dim=1` extends each text by one token. On the next pass the model reads the last 1,024 positions at most, and its final row predicts the next unseen token again.
+    supplementary:
+      - title: 'Reading the generation loop'
+        content: |-
+          - `@torch.no_grad()` — turns off gradient tracking during inference, saving memory and compute since no backward pass runs.
+          - `idx[:, -1024:]` — keeps all batch items and at most the last `1024` tokens so position indices stay inside GPT-2's position table.
+          - `model(...)` — runs a full forward pass, returning logits of shape `(batch, seq, vocab)`—one score per vocabulary token at every position in the cropped window.
+          - `logits[:, -1, :]` — selects every text (`:`), only the last sequence position (`-1`), and every vocabulary score (`:`), collapsing the shape to `(batch, vocab)`.
+          - `torch.softmax(logits, dim=-1)` — converts logits to probabilities along the last axis (`dim=-1`, the vocabulary axis) so each text’s probabilities sum to $1$.
+          - `torch.multinomial(probs, num_samples=1)` — draws one random token ID per text weighted by `probs`, shape `(batch, 1)`.
+          - `torch.cat([idx, nxt], dim=1)` — appends the chosen token along the sequence axis (`dim=1`), growing `idx` from `(batch, seq)` to `(batch, seq + 1)`.
+      - title: 'How the last index moves'
+        content: |-
+          Starting from *Once upon* (`seq = 2`), `model` returns $2$ rows of logits—position `0` (*Once*) predicts *upon* (already known), while position `1` (*upon*, index `-1`) predicts what comes after the prompt, say *a*. Appending *a* makes *Once upon a* (`seq = 3`), and the next pass slices index `-1` again (now *a*) to pick the next token.
+      - title: 'Reusing work in a longer loop'
+        content: |-
+          This loop recomputes every position in the input window each time. While the prefix and its positions stay fixed, the causal mask keeps earlier states unchanged as tokens are appended. A *KV cache* saves their keys and values. Once this code crops and renumbers the input, that simple reuse no longer applies.
+
+          *Inference and sampling* expands the two lines between `logits[:, -1, :]` and `torch.cat` to add greedy decoding, temperature scaling, top-k, and top-p.

@@ -18,6 +18,21 @@ content:
         reasoning: |-
           Suppose those four pieces occupy the first four rows of the vocabulary, numbered from zero. Each row number is a token ID. The model receives one ID for every piece, including the punctuation.
     supplementary:
+      - title: 'A five-entry vocabulary'
+        content: |-
+          A fixed vocabulary can include words, fragments, digits, punctuation and spaces. Here is a tiny invented one.
+
+          | ID | Token |
+          | --- | --- |
+          | 0 | `the` |
+          | 1 | ` cat` |
+          | 2 | ` sat` |
+          | 3 | `.` |
+          | 4 | ` dog` |
+
+          The tokenizer cuts `the cat sat.` into `the`, ` cat`, ` sat` and `.`. It looks up these four pieces in order, giving `[0, 1, 2, 3]`. Replace the second ID with `4` to see how decoding works.
+
+          Decoding `[0, 4, 2, 3]` looks up each piece and joins them in order to give `the dog sat.` The spaces already belong to ` dog` and ` sat`.
       - title: 'What the numbers mean'
         content: |-
-          An ID is an address. The model uses it to fetch a row of learned numbers called an embedding. The tokenizer can also turn IDs back into text by looking up the pieces and joining them in order.
+          ID `4` does not mean “four times ID `1`”. In *Embeddings*, each ID selects a row of learned numbers, called a vector. The network adds and multiplies those numbers. When the model generates text, the tokenizer can turn the chosen IDs back into text using the same vocabulary.

@@ -50,6 +50,11 @@ content:
     supplementary:
       - title: 'Why the others are tempting'
         content: |-
-          - **`(4, 10, 5)`, and 45** — That shape would store all ten states per text. The loop retains only the latest state.
+          - **`(4, 10, 5)`, and 45** — That shape would store all ten states per text. You could save each state to a list and stack them, or write them into a preallocated array. PyTorch’s `nn.RNN` with `batch_first=True` returns the sequence alongside the final state.
           - **`(4, 5)`, and 450** — Multiplying 45 by ten counts the same arrays once per step.
           - **`(5,)`, and 45** — One text has five state entries. The batch keeps a separate state for each of the four texts.
+      - title: 'Why the matrices look transposed'
+        content: |-
+          This NumPy code stores the four texts as rows. At time `t`, `X[:, t] @ W_x` multiplies on the right, so `W_x` has shape `(d_in, d_h)`. A column-vector formula $W_x\mathbf{x}_t$ puts the matrix on the left with shape $d_h\times d_{\text{in}}$. Both take $d_{\text{in}}=3$ inputs to $d_h=5$ state entries.
+
+          The loop ends at zero-based index `t = 9`. The learned arrays contain $3\cdot5=15$ input weights, $5\cdot5=25$ recurrent weights and $5$ biases. Extending the sequence adds iterations but keeps those counts fixed.

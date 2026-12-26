@@ -19,3 +19,26 @@ content:
         result: '$P(\text{cat}\mid\text{the})=\dfrac{2}{3}\approx0.67$'
         reasoning: |-
           The vertical bar means “given”. Counting estimates this conditional probability from the share of all *the* occurrences that led to *cat*.
+    supplementary:
+      - title: 'All continuations after “the”'
+        content: |-
+          The conditional probability $P(A\mid B)=P(A,B)/P(B)$ restricts attention to cases where $B$ occurs. Here $B$ means the previous word is *the* and $A$ specifies the continuation. Count only previous words that have a following token. Decimal probabilities are rounded.
+
+          | Pair starting with *the* | Count | Estimated probability |
+          | --- | --- | --- |
+          | the cat | $2$ | $\frac{2}{3} \approx 0.67$ |
+          | the dog | $1$ | $\frac{1}{3} \approx 0.33$ |
+          | **all pairs after "the"** | **$3$** | **$1$** |
+
+          After *cat*, the tokens *sat* and *ran* appear once each, so $P(\text{sat} \mid \text{cat}) = \frac{1}{2}$.
+
+          For any previous token $u$ and candidate successor $v$, divide the observed count of the pair by the total number of pairs beginning with $u$. With possible successors indexed by $w$,
+
+          $$
+          P(v\mid u)=\frac{\mathrm{count}(u,v)}{\sum_w\mathrm{count}(u,w)}.
+          $$
+      - title: 'Why counting is training'
+        content: |-
+          These frequency ratios are the *maximum-likelihood* estimates for a bigram model—they minimise cross-entropy loss (and maximise the probability of the training text) over all possible bigram tables. For count-based models, counting *is* training.
+
+          Neural language models replace this lookup table of counts with a learned function over embedding vectors, letting them use far more than one token of context and share information across related words.

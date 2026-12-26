@@ -27,3 +27,20 @@ content:
         result: '$(0.07,0.62,0.31)$'
         reasoning: |-
           Divide each exponential by the unrounded sum and round the weights to two decimals only at the end. The query at *sat* gives most of its attention to *cat*.
+    supplementary:
+      - title: 'Checking without a score shift'
+        content: |-
+          Exponentiating the three supplied scores directly gives approximately $(2.034,16.945,8.331)$. The exact exponentials sum to about $27.311$. Adding the separately rounded terms gives $27.310$. Dividing before rounding still gives $(0.07,0.62,0.31)$. Using the original scores $(1,4,3)/\sqrt2$ gives the same weights to two decimals.
+      - title: 'All three rows of weights'
+        content: |-
+          Apply softmax separately to each row. Here the original three rows before scaling are $(1,0,1)$, $(0,2,1)$ and $(1,4,3)$. Divide by $\sqrt2$ before applying softmax. Each column is rounded from exact values.
+
+          | Row | *the* | *cat* | *sat* |
+          | --- | --- | --- | --- |
+          | *the* | $0.40$ | $0.20$ | $0.40$ |
+          | *cat* | $0.14$ | $0.58$ | $0.28$ |
+          | *sat* | $0.07$ | $0.62$ | $0.31$ |
+
+          Every row sums to $1.00$, and *sat* puts $62\%$ of its attention weight on *cat*.
+
+          In this layout softmax runs across each *row* (over the keys a token looks at), never down a column. In PyTorch or NumPy, that is the last axis, selected by `dim=-1` or `axis=-1`.

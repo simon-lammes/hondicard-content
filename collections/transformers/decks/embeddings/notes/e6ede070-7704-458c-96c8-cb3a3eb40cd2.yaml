@@ -25,3 +25,15 @@ content:
         result: '$0\cdot0.2+1\cdot0.3+0\cdot0.9=0.3$'
         reasoning: |-
           The same weights select the middle entry again. Together the two coordinates give $(0.8,0.3)$, exactly the row for ID 1.
+    supplementary:
+      - title: 'The row selection proof'
+        content: |-
+          The transpose $\mathbf{x}^\top$ (“x transpose”) has shape $1\times3$ and the table $E$ has shape $3\times2$. The inner dimensions match, leaving a $1\times2$ row.
+
+          More generally, a one-hot vector with $x_k=1$ has $x_i=0$ for all other indices $i$. For every column $j$,
+
+          $$
+          (\mathbf{x}^\top E)_j=\sum_i x_i E_{i,j}=E_{k,j}.
+          $$
+
+          Because a lookup equals $\mathbf{x}^\top E$, an embedding layer is mathematically just an ordinary linear layer without bias applied to one-hot inputs—so everything about training linear layers by gradient descent applies directly to it.

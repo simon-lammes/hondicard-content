@@ -18,3 +18,20 @@ content:
         result: '$39{,}383{,}808$ parameters'
         reasoning: |-
           The two tables are learned independently. Each token reuses its row across positions, and each position reuses its row across texts, so we count each table once.
+    supplementary:
+      - title: 'How much larger is the token table?'
+        content: |-
+          Both tables are pure lookups with no bias vectors.
+
+          | Table | Shape | Parameters |
+          | --- | --- | --- |
+          | token embeddings | `(50257, 768)` | $38{,}597{,}376$ |
+          | position vectors | `(1024, 768)` | $786{,}432$ |
+          | **total** | | **$39{,}383{,}808$** |
+
+          The token table is about $49$ times as large as the position table because the vocabulary is about $49$ times the context length ($50{,}257 / 1{,}024 \approx 49.08$).
+      - title: 'The share of GPT-2 small'
+        content: |-
+          The two tables account for $\dfrac{39{,}383{,}808}{124{,}439{,}808}\approx31.65\%$ (rounded), nearly a third of GPT-2 small. At fixed vocabulary and context lengths, lookup tables grow linearly with model width $d_{\text{model}}$. The largest matrices inside a block grow as $d_{\text{model}}^2$, so the tables’ share falls as width increases.
+
+          Because GPT-2 ties its output head to the token embedding table, the unembedding adds $0$ extra parameters. Without weight tying it would add another $38{,}597{,}376$.

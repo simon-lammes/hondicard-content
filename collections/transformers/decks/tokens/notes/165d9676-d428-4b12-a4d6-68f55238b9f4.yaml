@@ -47,3 +47,14 @@ content:
           - **`c` + `a`, because `cat` is the most frequent word** — Counting only the most common word misses all the copies of `at` in `hat` and `that`.
           - **`t` + `h`, because it is the first pair of `that`** — A pair at the start has the same weight as one at the end. Only three copies of `that` contain `th`.
           - **`c` + `a` + `t` at once, the whole most frequent word** — A whole word can become a token, but each merge joins just two pieces. A later round could join `c` and `at`.
+      - title: 'The complete first round'
+        content: |-
+          | Pair | Found in (with word counts) | Total count |
+          | --- | --- | --- |
+          | `a` + `t` | `cat` ($5$), `cats` ($2$), `hat` ($4$), `that` ($3$) | $5 + 2 + 4 + 3 = 14$ |
+          | `c` + `a` | `cat` ($5$), `cats` ($2$) | $5 + 2 = 7$ |
+          | `h` + `a` | `hat` ($4$), `that` ($3$) | $4 + 3 = 7$ |
+          | `t` + `h` | `that` ($3$) | $3$ |
+          | `t` + `s` | `cats` ($2$) | $2$ |
+
+          The winning pair occurs twice as often as either runner-up. Rewriting the words gives `c at`, `c at s`, `h at` and `t h at`, with spaces marking token boundaries. Shared endings, prefixes and stems can win merges before whole words do because every word that uses a piece contributes to its count.

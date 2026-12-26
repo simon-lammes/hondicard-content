@@ -35,3 +35,9 @@ content:
           - **Its embedding table doubles, and the same text needs half as many tokens** — Halving the sequence length would require merging roughly every pair of tokens. Most new entries apply only occasionally.
           - **The embedding table keeps its size; only the tokenizer changes** — The model needs a row to look up each new token. The added vocabulary entries alone take another 131 million numbers.
           - **The same text needs more tokens, because each token is now shorter** — Extra entries can represent longer pieces. A common word that used to take two tokens might now take one.
+      - title: 'When can the token count stay the same?'
+        content: |-
+          Suppose the larger tokenizer keeps the same initial splits and the same earlier BPE merges, then appends $32{,}000$ more rules. Each new match joins two pieces, so the text can only get shorter in tokens or stay the same. A passage with no new matches keeps exactly its old length. A separately trained tokenizer with different rules need not obey that bound.
+      - title: 'The cost of a larger vocabulary'
+        content: |-
+          With vocabulary size $\lvert V\rvert$ and width $d_{\text{model}}$, the table stores $\lvert V\rvert\cdot d_{\text{model}}$ learned numbers. In the *Embeddings* deck, you will work directly with this $\lvert V \rvert \times d_{\text{model}}$ table, and in *GPT end to end* you will see what share of a model's total parameters it takes up.

@@ -32,5 +32,20 @@ content:
       - title: 'Why the others are tempting'
         content: |-
           - **It grows 12-fold** — Twelve full-width heads would need many more weights. Each new head here is one twelfth as wide.
-          - **It shrinks 12-fold, to $196{,}608$** — This counts just one head's share of the weights. All twelve shares are used.
+          - **It shrinks 12-fold, to $196{,}608$** — This counts one head’s share of the weights, including one twelfth of the output projection. The other $11$ heads still need their shares.
           - **It shrinks to $4 \cdot 64^2 = 16{,}384$** — A head reads 768 input coordinates. Reducing the output to 64 does not reduce the input width.
+      - title: 'One head versus twelve'
+        content: |-
+          The model width stays $768$. The query, key and value projections $W_Q,W_K,W_V$ are divided into narrower groups of columns. The output projection $W_O$ reads the joined vectors.
+
+          | Matrix | $1$ head ($d_k = 768$) | $12$ heads ($d_k = 64$) |
+          | --- | --- | --- |
+          | $W_Q$ | $768 \times 768 = 589{,}824$ | $12 \times (768 \times 64) = 589{,}824$ |
+          | $W_K$, $W_V$ | $589{,}824$ each | $589{,}824$ each |
+          | $W_O$ | $768 \times 768 = 589{,}824$ | $768 \times 768 = 589{,}824$ |
+          | **Total** | **$2{,}359{,}296$** | **$2{,}359{,}296$** |
+      - title: 'What actually grows with head count?'
+        content: |-
+          With $h=n_{\text{heads}}$ heads and model width $d=d_{\text{model}}$, each head has width $d_k=d/h$. The query weights therefore total $h\cdot d\cdot(d/h)=d^2$. The same cancellation holds for keys and values. Code can compute each projection across all heads in one matrix multiplication, then reshape the result.
+
+          The heads still produce separate attention patterns. For $n$ tokens, twelve heads have twelve $n\times n$ weight tables where the single head has one.

@@ -24,3 +24,23 @@ content:
         result: '$\mathrm{Attention}(Q,K,V)=AV$'
         reasoning: |-
           The rows of $V$ hold the token values. Multiplication forms one weighted sum of those rows per query. Substituting $A$ and then $S$ gives the full expression in the first gap.
+    supplementary:
+      - title: 'From a square grid to a value vector'
+        content: |-
+          With $n$ tokens and key width $d_k$, the query and key matrices $Q$ and $K$ each have shape $n\times d_k$. The value matrix $V$ has shape $n\times d_v$, where $d_v$ is often equal to $d_k$.
+
+          | Stage | Expression | Shape |
+          | --- | --- | --- |
+          | $1$ | $QK^\top$ | $n \times n$ |
+          | $2$ | $QK^\top / \sqrt{d_k}$ | $n \times n$ |
+          | $3$ | $\mathrm{softmax}(\cdot)$ per row (after optional causal mask) | $n \times n$ |
+          | $4$ | $\mathrm{weights} \cdot V$ | $n \times d_v$ |
+
+          Row $i$ of the output is $\sum_{j=1}^n a_{ij}\mathbf{v}_j$, where $a_{ij}$ weights the value vector at position $j$. The product $(n\times n)(n\times d_v)$ leaves one vector of width $d_v$ per query.
+      - title: 'Why scale before masking and softmax'
+        content: |-
+          For independent entries with zero mean and unit variance, the score spread grows as $\sqrt{d_k}$. Without scaling, wide heads can give almost all weight to one key. The resulting row is close to one-hot, and the gradients through softmax become very small.
+
+          Causal masking is omitted from the compact formula, but decoder-only LLMs like GPT effectively set future scores ($j > i$) to $-\infty$ right *before* the softmax.
+
+          Every piece is a matrix product or a row-wise softmax—operations a GPU can run in parallel across all $n$ tokens at once. Both the name and formula come from *Attention Is All You Need* (2017).

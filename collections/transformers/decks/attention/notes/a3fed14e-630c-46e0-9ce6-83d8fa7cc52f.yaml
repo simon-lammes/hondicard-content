@@ -18,3 +18,24 @@ content:
         result: 'Hide column 4, then none'
         reasoning: |-
           The third token has just one future neighbour. The last token has none. Together the six hidden entries fill the triangle strictly above the diagonal.
+    supplementary:
+      - title: 'The visible and hidden triangles'
+        content: |-
+          For $n$ tokens there are $n(n+1)/2$ visible entries and $n(n-1)/2$ hidden entries. At $n=4$ that means $10$ visible and $6$ hidden.
+
+          | Query $i$ | Key $1$ | Key $2$ | Key $3$ | Key $4$ |
+          | --- | --- | --- | --- | --- |
+          | $1$ | seen | hidden | hidden | hidden |
+          | $2$ | seen | seen | hidden | hidden |
+          | $3$ | seen | seen | seen | hidden |
+          | $4$ | seen | seen | seen | seen |
+
+          The main diagonal ($j = i$) stays visible. At position $i$ the model is predicting token $i + 1$, so seeing token $i$ itself gives nothing away. In *GPT end to end*, this lower-triangular visibility pattern is what allows one parallel forward pass to train on every position of a text at once.
+      - title: 'Building the Boolean mask in PyTorch'
+        content: |-
+          ```python
+          mask = torch.triu(torch.ones(4, 4, dtype=torch.bool), diagonal=1)  # (4, 4), True where j > i
+          ```
+
+          - `torch.ones(4, 4, dtype=torch.bool)` starts with a `(4, 4)` grid of `True`.
+          - `torch.triu(..., diagonal=1)` keeps only the *upper triangle* starting one step above the main diagonal (`diagonal=1`), setting the diagonal and lower triangle to `False` so only future entries ($j > i$) are marked hidden.

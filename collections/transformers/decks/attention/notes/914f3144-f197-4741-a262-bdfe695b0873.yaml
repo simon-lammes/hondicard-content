@@ -19,3 +19,20 @@ content:
         result: '$4{,}000{,}000/1{,}000{,}000=4$'
         reasoning: |-
           The two factors of two multiply. This is the quadratic growth of a full attention score grid.
+    supplementary:
+      - title: 'Doubling twice'
+        content: |-
+          With $n$ queries and $n$ keys, the ratio is $(2n)^2/n^2=4$ for any positive length.
+
+          | Tokens $n$ | Scores $n^2$ |
+          | --- | --- |
+          | $1{,}000$ | $1{,}000{,}000$ |
+          | $2{,}000$ | $4{,}000{,}000$ |
+          | $4{,}000$ | $16{,}000{,}000$ |
+
+          Imagine each guest at a party rating every guest, including themselves. Twice as many people each make twice as many ratings. The ratings have direction, just like query–key pairs.
+      - title: 'Does a causal mask change the growth rate?'
+        content: |-
+          A causal mask leaves $n(n+1)/2$ visible scores, including the diagonal. Doubling $n$ multiplies the visible count by almost four for long inputs. The count still grows quadratically, $O(n^2)$, in every head and layer.
+
+          *Making LLMs efficient* covers FlashAttention, which computes the exact same mathematical output without storing all $n^2$ scores in GPU memory at once.

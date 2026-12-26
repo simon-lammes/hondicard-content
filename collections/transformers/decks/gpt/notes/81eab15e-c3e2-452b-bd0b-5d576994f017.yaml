@@ -15,6 +15,25 @@ content:
         reasoning: |-
           Each visible key in a particular query row makes one allowed pair. Including the diagonal counts the four cases in which a position looks at itself.
     supplementary:
-      - title: 'For a longer sequence'
+      - title: 'The visible triangle'
         content: |-
+          The diagonal and the cells below it give $10$ allowed pairs out of $4^2=16$.
+
+          | Query | Key $1$ | Key $2$ | Key $3$ | Key $4$ | Allowed |
+          | --- | --- | --- | --- | --- | --- |
+          | $1$ | yes | no | no | no | $1$ |
+          | $2$ | yes | yes | no | no | $2$ |
+          | $3$ | yes | yes | yes | no | $3$ |
+          | $4$ | yes | yes | yes | yes | $4$ |
+
           For $n$ tokens, the visible row lengths run from 1 to $n$. Pairing the first and last lengths shows that the average row has $(n+1)/2$ visible keys. Multiplying by $n$ gives $n(n+1)/2$ allowed pairs.
+
+          Restricting attention to this lower triangle guarantees that every position depends solely on its prefix, allowing one forward pass to train on all $n$ positions without leaking future labels. The causal mask has zero learned parameters—it is the same fixed lower-triangular pattern in every head of every block.
+      - title: 'How query 2 loses its highest score'
+        content: |-
+          Suppose the second query has scores $(2,1,5,3)$. For key $j$ write the score as $s_j$. The mask acts before softmax, which normalises over keys $k$. The displayed decimals are rounded to three places.
+
+          - Softmax turns raw scores $s_j$ into attention weights $w_j = e^{s_j} / \sum_k e^{s_k}$.
+          - Masking future keys $3$ and $4$ sets their scores to $-\infty$, giving $(2, 1, -\infty, -\infty)$.
+          - Exponentiating turns $e^{-\infty}$ into exact $0$, giving $(e^2, e^1, 0, 0)$, about $(7.389, 2.718, 0, 0)$.
+          - Dividing by their sum $7.389 + 2.718 = 10.107$ gives weights $(0.731, 0.269, 0, 0)$—even though future key $3$ had the highest raw score ($5$), its weight is forced to exact $0$.

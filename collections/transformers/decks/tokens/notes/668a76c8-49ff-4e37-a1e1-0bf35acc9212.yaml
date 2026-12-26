@@ -26,3 +26,18 @@ content:
         result: 'No further merge'
         reasoning: |-
           Before `ug` we have `n`. Rules 2 and 3 need `h` or `b` there. Rule 4 needs `hug` followed by `s`, and here `s` is at the start.
+    supplementary:
+      - title: 'All four rules on snug'
+        content: |-
+          | Rule | Pair present? | Symbols afterwards |
+          | --- | --- | --- |
+          | Start | — | `s`, `n`, `u`, `g` |
+          | 1: `u` + `g` becomes `ug` | Yes | `s`, `n`, `ug` |
+          | 2: `h` + `ug` becomes `hug` | No (`n`, not `h`, precedes `ug`) | `s`, `n`, `ug` |
+          | 3: `b` + `ug` becomes `bug` | No (`n`, not `b`, precedes `ug`) | `s`, `n`, `ug` |
+          | 4: `hug` + `s` becomes `hugs` | No (`hug` never formed) | `s`, `n`, `ug` |
+      - title: 'What if a letter is new too?'
+        content: |-
+          Even though *snug* never appeared in training, BPE reuses the `ug` chunk it learned from words like *hug* and *bug* and fills in the rest with known base letters—so nothing becomes `<unk>` ("unknown").
+
+          This letter-level fallback only works because `s` and `n` were already in the starting vocabulary (from training words like `hugs` and `bun`). A word containing a letter never seen in training—such as `p` in *pug*—would get stuck on `p`. That is why byte-level tokenizers start from all $256$ possible byte values rather than just the letters seen in training.

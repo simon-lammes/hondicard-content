@@ -14,3 +14,10 @@ content:
         result: '$(4,2,0)$'
         reasoning: |-
           The first entry passes through in full, the second is halved and the last is blocked. Keeping the three products separate lets the gate preserve one part of a memory while changing another.
+    supplementary:
+      - title: 'How a gate learns what to keep'
+        content: |-
+          An LSTM computes every gate fresh at every token from the current token $\mathbf{x}_t$ and previous hidden state $\mathbf{h}_{t-1}$ using a sigmoid layer, $\mathbf{g}_t = \sigma(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, with that gate's own weights and bias. The sigmoid activation $\sigma(z) = \frac{1}{1 + e^{-z}}$ ("sigma of $z$") squashes every real number strictly into $(0, 1)$—the exact range a fractional valve needs—so the network decides token by token, and slot by slot, what to keep, write, or reveal. The exact endpoints $0$ and $1$ in the example are idealised limits.
+      - title: 'Elementwise product versus dot product'
+        content: |-
+          Do not confuse the elementwise product $\odot$ with the dot product $\cdot$. The dot product multiplies matching entries *and sums them into one scalar*, $(1, 0.5, 0) \cdot (4, 4, 4)$ gives $4 + 2 + 0 = 6$. The elementwise product keeps the separate entries as the vector $(4, 2, 0)$.

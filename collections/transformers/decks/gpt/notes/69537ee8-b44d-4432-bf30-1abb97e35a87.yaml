@@ -19,3 +19,20 @@ content:
         result: '$2\cdot1+1\cdot1=3$'
         reasoning: |-
           The two ones in the embedding let both coordinates contribute. In vocabulary order the logits are $(2,1,3)$. These are raw scores, so no softmax is needed.
+    supplementary:
+      - title: 'One position or a batch of positions'
+        content: |-
+          The embedding matrix $E$ has one row per vocabulary token and one column per model coordinate, here $3\times2$. With a single column vector $\mathbf{h}$, the logits are $\mathbf{z}=E\mathbf{h}$. With a matrix $H$ whose rows are positions, the same computation is $HE^\top$. Each score depends on the lengths as well as the angle of the two vectors.
+      - title: 'From logits to probabilities'
+        content: |-
+          Softmax gives token $i$ probability $p_i=e^{z_i}/\sum_j e^{z_j}$, where $j$ runs over all three tokens. Each column is rounded from exact values to three decimals where needed.
+
+          | Token | Embedding | Logit $z_i$ | $e^{z_i}$ | Probability $p_i$ |
+          | --- | --- | --- | --- | --- |
+          | *a* | $(1, 0)$ | $2$ | $7.389$ | $0.245$ |
+          | *b* | $(0, 1)$ | $1$ | $2.718$ | $0.090$ |
+          | *c* | $(1, 1)$ | $3$ | $20.086$ | $0.665$ |
+
+          The three rounded exponentials sum to $30.193$. Dividing each $e^{z_i}$ by $30.193$ yields probabilities $(0.245, 0.090, 0.665)$, which add up to $1.000$ and put roughly two-thirds of the probability mass on *c*.
+
+          This is GPT-2's entire output head in miniature—one bias-free matrix product with $E^\top$ across all $50{,}257$ rows, followed by softmax.

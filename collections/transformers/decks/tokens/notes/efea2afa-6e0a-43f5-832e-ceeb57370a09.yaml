@@ -43,3 +43,9 @@ content:
           - **`(4, 6, 20)`, a one-hot vector over the vocabulary for each position** — A one-hot encoding would replace each integer with a vector containing a single 1 among zeros. No such conversion has happened.
           - **`(24,)`, since the tokens of all texts form one list** — There are 24 IDs in total. Flattening the grid would lose the row boundaries.
           - **`(4, 6, d_model)`, a vector for each token** — A lookup in the embedding table would add a vector of length `d_model` at each position. This tensor supplies the IDs for that lookup.
+      - title: 'Padding and the input type'
+        content: |-
+          PyTorch stores these integer entries as `torch.int64`. The padding ID `0` fills the unused positions so the rows form a rectangle. A mask can keep padding out of attention and padded targets out of the loss. Simply writing a zero does not tell the model to ignore a position.
+      - title: 'What the embedding lookup adds'
+        content: |-
+          In the *Embeddings* deck, the model's first layer takes this `(4, 6)` grid of IDs and looks up one learned vector of length $d_{\text{model}}$ for every ID, producing a tensor of shape `(4, 6, d_model)`. A one-hot representation would instead store $4\cdot6\cdot20=480$ entries for the same $24$ IDs, most of them zeros.

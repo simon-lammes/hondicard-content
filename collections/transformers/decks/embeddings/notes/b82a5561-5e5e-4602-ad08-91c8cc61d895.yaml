@@ -40,4 +40,20 @@ content:
         content: |-
           - **`x` is `(4, 10, 5000)`, `v` is `(4, 5000)`** — The table has 5,000 rows. Each lookup returns only the 32 numbers in one row.
           - **`x` is `(4, 10, 32)`, `v` is `(4, 10)`** — An output of `(4, 10)` would come from averaging over the last axis, `dim=2`.
-          - **`x` is `(5000, 32)`, `v` is `(32,)`** — This starts with the shape of the whole table. The code applies the mean to the result of the lookup.
+          - **`x` is `(5000, 32)`, `v` is `(32,)`** — This starts with the shape of the whole `(5000, 32)` table. Averaging that table over axis `0` gives `(32,)`. Here we average the result of the lookup.
+      - title: 'Following the named axes'
+        content: |-
+          PyTorch numbers the axes from zero. Averaging with `mean(dim=k)` removes axis `k` unless you ask to keep it with `keepdim=True`.
+
+          | Tensor | Shape | Named axes |
+          | --- | --- | --- |
+          | `ids` | `(4, 10)` | `(batch, seq)` |
+          | `x = emb(ids)` | `(4, 10, 32)` | `(batch, seq, d_model)` |
+          | `v = x.mean(dim=1)` | `(4, 32)` | `(batch, d_model)` |
+
+          By default `mean(dim=k)` removes axis `k`. Here axis `0` selects the text, `1` the position and `2` the coordinate. Averaging axis `2` would turn each token vector into a single number.
+      - title: 'Which information does averaging lose?'
+        content: |-
+          Averaging token vectors to represent a whole text is called *mean pooling*. If *dog bites man* and *man bites dog* use the same three token IDs in different orders, pooling these raw embeddings gives identical vectors. Addition ignores order. *The transformer block* shows how models can add positional information before processing the vectors.
+
+          Each lookup selects one row of the embedding table. You could get it by multiplying a one-hot row of length $5{,}000$ by the table. The lookup skips that intermediate vector and returns just the $32$ features.

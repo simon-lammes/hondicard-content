@@ -31,6 +31,21 @@ content:
     supplementary:
       - title: 'Why the others are tempting'
         content: |-
-          - **Keys and values are fixed parts of the trained model, like the weights** — The weights are fixed during generation. The keys and values are computed from the current text and can change when that text changes.
+          - **Keys and values are fixed parts of the trained model, like the weights** — The fixed weights are the key and value projections $W_K$ and $W_V$. For input rows $X$, the keys $K=XW_K$ and values $V=XW_V$ depend on the prompt.
           - **Old tokens get so little weight that small errors in their keys and values do not matter** — An old token can receive a large weight. Caching works because the earlier vectors are still correct.
           - **Attention only looks at the most recent tokens, so old keys and values are rarely used** — A new query can use any earlier position allowed by the mask, including the first one.
+      - title: 'Processing position 101'
+        content: |-
+          Suppose the cache already holds the first $100$ tokens and we feed in token $101$ to predict the next one. This compares a full dense pass with a cache for one head in one layer.
+
+          | Work per step | Without a KV cache | With a KV cache |
+          | --- | --- | --- |
+          | Keys and values computed | $101$ of each | $1$ of each (for token $101$ only) |
+          | Attention scores computed | $101 \times 101$ | $1 \times 101$ (new query against all keys) |
+
+          For an earlier query at $i$, every attention weight $a_{ij}$ for $j>i$ is zero. Its sum $\sum_{j\le i}a_{ij}\mathbf{v}_j$ therefore uses only earlier or current value vectors $\mathbf{v}_j$. When we add token $n+1$ to $n$ cached positions, only its new query needs scores against all $n+1$ keys. This reuse is exact for an unchanged causal prefix with fixed positions.
+      - title: 'The memory cost of reuse'
+        content: |-
+          Caching turns each decode step from reprocessing the whole prefix into computing one new attention row—at the cost of memory that grows linearly with sequence length, unlike an RNN's fixed-size hidden state.
+
+          *Inference and sampling* analyses KV-cache memory use and why reading cached keys and values from memory often limits generation speed.

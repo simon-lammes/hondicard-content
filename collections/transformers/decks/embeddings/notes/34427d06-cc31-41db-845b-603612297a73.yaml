@@ -20,6 +20,23 @@ content:
         reasoning: |-
           Each coordinate contributes the product of two matching entries. The score stays the same even though the coordinates changed. A prediction objective alone gives this layer no reason to reserve one numbered slot for a particular feature.
     supplementary:
+      - title: 'Why the whole linear layer can agree'
+        content: |-
+          For a weight vector $\mathbf{w}$ reading an embedding $\mathbf{e}$, the dot product is $\lVert\mathbf{w}\rVert\lVert\mathbf{e}\rVert\cos\theta$, where $\theta$ is the angle between them. Rotating both preserves the angle and lengths.
+
+          A linear layer takes one such dot product per row of its matrix $W$. Apply the same rotation matrix $R$ to every embedding and replace $W$ by $W'=WR^{-1}$, where $R^{-1}$ undoes the rotation. For $\mathbf{e}'=R\mathbf{e}$,
+
+          $$
+          W'\mathbf{e}'=W(R^{-1}R)\mathbf{e}=W\mathbf{e}.
+          $$
+
+          With this linear layer as the only reader, the rest of the model receives the same values. The loss has no reason to reserve entry $17$ for a feature such as “is an animal”.
+      - title: 'A rotation with unequal lengths'
+        content: |-
+          Suppose "is an animal" originally sat purely on entry $1$ with $\mathbf{e} = (1, 0)$ and a downstream weight $\mathbf{w} = (5, 0)$, giving $\mathbf{w} \cdot \mathbf{e} = 5$. Rotating both vectors by about $53^\circ$ turns $\mathbf{e}$ into $(0.6, 0.8)$ and $\mathbf{w}$ into $(3, 4)$. Their lengths stay unchanged ($\sqrt{0.6^2 + 0.8^2} = 1$, $\sqrt{3^2 + 4^2} = 5$) and their dot product is still $3 \cdot 0.6 + 4 \cdot 0.8$, or $1.8 + 3.2 = 5$, yet the feature is now split across both entries.
       - title: 'How far the example goes'
         content: |-
-          The calculation illustrates a property of a dot product. Other operations in a full model can favour particular axes. Some individual coordinates may correlate with a recognisable feature, but a coordinate number alone does not tell you what the model has learned.
+          The calculation illustrates a property of a dot product. Other operations in a full model can favour particular axes. Some individual coordinates may correlate with a recognisable feature, but a coordinate number alone does not tell you what the model has learned. An elementwise activation between a rotation and its inverse can break the symmetry.
+      - title: 'Feature directions and superposition'
+        content: |-
+          When an analogy like “king − man + woman” works, the shift can span many coordinates. Interpretability research looks for meaningful *directions* inside a model's vectors, and researchers have found signs that models pack more feature directions than they have dimensions—an idea called *superposition*.

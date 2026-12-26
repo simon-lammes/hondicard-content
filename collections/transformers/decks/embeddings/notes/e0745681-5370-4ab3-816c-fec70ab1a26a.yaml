@@ -24,6 +24,20 @@ content:
         reasoning: |-
           The vertical distance to *king* alone is 1.5. Both *man* and *woman* are 0.8 away horizontally. Each of those gaps already exceeds 0.1.
     supplementary:
+      - title: 'Distances to all four words'
+        content: |-
+          For $\mathbf{v}=(0.9,-0.8)$, subtract each word vector and use Pythagoras to find the difference vector’s length.
+
+          | Word | Vector | Difference $\mathbf{v} - \mathbf{v}_{\text{word}}$ | Distance |
+          | --- | --- | --- | --- |
+          | *queen* | $(0.8, -0.8)$ | $(0.1, 0.0)$ | $\sqrt{0.01} = 0.10$ |
+          | *woman* | $(0.1, -0.7)$ | $(0.8, -0.1)$ | $\sqrt{0.65} \approx 0.81$ (rounded) |
+          | *king* | $(0.9, 0.7)$ | $(0.0, -1.5)$ | $\sqrt{2.25} = 1.50$ |
+          | *man* | $(0.1, 0.8)$ | $(0.8, -1.6)$ | $\sqrt{3.20} \approx 1.79$ (rounded) |
+
+          For vectors $\mathbf{a},\mathbf{b}$, the two-dimensional distance is $\sqrt{(a_1-b_1)^2+(a_2-b_2)^2}$. Cosine similarity also selects *queen*, with a score of about $0.998$. Another way to reach $\mathbf{v}$ is to subtract *man* from *king* first, giving $(0.8,-0.1)$, then add *woman*, $(0.1,-0.7)$.
       - title: 'What the analogy shows'
         content: |-
-          These numbers were chosen to make two shifts almost parallel. Real embeddings can capture a shared direction for some relations, but the same arithmetic can fail for other words or other training data.
+          With word2vec (2013), this kind of vector arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
+
+          These numbers were chosen to make two shifts almost parallel. Real embeddings can capture a shared direction for some relations, but the same arithmetic can fail for other words or other training data. A nearest-neighbour search for an analogy usually excludes the input words *king*, *man* and *woman*. Otherwise an input such as *king* can be the closest result. Even a successful analogy typically lands near the desired vector rather than exactly on it.

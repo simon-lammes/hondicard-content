@@ -34,6 +34,22 @@ content:
           - **100,000 positions without, 1,100 with** — The full prefix grows after each prediction. With a cache, processing the final generated token would start another prediction.
           - **1,100 positions either way** — An uncached model processes the earlier positions again every time. Even with a cache, only 99 generated tokens need another pass.
           - **104,950 positions without, 100 with** — The prompt must go through the blocks once before it can be cached. That first pass also supplies the first prediction.
+      - title: 'Prefill and the 99 decode passes'
+        content: |-
+          A causal mask prevents appended tokens from changing earlier states when the prefix and positions stay fixed. The first pass, called *prefill*, saves keys and values at every layer. Each subsequent decode pass reuses them.
+
+          | Step | Without cache | With KV cache |
+          | --- | --- | --- |
+          | $1$ | $1{,}000$ | $1{,}000$ (prefill) |
+          | $2$ | $1{,}001$ | $1$ |
+          | $3$ | $1{,}002$ | $1$ |
+          | … | … | … |
+          | $100$ | $1{,}099$ | $1$ |
+          | **total** | **$104{,}950$** | **$1{,}099$** |
+
+          Another way to count the uncached work is $100$ copies of the prompt plus $0+1+\dots+99$, or $99\cdot100/2=4{,}950$ extra positions. This gives $100{,}000+4{,}950=104{,}950$.
       - title: 'What a position costs'
         content: |-
           These counts measure positions run through the blocks. A cached step still compares its new query with earlier keys, so later positions can cost more than earlier ones.
+
+          Caching reduces the count by a factor of $104{,}950/1{,}099\approx95.5$ (rounded). This tracks projection and MLP work. It does not predict the same gain in runtime. Attention still reads the stored keys and values, so both attention work per generated token and cache memory grow with context length.

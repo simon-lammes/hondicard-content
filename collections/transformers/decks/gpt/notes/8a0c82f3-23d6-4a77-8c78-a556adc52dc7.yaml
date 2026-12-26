@@ -27,3 +27,12 @@ content:
         result: '`x` has shape `(2, 4, 768)`'
         reasoning: |-
           PyTorch aligns the last two axes and reuses the position table across the two texts. This is broadcasting. Addition combines matching coordinates without increasing the width.
+    supplementary:
+      - title: 'One table for each kind of index'
+        content: |-
+          An `nn.Embedding(n, d)` stores `n` rows of width `d`. Selecting a row gives the same result as multiplying a one-hot row vector by the table. Here the eight token IDs select rows of the `(50257, 768)` table. The positions `[0, 1, 2, 3]` select the first four rows of the `(1024, 768)` table.
+
+          PyTorch counts positions from `0`, so GPT-2 small's $1{,}024$-row position table covers indices `0` through `1023`. Passing index `1024` raises an out-of-range error.
+      - title: 'What broadcasting reuses'
+        content: |-
+          For addition, PyTorch treats `(4, 768)` as `(1, 4, 768)`. Its leading axis of size one can expand across both texts in `(2, 4, 768)` without making a separate copy of the position vectors. The result still stores one sum per token coordinate.

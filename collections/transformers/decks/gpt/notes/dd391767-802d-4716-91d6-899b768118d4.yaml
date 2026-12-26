@@ -18,3 +18,20 @@ content:
         result: '`(2, 4, 50257)`'
         reasoning: |-
           The unembedding takes a dot product with one row per vocabulary token. Each position now holds 50,257 scores, one for each possible successor.
+    supplementary:
+      - title: 'From eight IDs to eight distributions'
+        content: |-
+          The model processes two texts of four tokens in parallel. The tied output layer uses the transpose $E^\top$ of the token table $E$. Softmax preserves the logits shape and gives a separate next-token distribution at each of the $2\cdot4=8$ positions.
+
+          | Stage | What happens | Shape |
+          | --- | --- | --- |
+          | token IDs | input integers | `(2, 4)` |
+          | token embeddings | each ID picks a row of the `(50257, 768)` table | `(2, 4, 768)` |
+          | position vectors | rows $0$ to $3$ of the `(1024, 768)` table | `(4, 768)` |
+          | plus positions | added by broadcasting across the batch | `(2, 4, 768)` |
+          | blocks $1$ to $12$ | attention and MLP add back to the residual stream | `(2, 4, 768)` |
+          | final layer norm | each position's vector is standardised | `(2, 4, 768)` |
+          | unembedding | multiply by $E^\top$, shape `(768, 50257)` | `(2, 4, 50257)` |
+          | softmax | applied across the last axis (numbers sum to $1$) | `(2, 4, 50257)` |
+
+          When debugging, check that the `(batch, seq)` axes survive each block and that the position lookup broadcasts over the batch. The last axis should change from $768$ to $50{,}257$ only at the unembedding.

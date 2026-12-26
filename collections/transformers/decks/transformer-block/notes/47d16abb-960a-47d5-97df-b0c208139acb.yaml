@@ -19,3 +19,21 @@ content:
         result: '`(batch, seq, d_model)`'
         reasoning: |-
           The second MLP layer restores the original width so each coordinate can be added to its counterpart in the residual stream. Layer normalisation also preserves shape, so blocks can be stacked directly.
+    supplementary:
+      - title: 'All eight shapes in GPT-2 small'
+        content: |-
+          Here `batch` counts $2$ texts, `seq` counts $5$ positions per text and `d_model` counts $768$ numbers per position. Attention joins its heads and projects with $W_O$. The MLP temporarily widens the last axis to $4\cdot768=3{,}072$.
+
+          | Stage inside the block | Shape |
+          | --- | --- |
+          | input stream | `(2, 5, 768)` |
+          | layer norm $1$ | `(2, 5, 768)` |
+          | attention, after output projection $W_O$ | `(2, 5, 768)` |
+          | after first residual addition | `(2, 5, 768)` |
+          | layer norm $2$ | `(2, 5, 768)` |
+          | MLP hidden layer (after first linear + GELU) | `(2, 5, 3072)` |
+          | MLP output (after second linear) | `(2, 5, 768)` |
+          | after second residual addition (block output) | `(2, 5, 768)` |
+      - title: 'Stacking blocks without adapters'
+        content: |-
+          *GPT end to end* stacks $n_{\text{layers}}$ of these shape-preserving blocks between the embeddings and the final output projection. Each block can feed the next directly. The same interface works for a stack of $12$ blocks in GPT-2 small or a much deeper stack of $96$.

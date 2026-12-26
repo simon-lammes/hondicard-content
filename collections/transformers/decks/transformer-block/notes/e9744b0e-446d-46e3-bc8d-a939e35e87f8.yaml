@@ -35,6 +35,24 @@ content:
     supplementary:
       - title: 'Why the others are tempting'
         content: |-
-          - **7,077,888** — This counts just the matrices. It omits the biases and both layer norms.
+          - **7,077,888** — This is $12\cdot768^2$, just the matrices. It omits $13\cdot768=9{,}984$ biases and layer norm parameters.
           - **7,084,800** — This is the sum of attention and the MLP alone. The two layer norms still need their 3,072 parameters.
           - **6,497,280** — The missing 590,592 parameters belong to the attention output projection and its bias.
+      - title: 'Every component of GPT-2 small'
+        content: |-
+          Each layer norm learns a scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. The three input projections of attention are packed together. Each linear layer has one bias per output.
+
+          | Part | Calculation | Parameters |
+          | --- | --- | --- |
+          | layer norm $1$ ($\boldsymbol{\gamma}, \boldsymbol{\beta}$) | $2 \cdot 768$ | $1{,}536$ |
+          | $W_Q, W_K, W_V$ and biases | $768 \cdot 2{,}304 + 2{,}304$ | $1{,}771{,}776$ |
+          | $W_O$ and bias | $768 \cdot 768 + 768$ | $590{,}592$ |
+          | layer norm $2$ ($\boldsymbol{\gamma}, \boldsymbol{\beta}$) | $2 \cdot 768$ | $1{,}536$ |
+          | MLP layer $1$ ($768 \to 3{,}072$) | $768 \cdot 3{,}072 + 3{,}072$ | $2{,}362{,}368$ |
+          | MLP layer $2$ ($3{,}072 \to 768$) | $3{,}072 \cdot 768 + 768$ | $2{,}360{,}064$ |
+          | **total** | **$12 \cdot 768^2 + 13 \cdot 768$** | **$7{,}087{,}872$** |
+      - title: 'A formula for any width'
+        content: |-
+          Write $d$ for the model width. Attention contributes $4d^2+4d$ parameters. The MLP contributes $4d^2+4d$ from the first layer and $4d^2+d$ from the second, giving $8d^2+5d$. Two layer norms add $4d$. Collect the matrix terms and the vector terms separately to get $12d^2+13d$.
+
+          The dot products, score scaling, causal mask, softmax, GELU and residual additions use no trainable parameters.

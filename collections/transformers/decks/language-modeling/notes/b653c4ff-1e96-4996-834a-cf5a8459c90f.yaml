@@ -18,3 +18,43 @@ content:
         result: '$\prod_{t=1}^{n}p_\theta(x_t\mid x_{<t})$'
         reasoning: |-
           At position $t$, the prefix $x_{<t}$ contains every token before $x_t$. The product symbol $\prod$ collects one conditional probability per position, from the first to the $n$th.
+    supplementary:
+      - title: 'Reading the product aloud'
+        content: |-
+          *“P theta of $x_1$ through $x_n$ equals the product, for $t$ from $1$ to $n$, of p theta of $x_t$ given $x$ before $t$”*
+
+          - $p_\theta$ — the model's probability distribution, where $\theta$ ("theta") denotes all of its learned parameters.
+          - $x_t$ — the token at position $t$, out of $n$ total tokens in the text.
+          - $x_{<t}$ — shorthand for all tokens strictly before position $t$, i.e. $x_1, \dots, x_{t-1}$ (empty when $t = 1$, so $p_\theta(x_1 \mid x_{<1})$ is just $p_\theta(x_1)$).
+          - $\prod_{t=1}^{n}$ — multiply all $n$ conditional next-token probabilities together. The product sign $\prod$ multiplies terms just as $\sum$ adds them.
+      - title: 'Scoring “I like tea”'
+        content: |-
+          For three events $A,B,C$, the chain rule gives
+
+          $$
+          \begin{aligned}
+          P(A,B,C)&=P(A)P(B\mid A)\\
+          &\quad\cdot P(C\mid A,B).
+          \end{aligned}
+          $$
+
+          Treat each token in *I like tea* as one event. The model with parameters $\theta$ supplies one factor per position.
+
+          | $t$ | Context $x_{<t}$ | Factor $p_\theta(x_t \mid x_{<t})$ |
+          | --- | --- | --- |
+          | 1 | (empty) | $p_\theta(\text{I})$ |
+          | 2 | I | $p_\theta(\text{like} \mid \text{I})$ |
+          | 3 | I like | $p_\theta(\text{tea} \mid \text{I like})$ |
+
+          Multiplying the three factors gives $p_\theta(\text{I}, \text{like}, \text{tea})$.
+      - title: 'Why use an autoregressive model?'
+        content: |-
+          At vocabulary size $\lvert V\rvert$, there are $\lvert V\rvert^n$ possible texts of length $n$. An autoregressive model outputs just $\lvert V\rvert$ probabilities per position, using the text’s own earlier tokens for context. The factorisation is exact. How well the model estimates each factor is a separate question.
+
+          Multiplying hundreds of small probabilities in floating-point arithmetic can underflow to $0$, so real implementations take the natural logarithm ($\log$) and turn the product into a sum.
+
+          Write $P=p_\theta(x_1,\dots,x_n)$ for the sequence probability. Then
+
+          $$
+          \log P=\sum_{t=1}^n\log p_\theta(x_t\mid x_{<t}).
+          $$

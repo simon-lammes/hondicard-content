@@ -18,3 +18,36 @@ content:
         result: '$\mathbf{x}_0+\sum_{\ell=1}^{n_{\text{layers}}}(\mathbf{a}_\ell+\mathbf{m}_\ell)$'
         reasoning: |-
           The summation adds each block's two contributions once. The index $\ell$ runs from the first block to the last of the $n_{\text{layers}}$ blocks. This is the stream just before any separate final layer norm.
+    supplementary:
+      - title: 'Two blocks with simple numbers'
+        content: |-
+          Start with the input embedding, including any added position vector. Track one coordinate $x_0=1$, with made-up attention updates $a_\ell$ and MLP updates $m_\ell$ in block $\ell$.
+
+          | Step | Added | Stream afterwards |
+          | --- | --- | --- |
+          | start, $x_0$ | | $1$ |
+          | attention $1$, $a_1$ | $0.5$ | $1.5$ |
+          | MLP $1$, $m_1$ | $-0.2$ | $1.3$ |
+          | attention $2$, $a_2$ | $0.1$ | $1.4$ |
+          | MLP $2$, $m_2$ | $0.4$ | $1.8$ |
+
+          The blocks add $0.5-0.2=0.3$ and $0.1+0.4=0.5$. Together with the input that gives $1+0.3+0.5=1.8$.
+      - title: 'Where the updates come from'
+        content: |-
+          Let $\mathbf{x}_{\ell-1}$ enter block $\ell$ (“ell”). Its two layer norms $\mathrm{LN}_{1,\ell}$ and $\mathrm{LN}_{2,\ell}$ supply the attention and MLP inputs. The intermediate stream $\mathbf{h}_\ell$ includes the attention update.
+
+          $$
+          \begin{aligned}
+          \mathbf{a}_\ell&=\mathrm{Attn}_\ell(\mathrm{LN}_{1,\ell}(\mathbf{x}_{\ell-1}))\\
+          \mathbf{h}_\ell&=\mathbf{x}_{\ell-1}+\mathbf{a}_\ell\\
+          \mathbf{m}_\ell&=\mathrm{MLP}_\ell(\mathrm{LN}_{2,\ell}(\mathbf{h}_\ell))\\
+          \mathbf{x}_\ell&=\mathbf{h}_\ell+\mathbf{m}_\ell
+          \end{aligned}
+          $$
+
+          The sum records what each branch added during one forward pass. Changing an early term can also change what later branches add.
+      - title: 'What the sum reveals'
+        content: |-
+          Interpretability researchers can separate contributions from individual attention heads and MLPs in this sum. The stream’s scale can grow with depth, which helps explain GPT-2’s final layer norm.
+
+          This clean sum holds for *pre-norm*. In *post-norm*, a layer norm sits on the stream after every sublayer and rescales all previous contributions at every step.

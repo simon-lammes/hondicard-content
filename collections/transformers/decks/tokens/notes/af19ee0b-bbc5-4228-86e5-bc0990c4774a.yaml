@@ -23,6 +23,11 @@ content:
         reasoning: |-
           Both `h` + `ug` and `b` + `ug` occur once, so a tie-breaking rule decides which goes first. Continue until the vocabulary reaches its target size or no eligible pairs remain.
     supplementary:
-      - title: 'How new text is encoded'
+      - title: 'What training produces'
         content: |-
           The tokenizer keeps the vocabulary and the order in which it learned the merges. To encode a new word, it starts small again and applies those rules in order wherever they match. A piece such as `ug` can now help encode a word the tokenizer never saw in training.
+
+          The vocabulary maps each piece to an integer ID. Each new merge adds one entry toward the target size $\lvert V\rvert$. Frequent pairs save many tokens in the training text, so useful pieces can emerge from counts alone, without a hand-written dictionary or grammar.
+      - title: 'Which spaces belong to a word?'
+        content: |-
+          The initial split into word-like pieces sets boundaries that BPE merges cannot cross. GPT-2 often keeps a leading space attached to the word that follows it. As a result, ` cat` and `cat` can have different token IDs.

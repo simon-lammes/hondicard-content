@@ -34,3 +34,36 @@ content:
           - **The second is smaller, because the tokens sit further into the text** — The distance from the start changes, but the query and key are still four positions apart.
           - **The second is larger, because larger positions mean larger rotations** — A larger common rotation cannot increase a dot product. Rotating both vectors together leaves their angle unchanged.
           - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3** — The two absolute rotations do differ. Their difference within each pair is exactly the same.
+      - title: 'Why absolute positions cancel'
+        content: |-
+          Consider one pair of coordinates. Let $\alpha_q$ and $\alpha_k$ be the original directions of the query $\mathbf{q}$ and key $\mathbf{k}$, and $\theta$ the rotation per position. At positions $i$ and $j$, the difference between the rotated directions is
+
+          $$
+          \begin{aligned}
+          &(\alpha_q+i\theta)-(\alpha_k+j\theta)\\
+          &=(\alpha_q-\alpha_k)+(i-j)\theta.
+          \end{aligned}
+          $$
+
+          Call this angle $\alpha$. The dot product of the rotated vectors $\mathbf{q}'$ and $\mathbf{k}'$ is
+
+          $$
+          \mathbf{q}'\cdot\mathbf{k}'=\lVert\mathbf{q}\rVert\,\lVert\mathbf{k}\rVert\cos\alpha.
+          $$
+
+          The double bars mean length. Rotations preserve both lengths, so only the offset $i-j$ remains in the positional part of the score. Different coordinate pairs can rotate at different rates. The cancellation works in each one.
+      - title: 'A 30-degree rotation per position'
+        content: |-
+          Take $\mathbf{q}=\mathbf{k}=(1,0)$ and turn each by $30^\circ$ per position. The last column gives the unscaled dot product for this pair of coordinates, before summing across pairs and scaling the head.
+
+          | Pair $(i, j)$ | Query turned by | Key turned by | Angle between | Dot product |
+          | --- | --- | --- | --- | --- |
+          | $(7, 3)$ | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
+          | $(104, 100)$ | $3{,}120^\circ$ ($8 \cdot 360^\circ + 240^\circ$) | $3{,}000^\circ$ ($8 \cdot 360^\circ + 120^\circ$) | $120^\circ$ | $-0.5$ |
+
+          Full turns of $360^\circ$ return an arrow to the exact same direction, leaving $\cos 120^\circ = -0.5$ in both cases.
+      - title: 'Recognising a pattern four tokens back'
+        content: |-
+          With RoPE, moving both positions forward by $97$ adds the same rotation to both vectors in each coordinate pair. A head can use the same geometric relationship for “four places back” anywhere in a text. Learned absolute position tables have no built-in guarantee of this symmetry.
+
+          The starting vectors must match. In real text the context can change the queries and keys. Even equal scores can get different softmax weights when other visible tokens change.

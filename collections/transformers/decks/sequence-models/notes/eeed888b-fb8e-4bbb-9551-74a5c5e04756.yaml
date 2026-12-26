@@ -15,6 +15,26 @@ content:
         reasoning: |-
           The chain rule multiplies the factors along this path. About 37% of the original gradient survives because each step loses just 1% of what remains.
     supplementary:
-      - title: 'Why the path matters'
+      - title: 'Why the forget gate sets the multiplier'
         content: |-
-          Along the direct connection from one cell state to the next, the forget gate sets the multiplier. Other paths through the gates can also contribute to the full gradient. The calculation isolates how well this particular route carries information back in time.
+          At step $t$, the forget gate $f_t$ scales the old cell coordinate $c_{t-1}$. The input gate $i_t$ controls the proposed addition $\tilde c_t$.
+
+          $$
+          c_t=f_t c_{t-1}+i_t\tilde c_t
+          $$
+
+          Hold the gates and proposal fixed to isolate the direct connection. The added term contributes derivative zero, so $\partial c_t/\partial c_{t-1}=f_t$ along this path. It bypasses the recurrent weight matrix and $\tanh$ that appear in a plain RNN step.
+      - title: 'Comparing ten, fifty and a hundred steps'
+        content: |-
+          Start with a gradient of $1$. These are illustrative factors, with each column rounded from exact values.
+
+          | Steps $k$ | Plain RNN (factor $0.5$) | LSTM cell (forget gate $0.99$) |
+          | --- | --- | --- |
+          | $10$ | $\approx 0.00098$ | $\approx 0.90$ |
+          | $50$ | $\approx 8.9 \times 10^{-16}$ | $\approx 0.61$ |
+          | $100$ | $\approx 7.9 \times 10^{-31}$ | $\approx 0.37$ |
+
+          The ability to learn longer-range patterns helped make LSTMs a standard sequence model before transformers.
+      - title: 'What remains sequential'
+        content: |-
+          Gradients also flow through the gates and hidden state (where they can still shrink or grow), and an LSTM still computes the cell $\mathbf{c}_t$ and $\mathbf{h}_t$ strictly one token at a time, so training remains sequential.

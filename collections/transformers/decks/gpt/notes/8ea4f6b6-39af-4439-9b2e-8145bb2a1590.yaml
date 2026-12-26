@@ -26,3 +26,27 @@ content:
       - title: 'How to handle a large positive logit'
         content: |-
           Subtract the largest score in the row from every score before exponentiating. This leaves softmax proportions unchanged because it multiplies all exponentials by the same factor. The largest exponential is now 1, so it cannot overflow.
+
+          For target $i$, scores $z_j$ and maximum score $m$, divide the numerator and denominator of softmax by $e^m$. Using the quotient rule for the natural log gives
+
+          $$
+          \begin{aligned}
+          u_j&=z_j-m\\
+          \log p_i&=u_i-\log\sum_j e^{u_j}.
+          \end{aligned}
+          $$
+
+          Every exponential is at most $1$ and one equals $1$. Even if a tiny term in that sum rounds to zero, the target score $z_i-m$ remains explicit. The one-hot loss is $-\log p_i$.
+      - title: 'Where float32 runs out of precision'
+        content: |-
+          Even logits $(0,-200)$ are enough to illustrate this problem when the second token is the target. Here $\log$ is the natural log and the second route shows the rounded computation.
+
+          | Route | Computation | Result |
+          | --- | --- | --- |
+          | softmax, then $\log$ | $e^{-200} \approx 1.4 \times 10^{-87}$ falls below the smallest positive 32-bit float ($\approx 1.4 \times 10^{-45}$), so it rounds to $0$. Taking $\log 0$ gives the result at right. | $-\infty$ (infinite loss) |
+          | log-softmax | $-200 - \log(e^0 + e^{-200})$, evaluated as $-200 - \log(1 + 0)$ | $-200$ (finite loss $200$) |
+
+          A loss of $200$ is huge, yet completely finite—producing a clean gradient that pushes the model toward token $2$.
+      - title: 'A silent error with cross-entropy'
+        content: |-
+          In PyTorch, pass raw logits to `F.cross_entropy`. The function can compute stable log-probabilities directly. If you give it probabilities instead, it treats those as fresh scores and normalises them a second time. Shapes can match even though the loss and gradients are now wrong.

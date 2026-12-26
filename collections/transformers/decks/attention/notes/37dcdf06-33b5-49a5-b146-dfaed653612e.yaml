@@ -22,3 +22,21 @@ content:
         result: 'Less risk of tiny gradients'
         reasoning: |-
           Two scores that differ by $g$ get softmax weights in the ratio $e^g$, since the common denominator cancels. A large gap can leave one position with nearly all the weight. Near that extreme, small score changes barely move the weights, so less gradient reaches the queries and keys.
+    supplementary:
+      - title: 'How much the slope changes'
+        content: |-
+          With key width $d_k=64$, a score gap of $8$ gives a weight ratio $e^8\approx2{,}981$. For top weight $p$ and its softmax input $z$, the slope is $\partial p/\partial z=p(1-p)$. Each column is rounded from exact values.
+
+          | Scores | Softmax weights | Top-weight slope $p(1 - p)$ |
+          | --- | --- | --- |
+          | $(8, 0, -8)$ (unscaled) | $(0.9997, 0.0003, 0.0000)$ | $\approx 0.00034$ |
+          | $(1, 0, -1)$ (divided by $8$) | $(0.67, 0.24, 0.09)$ | $\approx 0.22$ |
+
+          Dividing by $8$ increases this softmax slope by a factor of over $660$. The displayed $0.0000$ is a small positive weight rounded to four places.
+
+          A tiny slope multiplies the signal flowing back to the query and key projections $W_Q$ and $W_K$, making it hard to learn where to attend.
+      - title: 'Why use a square root?'
+        content: |-
+          Dividing by the full key width $d_k$ would reduce the estimated standard deviation to $1/\sqrt{d_k}$. As width grows, the scores would cluster near zero and weights would tend toward uniform.
+
+          Dividing scores by a constant $T$ before softmax is softmax with **temperature**—here a fixed architectural temperature $T = \sqrt{d_k}$.

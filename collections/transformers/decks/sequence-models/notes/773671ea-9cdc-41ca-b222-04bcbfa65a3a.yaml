@@ -18,3 +18,27 @@ content:
         result: 'A shorter vector in the same direction'
         reasoning: |-
           With norm clipping, choose a maximum length. If the gradient exceeds it, multiply every entry by the maximum divided by the current length. This preserves the direction and leaves smaller gradients untouched.
+    supplementary:
+      - title: 'Two paths through twenty steps'
+        content: |-
+          Start with a gradient of $1$. Non-exact values are rounded.
+
+          | Steps back | Factor $0.5$ per step (vanishing) | Factor $1.5$ per step (exploding) |
+          | --- | --- | --- |
+          | $1$ | $0.5$ | $1.5$ |
+          | $10$ | $\approx 0.00098$ | $\approx 58$ |
+          | $20$ | $\approx 9.5 \times 10^{-7}$ | $\approx 3{,}325$ |
+      - title: 'Clipping a gradient by hand'
+        content: |-
+          Gradient descent updates parameters $\theta$ by subtracting $\eta\mathbf{g}$, where $\eta$ is the learning rate and $\mathbf{g}$ is the gradient. A sudden surge can produce an enormous update or even numerical overflow. For a gradient with $k$ entries, its length is
+
+          $$
+          \lVert\mathbf{g}\rVert=\sqrt{g_1^2+\dots+g_k^2}.
+          $$
+
+          If that length exceeds the threshold $c$, use $\mathbf{g}_{\text{clipped}}=(c/\lVert\mathbf{g}\rVert)\mathbf{g}$. The factor is positive, so direction stays fixed.
+
+          If a $2$-entry gradient is $\mathbf{g} = (30, 40)$, its norm is $\lVert \mathbf{g} \rVert = \sqrt{30^2 + 40^2} = 50$. With threshold $c = 5$, clipping multiplies $\mathbf{g}$ by $\frac{5}{50} = 0.1$ to get $(3, 4)$—the exact same direction, now capped at length $5$.
+      - title: 'Why clipping cannot revive a gradient'
+        content: |-
+          A tiny signal such as $10^{-15}$ falls below the threshold and stays tiny. An LSTM addresses this separate problem by giving information and gradients a more direct route through the cell.

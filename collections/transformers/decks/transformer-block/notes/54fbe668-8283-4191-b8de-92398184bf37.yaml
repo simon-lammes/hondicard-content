@@ -26,3 +26,16 @@ content:
         result: '$\mathbf{y}=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$'
         reasoning: |-
           The second gap gives the block output $\mathbf{y}$. The MLP processes each position separately and returns a vector of the same width, so it can be added directly to $\mathbf{h}$.
+    supplementary:
+      - title: 'Two updates to a four-entry vector'
+        content: |-
+          For one position at model width $4$, suppose the sublayers return the following updates.
+
+          - The stream enters at $\mathbf{x} = (2, 0, 1, 1)$.
+          - Attention reads $\mathrm{LN}_1(\mathbf{x})$ and returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2.5, -0.5, 1, 1)$.
+          - The MLP reads $\mathrm{LN}_2(\mathbf{h})$ and returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, 0.5, 1, 0)$.
+      - title: 'What the two branches compute'
+        content: |-
+          Each layer norm standardises the entries of one position’s vector and applies its own learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. This controls each branch’s input scale while leaving a direct path for gradients through both additions.
+
+          In GPT-2, attention mixes information from visible positions across several heads and uses the output projection $W_O$ to restore the model width $d_{\text{model}}$. The MLP applies the same two layers at each position. It expands to $4d_{\text{model}}$, applies the GELU activation and projects back to $d_{\text{model}}$.

@@ -19,3 +19,20 @@ content:
         result: '$50{,}000^4=6.25\cdot10^{18}$'
         reasoning: |-
           Each extra slot multiplies the count by another 50,000. This counts all possible contexts, even those that never occur in the training text.
+    supplementary:
+      - title: 'How quickly the table grows'
+        content: |-
+          For vocabulary size $\lvert V\rvert=50{,}000$, an $n$-gram model conditions on $n-1$ tokens. Every extra slot multiplies the number of possible contexts by $50{,}000$.
+
+          | Model | Context length ($n - 1$) | Possible contexts ($\lvert V \rvert^{n-1}$) |
+          | --- | --- | --- |
+          | bigram ($n = 2$) | $1$ | $50{,}000$ |
+          | trigram ($n = 3$) | $2$ | $50{,}000^2 = 2.5 \cdot 10^{9}$ |
+          | 5-gram ($n = 5$) | $4$ | $50{,}000^4 = 6.25 \cdot 10^{18}$ |
+
+          For the last row, $(5\cdot10^4)^4=5^4\cdot10^{16}$, or $625\cdot10^{16}$. Even a trillion tokens can supply at most $10^{12}$ contexts. That covers at most $10^{12}/(6.25\cdot10^{18})=1.6\cdot10^{-7}$ of the possibilities, less than one six-millionth.
+      - title: 'What happens in real text?'
+        content: |-
+          Most of those $6.25 \cdot 10^{18}$ combinations are nonsense strings that will never appear in real text. Even among grammatical, sensible four-token phrases, however, the variety is still vast enough that unseen contexts happen constantly.
+
+          Short contexts miss distant clues. Long contexts make exact matches scarce. A neural language model uses learned embedding vectors and a shared function so it can transfer what it learned to similar contexts it never saw exactly.

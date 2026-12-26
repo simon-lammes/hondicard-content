@@ -45,4 +45,25 @@ content:
         content: |-
           - **163,037,184** — This includes a separate output table. The tied weight was already counted at the input.
           - **85,054,464** — This is exactly the block total. The model also needs both embedding tables and the final layer norm.
-          - **123,653,376** — The missing 786,432 entries are the position vectors. GPT-2 learns those vectors.
+          - **123,653,376** — The missing 786,432 entries are the position vectors. GPT-2 learns those vectors. A model using fixed sinusoids would have no learned position table.
+      - title: 'The full GPT-2 small parameter count'
+        content: |-
+          A lookup table needs one weight per entry. A linear layer also has one bias per output here, except for the bias-free tied head. Each layer norm learns a scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. The single-block rows explain the subtotal multiplied by $12$.
+
+          | Part | Calculation | Parameters |
+          | --- | --- | --- |
+          | token embeddings | $50{,}257 \cdot 768$ | $38{,}597{,}376$ |
+          | position vectors | $1{,}024 \cdot 768$ | $786{,}432$ |
+          | one block: $2$ layer norms | $2 \cdot 2 \cdot 768$ | $3{,}072$ |
+          | one block: attention ($Q, K, V, W_O$) | $1{,}771{,}776+590{,}592$ | $2{,}362{,}368$ |
+          | one block: MLP | $2{,}362{,}368+2{,}360{,}064$ | $4{,}722{,}432$ |
+          | one block, total | | $7{,}087{,}872$ |
+          | $12$ blocks | $12 \cdot 7{,}087{,}872$ | $85{,}054{,}464$ |
+          | final layer norm | $2 \cdot 768$ | $1{,}536$ |
+          | output layer | tied to token embeddings | $0$ |
+          | **total** | | **$124{,}439{,}808$** |
+      - title: 'Inside the attention and MLP subtotals'
+        content: |-
+          The query, key and value projections can be fused into a single layer with $3\cdot768=2{,}304$ outputs. Counting the weights and biases gives $768\cdot2{,}304+2{,}304$, or $1{,}771{,}776$ parameters. Splitting each projection across $12$ heads of $64$ entries only reshapes it. The output projection $W_O$ adds $768\cdot768+768=590{,}592$.
+
+          The MLP’s expansion layer has $768\cdot3{,}072+3{,}072$, or $2{,}362{,}368$ parameters. Its return layer has $3{,}072\cdot768+768$, or $2{,}360{,}064$. They have equally many weights, but the return layer needs only $768$ biases instead of $3{,}072$.

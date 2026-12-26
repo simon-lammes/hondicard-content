@@ -36,4 +36,21 @@ content:
     supplementary:
       - title: 'What the four merges saved'
         content: |-
-          Multiply each word’s length by its frequency. The five words contribute $18+12+12+4+6=52$ letters. Each merge here replaces two tokens with one, leaving $52-14-9-5-3=21$ tokens. The vocabulary grows from six letters to ten entries while the text gets shorter.
+          Multiplying each word’s length by its frequency gives $18+12+12+4+6=52$ starting letters. Spaces in the table mark token boundaries.
+
+          | Round | Winning pair | Count | New token | Words afterwards | Total tokens in text |
+          | --- | --- | --- | --- | --- | --- |
+          | Start | — | — | — | `h u g`, `h u g s`, `b u g`, `b u g s`, `b u n` | $52$ |
+          | 1 | `u` + `g` | $14$ | `ug` | `h ug`, `h ug s`, `b ug`, `b ug s`, `b u n` | $38$ |
+          | 2 | `h` + `ug` | $9$ | `hug` | `hug`, `hug s`, `b ug`, `b ug s`, `b u n` | $29$ |
+          | 3 | `b` + `ug` | $5$ | `bug` | `hug`, `hug s`, `bug`, `bug s`, `b u n` | $24$ |
+          | 4 | `hug` + `s` | $3$ | `hugs` | `hug`, `hugs`, `bug`, `bug s`, `b u n` | $21$ |
+
+          The vocabulary now holds the $6$ starting letters (`b`, `g`, `h`, `n`, `s`, `u`) plus the $4$ new tokens—$\lvert V \rvert = 10$ entries in all—and each merge here shrinks the corpus by exactly its pair count ($52 - 14 - 9 - 5 - 3 = 21$ tokens).
+      - title: 'Why the pair counts change'
+        content: |-
+          After the first merge, the `u` in `bug` and `bugs` belongs to `ug`. Only `bun` still contributes `b` + `u`, so that count drops from $7$ to $2$. After the second merge, `ug` + `s` drops from $4$ to $1$ because the three copies of `hugs` now contain `hug` + `s`.
+
+          The three most frequent words become single tokens. The rarer `bugs` takes two tokens, while `bun` takes three because its parts had fewer chances to merge with common pieces.
+
+          A fifth merge would tie between `b` + `u` ($2$) and `u` + `n` ($2$). Real implementations break ties with a fixed rule (such as alphabetical or vocabulary-index order) so training stays reproducible.

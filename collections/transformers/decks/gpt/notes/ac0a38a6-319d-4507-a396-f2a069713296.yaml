@@ -18,3 +18,16 @@ content:
         result: '`idx[:, -1024:]`'
         reasoning: |-
           Apply this slice before each pass. It keeps every text in the batch and at most its last 1,024 tokens. When the history is longer, the oldest tokens fall outside the window. The retained tokens use positions starting from zero again.
+    supplementary:
+      - title: 'When the position lookup fails'
+        content: |-
+          Each of the `(1024, 768)` position table’s rows stores a learned vector of length $768$. `torch.arange(1024)` produces 1,024 valid indices. Running `pos_emb(torch.arange(1025))` asks PyTorch for an extra row and raises an out-of-range error. Cropping leaves shorter inputs untouched.
+
+          | Input length | Positions requested | All rows in `pos_emb`? |
+          | --- | --- | --- |
+          | $1{,}024$ | `0` to `1023` | yes |
+          | $1{,}025$ | `0` to `1024` | no (row `1024` does not exist) |
+          | $1{,}025$, cropped via `idx[:, -1024:]` | `0` to `1023` | yes |
+      - title: 'Why cropping affects cached keys and values'
+        content: |-
+          In this loop the model can no longer attend to dropped tokens. Once cropping begins, every surviving token shifts one slot to the left and receives a *new* position vector from `pos_emb`, so keys and values cached from earlier passes can no longer be reused directly. A cache stores earlier keys and values to avoid recomputation while their inputs stay unchanged.

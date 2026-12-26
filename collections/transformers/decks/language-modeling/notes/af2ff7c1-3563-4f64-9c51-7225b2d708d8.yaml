@@ -23,4 +23,11 @@ content:
     supplementary:
       - title: 'Different predictions, same perplexity'
         content: |-
+          To get the cross-entropy in nats, take the negative natural log of each probability assigned to the actual next token and average those surprises.
+
           Suppose the true tokens at two positions received probabilities $1/2$ and $1/8$. Their product is $1/16$, the same as for two guesses of $1/4$ each. The two cases have the same total log-probability, the same average loss and therefore the same perplexity.
+
+          In real text a common function word might get probability $0.99$ while an unexpected noun competes with dozens of alternatives. The average surprise $\log 4\approx1.39$ nats (rounded) gives no fixed menu of four choices at each position.
+      - title: 'Why one is the best possible score'
+        content: |-
+          For $k$ equally likely choices the average loss is $-\log(1/k)=\log k$ in natural log units, so $e^{\log k}=k$. A model always assigning probability $1$ to the true token has zero loss and perplexity $e^0=1$. No probability exceeds $1$, so no smaller perplexity is possible.

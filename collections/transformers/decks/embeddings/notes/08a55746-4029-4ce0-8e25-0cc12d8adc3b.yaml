@@ -31,3 +31,27 @@ content:
         content: |-
           - **“cat” and “kitten”, because they mean similar things** — Meaning would matter in a learned embedding. One-hot vectors encode identity alone.
           - **It depends on how close their ids are** — Moving two IDs close together still puts their ones in different slots.
+      - title: 'What if the IDs are farther apart?'
+        content: |-
+          Use a vocabulary of four tokens. Assign *invoice* to ID $3$, leaving an unused slot at ID $2$. The last two columns multiply matching entries before summing.
+
+          | Entry | *cat* | *kitten* | *invoice* | *cat* $\times$ *kitten* | *cat* $\times$ *invoice* |
+          | --- | --- | --- | --- | --- | --- |
+          | 0 | $1$ | $0$ | $0$ | $0$ | $0$ |
+          | 1 | $0$ | $1$ | $0$ | $0$ | $0$ |
+          | 2 | $0$ | $0$ | $0$ | $0$ | $0$ |
+          | 3 | $0$ | $0$ | $1$ | $0$ | $0$ |
+          | **sum** | | | | **$0$** | **$0$** |
+      - title: 'Angles and distances between one-hot vectors'
+        content: |-
+          For distinct IDs $i$ and $j$, the one-hot vectors $\mathbf{x}_i$ and $\mathbf{x}_j$ have length $1$ and dot product $0$. They meet at $90^\circ$ and have cosine similarity $0/(1\cdot1)=0$. Their difference has one $+1$, one $-1$ and zeros elsewhere, so
+
+          $$
+          \begin{aligned}
+          \lVert\mathbf{x}_i-\mathbf{x}_j\rVert
+          &=\sqrt{1^2+(-1)^2}\\
+          &=\sqrt2\approx1.41.
+          \end{aligned}
+          $$
+
+          Every distinct pair has this distance. One-hot geometry gives a network no special cue that *cat* and *kitten* are related. Learned embeddings can put them in nearby directions.

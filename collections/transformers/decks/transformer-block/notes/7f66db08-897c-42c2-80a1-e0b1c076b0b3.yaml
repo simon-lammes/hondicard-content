@@ -18,3 +18,20 @@ content:
         result: '$768$ matching pairs of entries'
         reasoning: |-
           Each proposed change is added to the corresponding existing number. A vector of 3,072 entries would have no such pairing with the 768 entries of the stream. Attention has the same constraint.
+    supplementary:
+      - title: 'Widths inside the two branches'
+        content: |-
+          GPT-2 small uses $n_{\text{heads}}=12$ heads. Each head has width $d_k=d_{\text{model}}/n_{\text{heads}}$, here $768/12=64$. The MLP applies GELU at four times the model width ($4d_{\text{model}}$), then uses a $3{,}072\times768$ matrix to return to the stream.
+
+          | Piece | Numbers out |
+          | --- | --- |
+          | residual stream $\mathbf{x}$ | $768$ |
+          | MLP first layer + GELU | $3{,}072$ |
+          | MLP second layer (added to stream) | $768$ |
+          | $12$ attention heads of $64$, joined side by side | $768$ |
+          | output projection $W_O$ (added to stream) | $768$ |
+
+          Keeping the stream width fixed lets the designer change the internal widths without changing how blocks connect.
+      - title: 'Why project after joining the heads?'
+        content: |-
+          Even though joining $12$ heads of $64$ already gives $768$ numbers, $W_O$ is not redundant. Without $W_O$, head $1$ could write only into slots $0$–$63$ of the stream and head $2$ only into $64$–$127$. The $768\times768$ projection $W_O$ mixes all heads so any head's output can land in any direction of the residual stream.

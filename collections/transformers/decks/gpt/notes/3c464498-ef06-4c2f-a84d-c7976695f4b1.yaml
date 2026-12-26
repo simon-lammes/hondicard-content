@@ -35,6 +35,12 @@ content:
     supplementary:
       - title: 'Why the others are tempting'
         content: |-
-          - **50,257 numbers, about 0.2 MB** — One row of vocabulary scores is enough for one position. This batch has 8,192 positions.
-          - **About 6.3 million numbers, about 25 MB** — Using 768 numbers per position would count the hidden vectors. The output projection has expanded each one into 50,257 logits.
+          - **50,257 numbers, about 0.2 MB** — One row takes $50{,}257\cdot4=201{,}028$ bytes, about $0.20$ MB. This batch has $8{,}192$ positions.
+          - **About 6.3 million numbers, about 25 MB** — The hidden vectors shaped `(8, 1024, 768)` contain $6{,}291{,}456$ floats, about $25.2$ MB. The output projection expands the width by a factor of $50{,}257/768\approx65.4$.
           - **About 412 million numbers, about 412 MB** — The number of entries is right. A 32-bit float takes four bytes per entry.
+      - title: 'What else needs memory?'
+        content: |-
+          The `(8, 1024, 50257)` tensor alone occupies $1{,}646{,}821{,}376/1024^3\approx1.53$ GiB in binary units. During training, the gradient with respect to the logits has the same shape. Materialising it at the same precision would need that much space again.
+      - title: 'Why generation can project one row'
+        content: |-
+          In ordinary generation, only the last position supplies the next prediction. An implementation can select `x[:, -1:, :]` before the output projection. That keeps the sequence axis at length one and avoids computing a full vocabulary of logits for each earlier position.

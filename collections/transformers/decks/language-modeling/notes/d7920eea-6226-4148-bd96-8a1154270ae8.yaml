@@ -20,3 +20,29 @@ content:
         result: 'About $10^{47}$ numbers'
         reasoning: |-
           A table with one entry per sequence needs just as many numbers as there are texts. A language model avoids that table by reusing the same parameters to predict one token at a time from the preceding tokens.
+    supplementary:
+      - title: 'How little a training set could cover'
+        content: |-
+          A three-digit PIN has $10^3=1{,}000$ possibilities when leading zeros are allowed. The same counting rule gives $\lvert V\rvert^n$ texts of length $n$ for vocabulary size $\lvert V\rvert$.
+
+          $$
+          \begin{aligned}
+          50{,}000^{10}&=(5\cdot10^4)^{10}\\
+          &=9{,}765{,}625\cdot10^{40}
+          \end{aligned}
+          $$
+
+          Even $10^{13}$ training tokens yield at most $10^{13}$ distinct ten-token spans, about $10^{-34}$ of that table.
+      - title: 'The autoregressive factorisation'
+        content: |-
+          The probability chain rule breaks the joint probability into conditional predictions. For tokens $x_1,x_2,x_3$,
+
+          $$
+          \begin{aligned}
+          &P(x_1,x_2,x_3)\\
+          &=P(x_1)P(x_2\mid x_1)\\
+          &\quad\cdot P(x_3\mid x_1,x_2).
+          \end{aligned}
+          $$
+
+          This *autoregressive factorisation* is exact. A shared predictor only needs to output $50{,}000$ probabilities at each position, conditioned on the prefix so far.

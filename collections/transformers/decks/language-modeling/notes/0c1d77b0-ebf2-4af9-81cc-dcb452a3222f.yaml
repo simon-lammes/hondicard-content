@@ -32,5 +32,18 @@ content:
       - title: 'Why the others are tempting'
         content: |-
           - **$0.5 \cdot 1.0 \cdot 1.5 = 0.75$** — The probabilities multiply. The given numbers are losses, and one of them is even greater than 1.
-          - **$e^{-1} \approx 0.37$** — Averaging gives 1 nat per token. This recovers a typical per-token probability, while the question asks about the whole text.
-          - **$e^{3} \approx 20$** — The minus sign in the loss has to be undone. A probability cannot exceed 1.
+          - **$e^{-1} \approx 0.37$** — The average is one nat per token. This gives $e^{-1}\approx0.37$ (rounded), the geometric mean probability per token, equal to one over perplexity. The whole sequence needs the total loss.
+          - **$e^{3} \approx 20$** — Dropping the minus sign gives $e^3=1/P$, the reciprocal of the text’s probability. A probability cannot exceed $1$.
+      - title: 'Checking each probability'
+        content: |-
+          Let $\ell_t=-\log p_t$ be the loss on token $t$, where $p_t$ is its conditional probability and $\log$ the natural log. The inverse is $p_t=e^{-\ell_t}$. Probabilities are rounded to three decimals.
+
+          | Token | Loss $-\log p$ | Probability $p = e^{-\text{loss}}$ |
+          | --- | --- | --- |
+          | 1 | $0.5$ | $0.607$ |
+          | 2 | $1.0$ | $0.368$ |
+          | 3 | $1.5$ | $0.223$ |
+
+          Multiplying the three probabilities gives $0.607 \cdot 0.368 \cdot 0.223 \approx 0.0498$, matching $e^{-3}$ to four decimal places.
+
+          The identity $e^a e^b=e^{a+b}$ turns the product $e^{-\ell_1}e^{-\ell_2}e^{-\ell_3}$ into $e^{-(\ell_1+\ell_2+\ell_3)}$.

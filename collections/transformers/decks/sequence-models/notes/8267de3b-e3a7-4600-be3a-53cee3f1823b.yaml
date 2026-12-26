@@ -24,3 +24,17 @@ content:
       - title: 'Why gradients can travel further'
         content: |-
           In a residual connection, the direct path from one coordinate to the same output coordinate has derivative 1. Along the LSTM's direct cell path the corresponding derivative is the forget gate entry. Keeping this factor near 1 helps a gradient survive many steps. Other paths can still change the full gradient.
+
+          For a scalar residual update $y=x+F(x)$ the sum rule gives $dy/dx=1+F'(x)$. For one LSTM coordinate $c_t=f_t c_{t-1}+i_t\tilde c_t$, hold the gates and candidate fixed along the direct path. The added term has derivative zero with respect to the old cell, leaving the forget factor $f_t$.
+      - title: 'Comparing the three paths'
+        content: |-
+          Here $\odot$ multiplies matching entries. In the plain recurrent network, $W_h$ mixes the previous hidden state $\mathbf{h}_{t-1}$ before the activation.
+
+          | Update | Formula | Rate along the direct path |
+          | --- | --- | --- |
+          | LSTM cell (forget gate near $1$) | $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$ | $\mathbf{f}_t \approx 1$ |
+          | Residual connection | $\mathbf{y} = \mathbf{x} + F(\mathbf{x})$ | $1$, plus whatever flows through $F$ |
+          | Plain RNN | $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + \dots)$ | $W_h$ times $\tanh$'s slope, which can shrink the signal |
+      - title: 'Depth in time and in layers'
+        content: |-
+          The LSTM carries a memory through time. A transformer carries a representation through layers. *Training deep networks* develops residual connections in full detail, and in *The transformer block* every attention and MLP sublayer adds its output onto a shared *residual stream* as $\mathbf{x} + F(\mathbf{x})$.

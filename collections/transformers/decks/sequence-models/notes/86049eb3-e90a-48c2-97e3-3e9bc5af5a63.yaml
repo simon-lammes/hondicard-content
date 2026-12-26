@@ -23,3 +23,36 @@ content:
         result: '$0.4352\cdot0.4838\approx0.21$'
         reasoning: |-
           By the chain rule, the second factor acts on the result of the first. A small change in $h_1$ therefore produces about 21% of that change in $h_3$.
+    supplementary:
+      - title: 'The two chain rules'
+        content: |-
+          Let $z_t=0.5h_{t-1}+x_t$ denote the input to $\tanh$. Within each step we multiply two rates.
+
+          $$
+          \begin{aligned}
+          \frac{\partial h_t}{\partial h_{t-1}}
+          &=\frac{\partial h_t}{\partial z_t}
+          \frac{\partial z_t}{\partial h_{t-1}}\\
+          &=(1-h_t^2)\cdot0.5
+          \end{aligned}
+          $$
+
+          Across steps we multiply once more.
+
+          $$
+          \frac{\partial h_3}{\partial h_1}
+          =\frac{\partial h_3}{\partial h_2}
+          \frac{\partial h_2}{\partial h_1}
+          $$
+
+          The left side reads “partial $h_3$ by partial $h_1$”.
+      - title: 'Checking with a small nudge'
+        content: |-
+          Start from $h_1=\tanh(1)\approx0.7616$ and use $x_2=x_3=0$. With full precision the two factors round to $0.434$ and $0.484$, and their product rounds to $0.210$.
+
+          Now increase $h_1$ by $0.01$ and recompute the next two states. The increase in $h_3$ is about $0.002095$, giving $0.002095/0.01\approx0.21$.
+      - title: 'What happens across fifty steps?'
+        content: |-
+          $\tanh$'s slope $1 - h_t^2$ can never exceed $1$ (and is even smaller whenever $h_t$ is away from $0$), so with a recurrent weight of $0.5$, *every* step multiplies the gradient by at most $0.5$. Over $50$ steps that product is at most $0.5^{50} \approx 8.9 \times 10^{-16}$ (rounded)—gradients from distant tokens *vanish*, making it difficult for the RNN to learn long-range dependencies.
+
+          As $\tanh$ saturates near $\pm1$, its slope tends to zero. A vector RNN uses a recurrent matrix $W_h$ in place of $0.5$. Repeated products of that matrix and the activation derivatives can shrink a gradient or make it explode.

@@ -19,3 +19,25 @@ content:
         result: '$\sqrt{64}=8$'
         reasoning: |-
           Standard deviation gives a typical scale for the distance from the mean. The mean is still zero, so a score can lie on either side of zero. Individual scores can be much smaller or larger than eight.
+    supplementary:
+      - title: 'Why variances add'
+        content: |-
+          Variance measures mean squared distance from the mean $\mu$, so $\mathrm{Var}(X)=\mathbb E[(X-\mu)^2]$. Here $\mathbb E$ means an average over possible draws. Independent zero-mean entries satisfy $\mathbb E[a_i b_i]=\mathbb E[a_i]\mathbb E[b_i]=0$.
+
+          When you square the sum of independent zero-mean products, the cross terms average to zero. That leaves one variance per coordinate, so $\mathrm{Var}(\mathbf{a}\cdot\mathbf{b})=d_k$ for $d_k$ independent unit-variance products.
+      - title: 'A random walk at different head sizes'
+        content: |-
+          These theoretical spreads assume independent entries with zero mean and unit variance. Non-exact values are rounded to two decimals.
+
+          | Head size $d_k$ | Variance $d_k$ | Standard deviation $\sqrt{d_k}$ |
+          | --- | --- | --- |
+          | $2$ | $2$ | $1.41$ |
+          | $16$ | $16$ | $4$ |
+          | $64$ | $64$ | $8$ |
+          | $256$ | $256$ | $16$ |
+          | $512$ | $512$ | $22.63$ |
+
+          For concrete intuition, suppose every coordinate is a fair coin flip in $\{-1, +1\}$ (mean $0$, variance $1$). Every product $a_i b_i$ is then also $\pm 1$, so the dot product is literally a $d_k$-step random walk whose typical distance from $0$ is $\sqrt{d_k}$.
+      - title: 'Why attention divides by the square root'
+        content: |-
+          In *Attention Is All You Need*, dividing dot products by $\sqrt{d_k}$ brings the standard deviation back to $1$ under these assumptions. This reduces the risk that a wide head’s softmax concentrates almost all its weight on one position before training.

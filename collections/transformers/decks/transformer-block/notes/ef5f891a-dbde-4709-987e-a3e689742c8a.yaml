@@ -21,3 +21,24 @@ content:
         result: '`(batch, 12, seq, 64)`'
         reasoning: |-
           Axes are numbered from zero. The sequence axis is 1 and the new head axis is 2. After `transpose`, each head has its own table of positions by coordinates.
+    supplementary:
+      - title: 'From projections to joined heads'
+        content: |-
+          The projection $W_Q$ produces the queries. Keys `k` and values `v` split and transpose in the same way. Scale and mask the scores before applying softmax.
+
+          | Operation | Shape |
+          | --- | --- |
+          | `q` after $W_Q$ | `(batch, seq, 768)` |
+          | `q.view(batch, seq, 12, 64)` | `(batch, seq, 12, 64)` |
+          | `.transpose(1, 2)` | `(batch, 12, seq, 64)` |
+          | scores `q @ k.transpose(-2, -1)`, then softmax weights | `(batch, 12, seq, seq)` |
+          | weighted values `weights @ v` | `(batch, 12, seq, 64)` |
+          | `.transpose(1, 2)` and rejoin heads | `(batch, seq, 768)` |
+          | output projection $W_O$ (added to stream) | `(batch, seq, 768)` |
+      - title: 'Why put heads before positions?'
+        content: |-
+          For a tensor with four axes numbered `0` to `3`, `view` groups entries without copying them when the memory layout permits. PyTorch’s `@` multiplies the last two axes as matrices, treating the earlier axes as batch dimensions. Each head has its own `(seq, 64)` matrix, so a batched multiplication handles all texts and heads together.
+
+          In `q @ k.transpose(-2, -1)`, negative indices count from the end, so `(-2, -1)` swaps `seq` and `64` to form `(batch, 12, 64, seq)`—computing $K^\top$ for every batch item and every head at once.
+
+          Splitting the $768\times768$ projections this way adds no parameters. Heads can still specialise, for example in attending to the previous token or to a grammatical subject.

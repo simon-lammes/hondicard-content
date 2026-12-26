@@ -18,3 +18,35 @@ content:
         result: '$\alpha-\beta+(i-j)\theta$'
         reasoning: |-
           The dot product equals the product of the lengths times the cosine of the angle difference. For fixed starting vectors, the positional part therefore depends on the offset $i-j$. Each coordinate pair can use its own rotation rate.
+    supplementary:
+      - title: 'From one rotation to a full head'
+        content: |-
+          For a query $\mathbf{q}$ and key $\mathbf{k}$ in one plane, the primes denote their rotated versions. With original directions $\alpha$ and $\beta$ and a turn of $\theta$ per position, the angle difference is
+
+          $$
+          \delta=(\alpha+i\theta)-(\beta+j\theta).
+          $$
+
+          The lengths stay fixed. The geometric dot product gives
+
+          $$
+          \mathbf{q}'\cdot\mathbf{k}'=\lVert\mathbf{q}\rVert\,\lVert\mathbf{k}\rVert\cos\delta.
+          $$
+
+          At even head width $d_k$, full RoPE rotates $d_k/2$ coordinate pairs. Each pair $m$ has its own rate $\theta_m$. Fast pairs change appreciably between nearby tokens, while slower pairs distinguish longer distances. The head sums these dot products, each of which depends on position through $i-j$.
+      - title: 'Comparing offsets of one and five'
+        content: |-
+          Start both arrows at $(1,0)$ and rotate by $30^\circ$ per position. Each column is rounded from exact values to two decimals where needed.
+
+          | Query at $i$ | Key at $j$ | Offset $i - j$ | Rotated query | Rotated key | Dot product |
+          | --- | --- | --- | --- | --- | --- |
+          | $2$ ($60^\circ$) | $1$ ($30^\circ$) | $1$ | $(0.5, 0.87)$ | $(0.87, 0.5)$ | $0.87$ |
+          | $5$ ($150^\circ$) | $4$ ($120^\circ$) | $1$ | $(-0.87, 0.5)$ | $(-0.5, 0.87)$ | $0.87$ |
+          | $5$ ($150^\circ$) | $0$ ($0^\circ$) | $5$ | $(-0.87, 0.5)$ | $(1, 0)$ | $-0.87$ |
+
+          Both pairs $1$ token apart give the exact same dot product ($\cos 30^\circ \approx 0.87$) regardless of where they sit. Tokens $5$ apart give $\cos 150^\circ \approx -0.87$.
+      - title: 'Why use rotations?'
+        content: |-
+          “Two words back” can be useful anywhere in a sentence. Proposed in 2021 and used in models including LLaMA, RoPE encodes relative offsets in dot products without extra learned parameters.
+
+          In standard RoPE, only queries and keys rotate. Values stay unchanged, and the rotation adds no position vector to the residual stream.

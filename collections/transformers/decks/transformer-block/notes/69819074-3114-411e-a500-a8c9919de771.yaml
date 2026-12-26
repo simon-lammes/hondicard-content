@@ -34,6 +34,27 @@ content:
     supplementary:
       - title: 'Why the others are tempting'
         content: |-
-          - **Attention, add to the stream, layer norm; then MLP, add to the stream, layer norm** — This puts normalisation after each addition, which is the post-norm arrangement.
-          - **Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream** — Both branches start with layer norm here, but GPT-2 lets attention bring in context before the MLP processes it.
-          - **Layer norm, attention, MLP, then a single addition to the stream** — A single addition would skip the intermediate update. The MLP should read the stream after attention has already contributed.
+          - **Attention, add to the stream, layer norm; then MLP, add to the stream, layer norm** — The original 2017 transformer used this post-norm arrangement. GPT-2 moved each layer norm to the input of its sublayer.
+          - **Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream** — Both branches start with layer norm here. In the first block, the MLP would have to process each token before attention had gathered any context.
+          - **Layer norm, attention, MLP, then a single addition to the stream** — This loses the second layer norm and the intermediate addition. Some later architectures run the MLP and attention in parallel on a common input and add both outputs. That still differs from chaining them behind one shortcut.
+      - title: 'Six operations in GPT-2 small'
+        content: |-
+          Let $\mathbf{x}$ enter the block. The two layer norms $\mathrm{LN}_1$ and $\mathrm{LN}_2$ feed separate branches. Their updates give the intermediate stream $\mathbf{h}$ and the output $\mathbf{y}$.
+
+          $$
+          \begin{aligned}
+          \mathbf{h}&=\mathbf{x}+\mathrm{Attn}(\mathrm{LN}_1(\mathbf{x})),\\
+          \mathbf{y}&=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h})).
+          \end{aligned}
+          $$
+
+          The MLP applies GELU at the expanded width $4\cdot768=3{,}072$. Each row shows the shape after the named operation.
+
+          | Step | Operation | Shape |
+          | --- | --- | --- |
+          | $1$ | $\mathrm{LN}_1$ on a copy of $\mathbf{x}$ | `(batch, seq, 768)` |
+          | $2$ | causal multi-head attention (mixing positions) | `(batch, seq, 768)` |
+          | $3$ | add to the stream to get $\mathbf{h}$ | `(batch, seq, 768)` |
+          | $4$ | $\mathrm{LN}_2$ on a copy of $\mathbf{h}$ | `(batch, seq, 768)` |
+          | $5$ | position-wise MLP ($3{,}072$ wide inside) | `(batch, seq, 768)` |
+          | $6$ | add to the stream to get $\mathbf{y}$ | `(batch, seq, 768)` |

@@ -34,5 +34,18 @@ content:
       - title: 'Why the others are tempting'
         content: |-
           - **B, because numbers take fewer tokens, so there is less to process** — Shorter sequences can save computation, but a token may now conceal several place values.
-          - **Both are the same, because the model sees the same digits either way** — The written digits agree. What changes is which digits have their own tokens and can be matched directly.
-          - **B, because the model can memorise the sums of frequent numbers** — Memorising common sums may help on familiar inputs. Long, unfamiliar numbers call for a rule the model can reuse column by column.
+          - **Both are the same, because the model sees the same digits either way** — The printed digits agree. Under B, `179` arrives as one ID, with no built-in arithmetic relationship to the IDs of `1`, `7` and `9`.
+          - **B, because the model can memorise the sums of frequent numbers** — Memorising sums can help with familiar years or round numbers. Long, unfamiliar inputs call for a rule the model can reuse column by column.
+      - title: 'Where each carry goes'
+        content: |-
+          Here is one possible split for $4{,}821+179=5{,}000$. The chunks for B are illustrative.
+
+          | Tokenizer | Tokens of $4821$ | Tokens of $179$ | Where the ones digits sit |
+          | --- | --- | --- | --- |
+          | A (single digits) | `4`, `8`, `2`, `1` | `1`, `7`, `9` | last token of each (`1` and `9`) |
+          | B (varying chunks) | `482`, `1` | `179` | `1` alone, `9` buried inside `179` |
+
+          For A, each carry moves one token left, whether the number has $4$ digits or $20$. For B, a carry can stay inside `179` while the matching carry in the other number has to cross from `1` to `482`.
+      - title: 'How models handle numbers'
+        content: |-
+          The original LLaMA models split numbers into individual digits. Other approaches include grouping digits in chunks of up to three or giving the model a calculator or code tool for arithmetic. Digit splitting makes the column structure easier to see, but the model must still learn how to add.

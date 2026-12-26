@@ -46,3 +46,14 @@ content:
           - **`c`, `hug`, `s`** — This is the state after rule 2. Skipping rule 3 still leaves rule 4 to try.
           - **`chug`, `s`** — The English word stem looks natural, but the tokenizer has no rule for joining `c` to `hug`.
           - **`c`, `h`, `ug`, `s`** — This is where rule 1 leaves us. Rule 2 can now use `ug`.
+      - title: 'All four rules on chugs'
+        content: |-
+          | Rule | Pair present? | Symbols afterwards |
+          | --- | --- | --- |
+          | Start | — | `c`, `h`, `u`, `g`, `s` |
+          | 1: `u` + `g` becomes `ug` | Yes | `c`, `h`, `ug`, `s` |
+          | 2: `h` + `ug` becomes `hug` | Yes | `c`, `hug`, `s` |
+          | 3: `b` + `ug` becomes `bug` | No | `c`, `hug`, `s` |
+          | 4: `hug` + `s` becomes `hugs` | Yes | `c`, `hugs` |
+
+          Notice that BPE sliced *chugs* into `c` and `hugs`—cutting straight through the real English word *chug*. That is why subword boundaries follow training-corpus frequency rather than textbook word roots.
