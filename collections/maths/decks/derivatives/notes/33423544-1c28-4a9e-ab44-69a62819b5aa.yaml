@@ -2,27 +2,22 @@ id: 33423544-1c28-4a9e-ab44-69a62819b5aa
 type: cloze
 content:
   text: 'The derivative of $f$ at $x$ is the limit of rise over run: $f''(x) =$ {{c1::$\lim_{h \to 0} \dfrac{f(x+h) - f(x)}{h}$}}.'
-  explanation: |-
-    **In plain words:** to get the exact slope of a curve at one point $x$, pick a second point a tiny step $h$ away, compute rise over run between the two points, and watch which single number that ratio settles on as $h$ shrinks toward $0$. Read $f'(x) = \lim_{h \to 0} \dfrac{f(x+h) - f(x)}{h}$ as "$f$ prime of $x$ equals the limit, as $h$ goes to $0$, of $f$ of $x$ plus $h$ minus $f$ of $x$, all over $h$."
-
-    **Reading the formula:**
-
-    - $h$: the horizontal step (the **run**) from $x$ to a nearby input $x + h$.
-    - $f(x+h) - f(x)$: how much the output moved across that step (the **rise**).
-    - $\dfrac{f(x+h) - f(x)}{h}$: the two-point slope (rise over run) connecting $(x, f(x))$ and $(x+h, f(x+h))$.
-    - $\lim_{h \to 0}$: the **limit**—the number this ratio approaches as $h$ gets arbitrarily close to $0$ without ever setting $h = 0$ directly (which would yield the undefined $\dfrac{0}{0}$).
-
-    **Step by step** (using the definition to compute $f'(3)$ for $f(x) = x^2$, where $f(3) = 9$):
-
-    1. **Evaluate $f$ at the nudged input $3 + h$.** Expand $(3 + h)(3 + h)$:\
-       $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
-    2. **Subtract $f(3) = 9$ to get the rise.** The constant $9$ cancels cleanly:\
-       $f(3 + h) - f(3) = (9 + 6h + h^2) - 9 = 6h + h^2$
-    3. **Divide by the run $h$.** Because the limit keeps $h \neq 0$, we are allowed to factor out and cancel $h$:\
-       $\dfrac{6h + h^2}{h} = \dfrac{h(6 + h)}{h} = 6 + h$
-    4. **Take the limit as $h \to 0$.** As $h$ shrinks to nothing, $6 + h$ approaches $6$:\
-       $f'(3) = \lim_{h \to 0}(6 + h) = 6$
-
-    **Why it exists:** every shortcut rule in this deck (power rule, product rule, chain rule, $e^x$, $\ln x$) is proved once from this formula so you rarely need to expand limits by hand. Still, this limit is what "derivative" *means*.
-
-    **Where you'll meet it again:** replacing the limit with a small fixed $h$ (such as $10^{-5}$) turns this formula into a *finite difference*, the standard way to test whether a gradient computed in code is right.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the rise over a step $h$'
+        result: '$f(x+h)-f(x)$'
+        reasoning: |-
+          Take a second point a short distance from $x$. Subtract the starting height from the new height to see how far the graph rose or fell.
+      - action: 'Divide by the run'
+        result: '$\dfrac{f(x+h)-f(x)}{h}$'
+        reasoning: |-
+          The horizontal change is $h$. As long as $h\ne0$, the ratio gives the slope of the line through the two points.
+      - action: 'Bring the points together'
+        result: '$\displaystyle\lim_{h\to0}\dfrac{f(x+h)-f(x)}{h}$'
+        reasoning: |-
+          The limit asks which slope the nearby lines approach as the step shrinks. If the slopes approach the same finite value from both sides, that’s the derivative $f'(x)$. We never divide by zero.
+    supplementary:
+      - title: 'The slope of a square at 3'
+        content: |-
+          For $f(x)=x^2$, the rise from $3$ to $3+h$ is $(3+h)^2-9=6h+h^2$. Dividing by $h$ gives $6+h$. As $h$ approaches zero the slope approaches $6$.

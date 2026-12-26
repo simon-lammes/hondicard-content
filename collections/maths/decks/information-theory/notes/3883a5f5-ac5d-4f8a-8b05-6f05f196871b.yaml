@@ -6,20 +6,22 @@ content:
     A friend secretly picks one of 8 cards, each equally likely. How many yes/no questions do you
     need, asked cleverly, to always find the card?
   back: '3'
-  explanation: |-
-    **In plain words:** each yes/no question has only two possible answers, so the cleverest question splits the remaining possibilities in half. Halving $8$ cards three times always leaves one—and fewer than three questions can never distinguish $8$ cards.
-
-    **Step by step:**
-
-    1. **Halve the $8$ cards.** Ask "Is it one of cards $1$ to $4$?" Whether the answer is yes or no, you eliminate half and keep $4$:\
-       $8 \div 2 = 4\text{ cards left}$
-    2. **Halve the remaining $4$ cards.** Ask whether it is one of the first two remaining cards. Either answer leaves $2$:\
-       $4 \div 2 = 2\text{ cards left}$
-    3. **Ask one final question.** Name one of the last two cards—"yes" picks it, "no" picks the other:\
-       $2 \div 2 = 1\text{ card left}$
-    4. **See why $2$ questions can never be enough.** Each yes/no answer splits the possibilities into at most $2$ branches, so $k$ questions can distinguish at most $2^k$ equally likely outcomes. Two questions separate at most $2^2 = 4$ cards, whereas three separate $2^3 = 8$. In logarithm notation, $\log_2 8$ ("log base $2$ of $8$") asks what power of $2$ gives $8$:\
-       $\log_2 8 = 3$
-
-    **Why it exists:** the answer to one yes/no question that splits equally likely outcomes in half delivers one **bit** of information. Because each of the $8$ cards has probability $\frac{1}{8}$ and takes $\log_2 8 = 3$ such questions to pin down, an outcome with probability $\frac{1}{8}$ carries $3$ bits of **surprise**, while a fair coin flip (probability $\frac{1}{2}$) carries $\log_2 2 = 1$ bit.
-
-    **Where you'll meet it again:** surprise is measured in **bits** using $\log_2$, and in **nats** using the natural logarithm $\ln$, which is what ML libraries like PyTorch use.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the answer patterns'
+        result: 'Two questions allow at most $2^2=4$ patterns'
+        reasoning: |-
+          Each yes/no answer can split the possibilities into two groups. Even with perfect questions, two answers can’t distinguish eight cards.
+      - action: 'Split the eight cards in half'
+        result: '4 possible cards remain'
+        reasoning: |-
+          Number the cards from one through eight and ask whether the number is at most four. Either answer leaves four possibilities.
+      - action: 'Halve the remaining group twice'
+        result: '2 cards after question two, 1 after question three'
+        reasoning: |-
+          Ask whether the card is in the first half of the remaining group each time. This works whichever answer you get. Three questions are both necessary and sufficient.
+    supplementary:
+      - title: 'Counting in bits'
+        content: |-
+          Each balanced split gives one bit of information. The number of times we halve eight to reach one is also the exponent in $2^3=8$, so $\log_2 8=3$ bits.

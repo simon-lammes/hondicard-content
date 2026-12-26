@@ -3,25 +3,18 @@ type: flashcard
 content:
   front: 'For any vector $\mathbf{v}$, what is $\mathbf{v} + (-1)\,\mathbf{v}$?'
   back: 'The zero vector $\mathbf{0}$'
-  explanation: |-
-    **In plain words:** multiplying a vector by $-1$ reverses the sign of every entry, turning the arrow straight around without changing its length. Adding any arrow to its flipped copy cancels every entry to $0$, leaving the **zero vector** $\mathbf{0}$ (written in bold to distinguish it from the scalar number $0$).
-
-    **Starting point:**
-
-    - Write an arbitrary $n$-dimensional vector by its entries as $\mathbf{v} = (v_1, v_2, \ldots, v_n)$.
-    - Scalar multiplication multiplies every entry by the scalar; vector addition adds matching entries position by position.
-
-    **Step by step:**
-
-    1. **Multiply every entry of $\mathbf{v}$ by $-1$.** This flips the sign of every entry (usually written compactly as $-\mathbf{v}$):\
-       $(-1)\,\mathbf{v} = (-v_1, -v_2, \ldots, -v_n)$
-    2. **Add $\mathbf{v}$ and $(-1)\,\mathbf{v}$ entry by entry.** Pair each entry $v_i$ with its opposite $-v_i$:\
-       $\mathbf{v} + (-1)\,\mathbf{v} = (v_1 + (-v_1),\; v_2 + (-v_2),\; \ldots,\; v_n + (-v_n))$
-    3. **Cancel every pair to $0$.** Any number plus its negative equals $0$, so every slot becomes $0$:\
-       $\mathbf{v} + (-1)\,\mathbf{v} = (0, 0, \ldots, 0) = \mathbf{0}$
-
-    **Putting it together** with $\mathbf{v} = (3, -1, 2)$: flipping gives $(-1)\,\mathbf{v} = (-3, 1, -2)$, and adding entry by entry gives $(3 - 3,\; -1 + 1,\; 2 - 2) = (0, 0, 0)$. As a walk, you step along $\mathbf{v}$ and then walk straight back to the origin.
-
-    **Why it exists:** the zero vector plays the same identity role for vectors that $0$ plays for numbers: adding it changes nothing ($\mathbf{v} + \mathbf{0} = \mathbf{v}$). There is one zero vector for each dimension—in NumPy, `np.zeros(3)` builds $(0, 0, 0)$.
-
-    **Watch out:** the zero vector has length $0$ and **no direction**. That is why normalising it or computing its cosine similarity is undefined: both divide by the vector's length, which would divide by $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Reverse each component'
+        result: '$((-1)\mathbf v)_i=-v_i$'
+        reasoning: |-
+          The subscript $i$ picks one entry. Multiplying the vector by $-1$ reverses the sign of every entry and points the arrow in the opposite direction.
+      - action: 'Add matching entries'
+        result: '$v_i+(-v_i)=0$'
+        reasoning: |-
+          Each entry meets its own opposite. This cancellation works in every position, whatever the dimension of the vector.
+      - action: 'Collect the zeros'
+        result: '$\mathbf v+(-1)\mathbf v=\mathbf0$'
+        reasoning: |-
+          The bold zero means a vector of zeros with the same number of entries as the original. As a walk, you go out along the arrow and return exactly the way you came.

@@ -3,28 +3,22 @@ type: flashcard
 content:
   front: $X$ is $0$ or $10$, each with probability $\frac{1}{2}$. What is its standard deviation $\sigma$?
   back: '$5$'
-  explanation: |-
-    **In plain words:** both possible outcomes sit equally far from their middle value, so every outcome shares the exact same distance from the mean. Computing the variance and taking its square root confirms that intuition directly.
-
-    **Starting point:**
-
-    - **Mean $\mu = \mathbb{E}[X]$** ("mu"): the probability-weighted average $\sum_x x\,P(X = x)$.
-    - **Variance $\mathrm{Var}(X)$ (also $\sigma^2$, "sigma squared"):** the probability-weighted average of squared distances from the mean, $\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big]$.
-    - **Standard deviation $\sigma$ ("sigma"):** the square root of the variance, $\sigma = \sqrt{\mathrm{Var}(X)}$.
-
-    **Step by step:**
-
-    1. **Find the mean $\mu$.** Multiply each value by its probability $\frac{1}{2}$ and add:\
-       $\mu = 0 \cdot \frac{1}{2} + 10 \cdot \frac{1}{2} = 5$
-    2. **Compute the squared distance $(x - \mu)^2$ for each value.** Subtract $\mu = 5$ from each outcome and square so negative and positive distances cannot cancel:\
-       For $x = 0$: $(0 - 5)^2 = (-5)^2 = 25$; for $x = 10$: $(10 - 5)^2 = 5^2 = 25$
-    3. **Average those squared distances to get the variance.** Weight each squared distance by its probability $\frac{1}{2}$:\
-       $\mathrm{Var}(X) = 25 \cdot \frac{1}{2} + 25 \cdot \frac{1}{2} = 25$
-    4. **Take the square root to get the standard deviation $\sigma$.** Undoing the squaring restores the original scale of $X$:\
-       $\sigma = \sqrt{25} = 5$
-
-    **Check (alternative formula):** expanding $(X - \mu)^2 = X^2 - 2\mu X + \mu^2$ and using linearity of expectation gives $\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$. Here $\mathbb{E}[X^2] = 0^2 \cdot \frac{1}{2} + 10^2 \cdot \frac{1}{2} = 50$, so $\mathrm{Var}(X) = 50 - 5^2 = 25$ and $\sigma = \sqrt{25} = 5$.
-
-    **Why it exists:** variance is measured in *squared* units. If $X$ is a payout in euros, a variance of $25$ means $25$ "square euros", which is hard to interpret. Its square root $\sigma$ is back in euros: "typically $5\text{ €}$ from the average".
-
-    **Watch out:** variance is still the quantity to compute with when combining variables—for independent random variables, variances add up, while standard deviations do not.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the mean'
+        result: '$\mu=\tfrac12\cdot0+\tfrac12\cdot10=5$'
+        reasoning: |-
+          The two values occur equally often, so the average lies halfway between them.
+      - action: 'Square each distance from the mean'
+        result: '$(0-5)^2=25$ and $(10-5)^2=25$'
+        reasoning: |-
+          The two deviations are $-5$ and $5$. Squaring records both as the same size without letting opposite signs cancel.
+      - action: 'Average the squared distances'
+        result: '$\mathrm{Var}(X)=\tfrac12\cdot25+\tfrac12\cdot25=25$'
+        reasoning: |-
+          This weighted average is the variance. In this example every outcome has the same squared distance, so averaging leaves it unchanged.
+      - action: 'Take the square root'
+        result: '$\sigma=\sqrt{25}=5$'
+        reasoning: |-
+          Standard deviation returns the spread to the original units. Here every observation is exactly five units from the mean.

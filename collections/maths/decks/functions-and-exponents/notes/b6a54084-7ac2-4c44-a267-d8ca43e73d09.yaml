@@ -3,27 +3,22 @@ type: flashcard
 content:
   front: What happens to $\ln x$ as $x$ gets closer and closer to $0$?
   back: 'It falls towards $-\infty$'
-  explanation: |-
-    **In plain words:** making $e^y$ tiny requires a strongly negative exponent $y$, and no matter how huge a negative exponent you choose, $e^y$ never quite reaches $0$—so pushing $x$ closer to $0$ drives $\ln x$ down with no floor, towards $-\infty$ ("minus infinity").
-
-    **Starting point:**
-
-    - **$\ln x = y$ means $e^y = x$:** $\ln x$ is the exponent on $e \approx 2.718$ that produces $x$.
-    - **Negative exponents are reciprocals:** for any positive $k$, $e^{-k} = \frac{1}{e^k}$.
-
-    **Step by step:**
-
-    1. **Write tiny $x$ using a negative exponent.** Since $0 < x < 1$, its natural log $y = \ln x$ is negative; writing $y = -k$ (with $k > 0$) turns $e^y = x$ into a fraction:\
-       $x = e^{-k} = \dfrac{1}{e^k}$
-    2. **See what shrinking $x$ forces $k$ to do.** To push the fraction $\frac{1}{e^k}$ closer and closer to $0$, the denominator $e^k$ must grow larger and larger without limit—which forces $k$ to grow without limit, so $y = -k$ plunges downwards.
-    3. **Verify that $\ln x$ has no lower floor.** Every time you divide $x$ by $10$, the log quotient rule $\ln\left(\frac{a}{b}\right) = \ln a - \ln b$ subtracts the exact same constant $\ln 10 \approx 2.30$:\
-       $\ln\left(\dfrac{x}{10}\right) = \ln x - \ln 10 \approx \ln x - 2.30$
-    4. **Conclude the behavior near $0$.** Because you can keep dividing a positive number by $10$ forever and each step subtracts another $2.30$, $\ln x$ never levels off—it falls towards $-\infty$ (and $\ln 0$ itself is undefined).
-
-    **Putting it together:** each time $x$ shrinks by a factor of $1{,}000$ ($10^3$), $\ln x$ drops by another $3 \ln 10 \approx 6.91$, without end:
-
-    - $\ln 1 = 0$
-    - $\ln 0.001 \approx -6.91$
-    - $\ln 0.000001 \approx -13.82$
-
-    **Why it matters:** an LLM's loss on one prediction is $-\ln p$, where $p$ is the probability assigned to the right token. If a model ever gave the right answer probability $0$, the loss $-\ln 0$ would blow up to $+\infty$ and break training with `inf` or `NaN`. That is why softmax uses $e^x$ (strictly positive, never $0$) and why numerical code adds or clamps to a tiny floor like $10^{-12}$ before taking a log.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Approach zero from above'
+        result: '$x=e^{-k}=\dfrac1{e^k}$'
+        reasoning: |-
+          Real logarithms require $x>0$. We can make a positive number as small as we like by letting the exponent $k$ in the denominator grow.
+      - action: 'Read off the logarithm'
+        result: '$\ln x=-k$'
+        reasoning: |-
+          The natural log asks which exponent on $e$ gives $x$. In this form the exponent is right in front of us.
+      - action: 'Keep increasing $k$'
+        result: '$\lim_{x\to0^+}\ln x=-\infty$'
+        reasoning: |-
+          Every extra unit of $k$ divides $x$ by $e$ and moves its log down another unit. There is no lowest possible log. The little $+$ means that $x$ stays positive throughout.
+    supplementary:
+      - title: 'Does zero itself have a log?'
+        content: |-
+          No finite exponent on $e$ produces zero. The limit describes what happens to the values near zero. The expression $\ln0$ itself is undefined.

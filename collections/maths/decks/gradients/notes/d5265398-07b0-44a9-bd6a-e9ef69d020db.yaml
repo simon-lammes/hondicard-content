@@ -2,24 +2,22 @@ id: d5265398-07b0-44a9-bd6a-e9ef69d020db
 type: cloze
 content:
   text: 'The gradient of $f(x, y)$ collects its partial derivatives into a vector: $\nabla f =$ {{c1::$\left(\dfrac{\partial f}{\partial x}, \dfrac{\partial f}{\partial y}\right)$}}.'
-  explanation: |-
-    **In plain words:** the gradient $\nabla f$ ("grad $f$", "del $f$", or "nabla $f$") packs every partial derivative of $f$ into a single vector—one entry per input, in the same order as the inputs.
-
-    **Reading the formula:**
-
-    - **$\nabla$ (*nabla*):** the upside-down triangle operator meaning "gradient of".
-    - **$\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$:** the partial derivatives of $f$ with respect to $x$ and $y$—how fast $f$ changes when you nudge that one input and hold the other fixed.
-    - **The vector packaging:** recall that a vector is an ordered list of numbers you can also picture as an arrow. Because $f(x, y)$ has $2$ inputs, $\nabla f$ is a $2$-entry vector; for a function of $n$ inputs, $\nabla f$ is an $n$-entry vector $\left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right)$.
-
-    **Putting it together** ($f(x, y) = x^2 y + 3y$ at the point $(1, 2)$):
-
-    1. **Find the $x$-partial (hold $y$ fixed).** Treating $y$ as a constant leaves $2xy$ from $x^2 y$ and $0$ from $3y$:\
-       $\dfrac{\partial f}{\partial x} = 2xy = 2 \cdot 1 \cdot 2 = 4$
-    2. **Find the $y$-partial (hold $x$ fixed).** Treating $x^2$ as a constant coefficient of $y$ leaves $x^2$, and $3y$ gives $3$:\
-       $\dfrac{\partial f}{\partial y} = x^2 + 3 = 1^2 + 3 = 4$
-    3. **Collect the partials into a vector.** Put the $x$-partial first and the $y$-partial second:\
-       $\nabla f(1, 2) = (4, 4)$
-
-    **Why it exists:** packing the partial derivatives into one vector turns them into a single geometric arrow with a direction (steepest uphill) and a length (how steep), letting you add, scale, and take dot products with it directly.
-
-    **Where you'll meet it again:** every training step computes $\nabla L$, a gradient vector holding one partial derivative for every parameter in the model.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Vary only $x$'
+        result: '$\dfrac{\partial f}{\partial x}$'
+        reasoning: |-
+          The first entry asks how fast $f$ changes when $x$ moves and $y$ stays fixed. The partial derivative symbol $\partial$ reminds us that we are varying just one input.
+      - action: 'Vary only $y$'
+        result: '$\dfrac{\partial f}{\partial y}$'
+        reasoning: |-
+          Return to the same point. Now hold $x$ fixed and measure the rate of change along the other axis.
+      - action: 'Put the slopes in input order'
+        result: '$\nabla f=\left(\dfrac{\partial f}{\partial x},\dfrac{\partial f}{\partial y}\right)$'
+        reasoning: |-
+          Read $\nabla f$ as “grad $f$”. Each input gets one entry. When this vector is nonzero, its direction tells you which way is steepest uphill. Its length tells you how steep that climb is.
+    supplementary:
+      - title: 'An example with two inputs'
+        content: |-
+          For $f(x,y)=x^2y+3y$, the $x$ slope is $2xy$ because $3y$ stays fixed. The $y$ slope is $x^2+3$ because both terms are multiples of $y$. At $(1,2)$, these slopes give the gradient $(4,4)$.

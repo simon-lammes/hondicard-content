@@ -7,22 +7,22 @@ content:
     Plan B: squash it to half its width, then turn it a quarter turn. Do both plans give the same
     shape?
   back: 'No'
-  explanation: |-
-    **In plain words:** a quarter turn ($90°$) swaps a photo's width and height, so "squash to half its current width" hits a different side of the original photo depending on whether you squash before or after turning—just like putting on socks then shoes gives a very different outcome from shoes then socks.
-
-    **Step by step:**
-
-    1. **Trace Plan A (turn first, then halve the width).** Starting at width $2$ and height $1$, a quarter turn swaps the two sides to width $1$ and height $2$. Halving the new width cuts $1$ to $0.5$, leaving a tall, narrow photo: **$0.5$ wide by $2$ high**.
-    2. **Trace Plan B (halve the width first, then turn).** Starting again at width $2$ and height $1$, halving the width cuts $2$ to $1$, making a $1 \times 1$ square. Turning a square a quarter turn leaves it **$1$ wide by $1$ high**.
-
-    | Stage | Plan A (width $\times$ height) | Plan B (width $\times$ height) |
-    | --- | --- | --- |
-    | Start | $2 \times 1$ | $2 \times 1$ |
-    | After step 1 | $1 \times 2$ (turned) | $1 \times 1$ (halved width) |
-    | After step 2 | $0.5 \times 2$ (halved width) | $1 \times 1$ (turned) |
-
-    Plan A ends tall and thin ($0.5 \times 2$), while Plan B ends square ($1 \times 1$)—not the same shape.
-
-    **Why it matters:** each geometric transformation corresponds to a matrix, and doing one transformation after another corresponds to multiplying their matrices. Because reversing the order changes the outcome, matrix multiplication is **not commutative**—in general $AB \neq BA$, unlike ordinary numbers where $2 \cdot 3 = 3 \cdot 2$ always holds.
-
-    **Where you'll meet it again:** a neural network applies its layer matrices in a fixed sequence; swapping two layers changes the function the network computes.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Turn the photo in Plan A'
+        result: '$1\times2$'
+        reasoning: |-
+          Write width first and height second. A quarter turn swaps the two dimensions, so the old height of one becomes the width.
+      - action: 'Halve the new width'
+        result: '$0.5\times2$'
+        reasoning: |-
+          Only the horizontal dimension changes. The turned photo becomes tall and narrow.
+      - action: 'Halve the original width in Plan B'
+        result: '$1\times1$'
+        reasoning: |-
+          Start again with the original $2\times1$ photo. Halving its width first makes it square.
+      - action: 'Turn the square'
+        result: '$1\times1$'
+        reasoning: |-
+          Swapping equal dimensions leaves the shape unchanged. The two plans halve different original sides, so their final shapes differ.

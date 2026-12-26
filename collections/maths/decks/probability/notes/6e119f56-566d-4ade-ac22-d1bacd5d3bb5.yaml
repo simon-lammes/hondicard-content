@@ -5,23 +5,14 @@ content:
     Half of all days are cloudy, and on a cloudy day it rains with probability $0.6$. What is the
     probability that a day is cloudy **and** rainy?
   back: '$0.3$'
-  explanation: |-
-    **In plain words:** to find the chance of two things happening together, go in two stages: first take the share of days where the first condition holds, then take the fraction of *those* days where the second holds too. Multiplying those two numbers is the *product rule*.
-
-    **Starting point:**
-
-    - **Product rule:** starting from the definition of conditional probability $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$ and multiplying both sides by $P(B)$ gives $P(A, B) = P(B)\,P(A \mid B)$ ("the probability of $A$ and $B$ equals the probability of $B$ times the probability of $A$ given $B$").
-
-    **Step by step:**
-
-    1. **Translate each given number into probability notation.** "Half of all days are cloudy" is the overall (marginal) probability $P(\text{cloudy}) = 0.5$. "On a cloudy day it rains with probability $0.6$" is the conditional probability $P(\text{rain} \mid \text{cloudy}) = 0.6$.
-    2. **Multiply via the product rule.** Take the $0.6$ fraction of the $0.5$ share of cloudy days:\
-       $P(\text{cloudy}, \text{rain}) = P(\text{cloudy})\,P(\text{rain} \mid \text{cloudy}) = 0.5 \cdot 0.6 = 0.3$
-
-    **Check with counts:** out of $10$ days, half ($5$ days) are cloudy, and $60\%$ of those $5$ cloudy days ($3$ days) also have rain—giving $\frac{3}{10} = 0.3$.
-
-    **Why it exists:** the product rule builds a harder joint probability ("both at once") out of easier sequential pieces ("first this, then that given the first").
-
-    **Where you'll meet it again:** applying the product rule over and over produces the *chain rule of probability*, which is how a language model scores a whole sentence one word at a time.
-
-    **Watch out:** multiplying $0.5 \cdot 0.6$ is valid because $0.6$ is the *conditional* probability $P(\text{rain} \mid \text{cloudy})$. Multiplying the two unconditional probabilities $P(\text{cloudy})\,P(\text{rain})$ only works when the two events are *independent*—which clouds and rain are not.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with the cloudy days'
+        result: '$P(\text{cloudy})=0.5$'
+        reasoning: |-
+          Of 100 days in the stated proportions, 50 are cloudy. A day must be in that group to be both cloudy and rainy.
+      - action: 'Keep the rainy share of that group'
+        result: '$0.5\cdot0.6=0.3$'
+        reasoning: |-
+          The rain rate applies to the cloudy group. Six tenths of those 50 days give 30 days that are both cloudy and rainy, out of the original 100. This uses a conditional probability, so it requires no independence assumption.

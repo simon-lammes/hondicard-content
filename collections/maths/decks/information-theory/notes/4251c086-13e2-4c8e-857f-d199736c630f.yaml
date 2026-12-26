@@ -2,30 +2,22 @@ id: 4251c086-13e2-4c8e-857f-d199736c630f
 type: cloze
 content:
   text: 'If the world follows $p$ but you predict with $q$, your average surprise is the **cross-entropy** $H(p, q) =$ {{c1::$-\sum_x p(x) \ln q(x)$}}.'
-  explanation: |-
-    **In plain words:** outcomes occur as often as the *world* dictates ($p$), but each outcome surprises you according to *your model's* probability ($q$). Cross-entropy—written $H(p, q)$ ("the cross-entropy of $p$ and $q$" or "$H$ of $p$ and $q$")—is the entropy formula with your predictions $q$ swapped inside the log.
-
-    **Starting point:**
-
-    - **Entropy** is the average surprise when your odds match reality: $H(p) = -\sum_x p(x) \ln p(x)$.
-    - **Expectation under $p$:** when outcomes follow $p$, the average value of any score $s(x)$ is $\sum_x p(x) s(x)$.
-
-    **Step by step:**
-
-    1. **Write your model's surprise when outcome $x$ happens.** Because your model gave $x$ probability $q(x)$, its surprise in nats is:\
-       $s(x) = -\ln q(x)$
-    2. **Average those surprises using the true weights $p(x)$.** Weight each outcome by how often the world actually produces it, then pull the common minus sign outside the sum ("minus the sum over $x$ of $p(x)$ times $\ln q(x)$"):\
-       $H(p, q) = \sum_x p(x) \cdot (-\ln q(x)) = -\sum_x p(x) \ln q(x)$
-
-    **Reading the formula:**
-
-    - $x$: one possible outcome; $\sum_x$ sums over all possible outcomes.
-    - $p(x)$: how often $x$ really occurs—the weight outside the log.
-    - $q(x)$: the probability your model assigned to $x$—inside the log.
-    - $-\ln q(x)$: your surprise when $x$ occurs.
-
-    **Watch out:** the order of $p$ and $q$ matters. The true distribution $p$ stays outside the log as the weights and the model $q$ goes inside, so $H(p, q)$ and $H(q, p)$ are generally different numbers. Also, assigning $q(x) = 0$ to any outcome with $p(x) > 0$ sends $-\ln q(x)$ to $\infty$.
-
-    **Why it exists:** you almost never have a formula for the true distribution $p$, yet you can draw samples from it (such as real sentences) and average $-\ln q(x)$ over those samples to estimate $H(p, q)$. That score hits its minimum precisely when $q = p$.
-
-    **Where you'll meet it again:** in LLM training, $p$ is the distribution of real training text and $q$ is the language model's predicted distribution, written $p_\theta$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Score the prediction for $x$'
+        result: '$-\ln q(x)$'
+        reasoning: |-
+          The model predicts $q(x)$ for outcome $x$. Its surprise depends on how much probability it assigned to what actually occurred. Natural logs measure this in nats.
+      - action: 'Weight by the true frequency'
+        result: '$-p(x)\ln q(x)$'
+        reasoning: |-
+          The world supplies the observations. If one in ten observations is $x$, its contribution to the average is one tenth of its own surprise, $0.1\cdot(-\ln q(x))$.
+      - action: 'Add the weighted surprises'
+        result: '$H(p,q)=-\sum_x p(x)\ln q(x)$'
+        reasoning: |-
+          The sum covers all outcomes. This is cross-entropy, the expected surprise under $p$ when we use $q$ for prediction.
+    supplementary:
+      - title: 'What if the model assigns zero?'
+        content: |-
+          An outcome with $p(x)>0$ can occur. If $q(x)=0$, its surprise is infinite, making the cross-entropy infinite. Outcomes with $p(x)=0$ contribute nothing to the average.

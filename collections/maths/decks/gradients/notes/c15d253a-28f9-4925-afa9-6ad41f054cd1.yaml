@@ -21,23 +21,28 @@ content:
       isCorrect: false
     - text: '`None`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** setting `requires_grad=True` tells PyTorch to record every operation on `x` in a computation graph; calling `y.backward()` then walks that graph backward with the chain rule and stores the derivative $\frac{dy}{dx}$ in `x.grad`.
-
-    **Reading the code & step by step:**
-
-    1. **Track `x` and run the forward pass.** `x = torch.tensor(3.0, requires_grad=True)` creates a scalar float tensor holding $3.0$ and switches on gradient tracking. Next, `y = x**2 + 2*x` computes the output while recording the operations:\
-       $y = 3^2 + 2 \cdot 3 = 9 + 6 = 15$
-    2. **Differentiate $y = x^2 + 2x$ term by term.** By the sum rule, power rule ($\frac{d}{dx}x^2 = 2x$), and constant-factor rule ($\frac{d}{dx}(2x) = 2$):\
-       $\dfrac{dy}{dx} = 2x + 2$
-    3. **Evaluate at $x = 3$ when `y.backward()` runs.** PyTorch walks the recorded graph backward at $x = 3$ and stores the derivative in `x.grad`:\
-       $\left.\dfrac{dy}{dx}\right|_{x=3} = 2 \cdot 3 + 2 = 8$\
-       So `print(x.grad)` outputs `tensor(8.)` (a scalar float tensor matching the shape of `x`).
-
-    **Why the others are tempting:**
-
-    - **`tensor(15.)`:** that is the forward value of `y`, not its derivative `x.grad`.
-    - **`tensor(6.)`:** that is $2x = 6$ alone—differentiating $x^2$ while forgetting the $+ 2x$ term, whose derivative contributes $+2$.
-    - **`None`:** `x.grad` holds `None` *before* `backward()` runs, or if `x` was created without `requires_grad=True`. Here both are present, so `x.grad` is populated.
-
-    **Where you'll meet it again:** every PyTorch training loop calls `loss.backward()`, then lets the optimiser update each parameter using its `.grad`. Because PyTorch *adds* new gradients onto whatever is already in `.grad`, loops call `optimizer.zero_grad()` before each backward pass.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compute `y` at $x=3$'
+        result: '$y=3^2+2\cdot3=15$'
+        reasoning: |-
+          The forward calculation gives the value. Setting `requires_grad=True` also lets PyTorch record the two ways `x` contributed to it.
+      - action: 'Differentiate both terms'
+        result: '$\dfrac{dy}{dx}=2x+2$'
+        reasoning: |-
+          The square contributes a slope of $2x$ and the linear term contributes $2$. Both depend on the same input, so add their slopes.
+      - action: 'Evaluate the slope at $3$'
+        result: '$2\cdot3+2=8$'
+        reasoning: |-
+          `y.backward()` computes the effect of changing `x` at the value used in the forward calculation.
+      - action: 'Print `x.grad`'
+        result: '`tensor(8.)`'
+        reasoning: |-
+          PyTorch stores this derivative in the gradient field of `x`. The decimal point indicates a floating-point value.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **`tensor(15.)`** — This is the value of `y` before differentiation.
+          - **`tensor(6.)`** — This counts the slope of the square but misses the contribution from `2*x`.
+          - **`None`** — Before the first backward call the gradient field is empty. The call fills it because `x` is tracked.

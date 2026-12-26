@@ -6,28 +6,26 @@ content:
     A bank pays 100 % interest a year on 1 €, but credits it in ever smaller pieces: twice a year,
     monthly, daily, … What does your balance after one year approach?
   back: '$e \approx 2.718$ €'
-  explanation: |-
-    **In plain words:** crediting interest more often earns more money because interest starts earning interest sooner—yet each slice of interest also gets proportionally smaller, so the extra gain shrinks and the balance levels off at one fixed ceiling: Euler's number $e$.
-
-    **Step by step:**
-
-    1. **Turn one annual payment into a multiplier.** Earning $100\%$ interest keeps your original $1$ € ($100\%$) and adds another $1$ € ($100\%$), which multiplies your balance by $1 + 1 = 2$:\
-       $1 \cdot (1 + 1) = 2.00\text{ €}$
-    2. **Split the year into $n$ equal payments.** Each payment pays $\frac{1}{n}$ of the annual $100\%$, so every credit multiplies whatever is currently in the account by $1 + \frac{1}{n}$ (for twice a year, $n = 2$, each half-year adds $50\%$, multiplying by $1.5$).
-    3. **Compound across all $n$ payments.** Applying that multiplier $n$ times multiplies the starting $1$ € by $n$ copies of $\left(1 + \frac{1}{n}\right)$, written as an exponent:\
-       $\left(1 + \dfrac{1}{n}\right)^n$
-    4. **Watch the extra gain shrink as $n$ grows.** More frequent compounding helps, but each individual slice $\frac{1}{n}$ shrinks at the same time—so the balance approaches a finite limit rather than shooting to infinity:
-
-    | Credited | $n$ | Balance after a year |
-    | --- | --- | --- |
-    | once | $1$ | $2.000$ € |
-    | twice | $2$ | $1.5^2 = 2.250$ € |
-    | monthly | $12$ | $\approx 2.613$ € |
-    | daily | $365$ | $\approx 2.715$ € |
-    | continuously | $\infty$ | $e \approx 2.71828$ € |
-
-    Going from once a year to twice adds $0.25$ €, from monthly to daily adds about $0.10$ €, and from daily to continuous adds less than $0.004$ €.
-
-    **Why it exists:** $e \approx 2.71828$ is the natural base for continuous growth—any quantity whose rate of growth equals its current size. Because of that, $e^x$ is the unique exponential whose slope (derivative) at every point equals its own height, keeping calculus formulas clean without extra conversion constants.
-
-    **Where you'll meet it again:** softmax—the function that turns an LLM's raw scores into probabilities—is built from $e^x$, and its inverse $\ln x$ (the base-$e$ logarithm) is the standard unit of cross-entropy loss in PyTorch.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Split the year into $n$ periods'
+        result: '$\text{Rate per period}=\dfrac{1}{n}$'
+        reasoning: |-
+          The annual rate of $100\%$ equals $1$. With two payments, for instance, the bank credits half that rate each time.
+      - action: 'Update the balance once'
+        result: '$1+\dfrac{1}{n}$'
+        reasoning: |-
+          You keep the euro you started with and earn interest on it. From here on, every payment multiplies the current balance by this same factor.
+      - action: 'Repeat for the whole year'
+        result: '$\left(1+\dfrac{1}{n}\right)^n$'
+        reasoning: |-
+          Interest you’ve already earned now earns interest too. The exponent counts how many times the bank updates your balance.
+      - action: 'Let the periods get shorter'
+        result: '$\displaystyle\lim_{n\to\infty}\left(1+\dfrac{1}{n}\right)^n=e$'
+        reasoning: |-
+          The limit is the number the balance approaches as the bank splits the year into more and more periods. This is one way to define $e$, the base of natural logarithms.
+    supplementary:
+      - title: 'How fast does it approach €2.72?'
+        content: |-
+          One payment leaves you with €2. Two payments give €2.25. With monthly payments you get about €2.61, and with daily payments about €2.71. More frequent payments help a little less each time.

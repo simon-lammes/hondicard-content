@@ -14,36 +14,24 @@ content:
       isCorrect: false
     - text: $(-4, 2)$
       isCorrect: false
-  explanation: |-
-    **In plain words:** the fastest way down at any point is minus the gradient, $-\nabla f$ ("minus grad $f$"). Because $f(x, y) = x^2 + 2y^2$ curves up twice as steeply along $y$ as along $x$, steepest descent cuts harder along $-y$ than the straight line to $(0, 0)$.
-
-    **Starting point:**
-
-    - The gradient $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$ points in the direction of steepest *ascent*, so $-\nabla f$ points in the direction of steepest *descent*.
-    - To compare any candidate direction $\mathbf{d}$ fairly, scale it to a unit vector $\mathbf{u} = \frac{\mathbf{d}}{\lVert \mathbf{d} \rVert}$ (length $1$); the surface's rate of change per unit step is $\nabla f \cdot \mathbf{u}$.
-
-    **Step by step:**
-
-    1. **Find the partial derivatives of $f(x, y) = x^2 + 2y^2$.** Hold $y$ fixed to differentiate in $x$ (so $2y^2$ acts as a constant and drops to $0$), then hold $x$ fixed to differentiate in $y$ (keeping the constant factor $2$ on $y^2$):\
-       $\dfrac{\partial f}{\partial x} = 2x,\quad \dfrac{\partial f}{\partial y} = 2 \cdot 2y = 4y$
-    2. **Evaluate the gradient at $(1, 1)$.** Plug $x = 1$ and $y = 1$ into $\nabla f = (2x, 4y)$:\
-       $\nabla f(1, 1) = (2 \cdot 1,\ 4 \cdot 1) = (2, 4)$
-    3. **Negate the gradient to get steepest descent.** Flip both signs to point directly opposite steepest ascent:\
-       $-\nabla f(1, 1) = (-2, -4)$
-
-    **Check** (comparing rates of change $\nabla f \cdot \mathbf{u}$ per unit step, rounded to two decimals):
-
-    | Direction $\mathbf{d}$ | Length $\lVert \mathbf{d} \rVert$ | Rate $\nabla f \cdot \mathbf{u}$ |
-    | --- | --- | --- |
-    | $(-2, -4)$ | $\sqrt{20}$ | $\frac{2(-2) + 4(-4)}{\sqrt{20}} = \frac{-20}{\sqrt{20}} \approx -4.47$ |
-    | $(-1, -1)$ | $\sqrt{2}$ | $\frac{2(-1) + 4(-1)}{\sqrt{2}} = \frac{-6}{\sqrt{2}} \approx -4.24$ |
-    | $(2, 4)$ | $\sqrt{20}$ | $\frac{2(2) + 4(4)}{\sqrt{20}} = \frac{20}{\sqrt{20}} \approx +4.47$ |
-    | $(-4, 2)$ | $\sqrt{20}$ | $\frac{2(-4) + 4(2)}{\sqrt{20}} = \frac{0}{\sqrt{20}} = 0$ |
-
-    **Why the others are tempting:**
-
-    - **$(-1, -1)$, straight towards the minimum:** aiming straight at $(0, 0)$ does take you downhill (rate $\approx -4.24$), which feels like the shortest path—but the gradient only sees the local tilt under your feet, not where the minimum lies. Because the $y$-slope ($4$) is twice the $x$-slope ($2$), tilting harder toward $-y$ drops $f$ faster right here (rate $\approx -4.47$).
-    - **$(2, 4)$:** this is $+\nabla f$, the direction of steepest *ascent* (rate $\approx +4.47$)—going uphill instead of down.
-    - **$(-4, 2)$:** its dot product with $(2, 4)$ is $2(-4) + 4(2) = 0$, meaning it is perpendicular to the gradient—walking along a flat contour with zero initial drop.
-
-    **Where you'll meet it again:** neural-network loss landscapes are full of stretched, narrow valleys just like $x^2 + 2y^2$. Because $-\nabla L$ aims across the steep canyon walls instead of straight down the valley floor, plain gradient descent zig-zags; *momentum* and *Adam* in the Optimisation deck dampen that zig-zagging.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the two slopes'
+        result: '$\nabla f=(2x,4y)$'
+        reasoning: |-
+          Hold one coordinate fixed while differentiating with respect to the other. The derivative of a square is twice its input. The factor $2$ on $y^2$ doubles that slope again.
+      - action: 'Evaluate at your position'
+        result: '$\nabla f(1,1)=(2,4)$'
+        reasoning: |-
+          The gradient collects those slopes in coordinate order. Here the ground rises twice as quickly along the positive $y$ axis as along the positive $x$ axis.
+      - action: 'Reverse the uphill direction'
+        result: '$-\nabla f(1,1)=(-2,-4)$'
+        reasoning: |-
+          For equal, tiny moves, the change in height is approximately the dot product of the gradient and the move. That product is most negative when they point in opposite directions. Only the direction matters here.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **$(-1, -1)$, straight towards the minimum** — This is the shortest route to the minimum. The steeper slope along $y$ makes a move with a larger $y$ component descend faster right here.
+          - **$(2, 4)$** — This is the gradient itself, the direction of steepest ascent.
+          - **$(-4, 2)$** — Its dot product with $(2,4)$ is $-8+8=0$. The first-order change in height is zero.

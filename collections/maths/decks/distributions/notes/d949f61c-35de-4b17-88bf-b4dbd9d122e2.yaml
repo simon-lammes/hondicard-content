@@ -14,31 +14,28 @@ content:
       isCorrect: false
     - text: '$5$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** averaging $n$ independent draws shrinks the spread, but only by $\sqrt{n}$—not by $n$. Adding $100$ independent flips expands the spread of the *sum* by $\sqrt{100} = 10$, and dividing by $100$ then shrinks it by $100$, leaving a net $10$-fold reduction.
-
-    **Starting point:**
-
-    - **Independent sums add variances:** for independent variables $X_1, \dots, X_n$, $\mathrm{Var}(X_1 + \dots + X_n) = \mathrm{Var}(X_1) + \dots + \mathrm{Var}(X_n)$, where each variance is $\sigma^2$.
-    - **Scaling scales standard deviation linearly:** multiplying a random variable by a positive constant $a$ multiplies its standard deviation by $a$ (and its variance by $a^2$).
-
-    **Step by step:**
-
-    1. **Find the variance of a single coin flip.** Given $\sigma = 0.5$, square it to get the variance:\
-       $\mathrm{Var}(X_i) = \sigma^2 = 0.5^2 = 0.25$
-    2. **Add the variances of all $100$ independent flips.** Let $S = X_1 + X_2 + \dots + X_{100}$ be the sum (total heads). Because the flips are independent, their variances add directly:\
-       $\mathrm{Var}(S) = 100 \cdot 0.25 = 25$
-    3. **Take the square root to get the standard deviation of the sum $S$.** Converting back from variance to standard deviation:\
-       $\sigma_S = \sqrt{25} = 5$
-    4. **Divide by $100$ to go from the sum $S$ to the average $\bar{X} = \frac{1}{100} S$.** Scaling $S$ by $\frac{1}{100}$ scales its standard deviation by $\frac{1}{100}$:\
-       $\sigma_{\bar{X}} = \dfrac{5}{100} = 0.05$
-
-    **The general shortcut:** for $n$ independent draws with standard deviation $\sigma$, the sum has variance $n\sigma^2$ and standard deviation $\sqrt{n}\,\sigma$. Dividing by $n$ gives $\frac{\sqrt{n}\,\sigma}{n} = \frac{\sigma}{\sqrt{n}}$ ("$\sigma$ over the square root of $n$", since $\frac{\sqrt{n}}{n} = \frac{1}{\sqrt{n}}$). Checking here: $\frac{0.5}{\sqrt{100}} = \frac{0.5}{10} = 0.05$.
-
-    **Why the others are tempting:**
-
-    - **$0.005$** computes $\frac{0.5}{100}$, dividing by $n$ instead of $\sqrt{n}$—forgetting that summing $100$ independent flips first widened the spread by $\sqrt{100} = 10$.
-    - **$0.5$** is the standard deviation of a *single* flip, ignoring that averaging many independent draws cancels out randomness.
-    - **$5$** is the standard deviation of the *sum* (total number of heads), forgetting the final division by $100$ to turn the sum into an average.
-
-    **Where you'll meet it again:** a mini-batch gradient during training is an average over $n$ examples. Because its noise shrinks like $\frac{1}{\sqrt{n}}$, making a batch $4$ times larger only halves the noise ($\sqrt{4} = 2$), and cutting noise by $10\times$ takes $100\times$ as many examples.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Square the spread of one flip'
+        result: '$\mathrm{Var}(X)=0.5^2=0.25$'
+        reasoning: |-
+          Standard deviation measures spread in the units of the outcome. Its square is the variance, which we can add across independent flips.
+      - action: 'Add the variances'
+        result: '$\mathrm{Var}(\text{sum})=100\cdot0.25=25$'
+        reasoning: |-
+          Each flip contributes its own variation. Independence means one flip’s deviation gives no information about the others, so their variances add.
+      - action: 'Find the spread of the count'
+        result: '$\sqrt{25}=5$'
+        reasoning: |-
+          Taking the square root turns the variance back into a standard deviation. The sum of zeros and ones counts heads, so this spread is measured in heads.
+      - action: 'Convert the count to a fraction'
+        result: '$\dfrac5{100}=0.05$'
+        reasoning: |-
+          Averaging divides the sum by $100$. That divides each deviation from the mean by $100$ as well, so the standard deviation shrinks by the same factor.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **$0.005$** — This divides the spread of a single flip by 100. Start with the spread of the sum before dividing.
+          - **$0.5$** — This is the spread of one flip. Averaging independent flips smooths out some variation.
+          - **$5$** — Five is the spread of the count of heads. The question asks about the fraction of heads.

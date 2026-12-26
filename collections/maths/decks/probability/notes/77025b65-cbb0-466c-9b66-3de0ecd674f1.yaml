@@ -2,25 +2,22 @@ id: 77025b65-cbb0-466c-9b66-3de0ecd674f1
 type: cloze
 content:
   text: 'Bayes'' rule turns a conditional probability around: $P(A \mid B) =$ {{c1::$\dfrac{P(B \mid A)\,P(A)}{P(B)}$}}.'
-  explanation: |-
-    **In plain words:** we often know how likely some evidence $B$ is *if* a cause $A$ holds—$P(B \mid A)$—but want the reverse: how likely the cause $A$ is *now that* we see $B$, namely $P(A \mid B)$. Bayes' rule (*Bayes* rhymes with "days") flips any conditional probability around, and it follows straight from expanding the joint probability $P(A, B)$ in two different orders.
-
-    **Starting point:**
-
-    - **Symmetry of "and":** $P(A, B) = P(B, A)$—the chance that both happen does not depend on which event you list first.
-    - **Product rule:** rearranging $P(X \mid Y) = \dfrac{P(X, Y)}{P(Y)}$ gives $P(X, Y) = P(X \mid Y)\,P(Y)$ whenever $P(Y) > 0$.
-
-    **Step by step:**
-
-    1. **Expand $P(A, B)$ by conditioning on $B$.** Apply the product rule with $B$ as the condition:\
-       $P(A, B) = P(A \mid B)\,P(B)$
-    2. **Expand the exact same $P(A, B)$ by conditioning on $A$.** Because $P(A, B) = P(B, A)$, the product rule also holds with $A$ as the condition:\
-       $P(A, B) = P(B \mid A)\,P(A)$
-    3. **Set the two expressions equal.** Both equal the same joint probability $P(A, B)$:\
-       $P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$
-    4. **Divide both sides by $P(B)$.** Provided $P(B) > 0$, isolating $P(A \mid B)$ ("the probability of $A$ given $B$") yields Bayes' rule:\
-       $P(A \mid B) = \dfrac{P(B \mid A)\,P(A)}{P(B)}$
-
-    **Putting it together** (weather): suppose rain falls on $60\%$ of cloudy days ($P(\text{rain} \mid \text{cloudy}) = 0.6$), half of all days are cloudy ($P(\text{cloudy}) = 0.5$), and $40\%$ of all days have rain ($P(\text{rain}) = 0.4$). Reversing the conditional gives $P(\text{cloudy} \mid \text{rain}) = \dfrac{0.6 \cdot 0.5}{0.4} = \dfrac{0.3}{0.4} = 0.75$—three rainy days in four are cloudy.
-
-    **Why it exists:** forward probabilities are usually what you can measure directly (a medical trial measures how often sick people test positive), whereas real decisions need the reverse (how likely *this* patient is sick given a positive test). Those two numbers can be worlds apart, and Bayes' rule tells you the exact conversion factor: $\dfrac{P(A)}{P(B)}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with the definition of “given”'
+        result: '$P(A\mid B)=\dfrac{P(A,B)}{P(B)}$'
+        reasoning: |-
+          Among the cases where $B$ occurs, we want the fraction that also have $A$. The denominator is the probability of the group we’re looking at, so it must be positive.
+      - action: 'Count the same overlap starting from $A$'
+        result: '$P(A,B)=P(A)P(B\mid A)$'
+        reasoning: |-
+          Start with all the cases of $A$, then keep the fraction with $B$. This counts exactly the same overlap. To use the conditional probability in this direction we also need $P(A)>0$.
+      - action: 'Replace the numerator'
+        result: '$P(A\mid B)=\dfrac{P(B\mid A)P(A)}{P(B)}$'
+        reasoning: |-
+          The denominator still refers to all cases of $B$. Rewriting just the overlap lets us use the conditional probability we know to find the one we want.
+    supplementary:
+      - title: 'Updating a belief'
+        content: |-
+          $P(A)$ is the *prior*, the probability before learning $B$. The factor $P(B\mid A)/P(B)$ asks how much more common the evidence is when $A$ holds than it is overall. Multiplying by that factor gives the *posterior* $P(A\mid B)$.

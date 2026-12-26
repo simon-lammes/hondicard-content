@@ -2,33 +2,22 @@ id: 394a6e42-e105-4073-a1d0-ab480033eb63
 type: cloze
 content:
   text: 'If $y$ depends on $u$, $u$ on $v$, and $v$ on $x$, the chain rule gives $\dfrac{dy}{dx} =$ {{c1::$\dfrac{dy}{du} \cdot \dfrac{du}{dv} \cdot \dfrac{dv}{dx}$}}.'
-  explanation: |-
-    **In plain words:** however many links sit between input $x$ and output $y$, a tiny nudge to $x$ gets scaled by each link's local derivative in turn—so the overall rate of change is the product of all the local rates along the chain.
-
-    **Starting point:**
-
-    - For a **two-link** chain where $y$ depends on $u$ and $u$ depends on $x$, the single-variable chain rule multiplies the outer and inner rates: $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$ (equivalently $\frac{d}{dx} f(g(x)) = f'(g(x)) \cdot g'(x)$).
-
-    **Step by step:**
-
-    1. **Split the three-link chain after $u$.** Treating $u$ as a function of $x$ (through $v$), apply the two-link chain rule to $y$ depending on $u$:\
-       $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dx}$
-    2. **Expand $\dfrac{du}{dx}$ through $v$.** Since $u$ depends on $v$ and $v$ depends on $x$, apply the two-link chain rule a second time:\
-       $\dfrac{du}{dx} = \dfrac{du}{dv} \cdot \dfrac{dv}{dx}$
-    3. **Substitute back to get the three-link product.**\
-       $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dv} \cdot \dfrac{dv}{dx}$\
-       Read aloud: "d $y$ by d $x$ equals d $y$ by d $u$, times d $u$ by d $v$, times d $v$ by d $x$." Intuitively, a tiny nudge $\Delta x$ causes $\Delta v \approx \frac{dv}{dx}\Delta x$, which causes $\Delta u \approx \frac{du}{dv}\Delta v$, which causes $\Delta y \approx \frac{dy}{du}\Delta u$—multiplying all three local scaling factors.
-
-    **Putting it together** ($v = 2x$, $u = v^2$, $y = 3u$, at $x = 1$):
-
-    | Link | Forward value at $x = 1$ | Local derivative |
-    | --- | --- | --- |
-    | $v = 2x$ | $v = 2$ | $\frac{dv}{dx} = 2$ |
-    | $u = v^2$ | $u = 4$ | $\frac{du}{dv} = 2v = 4$ |
-    | $y = 3u$ | $y = 12$ | $\frac{dy}{du} = 3$ |
-
-    Multiplying the three local rates gives $3 \cdot 4 \cdot 2 = 24$. Direct check: $y = 3(2x)^2 = 12x^2$, so $\frac{dy}{dx} = 24x$, which equals $24$ at $x = 1$.
-
-    **Watch out:** notice how the intermediate symbols line up diagonally ($du$ over $du$, $dv$ over $dv$). That pattern makes the formula easy to remember, though derivatives are limits of ratios rather than ordinary fractions you can blindly cancel—and each local rate must be evaluated at the intermediate value produced by the forward pass (here $v = 2$, not $1$).
-
-    **Where you'll meet it again:** a deep neural network feeds data through layer after layer; the derivative of the loss with respect to an early weight is this exact chain-rule product, with one local factor per layer.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Follow the chain through $u$'
+        result: '$\dfrac{dy}{dx}=\dfrac{dy}{du}\cdot\dfrac{du}{dx}$'
+        reasoning: |-
+          A small change in $x$ first changes $u$ and then changes $y$. Each derivative tells us how much one change scales the next, so the two rates multiply.
+      - action: 'Trace the change in $u$ through $v$'
+        result: '$\dfrac{du}{dx}=\dfrac{du}{dv}\cdot\dfrac{dv}{dx}$'
+        reasoning: |-
+          The same rule applies one level deeper. The effect of $x$ on $u$ passes through $v$.
+      - action: 'Substitute the two inner rates'
+        result: '$\dfrac{dy}{dx}=\dfrac{dy}{du}\cdot\dfrac{du}{dv}\cdot\dfrac{dv}{dx}$'
+        reasoning: |-
+          This gives one factor per link. Read from right to left to follow the change from $x$ to $v$, then $u$, then $y$. Evaluate each rate at that link's own input.
+    supplementary:
+      - title: 'Where to evaluate each derivative'
+        content: |-
+          Take $v=2x$, $u=v^2$ and $y=3u$ at $x=1$. Then $v=2$, so the middle derivative is $2v=4$. The full rate is $3\cdot4\cdot2=24$. Using $x=1$ in place of $v$ would halve the result.

@@ -21,25 +21,31 @@ content:
       isCorrect: false
     - text: '`0.0`, because `h` is so small'
       isCorrect: false
-  explanation: |-
-    **In plain words:** the snippet estimates the derivative of $f(x) = x^3$ at $x = 2$ numerically by computing rise over run between two points placed symmetrically just left and right of $2$. Because the true derivative of $x^3$ is $3x^2$, the ratio lands right on $3 \cdot 2^2 = 12$.
-
-    **Step by step:**
-
-    1. **Read the printed expression as rise over run around $x = 2$.** The two inputs are $2 - h$ (a tiny step $h = 10^{-5}$ to the left) and $2 + h$ (the same step to the right). Their horizontal distance (the **run**) is $(2 + h) - (2 - h) = 2h$, and the vertical change (the **rise**) is $f(2 + h) - f(2 - h)$:\
-       $\dfrac{f(2 + h) - f(2 - h)}{2h}$
-    2. **Compute the exact derivative of $f(x) = x^3$ at $x = 2$.** By the power rule ($\frac{d}{dx}\,x^n = n\,x^{n-1}$), $f'(x) = 3x^2$, so at $x = 2$:\
-       $f'(2) = 3 \cdot 2^2 = 3 \cdot 4 = 12$
-    3. **See why the symmetric ratio lands so accurately on $12$.** Expanding $(2 + h)^3 = 8 + 12h + 6h^2 + h^3$ and $(2 - h)^3 = 8 - 12h + 6h^2 - h^3$ shows that both the $8$ and the $6h^2$ bend term cancel completely when you subtract:\
-       $\dfrac{(2 + h)^3 - (2 - h)^3}{2h} = \dfrac{24h + 2h^3}{2h} = 12 + h^2$\
-       With $h = 10^{-5}$, $h^2 = 10^{-10}$, so the code prints about `12.0000000002` (the extra `0.0000000001` is tiny floating-point rounding).
-
-    **Why the others are tempting:**
-
-    - **About `8.0`:** that is $f(2) = 2^3 = 8$—the function's *height* at $x = 2$, not its slope.
-    - **About `6.0`:** comes from either slipping on the power rule ($3 \cdot 2$ instead of $3 \cdot 2^2$) or misreading the `2 * h` denominator as halving the true slope $12$.
-    - **`0.0`, because `h` is so small:** both the rise ($f(2 + h) - f(2 - h) \approx 2.4 \times 10^{-4}$) and the run ($2h = 2 \times 10^{-5}$) are tiny, so their *ratio* stays right near $12$ rather than shrinking to $0$.
-
-    **Why it exists:** this symmetric estimate is called a **central difference** (more accurate than a one-sided nudge because the first error term cancels). It is the standard way to run a **gradient check**—verifying that a derivative you derived by hand or implemented in code matches the true slope.
-
-    **Watch out:** pushing `h` much smaller, such as `1e-15`, actually makes the estimate *worse*—`f(2 + h)` and `f(2 - h)` become nearly identical in floating-point arithmetic, so subtracting them cancels almost all significant digits and leaves rounding noise.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the gap between inputs'
+        result: '$(2+h)-(2-h)=2h$'
+        reasoning: |-
+          The code moves a distance $h$ to either side of $2$. The full horizontal distance is twice that step.
+      - action: 'Find the change in height'
+        result: '$24h+2h^3$'
+        reasoning: |-
+          We need $(2+h)^3-(2-h)^3$. Expanding the first cube gives $8+12h+6h^2+h^3$. For the second, the terms with odd powers of $h$ switch signs. Subtracting cancels the other terms.
+      - action: 'Divide rise by run'
+        result: '$\dfrac{24h+2h^3}{2h}=12+h^2$'
+        reasoning: |-
+          Both terms contain $2h$, so we can divide it out. The result is the slope of the line joining the two points.
+      - action: 'Use $h=10^{-5}$'
+        result: '$12+10^{-10}\approx12$'
+        reasoning: |-
+          The two points are close enough for their slope to give an excellent estimate of the slope at $2$. The last few digits can vary slightly because the computer rounds intermediate values.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **About `8.0`** — This is the height $2^3$. The code compares two nearby heights to estimate a slope.
+          - **About `6.0`** — The power rule leaves $3x^2$ as the derivative. Using $3x$ instead would give six.
+          - **`0.0`, because `h` is so small** — The denominator shrinks along with the numerator. Their ratio stays close to $12$.
+      - title: 'Why sample both sides?'
+        content: |-
+          This method is called a *central difference*. Using both sides cancels the term in $h^2$ in the rise. Taking $h$ extremely small can still hurt accuracy if the computer rounds the two heights to the same value.

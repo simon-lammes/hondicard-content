@@ -21,34 +21,31 @@ content:
       isCorrect: false
     - text: The parameters are reset to zero before every step
       isCorrect: false
-  explanation: |-
-    **In plain words:** in PyTorch, `loss.backward()` does not overwrite each parameter's `.grad` buffer—it *adds* the new batch's gradient onto whatever is already stored there. Because the loop never calls `optimizer.zero_grad()`, gradients from every earlier batch keep piling up in `.grad` and distorting every later update.
-
-    **Reading the code:**
-
-    - `optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)`: creates an Adam optimizer tracking every parameter tensor in `model`, with learning rate $\eta = 10^{-3}$.
-    - `loss = loss_fn(model(x), y)`: runs one mini-batch forward through the model and computes its scalar loss.
-    - `loss.backward()`: computes this batch's gradient for every parameter and performs `param.grad += new_grad`, accumulating onto any leftover value.
-    - `optimizer.step()`: updates each parameter using whatever is currently stored in `param.grad`—without clearing `.grad` afterward.
-
-    **Step by step** (tracing one parameter whose individual batch gradients are $2$, $3$, and $1$):
-
-    1. **Batch 1 (`.grad` starts empty, becomes $2$).** `loss.backward()` stores $2$, and `optimizer.step()` updates using $2$.
-    2. **Batch 2 (new gradient is $3$, added onto $2$).** Without clearing first, `loss.backward()` adds $3$ onto the leftover $2$, leaving `.grad = 5` instead of $3$.
-    3. **Batch 3 (new gradient is $1$, added onto $5$).** `loss.backward()` adds $1$ onto $5$, leaving `.grad = 6`—the cumulative sum of all batches so far:
-
-    | Batch | This batch's gradient | Stored `.grad` without `zero_grad()` | Stored `.grad` with `zero_grad()` |
-    | --- | --- | --- | --- |
-    | 1 | $2$ | $2$ | $2$ |
-    | 2 | $3$ | $2 + 3 = 5$ | $3$ |
-    | 3 | $1$ | $5 + 1 = 6$ | $1$ |
-
-    **The fix:** call `optimizer.zero_grad()` at the start of every iteration (before `loss.backward()`) so each batch starts from clean zero gradients.
-
-    **Why the others are tempting:**
-
-    - **Nothing, PyTorch clears the gradients automatically after each step:** PyTorch accumulates gradients on purpose so you can call `loss.backward()` across several small micro-batches before a single `optimizer.step()`—a trick called *gradient accumulation* that simulates a larger batch size than fits in GPU memory.
-    - **`loss.backward()` raises an error on the second batch:** `backward()` only fails when called twice on the *same* computation graph without retaining it; here each batch runs `model(x)` anew, building a fresh graph every iteration.
-    - **The parameters are reset to zero before every step:** even when added, `optimizer.zero_grad()` clears only the *gradients* (`.grad`), never the model's learned parameters themselves.
-
-    **Where you'll meet it again:** the three-step rhythm—`optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`—is the heartbeat of every PyTorch training loop, from tiny models to frontier LLMs.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Run the first `backward()`'
+        result: '`.grad` holds $g_1$'
+        reasoning: |-
+          Follow one parameter. Let $g_1$ be its gradient from the first batch. PyTorch accumulates gradients in `.grad`, which starts empty.
+      - action: 'Run the first `optimizer.step()`'
+        result: 'The weight changes, but $g_1$ stays in `.grad`'
+        reasoning: |-
+          Adam reads the stored gradient to update the weight. The update leaves the gradient field intact. Clearing that field is a separate operation.
+      - action: 'Run the second `backward()`'
+        result: '`.grad` holds $g_1+g_2$'
+        reasoning: |-
+          The second batch produces a fresh gradient $g_2$ at the updated weight. The new computation graph still uses the same parameter, so PyTorch adds this result to its existing gradient.
+      - action: 'Continue without clearing'
+        result: 'Adam receives $g_1+\cdots+g_t$ on batch $t$'
+        reasoning: |-
+          Each backward pass adds one more contribution. This sum includes gradients from earlier weights, on top of Adam's own running averages.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Nothing, PyTorch clears the gradients automatically after each step** — The optimiser reads `.grad` but leaves it in place. PyTorch supports deliberately accumulating gradients over several batches.
+          - **`loss.backward()` raises an error on the second batch** — Reusing a freed graph can cause an error. Each call to `model(x)` builds a fresh graph here.
+          - **The parameters are reset to zero before every step** — Clearing gradients would affect `.grad` alone. Even that operation is missing here.
+      - title: 'One update per batch'
+        content: |-
+          Call `optimizer.zero_grad()` at the start of each iteration. This clears gradients while keeping the learned weights and Adam's running averages.

@@ -14,29 +14,24 @@ content:
       isCorrect: false
     - text: It rises more when $p$ was large than when it was small
       isCorrect: false
-  explanation: |-
-    **In plain words:** logarithms turn *multiplicative factors* into *additive steps*. Halving $p$ multiplies it by the exact same factor ($\frac{1}{2}$) regardless of where $p$ started, so the loss $-\ln p$ always increases by the exact same constant amount: $\ln 2 \approx 0.69$.
-
-    **Step by step:**
-
-    1. **Write the new loss $L_{\text{new}}$ after halving $p$.** Replace the original probability $p$ with $\frac{p}{2}$ in the loss formula $L_{\text{old}} = -\ln p$:\
-       $L_{\text{new}} = -\ln\left(\dfrac{p}{2}\right)$
-    2. **Split the logarithm of the quotient.** By the log quotient rule $\ln\left(\frac{a}{b}\right) = \ln a - \ln b$ (since logarithms turn division into subtraction), expand $\ln\left(\frac{p}{2}\right)$:\
-       $\ln\left(\dfrac{p}{2}\right) = \ln p - \ln 2$
-    3. **Distribute the minus sign in front.** Negating both terms flips $-\ln 2$ into $+\ln 2$:\
-       $L_{\text{new}} = -(\ln p - \ln 2) = -\ln p + \ln 2$
-    4. **Read off the change in loss.** Because $-\ln p$ is the original loss $L_{\text{old}}$, halving $p$ adds $\ln 2 \approx 0.693$ (about $0.69$), with $p$ canceling out completely:\
-       $L_{\text{new}} - L_{\text{old}} = \ln 2 \approx 0.69$
-
-    **Putting it together** (values rounded to 3 decimals):
-
-    - From $p = 0.8$ to $p = 0.4$: $-\ln 0.8 \approx 0.223$ and $-\ln 0.4 \approx 0.916$—an increase of $0.916 - 0.223 = 0.693$.
-    - From $p = 0.02$ to $p = 0.01$: $-\ln 0.02 \approx 3.912$ and $-\ln 0.01 \approx 4.605$—the exact same increase of $4.605 - 3.912 = 0.693$.
-
-    **Why the others are tempting:**
-
-    - **"It doubles"** treats the loss like a reciprocal $\frac{1}{p}$ (which *would* double when $p$ is halved). Doubling $-\ln p$ actually requires *squaring* $p$ ($-\ln(p^2) = 2(-\ln p)$), not halving it.
-    - **"It rises by 0.5"** mixes up multiplying $p$ by $0.5$ with adding $0.5$ to the loss, forgetting that the natural log of $2$ is $\ln 2 \approx 0.693$, not $0.5$.
-    - **"It rises more when $p$ was large than when it was small"** focuses on the *absolute* drop in probability (dropping from $0.8$ to $0.4$ loses $0.4$, whereas dropping from $0.02$ to $0.01$ loses only $0.01$). Logarithms measure *ratios*, not raw differences—and the ratio is $\frac{1}{2}$ in both cases.
-
-    **Where you'll meet it again:** this is how to read LLM training loss curves reported in **nats** (base-$e$ cross-entropy). Every time average loss $L$ drops by $\ln 2 \approx 0.69$ nats, the model gives the correct next tokens roughly **twice** as much probability on average (equivalently, its *perplexity* $e^L$ is cut in half).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Halve the probability'
+        result: '$L_{\text{new}}=-\ln(p/2)$'
+        reasoning: |-
+          The loss $L=-\ln p$ uses the positive probability $p$ assigned to the right answer. Halving that probability changes the input to the logarithm.
+      - action: 'Expand the logarithm'
+        result: '$L_{\text{new}}=-(\ln p-\ln 2)$'
+        reasoning: |-
+          The logarithm of a quotient is the difference of the logarithms. The minus sign in the loss applies to the whole difference.
+      - action: 'Compare with the old loss'
+        result: '$L_{\text{new}}=L_{\text{old}}+\ln 2$'
+        reasoning: |-
+          Distributing the minus sign gives $-\ln p+\ln 2$. The first term is the old loss, so every halving costs the same amount, about $0.69$.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **It doubles** — Doubling the loss would give $-2\ln p=-\ln(p^2)$. That corresponds to squaring the probability. Halving it usually gives a different value.
+          - **It rises by 0.5** — The factor $0.5$ applies to the probability. The negative log turns that factor into an increase of $\ln 2$.
+          - **It rises more when $p$ was large than when it was small** — A fall from $0.8$ to $0.4$ is larger in absolute terms than one from $0.2$ to $0.1$. Both probabilities halve, so the change in loss is the same.

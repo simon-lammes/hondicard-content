@@ -2,33 +2,26 @@ id: 6411916e-1c1f-4cf6-89a6-cec92c95c18e
 type: cloze
 content:
   text: 'The **KL divergence** is the extra surprise from predicting with $q$ when the world is $p$: $D_{\mathrm{KL}}(p \,\|\, q) =$ {{c1::$H(p, q) - H(p)$}} $=$ {{c2::$\sum_x p(x) \ln \dfrac{p(x)}{q(x)}$}}.'
-  explanation: |-
-    **In plain words:** cross-entropy is the average surprise you actually experience under model $q$, while entropy is the unavoidable surprise you would experience even with the true distribution $p$. Subtracting the two gives $D_{\mathrm{KL}}(p \,\|\, q)$—read **"the KL divergence of $q$ from $p$"** (named after Kullback and Leibler)—the extra surprise caused solely by your model's errors.
-
-    **Starting point:**
-
-    - **Cross-entropy:** $H(p, q) = -\sum_x p(x) \ln q(x)$, where the true distribution $p$ provides the weights.
-    - **Entropy:** $H(p) = -\sum_x p(x) \ln p(x)$.
-    - **Log quotient rule:** $\ln a - \ln b = \ln \dfrac{a}{b}$.
-
-    **Step by step:**
-
-    1. **Subtract unavoidable surprise from actual surprise (first gap).** The extra average surprise paid for predicting with $q$ when the world follows $p$ is:\
-       $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$
-    2. **Expand both formulas and combine them under one sum.** Both sums weight every outcome $x$ by the same true probability $p(x)$, and subtracting a negative adds it:\
-       $D_{\mathrm{KL}}(p \,\|\, q) = -\sum_x p(x) \ln q(x) - \left(-\sum_x p(x) \ln p(x)\right) = \sum_x p(x) \bigl(\ln p(x) - \ln q(x)\bigr)$
-    3. **Combine the two logs into a single ratio (second gap).** Apply $\ln p(x) - \ln q(x) = \ln \dfrac{p(x)}{q(x)}$ ("the sum over $x$ of $p(x)$ times $\ln$ of $p(x)$ over $q(x)$"):\
-       $D_{\mathrm{KL}}(p \,\|\, q) = \sum_x p(x) \ln \dfrac{p(x)}{q(x)}$
-
-    **Reading the formula:**
-
-    - $p$: the true distribution (the first argument, always supplying the weights $p(x)$).
-    - $q$: the model's distribution (the second argument).
-    - $\ln \dfrac{p(x)}{q(x)}$: the extra surprise on outcome $x$ under $q$ compared with $p$, since $(-\ln q(x)) - (-\ln p(x)) = \ln p(x) - \ln q(x) = \ln \dfrac{p(x)}{q(x)}$.
-
-    **Putting it together:** for a fair coin $p = (0.5, 0.5)$ and a biased model $q = (0.8, 0.2)$ (in nats, rounded to three decimals):
-
-    - From the first form: $H(p, q) \approx 0.916$ and $H(p) = \ln 2 \approx 0.693$, so $D_{\mathrm{KL}}(p \,\|\, q) \approx 0.916 - 0.693 = 0.223$ nats.
-    - From the second form: $0.5 \ln \frac{0.5}{0.8} + 0.5 \ln \frac{0.5}{0.2} \approx 0.5 \cdot (-0.470) + 0.5 \cdot 0.916 = -0.235 + 0.458 = 0.223$ nats.
-
-    **Why it exists:** it cleanly separates what is the model's fault ($D_{\mathrm{KL}}(p \,\|\, q)$) from what is the world's irreducible randomness ($H(p)$).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the cost of using $q$'
+        result: '$D_{\mathrm{KL}}(p\|q)=H(p,q)-H(p)$'
+        reasoning: |-
+          The KL divergence of $q$ from $p$ measures the extra surprise when data follow $p$ and you predict with $q$. Subtract the average loss of predicting with $p$ itself. This gives the first gap.
+      - action: 'Compare the surprises on one outcome'
+        result: '$-\ln q(x)+\ln p(x)$'
+        reasoning: |-
+          For an observed outcome $x$, the two predictors incur losses $-\ln q(x)$ and $-\ln p(x)$. Subtract the second from the first.
+      - action: 'Combine the logs'
+        result: '$\ln\dfrac{p(x)}{q(x)}$'
+        reasoning: |-
+          A difference of logs is the log of a ratio. When $q$ gives an outcome too little probability, the ratio exceeds one and the extra surprise is positive.
+      - action: 'Average under the true distribution'
+        result: '$\sum_x p(x)\ln\dfrac{p(x)}{q(x)}$'
+        reasoning: |-
+          The world supplies outcome $x$ with frequency $p(x)$, so that is the weight in the average. This gives the second gap, in nats.
+    supplementary:
+      - title: 'What if a probability is zero?'
+        content: |-
+          Outcomes with $p(x)=0$ never occur and contribute zero. If $p(x)>0$ but $q(x)=0$, the model rules out an outcome that can occur. The KL divergence of $q$ from $p$ is then infinite.

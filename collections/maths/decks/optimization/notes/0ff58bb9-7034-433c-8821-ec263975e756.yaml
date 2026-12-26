@@ -2,34 +2,22 @@ id: 0ff58bb9-7034-433c-8821-ec263975e756
 type: cloze
 content:
   text: 'Gradient descent with **momentum** keeps a running velocity $\mathbf{v}$: first $\mathbf{v} \leftarrow$ {{c1::$\beta \mathbf{v} + \nabla L(\theta)$}}, then $\theta \leftarrow$ {{c2::$\theta - \eta \mathbf{v}$}}.'
-  explanation: |-
-    **In plain words:** instead of stepping along today's gradient alone, momentum keeps a running velocity $\mathbf{v}$ that blends a decayed copy of the previous velocity with the current gradient, then steps downhill along $\mathbf{v}$. Directions that keep agreeing build up speed; directions that flip back and forth cancel out.
-
-    **Reading the two updates** (first "$\mathbf{v}$ becomes beta $\mathbf{v}$ plus grad $L$ of theta", then "theta becomes theta minus eta $\mathbf{v}$"):
-
-    - **$\mathbf{v}$:** the velocity vector, one number per parameter, starting at $\mathbf{0}$.
-    - **$\beta$ ("beta"):** the decay factor between $0$ and $1$ (often $0.9$) controlling how much of the old velocity carries into the next step.
-    - **$\nabla L(\theta)$:** the current gradient vector (pointing uphill).
-    - **$\eta$ ("eta"):** the learning rate, scaling $\mathbf{v}$ into the actual parameter update.
-
-    **Step by step** (why each of the two formulas takes its exact form):
-
-    1. **Decay the old velocity and add today's gradient (gap 1).** Multiplying the previous $\mathbf{v}$ by $\beta < 1$ fades older gradients by a factor of $\beta$ at every step, while adding $\nabla L(\theta)$ folds in the newest slope:\
-       $\mathbf{v} \leftarrow \beta \mathbf{v} + \nabla L(\theta)$\
-       Unrolling $3$ steps from $\mathbf{v}_0 = \mathbf{0}$ gives $\mathbf{v}_3 = \nabla L_3 + \beta \nabla L_2 + \beta^2 \nabla L_1$—a running sum of recent gradients where steady directions reinforce and alternating signs cancel.
-    2. **Step downhill along $\mathbf{v}$ instead of $\nabla L(\theta)$ (gap 2).** Because $\mathbf{v}$ adds uphill gradients together, it points in the accumulated uphill direction, so stepping downhill subtracts $\eta \mathbf{v}$ from $\theta$:\
-       $\theta \leftarrow \theta - \eta \mathbf{v}$
-    3. **Compare a steady gradient against a flipping one.** If a parameter's gradient stays fixed at $g$, its velocity stops changing once $v = \beta v + g$, which rearranges to $(1 - \beta)v = g$:\
-       $v_{\text{steady}} = \dfrac{g}{1 - \beta}$\
-       With $\beta = 0.9$, a steady gradient builds up toward $\frac{1}{1 - 0.9} = 10$ times its raw size, while a gradient flipping $+1, -1, +1, -1, \dots$ stays tiny (settling into oscillations of $\pm \frac{1}{1 + 0.9} \approx \pm 0.53$).
-
-    **Putting it together** (one parameter with $\beta = 0.9$, starting from $v = 0$; rounded to two decimals):
-
-    | Step | Steady gradient | $v$ (gradients agree) | Flipping gradient | $v$ (gradients flip) |
-    | --- | --- | --- | --- | --- |
-    | 1 | $1$ | $1$ | $1$ | $1$ |
-    | 2 | $1$ | $0.9(1) + 1 = 1.9$ | $-1$ | $0.9(1) - 1 = -0.1$ |
-    | 3 | $1$ | $0.9(1.9) + 1 = 2.71$ | $1$ | $0.9(-0.1) + 1 = 0.91$ |
-    | 4 | $1$ | $0.9(2.71) + 1 = 3.44$ | $-1$ | $0.9(0.91) - 1 = -0.18$ |
-
-    **Watch out:** some texts write the velocity as an exponential moving *average*, $\mathbf{v} \leftarrow \beta \mathbf{v} + (1 - \beta) \nabla L(\theta)$, rather than a running sum. It tracks the exact same direction—just scaled down by $(1 - \beta)$, which only changes the scale of the learning rate $\eta$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Keep part of the old velocity'
+        result: '$\beta\mathbf{v}$'
+        reasoning: |-
+          The velocity $\mathbf{v}$ starts at zero and stores one running sum per parameter. The factor $\beta$ between $0$ and $1$ makes older gradients count less each step.
+      - action: 'Add the current gradient'
+        result: '$\mathbf{v}\leftarrow\beta\mathbf{v}+\nabla L(\theta)$'
+        reasoning: |-
+          The gradient $\nabla L(\theta)$ measures the slopes of the loss $L$ at the current parameters $\theta$. Slopes with matching signs reinforce each other. Slopes with opposite signs partly cancel. The arrow means to replace the old velocity with this sum.
+      - action: 'Update the parameters'
+        result: '$\theta\leftarrow\theta-\eta\mathbf{v}$'
+        reasoning: |-
+          Use the velocity you just computed. It accumulates uphill slopes, so subtract it after scaling by the learning rate $\eta$. Momentum can carry the parameters past a point where the current slope is zero.
+    supplementary:
+      - title: 'Two steps with momentum'
+        content: |-
+          With $\beta=0.9$ and a first gradient of $1$, the velocity becomes $1$. Another gradient of $1$ gives $0.9+1=1.9$. A second gradient of $-1$ would give $0.9-1=-0.1$. The same rule builds up speed in a steady direction and softens reversals.

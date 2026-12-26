@@ -4,24 +4,14 @@ stage: mastery
 content:
   front: 'For a weight $w$, the partial derivative of the loss is $\frac{\partial L}{\partial w} = -4$. Does one step of gradient descent make $w$ bigger or smaller?'
   back: 'Bigger'
-  explanation: |-
-    **In plain words:** a negative partial derivative says that increasing $w$ *lowers* the loss. Because gradient descent walks downhill to reduce the loss, it increases $w$—and in the update formula, subtracting a negative number adds a positive amount.
-
-    **Starting point:**
-
-    - The partial derivative $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") is the slope of the loss along $w$ while holding all other weights fixed. Having $\frac{\partial L}{\partial w} = -4$ means nudging $w$ upward by a tiny $\Delta w > 0$ changes the loss by about $-4\,\Delta w < 0$ (the loss falls).
-    - Gradient descent updates $w$ by $w \leftarrow w - \eta \frac{\partial L}{\partial w}$, where the learning rate $\eta$ ("eta") is strictly positive ($\eta > 0$).
-
-    **Step by step:**
-
-    1. **Substitute $\frac{\partial L}{\partial w} = -4$ into the gradient-descent update.**\
-       $w_{\text{new}} = w - \eta \cdot (-4)$
-    2. **Simplify the double negative.** Subtracting a negative value adds a positive one:\
-       $w_{\text{new}} = w + 4\eta$
-    3. **Compare $w_{\text{new}}$ to $w$.** Because $\eta > 0$, the added amount $4\eta$ is strictly positive, so $w_{\text{new}} = w + 4\eta > w$—regardless of where $w$ starts, one step makes $w$ **bigger**.
-
-    **Check** (for instance $w = 1$ and $\eta = 0.1$): $w_{\text{new}} = 1 - 0.1 \cdot (-4) = 1 + 0.4 = 1.4 > 1$.
-
-    **Why it matters:** at every training step, backpropagation hands each of an LLM's billions of weights one partial derivative like this—its *sign* says whether that weight should grow or shrink, and its *size* says how steeply the loss responds. That is all parameter learning boils down to at this level.
-
-    **Watch out:** a negative partial derivative does not mean the loss itself is negative or getting worse; it only describes the direction of the slope along $w$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Substitute the weight''s slope'
+        result: '$w_{\text{new}}=w-\eta(-4)$'
+        reasoning: |-
+          Gradient descent subtracts the partial derivative scaled by a positive learning rate $\eta$. The negative slope means the loss falls locally as $w$ increases.
+      - action: 'Simplify the double negative'
+        result: '$w_{\text{new}}=w+4\eta>w$'
+        reasoning: |-
+          Subtracting a negative number adds its magnitude. The weight increases even if its starting value is negative.

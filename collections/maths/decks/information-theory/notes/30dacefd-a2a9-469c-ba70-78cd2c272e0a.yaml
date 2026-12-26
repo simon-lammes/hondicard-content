@@ -14,27 +14,27 @@ content:
       isCorrect: false
     - text: Only when the loss is measured in bits instead of nats
       isCorrect: false
-  explanation: |-
-    **In plain words:** any real text source has genuine unpredictability built into it—which character name an author invents, or which of several good synonyms they choose. Even a perfect model that knows the exact true distribution $p$ is still surprised by that irreducible randomness, so $H(p)$ is an unbreakable lower bound on fresh text.
-
-    **Starting point:**
-
-    - **Cross-entropy** $H(p, q) = -\sum_x p(x) \ln q(x)$ ("the cross-entropy of $p$ and $q$") is model $q$'s average loss on fresh data from $p$.
-    - **KL divergence of $q$ from $p$** is $D_{\mathrm{KL}}(p \,\|\, q) = H(p, q) - H(p)$, where the first argument $p$ is the true distribution supplying the weights. By Gibbs' inequality, $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$ for every model $q$, hitting $0$ *only* when $q = p$.
-
-    **Step by step:**
-
-    1. **Decompose cross-entropy into true entropy plus KL divergence.** Add $H(p)$ to both sides of the KL definition to separate the source's randomness from the model's error:\
-       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q)$
-    2. **Apply the non-negativity of KL divergence.** No wrong belief can beat the true distribution on average, so the second term is never negative:\
-       $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$
-    3. **Add $H(p)$ to both sides.** Adding a non-negative number to $H(p)$ can never produce a value smaller than $H(p)$, with equality only for the perfect model $q = p$:\
-       $H(p, q) = H(p) + D_{\mathrm{KL}}(p \,\|\, q) \ge H(p)$
-
-    **Why the others are tempting:**
-
-    - **"Yes, a big enough model can bring the loss to 0"** can happen on *training text the model has memorised*, where it recalls the exact continuation it already saw. On *fresh* text drawn from $p$, real uncertainty keeps $H(p) > 0$ regardless of model size.
-    - **"Yes, if the model is more confident than the data"** assumes that putting higher probability on one outcome shrinks $-\ln q$. It does on that outcome, but probabilities must sum to $1$, so overconfidence steals probability from other genuine continuations—and the steep penalties when those appear push $H(p, q)$ *up*, not down.
-    - **"Only when the loss is measured in bits instead of nats"** confuses units with inequalities. Switching from nats to bits divides both $H(p, q)$ and $H(p)$ by the same positive constant $\ln 2 \approx 0.693$, which preserves the $\ge$ direction completely.
-
-    **Where you'll meet it again:** LLM validation loss curves flatten out as they approach this irreducible floor $H(p)$ rather than dropping to $0$. Scaling-law equations explicitly include a constant term for the part of the loss that no increase in model size or data can remove.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Separate the sources of surprise'
+        result: '$H(p,q)=H(p)+D_{\mathrm{KL}}(p\|q)$'
+        reasoning: |-
+          The entropy $H(p)$ is the average surprise when you know the source’s probabilities. The extra term is the KL divergence of the model $q$ from the source $p$. It measures the cost of using different predictions.
+      - action: 'Bound the extra cost'
+        result: '$D_{\mathrm{KL}}(p\|q)\geq0$'
+        reasoning: |-
+          The KL divergence of $q$ from $p$ can be zero when the model matches the source. Over many draws, the gains from overstating some probabilities can’t compensate for understating others.
+      - action: 'Read the lowest expected loss'
+        result: '$H(p,q)\geq H(p)$'
+        reasoning: |-
+          Adding a nonnegative amount to the source entropy can only leave it unchanged or increase it. A perfect match reaches the bound.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Yes, a big enough model can bring the loss to 0** — A zero expected loss requires the source itself to be perfectly predictable. A larger model can learn the odds without knowing each random outcome.
+          - **Yes, if the model is more confident than the data** — Confident guesses pay off when they’re right, but the cost of the other outcomes goes up.
+          - **Only when the loss is measured in bits instead of nats** — Changing units scales both sides by the same positive factor, so the inequality stays the same.
+      - title: 'What about a short test set?'
+        content: |-
+          Cross-entropy here means the expected loss under $p$. A particular sample can contain unusually easy text and give a measured average below that expectation. The bound concerns the source as a whole.

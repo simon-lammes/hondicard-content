@@ -3,21 +3,18 @@ type: flashcard
 content:
   front: 'What is the transpose of $\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$?'
   back: '$\begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** the *transpose* of a matrix $A$—written $A^\top$ ("$A$ transpose")—flips the grid across its top-left-to-bottom-right diagonal so that every row becomes a column and every column becomes a row.
-
-    **Step by step:** let $A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$, which has shape $2 \times 3$ ($2$ rows, $3$ columns).
-
-    1. **Flip the shape.** Swapping rows and columns turns a $2 \times 3$ matrix into a **$3 \times 2$** matrix ($3$ rows, $2$ columns).
-    2. **Stand row $1$ up as column $1$.** Take the first row $(1, 2, 3)$ and write it vertically as the first column:\
-       $\begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$
-    3. **Stand row $2$ up as column $2$.** Take the second row $(4, 5, 6)$ and place it beside column $1$ as the second column:\
-       $A^\top = \begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$
-    4. **Verify with the index rule.** Swapping rows and columns means entry $(i, j)$ of $A^\top$ comes from row $j$, column $i$ of $A$ (for instance, $(A^\top)_{12} = A_{21} = 4$):\
-       $(A^\top)_{ij} = A_{ji}$
-
-    **Why it exists:** matrix multiplication pairs rows of the left matrix with columns of the right matrix, so inner sizes must match. Transposing converts rows into columns (or columns into rows) so two matrices line up for a product. In NumPy and PyTorch it is `A.T`.
-
-    **Watch out:** transposing twice returns the original matrix: $(A^\top)^\top = A$. Also, a transpose is *not* in general an inverse—multiplying by $A^\top$ does not usually undo what $A$ does to vectors (only special *orthogonal* matrices, such as pure rotations, have that property).
-
-    **Where you'll meet it again:** attention stores one query per row of $Q$ and one key per row of $K$. To dot every query row against every key, the keys must stand as columns—which is why attention computes $QK^\top$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Swap the two dimensions'
+        result: '$2\times3\ \to\ 3\times2$'
+        reasoning: |-
+          Transposing exchanges the jobs of rows and columns. The three original columns become three rows.
+      - action: 'Turn the first row into a column'
+        result: '$\begin{pmatrix}1\\2\\3\end{pmatrix}$'
+        reasoning: |-
+          Read across the top row from left to right and write those entries down the first column in the same order.
+      - action: 'Place the second row beside it'
+        result: '$\begin{pmatrix}1&4\\2&5\\3&6\end{pmatrix}$'
+        reasoning: |-
+          Put $4$, $5$ and $6$ down the second column. You can check any entry by swapping its indices. For example, $4$ moves from row two, column one to row one, column two.

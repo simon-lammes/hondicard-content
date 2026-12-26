@@ -6,16 +6,22 @@ content:
     A model gives each of 1,000 words a probability of about $0.01$. You multiply all 1,000
     probabilities on a computer. What do you get?
   back: '$0$'
-  explanation: |-
-    **In plain words:** multiplying many numbers below $1$ shrinks the product extraordinarily fast—so fast that it falls below the smallest positive number a computer can represent and silently rounds to exact $0$. This failure is called *underflow*.
-
-    **Step by step:**
-
-    1. **Rewrite $0.01$ as a power of $10$.** One hundredth is $\frac{1}{100} = \frac{1}{10^2}$, and a negative exponent means "one over" ($a^{-n} = \frac{1}{a^n}$):\
-       $0.01 = 10^{-2}$
-    2. **Multiply all $1{,}000$ probabilities together.** Multiplying powers of the same base adds their exponents (just like $10^{-2} \cdot 10^{-2} = 10^{-4}$), so multiplying $1{,}000$ copies adds $-2$ a thousand times:\
-       $(10^{-2})^{1000} = 10^{-2 \cdot 1000} = 10^{-2000}$
-    3. **Compare with a computer's precision limit.** A standard 64-bit floating-point number loses full precision below roughly $10^{-308}$ and rounds every positive number below about $5 \times 10^{-324}$ to exact $0$.
-    4. **See why the information is lost.** Because $10^{-2000}$ is vastly smaller than $10^{-324}$, the computer stores `0.0`—making a terrible paragraph and a much better paragraph indistinguishable.
-
-    **Why it matters:** a language model scores an entire text by multiplying one probability per word. Even a short document would underflow to `0.0` if multiplied directly. As other notes in this deck show, the fix is to take the **logarithm** of each probability first and *add* those logs instead: adding $1{,}000$ ordinary negative numbers never underflows.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Use one hundredth for each factor'
+        result: '$0.01=10^{-2}$'
+        reasoning: |-
+          To see the scale of the product, approximate each word’s probability by $0.01$. The negative exponent means we divide by $10$ twice.
+      - action: 'Multiply all the probabilities'
+        result: '$(10^{-2})^{1000}=10^{-2000}$'
+        reasoning: |-
+          Multiplying powers of ten adds their exponents. Each new word moves the decimal point another two places to the left.
+      - action: 'Check what the computer can store'
+        result: '`0.0` in 64-bit floating point'
+        reasoning: |-
+          The smallest positive value in this common number format is about $5\times10^{-324}$. Our product is far closer to zero than to that value, so it rounds to zero. This is called *underflow*.
+    supplementary:
+      - title: 'Keeping the score'
+        content: |-
+          Add the logarithms of the individual probabilities. Here the sum is about $-4605.17$. Two texts whose products both round to zero can still have very different sums.

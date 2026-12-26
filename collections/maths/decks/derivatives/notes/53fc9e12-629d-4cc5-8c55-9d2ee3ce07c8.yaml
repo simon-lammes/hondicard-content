@@ -2,30 +2,26 @@ id: 53fc9e12-629d-4cc5-8c55-9d2ee3ce07c8
 type: cloze
 content:
   text: 'A constant on its own has derivative {{c1::$0$}}, and a constant factor stays in front: $\dfrac{d}{dx}\big[c\,f(x)\big] =$ {{c2::$c\,f''(x)$}}.'
-  explanation: |-
-    **In plain words:** a constant on its own never changes when $x$ moves, so its graph is flat and its slope is $0$. Multiplying a function by a fixed number $c$ stretches its graph vertically by $c$, which stretches every rise—and therefore every slope—by that exact same factor $c$. (Read $\dfrac{d}{dx}\big[c\,f(x)\big]$ as "$d$ by $d\,x$ of $c$ times $f$ of $x$.")
-
-    **Starting point:**
-
-    - The derivative of any function $g(x)$ is the limit of rise over run: $g'(x) = \lim_{h \to 0} \dfrac{g(x + h) - g(x)}{h}$.
-    - Here $c$ is any **constant**—a fixed number like $7$, $-3$, or $\frac{1}{N}$ that does not depend on $x$.
-
-    **Step by step** (deriving both gaps from rise over run):
-
-    1. **Standalone constant (gap 1): compute the rise of $g(x) = c$.** Nudging the input from $x$ to $x + h$ leaves the output stuck at $c$, so the rise is $0$ for every $h \neq 0$:\
-       $\dfrac{d}{dx}(c) = \lim_{h \to 0} \dfrac{c - c}{h} = \lim_{h \to 0} \dfrac{0}{h} = 0$
-    2. **Constant factor (gap 2): factor $c$ out of the rise of $c\,f(x)$.** Both terms in the numerator share the constant multiplier $c$, so pulling $c$ out in front leaves the rise over run of $f$:\
-       $\dfrac{c\,f(x + h) - c\,f(x)}{h} = c \cdot \dfrac{f(x + h) - f(x)}{h}$
-    3. **Take the limit as $h \to 0$.** Because $c$ does not change with $h$, it stays outside while the fraction approaches $f'(x)$:\
-       $\dfrac{d}{dx}\big[c\,f(x)\big] = c \cdot \lim_{h \to 0} \dfrac{f(x + h) - f(x)}{h} = c\,f'(x)$
-
-    **Putting it together:**
-
-    - For $f(x) = 7$ (a flat horizontal line at height $7$), $f'(x) = 0$.
-    - For $f(x) = 5x^2$, the derivative of $x^2$ is $2x$ and the factor $5$ stays in front, giving $f'(x) = 5 \cdot 2x = 10x$. (Check at $x = 1$ with a nudge of $h = 0.01$: $\dfrac{5(1.01)^2 - 5(1)^2}{0.01} = 10.05$, right beside $10$.)
-
-    **Why it exists:** together with the sum rule, these two rules let you split polynomials and weighted sums into simple pieces and differentiate them term by term.
-
-    **Where you'll meet it again:** a training loss is typically the average of $N$ examples' losses, $\dfrac{1}{N}\sum_{i=1}^{N} L_i$. The $\dfrac{1}{N}$ in front is a constant factor, so it simply scales every example's derivative by $\dfrac{1}{N}$.
-
-    **Watch out:** do not mix up an **added** constant and a **multiplied** constant. In $5x^2 + 7$, the $+7$ vanishes (shifting a curve up or down does not tilt it), whereas the $5$ stays in front (stretching the curve vertically makes it $5$ times as steep).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the slope of a constant $c$'
+        result: '$\dfrac{c-c}{h}=0$'
+        reasoning: |-
+          Any nonzero step $h$ gives the same height at both ends. The slope stays zero as the step shrinks, which explains the first gap.
+      - action: 'Measure the rise of $c\,f(x)$'
+        result: '$c\,f(x+h)-c\,f(x)$'
+        reasoning: |-
+          Now the output can change. Multiplying the function by $c$ scales both the new height and the old one.
+      - action: 'Factor out $c$ and divide by the run'
+        result: '$c\,\dfrac{f(x+h)-f(x)}{h}$'
+        reasoning: |-
+          Both heights have the same multiplier, so the whole change in height carries it too. The horizontal step stays $h$.
+      - action: 'Let $h$ approach zero'
+        result: '$\dfrac{d}{dx}[c\,f(x)]=c\,f''(x)$'
+        reasoning: |-
+          The fraction approaches the derivative of $f$. The fixed multiplier stays outside the limit, giving the second gap.
+    supplementary:
+      - title: 'Adding or multiplying?'
+        content: |-
+          In $5x^2+7$, the $7$ shifts every height equally and disappears when we subtract. The $5$ multiplies every change in height. The derivative is $5\cdot2x=10x$.

@@ -14,29 +14,24 @@ content:
       isCorrect: false
     - text: Only if $P(A) = P(B)$
       isCorrect: false
-  explanation: |-
-    **In plain words:** events that can never happen together (*disjoint*, or *mutually exclusive*, events) are maximally *dependent*, not independent. Learning that the next token is *cat* immediately tells you with $100\%$ certainty that it is not *dog*, dropping $B$'s chance all the way to $0$.
-
-    **Starting point:**
-
-    - **Definition of independence:** two events $A$ and $B$ are independent if and only if $P(A, B) = P(A)\,P(B)$ (equivalently, when $P(A) > 0$, $P(B \mid A) = P(B)$: knowing $A$ leaves $B$'s probability unchanged).
-
-    **Step by step:**
-
-    1. **Write the joint probability for events that never happen together.** Because $A$ and $B$ cannot both occur at once, their joint probability is strictly zero:\
-       $P(A, B) = 0$
-    2. **Check the sign of the product $P(A)\,P(B)$.** The question states that both $P(A) > 0$ and $P(B) > 0$. The product of two strictly positive numbers is always strictly positive:\
-       $P(A)\,P(B) > 0$
-    3. **Compare the two sides.** Zero can never equal a strictly positive number, so the independence test always fails:\
-       $P(A, B) = 0 \neq P(A)\,P(B)$
-    4. **See the same failure in conditional form.** Dividing $P(A, B) = 0$ by $P(A) > 0$ gives $P(B \mid A) = \frac{0}{P(A)} = 0$, whereas $P(B) > 0$—knowing $A$ happened crushed $B$'s probability to zero.
-
-    **Putting it together:** if $P(\text{cat}) = 0.2$ and $P(\text{dog}) = 0.1$, then $P(\text{cat}, \text{dog}) = 0$, while $P(\text{cat})\,P(\text{dog}) = 0.2 \cdot 0.1 = 0.02 \neq 0$.
-
-    **Why the others are tempting:**
-
-    - **"Yes, they have nothing to do with each other"** reads "separate" in everyday speech as "independent." In probability, ruling each other out is the strongest possible link between two events.
-    - **"Yes, 'never together' is what independent means"** mixes up *disjoint* (*mutually exclusive*) with *independent*—one of the most common confusions in probability. Disjoint events **add** for "or" ($P(A \text{ or } B) = P(A) + P(B)$) and have $P(A, B) = 0$; independent events **multiply** for "and" ($P(A, B) = P(A)\,P(B)$).
-    - **"Only if $P(A) = P(B)$"** changes nothing: if $P(A) = P(B) = p > 0$, their product is $p^2 > 0$, which still cannot equal $P(A, B) = 0$.
-
-    **Watch out:** the one edge case where two disjoint events *can* be independent is if at least one of them has probability $0$ (then $P(A, B) = 0$ and $P(A)\,P(B) = 0$ both equal $0$)—which is why the question explicitly required both probabilities to be above $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the chance of both events'
+        result: '$P(A,B)=0$'
+        reasoning: |-
+          The events are mutually exclusive. If one occurs, the other cannot occur on that same trial.
+      - action: 'Test what independence would predict'
+        result: '$P(A)P(B)>0$'
+        reasoning: |-
+          Independent events have joint probability equal to the product of their individual probabilities. Here both factors are strictly positive.
+      - action: 'Compare the two values'
+        result: '$P(A,B)\ne P(A)P(B)$'
+        reasoning: |-
+          The actual chance is zero and the product is positive. Learning that $B$ occurred changes the chance of $A$ from positive to zero, so the events are dependent.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Yes, they have nothing to do with each other** — Knowing that one happened rules the other out. That’s a strong connection.
+          - **Yes, "never together" is what independent means** — “Never together” describes mutual exclusion. Independence means learning about one leaves the chance of the other unchanged.
+          - **Only if $P(A) = P(B)$** — Two equal positive probabilities still have a positive product. That contradicts the zero chance of both events.

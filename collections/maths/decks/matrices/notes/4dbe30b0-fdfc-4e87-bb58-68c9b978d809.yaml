@@ -3,20 +3,22 @@ type: flashcard
 content:
   front: 'What is $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} 3 \\ 5 \end{pmatrix}$?'
   back: '$\begin{pmatrix} 3 \\ 0 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** multiplying by this matrix keeps a point's horizontal coordinate and erases its vertical height. Geometrically, it *projects* the 2D plane flat onto the horizontal axis—like a point's shadow on the ground when the sun is straight overhead.
-
-    **Step by step:** a matrix–vector product computes one dot product per row (multiply matching entries and add).
-
-    1. **Dot row $1$, $(1, 0)$, with $(3, 5)$ for the top entry.** Multiplying the first entry by $1$ and the second by $0$ copies $3$ untouched:\
-       $1 \cdot 3 + 0 \cdot 5 = 3$
-    2. **Dot row $2$, $(0, 0)$, with $(3, 5)$ for the bottom entry.** Multiplying both entries by $0$ wipes out the vertical coordinate:\
-       $0 \cdot 3 + 0 \cdot 5 = 0$
-    3. **Stack the two entries into a column vector:**\
-       $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} 3 \\ 5 \end{pmatrix} = \begin{pmatrix} 3 \\ 0 \end{pmatrix}$
-
-    **Column view:** the columns of a matrix tell you where the coordinate-axis arrows land. Column $1$ is $(1, 0)$, so the horizontal axis stays put; column $2$ is $(0, 0)$, so the entire vertical direction is crushed down to the origin.
-
-    **Watch out:** unlike a rotation—which can always be turned back—a projection loses information permanently. Because $(3, 5)$, $(3, -2)$, and $(3, 100)$ all land on $(3, 0)$, no operation can look at $(3, 0)$ afterward and recover the original height.
-
-    **Where you'll meet it again:** LLM papers loosely call any matrix that maps vectors into fewer dimensions a "projection"—for example, the matrices in GPT-2 that turn a $768$-number vector into a $64$-number query vector in each attention head. The idea is the same: keep the directions that head needs and drop the rest.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the horizontal output'
+        result: '$1\cdot3+0\cdot5=3$'
+        reasoning: |-
+          The first row takes all of the horizontal coordinate and none of the vertical one.
+      - action: 'Find the vertical output'
+        result: '$0\cdot3+0\cdot5=0$'
+        reasoning: |-
+          Both weights in the second row are zero, so every input has a vertical output of zero.
+      - action: 'Locate the new point'
+        result: '$\begin{pmatrix}3\\0\end{pmatrix}$'
+        reasoning: |-
+          Stack the outputs in row order. The point now lies on the horizontal axis directly below its original position. This operation is called a projection.
+    supplementary:
+      - title: 'Can we undo it?'
+        content: |-
+          Both $(3,5)$ and $(3,2)$ land at $(3,0)$. The output gives no clue which vertical coordinate you started with.

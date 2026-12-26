@@ -3,17 +3,22 @@ type: flashcard
 content:
   front: For two square matrices $A$ and $B$ of the same size, is $AB$ always equal to $BA$?
   back: 'No'
-  explanation: |-
-    **In plain words:** matrix multiplication is **not commutative** (an operation is *commutative* when order does not matter, like $2 \cdot 3 = 3 \cdot 2$). Algebraically, $AB$ dots rows of $A$ with columns of $B$, whereas $BA$ dots rows of $B$ with columns of $A$—different pairs of vectors. Geometrically, $AB$ means "apply $B$, then $A$", and reversing the order of two transformations usually changes the result.
-
-    **Step by step (one counterexample disproves "always"):** take two $2 \times 2$ matrices $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. Remember that entry $(i, j)$ of a product is row $i$ of the left matrix dotted with column $j$ of the right matrix.
-
-    1. **Compute $AB$ ($B$ on the right).** Dot the rows of $A$, $(1, 2)$ and $(3, 4)$, with the columns of $B$, $(0, 1)$ and $(1, 0)$—this swaps the two **columns** of $A$:\
-       $AB = \begin{pmatrix} (1, 2) \cdot (0, 1) & (1, 2) \cdot (1, 0) \\ (3, 4) \cdot (0, 1) & (3, 4) \cdot (1, 0) \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$
-    2. **Compute $BA$ ($B$ on the left).** Dot the rows of $B$, $(0, 1)$ and $(1, 0)$, with the columns of $A$, $(1, 3)$ and $(2, 4)$—this swaps the two **rows** of $A$:\
-       $BA = \begin{pmatrix} (0, 1) \cdot (1, 3) & (0, 1) \cdot (2, 4) \\ (1, 0) \cdot (1, 3) & (1, 0) \cdot (2, 4) \end{pmatrix} = \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}$
-    3. **Compare the two results.** Since $\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix} \neq \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}$, we have $AB \neq BA$ even though both matrices are square and the same size.
-
-    **Watch out:** some special pairs of matrices *do* commute—any square matrix commutes with the identity matrix $I$ ($AI = IA = A$), and two diagonal matrices commute—so $AB = BA$ can hold in special cases, but you can never assume it. Worse, for non-square matrices, $AB$ can be valid while $BA$ does not even have matching inner sizes (for example, $(2 \times 3)(3 \times 4)$ works, whereas $(3 \times 4)(2 \times 3)$ is undefined).
-
-    **Where you'll meet it again:** in attention, $QK^\top$ scores every query against every key ($n \times n$ for $n$ tokens), whereas swapping the order to $K^\top Q$ multiplies in the opposite direction and produces a $d_k \times d_k$ matrix with a completely different meaning.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Pick a matrix and a swap'
+        result: '$A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\quad B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$'
+        reasoning: |-
+          A single pair with different products is enough to disprove “always”. The zeros and ones in $B$ make it easy to see what moves.
+      - action: 'Multiply by $B$ on the right'
+        result: '$AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}$'
+        reasoning: |-
+          The first column of $B$ selects the second column of $A$, and the second selects the first. The columns swap.
+      - action: 'Multiply by $B$ on the left'
+        result: '$BA=\begin{pmatrix}3&4\\1&2\end{pmatrix}$'
+        reasoning: |-
+          This time the rows of $B$ select rows of $A$ in reverse order. The top left entry is now $3$ instead of $2$, so the two products differ.
+    supplementary:
+      - title: 'When does order make no difference?'
+        content: |-
+          Some pairs do *commute*, meaning that both orders give the same result. For example, the identity matrix $I$ leaves every vector unchanged, so $AI=IA=A$ for any square matrix of the same size.

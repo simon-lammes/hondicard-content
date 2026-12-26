@@ -5,24 +5,22 @@ content:
     The length of a vector with $n$ entries is $\lVert \mathbf{v} \rVert =$ {{c1::$\sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}$}}.
 
     The unit vector pointing the same way is $\hat{\mathbf{v}} =$ {{c2::$\frac{1}{\lVert \mathbf{v} \rVert}\,\mathbf{v}$}}.
-  explanation: |-
-    **In plain words:** the first formula extends Pythagoras's theorem across all $n$ perpendicular coordinates to measure a vector's length; the second scales the vector by the reciprocal of that length so its direction stays unchanged while its length becomes exactly $1$.
-
-    **Reading the formulas:**
-
-    - **$\lVert \mathbf{v} \rVert$** ("the norm of $\mathbf{v}$"): the straight-line length of $\mathbf{v}$, always $\ge 0$.
-    - **$v_1, v_2, \ldots, v_n$**: the $n$ entries of $\mathbf{v}$, where $n$ is the dimension and $\cdots$ continues the same pattern across every entry in between.
-    - **$\hat{\mathbf{v}}$** ("v hat"): the **unit vector** pointing the same way as $\mathbf{v}$; in this deck, the hat specifically marks "length $1$".
-
-    **Step by step:**
-
-    1. **Build the $n$-dimensional length by repeating Pythagoras (gap 1).** In 2D, two perpendicular axes give $\lVert (v_1, v_2) \rVert^2 = v_1^2 + v_2^2$. Each extra perpendicular axis adds its own square $v_i^2$ to the squared length (in 3D the 2D floor diagonal meets the 3rd axis at $90°$, giving $v_1^2 + v_2^2 + v_3^2$, and so on up to $n$). Taking the square root gives:\
-       $\lVert \mathbf{v} \rVert = \sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}$
-    2. **Divide $\mathbf{v}$ by its own length to keep direction and rescale (gap 2).** For any non-zero vector $\mathbf{v}$, $\lVert \mathbf{v} \rVert$ is a positive number, so multiplying every entry by the positive scalar $\frac{1}{\lVert \mathbf{v} \rVert}$ preserves the arrow's exact direction:\
-       $\hat{\mathbf{v}} = \dfrac{1}{\lVert \mathbf{v} \rVert}\,\mathbf{v} = \left(\dfrac{v_1}{\lVert \mathbf{v} \rVert},\; \dfrac{v_2}{\lVert \mathbf{v} \rVert},\; \ldots,\; \dfrac{v_n}{\lVert \mathbf{v} \rVert}\right)$
-    3. **Verify that $\hat{\mathbf{v}}$ has length $1$.** Plugging those scaled entries back into the norm formula factors out $\lVert \mathbf{v} \rVert^2$ in the denominator under the square root:\
-       $\lVert \hat{\mathbf{v}} \rVert = \sqrt{\dfrac{v_1^2 + v_2^2 + \cdots + v_n^2}{\lVert \mathbf{v} \rVert^2}} = \dfrac{\sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}}{\lVert \mathbf{v} \rVert} = \dfrac{\lVert \mathbf{v} \rVert}{\lVert \mathbf{v} \rVert} = 1$
-
-    **Putting it together** with $\mathbf{v} = (1, 2, 2)$: its length is $\lVert \mathbf{v} \rVert = \sqrt{1^2 + 2^2 + 2^2} = \sqrt{9} = 3$, so its unit vector is $\hat{\mathbf{v}} = \frac{1}{3}\,(1, 2, 2) = \left(\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\right)$. Checking the new length gives $\sqrt{\frac{1}{9} + \frac{4}{9} + \frac{4}{9}} = \sqrt{1} = 1$.
-
-    **Where you'll meet it again:** the sum under the square root—each entry multiplied by itself and added—is $\mathbf{v} \cdot \mathbf{v}$, the **dot product** of a vector with itself, so length is often written compactly as $\lVert \mathbf{v} \rVert = \sqrt{\mathbf{v} \cdot \mathbf{v}}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Add the squared components'
+        result: '$\lVert\mathbf v\rVert^2=v_1^2+\cdots+v_n^2$'
+        reasoning: |-
+          Each entry $v_i$ measures a displacement along its own axis. The axes are perpendicular, so applying Pythagoras one axis at a time adds their squared contributions.
+      - action: 'Take the square root'
+        result: '$\lVert\mathbf v\rVert=\sqrt{v_1^2+\cdots+v_n^2}$'
+        reasoning: |-
+          Length is nonnegative. Taking the square root converts squared distance back to ordinary distance, giving the first gap.
+      - action: 'Scale every entry by the reciprocal'
+        result: '$\hat{\mathbf v}=\dfrac{1}{\lVert\mathbf v\rVert}\mathbf v$'
+        reasoning: |-
+          For a nonzero vector, multiplying by this positive factor keeps its direction. Its new length is the old length divided by itself, which gives one. The hat marks the unit vector in the second gap.
+    supplementary:
+      - title: 'What about the zero vector?'
+        content: |-
+          Its length is zero, so you can’t divide by it. There’s also no direction to preserve, since the arrow never leaves its starting point.

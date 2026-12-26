@@ -3,25 +3,22 @@ type: flashcard
 content:
   front: 'A function has $f(2) = 4$ and $f''(2) = 4$. Without knowing the function, estimate $f(2.1)$.'
   back: '$\approx 4.4$'
-  explanation: |-
-    **In plain words:** near $x = 2$, any smooth curve hugs its straight tangent line. Start from the known height $f(2)$ and walk along that tangent line by adding slope times step.
-
-    **Starting point:**
-
-    - For a small step $h$, rise over run is close to the derivative $f'(x)$ ("$f$ prime of $x$"): $\dfrac{f(x + h) - f(x)}{h} \approx f'(x)$.
-    - Multiplying both sides by $h$ and adding $f(x)$ gives the **linear approximation** (tangent-line formula): $f(x + h) \approx f(x) + f'(x)\,h$ (where $\approx$ means "approximately equal").
-
-    **Step by step:**
-
-    1. **Find the step size $h$.** Subtract the known point $2$ from the target input $2.1$:\
-       $h = 2.1 - 2 = 0.1$
-    2. **Estimate how much the output changes.** Multiply the slope $f'(2) = 4$ by the step $h = 0.1$:\
-       $f'(2) \cdot h = 4 \cdot 0.1 = 0.4$
-    3. **Add the estimated change to the starting height $f(2) = 4$.** That gives the height of the tangent line at $x = 2.1$:\
-       $f(2.1) \approx f(2) + f'(2) \cdot h = 4 + 0.4 = 4.4$
-
-    **Check** (with a real function matching both clues): $f(x) = x^2$ satisfies $f(2) = 2^2 = 4$ and $f'(2) = 2(2) = 4$. Its exact value at $2.1$ is $2.1^2 = 4.41$. The error is only $0.01 = 0.1^2 = h^2$, shrinking much faster than the step $h$ itself.
-
-    **Why it exists:** linear approximation turns "the derivative is output change per tiny nudge" into a formula that predicts what a small step will do before you take it.
-
-    **Where you'll meet it again:** gradient descent relies on this exact prediction at every update—a small step against the slope lowers the loss by about slope times step. Take too big a step $h$, and the curved $h^2$ error takes over, causing both the prediction and the step to overshoot.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the input change'
+        result: '$\Delta x=2.1-2=0.1$'
+        reasoning: |-
+          The symbol $\Delta$ means “change in”. Measure the step from $2$, where we know the function’s height and slope.
+      - action: 'Estimate the rise'
+        result: '$\Delta f\approx4\cdot0.1=0.4$'
+        reasoning: |-
+          The derivative $f'(2)=4$ gives the rise per unit of input near $2$. Over a short step, the tangent line is a good starting estimate of the curve.
+      - action: 'Add the rise to the starting height'
+        result: '$f(2.1)\approx4+0.4=4.4$'
+        reasoning: |-
+          The first $4$ here is $f(2)$, the height we started at. The other $4$ we used was the slope. A change in height alone doesn’t tell us the new height.
+    supplementary:
+      - title: 'How close is the estimate?'
+        content: |-
+          The function $f(x)=x^2$ fits both clues. It gives $f(2.1)=4.41$. The extra $0.01$ comes from the curve bending away from its tangent. Other functions with the same two clues can bend differently.

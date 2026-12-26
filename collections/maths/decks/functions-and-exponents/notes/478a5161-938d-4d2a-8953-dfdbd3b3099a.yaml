@@ -2,31 +2,22 @@ id: 478a5161-938d-4d2a-8953-dfdbd3b3099a
 type: cloze
 content:
   text: 'The log of a product of probabilities is a sum of log-probabilities: $\ln \prod_{t} p_t =$ {{c1::$\sum_{t} \ln p_t$}}.'
-  explanation: |-
-    **In plain words:** a logarithm turns any product into a sum of logs. Writing the product with $\prod$ and the sum with $\sum$ simply applies the two-number rule $\ln(ab) = \ln a + \ln b$ repeatedly across all $n$ token probabilities in a text.
-
-    **Starting point:**
-
-    - **$\prod_{t} p_t$** (capital Greek *pi*, read "the product of $p_t$ over $t$") multiplies all the probabilities together: $p_1 \cdot p_2 \cdot p_3 \cdots p_n$.
-    - **$\sum_{t} \ln p_t$** (capital Greek *sigma*, read "the sum over $t$ of $\ln p_t$") adds all the log-probabilities together: $\ln p_1 + \ln p_2 + \ln p_3 + \cdots + \ln p_n$.
-    - **Log product rule:** for any positive numbers $a$ and $b$, $\ln(ab) = \ln a + \ln b$ (because logs are exponents, and multiplying powers adds their exponents).
-
-    **Step by step:**
-
-    1. **Expand the product inside the logarithm.** Write $\prod_{t=1}^{n} p_t$ out as the $n$ positive token probabilities multiplied together:\
-       $\ln \prod_{t=1}^{n} p_t = \ln(p_1 \cdot p_2 \cdot p_3 \cdots p_n)$
-    2. **Peel off the first factor with the log product rule.** Treat $p_1$ as $a$ and the rest of the product $(p_2 \cdot p_3 \cdots p_n)$ as $b$, then apply $\ln(ab) = \ln a + \ln b$:\
-       $\ln(p_1 \cdot p_2 \cdots p_n) = \ln p_1 + \ln(p_2 \cdot p_3 \cdots p_n)$
-    3. **Repeat until every factor is separated.** Applying the same rule to $p_2$, then $p_3$, and so on turns the whole product into a sum of individual logs:\
-       $\ln p_1 + \ln p_2 + \ln p_3 + \cdots + \ln p_n$
-    4. **Fold the sum back into $\sum$ notation.** Writing that sum compactly over all positions $t$ gives:\
-       $\ln \prod_{t} p_t = \sum_{t} \ln p_t$
-
-    **Putting it together** (three probabilities $p_1 = 0.5$, $p_2 = 0.25$, $p_3 = 0.5$):
-
-    - **Multiply first, then take $\ln$:** $0.5 \cdot 0.25 \cdot 0.5 = 0.0625$, and $\ln 0.0625 \approx -2.77$.
-    - **Take $\ln$ first, then add:** $\ln 0.5 + \ln 0.25 + \ln 0.5 \approx -0.69 - 1.39 - 0.69 = -2.77$.
-
-    Both give the exact same number, but the second route never multiplies tiny decimals together.
-
-    **Why it exists:** a language model scores a whole text as the product of one probability per token, $\prod_t p_t$. Over hundreds or thousands of tokens, that product underflows to exact `0.0` on a computer. Summing log-probabilities instead stays comfortably within floating-point range—and with a minus sign in front ($\sum_t -\ln p_t$), it becomes the exact cross-entropy training loss.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write out the product'
+        result: '$\prod_{t=1}^n p_t=p_1p_2\cdots p_n$'
+        reasoning: |-
+          The index $t$ picks out one of the $n$ probabilities. The capital Greek letter $\prod$ tells you to multiply them. Assume each probability is positive so its logarithm exists.
+      - action: 'Separate the first factor'
+        result: '$\ln(p_1B)=\ln p_1+\ln B$'
+        reasoning: |-
+          Let $B=p_2\cdots p_n$ stand for the remaining factors. The product rule for logs splits the contribution of the first factor from the rest.
+      - action: 'Repeat for each factor'
+        result: '$\ln\prod_{t=1}^n p_t=\sum_{t=1}^n\ln p_t$'
+        reasoning: |-
+          Each factor gives you one term in the sum. The capital Greek letter $\sum$ tells you to add those terms.
+    supplementary:
+      - title: 'Why add logs on a computer?'
+        content: |-
+          A long product of probabilities can round to zero before you take its logarithm. Taking each log first lets you keep the score as a sum of ordinary numbers.

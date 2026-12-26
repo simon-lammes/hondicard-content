@@ -3,25 +3,18 @@ type: flashcard
 content:
   front: 'For $f(x, y) = x^2 y + 3y$, what is $\dfrac{\partial f}{\partial x}$?'
   back: '$2xy$'
-  explanation: |-
-    **In plain words:** to compute $\frac{\partial f}{\partial x}$ ("the partial derivative of $f$ with respect to $x$", or "del $f$ by del $x$"), freeze $y$ as if it were an ordinary fixed number and differentiate with respect to $x$ using single-variable derivative rules.
-
-    **Starting point:**
-
-    - Holding $y$ fixed means treating $y$ like a constant number (mentally picture $y = 5$ while differentiating in $x$).
-    - From single-variable derivatives: the **sum rule** differentiates term by term, the **power rule** gives $\frac{d}{dx}x^n = n x^{n-1}$, a **constant factor** stays out front ($\frac{d}{dx}(c \cdot g(x)) = c \cdot g'(x)$), and a **standalone constant** has derivative $0$.
-
-    **Step by step:**
-
-    1. **Split the sum into two terms.** Because the derivative of a sum is the sum of the derivatives, handle $x^2 y$ and $3y$ separately:\
-       $\dfrac{\partial f}{\partial x} = \dfrac{\partial}{\partial x}(x^2 y) + \dfrac{\partial}{\partial x}(3y)$
-    2. **Differentiate $x^2 y$ with $y$ held constant.** Frozen $y$ acts like a constant coefficient in front of $x^2$ (just like differentiating $5x^2$ gives $5 \cdot 2x$). Applying the power rule $\frac{d}{dx}(x^2) = 2x$ keeps the factor $y$:\
-       $\dfrac{\partial}{\partial x}(x^2 y) = y \cdot 2x = 2xy$
-    3. **Differentiate $3y$ with $y$ held constant.** Because $x$ does not appear in $3y$, this entire term stays fixed when $x$ moves (just like $3 \cdot 5 = 15$), so its derivative in $x$ is $0$:\
-       $\dfrac{\partial}{\partial x}(3y) = 0$
-    4. **Add the pieces back together.**\
-       $\dfrac{\partial f}{\partial x} = 2xy + 0 = 2xy$
-
-    **Check** (at $(x, y) = (1, 2)$): the formula predicts $\frac{\partial f}{\partial x} = 2 \cdot 1 \cdot 2 = 4$. Evaluating directly gives $f(1, 2) = 1^2 \cdot 2 + 3 \cdot 2 = 8$, and nudging $x$ by $0.01$ gives $f(1.01, 2) = 1.0201 \cdot 2 + 6 = 8.0402$—a ratio of $\frac{0.0402}{0.01} = 4.02$, right next to $4$.
-
-    **Watch out:** $3y$ is not zero in $f(x, y)$ itself—it just does not *change* when only $x$ moves, so it drops out of $\frac{\partial f}{\partial x}$. Take the *other* partial derivative (holding $x$ fixed) and $3y$ stays, giving $\frac{\partial f}{\partial y} = x^2 + 3$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Hold $y$ fixed'
+        result: '$f(x,y)=yx^2+3y$'
+        reasoning: |-
+          The symbol $\partial f/\partial x$ asks how fast $f$ changes when only $x$ moves. Treat $y$ as a number throughout.
+      - action: 'Differentiate the square term'
+        result: '$\dfrac{\partial}{\partial x}(yx^2)=2xy$'
+        reasoning: |-
+          The derivative of $x^2$ is $2x$. A fixed multiplier scales the slope by the same amount, so keep the factor $y$.
+      - action: 'Add the slope of $3y$'
+        result: '$\dfrac{\partial f}{\partial x}=2xy+0=2xy$'
+        reasoning: |-
+          The derivative of a sum is the sum of the derivatives. Moving $x$ leaves $3y$ untouched, so this term contributes zero.

@@ -3,22 +3,26 @@ type: flashcard
 content:
   front: What is a *saddle point* of a loss function?
   back: 'A point with zero gradient that curves up in some directions and down in others'
-  explanation: |-
-    **In plain words:** picture a horse's saddle (or a mountain pass between two peaks). Along the horse's spine, the middle is the lowest point; across the horse's sides, it is the highest. The surface is completely flat right at the centre (zero gradient), yet it is neither a minimum nor a maximum.
-
-    **Starting point:**
-
-    - A partial derivative measures the slope of $L$ along one input while holding all other inputs fixed. A point has zero gradient ($\nabla L = \mathbf{0}$) when every partial derivative is $0$ there.
-
-    **Step by step** (checking that $(0, 0)$ is a saddle point of $L(x, y) = x^2 - y^2$, where $L(0, 0) = 0$):
-
-    1. **Verify that the gradient is zero at $(0, 0)$.** Differentiate in $x$ (treating $y^2$ as a constant) and in $y$ (treating $x^2$ as a constant), then evaluate at $(0, 0)$:\
-       $\dfrac{\partial L}{\partial x} = 2x = 0, \qquad \dfrac{\partial L}{\partial y} = -2y = 0$
-    2. **Move away along $x$ while holding $y = 0$.** Any non-zero $x$ squares to a positive number, so the loss climbs—just like stepping away from a minimum:\
-       $L(x, 0) = x^2 > 0 \quad (\text{for example, } L(1, 0) = 1)$
-    3. **Move away along $y$ while holding $x = 0$.** Any non-zero $y$ makes $-y^2$ negative, so the loss drops—just like stepping off a peak:\
-       $L(0, y) = -y^2 < 0 \quad (\text{for example, } L(0, 1) = -1)$
-
-    **Why it matters:** near a saddle point the gradient is tiny, so plain gradient descent slows to a crawl before picking up the downhill escape route. In a neural network with millions of parameters there are millions of directions: for a zero-gradient point to be a true local minimum, *every single one* of those directions must curve upward. If even a handful curve downward, the point is a saddle—so high-dimensional loss landscapes contain far more saddle points than true minima.
-
-    **Where you'll meet it again:** mini-batch noise and momentum help jolt training off saddle points instead of letting it stall near them.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Try a surface with two directions'
+        result: '$L(x,y)=x^2-y^2$'
+        reasoning: |-
+          Picture a horse’s saddle. The seat curves up towards the front and back and down on either side. Adding a square in one direction and subtracting one in the other captures this shape.
+      - action: 'Check the slope at the centre'
+        result: '$\nabla L(0,0)=(0,0)$'
+        reasoning: |-
+          The gradient collects the two partial derivatives. Holding $y$ fixed gives the slope $2x$, and holding $x$ fixed gives $-2y$. Both vanish at the origin.
+      - action: 'Move along the $x$ axis'
+        result: '$L(x,0)=x^2>0\quad(x\ne0)$'
+        reasoning: |-
+          The starting loss is zero. Any move along this axis raises the loss, as if the centre were the bottom of a valley.
+      - action: 'Move along the $y$ axis'
+        result: '$L(0,y)=-y^2<0\quad(y\ne0)$'
+        reasoning: |-
+          Along this axis every move lowers the loss. The same point has zero gradient and both uphill and downhill directions. That makes it a saddle point.
+    supplementary:
+      - title: 'Why training can slow down here'
+        content: |-
+          A gradient descent step uses the current slope. Right at the saddle that step is zero. Nearby, even a small move along a downhill direction can reveal a way to reduce the loss.

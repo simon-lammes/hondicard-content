@@ -2,25 +2,22 @@ id: e44984aa-a7a7-4524-83fd-fbba01df7357
 type: cloze
 content:
   text: 'One step of **gradient descent** updates the parameters by $\theta \leftarrow$ {{c1::$\theta - \eta \nabla L(\theta)$}}.'
-  explanation: |-
-    **In plain words:** measure the direction in which the loss rises fastest right where you stand, scale that vector down to a cautious stride length, and step in the exact opposite direction. Repeat thousands or millions of times.
-
-    **Reading the formula** ($\theta \leftarrow \theta - \eta \nabla L(\theta)$ reads "theta becomes theta minus eta times grad $L$ of theta", where $\leftarrow$ means "is updated to"):
-
-    - **$\theta$ ("theta"):** all of the model's parameters collected into one vector.
-    - **$L(\theta)$:** the loss (error score) evaluated at the current parameters $\theta$.
-    - **$\nabla L(\theta)$ ("grad $L$ of theta" or "nabla $L$ of theta"):** the gradient vector, holding one partial derivative $\frac{\partial L}{\partial w}$ ("partial $L$ by partial $w$") for each parameter $w$ while holding all other parameters fixed. It points in the direction of steepest *ascent*.
-    - **$\eta$ ("eta"):** the learning rate, a small positive number (such as $0.01$ or $0.001$) that controls how big a step to take.
-    - **The minus sign:** flips the uphill gradient into $-\nabla L(\theta)$, the direction of steepest *descent*.
-
-    **Step by step** (what this vector rule does to every individual parameter $w$ at once):
-
-    1. **Read off each parameter's slope.** Because vector scaling and subtraction happen entry by entry, each parameter $w$ uses its own partial derivative $\frac{\partial L}{\partial w}$ from $\nabla L(\theta)$.
-    2. **Scale that slope by the learning rate $\eta$.** Multiplying by $\eta > 0$ converts the local rate of change into a stride small enough to stay where the local slope is still accurate:\
-       $\text{step} = \eta \dfrac{\partial L}{\partial w}$
-    3. **Subtract the scaled slope from the current parameter.** When the slope is positive, subtracting lowers $w$; when the slope is negative, subtracting a negative *raises* $w$—either way moving downhill:\
-       $w \leftarrow w - \eta \dfrac{\partial L}{\partial w}$
-
-    **Putting it together** (one weight currently at $w = 2$, with $\frac{\partial L}{\partial w} = 5$ and $\eta = 0.1$): the scaled step is $0.1 \cdot 5 = 0.5$, so the weight updates to $w \leftarrow 2 - 0.5 = 1.5$.
-
-    **Watch out:** $\leftarrow$ is an *assignment* ("replace $\theta$ with this new value"), not an algebraic equation. Reading $\theta = \theta - \eta \nabla L(\theta)$ as ordinary algebra would cancel $\theta$ on both sides and wrongly say $\eta \nabla L(\theta) = \mathbf{0}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the slopes'
+        result: '$\nabla L(\theta)$'
+        reasoning: |-
+          The vector $\theta$ collects the model's parameters. The gradient $\nabla L(\theta)$ gives the rate of change of the loss $L$ for each parameter with the others held fixed. It points uphill.
+      - action: 'Choose the downhill move'
+        result: '$-\eta\nabla L(\theta)$'
+        reasoning: |-
+          The minus sign reverses the direction. The positive learning rate $\eta$ scales the move. Choose it small enough that the slopes here still describe the ground over the step.
+      - action: 'Apply the move'
+        result: '$\theta\leftarrow\theta-\eta\nabla L(\theta)$'
+        reasoning: |-
+          The arrow means “replace the old parameters with the values on the right”. Subtract the matching scaled slope from each parameter. A negative slope makes that parameter increase.
+    supplementary:
+      - title: 'One weight at a time'
+        content: |-
+          For a weight $w=2$ with slope $5$, a learning rate of $0.1$ gives $w_{\text{new}}=2-0.1\cdot5=1.5$. The same calculation happens for each coordinate using slopes measured before any weights change.

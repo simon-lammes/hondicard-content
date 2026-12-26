@@ -4,18 +4,22 @@ stage: mastery
 content:
   front: 'If $e^{a} = 3\,e^{b}$, what is $a - b$?'
   back: '$\ln 3 \approx 1.10$'
-  explanation: |-
-    **In plain words:** a *ratio* between two exponentials ($e^a$ is $3$ times $e^b$) translates directly into a *difference* between their exponents ($a - b$). Isolating the ratio gives $e^{a-b} = 3$, and taking $\ln$ strips off the base $e$.
-
-    **Step by step:**
-
-    1. **Divide both sides by $e^b$ to form a ratio.** Because $e^b$ is strictly positive for every real number $b$ (never $0$), dividing both sides by $e^b$ is always valid:\
-       $\dfrac{e^a}{e^b} = 3$
-    2. **Combine the quotient into a single exponential.** Dividing powers of the same base subtracts their exponents ($\frac{e^a}{e^b} = e^{a-b}$):\
-       $e^{a-b} = 3$
-    3. **Take $\ln$ of both sides to isolate $a - b$.** Since $\ln$ and $e^x$ are inverses ($\ln(e^y) = y$, because $y$ is the exponent on $e$ that gives $e^y$), taking $\ln$ recovers $a - b$ directly:\
-       $a - b = \ln 3 \approx 1.10$
-
-    **Check:** suppose $e^b = 2$ (so $b = \ln 2 \approx 0.693$) and $e^a = 6 = 3 \cdot 2$ (so $a = \ln 6 \approx 1.792$). Then $a - b \approx 1.792 - 0.693 = 1.099$, matching $\ln 3 \approx 1.099$ (about $1.10$).
-
-    **Where you'll meet it again:** in **softmax**, a model gives every candidate word a raw score (*logit*) and makes its probability proportional to $e^{\text{score}}$. Whenever one word is $3$ times as likely as another, their logits differ by exactly $\ln 3 \approx 1.10$—whether the two scores are $(1.10, 0)$ or $(101.10, 100)$. Raw logits are log-probabilities (up to a shared offset) in disguise.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Divide both sides by $e^b$'
+        result: '$\dfrac{e^a}{e^b}=3$'
+        reasoning: |-
+          Dividing removes the common factor on the right. This is safe because $e^b$ is always positive.
+      - action: 'Combine the powers'
+        result: '$e^{a-b}=3$'
+        reasoning: |-
+          Dividing powers with the same base subtracts their exponents. The exponent now contains exactly the difference we want.
+      - action: 'Take the natural logarithm'
+        result: '$a-b=\ln 3\approx1.10$'
+        reasoning: |-
+          The natural log of $3$ is the exponent that turns $e$ into $3$. That’s the role of $a-b$ in the previous line.
+    supplementary:
+      - title: 'How this shows up in softmax'
+        content: |-
+          A model can turn scores into probabilities by exponentiating each score and dividing by a common total. In a ratio of two probabilities the total cancels. A score gap of $\ln 3$ therefore gives odds of three to one between those two options.
