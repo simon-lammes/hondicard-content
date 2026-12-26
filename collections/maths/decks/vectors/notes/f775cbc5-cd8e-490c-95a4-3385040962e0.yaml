@@ -46,6 +46,19 @@ content:
           - **A number close to 1, since both vectors come from the same generator** — The generator produces a fresh array on each call. Sharing a distribution doesn’t make the entries match.
           - **Any number from $-1$ to $1$, all about equally likely** — Those are the possible limits. Scores near either endpoint require hundreds of coordinates to line up closely.
           - **Exactly 0** — Exact cancellation would be exceptional. The score usually fluctuates a little on either side of zero.
+      - title: 'Reading the code'
+        content: |-
+          - `rng.standard_normal(768)` draws $768$ independent values with mean zero and variance one. The expected square of each entry is $1$.
+          - `a @ b` computes $\mathbf a\cdot\mathbf b=\sum_{i=1}^{768} a_i b_i$.
+          - `np.linalg.norm(a)` computes $\sqrt{\sum_{i=1}^{768} a_i^2}$. The call for `b` does the same for the second vector.
+          - `a @ b / (np.linalg.norm(a) * np.linalg.norm(b))` divides the dot product by both lengths to give $\cos\theta$, the cosine similarity.
       - title: 'Why this matters for attention'
         content: |-
-          When a model scores pairs of vectors with dot products, even unrelated pairs can produce larger scores as the vectors have more coordinates. Dividing by the square root of the number of entries helps keep the scale of these scores steady.
+          With independent, centred entries of variance one, a dot product typically has size on the order of $\sqrt{d_k}$, where $d_k$ is the number of entries. Transformer attention divides by $\sqrt{d_k}$ to keep scores on a similar scale as the dimension changes.
+
+          There’s another useful consequence. Random directions in high dimensions are often nearly perpendicular. In $768$ dimensions you can have far more than $768$ directions with small pairwise overlaps, even though at most $768$ can be exactly perpendicular. This helps explain how a model could represent thousands of features in the same space. Learned features can still interfere with one another.
+      - title: 'How close to a right angle?'
+        content: |-
+          In two dimensions, two random directions can line up quite well by chance. Their mean **absolute** cosine is $2/\pi\approx0.64$. In $768$ dimensions the signed products in the dot product cancel much like steps in a random walk. The squared entries used for the lengths all contribute positively.
+
+          Here the standard deviation of the cosine is $1/\sqrt{768}\approx0.036$. Two or three times that spread is about $0.07$ to $0.11$. For these independent Gaussian draws, a normal approximation puts over $99\%$ of results between $-0.1$ and $0.1$. The arrows are usually close to $90°$ apart. Exact perpendicularity has probability zero in the continuous model.

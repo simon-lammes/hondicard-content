@@ -14,3 +14,26 @@ content:
         result: '$\dfrac{0.3}{1-0}=0.3$'
         reasoning: |-
           The interval takes up three tenths of the entire range. Including or excluding its two endpoints makes no difference because each individual point has probability zero.
+    supplementary:
+      - title: 'What changes on a different interval?'
+        content: |-
+          By symmetry, the mean sits right in the middle at $\mathbb{E}[X] = 0.5$, and the whole range $[0, 1]$ has area $1 \cdot 1 = 1$. More generally, on any interval $[a, b]$, the flat height is $\frac{1}{b - a}$, so any sub-interval's probability is its fraction of the total length $b - a$.
+      - title: 'Why start with a uniform draw?'
+        content: |-
+          Many ways of sampling random values start with one uniform draw on the unit interval, written $U(0,1)$. In NumPy, `np.random.rand()` gives a pseudorandom number in $[0,1)$. By changing how we map that number to outcomes, we can generate many other distributions.
+      - title: 'Sampling a token'
+        content: |-
+          Suppose three tokens have probabilities $0.6$, $0.3$ and $0.1$. Give each a stretch of that length on the unit interval. The boundaries are the running totals $0.6$, $0.9$ and $1$.
+
+          ```python
+          import numpy as np
+          u = np.random.rand()  # in [0, 1)
+          if u < 0.6:
+              token = "A"
+          elif u < 0.9:
+              token = "B"
+          else:
+              token = "C"
+          ```
+
+          For example, B is chosen when $0.6\le u<0.9$. Its interval has length $0.3$, so it gets $30\%$ of the probability.

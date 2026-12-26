@@ -36,3 +36,21 @@ content:
           - **$2.5$** — Multiplying by $10$ adds ten identical contributions. Consecutive links multiply their effects.
           - **$0.25$** — One quarter survives a single link. There are nine more links to cross.
           - **Exactly $0$** — Every factor is positive. Even a very small product of these ten factors stays positive.
+      - title: 'The shrinkage link by link'
+        content: |-
+          Since $4=2^2$, the denominator $4^{10}$ equals $2^{20}=(2^{10})^2=1{,}024^2$. The last two decimal factors are rounded to two significant digits.
+
+          | Links passed | Exact fraction | Decimal factor |
+          | --- | --- | --- |
+          | $1$ | $\frac{1}{4}$ | $0.25$ |
+          | $2$ | $\frac{1}{16}$ | $0.0625$ |
+          | $5$ | $\frac{1}{1{,}024}$ | $\approx 0.00098$ |
+          | $10$ | $\frac{1}{1{,}048{,}576}$ | $\approx 0.00000095$ |
+      - title: 'Can the gradient reach zero?'
+        content: |-
+          The exact product stays positive for any finite number of factors of $0.25$. A computer has a smallest representable positive value, though. With enough links, especially in low precision, a tiny product can round to zero. This is called *underflow*. Separate paths can also contribute opposite signs that cancel when added.
+      - title: 'Why early layers can struggle to learn'
+        content: |-
+          A *sigmoid* is an S-shaped function whose steepest slope is $0.25$. Ten such slopes along one path contribute a factor of at most about one millionth. Weights and other paths can change the total, but repeated shrinking can leave early layers with almost no learning signal.
+
+          *Backpropagation* explores this **vanishing gradient** problem. *Training deep networks* introduces alternatives such as ReLU, with slope $1$ on positive inputs, and residual connections that give gradients a route around the shrinking factors.

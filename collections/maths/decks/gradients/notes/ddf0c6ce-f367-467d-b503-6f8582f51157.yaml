@@ -22,3 +22,18 @@ content:
         result: '$\dfrac{\partial f}{\partial a}=4\cdot1=4$'
         reasoning: |-
           The chain rule combines the two rates along this single path. The sum passes a change through unchanged and the product scales it by four.
+    supplementary:
+      - title: 'Checking with a small change in the input'
+        content: |-
+          At $a=1$, the sum $s=3$ gives $f=12$. Raise $a$ to $1.01$ with $b=2$ and $c=4$ fixed. The sum becomes $3.01$ and $f=3.01\cdot4=12.04$. The ratio $0.04/0.01=4$ is exact because $f$ is linear in $a$ with the other inputs fixed.
+      - title: 'All three derivatives in one backward pass'
+        content: |-
+          The intermediate sum is $s=a+b=3$. The *upstream gradient* is the slope arriving from the output side. At an addition it passes unchanged to both inputs. At a multiplication each input gets that slope times the other input’s forward value.
+
+          | Input | Backward path | Partial derivative |
+          | --- | --- | --- |
+          | $a$ | $\frac{\partial f}{\partial s} \cdot \frac{\partial s}{\partial a} = 4 \cdot 1$ | $4$ |
+          | $b$ | $\frac{\partial f}{\partial s} \cdot \frac{\partial s}{\partial b} = 4 \cdot 1$ | $4$ |
+          | $c$ | $\frac{\partial f}{\partial c} = s$ | $3$ |
+
+          These two rules let *backpropagation* reuse the same intermediate results for multiple inputs.

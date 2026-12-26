@@ -46,3 +46,9 @@ content:
           - **`tensor(15.)`** — This is the value of `y` before differentiation.
           - **`tensor(6.)`** — This counts the slope of the square but misses the contribution from `2*x`.
           - **`None`** — Before the first backward call the gradient field is empty. The call fills it because `x` is tracked.
+      - title: 'What PyTorch records'
+        content: |-
+          The call `torch.tensor(3.0, requires_grad=True)` creates a scalar floating-point tensor. As Python evaluates `x**2 + 2*x`, PyTorch builds a *computation graph*, a record of how the operations depend on one another. `y.backward()` follows the recorded links backwards using the chain rule. The derivative `x.grad` is a scalar too, matching the shape of `x`.
+      - title: 'What happens on the next batch?'
+        content: |-
+          In a training loop, `loss.backward()` adds the new derivatives to each tracked parameter’s `.grad`. An optimiser reads those fields to update the parameters with `optimizer.step()`. For one independent update per batch, call `optimizer.zero_grad()` before computing that batch’s gradients so old contributions don’t carry over.

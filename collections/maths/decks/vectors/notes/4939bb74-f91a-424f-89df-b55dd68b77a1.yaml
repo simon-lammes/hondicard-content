@@ -40,3 +40,20 @@ content:
           - **Both prefer $\mathbf{b}$** — The large first coordinate wins on the raw score. Dividing by the full length takes away that advantage.
           - **Both prefer $\mathbf{c}$** — The smaller angle wins on cosine similarity. The raw dot product rewards length too.
           - **The dot product prefers $\mathbf{c}$, cosine similarity prefers $\mathbf{b}$** — The length advantage goes to $\mathbf b$ and affects only the raw score. The direction advantage goes to $\mathbf c$.
+      - title: 'Seeing the two rankings'
+        content: |-
+          The reference arrow $(1,0)$ lies along the horizontal axis. The other arrows differ in both length and angle. Each column below is rounded from exact values.
+
+          | Arrow | Length | Angle | Cosine |
+          | --- | --- | --- | --- |
+          | $(10,10)$ | $14.14$ | $45°$ | $0.707$ |
+          | $(1,0.1)$ | $1.005$ | $5.71°$ | $0.995$ |
+
+          The first arrow reaches ten times as far horizontally, so it wins the dot product. The shorter one follows the reference direction much more closely. Once you divide out the lengths, that closer alignment wins.
+
+          Pythagoras gives the two lengths $\sqrt{10^2+10^2}=\sqrt{200}$ and $\sqrt{1^2+0.1^2}=\sqrt{1.01}$. Divide the horizontal components $10$ and $1$ by those lengths to recover the two cosines.
+      - title: 'Search and attention'
+        content: |-
+          Two useful similarity scores can rank the very same candidates in opposite orders. A retrieval system often uses cosine similarity to match documents by the direction of their vectors, regardless of length.
+
+          Transformer attention uses scaled dot products. The model can also use key length to influence the score. Stretching a key raises a positive score, pushes a negative one further below zero and leaves a zero score unchanged.

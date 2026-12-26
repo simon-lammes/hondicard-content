@@ -35,3 +35,13 @@ content:
           - **About 15.6** — A base-two log gives this value in bits.
           - **About 4.7** — A base-ten logarithm gives this value. Nats require base $e$.
           - **0.00002** — This is the probability of one token, before taking its negative logarithm.
+      - title: 'The same prediction in three bases'
+        content: |-
+          A one-hot target puts all the weight on the token that occurred. Its cross-entropy is the negative log of that token’s probability, whatever the vocabulary size.
+
+          The uniform probability per token is $1/50{,}000=0.00002$. This gives $\ln50{,}000\approx10.82$ nats, $\log_2 50{,}000\approx15.61$ bits or $\log_{10}50{,}000\approx4.70$ in base ten. These are three units for the same surprise. Every token has that surprise, so averaging over a passage leaves it unchanged.
+      - title: 'Checking the start of training'
+        content: |-
+          If a new language model gives every token nearly the same probability, expect its initial loss to be near $\ln\lvert V\rvert$, where $\lvert V\rvert$ is the vocabulary size. Here that’s about $10.8$ nats.
+
+          A much higher loss is a reason to check how spread out the initial scores are and whether the targets line up with the predictions. A model can start with uneven scores even if the code is correct. On the same held-out text, each nat below the uniform baseline measures an improvement in average log-probability.

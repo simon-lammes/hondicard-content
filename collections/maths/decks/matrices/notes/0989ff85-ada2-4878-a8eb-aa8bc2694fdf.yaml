@@ -36,3 +36,15 @@ content:
           - **$K^\top \mathbf{q}$** — The transpose places the five keys in columns. Its five columns no longer match the four entries of the query.
           - **$KK^\top$** — This compares every key with every key. The query never enters that product.
           - **None; it needs five separate products** — We do need five dot products. A single matrix–vector multiplication computes all five.
+      - title: 'Which vectors are being compared?'
+        content: |-
+          For a key $\mathbf k_i$ and query $\mathbf q$, the dot product is the same in either order. The matrix shapes still matter.
+
+          - $K\mathbf q$ pairs a $5\times4$ table with a $4\times1$ query. Its five entries score one query against five keys.
+          - $K^\top\mathbf q$ would pair $4\times5$ with $4\times1$. The inner sizes don’t match.
+          - $KK^\top$ pairs $5\times4$ with $4\times5$. It has $25$ entries comparing the keys with one another, including the five self-comparisons on the diagonal.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          Write one query as a $1\times4$ row. The product $\mathbf q^\top K^\top$ puts the same five scores into a $1\times5$ row.
+
+          Now stack many queries as the rows of $Q$. Each query row meets every key column of $K^\top$. That gives the attention score table $QK^\top$ in one product.

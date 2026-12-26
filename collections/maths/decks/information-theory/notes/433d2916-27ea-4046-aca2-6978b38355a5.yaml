@@ -35,3 +35,19 @@ content:
           - **From $0.5$ to $0.59$** — This is an $18\%$ increase. The loss falls by about $0.17$ nats.
           - **From $0.9$ to $0.99$** — This ends closest to certainty but improves by only a factor of $1.1$, a drop of about $0.095$ nats.
           - **All three equally, since each adds $0.09$** — The absolute increases match. The logarithm makes the relative increases decisive.
+      - title: 'All three changes side by side'
+        content: |-
+          The ratio tells us by what factor the probability rose. Taking its natural log gives the loss saved in nats, rounded to two decimal places.
+
+          | Probability change | Ratio | Loss saved |
+          | --- | --- | --- |
+          | $0.01$ to $0.10$ | $10$ | $2.30$ |
+          | $0.50$ to $0.59$ | $1.18$ | $0.17$ |
+          | $0.90$ to $0.99$ | $1.10$ | $0.10$ |
+
+          For a straight-line loss such as $1-p$, all three changes would save $0.09$. The logarithm makes the relative improvement count.
+      - title: 'Why it matters'
+        content: |-
+          With cross-entropy loss, moving from $0.01$ to $0.10$ cuts the loss by $\ln10\approx2.30$ nats. From $0.90$ to $0.99$ the same absolute gain saves only $\ln1.1\approx0.095$ nats. A token assigned very little probability can therefore contribute a lot to the mean loss.
+
+          That makes confident errors costly. Which errors a training step actually fixes also depends on how changing the shared model parameters affects all the predictions.

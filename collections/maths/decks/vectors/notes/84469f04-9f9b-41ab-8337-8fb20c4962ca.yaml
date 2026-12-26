@@ -16,6 +16,25 @@ content:
         reasoning: |-
           The division makes no change when each vector already has length one. That makes the dot product itself the cosine similarity.
     supplementary:
+      - title: 'Before and after normalisation'
+        content: |-
+          The vectors $(3,4)$ and $(4,3)$ both have length $\sqrt{3^2+4^2}=5$. Their dot product is $3\cdot 4+4\cdot 3=24$, so their cosine similarity is $24/25=0.96$.
+
+          Divide each vector by $5$ to get $(0.6,0.8)$ and $(0.8,0.6)$. Their dot product is now $0.6\cdot 0.8+0.8\cdot 0.6=0.96$. We get the same score without a final division.
       - title: 'Why normalise before a search?'
         content: |-
-          A search system can scale all document vectors to unit length once. If it also normalises the query, one matrix–vector product gives every cosine score. In NumPy, with one document per row, that’s `docs @ query`.
+          A search system can scale all document vectors to unit length once. If it also normalises the query, one matrix–vector product gives every cosine score. In NumPy, suppose `docs` has one document vector per row and `q` holds the question vector. All vectors must be nonzero.
+
+          ```python
+          import numpy as np
+
+          # Prepare the documents once.
+          lengths = np.linalg.norm(docs, axis=1, keepdims=True)
+          docs = docs / lengths
+
+          # Repeat these two lines for each question.
+          q = q / np.linalg.norm(q)
+          scores = docs @ q
+          ```
+
+          With `keepdims=True` the lengths form a column. Each row is divided by its own length.

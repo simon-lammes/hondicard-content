@@ -22,6 +22,20 @@ content:
         reasoning: |-
           Each token’s loss is $-\ln p_t$. Dividing the sum by the fixed token count gives the average. The minus sign reverses the ordering, so minimising $L$ maximises $P$.
     supplementary:
+      - title: 'Comparing two models on two tokens'
+        content: |-
+          Here each probability is for the token that actually appeared, given the preceding text. Loss is the negative natural log of the likelihood divided by two, rounded to two decimals.
+
+          | Model | Token probabilities | Likelihood | Mean loss in nats |
+          | --- | --- | --- | --- |
+          | A | $0.5$, $0.5$ | $0.25$ | $0.69$ |
+          | B | $0.8$, $0.5$ | $0.40$ | $0.46$ |
+
+          Model B gives the text a higher likelihood and therefore has a lower loss.
       - title: 'Why compute the sum directly?'
         content: |-
+          Choosing parameters $\theta$ that make the observed data as probable as possible is called **maximum likelihood estimation** (MLE).
+
           On a long text, the product may become so small that it rounds to zero. You can sum the individual log probabilities without ever forming that tiny product.
+
+          This avoids *underflow*. Dividing the negative sum by the token count also gives a per-token score that you can compare across different lengths.

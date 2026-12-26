@@ -26,6 +26,38 @@ content:
         reasoning: |-
           The intermediate size four matches and gets summed over. The combined matrix takes three inputs straight to two outputs.
     supplementary:
+      - title: 'One matrix or two?'
+        content: |-
+          Try two smaller matrices and an input $\mathbf x=(1,1)$ written as a column.
+
+          $$
+          W_1=\begin{pmatrix}1&1\\0&1\end{pmatrix}
+          $$
+
+          $$
+          W_2=\begin{pmatrix}2&0\\0&1\end{pmatrix}
+          $$
+
+          **One layer at a time.** The first layer adds the second entry to the first, giving $(2,1)$. The second doubles the first entry, giving $(4,1)$.
+
+          **Combine the matrices first.** Multiplication gives
+
+          $$
+          W_2W_1=\begin{pmatrix}2&2\\0&1\end{pmatrix}.
+          $$
+
+          Apply this to $(1,1)$. The first row gives $2+2=4$ and the second gives $0+1=1$. Both routes give $(4,1)$.
+      - title: 'Why the order matters'
+        content: |-
+          In the original question $W_2W_1$ applies $W_1$ first. Reversing the product to $W_1W_2$ would give $(4\times3)(2\times4)$. The inner sizes $3$ and $2$ don’t match.
       - title: 'Why put an activation between layers?'
         content: |-
-          Stacking linear maps still gives a single linear map. A nonlinear operation between them, such as setting negative entries to zero, can change which inputs get through. One fixed matrix can no longer do that in general.
+          The two original layers have $4\cdot3+2\cdot4=20$ weights. A single layer needs just $2\cdot3=6$ to represent their combined action. Even adding a bias to each layer still gives one affine map, a matrix multiplication followed by an offset.
+
+          - Its weight matrix is $W_2W_1$.
+          - Its bias is $W_2\mathbf b_1+\mathbf b_2$, because the second matrix also acts on the first offset.
+
+          A nonlinear activation such as setting negative entries to zero can change which inputs get through. One fixed matrix and bias can no longer do that in general. That’s how adding depth can make more functions possible.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          In *Neural networks*, try replacing the activation between two layers with the identity function. The two layers can then be combined using exactly this argument.

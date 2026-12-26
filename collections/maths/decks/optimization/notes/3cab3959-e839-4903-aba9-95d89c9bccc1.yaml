@@ -21,3 +21,16 @@ content:
       - title: 'Why batches disagree'
         content: |-
           One batch might contain many examples the model already handles well, another mostly difficult ones. Their gradients can differ even at identical parameter values. This variation is the noise in stochastic gradient descent.
+
+          That noise can help near a saddle or a flat region. Individual examples may still pull in different directions even when their full average is tiny. A random subset can move the parameters to a point where the full gradient is larger.
+      - title: 'Two batches from four examples'
+        content: |-
+          Suppose $N=4$ examples give gradients $2,4,-1,3$ for one parameter at a fixed point. The full gradient is $(2+4-1+3)/4=2$.
+
+          Split them into two batches of size $B=2$. One gives $(2+4)/2=3$, the other $(-1+3)/2=1$. Both miss by $1$, but their mean $(3+1)/2=2$ recovers the full result because each example appears exactly once and the batches are equal in size.
+      - title: 'Reading the batch estimate'
+        content: |-
+          Read $\nabla L(\theta)$ as “grad $L$ of theta”. The symbol $\ell_i$ (“ell sub $i$”) is one example’s loss. The sum $\sum_{i=1}^{B}\nabla\ell_i(\theta)$ adds $B$ gradient vectors component by component. Dividing by $B$ gives their mean. The $\approx$ sign reminds us that a particular sample can miss the full gradient.
+      - title: 'What counts as SGD?'
+        content: |-
+          In the single-example version of *stochastic gradient descent* (SGD), $B=1$. In practice people also call the mini-batch version SGD. Using all $N$ examples exactly once per update gives full-batch gradient descent.

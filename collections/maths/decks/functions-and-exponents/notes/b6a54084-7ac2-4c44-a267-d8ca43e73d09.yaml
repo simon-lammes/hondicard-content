@@ -19,6 +19,18 @@ content:
         reasoning: |-
           Every extra unit of $k$ divides $x$ by $e$ and moves its log down another unit. There is no lowest possible log. The little $+$ means that $x$ stays positive throughout.
     supplementary:
+      - title: 'Shrinking by a factor of a thousand'
+        content: |-
+          Each time $x$ shrinks by a factor of $1{,}000$ ($10^3$), $\ln x$ drops by another $3 \ln 10 \approx 6.91$, without end:
+
+          - $\ln 1 = 0$
+          - $\ln 0.001 \approx -6.91$
+          - $\ln 0.000001 \approx -13.82$
+      - title: 'Why it matters for training'
+        content: |-
+          A language model incurs a loss of $-\ln p$ when it assigns probability $p$ to the right token. As $p$ approaches zero the loss grows without bound. At zero, a numerical calculation can return `inf` and later computations can produce `NaN`.
+
+          Softmax uses $e^x$, which is positive for every finite score $x$. Even so, a computer can round a tiny probability to zero. Computing log-probabilities directly avoids storing that tiny value. Some code instead applies a floor such as $10^{-12}$ before taking the log. That also caps the penalty, so it changes the loss for very small probabilities.
       - title: 'Does zero itself have a log?'
         content: |-
           No finite exponent on $e$ produces zero. The limit describes what happens to the values near zero. The expression $\ln0$ itself is undefined.

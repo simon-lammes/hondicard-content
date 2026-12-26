@@ -20,6 +20,11 @@ content:
         reasoning: |-
           The natural log of $3$ is the exponent that turns $e$ into $3$. That’s the role of $a-b$ in the previous line.
     supplementary:
+      - title: 'A numerical check'
+        content: |-
+          Suppose $e^b = 2$ (so $b = \ln 2 \approx 0.693$) and $e^a = 6 = 3 \cdot 2$ (so $a = \ln 6 \approx 1.792$). Then $a-b$ is about $1.792-0.693=1.099$, matching $\ln 3 \approx 1.099$ (about $1.10$).
       - title: 'How this shows up in softmax'
         content: |-
           A model can turn scores into probabilities by exponentiating each score and dividing by a common total. In a ratio of two probabilities the total cancels. A score gap of $\ln 3$ therefore gives odds of three to one between those two options.
+
+          These raw scores are called *logits*. The pairs $(1.10,0)$ and $(101.10,100)$ give the same ratio, about three to one. Taking logs of softmax probabilities subtracts the same number from every logit. That shared offset cancels when you compare two logits.

@@ -18,6 +18,21 @@ content:
         reasoning: |-
           The sum covers all outcomes. This is cross-entropy, the expected surprise under $p$ when we use $q$ for prediction.
     supplementary:
+      - title: 'Reading the formula'
+        content: |-
+          - $x$: one possible outcome; $\sum_x$ sums over all possible outcomes.
+          - $p(x)$: how often $x$ really occurs—the weight outside the log.
+          - $q(x)$: the probability your model assigned to $x$—inside the log.
+          - $-\ln q(x)$: your surprise when $x$ occurs.
+      - title: 'Can you swap the distributions?'
+        content: |-
+          The true distribution $p$ sets the weights outside the log. The prediction $q$ goes inside it. Swapping them changes both how often an event is counted and how surprising it is. That’s why $H(p,q)$ and $H(q,p)$ can differ.
+      - title: 'Why it exists'
+        content: |-
+          You almost never have a formula for the true distribution $p$, yet you can draw samples from it (such as real sentences) and average $-\ln q(x)$ over those samples to estimate $H(p, q)$. That score hits its minimum precisely when $q = p$.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          In LLM training, $p$ is the distribution of real training text and $q$ is the language model's predicted distribution, written $p_\theta$.
       - title: 'What if the model assigns zero?'
         content: |-
           An outcome with $p(x)>0$ can occur. If $q(x)=0$, its surprise is infinite, making the cross-entropy infinite. Outcomes with $p(x)=0$ contribute nothing to the average.

@@ -35,6 +35,13 @@ content:
           - **$64 \times 64$** — This shape would describe a comparison between features. The product here sums over features.
           - **$10 \times 64$** — The query matrix has this shape, but its feature axis gets replaced by the ten key positions.
           - **It is not defined, because the shapes do not match** — That would be true for $QK$. Turning the keys into columns makes the inner sizes match.
+      - title: 'What does one cell represent?'
+        content: |-
+          Entry $(i,j)$ pairs query $i$ with key $j$. It multiplies their $64$ matching coordinates and adds the products. The result is one number, which explains why $64$ disappears from the output shape.
+
+          The product $Q^\top K$ sums across the ten positions. That gives a $64\times64$ comparison of features. Leaving both matrices untransposed would require $64$ to match $10$.
       - title: 'Why long inputs cost more'
         content: |-
-          With $n$ positions there are $n^2$ query–key pairs. Doubling the number of positions doubles both the rows and the columns of the score matrix, giving four times as many scores.
+          For $n$ tokens, $QK^\top$ has shape $n\times n$. Each of the $n^2$ cells holds one query–key score. Doubling the number of positions doubles both the rows and the columns of the score matrix, giving four times as many scores.
+
+          For example, ten tokens give $100$ entries and twenty give $400$. This quadratic growth makes full attention expensive even in implementations that avoid storing all the scores at once.

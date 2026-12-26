@@ -19,6 +19,34 @@ content:
         reasoning: |-
           For the KL divergence of $p$ from $q$, the biased coin supplies the observations. The weighted average is $0.9\ln(1.8)+0.1\ln(0.2)$. Swapping the arguments changes both the weights and the ratios. These two values differ, so symmetry fails.
     supplementary:
+      - title: 'Checking each contribution'
+        content: |-
+          Take $p=(0.5,0.5)$ and $q=(0.9,0.1)$. Here are the contributions in nats, each rounded from its exact value.
+
+          **KL divergence of $q$ from $p$** uses the weights in $p$.
+
+          - $0.5\ln(0.5/0.9)\approx-0.294$
+          - $0.5\ln(0.5/0.1)\approx0.805$
+
+          The total is about $0.511$ nats. Half the weight falls on the second outcome, where $q$ assigned only $0.1$.
+
+          **KL divergence of $p$ from $q$** uses the weights in $q$.
+
+          - $0.9\ln(0.9/0.5)\approx0.529$
+          - $0.1\ln(0.1/0.5)\approx-0.161$
+
+          Now the second outcome gets only a tenth of the weight. The total is about $0.368$ nats.
+      - title: 'Why this rules out a distance'
+        content: |-
+          A distance must be symmetric. You should get the same answer whichever point you start from. Swapping the two distributions can change the KL divergence, so it fails this test.
+      - title: 'Watch out'
+        content: |-
+          Textbooks sometimes vary in how they phrase KL divergence in English. Always anchor on our convention—$D_{\mathrm{KL}}(p \,\|\, q)$ is **"the KL divergence of $q$ from $p$"**—and check the formula whenever in doubt: the first argument always supplies the weights.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          In language model pretraining, the data distribution $p$ supplies the weights. Minimising cross-entropy in expectation reduces $D_{\mathrm{KL}}(p\,\|\,q)$, the KL divergence of the model $q$ from $p$. This makes it costly to give very little probability to text that occurs often.
+
+          In reinforcement learning from human feedback (RLHF), a common penalty is $D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}})$, the KL divergence of a reference model from the tuned model. The tuned model now supplies the weights. The penalty discourages it from drifting too far from the reference on responses it tends to generate.
       - title: 'When one direction is infinite'
         content: |-
           If the model rules out an outcome that sometimes occurs, its expected extra surprise is infinite. In the reverse direction, the distribution that never produces that outcome gives it zero weight.

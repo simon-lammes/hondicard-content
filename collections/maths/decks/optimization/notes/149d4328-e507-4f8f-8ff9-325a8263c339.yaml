@@ -39,3 +39,9 @@ content:
           - **It slides off downhill along $y$, where the surface curves down** — The surface does curve down along $y$. Plain gradient descent reads the slope at the current point, which gives no push along that curve.
           - **It moves towards the global minimum** — This loss has no global minimum. Increasing the size of $y$ while keeping $x=0$ takes it arbitrarily low.
           - **It jumps back to where it started** — The update uses the current gradient and has no rule for returning to the starting position.
+      - title: 'A tiny move off the saddle'
+        content: |-
+          Keep $x=0$ but start at $y=0.01$. The gradient is now $(0,-0.02)$. With $\eta=0.1$, the update adds $-0.1(-0.02)=0.002$ to $y$, so $y$ rises from $0.01$ to $0.012$. Every update multiplies $y$ by $1.2$, so even a tiny displacement along this axis grows. The update sees only the local slope and cannot detect the downward curvature from the exact centre.
+      - title: 'Why training can linger nearby'
+        content: |-
+          Near a smooth saddle the gradient can be very small, making plain gradient descent slow. A running velocity from earlier steps (*momentum*) can carry the parameters through. A gradient estimated from a random subset of examples (*mini-batch*) can also give a push when the full set’s gradients cancel.

@@ -18,3 +18,22 @@ content:
         result: '$\begin{pmatrix}2&1\\4&3\end{pmatrix}$'
         reasoning: |-
           The output columns follow the order of the input columns on the right. Multiplying by this particular matrix on the right swaps the two columns.
+    supplementary:
+      - title: 'Reading the four entries'
+        content: |-
+          Call the left matrix $A$ and the right matrix $B$. Each has two rows and two columns, so each output entry uses two products. In $(AB)_{ij}$ the first index selects a row of $A$ and the second selects a column of $B$.
+
+          | Entry | Row | Column | Dot product |
+          | --- | --- | --- | --- |
+          | $(1,1)$ | $(1,2)$ | $(0,1)$ | $1\cdot0+2\cdot1=2$ |
+          | $(2,1)$ | $(3,4)$ | $(0,1)$ | $3\cdot0+4\cdot1=4$ |
+          | $(1,2)$ | $(1,2)$ | $(1,0)$ | $1\cdot1+2\cdot0=1$ |
+          | $(2,2)$ | $(3,4)$ | $(1,0)$ | $3\cdot1+4\cdot0=3$ |
+
+          The first column of $B$ picks out the second column of $A$, and the second picks out the first. Right multiplication by this particular $B$ swaps the columns.
+      - title: 'Why it exists'
+        content: |-
+          $AB$ is defined this way so that multiplying by $AB$ performs "first $B$, then $A$" in one step: $(AB)\mathbf{x} = A(B\mathbf{x})$ for every vector $\mathbf{x}$. Two sequential transformations merge into a single matrix.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          Attention computes every query–key score at once using one matrix product, $QK^\top$, instead of computing dot products one pair at a time. In NumPy and PyTorch, matrix multiplication is `A @ B`.

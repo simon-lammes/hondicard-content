@@ -19,6 +19,23 @@ content:
         reasoning: |-
           The remaining surprise gets the entire weight. The model’s probability $q(y)$ can still be small even though the target gives $y$ probability one.
     supplementary:
+      - title: 'Three possible tokens'
+        content: |-
+          Suppose the text contains `dog` and the model predicts $q=(0.2,0.7,0.1)$. The last column is $p(x)\cdot(-\ln q(x))$ in nats, rounded to two decimals.
+
+          | Token | Target $p(x)$ | Model $q(x)$ | Weighted surprise |
+          | --- | --- | --- | --- |
+          | cat | $0$ | $0.2$ | $0$ |
+          | dog | $1$ | $0.7$ | $0.36$ |
+          | fish | $0$ | $0.1$ | $0$ |
+
+          Only the `dog` row contributes, giving $H(p,q)=-\ln0.7\approx0.36$ nats.
+      - title: 'Why it matters'
+        content: |-
+          At each position, real training text shows one token that appeared. It doesn’t tell you the probabilities of every possible continuation. A one-hot target gives that one token weight $1$ and all others weight $0$. Even with tens of thousands of tokens in the vocabulary, you only need one term of the cross-entropy sum once you know the model’s probabilities.
+      - title: 'Where you’ll meet it again'
+        content: |-
+          A language model trained on the next token $y$ with a one-hot target uses the loss $-\ln q(y)$. The target’s entropy is $H(p)=-1\ln1=0$. So here cross-entropy $H(p,q)$ also equals $D_{\mathrm{KL}}(p\,\|\,q)$, the KL divergence of $q$ from $p$.
       - title: 'Do the other scores matter?'
         content: |-
           Yes. When a model converts scores to probabilities, every score contributes to a shared denominator. Raising a competing token’s score can lower $q(y)$ and increase the loss.
