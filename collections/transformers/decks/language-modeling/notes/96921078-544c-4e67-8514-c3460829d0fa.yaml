@@ -5,27 +5,22 @@ content:
     Perplexity is the exponentiated loss: for an average loss $L$ in nats per token, $\mathrm{PPL} =$ {{c1::$e^{L}$}}.
 
     Written with the probabilities of the $n$ tokens instead: $\mathrm{PPL} =$ {{c2::$\left(\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})\right)^{-1/n}$}}.
-  explanation: |-
-    **In plain words:** average cross-entropy loss $L$ lives on a negative-logarithm scale. The first gap ($e^{L}$) undoes the logarithm to recover an intuitive "effective number of equally likely choices"; the second gap plugs the definition of $L$ straight into $e^{L}$ and simplifies it into one over the *geometric mean* of the token probabilities.
-
-    **Starting point:**
-
-    - Over a text of $n$ tokens, the average cross-entropy loss per token (in nats, where $\log$ is the natural logarithm) is $L = -\dfrac{1}{n} \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$, where $p_\theta(x_t \mid x_{<t})$ ("p theta of $x_t$ given $x$ before $t$") is the model's probability for the true token $x_t$ given all earlier tokens $x_{<t}$, and $\sum_{t=1}^{n}$ sums from $t = 1$ to $n$.
-    - Three exponent–log identities drive the conversion: $e^{\log a} = a$, $e^{a + b} = e^{a} \cdot e^{b}$, and $e^{c \cdot u} = (e^{u})^{c}$.
-
-    **Step by step** (explaining both gaps and why they are identical, writing $p_t$ as shorthand for $p_\theta(x_t \mid x_{<t})$):
-
-    1. **First gap — undo the natural log in $L$.** A uniform guess over $k$ equally likely tokens gives $p_t = \frac{1}{k}$ and loss $L = -\log \frac{1}{k} = \log k$. Raising $e$ to $L$ inverts $\log$ and brings $k$ straight back, defining perplexity as:\
-       $\mathrm{PPL} = e^{L}$
-    2. **Substitute the average loss formula for $L$.** Replacing $L$ by $-\frac{1}{n}\sum_{t=1}^{n} \log p_t$ expresses perplexity directly in terms of the token probabilities:\
-       $\mathrm{PPL} = e^{-\frac{1}{n}\sum_{t=1}^{n} \log p_t}$
-    3. **Pull the constant factor $-\frac{1}{n}$ outside as a power.** Applying $e^{c \cdot u} = (e^{u})^{c}$ separates the outer exponent $-\frac{1}{n}$ from the sum of logs:\
-       $\mathrm{PPL} = \left(e^{\sum_{t=1}^{n} \log p_t}\right)^{-1/n}$
-    4. **Second gap — turn the exponentiated sum of logs into a product.** Because $e^{\log a + \log b} = e^{\log a} \cdot e^{\log b} = ab$, exponentiating the sum of all $n$ logs produces the product $\prod_{t=1}^{n} p_t$ ("the product, for $t$ from $1$ to $n$, of $p_t$"):\
-       $\mathrm{PPL} = \left(\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})\right)^{-1/n}$
-
-    **Reading the second formula:** raising the whole sentence's probability $\prod_{t=1}^{n} p_t$ to the power $-\frac{1}{n}$ first takes its $n$-th root—the *geometric mean* probability per token—and then flips it upside down (one over that typical probability).
-
-    **Putting it together:** for a $4$-token text whose probabilities multiply to $\frac{1}{256}$, the geometric mean probability per token is $\left(\frac{1}{256}\right)^{1/4} = \frac{1}{4}$, and flipping it gives $\left(\frac{1}{256}\right)^{-1/4} = 256^{1/4} = 4$—matching $e^{L} = e^{\log 4} = 4$.
-
-    **Watch out:** if $L_{\text{bits}}$ is measured in **bits** (using $\log_2$) instead of nats, perplexity uses base $2$: $\mathrm{PPL} = 2^{L_{\text{bits}}}$. Repeating steps 2–4 with base $2$ lands on the exact same probability product $\left(\prod_{t=1}^{n} p_t\right)^{-1/n}$, which is why perplexity never depends on the log base.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Convert loss to perplexity'
+        result: '$\mathrm{PPL}=e^L$'
+        reasoning: |-
+          For the first gap, loss $L$ in nats uses the natural logarithm $\log$. Exponentiation turns it into perplexity, the number of equally likely choices that would produce that average loss.
+      - action: 'Write the probability of the text'
+        result: '$P=\prod_{t=1}^n p_\theta(x_t\mid x_{<t})$'
+        reasoning: |-
+          At position $t$, the model with parameters $\theta$ gives token $x_t$ a probability conditioned on the earlier tokens $x_{<t}$. The product sign tells us to multiply all $n$ such probabilities.
+      - action: 'Express the mean loss using $P$'
+        result: '$L=-\dfrac{1}{n}\log P$'
+        reasoning: |-
+          Adding the negative log-probabilities of the tokens gives the negative log of their product. Divide by the token count to get the average.
+      - action: 'Substitute and simplify'
+        result: '$e^{-(\log P)/n}=P^{-1/n}$'
+        reasoning: |-
+          For the second gap, replace $P$ with the product above. The factor $-1/n$ becomes an exponent because $e^{a\log P}=P^a$ for any number $a$ and positive $P$. The negative sign takes the reciprocal and the division by $n$ takes the $n$th root.

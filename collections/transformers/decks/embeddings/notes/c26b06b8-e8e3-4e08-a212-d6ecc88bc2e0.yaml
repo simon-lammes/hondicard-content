@@ -5,25 +5,14 @@ content:
   front: |-
     In a vocabulary of 4 tokens, what is the *one-hot vector* of the token with id 2?
   back: '$(0, 0, 1, 0)$'
-  explanation: |-
-    **In plain words:** a one-hot vector has one slot for every token in the vocabulary, filled with $0$s except for a single $1$ ("hot" entry) marking the token's id. Because token ids start at $0$, id $2$ sits in the **third** slot, giving $(0, 0, 1, 0)$.
-
-    **Step by step:**
-
-    1. **Match the vector's length to the vocabulary size $\lvert V \rvert$.** With $\lvert V \rvert = 4$ ("the size of $V$"), the vector needs $4$ entries—one slot per vocabulary token.
-    2. **Index the slots starting from $0$.** Token ids are zero-indexed, so the four slots belong to ids $0, 1, 2, 3$ (first, second, third, and fourth positions).
-    3. **Set slot $2$ to $1$ and all other slots to $0$.** Putting a single $1$ in the third entry and $0$ everywhere else gives:\
-       $(0, 0, 1, 0)$
-
-    **Putting it together** (a 4-token vocabulary: `the` id $0$, ` cat` id $1$, ` sat` id $2$, `.` id $3$):
-
-    | Token | Id | One-hot vector |
-    | --- | --- | --- |
-    | `the` | $0$ | $(1, 0, 0, 0)$ |
-    | ` cat` | $1$ | $(0, 1, 0, 0)$ |
-    | ` sat` | $2$ | $(0, 0, 1, 0)$ |
-    | `.` | $3$ | $(0, 0, 0, 1)$ |
-
-    **Why it exists:** one-hot vectors fix the flaw of feeding a bare integer id directly into a network—no token is "larger" than another, and each token gets its own independent input slot.
-
-    **Watch out:** a one-hot vector is always $\lvert V \rvert$ entries long ($50{,}257$ entries in GPT-2, with $50{,}256$ zeros and one $1$), and every pair of distinct tokens has dot product $0$—carrying identity but zero similarity. Learned embeddings fix both limitations.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Label the four slots'
+        result: 'IDs $0,\ 1,\ 2,\ 3$'
+        reasoning: |-
+          A one-hot vector has one slot per vocabulary entry. IDs start at zero, so ID 2 belongs in the third slot.
+      - action: 'Mark only the selected slot'
+        result: '$(0,0,1,0)$'
+        reasoning: |-
+          A 1 marks the token that occurred and zeros mark every other token. The ID tells you where to put the 1.

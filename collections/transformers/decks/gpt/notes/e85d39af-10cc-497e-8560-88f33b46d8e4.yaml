@@ -12,31 +12,18 @@ content:
 
     For GPT-2 small, what shapes do the two arguments of `F.cross_entropy` have?
   back: '`(8192, 50257)` and `(8192,)`'
-  explanation: |-
-    **In plain words:** `F.cross_entropy` expects a flat list of `N` classification examples—a 2D matrix `(N, C)` of raw class scores and a 1D vector `(N,)` of true class indices. Because GPT outputs 3D logits `(batch, seq, vocab)`, we merge the `batch` and `seq` axes into one axis of `8 * 1024 = 8192` next-token predictions.
-
-    **Reading the code:**
-
-    - `logits = model(x)`: turns token ids `x` of shape `(8, 1024)` into one row of $\lvert V \rvert = 50{,}257$ raw scores per position, shape `(8, 1024, 50257)`.
-    - `logits.size(-1)`: reads the size of the last axis (`50257`, the vocabulary size).
-    - `.view(-1, ...)`: reshapes a tensor without copying memory; `-1` asks PyTorch to infer that axis's length from the remaining axes so total element count stays unchanged.
-    - `F.cross_entropy(input, target)`: takes raw logits `(N, C)` and true class ids `(N,)`, applies log-softmax internally, and returns the scalar mean of $-\log p$ (where $\log$ is the natural log) across all `N` examples, shape `()`.
-
-    **Step by step:**
-
-    1. **Write the raw output shape of `logits`.** With `batch = 8`, `seq = 1024`, and GPT-2 small's vocabulary $\lvert V \rvert = 50{,}257$, `logits` has shape `(8, 1024, 50257)`.
-    2. **Flatten `logits` to `(N, C)`.** Fixing the last axis to `logits.size(-1) = 50257` forces `-1` to merge the first two axes ($8 \cdot 1{,}024 = 8{,}192$), yielding `(8192, 50257)`.
-    3. **Flatten `y` to `(N,)` so targets align row for row.** `y` holds the one-token-shifted next-token ids with shape `(8, 1024)`. Calling `y.view(-1)` merges both axes into a 1D tensor of shape `(8192,)`, matching every row of the reshaped logits.
-
-    | Tensor | Shape |
-    | --- | --- |
-    | `x` | `(8, 1024)` |
-    | `logits` | `(8, 1024, 50257)` |
-    | `logits.view(-1, 50257)` | `(8192, 50257)` |
-    | `y` | `(8, 1024)` |
-    | `y.view(-1)` | `(8192,)` |
-    | `loss` | `()` (scalar mean over $8{,}192$ predictions) |
-
-    **Why it matters:** one zero-copy reshape scores all $8{,}192$ predictions in a single parallel GPU call instead of looping over texts or positions.
-
-    **Watch out:** `y` must be `x` shifted forward by one token. If you accidentally pass `x` as `y`, each position's "target" is its own visible token—which the causal mask does not hide—so the model learns to copy with a loss near $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count prediction examples'
+        result: '$8\cdot1{,}024=8{,}192$'
+        reasoning: |-
+          Each of the 1,024 positions in each of the eight texts predicts a next token. Each prediction needs its own row of vocabulary scores and one matching target.
+      - action: 'Flatten the logits'
+        result: '`(8192, 50257)`'
+        reasoning: |-
+          GPT-2 small has 50,257 possible next tokens. `logits.size(-1)` keeps that last dimension intact. The `-1` in `view` lets PyTorch infer the number of rows by combining the batch and sequence axes.
+      - action: 'Flatten the target IDs'
+        result: '`(8192,)`'
+        reasoning: |-
+          Each row needs just the integer ID of the actual next token. Flattening `y` in the same order lines up one ID per row. The trailing comma denotes a one-dimensional shape.

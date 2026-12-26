@@ -3,39 +3,18 @@ type: cloze
 content:
   text: |-
     A language model scores a text $x_1, \dots, x_n$ one token at a time, each given all the tokens before it: $p_\theta(x_1, \dots, x_n) =$ {{c1::$\prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$}}.
-  explanation: |-
-    **In plain words:** to score an entire text, multiply the probability of the first token, times the second given the first, times the third given the first two, and so on to the end. The chain rule of probability makes this split exact—no approximation at all—turning one impossible distribution over whole texts into a sequence of next-token predictions.
-
-    **Starting point:**
-
-    - The **chain rule of probability** breaks any joint probability into conditional probabilities one event at a time: $P(A, B) = P(A)\,P(B \mid A)$, and $P(A, B, C) = P(A)\,P(B \mid A)\,P(C \mid A, B)$.
-    - The product symbol $\prod_{t=1}^{n}$ ("the product, for $t$ from $1$ to $n$") multiplies the expression inside for $t = 1, 2, \dots, n$, just as $\sum_{t=1}^{n}$ sums it.
-
-    **Reading the formula** (spoken as *"p theta of $x_1$ through $x_n$ equals the product, for $t$ from $1$ to $n$, of p theta of $x_t$ given $x$ before $t$"*):
-
-    - $p_\theta$: the model's probability distribution, where $\theta$ ("theta") denotes all of its learned parameters.
-    - $x_t$: the token at position $t$, out of $n$ total tokens in the text.
-    - $x_{<t}$: shorthand for all tokens strictly before position $t$, i.e. $x_1, \dots, x_{t-1}$ (empty when $t = 1$, so $p_\theta(x_1 \mid x_{<1})$ is just $p_\theta(x_1)$).
-    - $\prod_{t=1}^{n}$: multiply all $n$ conditional next-token probabilities together.
-
-    **Step by step:**
-
-    1. **Apply the chain rule left to right across the text.** Peel off one token at a time, conditioning each new token on every token before it:\
-       $p_\theta(x_1, x_2, \dots, x_n) = p_\theta(x_1) \cdot p_\theta(x_2 \mid x_1) \cdot p_\theta(x_3 \mid x_1, x_2) \cdots p_\theta(x_n \mid x_1, \dots, x_{n-1})$
-    2. **Write every conditioning context uniformly as $x_{<t}$.** At any position $t$, the tokens before it are $x_{<t}$, so every factor follows the exact same form $p_\theta(x_t \mid x_{<t})$.
-    3. **Collapse the chain of factors with $\prod$.** Gathering all $n$ factors from $t = 1$ to $n$ gives the *autoregressive factorisation*:\
-       $p_\theta(x_1, \dots, x_n) = \prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$
-
-    **Putting it together** (scoring *I like tea*, $n = 3$):
-
-    | $t$ | Context $x_{<t}$ | Factor $p_\theta(x_t \mid x_{<t})$ |
-    | --- | --- | --- |
-    | 1 | (empty) | $p_\theta(\text{I})$ |
-    | 2 | I | $p_\theta(\text{like} \mid \text{I})$ |
-    | 3 | I like | $p_\theta(\text{tea} \mid \text{I like})$ |
-
-    Multiplying the three factors gives $p_\theta(\text{I}, \text{like}, \text{tea})$.
-
-    **Why it exists:** instead of modelling an astronomical joint table over all $\lvert V \rvert^n$ possible texts, the model only ever has to output a distribution over the $\lvert V \rvert$ vocabulary tokens at each step. It is called *autoregressive* because each token is predicted from the text's own earlier tokens.
-
-    **Watch out:** multiplying hundreds of small probabilities in floating-point arithmetic underflows to $0$, so real implementations take the natural logarithm ($\log$) and turn the product into a sum: $\log p_\theta(x_1, \dots, x_n) = \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Score the first token'
+        result: '$p_\theta(x_1)$'
+        reasoning: |-
+          The model's parameters are $\theta$ and $x_1$ is the first token. There are no earlier text tokens, so the model starts with its initial distribution.
+      - action: 'Include the second token'
+        result: '$p_\theta(x_1)\,p_\theta(x_2\mid x_1)$'
+        reasoning: |-
+          The probability of a pair is the probability of its first member times the probability of its second given the first. The bar means “given”, so the tokens can depend on each other.
+      - action: 'Extend the same rule to every position'
+        result: '$\prod_{t=1}^{n}p_\theta(x_t\mid x_{<t})$'
+        reasoning: |-
+          At position $t$, the prefix $x_{<t}$ contains every token before $x_t$. The product symbol $\prod$ collects one conditional probability per position, from the first to the $n$th.

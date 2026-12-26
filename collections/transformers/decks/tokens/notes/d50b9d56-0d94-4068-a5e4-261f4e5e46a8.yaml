@@ -6,27 +6,18 @@ content:
     A neural network can only add and multiply numbers. What has to happen to a piece of text
     before a language model can read it?
   back: 'It is cut into tokens, and each token is replaced by its number, its id'
-  explanation: |-
-    **In plain words:** a language model is a mathematical function built from additions and multiplications—it cannot multiply the letters `"cat"` by a weight. Before the model ever sees your text, a separate program called a **tokenizer** translates the text into whole numbers in two steps: slicing it into pieces from a fixed list, then swapping each piece for its index in that list.
-
-    **How text becomes numbers:**
-
-    - **Slice the text into tokens from a fixed vocabulary.** Every language model is paired with a fixed list of known text pieces called its **vocabulary** (common words, word parts, punctuation, digits, and spaces). The tokenizer cuts the raw string into pieces from that list, called **tokens**.
-    - **Replace each token with its integer id.** Every entry in the vocabulary has a fixed whole-number position starting at $0$, called its **token id**. Swapping each piece for its id turns the text into a plain sequence of integers that the model can accept.
-    - **Reverse the lookup to read the model's output.** When the model generates text, it produces a predicted token id rather than characters directly; the tokenizer looks that id back up in the same vocabulary to turn it back into text.
-
-    **Putting it together** (with a tiny made-up vocabulary of five entries):
-
-    | Id | Token |
-    | --- | --- |
-    | 0 | `the` |
-    | 1 | ` cat` |
-    | 2 | ` sat` |
-    | 3 | `.` |
-    | 4 | ` dog` |
-
-    1. **Start with raw text:** `the cat sat.`
-    2. **Cut into vocabulary pieces:** `the`, ` cat`, ` sat`, `.` (here the space before a word stays attached to that word's token).
-    3. **Swap each piece for its id:** `[0, 1, 2, 3]`. The model only ever receives that list of integers, never the letters themselves.
-
-    **Where you'll meet it again:** a token id is only a label, not a quantity you multiply directly (id `4` is not "four times" id `1`). In the *Embeddings* deck, the model's first layer uses each id to look up a row of learned numbers—a vector—and *those* vectors are what the network actually adds and multiplies.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Split the sentence into tokens'
+        result: '`the`, ` cat`, ` sat`, `.`'
+        reasoning: |-
+          Suppose we want to encode `the cat sat.` The tokenizer chooses pieces from a fixed list called its vocabulary. Here each space belongs to the word that follows it, and the full stop is a separate token.
+      - action: 'Look up each piece in order'
+        result: '`[0, 1, 2, 3]`'
+        reasoning: |-
+          Suppose those four pieces occupy the first four rows of the vocabulary, numbered from zero. Each row number is a token ID. The model receives one ID for every piece, including the punctuation.
+    supplementary:
+      - title: 'What the numbers mean'
+        content: |-
+          An ID is an address. The model uses it to fetch a row of learned numbers called an embedding. The tokenizer can also turn IDs back into text by looking up the pieces and joining them in order.

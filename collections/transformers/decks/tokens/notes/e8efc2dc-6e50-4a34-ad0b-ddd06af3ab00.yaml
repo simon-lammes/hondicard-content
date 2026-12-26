@@ -21,31 +21,28 @@ content:
       isCorrect: false
     - text: '`c`, `h`, `ug`, `s`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** tokenizing with BPE starts from single base symbols and replays **every** saved merge rule from first to last against the word's current symbols. Earlier merges build the larger pieces that later rules match, and any letter no rule touches simply remains a token on its own.
-
-    **Step by step:**
-
-    1. **Start from single letters.** Split `chugs` into `c`, `h`, `u`, `g`, `s`.
-    2. **Apply rule 1 (`u` + `g` becomes `ug`).** `u` and `g` stand side by side, so merge them into `ug`: `c`, `h`, `ug`, `s`.
-    3. **Apply rule 2 (`h` + `ug` becomes `hug`).** Because rule 1 just created `ug`, `h` now sits right before `ug`. Merge them into `hug`: `c`, `hug`, `s`.
-    4. **Skip rule 3 (`b` + `ug` becomes `bug`).** Neither `b` nor a standalone `ug` is present, so the sequence stays `c`, `hug`, `s`.
-    5. **Apply rule 4 (`hug` + `s` becomes `hugs`).** Because rule 2 created `hug`, `hug` now sits right before `s`. Merge them to finish with two tokens: `c`, `hugs`.
-
-    **Trace across all four rules:**
-
-    | Rule | Pair present? | Symbols afterwards |
-    | --- | --- | --- |
-    | Start | — | `c`, `h`, `u`, `g`, `s` |
-    | 1: `u` + `g` becomes `ug` | Yes | `c`, `h`, `ug`, `s` |
-    | 2: `h` + `ug` becomes `hug` | Yes | `c`, `hug`, `s` |
-    | 3: `b` + `ug` becomes `bug` | No | `c`, `hug`, `s` |
-    | 4: `hug` + `s` becomes `hugs` | Yes | `c`, `hugs` |
-
-    **Why the others are tempting:**
-
-    - **`c`, `hug`, `s`:** this stops after rule 2 and forgets to check rule 4. Once `hug` forms, `hug` + `s` appears right in the sequence, so rule 4 must apply too.
-    - **`chug`, `s`:** *chug* + *s* matches English grammar (root + plural ending), so it looks natural—but BPE knows nothing about English grammar. No merge rule ever joined `c` with `hug`, so `chug` is not in the vocabulary and cannot be emitted.
-    - **`c`, `h`, `ug`, `s`:** this stops after rule 1. BPE checks every rule in order, and rule 2 immediately finds `h` standing right in front of the newly formed `ug`.
-
-    **Watch out:** notice that BPE sliced *chugs* into `c` and `hugs`—cutting straight through the real English word *chug*. That is why subword boundaries follow training-corpus frequency rather than textbook word roots.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with the letters'
+        result: '`c` `h` `u` `g` `s`'
+        reasoning: |-
+          The tokenizer already knows every letter. A larger piece can form only when a learned rule matches neighbouring tokens.
+      - action: 'Join `u` and `g`'
+        result: '`c` `h` `ug` `s`'
+        reasoning: |-
+          Rule 1 makes `ug` a single token. Its left neighbour is now `h`.
+      - action: 'Join `h` and `ug`'
+        result: '`c` `hug` `s`'
+        reasoning: |-
+          Rule 2 uses the piece we just built. Rule 3 needs `b` + `ug`, so it has nothing to merge here.
+      - action: 'Join `hug` and `s`'
+        result: '`c` `hugs`'
+        reasoning: |-
+          Rule 4 now matches. No rule joins the initial `c` to its neighbour, so it remains a token on its own.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **`c`, `hug`, `s`** — This is the state after rule 2. Skipping rule 3 still leaves rule 4 to try.
+          - **`chug`, `s`** — The English word stem looks natural, but the tokenizer has no rule for joining `c` to `hug`.
+          - **`c`, `h`, `ug`, `s`** — This is where rule 1 leaves us. Rule 2 can now use `ug`.

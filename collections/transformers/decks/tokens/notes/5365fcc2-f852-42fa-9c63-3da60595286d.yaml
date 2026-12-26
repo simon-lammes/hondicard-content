@@ -15,30 +15,24 @@ content:
       isCorrect: false
     - text: About $1$
       isCorrect: false
-  explanation: |-
-    **In plain words:** predicting the next token assigns probabilities across all $\lvert V \rvert$ ("the size of $V$") entries in the vocabulary. An untrained model spreads its probability evenly across every token, giving the right next token probability $\dfrac{1}{\lvert V \rvert}$—and its cross-entropy loss simplifies cleanly to $\log \lvert V \rvert$, where $\log$ means the natural logarithm ($\ln$, base $e$).
-
-    **Starting point:**
-
-    - **Uniform probability over $\lvert V \rvert$ choices:** probabilities across all $\lvert V \rvert$ possible next tokens must sum to $1$, so giving every token equal probability assigns each one $p = \dfrac{1}{\lvert V \rvert}$.
-    - **Cross-entropy loss for one prediction** is $-\log p$, where $p$ is the probability the model gave to the *actual* next token. Assigning $p$ close to $1$ gives a loss near $-\log 1 = 0$, whereas assigning a tiny $p$ gives a large positive loss.
-    - **Reciprocal log rule:** because $\dfrac{1}{x} = x^{-1}$ and $\log(x^n) = n \log x$, taking the log of a reciprocal flips the sign: $\log\!\left(\dfrac{1}{x}\right) = -\log x$.
-
-    **Step by step:**
-
-    1. **Write the probability of the true next token.** With $\lvert V \rvert$ equally likely vocabulary entries, the correct token receives:\
-       $p = \dfrac{1}{\lvert V \rvert}$
-    2. **Plug $p$ into the cross-entropy loss $-\log p$.** Substituting $p = \dfrac{1}{\lvert V \rvert}$ gives:\
-       $L = -\log\!\left(\dfrac{1}{\lvert V \rvert}\right)$
-    3. **Simplify using the reciprocal log rule.** Replacing $\log\!\left(\dfrac{1}{\lvert V \rvert}\right)$ with $-\log \lvert V \rvert$ cancels the two minus signs:\
-       $L = -(-\log \lvert V \rvert) = \log \lvert V \rvert$
-    4. **Evaluate at $\lvert V \rvert = 50{,}257$.** Each token starts with probability $\dfrac{1}{50{,}257} \approx 0.000020$ (rounded), giving a starting loss of:\
-       $L = \log 50{,}257 \approx 10.82$ (rounded)
-
-    **Why the others are tempting:**
-
-    - **About $2.30$:** $\log 10 \approx 2.30$ (rounded) is the uniform starting loss for a $10$-class classifier (such as digits $0$ to $9$), not a $50{,}257$-token vocabulary.
-    - **About $50{,}257$:** this is $\dfrac{1}{p} = \lvert V \rvert$, forgetting to take the logarithm. Applying $\log$ compresses $50{,}257$ down to about $10.82$.
-    - **About $1$:** $1$ is the *sum* of all probabilities across the vocabulary, not the starting loss. Getting a loss of $1$ requires assigning probability $p = e^{-1} \approx 0.37$ (rounded) to the right token—far better than a uniform guess over $50{,}257$ tokens.
-
-    **Why it matters:** $\log \lvert V \rvert$ is a standard sanity check at step $0$ of training an LLM. If a new run starts far above $\log \lvert V \rvert$, the model is assigning badly skewed probabilities (confidently wrong)—usually pointing to an initialisation bug or mis-scaled weights. As training progresses, the loss drops well below $\log \lvert V \rvert$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Share the probability equally'
+        result: '$p=\dfrac{1}{50{,}257}$'
+        reasoning: |-
+          The probabilities sum to one. If the model gives every token an equal share, the actual next token gets that same share $p$.
+      - action: 'Take the negative log'
+        result: '$-\log p=\log 50{,}257$'
+        reasoning: |-
+          Cross-entropy for a single correct token measures how surprising it was. Here $\log$ is the natural logarithm. Taking the log of a reciprocal flips the sign, cancelling the minus sign in the loss.
+      - action: 'Evaluate the loss'
+        result: '$\log 50{,}257\approx 10.82$ nats'
+        reasoning: |-
+          Every next token gives this loss under the uniform assumption, so averaging over tokens gives the same number. A nearly uniform model should start close to it.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **About $2.30$** — This is roughly $\log 10$, the loss for a uniform guess among ten choices.
+          - **About $50{,}257$** — That is the number of choices. It is also the perplexity of a uniform guess, before taking the log to get the loss.
+          - **About $1$** — The probabilities sum to one, but the loss depends on the small share given to the correct token.

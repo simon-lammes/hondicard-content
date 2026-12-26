@@ -12,31 +12,24 @@ content:
       isCorrect: false
     - text: 'Double the hidden size'
       isCorrect: false
-  explanation: |-
-    **In plain words:** the gradient vanishes because the chain rule multiplies it by shrinking factors across all $50$ backward steps. Only changing *what each step multiplies by* fixes that exponential decay—and an LSTM replaces the plain RNN's repeated matrix-and-$\tanh$ squeeze with an additive cell path whose direct per-step multiplier is a forget gate the network can hold near $1$.
-
-    **Starting point:**
-
-    - By the chain rule, sending a gradient backward across $50$ unrolled steps multiplies $50$ per-step factors together.
-    - An LSTM updates its cell state additively as $\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t$ (where $\odot$ is elementwise multiplication), so along the direct cell path from $\mathbf{c}_{t-1}$ to $\mathbf{c}_t$, the gradient is multiplied only by the forget gate $\mathbf{f}_t$.
-
-    **Step by step:**
-
-    1. **See why the plain RNN's gradient disappears.** Every plain RNN step pushes the state through $W_h$ and $\tanh$ (whose slope is at most $1$). If a typical step scales the gradient by $0.5$, crossing $50$ steps collapses it to essentially zero:\
-       $0.5^{50} \approx 8.9 \times 10^{-16}$ (rounded)
-    2. **Change the per-step multiplier with an LSTM.** Because the LSTM's direct cell path skips $W_h$ and $\tanh$, the model can learn to set forget gates close to $1$ (say $0.99$) on coordinates storing long-range context—preserving more than half of the gradient across the same $50$ steps:\
-       $0.99^{50} \approx 0.61$ (rounded)
-    3. **Verify why tweaks outside the cell cannot undo exponential decay.** Any change that leaves $50$ shrinking multiplications intact still leaves the $50$-step signal buried many orders of magnitude below short-range gradients.
-
-    **Comparing how much of a gradient of $1$ survives $50$ steps** (rounded):
-
-    | Per-step factor | Surviving fraction after $50$ steps |
-    | --- | --- |
-    | $0.5$ (plain RNN step) | $\approx 8.9 \times 10^{-16}$ |
-    | $0.99$ (LSTM forget gate) | $\approx 0.61$ |
-
-    **Why the others are tempting:**
-
-    - **Clip the gradient to a maximum length:** gradient clipping is the standard fix for gradient instability, so it is easy to pick—but clipping only shrinks gradients that are too *large* (exploding gradients). It never scales a tiny vanished gradient up.
-    - **Raise the learning rate tenfold:** multiplying $\eta$ by $10$ scales *every* gradient by the same factor. Nearby updates become $10\times$ too big and destabilise training, while the $50$-step signal only inches from $\approx 8.9 \times 10^{-16}$ to $\approx 8.9 \times 10^{-15}$—still effectively zero.
-    - **Double the hidden size:** a wider hidden vector gives more coordinates for storing information (easing the capacity bottleneck), but every coordinate still passes through $50$ repeated matrix-and-$\tanh$ steps, so gradients still vanish exponentially.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Trace a shrinking signal over 50 steps'
+        result: '$0.5^{50}\approx8.9\cdot10^{-16}$'
+        reasoning: |-
+          As an example, suppose each update halves the gradient. The chain rule multiplies those factors, leaving almost nothing to tell the model how the distant word affected the prediction.
+      - action: 'Find an alternative path in an LSTM'
+        result: 'One forget gate factor per step'
+        reasoning: |-
+          An LSTM multiplies its old memory by a learned gate and adds new content. Along the direct memory path the gradient is multiplied by that gate, which can stay close to 1 when a word matters.
+      - action: 'Try a gate of 0.99'
+        result: '$0.99^{50}\approx0.61$'
+        reasoning: |-
+          Over the same distance, about 61% now survives on that path. An LSTM gives the model a way to learn such a path, though it still has to learn when to use it.
+    supplementary:
+      - title: 'Why the others are tempting'
+        content: |-
+          - **Clip the gradient to a maximum length** — Clipping limits large gradients. A gradient already near zero stays near zero.
+          - **Raise the learning rate tenfold** — A larger learning rate scales the update after the gradient has shrunk. A factor of ten barely helps in the example and can make other updates too large.
+          - **Double the hidden size** — More coordinates give the model room to store information, but they do not guarantee a path that carries the learning signal back.

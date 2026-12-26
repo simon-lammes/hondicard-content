@@ -11,26 +11,18 @@ content:
 
     How does it tokenize the word *snug*, which never appeared in its training text?
   back: '`s`, `n`, `ug`'
-  explanation: |-
-    **In plain words:** when tokenizing a new word, BPE does not search a dictionary of whole words. It splits the word into base symbols (here single letters), then walks through its saved merge rules in the exact order they were learned, applying every rule whose pair currently stands side by side.
-
-    **Step by step:**
-
-    1. **Split the word into base symbols.** Break `snug` into its starting letters: `s`, `n`, `u`, `g`.
-    2. **Apply rule 1 (`u` + `g` becomes `ug`).** `u` and `g` sit right next to each other, so fuse them into `ug`. The sequence becomes `s`, `n`, `ug`.
-    3. **Check rules 2, 3, and 4 in learned order.** Rule 2 needs `h` before `ug`, rule 3 needs `b` before `ug`, and rule 4 needs `hug` before `s`. None of those pairs appear in `s`, `n`, `ug`, so nothing else changes.
-    4. **Read off the remaining symbols.** Whatever pieces are left after the last rule are the final tokens: `s`, `n`, `ug`.
-
-    **Trace across all four rules:**
-
-    | Rule | Pair present? | Symbols afterwards |
-    | --- | --- | --- |
-    | Start | — | `s`, `n`, `u`, `g` |
-    | 1: `u` + `g` becomes `ug` | Yes | `s`, `n`, `ug` |
-    | 2: `h` + `ug` becomes `hug` | No (`n`, not `h`, precedes `ug`) | `s`, `n`, `ug` |
-    | 3: `b` + `ug` becomes `bug` | No (`n`, not `b`, precedes `ug`) | `s`, `n`, `ug` |
-    | 4: `hug` + `s` becomes `hugs` | No (`hug` never formed) | `s`, `n`, `ug` |
-
-    **Why it matters:** even though *snug* never appeared in training, BPE reuses the `ug` chunk it learned from words like *hug* and *bug* and fills in the rest with known base letters—so nothing becomes `<unk>` ("unknown").
-
-    **Watch out:** this letter-level fallback only works because `s` and `n` were already in the starting vocabulary (from training words like `hugs` and `bun`). A word containing a letter never seen in training—such as `p` in *pug*—would get stuck on `p`. That is why modern tokenizers start from all $256$ possible byte values rather than just the letters seen in training.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with letters'
+        result: '`s` `n` `u` `g`'
+        reasoning: |-
+          A word can be new while its letters are familiar. Each letter starts as a separate token.
+      - action: 'Apply the first rule'
+        result: '`s` `n` `ug`'
+        reasoning: |-
+          The last two letters match `u` + `g`, so they become one token.
+      - action: 'Test the remaining rules'
+        result: 'No further merge'
+        reasoning: |-
+          Before `ug` we have `n`. Rules 2 and 3 need `h` or `b` there. Rule 4 needs `hug` followed by `s`, and here `s` is at the start.

@@ -4,30 +4,18 @@ content:
   front: |-
     With a vocabulary of 50,000 tokens, how many different contexts can a 5-gram model, which looks at the last 4 tokens, run into?
   back: '$50{,}000^4 \approx 6.25 \cdot 10^{18}$'
-  explanation: |-
-    **In plain words:** every extra token of context multiplies the number of distinct histories by the entire vocabulary size $\lvert V \rvert$ ("the size of $V$"). By the time an $n$-gram model looks back just $4$ tokens, the number of possible contexts dwarfs even trillion-token datasets—so most contexts in new text have never been seen once.
-
-    **Starting point:**
-
-    - An $n$-gram model predicts the next token from the previous $n - 1$ tokens, so a $5$-gram model conditions on $5 - 1 = 4$ tokens of context.
-    - When each context slot can hold any of $\lvert V \rvert$ tokens independently, multiplying the choices across all $n - 1$ slots gives $\lvert V \rvert^{n-1}$ possible contexts.
-
-    **Step by step:**
-
-    1. **Count all possible 4-token contexts.** Multiply the vocabulary size $\lvert V \rvert = 50{,}000 = 5 \cdot 10^4$ by itself $4$ times—once for each of the $4$ context positions:\
-       $50{,}000^4 = (5 \cdot 10^4)^4 = 5^4 \cdot 10^{16} = 625 \cdot 10^{16} = 6.25 \cdot 10^{18}$
-    2. **Compare that count to a massive training corpus.** Even a $1$-trillion-token dataset ($10^{12}$ tokens) contains at most $10^{12}$ four-token contexts, covering a fraction of at most:\
-       $\dfrac{10^{12}}{6.25 \cdot 10^{18}} = 1.6 \cdot 10^{-7}$
-    3. **See the sparse-data trap.** That fraction is less than one six-millionth of the table. Because a count-based $n$-gram model stores a separate row for every exact context, it has zero counts for almost all of them.
-
-    **Putting it together** (how fast $\lvert V \rvert^{n-1}$ explodes for $\lvert V \rvert = 50{,}000$):
-
-    | Model | Context length ($n - 1$) | Possible contexts ($\lvert V \rvert^{n-1}$) |
-    | --- | --- | --- |
-    | bigram ($n = 2$) | $1$ | $50{,}000$ |
-    | trigram ($n = 3$) | $2$ | $50{,}000^2 = 2.5 \cdot 10^{9}$ |
-    | 5-gram ($n = 5$) | $4$ | $50{,}000^4 = 6.25 \cdot 10^{18}$ |
-
-    **Why it matters:** this combinatorial explosion traps $n$-gram models in a no-win trade-off—short contexts miss clues further back, while long contexts are overwhelmingly unseen. Neural language models escape by representing tokens as learned embedding vectors and computing probabilities with a shared function, so what is learned in one context transfers to similar contexts without needing an exact table match.
-
-    **Watch out:** most of those $6.25 \cdot 10^{18}$ combinations are nonsense strings that will never appear in real text. Even among grammatical, sensible four-token phrases, however, the variety is still vast enough that unseen contexts happen constantly.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count context slots'
+        result: '$5-1=4$'
+        reasoning: |-
+          A 5-gram includes the predicted token itself. The four tokens immediately before it form the context.
+      - action: 'Fill the first two slots'
+        result: '$50{,}000^2$ possibilities'
+        reasoning: |-
+          The first slot has 50,000 choices. Any one of those can be followed by any vocabulary token, including itself. Order matters.
+      - action: 'Allow all four slots to vary'
+        result: '$50{,}000^4=6.25\cdot10^{18}$'
+        reasoning: |-
+          Each extra slot multiplies the count by another 50,000. This counts all possible contexts, even those that never occur in the training text.

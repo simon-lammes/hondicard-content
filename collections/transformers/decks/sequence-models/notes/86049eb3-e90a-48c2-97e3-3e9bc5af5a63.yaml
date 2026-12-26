@@ -4,27 +4,22 @@ content:
   front: |-
     The tiny RNN $h_t = \tanh(0.5\,h_{t-1} + x_t)$ produced $h_1 \approx 0.76$, $h_2 \approx 0.36$, $h_3 \approx 0.18$. About how much does $h_3$ change per small nudge of $h_1$?
   back: '$\approx 0.21$ times the nudge'
-  explanation: |-
-    **In plain words:** a small nudge to $h_1$ cannot jump straight to $h_3$—it passes first through step $2$ (into $h_2$) and then through step $3$ (into $h_3$). By the chain rule, each step multiplies the nudge by its own local rate of change, so the total rate is the product of those two step-by-step factors.
-
-    **Starting point:**
-
-    - **The question asks for the partial derivative $\dfrac{\partial h_3}{\partial h_1}$** ("partial $h_3$ by partial $h_1$")—how much $h_3$ shifts per unit nudge of $h_1$. Along the two-step path from $h_1$ to $h_2$ to $h_3$, the chain rule multiplies the local rates: $\dfrac{\partial h_3}{\partial h_1} = \dfrac{\partial h_3}{\partial h_2} \cdot \dfrac{\partial h_2}{\partial h_1}$.
-    - **The derivative of $\tanh(z)$ is $1 - \tanh(z)^2$.** At $z = 0$ ($\tanh = 0$) the curve is steepest with slope $1$; as $\tanh(z)$ saturates near $\pm 1$, the curve flattens and $1 - \tanh(z)^2$ shrinks toward $0$. Because $h_t = \tanh(z_t)$, $\tanh$'s slope at step $t$ is simply $1 - h_t^2$.
-
-    **Step by step:**
-
-    1. **Derive the one-step local rate $\dfrac{\partial h_t}{\partial h_{t-1}}$.** Writing $h_t = \tanh(z_t)$ with $z_t = 0.5\,h_{t-1} + x_t$, apply the chain rule inside step $t$: nudging $h_{t-1}$ moves $z_t$ at rate $0.5$, and nudging $z_t$ moves $h_t$ at $\tanh$'s slope $1 - h_t^2$:\
-       $\dfrac{\partial h_t}{\partial h_{t-1}} = \dfrac{\partial h_t}{\partial z_t} \cdot \dfrac{\partial z_t}{\partial h_{t-1}} = (1 - h_t^2) \cdot 0.5$
-    2. **Evaluate the local rate at step $2$ ($h_2 \approx 0.36$).** Substitute $h_2 \approx 0.36$ into $0.5(1 - h_2^2)$:\
-       $\dfrac{\partial h_2}{\partial h_1} \approx 0.5 \cdot (1 - 0.36^2) = 0.5 \cdot 0.8704 = 0.4352$
-    3. **Evaluate the local rate at step $3$ ($h_3 \approx 0.18$).** Substitute $h_3 \approx 0.18$ into $0.5(1 - h_3^2)$:\
-       $\dfrac{\partial h_3}{\partial h_2} \approx 0.5 \cdot (1 - 0.18^2) = 0.5 \cdot 0.9676 = 0.4838$
-    4. **Multiply the two local rates by the chain rule.** Combining steps $2$ and $3$ gives the sensitivity of $h_3$ to $h_1$ (using unrounded forward values gives $0.434 \cdot 0.484 \approx 0.210$, the same $0.21$ to two decimals):\
-       $\dfrac{\partial h_3}{\partial h_1} = \dfrac{\partial h_3}{\partial h_2} \cdot \dfrac{\partial h_2}{\partial h_1} \approx 0.4838 \cdot 0.4352 \approx 0.21$ (rounded)
-
-    **Putting it together** (direct nudge check): nudging the unrounded $h_1 \approx 0.7616$ up by $+0.01$ shifts $h_3$ up by $+0.002095$—a ratio of $\dfrac{0.002095}{0.01} \approx 0.21$.
-
-    **Why it matters:** $\tanh$'s slope $1 - h_t^2$ can never exceed $1$ (and is even smaller whenever $h_t$ is away from $0$), so with a recurrent weight of $0.5$, *every* step multiplies the gradient by at most $0.5$. Over $50$ steps that product is at most $0.5^{50} \approx 8.9 \times 10^{-16}$ (rounded)—gradients from distant tokens *vanish*, preventing the RNN from learning long-range dependencies.
-
-    **Where you'll meet it again:** in a full vector RNN, each step's scalar weight $0.5$ becomes the recurrent matrix $W_h$, so multiplying across $k$ steps repeatedly multiplies by $W_h$ (and $\tanh$'s slopes)—causing gradients either to shrink exponentially (vanish) or stretch exponentially (explode).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the sensitivity of one update'
+        result: '$\dfrac{\partial h_t}{\partial h_{t-1}}=0.5(1-h_t^2)$'
+        reasoning: |-
+          This derivative measures how much the next state changes per small change in the previous one, with inputs fixed. The inner expression scales the change by $0.5$. The slope of $\tanh$ is one minus its output squared, and its output here is $h_t$.
+      - action: 'Follow the change into $h_2$'
+        result: '$0.5(1-0.36^2)=0.4352$'
+        reasoning: |-
+          Use the output of the second step, since it is the step that turns $h_1$ into $h_2$. We use the rounded states given in the question.
+      - action: 'Follow it into $h_3$'
+        result: '$0.5(1-0.18^2)=0.4838$'
+        reasoning: |-
+          This factor applies to the change that reached $h_2$. The smaller output is closer to the steep centre of $\tanh$, so a little more of the change passes through.
+      - action: 'Multiply the two factors'
+        result: '$0.4352\cdot0.4838\approx0.21$'
+        reasoning: |-
+          By the chain rule, the second factor acts on the result of the first. A small change in $h_1$ therefore produces about 21% of that change in $h_3$.

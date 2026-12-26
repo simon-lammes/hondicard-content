@@ -14,25 +14,22 @@ content:
 
     Which pair does BPE merge first, and how often does it occur?
   back: '`u` + `g`, 14 times'
-  explanation: |-
-    **In plain words:** BPE's first merge picks whichever two neighbouring letters appear side by side most often across the *entire* training text—weighting each pair by how many times its word occurs, and never crossing the gap between two words.
-
-    **Step by step:**
-
-    1. **List every adjacent pair inside each word.** Step across each word two letters at a time (`hug` gives `h` + `u` and `u` + `g`; `hugs` gives `h` + `u`, `u` + `g`, and `g` + `s`; and so on). Pairs are only taken *within* a word, never across word boundaries.
-    2. **Weight every pair by its word's frequency and sum across words.** Because `hug` occurs $6$ times, both `h` + `u` and `u` + `g` occur $6$ times inside `hug`. Adding a pair's counts across every word that contains it gives its corpus-wide total (table below).
-    3. **Merge the pair with the highest total.** `u` + `g` reaches $14$, ahead of `h` + `u` ($9$), `b` + `u` ($7$), `g` + `s` ($4$), and `u` + `n` ($2$). BPE adds `ug` to the vocabulary and rewrites every word containing `u` + `g`—so `hug` becomes `h` `ug`, `bugs` becomes `b` `ug` `s`, and `bun` stays `b` `u` `n`.
-
-    **All pair counts for round 1:**
-
-    | Pair | Found in (with word counts) | Total count |
-    | --- | --- | --- |
-    | `u` + `g` | `hug` ($6$), `hugs` ($3$), `bug` ($4$), `bugs` ($1$) | $6 + 3 + 4 + 1 = 14$ |
-    | `h` + `u` | `hug` ($6$), `hugs` ($3$) | $6 + 3 = 9$ |
-    | `b` + `u` | `bug` ($4$), `bugs` ($1$), `bun` ($2$) | $4 + 1 + 2 = 7$ |
-    | `g` + `s` | `hugs` ($3$), `bugs` ($1$) | $3 + 1 = 4$ |
-    | `u` + `n` | `bun` ($2$) | $2$ |
-
-    **Why it matters:** the single most frequent word, `hug` ($6$ times), does not win on its own. `u` + `g` wins because it is *shared* across four different words—showing how BPE naturally rewards reusable word pieces.
-
-    **Watch out:** pairs are counted only inside words, never across the space between two words (for instance, the ending `g` of `hug` never pairs with the starting `b` of `bug`), because BPE splits the text into words before counting.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'List neighbouring letters in `hug`'
+        result: '`h` + `u`, `u` + `g`'
+        reasoning: |-
+          Look at each letter and its neighbour to the right so the middle `u` counts in both pairs. In this example you start fresh at each word boundary.
+      - action: 'Count `u` + `g` across words'
+        result: '$6+3+4+1=14$'
+        reasoning: |-
+          Each copy of `hug`, `hugs`, `bug` and `bugs` contributes once. The two copies of `bun` have no `g`.
+      - action: 'Compare the other counts'
+        result: '`hu` 9, `bu` 7, `gs` 4, `un` 2'
+        reasoning: |-
+          For `hu`, add the counts of `hug` and `hugs`. For `bu`, include `bun` too. The two plurals supply all four occurrences of `gs`.
+      - action: 'Merge the most frequent pair'
+        result: '`u` + `g` becomes `ug`'
+        reasoning: |-
+          Byte-pair encoding (BPE) rewards pieces shared across words. All 14 occurrences merge, so even `bugs` now takes just three tokens, `b`, `ug` and `s`.

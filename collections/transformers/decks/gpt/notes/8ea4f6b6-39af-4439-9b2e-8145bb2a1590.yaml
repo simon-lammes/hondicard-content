@@ -3,32 +3,26 @@ type: flashcard
 content:
   front: A GPT's forward pass returns logits, and training computes `F.cross_entropy(logits, targets)`. Why not return probabilities and take their log?
   back: 'Softmax followed by a log can underflow to $\log 0 = -\infty$'
-  explanation: |-
-    **In plain words:** if the model assigns a very low logit to the true next token, softmax has to form a tiny probability $e^{z_i}$ that a 32-bit float rounds down to exact $0$. Taking $\log 0$ then blows up to $-\infty$, corrupting both the loss and gradients. Computing *log-softmax* directly from logits cancels the exponential before that tiny number is ever created. Here $\log$ is the natural log.
-
-    **Starting point:**
-
-    - For a one-hot target (a single true next token $i$), cross-entropy loss reduces to $-\log p_i$, where $p_i = \mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
-    - The log quotient rule turns division into subtraction ($\log(a / b) = \log a - \log b$), and $\log$ is the inverse of $\exp$ ($\log(e^x) = x$).
-
-    **Step by step:**
-
-    1. **Apply $\log$ directly to the softmax ratio.** Using $\log(a / b) = \log a - \log b$ splits the target term from the normalising sum:\
-       $\log p_i = \log\!\left(\dfrac{e^{z_i}}{\sum_j e^{z_j}}\right) = \log(e^{z_i}) - \log\!\left(\sum_j e^{z_j}\right)$
-    2. **Cancel $\log$ and $\exp$ on the target logit.** Because $\log(e^{z_i}) = z_i$, the target logit stays completely linear—no tiny $e^{z_i}$ ever gets formed when $z_i$ is strongly negative:\
-       $\log \mathrm{softmax}(\mathbf{z})_i = z_i - \log\!\left(\sum_j e^{z_j}\right)$
-    3. **Shift by $m = \max_j z_j$ to keep the sum safe too.** Subtracting the largest logit $m$ from every entry leaves the formula mathematically unchanged (factoring $e^m$ out of the sum adds $+m$, cancelling $-m$). Now every $z_j - m \le 0$ and the largest equals $0$, so every $e^{z_j - m}$ lies in $[0, 1]$ with at least one equal to $e^0 = 1$—guaranteeing a sum of at least $1$ that can neither overflow to $+\infty$ nor underflow to $0$:\
-       $\log \mathrm{softmax}(\mathbf{z})_i = (z_i - m) - \log\!\left(\sum_j e^{z_j - m}\right)$
-
-    **Putting it together** (logits $(0, -200)$ when token $2$ is the true next token):
-
-    | Route | Computation | Result |
-    | --- | --- | --- |
-    | softmax, then $\log$ | $e^{-200} \approx 1.4 \times 10^{-87}$ falls below the smallest positive 32-bit float ($\approx 1.4 \times 10^{-45}$), so it rounds to $0$; then $\log 0$ | $-\infty$ (infinite loss) |
-    | log-softmax | $-200 - \log(e^0 + e^{-200}) = -200 - \log(1 + 0)$ | $-200$ (finite loss $200$) |
-
-    A loss of $200$ is huge, yet completely finite—producing a clean gradient that pushes the model toward token $2$.
-
-    **Why it matters:** PyTorch's `F.cross_entropy` expects raw logits specifically so it can run this fused, numerically stable log-softmax internally.
-
-    **Watch out:** passing probabilities (after softmax) into `F.cross_entropy` is a silent bug: PyTorch runs softmax a *second* time without throwing an error, giving wrong losses and distorted gradients.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Try two logits, $0$ and $-1000$'
+        result: '$p=\dfrac{e^{-1000}}{1+e^{-1000}}$'
+        reasoning: |-
+          Suppose the second token is the target. Softmax exponentiates its score and divides by the sum of both exponentials. Its exact probability $p$ is positive but extremely small.
+      - action: 'Store that probability first'
+        result: 'Rounded $p=0$, infinite loss'
+        reasoning: |-
+          A 32-bit float cannot represent a positive number this small. Once it rounds to zero, the negative natural logarithm used for the loss becomes infinite. The original score was still perfectly representable.
+      - action: 'Take the log algebraically'
+        result: '$\log p=-1000-\log Z$'
+        reasoning: |-
+          Let $Z=1+e^{-1000}$ be the denominator. Here $\log$ means the natural logarithm. The log of a quotient is a difference, and the log of an exponential returns the exponent. The target's score now appears directly in the expression.
+      - action: 'Compute the loss from the logits'
+        result: '$-\log p\approx1000$'
+        reasoning: |-
+          The tiny term can now round away safely inside the sum, leaving $\log1=0$. Passing logits to `F.cross_entropy` lets it compute the log-probabilities directly and keep the finite loss.
+    supplementary:
+      - title: 'How to handle a large positive logit'
+        content: |-
+          Subtract the largest score in the row from every score before exponentiating. This leaves softmax proportions unchanged because it multiplies all exponentials by the same factor. The largest exponential is now 1, so it cannot overflow.

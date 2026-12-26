@@ -4,23 +4,18 @@ content:
   front: |-
     A model gives every one of the $\lvert V \rvert = 50{,}257$ vocabulary tokens the same probability, every time. What is its perplexity?
   back: '$50{,}257$'
-  explanation: |-
-    **In plain words:** perplexity measures the *effective branching factor*—how many equally likely choices would leave you just as uncertain. When a model literally spreads probability evenly across all $\lvert V \rvert$ ("the size of $V$") tokens in its vocabulary, its perplexity equals $\lvert V \rvert$ exactly.
-
-    **Starting point:**
-
-    - A uniform distribution over $\lvert V \rvert$ tokens gives every token probability $p = \dfrac{1}{\lvert V \rvert}$, so all $\lvert V \rvert$ probabilities sum to $1$.
-    - Cross-entropy loss per token is the average of $-\log p$ (where $\log$ is the natural logarithm), and perplexity is $\mathrm{PPL} = e^{L}$.
-
-    **Step by step:**
-
-    1. **Read off the probability of every true token.** Whichever token comes next, a uniform model assigns it:\
-       $p = \dfrac{1}{\lvert V \rvert} = \dfrac{1}{50{,}257}$
-    2. **Compute the constant loss per token.** Using $-\log\left(\frac{1}{k}\right) = -\log(k^{-1}) = \log k$ turns the negative log of a reciprocal into a positive log:\
-       $L = -\log \dfrac{1}{\lvert V \rvert} = \log \lvert V \rvert = \log 50{,}257 \approx 10.82$ nats (rounded)
-    3. **Undo the log with $e^{L}$ to get perplexity.** Because $e^{\log x} = x$ inverts the natural logarithm, the vocabulary size comes straight back out:\
-       $\mathrm{PPL} = e^{L} = e^{\log \lvert V \rvert} = \lvert V \rvert = 50{,}257$
-
-    **Why it matters:** $\lvert V \rvert$ is the natural starting benchmark for an untrained model (whose initial logits are all near $0$, so softmax outputs a nearly uniform distribution). Watching perplexity drop from $\sim 50{,}000$ toward tens or single digits tracks everything the model has learned—narrowing its effective branching factor from the whole vocabulary down to a handful of plausible tokens.
-
-    **Watch out:** $\log \lvert V \rvert$ is the maximum possible *entropy* of any distribution over $\lvert V \rvert$ tokens, **not** the maximum possible *perplexity*. A confidently wrong model that puts $p = 10^{-6}$ on the true token pays loss $-\log(10^{-6}) \approx 13.82$ nats (rounded) and has perplexity $1{,}000{,}000$—far worse than uniform guessing.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find one token''s share'
+        result: '$p=\dfrac{1}{50{,}257}$'
+        reasoning: |-
+          The vocabulary has 50,257 choices. Splitting total probability 1 evenly makes this the probability of the true next token at every position.
+      - action: 'Compute the average loss'
+        result: '$L=-\log p=\log 50{,}257$'
+        reasoning: |-
+          Here $\log$ is the natural logarithm. Taking a log of a reciprocal changes the sign, cancelling the minus sign in the loss. Every position has this same loss, so the average stays the same.
+      - action: 'Undo the log'
+        result: '$e^L=50{,}257$'
+        reasoning: |-
+          Perplexity counts the number of equally likely options that would give the same average loss. In this case the model actually guesses uniformly, so the count is exactly the vocabulary size.

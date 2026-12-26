@@ -4,29 +4,22 @@ content:
   front: |-
     At initialisation, each of $N$ sublayers adds to the residual stream an independent random vector whose entries have variance 1. The stream starts with variance 1. What is its variance after all $N$ additions?
   back: '$1 + N$'
-  explanation: |-
-    **In plain words:** variances of independent random variables add directly. Because every pre-norm sublayer adds its output onto the residual stream without rescaling the stream, $N$ independent unit-variance sublayers pile $N$ units of variance on top of the initial variance $1$—causing the stream's spread to grow with depth before training even starts unless those residual outputs are scaled down.
-
-    **Starting point:**
-
-    - **Variance of independent sums:** from *Distributions, expectation and sampling*, when random variables $X$ and $Y$ are independent, $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$.
-    - **Variance under scaling:** multiplying a random variable $X$ by a constant $c$ scales its variance by $c^2$: $\mathrm{Var}(cX) = c^2\,\mathrm{Var}(X)$ (and its standard deviation $\sqrt{\mathrm{Var}}$ by $\lvert c \rvert$).
-
-    **Step by step:**
-
-    1. **Write one coordinate of the stream as a sum of $1 + N$ independent terms.** Let $X_0$ be an entry of the initial stream (variance $1$) and $U_1, \dots, U_N$ be the independent additions from the $N$ sublayers (each with variance $1$):\
-       $Y = X_0 + U_1 + U_2 + \dots + U_N$
-    2. **Add the variances term by term.** By independence, the variance of the sum equals the sum of the variances:\
-       $\mathrm{Var}(Y) = \mathrm{Var}(X_0) + \sum_{k=1}^{N} \mathrm{Var}(U_k) = 1 + N \cdot 1 = 1 + N$
-    3. **See how scaling each addition by $\dfrac{1}{\sqrt{N}}$ cancels the depth growth.** Replacing $U_k$ with $\dfrac{1}{\sqrt{N}} U_k$ multiplies each term's variance by $\left(\dfrac{1}{\sqrt{N}}\right)^2 = \dfrac{1}{N}$. All $N$ additions then contribute $N \cdot \dfrac{1}{N} = 1$ combined, holding the stream's total variance at $1 + 1 = 2$ at *any* depth $N$.
-
-    **Putting it together** (GPT-2 small has $12$ blocks with $2$ sublayers each, so $N = 24$; non-exact value rounded to two decimals):
-
-    | Sublayer outputs | Variance per addition | Stream variance after $24$ | Standard deviation |
-    | --- | --- | --- | --- |
-    | unscaled | $1$ | $1 + 24 = 25$ | $5$ |
-    | scaled by $\dfrac{1}{\sqrt{24}}$ | $\dfrac{1}{24}$ | $1 + 24 \cdot \dfrac{1}{24} = 2$ | $\approx 1.41$ |
-
-    **Why it exists:** the GPT-2 paper scales the initial weights of the residual projection layers (each attention's $W_O$ and each MLP's second layer $W_2$, which write directly into the stream) by $\dfrac{1}{\sqrt{N}}$, where $N = 2 n_{\text{layers}}$ is the total number of residual layers. That keeps the initial stream at roughly the same scale whether the model has $12$ blocks or $48$.
-
-    **Watch out:** this is an idealised calculation—at real initialisation, sublayer outputs are neither strictly independent nor exact variance $1$—but the variance growth with depth is real, and $1 / \sqrt{N}$ scaling prevents it in practice.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Add the first update to one coordinate'
+        result: 'Variance $=1+1=2$'
+        reasoning: |-
+          The input variance is one, and the first update contributes variance one. For independent quantities the variances add because their deviations have no tendency to reinforce or cancel one another.
+      - action: 'Add the second update'
+        result: 'Variance $=2+1=3$'
+        reasoning: |-
+          The second update is independent of the existing stream under the assumptions here. Its contribution to variance is another one.
+      - action: 'Repeat for all $N$ updates'
+        result: 'Variance $=1+N$'
+        reasoning: |-
+          Count the initial unit of variance once and add one unit per sublayer. The standard deviation, which measures a typical distance from the mean, is therefore $\sqrt{1+N}$.
+    supplementary:
+      - title: 'Controlling the growth'
+        content: |-
+          Scaling each update by $1/\sqrt{N}$ would multiply its variance by $1/N$. The $N$ independent updates would then contribute a total variance of one, for a final variance of two including the input. Actual trained sublayers can be correlated, so the calculation describes the simplified model in the question.

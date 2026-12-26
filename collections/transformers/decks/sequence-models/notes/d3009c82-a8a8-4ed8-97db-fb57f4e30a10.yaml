@@ -3,24 +3,14 @@ type: flashcard
 content:
   front: In an LSTM, a *gate* $(1, 0.5, 0)$ is multiplied entry by entry with the vector $(4, 4, 4)$. What comes out?
   back: '$(4, 2, 0)$'
-  explanation: |-
-    **In plain words:** a gate is a vector of valves—one number between $0$ and $1$ per coordinate—that scales another vector entry by entry. A $1$ lets that coordinate pass untouched, a $0$ blocks it completely, and $0.5$ lets half of it through.
-
-    **Starting point:**
-
-    - The symbol $\odot$ writes the **elementwise product** ($\mathbf{g} \odot \mathbf{v}$, "g times v, elementwise"): given two vectors of the same length, each entry $i$ of the output is simply $g_i \cdot v_i$, keeping the result as a vector of the same length.
-
-    **Step by step:**
-
-    1. **Scale entry $1$ (open valve).** Gate entry $1$ leaves the first coordinate untouched:\
-       $1 \cdot 4 = 4$
-    2. **Scale entry $2$ (half-open valve).** Gate entry $0.5$ keeps half of the second coordinate:\
-       $0.5 \cdot 4 = 2$
-    3. **Scale entry $3$ (closed valve).** Gate entry $0$ zeros out the third coordinate completely:\
-       $0 \cdot 4 = 0$
-    4. **Pack the three products back into a vector.** Keeping each result in its own slot gives:\
-       $(1, 0.5, 0) \odot (4, 4, 4) = (4, 2, 0)$
-
-    **Why it exists:** an LSTM does not use fixed gates—it computes every gate fresh at every token from the current token $\mathbf{x}_t$ and previous hidden state $\mathbf{h}_{t-1}$ using a sigmoid layer: $\mathbf{g}_t = \sigma(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, with that gate's own weights and bias. The sigmoid activation $\sigma(z) = \frac{1}{1 + e^{-z}}$ ("sigma of $z$") squashes every real number strictly into $(0, 1)$—the exact range a fractional valve needs—so the network decides token by token, and slot by slot, what to keep, write, or reveal.
-
-    **Watch out:** do not confuse the elementwise product $\odot$ with the dot product $\cdot$. The dot product multiplies matching entries *and sums them into one scalar*, $(1, 0.5, 0) \cdot (4, 4, 4) = 4 + 2 + 0 = 6$; the elementwise product keeps the separate entries as the vector $(4, 2, 0)$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Match each gate entry to its input'
+        result: '$(1\cdot4,\ 0.5\cdot4,\ 0\cdot4)$'
+        reasoning: |-
+          The symbol $\odot$ for this operation means multiply matching coordinates. Each entry controls just its own part of the input.
+      - action: 'Read out the three products'
+        result: '$(4,2,0)$'
+        reasoning: |-
+          The first entry passes through in full, the second is halved and the last is blocked. Keeping the three products separate lets the gate preserve one part of a memory while changing another.

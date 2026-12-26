@@ -4,26 +4,18 @@ stage: warmUp
 content:
   front: A GPT is trained to predict the next token. Where do its training labels come from?
   back: 'From the text itself, shifted by one token'
-  explanation: |-
-    **In plain words:** nobody annotates the data by hand. Every token in a raw text already has a ground-truth answer for what came next—the very next token sitting one step later in that same text. Learning from targets extracted automatically from the input itself is called *self-supervised learning*.
-
-    **Starting point:**
-
-    - Next-token prediction is a classification task at every position: the classes are all $\lvert V \rvert$ tokens in the vocabulary, and the single correct class is the token that actually follows in the text.
-
-    **Step by step** (slicing a $5$-token chunk with token ids $5, 9, 2, 7, 3$):
-
-    1. **Form the input by dropping the last token.** The model receives positions $1$ through $4$: token ids $5, 9, 2, 7$. We drop token $3$ from the input because no $6\text{th}$ token is present in this chunk to serve as its label.
-    2. **Form the labels by dropping the first token.** Shifting the exact same sequence one step left gives the target ids: $9, 2, 7, 3$. Token $5$ cannot be a target because nothing precedes it.
-    3. **Grade every position in parallel.** Thanks to the causal mask, position $t$ sees only tokens $1$ through $t$ and is checked against target $t$ (token $t+1$). Five tokens of raw text thus yield $4$ input–label pairs; in general, $n + 1$ tokens yield $n$ training examples.
-
-    | Position | Input token | Label (next token) |
-    | --- | --- | --- |
-    | $1$ | $5$ | $9$ |
-    | $2$ | $9$ | $2$ |
-    | $3$ | $2$ | $7$ |
-    | $4$ | $7$ | $3$ |
-
-    **Why it matters:** any plain text—books, websites, source code—immediately becomes labelled training data. Removing human labelling is what makes training on trillions of tokens feasible.
-
-    **Where you'll meet it again:** *Pretraining* runs this exact shifted-text objective at web scale; *Instruction tuning and alignment* later adds human-written demonstrations and preference data on top.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Take four tokens of training text'
+        result: '`the`, `cat`, `sat`, `on`'
+        reasoning: |-
+          Imagine each word is a token. The text itself already tells us what followed every position except the last.
+      - action: 'Keep the tokens with a known successor'
+        result: 'Inputs `[the, cat, sat]`'
+        reasoning: |-
+          At each position a causal model can use the current token and its predecessors. The sample ends at `on`, so it gives no next-token target for that final position.
+      - action: 'Shift the text by one token'
+        result: 'Labels `[cat, sat, on]`'
+        reasoning: |-
+          Pair the two lists by column. The model predicts `cat` after `the`, then `sat` after `the cat`, and finally `on` after `the cat sat`. No separate human labels are needed.
