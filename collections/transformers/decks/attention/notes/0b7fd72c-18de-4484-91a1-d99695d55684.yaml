@@ -35,7 +35,7 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`** — A row of weights assigns one number per key position. The 64 coordinates belong to each value vector.
+        - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`** — `(2, 12, 10, 64)` fits `q`, `k`, `v` and `weights @ v`. The weights themselves give each of the $10$ queries a number for each of the $10$ keys, so their last two axes are `(10, 10)`.
         - **Weights `(2, 10, 10)`, output `(2, 10, 64)`** — These shapes describe just one head. All twelve heads compute their own weights and contribute to the final width.
         - **Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`** — The `(64, 64)` grid would compare features by computing $Q^\top K$. The query and key matrices $Q,K$ should instead give $QK^\top$, comparing positions. The proposed output also stops before joining the heads.
     - title: 'Every tensor in multi-head attention'

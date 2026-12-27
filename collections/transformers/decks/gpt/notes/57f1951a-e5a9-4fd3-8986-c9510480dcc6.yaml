@@ -31,7 +31,7 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **100,000 positions without, 1,100 with** — The full prefix grows after each prediction. With a cache, processing the final generated token would start another prediction.
+        - **100,000 positions without, 1,100 with** — The count $100\cdot1{,}000=100{,}000$ treats every prefix as the original prompt, missing the extra $0$ through $99$ tokens on successive passes. With a cache, adding $100$ to the prompt length would feed back the final token to begin a prediction nobody requested.
         - **1,100 positions either way** — An uncached model processes the earlier positions again every time. Even with a cache, only 99 generated tokens need another pass.
         - **104,950 positions without, 100 with** — The prompt must go through the blocks once before it can be cached. That first pass also supplies the first prediction.
     - title: 'Prefill and the 99 decode passes'
@@ -52,4 +52,4 @@ content:
       content: |-
         These counts measure positions run through the blocks. A cached step still compares its new query with earlier keys, so later positions can cost more than earlier ones.
 
-        Caching reduces the count by a factor of $104{,}950/1{,}099\approx95.5$ (rounded). This tracks projection and MLP work. It does not predict the same gain in runtime. Attention still reads the stored keys and values, so both attention work per generated token and cache memory grow with context length.
+        Caching reduces the count by a factor of $104{,}950/1{,}099\approx95.5$ (rounded). This tracks projection and MLP work. It does not predict the same gain in runtime. Attention still reads the stored keys and values, so both attention work per generated token and cache memory grow linearly with context length for full attention.

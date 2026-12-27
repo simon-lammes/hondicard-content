@@ -46,8 +46,10 @@ content:
         | Embed offline | Index all three. “New employees receive 25 vacation days per year” gets $(0.9,0.1,0.2)$. |
         | Embed the question | “How many days off do new staff get?” becomes $(0.8,0.2,0.3)$. |
         | Search | The scores are $0.98$, $0.79$ and $0.39$. The first passage wins. |
-        | Build the prompt | Include the question, an instruction to answer from the sources and the passage labelled `[1]`. |
+        | Build the prompt | “Answer from the sources. [1] New employees receive 25 vacation days per year. How many days off do new staff get?” |
         | Generate | “New staff get 25 vacation days per year [1].” |
+
+        After indexing, each new question needs only the last four stages. The system can reuse the document vectors until the corresponding text or embedding model changes. During generation, causal self-attention gives each new token access to the retrieved wording.
 
         The vectors can match *days off* with *vacation days* and *staff* with *employees*. RAG (Lewis et al., 2020) lets the system use private or updated text and show the source without retraining.
     - title: 'Choosing which passages to send'

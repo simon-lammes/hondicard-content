@@ -34,7 +34,7 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **The model's weights take twice the memory** — Each position reuses the same learned matrices. More tokens increase the number of applications of those weights, while the number of weights stays fixed.
+        - **The model's weights take twice the memory** — The key–value cache and temporary activations can take more GPU memory on a longer prompt. Each position reuses the same learned matrices. More tokens increase the number of applications of those weights, while the number of weights stays fixed.
     - title: 'Memory and work for two prompt lengths'
       content: |-
         Take a model with $7$ billion parameters, $32$ layers, width $4{,}096$ and 16-bit storage. For $n$ tokens, $n_{\text{layers}}$ layers, model width $d_{\text{model}}$ and $b$ bytes per number, the standard key–value cache takes $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes. The table gives score counts per head and layer, rounded from exact counts. One binary GiB is $2^{30}$ bytes and one decimal GB is $10^9$ bytes.
@@ -50,6 +50,10 @@ content:
         Temporary activations also grow with the number of tokens even though the same weights serve each position.
     - title: 'Why prefill and decode scale differently'
       content: |-
-        In prefill, the query matrix $Q$ times the transposed key matrix $K^\top$ gives an $n\times n$ grid. A causal mask leaves $1+2+\dots+n=n(n+1)/2$ usable pairs. Doubling from $4{,}096$ to $8{,}192$ multiplies that count by about $4.00$.
+        In prefill, the query matrix $Q$ times the transposed key matrix $K^\top$ gives an $n\times n$ grid. A causal mask leaves $1+2+\dots+n=n(n+1)/2$ usable pairs. Doubling from $4{,}096$ to $8{,}192$ multiplies that count by about $4.00$. The two factors of $1/2$ cancel when we divide the two triangular counts.
+
+        $$
+        \frac{8{,}192\cdot8{,}193}{4{,}096\cdot4{,}097}\approx4.00.
+        $$
 
         On short prompts the per-token MLPs and projections can dominate. On long prompts the quadratic cost of full attention can overtake them. During decoding, each new token contributes just one query per head, so scoring the cached history takes work linear in its length.

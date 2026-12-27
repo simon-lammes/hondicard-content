@@ -31,9 +31,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **`(1000, 64)` for both** — This is the right lookup shape. A linear layer stores one row per output feature, so it needs only 64 rows.
+        - **`(1000, 64)` for both** — Both constructors take `1000, 64` in that order. The lookup table has $1{,}000$ rows, but a linear layer stores one row per output feature, so it needs only $64$ rows.
         - **`(64, 1000)` for both** — This is the right linear shape. A lookup needs 1,000 addressable rows, one per ID.
-        - **`(64, 1000)` and `(1000, 64)`** — These dimensions fit the operations in reverse order.
+        - **`(64, 1000)` and `(1000, 64)`** — The two weight shapes really are transposes of each other. This option assigns the output rows to the lookup table and the token rows to the linear layer, reversing their roles.
     - title: 'What each layer stores'
       content: |-
         | Layer | Weight shape | Where token $i$'s vector sits | Forward computation |

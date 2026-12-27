@@ -21,6 +21,8 @@ content:
         - $W_{\text{out}}$ ("W out") — the output weight matrix of shape $\lvert V \rvert \times d_h$, where $\lvert V \rvert$ is the vocabulary size—one row per candidate token.
         - $\mathbf{b}_{\text{out}}$ ("b out") — a bias vector with $\lvert V \rvert$ entries, one per vocabulary token.
         - $\mathrm{softmax}$ — takes raw scores $\mathbf{z}$ and gives token $i$ its share of the total over all candidates $j$, $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+
+        Next-token prediction is a classification problem with one class per vocabulary token. The logits can be negative or much larger than $1$. Exponentiation gives each a positive weight and preserves their order because $e^z$ increases with $z$. Dividing every weight by the same positive total also preserves that order.
     - title: 'A three-word vocabulary after “I like”'
       content: |-
         Suppose the state $\mathbf{h}_2$ gives the logits *tea* $=2$, *cake* $=1$ and *rain* $=0$. Exponentiation gives $e^2\approx7.389$, $e^1\approx2.718$ and $e^0=1$, with total approximately $11.107$. Dividing by the total gives

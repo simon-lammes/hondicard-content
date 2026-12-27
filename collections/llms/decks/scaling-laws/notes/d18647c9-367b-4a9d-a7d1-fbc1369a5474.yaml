@@ -40,7 +40,7 @@ content:
         - **10 billion parameters on 800 billion tokens** — Quadrupling the tokens alone also spends the budget, but gives $80$ tokens per parameter.
     - title: 'Checking every split against both constraints'
       content: |-
-        Under the Chinchilla rule of thumb from Hoffmann et al. (2022), the parameter count $N\approx\sqrt{C/120}$ and training tokens $D\approx20N$ both grow with the square root of training compute $C$. Check each proposed pair with $D/N$ and $6ND$.
+        Under the Chinchilla rule of thumb from Hoffmann et al. (2022), the parameter count $N\approx\sqrt{C/120}$ and training tokens $D\approx20N$ both grow with the square root of training compute $C$. The dense training estimate counts two forward and four backward operations per parameter per token. Check each proposed pair with $D/N$ and $6ND$.
 
         | Parameters (billions) | Tokens (billions) | Tokens per parameter | Estimated FLOP |
         | --- | --- | --- | --- |
@@ -49,4 +49,4 @@ content:
         | $40$ | $800$ | $20$ | $1.92\cdot10^{23}$ |
         | $10$ | $800$ | $80$ | $4.8\cdot10^{22}$ |
 
-        The $40$-billion model on $200$ billion tokens is undertrained by this guideline. The $10$-billion model on $800$ billion tokens is overtrained by the same criterion. That second choice can still make sense if low serving cost is worth spending more training tokens on a compact model.
+        The $40$-billion model on $200$ billion tokens is undertrained by this guideline. It illustrates the pre-Chinchilla pattern of spending heavily on model size while giving each parameter relatively few training tokens. The $10$-billion model on $800$ billion tokens is overtrained by the same criterion. That second choice can still make sense if low serving cost is worth spending more training tokens on a compact model.

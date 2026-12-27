@@ -42,7 +42,7 @@ content:
         | Serving ($8$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (8 \times 10^9) \times 10^{13}$ | $1.6 \times 10^{23}$ |
         | Serving ($70$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (7 \times 10^{10}) \times 10^{13}$ | $1.4 \times 10^{24}$ |
 
-        The smaller model's generation work is $1.6/7.2=2/9$, about $22\%$ of its training work. Serving the same number of output tokens with the larger model would cost about $1.94$ times the smaller model's entire training budget.
+        The smaller model's generation work is $1.6/7.2=2/9$, about $22\%$ of its training work. For $70$ billion parameters and $10^{13}$ generated tokens, the forward pass costs about $2\cdot7\cdot10^{10}$ operations per token. Across those tokens the bill is $1.4\cdot10^{24}$ operations. The smaller model’s training used $7.2\cdot10^{23}$ operations, so serving the larger one alone would cost $14/7.2\approx1.94$ times that budget.
     - title: 'Why plan for lifetime compute?'
       content: |-
         For a dense model, $6ND+2ND_{\text{serve}}$ estimates weight arithmetic over training and generation. With enough demand, a smaller model trained on more tokens can be a good trade if it meets the quality target. A training-only optimum ignores that recurring expense.

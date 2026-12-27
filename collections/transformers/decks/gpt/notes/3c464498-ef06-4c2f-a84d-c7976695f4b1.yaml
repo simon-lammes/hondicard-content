@@ -36,11 +36,11 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **50,257 numbers, about 0.2 MB** — One row takes $50{,}257\cdot4=201{,}028$ bytes, about $0.20$ MB. This batch has $8{,}192$ positions.
-        - **About 6.3 million numbers, about 25 MB** — The hidden vectors shaped `(8, 1024, 768)` contain $6{,}291{,}456$ floats, about $25.2$ MB. The output projection expands the width by a factor of $50{,}257/768\approx65.4$.
-        - **About 412 million numbers, about 412 MB** — The number of entries is right. A 32-bit float takes four bytes per entry.
+        - **About 6.3 million numbers, about 25 MB** — The hidden vectors shaped `(8, 1024, 768)` contain $8\cdot1{,}024\cdot768=6{,}291{,}456$ floats, about $25.2$ MB. The output projection expands the width by a factor of $50{,}257/768\approx65.4$.
+        - **About 412 million numbers, about 412 MB** — The entry count is right, but $412$ MB allows only one byte per number. A byte holds eight bits, so a 32-bit float needs $32/8=4$ bytes.
     - title: 'What else needs memory?'
       content: |-
         The `(8, 1024, 50257)` tensor alone occupies $1{,}646{,}821{,}376/1024^3\approx1.53$ GiB in binary units. During training, the gradient with respect to the logits has the same shape. Materialising it at the same precision would need that much space again.
     - title: 'Why generation can project one row'
       content: |-
-        In ordinary generation, only the last position supplies the next prediction. An implementation can select `x[:, -1:, :]` before the output projection. That keeps the sequence axis at length one and avoids computing a full vocabulary of logits for each earlier position.
+        The output projection, also called the *unembedding*, turns a hidden vector into one score per vocabulary entry. In ordinary generation, only the last position supplies the next prediction. An implementation can select `x[:, -1:, :]` before the output projection. That keeps the sequence axis at length one and avoids computing a full vocabulary of logits for each earlier position.

@@ -31,9 +31,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **About 5** — This treats the model as if each conversation needed a new copy of its weights.
-        - **About 38** — Dividing $80$ by $2.1$ uses the entire GPU for caches, leaving no room for the model.
-        - **As many as you like, since decode speed depends only on reading the weights** — A shared read can save time. It does nothing to remove the separate histories that must fit in memory.
+        - **About 5** — Dividing $80$ GB by $14$ GB gives $80/14\approx5.7$, enough for five whole copies of the model. All the conversations share one $14$ GB copy. Each needs its own cache.
+        - **About 38** — An empty GPU would hold $80/2.1\approx38.1$ caches, or $38$ whole conversations. The weights already occupy $14$ GB, leaving $66$ GB for caches.
+        - **As many as you like, since decode speed depends only on reading the weights** — Bandwidth tells you how fast the GPU can read data. Capacity tells you how much it can hold. Reading the weights once for a whole batch saves time, but every conversation’s history still has to fit in the GPU’s $80$ GB.
     - title: 'Why a more precise estimate fits 30 caches'
       content: |-
         With standard attention, each token needs both keys and values. For $n_{\text{layers}}$ layers, $n$ tokens, model width $d_{\text{model}}$ and $b$ bytes per number, the cache takes $2n_{\text{layers}}\,n\,d_{\text{model}}\,b$ bytes. For example, $32$ layers of width $4{,}096$ at two bytes per number require

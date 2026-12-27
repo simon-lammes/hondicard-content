@@ -32,6 +32,17 @@ content:
     - title: 'How this becomes a network'
       content: |-
         Each hinge can be one ReLU neuron. The output layer adds their scaled values. This construction shows what one sufficiently wide hidden layer can represent. It gives no guarantee that training will find those weights.
+
+        In general, $a\,\mathrm{ReLU}(x-c)$ changes the slope by $a$ at $x=c$ and contributes zero to the left. Write $R(u)=\mathrm{ReLU}(u)$ to see all three changes in the tent.
+
+        $$
+        \begin{aligned}
+        t(x)&=R(x)-2R(x-1)\\
+        &\quad+R(x-2).
+        \end{aligned}
+        $$
+
+        The coefficients $1,-2,1$ are changes in slope. The resulting slopes from left to right are $0,1,-1,0$.
     - title: 'Checking the tent at six points'
       content: |-
         Call the sum of all three hinges $t(x)$. Start with $\mathrm{ReLU}(x)$, subtract $2\,\mathrm{ReLU}(x-1)$ and add $\mathrm{ReLU}(x-2)$. At $x=3$ all three hinges are active, but their values add to zero.

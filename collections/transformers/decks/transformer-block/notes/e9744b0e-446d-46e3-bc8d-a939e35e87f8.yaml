@@ -36,8 +36,8 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **7,077,888** — This is $12\cdot768^2$, just the matrices. It omits $13\cdot768=9{,}984$ biases and layer norm parameters.
-        - **7,084,800** — This is the sum of attention and the MLP alone. The two layer norms still need their 3,072 parameters.
-        - **6,497,280** — The missing 590,592 parameters belong to the attention output projection and its bias.
+        - **7,084,800** — The two layer norms look small beside the linear layers. Leaving out their scales and shifts subtracts $3{,}072$ from the total, leaving $7{,}087{,}872-3{,}072$ or $7{,}084{,}800$.
+        - **6,497,280** — The $12$ heads already join to the right width, but their output still passes through $W_O$. Skipping that projection and its bias removes $768^2+768=590{,}592$ parameters, leaving $7{,}087{,}872-590{,}592$ or $6{,}497{,}280$.
     - title: 'Every component of GPT-2 small'
       content: |-
         Each layer norm learns a scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. The three input projections of attention are packed together. Each linear layer has one bias per output.
@@ -55,4 +55,6 @@ content:
       content: |-
         Write $d$ for the model width. Attention contributes $4d^2+4d$ parameters. The MLP contributes $4d^2+4d$ from the first layer and $4d^2+d$ from the second, giving $8d^2+5d$. Two layer norms add $4d$. Collect the matrix terms and the vector terms separately to get $12d^2+13d$.
 
-        The dot products, score scaling, causal mask, softmax, GELU and residual additions use no trainable parameters.
+        Dividing the attention scores by $\sqrt{d_k}$ uses the fixed head width $d_k$. Like the dot products, causal mask, softmax, GELU and residual additions, this operation introduces no trainable parameters.
+
+        Splitting the projected vectors into $12$ heads only groups the existing coordinates. It adds no parameters to the four attention projections.

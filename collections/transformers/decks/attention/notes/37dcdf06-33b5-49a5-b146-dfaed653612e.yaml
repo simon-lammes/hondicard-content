@@ -34,7 +34,7 @@ content:
 
         Dividing by $8$ increases this softmax slope by a factor of over $660$. The displayed $0.0000$ is a small positive weight rounded to four places.
 
-        A tiny slope multiplies the signal flowing back to the query and key projections $W_Q$ and $W_K$, making it hard to learn where to attend.
+        When $p$ approaches zero the first factor in $p(1-p)$ is tiny. When $p$ approaches one the second factor is tiny. A nearly one-hot row passes almost all its information from a single value vector, with little contribution from the rest. A tiny slope multiplies the signal flowing back to the query and key projections $W_Q$ and $W_K$, making it hard to learn where to attend.
     - title: 'Why use a square root?'
       content: |-
         Dividing by the full key width $d_k$ would reduce the estimated standard deviation to $1/\sqrt{d_k}$. As width grows, the scores would cluster near zero and weights would tend toward uniform.

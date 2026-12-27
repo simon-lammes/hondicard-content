@@ -28,6 +28,8 @@ content:
         If the first guess is often rejected, drafting can cost more than it saves. If the entire draft matches, the large model can even supply one more token after it.
 
         Ordinary single-user decoding can leave arithmetic units idle while weights travel from GPU memory. Verifying four guesses resembles a short prefill, the parallel pass over a prompt. A single weight read can serve all four positions. In a bandwidth-limited setting this pass may take little more time than checking one token, although the four small-model passes still cost time.
+
+        For example, consider 16-bit weights on a GPU that can read $2$ trillion bytes and perform $300$ trillion floating-point operations per second. That is a peak rate of $150$ operations per byte read. One token needs roughly two operations for two bytes per weight. If weight reads set the pace, that uses only about $1/150$ of the peak arithmetic rate, leaving over $99\%$ unused. This illustrates the room for parallel checks. Actual utilisation depends on the hardware and workload.
     - title: 'What if we sample?'
       content: |-
         With random sampling, simply demanding matching tokens would distort the probabilities. Speculative sampling uses a probability-based acceptance test and draws a corrected replacement on rejection.

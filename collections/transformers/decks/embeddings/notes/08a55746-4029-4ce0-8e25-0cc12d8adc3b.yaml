@@ -29,8 +29,8 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **“cat” and “kitten”, because they mean similar things** — Meaning would matter in a learned embedding. One-hot vectors encode identity alone.
-        - **It depends on how close their ids are** — Moving two IDs close together still puts their ones in different slots.
+        - **“cat” and “kitten”, because they mean similar things** — One-hot vectors use only the assigned IDs. Even though *cat* and *kitten* are related, they share exactly as many active slots as *cat* and *invoice*, namely zero. A learned embedding can represent that relationship.
+        - **It depends on how close their ids are** — IDs $0$ and $1$ are neighbours, but their ones still occur in different slots. Being one slot apart gives the same zero overlap as being a thousand slots apart.
     - title: 'What if the IDs are farther apart?'
       content: |-
         Use a vocabulary of four tokens. Assign *invoice* to ID $3$, leaving an unused slot at ID $2$. The last two columns multiply matching entries before summing.
@@ -44,6 +44,8 @@ content:
         | **sum** | | | | **$0$** | **$0$** |
     - title: 'Angles and distances between one-hot vectors'
       content: |-
+        For a vocabulary of size $\lvert V\rvert$, each one-hot vector has $\lvert V\rvert$ entries. Only one entry contributes to the sum of squares. The dot product $\mathbf{a}\cdot\mathbf{b}=\sum_m a_m b_m$ checks matching slots $m$.
+
         For distinct IDs $i$ and $j$, the one-hot vectors $\mathbf{x}_i$ and $\mathbf{x}_j$ have length $1$ and dot product $0$. They meet at $90^\circ$ and have cosine similarity $0/(1\cdot1)=0$. Their difference has one $+1$, one $-1$ and zeros elsewhere, so
 
         $$
@@ -54,4 +56,4 @@ content:
         \end{aligned}
         $$
 
-        Every distinct pair has this distance. One-hot geometry gives a network no special cue that *cat* and *kitten* are related. Learned embeddings can put them in nearby directions.
+        Every distinct pair has the same **Euclidean distance**, the straight-line distance between their endpoints. One-hot geometry gives a network no special cue that *cat* and *kitten* are related. Learned embeddings can put them in nearby directions.

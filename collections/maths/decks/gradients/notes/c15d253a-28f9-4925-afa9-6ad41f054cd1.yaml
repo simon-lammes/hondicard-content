@@ -43,9 +43,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **`tensor(15.)`** — This is the value of `y` before differentiation.
-        - **`tensor(6.)`** — This counts the slope of the square but misses the contribution from `2*x`.
-        - **`None`** — Before the first backward call the gradient field is empty. The call fills it because `x` is tracked.
+        - **`tensor(15.)`** — The forward sum $9+6=15$ gives the value of `y` before differentiation.
+        - **`tensor(6.)`** — The power rule gives $2x=6$ for the square. The constant-factor rule gives another $2$ for the slope of `2*x`. The sum rule counts both.
+        - **`None`** — Before the first backward call the gradient field is empty. The call fills it because `x` is tracked. Without tracking on `x`, none of the terms here would require a gradient, so `y.backward()` would raise an error before the print statement.
     - title: 'What PyTorch records'
       content: |-
         The call `torch.tensor(3.0, requires_grad=True)` creates a scalar floating-point tensor. As Python evaluates `x**2 + 2*x`, PyTorch builds a *computation graph*, a record of how the operations depend on one another. `y.backward()` follows the recorded links backwards using the chain rule. The derivative `x.grad` is a scalar too, matching the shape of `x`.

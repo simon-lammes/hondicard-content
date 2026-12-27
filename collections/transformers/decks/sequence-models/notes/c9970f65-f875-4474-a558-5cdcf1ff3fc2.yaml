@@ -30,9 +30,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Clip the gradient to a maximum length** — Clipping limits large gradients. A gradient already near zero stays near zero.
+        - **Clip the gradient to a maximum length** — Clipping helps with exploding gradients by shrinking those above a threshold. A gradient already near zero stays near zero.
         - **Raise the learning rate tenfold** — Multiplying the learning rate by $10$ only takes the distant contribution from roughly $8.9\times10^{-16}$ to $8.9\times10^{-15}$ in this example. Nearby updates also grow tenfold and can destabilise training.
-        - **Double the hidden size** — More coordinates give the model room to store information, but they do not guarantee a path that carries the learning signal back.
+        - **Double the hidden size** — More coordinates give the model room to store information, but each of the $50$ steps still applies a recurrent matrix and $\tanh$. A wider state can still have a vanishing gradient along that path.
     - title: 'The direct route through the cell'
       content: |-
         For one LSTM memory coordinate at time $t$, the forget gate $f_t$ scales the old cell $c_{t-1}$ and the input gate $i_t$ scales the candidate $\tilde c_t$.

@@ -35,9 +35,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **175 billion parameters on 3.5 trillion tokens** — Keeping the original model and increasing its token count to match the ratio would exceed the original compute budget.
-        - **About 51 billion parameters on 300 billion tokens** — The new parameter count is close, but keeping just $300$ billion tokens would leave much of the budget unused.
-        - **15 billion parameters on 300 billion tokens** — Those counts give twenty tokens per parameter, but their product is too small to use the available compute.
+        - **175 billion parameters on 3.5 trillion tokens** — Keeping the model size gives $175\cdot20=3{,}500$ billion tokens. That hits the ratio but costs almost twelve times the available compute.
+        - **About 51 billion parameters on 300 billion tokens** — The new parameter count is close, but keeping just $300$ billion tokens would give only $300/51\approx5.88$ tokens per parameter and leave over two thirds of the budget unused.
+        - **15 billion parameters on 300 billion tokens** — Keeping the token count gives $300/20=15$ billion parameters. That satisfies the ratio but uses less than a tenth of the budget.
     - title: 'Taking the square root in scientific notation'
       content: |-
         Hoffmann et al. (2022) motivate the approximate Chinchilla ratio. The dense training estimate counts two forward operations and four backward operations per parameter per token. Combining the estimates gives
@@ -51,6 +51,8 @@ content:
         $$
 
         The even exponent makes the root convenient. Take $\sqrt{26.25}$ times $10^{10}$ to get roughly $51.23$ billion parameters. That is less than a third of GPT-3's size, while the new token count is more than triple the original.
+
+        To check the budget, keep four significant digits in both counts. Rounding each from the unrounded solution gives $N\approx5.123\cdot10^{10}$ and $D\approx1.025\cdot10^{12}$. The leading factors give $6\cdot5.123\cdot1.025=31.50645$. The powers of ten give $10^{10+12}=10^{22}$. Together these recover about $3.15\cdot10^{23}$ floating-point operations.
     - title: 'Checking the budgets of the other splits'
       content: |-
         The same rule $C\approx6ND$ checks each choice. Here the two counts are in billions, so multiplying them contributes $10^{18}$ to the operation count.

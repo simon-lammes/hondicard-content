@@ -43,8 +43,8 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **Line 1 prints `1e-2000`, line 2 prints about `-4605.17`** — The exact mathematical product is right. Its exponent is beyond the range of `float64`.
-        - **Both print `0.0`** — Each line starts from the original array. The zero on line 1 never enters the second calculation.
-        - **Line 1 prints `0.0`, line 2 prints `-inf`** — This would fit `np.log(np.prod(p))` on line 2. That order takes the log after the product has already rounded to zero.
+        - **Both print `0.0`** — Each line starts from the original array. Line 2 first turns each $0.01$ into $\ln(0.01)\approx-4.60517$. Adding a thousand numbers of that size gives a large negative sum. The zero from line 1 never enters it.
+        - **Line 1 prints `0.0`, line 2 prints `-inf`** — Reversing the order to `np.log(np.prod(p))` first rounds the tiny product to `0.0`. Taking its log then gives `-inf` with a divide-by-zero warning under NumPy’s default settings. Summing the individual logs avoids that step.
     - title: 'Why one line loses the number'
       content: |-
         NumPy’s `float64` format has less precision below about $2.2\times10^{-308}$ and its smallest positive value is about $5\times10^{-324}$. The product $10^{-2000}$ is too small even for that range.

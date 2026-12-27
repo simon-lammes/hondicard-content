@@ -23,6 +23,15 @@ content:
     - title: 'Why the sigmoid flattens'
       content: |-
         Differentiating $\sigma(z)=1/(1+e^{-z})$ gives $e^{-z}/(1+e^{-z})^2$. You can factor this into $\sigma(z)(1-\sigma(z))$. Near either endpoint one factor is tiny. Even a noticeable change in the input then barely affects the output.
+
+        In symbols, the incoming gradient $\partial L/\partial a$ of the loss $L$ becomes
+
+        $$
+        \frac{\partial L}{\partial z}
+        =\frac{\partial L}{\partial a}\,\sigma'(z).
+        $$
+
+        This is where the fraction $a(1-a)$ enters the backward pass.
     - title: 'How much survives at three scores'
       content: |-
         Each column is rounded from exact values. The slope $\sigma'(z)$ (“sigma prime of $z$”) is the fraction of the incoming gradient that passes through this activation.

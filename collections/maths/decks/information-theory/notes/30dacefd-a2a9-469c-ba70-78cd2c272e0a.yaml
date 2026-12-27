@@ -32,9 +32,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Yes, a big enough model can bring the loss to 0** — A zero expected loss requires the source itself to be perfectly predictable. A larger model can learn the odds without knowing each random outcome.
-        - **Yes, if the model is more confident than the data** — Confident guesses pay off when they’re right, but the cost of the other outcomes goes up.
-        - **Only when the loss is measured in bits instead of nats** — Changing units scales both sides by the same positive factor, so the inequality stays the same.
+        - **Yes, a big enough model can bring the loss to 0** — Memorising a training passage can let a model recall its exact continuation. Fresh text can still contain genuine choices. Even when two synonyms are equally likely, knowing the odds doesn’t tell the model which one this writer will pick.
+        - **Yes, if the model is more confident than the data** — A higher probability for one continuation lowers its loss when it occurs. But the probabilities must add to one. The extra confidence comes at the expense of other real continuations, whose steeper penalties outweigh that gain on average when we start from the true probabilities.
+        - **Only when the loss is measured in bits instead of nats** — Converting nats to bits divides both the expected loss and its lower bound by $\ln2\approx0.693$. This positive divisor preserves the direction of the inequality.
     - title: 'Where you’ll meet it again'
       content: |-
         Even a model that knows the true distribution of the next token can face several plausible continuations. Its expected loss has a floor of $H(p)$, the source entropy. Some scaling laws include a constant term to model that irreducible part of the loss. A flattening validation curve alone can’t tell you whether you’ve reached the floor or simply stopped making progress.

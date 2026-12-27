@@ -43,7 +43,9 @@ content:
         - **They are the small model's text, merely checked for errors** — A proposal can be rejected even when it makes sense. What matters is how often the draft proposes it compared with the large model.
     - title: 'A two-token example'
       content: |-
-        Suppose the draft gives *A* and *B* equal probability, while the large model wants $(0.8,0.2)$. Keep every *A* and accept each proposed *B* with probability $0.2/0.5=0.4$. That leaves $0.5$ of the total probability on *A* and $0.2$ on *B*. Rejected draws account for $0.3$, all of which goes to *A*. The result is $(0.8,0.2)$.
+        Suppose the draft gives *A* and *B* equal probability, while the large model wants $(0.8,0.2)$. Keep every *A* and accept each proposed *B* with probability $0.2/0.5=0.4$. That leaves $0.5$ of the total probability on *A* and $0.5\cdot0.4=0.2$ on *B*. The chance of a rejection is $0.5\cdot(1-0.4)=0.3$.
+
+        The missing probability is $0.8-0.5=0.3$ for *A* and zero for *B*. Dividing those shortfalls by $0.3$ gives the replacement distribution $(1,0)$. Every rejection therefore adds to *A*’s share. The final probabilities are $0.5+0.3=0.8$ for *A* and $0.2$ for *B*.
     - title: 'Why the replacement probabilities add up'
       content: |-
         Write $p$ for the target distribution and $q$ for the draft after a fixed prefix. Summing over vocabulary tokens $y$, the total rejection probability is
@@ -54,7 +56,7 @@ content:
 
         Because both distributions sum to one, their differences sum to zero. The excess therefore equals the total shortfall, $R=\sum_y\max(0,p(y)-q(y))$.
 
-        When $R>0$, the conditional probability of choosing token $x$ on rejection is $\max(0,p(x)-q(x))/R$. Multiply by the chance $R$ of reaching this draw and the denominator cancels. Call the accepted share $a=\min(p(x),q(x))$ and the replacement share $b=\max(0,p(x)-q(x))$. Either $a$ already reaches the target or $b$ fills the gap. In both cases,
+        When $R>0$, the conditional probability of choosing token $x$ on rejection is $\max(0,p(x)-q(x))/R$. Multiply by the chance $R$ of reaching this draw and the denominator cancels. Call the accepted share $a=\min(p(x),q(x))$ and the replacement share $b=\max(0,p(x)-q(x))$. When $q(x)>p(x)$, accepting with probability $p(x)/q(x)$ gives $a=q(x)\cdot p(x)/q(x)=p(x)$ and $b=0$. Otherwise $a=q(x)$ and $b=p(x)-q(x)$. In both cases,
 
         $$
         a+b=p(x).

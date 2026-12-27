@@ -39,7 +39,9 @@ content:
         | Adam's second moment | `fp32` | $4$ | $28\text{ GB}$ |
         | **Total (before activations)** | | **$16$** | **$112\text{ GB}$** |
 
-        The first moment acts like momentum, averaging recent gradients. The second averages their squares to adjust the update size for each parameter. Even a useful update may be smaller than the spacing between adjacent 16-bit values. The 32-bit master copy lets those updates accumulate before casting back to 16 bits for the next pass.
+        At $16$ bits, the weights alone take $14$ GB. The five tensors together cost $112/14=8$ times as much.
+
+        The first moment acts like momentum, averaging recent gradients. The second averages their squares to adjust the update size for each parameter. For example, consider a simple gradient step $-\eta\,\partial L/\partial w$ on weight $w$ with loss $L$ and learning rate $\eta$. At a small learning rate even a useful change can round away when added directly to a 16-bit weight. Adam scales the step differently, but the same rounding problem applies. The 32-bit master copy lets those updates accumulate before casting back to 16 bits for the next pass.
     - title: 'What can change the 112 GB estimate?'
       content: |-
         Accumulating gradients in `fp32` adds $2$ bytes per parameter. That gives $18$ bytes each, or $126$ GB in total. Distributed methods such as ZeRO can split optimizer states across GPUs to lower the cost per device. Activations saved for backpropagation also take space, which grows with batch size and sequence length.

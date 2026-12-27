@@ -35,8 +35,8 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **Attention, add to the stream, layer norm; then MLP, add to the stream, layer norm** — The original 2017 transformer used this post-norm arrangement. GPT-2 moved each layer norm to the input of its sublayer.
-        - **Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream** — Both branches start with layer norm here. In the first block, the MLP would have to process each token before attention had gathered any context.
-        - **Layer norm, attention, MLP, then a single addition to the stream** — This loses the second layer norm and the intermediate addition. Some later architectures run the MLP and attention in parallel on a common input and add both outputs. That still differs from chaining them behind one shortcut.
+        - **Layer norm, MLP, add to the stream; then layer norm, attention, add to the stream** — Both branches start with layer norm here. In the first block, the MLP would have to process each token before attention had gathered any context. Stacking those blocks would still alternate MLP and attention, but GPT-2 starts with attention.
+        - **Layer norm, attention, MLP, then a single addition to the stream** — This loses the second layer norm and the intermediate addition. Some later architectures run the MLP and attention in parallel on the same normalised input and add both outputs. That still differs from chaining them behind one shortcut.
     - title: 'Six operations in GPT-2 small'
       content: |-
         Let $\mathbf{x}$ enter the block. The two layer norms $\mathrm{LN}_1$ and $\mathrm{LN}_2$ feed separate branches. Their updates give the intermediate stream $\mathbf{h}$ and the output $\mathbf{y}$.

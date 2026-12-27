@@ -51,6 +51,15 @@ content:
         In PyTorch, each tracked parameter `p` can hold a gradient tensor `p.grad`. Clearing gradients sets these fields to `None` or zero. Once backpropagation fills them again, think of their entries as one long vector $\mathbf g$. For a norm above $1$, the ideal scaling factor here is $1/\lVert\mathbf g\rVert$. Applying it to every gradient caps the total length while keeping the direction.
 
         The trailing underscore in `clip_grad_norm_` signals that the function changes the stored gradient tensors in place. The optimiser sees the change when it reads them.
+
+        For the default Euclidean norm, write $\mathbf g_p$ for the entries of `p.grad` and sum over parameters $p$ that have gradients.
+
+        $$
+        \lVert\mathbf g\rVert_2
+        =\sqrt{\sum_p\lVert\mathbf g_p\rVert_2^2}.
+        $$
+
+        With a general positive cap $C$ and a total norm above $C$, the ideal multiplier is $C/\lVert\mathbf g\rVert_2$. This gives one global limit across all parameters. Clipping each parameter separately could leave the combined gradient above the cap.
     - title: 'Logging the size of a spike'
       content: |-
         The function `clip_grad_norm_` also returns the total gradient norm measured *before* clipping. Logging it is useful when training a deep network or a language model. A sudden surge can warn of instability before the loss spikes.

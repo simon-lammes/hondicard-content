@@ -25,7 +25,7 @@ content:
   supplementary:
     - title: 'Two equally likely words'
       content: |-
-        If the true probabilities are $(0.5,0.5)$, the entropy is $\log 2\approx 0.693$ nats. Predicting $(0.8,0.2)$ instead gives surprises of $-\log0.8$ and $-\log0.2$. Their average is about $0.916$ nats. Better predictions could recover the extra $0.223$ nats.
+        If the true probabilities are $(0.5,0.5)$, each word contributes surprise $-\log0.5$. The weighted average $-0.5\log0.5-0.5\log0.5$ gives entropy $\log 2\approx 0.693$ nats. Predicting $(0.8,0.2)$ instead gives surprises of $-\log0.8$ and $-\log0.2$. Their average is about $0.916$ nats. Better predictions could recover the extra $0.223$ nats.
 
         To check the excess directly, compute the KL divergence of the prediction $q=(0.8,0.2)$ from the true distribution $p=(0.5,0.5)$. Here $\log$ is the natural logarithm and the true distribution supplies both weights.
 
@@ -33,7 +33,7 @@ content:
         \frac12\log\frac{0.5}{0.8}+\frac12\log\frac{0.5}{0.2}.
         $$
 
-        The result is about $0.223$ nats. This is exactly the part of the average surprise that matching $p$ can remove.
+        The result is about $0.223$ nats. Pretraining can change the prediction $q$, while the true distribution $p$ stays fixed. To three decimals, $0.693+0.223=0.916$ nats per token. Only matching $p$ removes the entire extra cost.
     - title: 'How precise is the fitted floor?'
       content: |-
         The bound applies to the true expected loss for a given source, tokenizer and context. A fitted $E$ is an estimate, so a later measurement below that estimate need not violate the bound.

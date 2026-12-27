@@ -32,9 +32,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **$p = 0.9$** — The slope here has the smallest magnitude of the three.
-        - **$p = 0.5$** — This is halfway up the probability scale, but the loss curve has no special change of slope there.
-        - **The same at every $p$** — Equal changes would fit a straight line. The same increase is a larger fraction of a small starting value.
+        - **$p = 0.9$** — At $0.9$ the model already gives the right answer a high probability. Its loss is close to zero. The slope has the smallest magnitude of the three, so a small increase saves the least loss.
+        - **$p = 0.5$** — For two outcomes, $0.5$ is where the model is most uncertain. The question asks how fast the loss changes. The slope’s magnitude $1/p$ keeps growing as $p$ approaches zero.
+        - **The same at every $p$** — You’d get the same drop at every starting probability if you multiplied it by the same factor. Adding $0.01$ raises $0.1$ by $10\%$, but raises $0.9$ by only about $1.1\%$.
     - title: 'An increase of 0.01'
       content: |-
         Increase the probability of the right token by $0.01$ in each row. Losses are in nats, with each column rounded from exact values.
@@ -45,9 +45,20 @@ content:
         | $0.5$ | $-2$ | $0.693$ | $0.673$ | $0.020$ |
         | $0.9$ | $-1.111$ | $0.105$ | $0.094$ | $0.011$ |
 
-        The slope predicts a drop of $0.01/p$. That gives $0.100$, $0.020$ and about $0.011$ respectively, close to the observed changes.
+        For a small increase $\Delta p$, the linear approximation gives $\Delta L\approx-\Delta p/p$. The negative sign means the loss falls. For $\Delta p=0.01$, the predicted drop is $0.01/p$. That gives $0.100$, $0.020$ and about $0.011$ respectively, close to the observed changes.
+
+        The slopes also tell us how the predictions compare. Near $0.1$ the loss falls five times as fast as near $0.5$ and nine times as fast as near $0.9$. These ratios describe the rates at the starting points. Over a finite step the slope itself changes.
     - title: 'Where you’ll meet it again'
       content: |-
         The **cross-entropy loss** for a language model predicting one target token is $-\ln p$. Its slope with respect to the token’s probability is $-1/p$. As $p$ approaches zero the same small absolute gain in probability can save much more loss.
 
         A model learns by adjusting its parameters. The derivative with respect to a parameter also depends on how that parameter changes $p$, so it needn’t grow without bound.
+    - title: 'What if you double the probability?'
+      content: |-
+        Suppose the probability of the right answer is $p$ and its loss is $-\ln p$. Doubling $p$ is possible for $0 < p \leq 0.5$. The logarithm of a product is the sum of the logarithms, so the new loss is
+
+        $$
+        -\ln(2p)=-\ln p-\ln 2.
+        $$
+
+        Going from $0.1$ to $0.2$ saves exactly as much loss as going from $0.4$ to $0.8$. Both save $\ln 2 \approx 0.693$ nats. More generally, multiplying $p$ by a factor $k>1$ saves $\ln k$ nats whenever $kp\leq 1$.

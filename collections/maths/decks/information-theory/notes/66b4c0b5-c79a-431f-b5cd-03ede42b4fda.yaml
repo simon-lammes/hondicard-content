@@ -27,7 +27,14 @@ content:
         PyTorch’s cross-entropy loss and calculations using NumPy’s `np.log` use natural logs, so the resulting loss is in **nats**. Some papers report **bits**, for example bits per character. Check both the unit and what it’s averaged over. Multiplying nats per token by about $1.44$ gives bits per token. To get bits per character you also need the number of characters.
     - title: 'Checking the conversion'
       content: |-
-        Using $\ln 2\approx0.693$, three bits correspond to $3\ln2\approx2.079$ nats. Going the other way, one nat is $1/\ln2\approx1.44$ bits.
+        Changing from bits to nats is like changing from metres to feet. The number changes while the amount being measured stays the same.
+
+        For a one-in-eight event, the two minus signs cancel. Its surprise in bits is $-\log_2(2^{-3})=-(-3)=3$. In nats, the power rule gives $-\ln(2^{-3})=3\ln2$. Using $\ln2\approx0.693$ gives about $2.079$ nats, or $2.08$ to two decimal places.
     - title: 'Converting units'
       content: |-
-        Since $8=2^3$, we get $\ln8=3\ln2$. Each bit is worth $\ln2$ nats. Conversely, divide a value in nats by $\ln2$ to express it in bits.
+        The change-of-base formula $\log_2 x=\ln x/\ln2$ works for any $x>0$. It gives a conversion in each direction.
+
+        - **Bits to nats.** Multiply by $\ln2$. One bit is about $0.693$ nats.
+        - **Nats to bits.** Divide by $\ln2$. One nat is $1/\ln2\approx1.44$ bits.
+
+        For example, if a paper reports $2$ nats per token, the same loss in bits per token is $2/\ln2\approx2.89$. Keep the full conversion factor until the end.

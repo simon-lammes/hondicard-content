@@ -24,6 +24,8 @@ content:
     - title: 'Why the transpose is needed'
       content: |-
         On paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
+
+        Read $XW^\top$ as “$X$ times $W$ transpose”. Entry $(i,k)$ pairs input row $i$ of $X$ with column $k$ of $W^\top$. That column holds row $k$ of $W$. If we took just input $i$ as a column $\mathbf x$, output $k$ of $W\mathbf x$ would use exactly the same products and sum.
     - title: 'The same calculation in code'
       content: |-
         In NumPy, `X @ W.T` computes the two weighted sums for every row. Adding a bias of shape `(2,)` applies the same two offsets to every example. This is also the calculation performed by PyTorch’s `nn.Linear(3, 2)`.

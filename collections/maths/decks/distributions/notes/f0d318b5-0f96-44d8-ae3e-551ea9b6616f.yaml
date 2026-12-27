@@ -39,11 +39,13 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Line 1 prints `0.6`, line 2 prints a number close to `0.3`** — The largest value is $0.6$. The function asks where that value occurs.
-        - **Line 1 prints `1`, line 2 prints exactly `0.3`** — Sampling can give slightly more or fewer than 3,000 matches. The expected fraction is no guarantee for a particular run.
+        - **Line 1 prints `0.6`, line 2 prints a number close to `0.3`** — `np.max(p)` returns the largest value, $0.6$. The code uses `np.argmax(p)`, which returns its position. Counting from zero, the largest value sits at index `1`.
+        - **Line 1 prints `1`, line 2 prints exactly `0.3`** — A fraction of exactly $0.3$ requires exactly $3{,}000$ twos in $10{,}000$ draws. That can happen, but with independent draws its probability is only about $0.87\%$. A fraction *near* $0.3$ is much more likely.
         - **Line 1 prints `1`, line 2 prints `0.0`** — The sampler can pick any of the three indices. Only the first line chooses the maximum.
     - title: 'How much can the printed fraction vary?'
       content: |-
+        In `np.random.choice(3, size=10_000, p=p)`, the first argument gives the three possible indices `0`, `1` and `2`. The vector `p` gives them probabilities $0.1$, $0.6$ and $0.3$ respectively.
+
         The law of large numbers explains why the observed fraction tends towards $0.3$ as the sample grows. The comparison `samples == 2` turns each draw into a truth value. NumPy averages these as ones and zeros. With $10{,}000$ independent draws and probability $0.3$ of a two, the fraction has standard deviation
 
         $$

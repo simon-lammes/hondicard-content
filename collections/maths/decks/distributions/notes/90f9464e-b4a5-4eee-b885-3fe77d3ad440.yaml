@@ -33,12 +33,14 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Greedy about 450, sampling about 450** — Only the sampled run chooses randomly. Greedy selection always chooses the favourite.
-        - **Greedy 0, sampling 0** — A sampled reply can be either answer, even when one has a slight lead.
-        - **Greedy 0, sampling about 500** — The model gives *no* five percentage points less than half. Over 1,000 replies that amounts to 50 fewer in expectation.
+        - **Greedy about 450, sampling about 450** — Greedy decoding picks the larger probability every time. The $55\%$ to $45\%$ split becomes $100\%$ *yes* and $0\%$ *no* when the same scores are used repeatedly.
+        - **Greedy 0, sampling 0** — This applies the greedy rule to both runs. Sampling gives *no* a $45\%$ chance on each draw, even though it comes second in the ranking.
+        - **Greedy 0, sampling about 500** — A near tie can look like a fair coin. But $500$ is $50$ above the expected $450$. With a standard deviation of about $15.73$ replies, that’s $50/15.73\approx3.18$ standard deviations above the mean.
     - title: 'How much variation is typical?'
       content: |-
-        Score a *no* as one and a *yes* as zero. For one trial with probability $0.45$ of *no*, the variance is $0.45\cdot0.55=0.2475$. For a thousand independent trials, variances add to $247.5$. The square root gives a standard deviation of $\sqrt{247.5}\approx15.73$ replies. A difference of a dozen from the expected $450$ would be quite ordinary. A hundred extra replies would be more than six standard deviations away.
+        Let $X_i$ be $1$ when reply $i$ is *no* and $0$ otherwise. Its mean is $1\cdot0.45+0\cdot0.55=0.45$. By linearity of expectation, adding the $1{,}000$ indicators gives an expected count of $1{,}000\cdot0.45=450$.
+
+        For one trial with probability $0.45$ of *no*, the variance is $0.45\cdot0.55=0.2475$. For a thousand independent trials, variances add to $247.5$. The square root gives a standard deviation of $\sqrt{247.5}\approx15.73$ replies. A difference of a dozen from the expected $450$ would be quite ordinary. A hundred extra replies would be more than six standard deviations away.
     - title: 'Where you’ll meet it again'
       content: |-
         Sampling from a language model can give different answers to the same prompt. Greedy decoding always takes a most likely option, so with fixed scores and a fixed tie-breaking rule it can hide how close the alternatives were. In *Inference and sampling*, temperature changes how concentrated the probabilities are, while top-$k$ and top-$p$ restrict which tokens can be sampled.

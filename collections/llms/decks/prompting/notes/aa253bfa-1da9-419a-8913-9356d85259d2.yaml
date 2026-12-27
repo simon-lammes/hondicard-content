@@ -37,3 +37,21 @@ content:
     - title: 'What prompting changes and what decoding changes'
       content: |-
         Causal attention lets each new position use the prompt and the answer prefix within the context window. Choosing prompt $c$ changes the conditional probabilities assigned by the fixed parameters $\theta$. *Inference and sampling* describes how the decoder then selects tokens. Greedy decoding takes a maximum. Temperature reshapes the probabilities, and top-k or top-p can remove candidates before drawing.
+    - title: 'Reading the product one factor at a time'
+      content: |-
+        For two tokens $a$ and $b$, the probability chain rule says
+
+        $$
+        P(a,b)=P(a)\,P(b\mid a).
+        $$
+
+        With a fixed prompt $c$, the same rule keeps that prompt in every condition.
+
+        $$
+        \begin{aligned}
+        P(a,b\mid c)&=P(a\mid c)\\
+        &\quad\cdot P(b\mid c,a).
+        \end{aligned}
+        $$
+
+        Read $p_\theta(y\mid c)$ as “p theta of $y$ given $c$”. Here $\theta$ denotes the model parameters and $y=(y_1,\dots,y_m)$ is the answer. The symbol $\prod_{t=1}^m$ means “the product over $t$ from $1$ to $m$”. At $t=1$ the answer prefix is empty. At the final position it contains $y_1$ through $y_{m-1}$, and the prompt is still there too.

@@ -45,6 +45,8 @@ content:
         - `torch.softmax(logits, dim=-1)` — converts logits to probabilities along the last axis (`dim=-1`, the vocabulary axis) so each text’s probabilities sum to $1$.
         - `torch.multinomial(probs, num_samples=1)` — draws one random token ID per text weighted by `probs`, shape `(batch, 1)`.
         - `torch.cat([idx, nxt], dim=1)` — appends the chosen token along the sequence axis (`dim=1`), growing `idx` from `(batch, seq)` to `(batch, seq + 1)`.
+
+        The forward pass produces a row for every position because training can use all those predictions in parallel. In generation the two sequence lengths can differ. The history in `idx` keeps growing, while the logits cover only the last $1{,}024$ tokens once the history exceeds that length.
     - title: 'How the last index moves'
       content: |-
         Starting from *Once upon* (`seq = 2`), `model` returns $2$ rows of logits—position `0` (*Once*) predicts *upon* (already known), while position `1` (*upon*, index `-1`) predicts what comes after the prompt, say *a*. Appending *a* makes *Once upon a* (`seq = 3`), and the next pass slices index `-1` again (now *a*) to pick the next token.

@@ -26,7 +26,7 @@ content:
   supplementary:
     - title: 'Checking the rounding'
       content: |-
-        Using $1.41$ gives $e^{1.41}\approx4.096$ and a total of about $5.096$. The first two weights round to $1/5.096\approx0.20$ and $4.096/5.096\approx0.80$. Starting instead with the unrounded score $2/\sqrt2$ gives $e^{\sqrt2}\approx4.113$ and the same weights to two decimals.
+        Using $1.41$ gives $e^{1.41}\approx4.096$ and a total of about $1+4.096+0=5.096$. The masked token contributes zero to that total, so its weight is $0/5.096=0$. The first two weights round to $1/5.096\approx0.20$ and $4.096/5.096\approx0.80$. Starting instead with the unrounded score $2/\sqrt2\approx1.414$ gives $e^{\sqrt2}\approx4.113$ and the same weights to two decimals.
     - title: 'What changes in the other two rows?'
       content: |-
         Start from the three rows $(1,0,1)$, $(0,2,1)$ and $(1,4,3)$, divide by $\sqrt2$ and mask the future positions. Here are the masked scores and the weights with and without masking, each rounded from exact values to two decimals.
@@ -43,4 +43,4 @@ content:
 
         Notice that *the* has only one visible score so it puts weight $1$ on itself, while *sat* is the last token so nothing comes after it to hide and its row stays unchanged.
 
-        During language-model training, every position predicts the next token. Zeroing out future weights guarantees no position can peek ahead at its own answer.
+        During language-model training, every position predicts the next token. Masking future scores before softmax gives those positions zero weight and guarantees no position can peek ahead at its own answer.

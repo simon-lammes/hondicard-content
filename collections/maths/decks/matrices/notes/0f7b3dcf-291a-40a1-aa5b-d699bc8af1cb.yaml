@@ -32,9 +32,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **$64 \times 64$** — This shape would describe a comparison between features. The product here sums over features.
-        - **$10 \times 64$** — The query matrix has this shape, but its feature axis gets replaced by the ten key positions.
-        - **It is not defined, because the shapes do not match** — That would be true for $QK$. Turning the keys into columns makes the inner sizes match.
+        - **$64 \times 64$** — Putting the transpose on the query gives $Q^\top K$, with shapes $(64\times10)(10\times64)$. That sums across positions to compare features.
+        - **$10 \times 64$** — Both inputs start with this shape. Matrix multiplication takes the rows of the left factor and the columns of the right. With $K^\top$ on the right, the ten key positions become columns.
+        - **It is not defined, because the shapes do not match** — That would be true for $QK$, with shapes $(10\times64)(10\times64)$. The inner sizes are $64$ and $10$. In $QK^\top$ (“$Q$ times $K$ transpose”) they’re both $64$.
     - title: 'What does one cell represent?'
       content: |-
         Entry $(i,j)$ pairs query $i$ with key $j$. It multiplies their $64$ matching coordinates and adds the products. The result is one number, which explains why $64$ disappears from the output shape.

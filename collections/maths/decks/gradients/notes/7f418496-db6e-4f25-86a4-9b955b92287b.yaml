@@ -36,3 +36,18 @@ content:
     - title: 'Learning from many examples'
       content: |-
         *Linear regression* fits a weighted sum to numerical targets. When its loss is mean squared error, the gradient is the average of these squared-error gradients across the training examples. Different examples can pull the same weight in opposite directions.
+    - title: 'Tracing the error back to one weight'
+      content: |-
+        Call the signed error $e=\hat y-y$. Here $e=5-4=1$, so the squared loss is $L=e^2=1$. The target $y$ stays fixed, so $\partial e/\partial\hat y=1$. The slope of the loss with respect to the prediction is therefore $2e\cdot1=2$.
+
+        For weight $w_i$ the prediction has slope $x_i$, the input it multiplies. Each weight affects the loss only through the prediction, so
+
+        $$
+        \begin{aligned}
+        \frac{\partial L}{\partial w_i}
+        &=\frac{\partial L}{\partial\hat y}\frac{\partial\hat y}{\partial w_i}\\
+        &=2e\,x_i.
+        \end{aligned}
+        $$
+
+        The same error signal reaches both weights. Multiplying it by $3$ for the first input gives $6$, and by $1$ for the second gives $2$.

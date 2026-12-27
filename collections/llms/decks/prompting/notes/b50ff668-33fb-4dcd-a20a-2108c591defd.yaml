@@ -29,7 +29,7 @@ content:
         It guarantees a digit at this position. It cannot tell whether three stars or four stars is the right rating for the review.
     - title: 'The masked softmax in numbers'
       content: |-
-        Without a mask, the quote has the highest probability, about $0.46$. A quoted string could be legal JSON but would violate the numeric schema here. As a logit tends to $-\infty$, its exponential tends to zero, removing it from both the numerator and the denominator.
+        Before masking, the quote scores $2.0$ and the closing brace scores $1.0$. The quote has the highest probability, about $0.46$. A quoted string could be legal JSON but would violate the numeric schema here. As a logit tends to $-\infty$, its exponential tends to zero, removing it from both the numerator and the denominator.
 
         | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
         | --- | --- | --- | --- | --- |
@@ -38,9 +38,9 @@ content:
         | `}` | no | $-\infty$ | $0$ | $0$ |
         | `4` | yes | $0.5$ | $1.649$ | $0.27$ |
 
-        The surviving weights sum to about $6.130$. The exponentials and probabilities are rounded independently from exact values, so adding the displayed weights can differ in the last digit.
+        The surviving weights sum to about $6.130$. The exponentials and probabilities are rounded independently from exact values, so adding the displayed weights can differ in the last digit. The unrounded weights give about $0.731$ for `3`. You can also use the shift invariance of softmax. Subtracting $0.5$ from both allowed logits leaves $1$ and $0$. The weights are then $e$ and $1$, so the share for `3` stays $e/(e+1)$.
     - title: 'How this connects to attention and tool calls'
       content: |-
-        In *Linear models and softmax*, the exponential of each score is divided by the sum of all the exponentials. Masking a score before this division removes its weight from the sum too.
+        In *Linear models and softmax*, the exponential of each score is divided by the sum of all the exponentials. If token $i$ has score $z_i$, its probability is $p_i=e^{z_i}/\sum_j e^{z_j}$, where $j$ runs over candidates. The shorthand $e^{-\infty}=0$ describes the limit as the score falls without bound. Masking a score before this division removes its weight from the sum too.
 
         *Attention* applies the same negative-infinity mask before softmax to hide future positions. In the loop from *Inference and sampling*, a grammar can instead hide next tokens that cannot lead to a valid completion. *Retrieval, tools and agents* uses this idea for structured arguments to functions. A complete call must also satisfy the tool's requirements for the actual values.

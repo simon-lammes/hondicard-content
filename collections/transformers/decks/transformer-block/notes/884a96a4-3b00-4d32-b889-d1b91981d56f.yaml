@@ -25,6 +25,8 @@ content:
 
         - **Pre-norm.** The branch $g$ contains layer norm and the sublayer $F$. The whole update has derivative $I+J_g$.
         - **Post-norm.** Layer norm acts on the sum $\mathbf{x}+F(\mathbf{x})$. By the chain rule the derivative is $J_{\mathrm{LN}}(I+J_F)$, with the layer norm derivative evaluated at that sum. Even the shortcut passes through $J_{\mathrm{LN}}$.
+
+        Layer norm divides centred entries by their standard deviation with a small stabiliser. That scale depends on the input, so its derivative also depends on the input. Backpropagation multiplies the successive derivatives along a path. With post-norm, even the direct path can therefore carry very different gradient sizes to the first and last blocks at initialisation.
     - title: 'Compounding over 24 sublayers'
       content: |-
         Imagine a post-norm stack as deep as GPT-2 small, with $12$ blocks and $2$ sublayers each. If each normalisation reduced a gradient along the direct path by a factor of $0.9$, that path would retain $0.9^{24}\approx0.08$ (rounded), less than a tenth. A real layer norm can change direction as well as size. In pre-norm the direct path keeps a factor of $1$.

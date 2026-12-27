@@ -24,7 +24,7 @@ content:
       content: |-
         A real head usually combines vectors. Each contribution has a direction as well as a size, so two large contributions can partly cancel. Later layers can also transform the result. A large attention weight by itself is weak evidence about the final prediction.
 
-        For a query at position $i$, the head output is $\mathbf{o}_i=\sum_j a_{ij}\mathbf{v}_j$, with $a_{ij}$ the attention weight on token $j$ and $\mathbf{v}_j$ its value. The full expression from *Attention* gives one such row per query.
+        For a query at position $i$, the head output is $\mathbf{o}_i=\sum_j a_{ij}\mathbf{v}_j$, with $a_{ij}$ the attention weight on token $j$ and $\mathbf{v}_j$ its value. For this fixed query, the weights sum to one. Read the sum as “add $a_{ij}$ times $\mathbf v_j$ over all positions $j$”. The full expression from *Attention* gives one such row per query.
 
         $$
         \mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
@@ -33,7 +33,7 @@ content:
         where $Q$, $K$ and $V$ hold queries, keys and values, and $d_k$ is the key width. In *The transformer block*, the output projection $W_O$ maps the combined head outputs into the residual stream. It can shrink a direction even when the original vector is large.
     - title: 'Each token''s share of the output'
       content: |-
-        For this one query, multiply each weight $a_j$ by token $j$'s scalar value $v_j$. The second contribution is over $55$ times the first. The shares are rounded to one decimal place.
+        For this one query, multiply each weight $a_j$ by token $j$'s scalar value $v_j$. The second contribution is over $55$ times the first because $0.5/0.009\approx55.56$. Its share of the total is $0.5/0.509\approx98.2\%$. The shares are rounded to one decimal place.
 
         | Token | Attention weight $a_j$ | Value $v_j$ | Contribution $a_j v_j$ | Share of output ($0.509$) |
         | --- | --- | --- | --- | --- |

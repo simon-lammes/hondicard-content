@@ -26,7 +26,7 @@ content:
   supplementary:
     - title: 'Can a single penalty be negative?'
       content: |-
-        Yes. A response that the tuned model makes less likely than the reference has a negative log-ratio. Averaging the log-ratio over responses from the tuned model gives the KL divergence of the reference from the tuned model, which is nonnegative.
+        Yes. A response that the tuned model makes less likely than the reference has a negative log-ratio. For a fixed prompt, the average log-ratio over replies from the tuned model is $D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}})$, the KL divergence of the reference from the tuned model. This average is nonnegative. Its first argument, the tuned model, supplies the weights. Multiplying the sample average by $\beta$ (“beta”), here $0.1$, estimates the penalty in the objective.
     - title: 'How much more likely are the replies?'
       content: |-
         The trained policy $p_\theta$ is often written $\pi_\theta$. The log-ratio is $\log p_\theta(y\mid x)-\log p_{\text{ref}}(y\mid x)$, using natural logs. It is zero when the probabilities match. A log-ratio of $k$ means the policy gives the reply $e^k$ times the reference probability.

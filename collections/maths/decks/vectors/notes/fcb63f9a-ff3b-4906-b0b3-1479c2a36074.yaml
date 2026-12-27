@@ -37,9 +37,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **$\mathbf{k}_1$** — Its first entry is the largest, but the last position carries twice the weight.
-        - **$\mathbf{k}_3$** — Its positive first entry is more than cancelled by the negative last one.
-        - **$\mathbf{k}_1$ and $\mathbf{k}_2$ tie, since both have entries that add up to 3** — Adding the entries would work for a query of all ones. The actual query gives the three positions different weights.
+        - **$\mathbf{k}_1$** — The $2$ in the first position stands out. But the query weights the last position twice as heavily, and $\mathbf k_1$ has a zero there. Its score stops at $2$.
+        - **$\mathbf{k}_3$** — The nonzero positions match those of the query, which looks promising. But the last pair contributes $2\cdot(-1)=-2$, more than cancelling the first pair’s $+1$.
+        - **$\mathbf{k}_1$ and $\mathbf{k}_2$ tie, since both have entries that add up to 3** — The sums really are equal. We get $2+1+0=3$ and $0+1+2=3$. Those would be the scores for a query of all ones. The actual query $(1,0,2)$ ignores the middle entry and doubles the last one, so moving the $2$ from first to last raises the score from $2$ to $4$.
     - title: 'Where you’ll meet it again'
       content: |-
         This comparison lies at the heart of **attention** in a transformer. A token’s query $\mathbf q$ is dotted with each allowed key $\mathbf k_j$. After scaling, softmax converts those scores into weights that add to one. The highest scores receive the largest weights.

@@ -40,6 +40,10 @@ content:
     - title: 'Reading the derivative as one expression'
       content: |-
         Here the prediction $\hat y$ (“$y$ hat”) is $2w$. Substituting it directly gives $L(w)=(6-2w)^2$. Differentiating the outer square and multiplying by the inner slope gives $dL/dw=2(6-2w)(-2)$. At $w=1$ the result is $-16$, matching the calculation through the error. The step subtracts $0.05(-16)=-0.8$, so the weight increases by $0.8$.
+
+        In general, if $L=f(g(w))$, the chain rule gives $dL/dw=f'(g(w))\,g'(w)$. Here $f$ squares its argument and $g(w)=6-2w$.
     - title: 'From one weight to a neural network'
       content: |-
         A training step predicts, measures the loss, differentiates and updates. For many parameters, the single derivative becomes a gradient vector. Each component measures how the loss responds to changing one parameter with the others held fixed. Backpropagation computes those derivatives together, so even a language model with billions of weights can use this cycle.
+
+        For plain gradient descent the update for one such weight is $w\leftarrow w-\eta\,\partial L/\partial w$. Read $\eta$ as “eta” and $\partial L/\partial w$ as “partial $L$ with respect to $w$”. Compute all the partial derivatives at the same set of weights before updating them together.

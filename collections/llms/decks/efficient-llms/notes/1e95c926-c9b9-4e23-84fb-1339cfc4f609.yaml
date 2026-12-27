@@ -32,7 +32,7 @@ content:
       content: |-
         - **Adding LoRA adapters** — LoRA saves memory during training by freezing the base weights. Those weights still take $14$ GB at 16 bits.
         - **Turning it into a mixture of experts** — Selecting just a few experts saves arithmetic per token. The other experts still need storage.
-        - **Switching to FlashAttention** — FlashAttention saves space for intermediate attention scores. The weight files stay the same size.
+        - **Switching to FlashAttention** — FlashAttention avoids storing an entire $n\times n$ grid of attention scores for $n$ tokens. The weight files stay the same size.
     - title: 'Which part of memory does each method save?'
       content: |-
         | Method | Effect on the base weights | Main benefit |
@@ -43,6 +43,6 @@ content:
         | FlashAttention | Same size | Avoids storing a full table of attention scores for every pair of tokens |
     - title: 'How much room is left for a long chat?'
       content: |-
-        With one 16-bit scale per $64$ weights, the scales add about $0.22$ GB. That leaves about $4.28$ GB before the operating system, runtime buffers and intermediate activations take their share.
+        With one 16-bit scale per $64$ weights, each group needs two extra bytes. For seven billion weights that adds $7\cdot2/64\approx0.22$ GB. That leaves about $4.28$ GB before the operating system, runtime buffers and intermediate activations take their share. Giving every $32$ weights their own scale would double that overhead to about $0.44$ GB and leave about $4.06$ GB.
 
         The cache of past keys and values grows with every token. Quantizing the cached vectors reduces their size. A model trained with grouped-query attention also needs fewer of them because several query heads share each key and value.

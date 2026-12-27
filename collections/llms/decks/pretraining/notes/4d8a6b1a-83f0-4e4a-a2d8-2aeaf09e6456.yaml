@@ -25,10 +25,10 @@ content:
   supplementary:
     - title: 'What the estimate leaves out'
       content: |-
-        Scoring pairs of positions in attention takes extra work, especially for long sequences. Normalisation, activation functions and optimizer updates also cost operations outside this simple count.
+        Scoring pairs of positions in attention with $QK^\top$, the product of queries and transposed keys, takes extra work, especially for long sequences. Normalisation, activation functions and optimizer updates also cost operations outside this simple count.
     - title: 'Following one weight through backpropagation'
       content: |-
-        In a linear layer, $z$ is one output sum, $w$ a weight and $x$ its input. The upstream gradient $g=\partial L/\partial z$ measures how the loss $L$ changes with that output. The chain rule multiplies $g$ by the local derivative of $wx$.
+        In a linear layer, $z$ is one output sum, $w$ a weight and $x$ its input. The upstream gradient $g=\partial L/\partial z$ measures how the loss $L$ changes with that output. Read $\partial L/\partial z$ as “del $L$ by del $z$”. The chain rule multiplies $g$ by the local derivative of $wx$.
 
         | Pass | Computation | FLOP |
         | --- | --- | --- |
@@ -36,6 +36,15 @@ content:
         | Backward (for the weight) | multiply $x \cdot g$, add into $\frac{\partial L}{\partial w}$ | $2$ |
         | Backward (for the input) | multiply $w \cdot g$, add into $\frac{\partial L}{\partial x}$ | $2$ |
         | **Total** | | **$6$** |
+
+        The arrow $\leftarrow$ means to update a running total. The forward operation is $z\leftarrow z+wx$. During the backward pass, each token contributes to the same weight gradient, and several outputs may contribute to the same input gradient.
+
+        $$
+        \begin{aligned}
+        \frac{\partial L}{\partial w}&\leftarrow\frac{\partial L}{\partial w}+xg\\
+        \frac{\partial L}{\partial x}&\leftarrow\frac{\partial L}{\partial x}+wg
+        \end{aligned}
+        $$
 
         The weight gradient tells the optimizer how to update this layer. The input gradient lets earlier layers compute their own weight gradients.
     - title: 'Why training costs about three forward passes'

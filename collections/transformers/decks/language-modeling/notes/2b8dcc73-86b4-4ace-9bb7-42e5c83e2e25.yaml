@@ -27,14 +27,14 @@ content:
   supplementary:
     - title: 'From six rows to one loss'
       content: |-
-        Row $k$ of the scores and entry $k$ of the targets refer to the same text and position. The target is the actual next token’s ID.
+        Row $k$ of the scores and entry $k$ of the targets refer to the same text and position. The target is the actual next token’s ID. Reshaping preserves all $2\cdot3\cdot10=60$ scores, so `-1` stands for $60/10=6$ rows when the width is $10$.
 
         | Tensor | Before `.view` | After `.view` | Meaning after reshaping |
         | --- | --- | --- | --- |
         | `logits` | `(2, 3, 10)` | `(6, 10)` | $6$ examples, $10$ vocabulary scores each |
         | `targets` | `(2, 3)` | `(6,)` | $6$ true next-token IDs |
 
-        With the default mean reduction here, `F.cross_entropy` computes the equivalent of a softmax followed by the loss $-\log p$ for each target probability $p$, then averages the six losses. The logarithm is natural. Pass raw scores to the function.
+        Pass raw scores to `F.cross_entropy`. The calculation is equivalent to taking softmax separately over each row, so its ten probabilities sum to one. Each target ID picks a probability $p$ from its row. With the default mean reduction, the function averages the six losses $-\log p$, using the natural logarithm.
     - title: 'Which axis holds the classes?'
       content: |-
         For batched inputs, PyTorch’s `F.cross_entropy` treats axis `1` as the classes. Passing `(batch, seq, vocab)` directly would put the sequence length in that role. Alongside the flattened approach, you can move the vocabulary axis to the middle with `logits.transpose(1, 2)` and keep targets shaped `(batch, seq)`.

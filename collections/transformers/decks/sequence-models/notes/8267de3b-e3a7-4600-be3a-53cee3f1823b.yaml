@@ -26,6 +26,8 @@ content:
         In a residual connection, the direct path from one coordinate to the same output coordinate has derivative 1. Along the LSTM's direct cell path the corresponding derivative is the forget gate entry. Keeping this factor near 1 helps a gradient survive many steps. Other paths can still change the full gradient.
 
         For a scalar residual update $y=x+F(x)$ the sum rule gives $dy/dx=1+F'(x)$. For one LSTM coordinate $c_t=f_t c_{t-1}+i_t\tilde c_t$, hold the gates and candidate fixed along the direct path. The added term has derivative zero with respect to the old cell, leaving the forget factor $f_t$.
+
+        For that direct route, $\partial c_t/\partial c_{t-1}=f_t$. The sigmoid puts each $f_t$ between $0$ and $1$. A product of factors well below $1$ shrinks exponentially, while factors very close to $1$ can carry a signal much farther. A residual shortcut has a direct factor of exactly $1$, even when $F'(x)$ is close to zero.
     - title: 'Comparing the three paths'
       content: |-
         Here $\odot$ multiplies matching entries. In the plain recurrent network, $W_h$ mixes the previous hidden state $\mathbf{h}_{t-1}$ before the activation.

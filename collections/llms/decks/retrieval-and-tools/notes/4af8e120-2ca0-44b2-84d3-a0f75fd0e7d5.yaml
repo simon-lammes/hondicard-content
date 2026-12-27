@@ -48,7 +48,7 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **`(3, 2)` and `(2,)`; it prints the three rows scaled by `q`, then `[0 1]`** — Scaling each coordinate separately would preserve both axes. The `@` operation sums over the coordinate axis.
-        - **`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`** — That order would come from taking the smallest scores first. The minus sign reverses it.
+        - **`(3,)` and `(2,)`; it prints `[0.96 0.8  0.6 ] [2 1]`** — Leaving out the minus in `np.argsort(scores)[:2]` selects the smallest scores, $0.60$ at row `2` and then $0.80$ at row `1`. The minus sign reverses the order.
         - **`(2,)` and `(2,)`; the product runs over the chunks** — The query has two features. They match the two columns, so the three rows survive the product.
     - title: 'Why a single matrix product gives cosine scores'
       content: |-
@@ -57,10 +57,10 @@ content:
         | Row | Dot product with the query |
         | --- | --- |
         | `0` | $0.48+0.48=0.96$ |
-        | `1` | $0.8+0=0.8$ |
-        | `2` | $0+0.6=0.6$ |
+        | `1` | $1\cdot0.8+0\cdot0.6=0.8$ |
+        | `2` | $0\cdot0.8+1\cdot0.6=0.6$ |
 
         Elementwise `chunks * q` would broadcast the query across rows and keep both columns. The `@` operation also sums across those columns. With negated scores `[-0.96, -0.8, -0.6]`, ascending order now places the best match first.
     - title: 'Scaling up to a million chunks'
       content: |-
-        The same matrix–vector product from *Matrices* performs exact search over a larger collection. With a million unit-normalised vectors of width $768$, `chunks` has shape `(1000000, 768)`, `q` has shape `(768,)` and `chunks @ q` returns `(1000000,)`. Each score is still one dot product.
+        The same matrix–vector product from *Matrices* performs exact search over a larger collection. In `(n_chunks, d) @ (d,)` the shared width `d` is summed over, leaving `(n_chunks,)`. With a million unit-normalised vectors of width $768$, `chunks` has shape `(1000000, 768)`, `q` has shape `(768,)` and `chunks @ q` returns `(1000000,)`. Each score is still one dot product.

@@ -60,3 +60,5 @@ content:
         If you use `clip_grad_norm_`, call it after `loss.backward()` and before `optimizer.step()`. The gradients now exist in each participating parameter’s `.grad` field and the optimiser has yet to use them.
 
         You can also split one large batch into smaller pieces. Clear gradients once, backpropagate the appropriately weighted loss of each piece, then clip and take one optimiser step. The contributions accumulate because `backward()` adds to `.grad`.
+
+        The forward calculation of `loss` records a computation graph. Calling `loss.backward()` walks it in reverse and adds partial derivatives to the gradient fields. If `optimizer.step()` ran first, it would see empty fields after a reset, or stale values if the reset was skipped.

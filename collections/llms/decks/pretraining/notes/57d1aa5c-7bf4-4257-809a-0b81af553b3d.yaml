@@ -27,7 +27,7 @@ content:
   supplementary:
     - title: 'When the estimate is less reliable'
       content: |-
-        The estimate focuses on dense weight matrices. Attention also compares positions with each other, which can add a substantial cost for long sequences. A model that runs only a few experts per token also needs a different count of active weights.
+        The estimate focuses on dense weight matrices. Attention also compares positions with each other. For instance, scoring queries $Q$ against keys $K$ with $QK^\top$ uses no additional learned weights, yet the work of scoring all position pairs grows quadratically with sequence length. A model that runs only a few experts per token also needs a different count of active weights.
     - title: 'A one-billion-parameter training run'
       content: |-
         With $N=10^9$ parameters and $D=2\cdot10^{10}$ tokens, the product is $ND=2\cdot10^{19}$. Multiplying by six gives $C\approx1.2\cdot10^{20}$ floating-point operations. Doubling either count alone doubles the estimate. *Scaling laws* asks which split between parameters and tokens gives the lowest loss for a fixed budget.

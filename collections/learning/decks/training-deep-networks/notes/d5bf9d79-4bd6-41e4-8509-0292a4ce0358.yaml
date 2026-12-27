@@ -28,6 +28,8 @@ content:
         Adaptive optimisers such as Adam rescale gradients. Including a penalty inside the gradient then changes how it is scaled. AdamW applies weight decay separately so the shrinkage does not go through that rescaling.
 
         For plain stochastic gradient descent (SGD), adding the L2 penalty $\lambda w^2/2$ gives exactly the same update as subtracting $\eta\lambda w$ directly. In Adam, putting $\lambda w$ inside the gradient also puts it into the running averages. Different gradient histories can therefore scale the penalty differently for different weights. AdamW keeps that term separate, applying the same fractional shrinkage to the weights selected for decay. Language model training often uses AdamW and excludes biases and normalisation scales from decay so that shifting or rescaling activations carries no such penalty.
+
+        For a given contribution to Adam’s numerator, a larger running scale in the denominator reduces its effect and a smaller scale amplifies it. Putting the penalty inside the gradient can also change the scale estimate itself. With AdamW the separate decay term uses the learning rate $\eta$ (“eta”) and strength $\lambda$ (“lambda”) directly.
     - title: 'Ten steps without a data gradient'
       content: |-
         Start at $w=2$ with learning rate $\eta=0.1$ and decay strength $\lambda=0.5$. The first step subtracts $\eta\lambda w=0.1$, leaving $1.9$. With zero data gradient each step keeps $1-\eta\lambda=0.95$ of the previous weight. Ten steps leave $2\cdot0.95^{10}\approx1.20$.

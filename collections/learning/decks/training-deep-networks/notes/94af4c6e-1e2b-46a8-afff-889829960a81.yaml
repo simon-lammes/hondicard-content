@@ -47,3 +47,18 @@ content:
         - **LeCun initialisation** uses $\sigma=1/\sqrt n$ with fan-in $n$, as in this calculation.
         - **Xavier (Glorot) initialisation** uses the average of fan-in and fan-out to balance forward activations and backward gradients.
         - **He initialisation** uses $\sqrt{2/n}$ for ReLU layers. ReLU zeros the negative half of a symmetric distribution, halving its mean square. The extra factor of $\sqrt2$ in the standard deviation compensates.
+    - title: 'The probability rules behind the calculation'
+      content: |-
+        For a random variable $U$ with finite variance, the variance is the mean square minus the square of the mean.
+
+        $$
+        \mathrm{Var}(U)=\mathbb E[U^2]-(\mathbb E[U])^2.
+        $$
+
+        If the mean is zero, only the first term remains. This applies to each weight $w_i$, each input $x_i$ and their product here.
+
+        Independence gives $\mathbb E[UV]=\mathbb E[U]\mathbb E[V]$. Apply it first to $w_i$ and $x_i$ to see that the product has mean zero, then to their squares to get its variance. Finally the independent terms of the weighted sum $z=\sum_{i=1}^n w_ix_i$ contribute their variances separately.
+
+        $$
+        \mathrm{Var}(z)=\sum_{i=1}^{n}\mathrm{Var}(w_ix_i).
+        $$

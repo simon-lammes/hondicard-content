@@ -24,7 +24,7 @@ content:
         Adding a constant to both scores cancels in the subtraction. Human comparisons give evidence about which answer is better, without putting either answer on an absolute quality scale.
     - title: 'How the score gap sets the odds'
       content: |-
-        For a score difference $d$, the sigmoid gives $p=1/(1+e^{-d})$. Dividing the chance of a win by the chance of a loss cancels the shared denominator.
+        For a score difference $d$, the sigmoid gives $p=1/(1+e^{-d})$. As $d$ becomes very positive, $p$ approaches one. As $d$ becomes very negative, $p$ approaches zero. Dividing the chance of a win by the chance of a loss cancels the shared denominator.
 
         $$
         \frac{p}{1-p}=\frac{1}{e^{-d}}=e^d.
@@ -33,11 +33,11 @@ content:
         When the model ranks the preferred answer higher, the odds exceed one. Raising its score or lowering the rejected score widens the lead. If the ranking is backwards, the odds fall below one and the observed choice is more surprising.
     - title: 'What happens when the scores are reversed?'
       content: |-
-        With chosen score $3$ and rejected score $1$, the lead is $2$. The predicted win probability is $\sigma(2)\approx0.881$ and the loss is about $0.13$ nats. Reversing the scores gives $\sigma(-2)\approx0.119$ and loss about $2.13$ nats. Both losses use the unrounded probabilities.
+        With chosen score $3$ and rejected score $1$, the lead is $2$. The predicted win probability is $\sigma(2)\approx0.881$ and the loss $-\log\sigma(2)$ is about $0.127$ nats, or $0.13$ to two decimals. Reversing the scores gives $\sigma(-2)\approx0.119$ and loss about $2.13$ nats. Both losses use the unrounded probabilities.
 
         When the observed winner has very low predicted probability the gradient pushing the scores apart in the correct direction is stronger. As that probability approaches one, the loss tends to zero.
     - title: 'The Bradley–Terry comparison model'
       content: |-
         Each comparison is a binary classification problem. If the chosen answer wins with predicted probability $p$, its observed win costs $-\log p$, with $\log$ the natural logarithm. This is cross-entropy for the recorded choice. A tied pair predicts $p=0.5$ and costs $\log 2\approx0.69$ nats.
 
-        This comparison rule predates LLMs. The **Bradley–Terry** model assigns each competitor a strength and applies a logistic curve to the difference. Here a neural network supplies the strengths. *Evaluating LLMs* uses the same idea to fit leaderboard ratings for whole models from pairwise votes.
+        This comparison rule predates LLMs. The **Bradley–Terry** model assigns each competitor a strength and applies a logistic curve to the difference. The comparison works like logistic regression on the score gap. Here we also train a neural network to produce the two scores. *Evaluating LLMs* uses the same idea to fit leaderboard ratings for whole models from pairwise votes.

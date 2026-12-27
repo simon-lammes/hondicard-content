@@ -39,9 +39,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Line 1 prints `0.01`, line 2 prints `-2.0`** — A base-ten logarithm would give $-2$. NumPy’s `log` uses base $e$.
-        - **Line 1 prints `0.83`, line 2 prints about `-4.61`** — Adding the entries gives $0.83$. For a sequence, every token must occur in order, so the chain rule multiplies the conditional probabilities.
-        - **Line 1 prints `0.01`, line 2 prints about `-1.54`** — This averages the three logs. The code calls `sum`, which leaves the total undivided.
+        - **Line 1 prints `0.01`, line 2 prints `-2.0`** — Since $10^{-2}=0.01$, `np.log10(0.01)` gives $-2$. NumPy’s `np.log` uses the natural logarithm, so it gives $\ln(0.01)\approx-4.61$.
+        - **Line 1 prints `0.83`, line 2 prints about `-4.61`** — You get $0.25+0.5+0.08=0.83$ from `np.sum(p)`. Adding probabilities would fit mutually exclusive alternatives. All three tokens must occur in order, so the chain rule multiplies their conditional probabilities.
+        - **Line 1 prints `0.01`, line 2 prints about `-1.54`** — Using `np.mean(np.log(p))` divides the total by three. The mean is about $-1.535$ per token, or $-1.54$ to two decimals. The code calls `np.sum`, which leaves the total undivided.
     - title: 'Reading the code'
       content: |-
         - `np.array([0.25, 0.5, 0.08])`: stores the three conditional probabilities $P(x_1)$, $P(x_2 \mid x_1)$, and $P(x_3 \mid x_1, x_2)$ in a NumPy array.
@@ -58,6 +58,6 @@ content:
         Suppose a paragraph has $400$ tokens, each with conditional probability $0.1$. The product $0.1^{400}$ is too small to represent in standard 64-bit floating point. It rounds to `0.0`. The sum of logs, $400\ln 0.1\approx -921.03$, is easy to store. This is why language models often compare texts using log-probabilities.
     - title: 'Sum or mean, base e or base ten?'
       content: |-
-        Because $0.01=10^{-2}$, its natural log is $-2\ln10\approx-4.605$. NumPy’s `np.log10` would give $-2$ instead.
+        Because $0.01=10^{-2}$, its natural log is $-2\ln10$. Using $\ln10\approx2.3026$ gives about $-4.605$. NumPy’s `np.log10` would give $-2$ instead.
 
         Using `np.mean(np.log(p))` divides the natural-log score by the three tokens, giving about $-1.535$ per token. Changing the sign of that average gives the mean cross-entropy loss. Adding the probabilities themselves gives $0.83$, which doesn’t account for the sequence of conditional predictions.

@@ -52,3 +52,13 @@ content:
         Sigmoid outputs are always positive. With tanh, a symmetric input distribution gives outputs centred on zero, which can make learning easier. Recurrent networks, including long short-term memory networks (LSTMs), can use tanh to keep candidate memory values between $-1$ and $1$.
 
         Like the sigmoid, tanh flattens near its extremes. Its slope approaches zero, so passing a gradient through many saturated activations can leave early layers with tiny updates.
+    - title: 'A direct check of both bounds'
+      content: |-
+        Write $D=e^z+e^{-z}$ for the denominator and $N=e^z-e^{-z}$ for the numerator. Each exponential is positive. Compare the numerator with the positive and negative denominator.
+
+        - $D-N=2e^{-z}>0$, so $N<D$.
+        - $N+D=2e^z>0$, so $N>-D$.
+
+        Dividing $-D<N<D$ by the positive number $D$ preserves both inequalities, giving $-1<\tanh(z)<1$.
+
+        The same terms explain the sigmoid identity. After dividing both parts by $e^z$, rewrite the numerator $1-e^{-2z}$ as $2-(1+e^{-2z})$. Its second term cancels the entire denominator to give the $-1$ in $2\sigma(2z)-1$.

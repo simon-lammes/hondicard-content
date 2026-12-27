@@ -46,12 +46,12 @@ content:
         If the same examples are easy or hard for both prompts, their scores can be correlated. The two success rates alone then do not determine the answer. Inspect which examples changed from failures to passes and vice versa.
     - title: 'How the real gap compares with the noise'
       content: |-
-        From *Distributions, expectation and sampling*, a binomial count of successes in $n$ independent trials with success probability $p$ has mean $\mu=np$ and variance $np(1-p)$. At $n=5$, prompt A has standard deviation $\sqrt{1.05}\approx1.02$ successes and B has $\sqrt{0.80}\approx0.89$.
+        From *Distributions, expectation and sampling*, a binomial count of successes in $n$ independent trials with success probability $p$ has mean $\mu=np$ and variance $np(1-p)$. At $n=5$, the variances are $5\cdot0.70\cdot0.30=1.05$ for A and $5\cdot0.80\cdot0.20=0.80$ for B. Taking square roots gives standard deviations of $\sqrt{1.05}\approx1.02$ successes for A and $\sqrt{0.80}\approx0.89$ for B.
 
         For independent scores, the variance of their difference is the sum of their variances. So the gap has standard deviation $\sigma_{\text{diff}}=\sqrt{1.05+0.80}\approx1.36$. That is nearly three times B's expected lead of $0.5$ successes.
     - title: 'What changes at 20 or 100 tries?'
       content: |-
-        For $n$ independent attempts per prompt, B's expected lead $\mu_B-\mu_A$ is $0.10n$. The standard deviation of the difference is $\sigma_{\text{diff}}=\sqrt{0.37n}\approx0.61\sqrt n$. The signal grows faster than this uncertainty. Let $A$ and $B$ be the two success counts. The final two columns are rounded to two decimals from exact values.
+        For $n$ independent attempts per prompt, B's expected lead $\mu_B-\mu_A$ is $0.10n$. For independent counts, each trial per prompt adds $0.70\cdot0.30=0.21$ from A and $0.80\cdot0.20=0.16$ from B to the variance of the difference. Their sum is $0.37$. The standard deviation of the difference is $\sigma_{\text{diff}}=\sqrt{0.37n}\approx0.61\sqrt n$. The signal grows faster than this uncertainty. Let $A$ and $B$ be the two success counts. The final two columns are rounded to two decimals from exact values.
 
         | Tries per prompt ($n$) | Expected gap ($\mu_B - \mu_A$) | Spread of gap ($\sigma_{\text{diff}}$) | $P(A\ge B)$ |
         | --- | --- | --- | --- |
@@ -59,4 +59,4 @@ content:
         | $20$ | $2.0$ | $\approx 2.72$ | $\approx 0.29$ |
         | $100$ | $10.0$ | $\approx 6.08$ | $\approx 0.06$ |
 
-        Prompt wording, example order and sampling can all affect observed scores. Use a fixed, representative evaluation set and inspect paired changes when the prompts share examples. *Evaluating LLMs* covers choosing metrics and building a test set for an application.
+        Prompt wording, example order and sampling can all affect observed scores. For a modest improvement, three or five examples can be far too few. Use a fixed, representative evaluation set of dozens or hundreds of inputs and inspect paired changes when the prompts share examples. *Evaluating LLMs* covers choosing metrics and building a test set for an application.

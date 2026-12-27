@@ -31,9 +31,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **The second is smaller, because the tokens sit further into the text** — The distance from the start changes, but the query and key are still four positions apart.
-        - **The second is larger, because larger positions mean larger rotations** — A larger common rotation cannot increase a dot product. Rotating both vectors together leaves their angle unchanged.
-        - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3** — The two absolute rotations do differ. Their difference within each pair is exactly the same.
+        - **The second is smaller, because the tokens sit further into the text** — Later positions produce larger turns, but rotation preserves both vector lengths. There is no decay with distance from the start here.
+        - **The second is larger, because larger positions mean larger rotations** — Each full turn of $360^\circ$ brings the arrow back to the same direction. Only the difference between the two rotations enters the cosine in the dot product.
+        - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3** — The individual directions do change. At $30^\circ$ per position, two arrows starting at $0^\circ$ end at $210^\circ$ and $90^\circ$ in the first case, then $240^\circ$ and $120^\circ$ in the second. Both have turned an extra $97$ positions, so the gap stays at $120^\circ$.
     - title: 'Why absolute positions cancel'
       content: |-
         Consider one pair of coordinates. Let $\alpha_q$ and $\alpha_k$ be the original directions of the query $\mathbf{q}$ and key $\mathbf{k}$, and $\theta$ the rotation per position. At positions $i$ and $j$, the difference between the rotated directions is
@@ -54,7 +54,7 @@ content:
         The double bars mean length. Rotations preserve both lengths, so only the offset $i-j$ remains in the positional part of the score. Different coordinate pairs can rotate at different rates. The cancellation works in each one.
     - title: 'A 30-degree rotation per position'
       content: |-
-        Take $\mathbf{q}=\mathbf{k}=(1,0)$ and turn each by $30^\circ$ per position. The last column gives the unscaled dot product for this pair of coordinates, before summing across pairs and scaling the head.
+        Take $\mathbf{q}=\mathbf{k}=(1,0)$ and turn each anticlockwise by $30^\circ$ per position. The last column gives the unscaled dot product for this pair of coordinates, before summing across pairs and scaling the head.
 
         | Pair $(i, j)$ | Query turned by | Key turned by | Angle between | Dot product |
         | --- | --- | --- | --- | --- |

@@ -30,6 +30,14 @@ content:
         With a $20\%$ dropout rate, take $(1,1,1,1,1)$, with sum $5$ at test time. Suppose the third activation drops out. Without rescaling, $(1,1,0,1,1)$ sums to $4$. With the multiplier $1.25$, the sum becomes $4\cdot1.25=5$.
 
         A particular mask might drop more or fewer entries. It’s the average over masks that matches the original value. A zero input stays zero either way.
+
+        The rescaled list in this example is $(1.25,1.25,0,1.25,1.25)$. For a general dropout probability $0\le p<1$, let $A$ be the random output for input $a$ and survivor multiplier $k$. The expected value $\mathbb E[A]$ is the probability-weighted average
+
+        $$
+        \mathbb E[A]=p\cdot0+(1-p)ka.
+        $$
+
+        To match $a$ for every nonzero input, divide by $a$ and solve $(1-p)k=1$.
     - title: 'Why scale during training?'
       content: |-
         For dropout probability $0\leq p<1$, surviving values get multiplied by $1/(1-p)$. This *inverted dropout* convention leaves no extra rescaling to do at inference. In PyTorch, `model.train()` enables the random masking and rescaling in `nn.Dropout`. With `model.eval()`, the layer passes each value through unchanged.

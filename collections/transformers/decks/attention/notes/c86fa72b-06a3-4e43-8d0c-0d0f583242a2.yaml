@@ -33,6 +33,16 @@ content:
         | $4$ | $2\sqrt2$ | $2.83$ |
 
         The shape stays $3\times3$. Dividing by a positive constant never changes which key scores highest in a row. It only controls how sharply softmax concentrates weight on the top scores.
+
+        Putting the scaled entries back in their original positions gives the full score matrix $QK^\top/\sqrt2$, rounded to two decimals.
+
+        $$
+        \begin{pmatrix}
+        0.71&0&0.71\\
+        0&1.41&0.71\\
+        0.71&2.83&2.12
+        \end{pmatrix}.
+        $$
     - title: 'Why the same rule works for wider heads'
       content: |-
         For independent query and key entries of mean zero and variance one, a dot product of width $d_k$ has standard deviation $\sqrt{d_k}$. At width $64$, that gives $8$. Large gaps can concentrate almost all the softmax weight on one position and shrink gradients. Dividing by $\sqrt{d_k}$ acts like a fixed temperature $T=\sqrt{d_k}$, bringing the estimated spread back to one.

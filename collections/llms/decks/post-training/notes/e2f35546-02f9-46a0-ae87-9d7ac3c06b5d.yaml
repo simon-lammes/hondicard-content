@@ -50,6 +50,8 @@ content:
         $$
 
         The two replies share the prompt, so subtracting their rewards eliminates the expensive sum over replies. DPO replaces $p^*$ with the trainable policy $p_\theta$, often written $\pi_\theta$, in this Bradley–Terry comparison.
+
+        For the preferred answer $y_w$ and the rejected answer $y_l$, call the two scaled log-ratios $s(y_w)$ and $s(y_l)$. The Bradley–Terry comparison uses the difference $d=s(y_w)-s(y_l)$ as its input to the sigmoid. The probability of the recorded choice is $\sigma(d)=1/(1+e^{-d})$, so the pair contributes $-\log\sigma(d)$ to the loss. Both replies are already in the comparison data.
     - title: 'What changes in the training loop?'
       content: |-
         Rafailov et al. (2023) introduced DPO. Classic RLHF with proximal policy optimisation (PPO) can involve four roles in memory at once, the policy, a frozen reference, a reward model and a value model that predicts future reward. Generating new replies and coordinating those updates adds cost and tuning choices.

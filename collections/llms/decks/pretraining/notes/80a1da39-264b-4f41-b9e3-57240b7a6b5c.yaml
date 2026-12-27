@@ -26,7 +26,9 @@ content:
       content: |-
         In *GPT end to end*, causal masking lets each position predict its next token in parallel with the other positions. With a target at every position, a batch gives $512\cdot2{,}048=2^9\cdot2^{11}=2^{20}$ predictions. Counting documents would obscure how many token positions contribute.
 
-        An optimizer step can combine slices computed on many accelerators. Even with many machines processing different tokens in parallel, their gradients must be synchronised before the shared update. When the warm-up and decay schedules from *Training deep networks* are specified in steps, changing the tokens per update also changes how much text the model sees during warm-up.
+        A small network might process $32$ or $128$ examples in one update. Here even the count of $512$ sequences hides the scale of the batch. More than a million next-token targets can contribute to one update, although neighbouring targets in the same sequence are related.
+
+        A large cluster can split one batch across thousands of accelerators. They process different tokens in parallel, then synchronise their gradients before the shared update. When the warm-up and decay schedules from *Training deep networks* are specified in steps, changing the tokens per update also changes how much text the model sees during warm-up.
     - title: 'Why keep the batch from growing indefinitely?'
       content: |-
         Averaging gradients across more tokens can reduce noise. Beyond a problem-dependent **critical batch size**, extra tokens in one update may improve its direction very little. For the same total tokens, a larger batch also buys fewer opportunities to update the weights.

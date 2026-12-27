@@ -35,9 +35,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Yes, the weights take exactly 35 GB, since 4 bits are half a byte** — This counts the packed codes. The shared scales add about $2.19$ GB.
-        - **No, the weights still take 140 GB** — Two bytes per weight would give $140$ GB for the original 16-bit model.
-        - **No, the weights take about 70 GB, one byte per parameter** — One byte holds two 4-bit codes. Using a full byte per weight would give the size of an 8-bit model before scales.
+        - **Yes, the weights take exactly 35 GB, since 4 bits are half a byte** — The bare codes cost $70\cdot0.5=35$ GB. One two-byte scale for each group adds $70\cdot2/64\approx2.19$ GB.
+        - **No, the weights still take 140 GB** — Two bytes per weight would give $70\cdot2=140$ GB for the original 16-bit model.
+        - **No, the weights take about 70 GB, one byte per parameter** — One byte holds two 4-bit codes. Counting $70\cdot1=70$ GB assumes an 8-bit code for each weight before scales.
     - title: 'What the extra scale bits buy'
       content: |-
         | Format | Effective bits / weight | Weight memory ($70\text{B}$) | Fits in $48\text{ GB}$? |
@@ -47,7 +47,7 @@ content:
         | 4-bit (bare, ignoring scales) | $4$ | $35\text{ GB}$ | Undercounts metadata |
         | 4-bit + $16$-bit scale per $64$ | $4.25$ | $\approx 37.2\text{ GB}$ | Yes ($\approx 10.8\text{ GB}$ left) |
 
-        The scales raise the average to $4.25/8=0.53125$ bytes per weight. They let a large outlier affect only its own group of $64$ weights. A single scale for the entire layer could round many small weights to zero. A format that also stores an offset, called a zero-point, per group needs additional space.
+        The scales raise the average to $4.25/8=0.53125$ bytes per weight. The total is $70\cdot0.53125=37.1875$ GB before rounding. Scales let a large outlier affect only its own group of $64$ weights. A single scale for the entire layer could round many small weights to zero. A format that also stores an offset, called a zero-point, per group needs additional space.
     - title: 'Making the remaining 11 GB go further'
       content: |-
         The cache of past keys and values grows with the number of tokens and the number of conversations. Grouped-query attention (GQA) shares $n_{\text{kv}}$ key–value heads among $n_{\text{heads}}$ query heads. With the same head width, this divides the usual cache size by $n_{\text{heads}}/n_{\text{kv}}$. Multi-query attention (MQA) sets $n_{\text{kv}}=1$. Quantizing the cached vectors themselves can also free space for longer contexts or larger batches.

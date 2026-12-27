@@ -32,6 +32,8 @@ content:
         The teacher supplies the weights. Since its entropy stays fixed as the student learns, subtracting it leaves the gradient with respect to the student's parameters unchanged.
     - title: 'How the soft target changes the loss'
       content: |-
+        Read $-\sum_i p_i\log q_i$ as “minus the sum over tokens $i$ of teacher probability $p_i$ times the natural log of student probability $q_i$”. For $0<q_i\le1$, the log is nonpositive, so each surprise $-\log q_i$ is nonnegative. Here $\log0.25=2\log0.5$ because $0.25=0.5^2$.
+
         With a one-hot target, only the token that occurred contributes to the loss. Here the teacher assigns weight to all three tokens. Even though the student gives the last two equal probabilities, the second contributes twice as much as the third because the teacher considers it twice as likely.
 
         | Token $i$ | Teacher $p_i$ | Student $q_i$ | $\log q_i$ | $-p_i \log q_i$ |

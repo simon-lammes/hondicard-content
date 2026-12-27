@@ -26,12 +26,12 @@ content:
   supplementary:
     - title: 'What sets the precision?'
       content: |-
-        With a fixed number of codes, a wider range means larger gaps between possible values. Giving small groups of weights separate scales helps keep one unusually large weight from reducing precision everywhere.
+        An `int8` code stores a whole number, such as $41$, so the fractional weight $0.4137$ needs a scale to be represented approximately. A symmetric grid can use the codes $-127$ through $127$. With a fixed number of codes, a wider range means larger gaps between possible values. Giving small groups of weights separate scales helps keep one unusually large weight from reducing precision everywhere.
 
         For a step size of $0.01$, rounding to the nearest point within the grid costs at most half a step, $0.005$. The error $0.0037$ is within that bound.
     - title: 'How fewer bits save memory and time'
       content: |-
-        A 32-bit floating-point weight takes four bytes, a 16-bit float takes two and an 8-bit integer code takes one. Two 4-bit codes can share a byte. A group also needs its scale.
+        A 32-bit floating-point weight takes four bytes, a 16-bit float takes two and an 8-bit integer code takes one. Two 4-bit codes can share a byte. An 8-bit code takes half the space of a 16-bit weight, and a 4-bit code takes a quarter. A group also needs its scale.
 
         Smaller weights fit on smaller devices and can speed up single-user decoding when reading the weights limits generation. The same idea can compress the keys and values cached for each token, leaving more room for longer contexts or larger batches.
     - title: 'Where the rounding analogy breaks'

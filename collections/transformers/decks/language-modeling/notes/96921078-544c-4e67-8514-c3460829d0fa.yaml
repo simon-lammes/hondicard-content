@@ -43,6 +43,8 @@ content:
         Raising the whole sentence's probability $\prod_{t=1}^{n} p_t$ to the power $-\frac{1}{n}$ first takes its $n$-th root—the *geometric mean* probability per token—and then flips it upside down (one over that typical probability).
 
         For a $4$-token text whose probabilities multiply to $\frac{1}{256}$, the geometric mean probability per token is $\left(\frac{1}{256}\right)^{1/4} = \frac{1}{4}$, and flipping it gives $\left(\frac{1}{256}\right)^{-1/4} = 256^{1/4} = 4$—matching $e^{L} = e^{\log 4} = 4$. A uniform guess among $k$ tokens has probability $1/k$ and loss $\log k$, so perplexity returns $k$.
+
+        To check the interpretation, suppose each observed token is one of $k$ equally likely choices. Each gets probability $1/k$, so the average loss is $L=-\log(1/k)=\log k$ nats. Taking $e^L$ gives back exactly $k$.
     - title: 'If the loss is in bits'
       content: |-
         If $L_{\text{bits}}$ is measured in **bits** (using $\log_2$) instead of nats, perplexity uses base $2$, giving $\mathrm{PPL} = 2^{L_{\text{bits}}}$. Using the same exponent rules with base $2$ lands on the exact same probability product $\left(\prod_{t=1}^{n} p_t\right)^{-1/n}$, which is why perplexity never depends on the log base.

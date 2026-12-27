@@ -31,7 +31,7 @@ content:
         - $x_{\le t}$ — the input tokens up to and including position $t$. $x_{t+1}$ is the true token that follows.
         - $p_\theta(x_{t+1} \mid x_{\le t})$ — the probability the model, with parameters $\theta$, assigns to that true next token.
 
-        Each one-hot label gives weight $1$ to the true class and $0$ to the others. Since $0<p\le1$ for a positive target probability $p$, its loss $-\log p$ is nonnegative, zero at $p=1$ and unbounded as $p$ approaches zero. The sum is the negative natural log of the product of those target probabilities. Taking the mean keeps the scale comparable across batch sizes.
+        Each one-hot label gives weight $1$ to the true class and $0$ to the others. Since $0<p\le1$ for a positive target probability $p$, its loss $-\log p$ is nonnegative, zero at $p=1$ and unbounded as $p$ approaches zero. The sum is the negative natural log of the product of those target probabilities. The mean gives one scalar for backpropagation. Doubling the number of texts or their length would double the sum at the same average surprise. Dividing by the number of predictions keeps loss curves comparable and avoids scaling the gradient just because more positions were scored.
     - title: 'One miss accounts for half the loss'
       content: |-
         Here $p$ is the true token’s probability at each of four positions. The natural log gives loss in nats. Each column is rounded from exact values to three decimals where needed.

@@ -33,9 +33,11 @@ content:
       content: |-
         Each query matrix can be viewed as $12$ groups of $64$ columns. The product $12\cdot768\cdot64=768^2$ counts exactly the same weights. The same holds for keys and values. With fixed total width $d_{\text{model}}$, four full projections and their biases give $4d_{\text{model}}^2+4d_{\text{model}}$ parameters.
 
-        Scaled dot products, causal masking, softmax and the weighted sum of values use no learned numbers of their own.
+        Once we have the queries and keys, we form the scores $QK^\top/\sqrt{d_k}$. The divisor is fixed by the head width $d_k=64$. The dot products, scaling, causal mask, softmax and weighted sum of values all use the numbers we already have. None requires new parameters.
 
         Many newer LLMs drop biases from these linear layers (leaving a clean $4 d_{\text{model}}^2$), and variants such as grouped-query attention shrink $W_K$ and $W_V$—covered later in *Making LLMs efficient*.
+
+        In general, a linear layer with $d_{\text{in}}$ inputs and $d_{\text{out}}$ outputs learns one weight for each input-output pair and one bias per output. That gives $d_{\text{in}}d_{\text{out}}+d_{\text{out}}$ parameters with bias. Here both widths equal $d_{\text{model}}$ for each of the four projections.
     - title: 'Attention versus the MLP'
       content: |-
         The entire attention sublayer matches the first MLP layer alone, $768\cdot3{,}072+3{,}072$, or $2{,}362{,}368$ parameters. The full MLP has $4{,}722{,}432$, nearly twice as many. Counting just weights gives $4d_{\text{model}}^2$ for attention and $8d_{\text{model}}^2$ for the MLP, a one-third to two-thirds split.

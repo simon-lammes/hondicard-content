@@ -38,6 +38,8 @@ content:
         Even a sentence of just 50 words has so many possible alternatives that estimating each sentence’s probability by counting whole sentences would need enormous amounts of text. The chain rule lets a model answer a smaller question repeatedly. How likely is this next item given what came before? The factorisation is exact. The model’s estimates of the individual probabilities can still be imperfect.
 
         No independence assumption is needed. Each factor is allowed to depend on every earlier item. Replacing the conditionals by their unconditional probabilities would discard that dependence.
+
+        You can build the formula backwards, too. Treat the first two items $(a,b)$ as one event and split off the last item $c$. The product rule gives $P(a,b)P(c\mid a,b)$. Split $P(a,b)$ in the same way. On a longer sentence, keep peeling off the last item until only the first one remains.
     - title: 'Where you’ll meet it again'
       content: |-
         This *is* how a language model scores a sentence—one conditional next-token probability per position, multiplied across the text (in practice, taking natural logarithms and adding them instead to avoid floating-point underflow).

@@ -49,7 +49,7 @@ content:
         | Predicted win chance | $\dfrac{1}{1 + 10^{(R_B - R_A)/400}}$ | $\sigma(r_A - r_B)$ |
         | Fitted by | matching observed win rates over votes | minimising $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ |
 
-        The Elo conversion factor is $s=(\log 10)/400$, with $\log$ the natural logarithm. Both fits can minimise the average surprise $-\log P(\text{observed winner})$ of human choices. *Instruction tuning and alignment* calls the two answer scores $r_{\text{chosen}}$ and $r_{\text{rejected}}$. Fitting those comparisons teaches the reward network to score new answers.
+        The Elo conversion factor is $s=(\log 10)/400$, with $\log$ the natural logarithm. Rewriting the base-ten power as $e^{-s(R_A-R_B)}$ makes the arena win probability $\sigma(s(R_A-R_B))$. *Instruction tuning and alignment* calls the two answer scores $r_{\text{chosen}}$ and $r_{\text{rejected}}$. Fitting those comparisons teaches the reward network to score new answers.
 
         Both fits can use the cross-entropy loss $-\log p$, with the natural log and $p$ the predicted probability of the observed winner. A confident prediction in favour of the loser incurs a large penalty.
     - title: 'Why ask for a pairwise choice?'

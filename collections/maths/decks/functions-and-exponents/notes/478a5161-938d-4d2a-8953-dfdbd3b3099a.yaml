@@ -31,3 +31,12 @@ content:
         A language model scores a text by multiplying the conditional probabilities $p_t$ of its tokens. Over hundreds or thousands of tokens, $\prod_t p_t$ can get so small that a computer rounds it to `0.0`. This is called **underflow**.
 
         Adding log-probabilities avoids forming that tiny product. With a minus sign, $\sum_t -\ln p_t$ is the total loss for the text. Dividing by the number of predicted tokens gives the usual mean cross-entropy loss.
+    - title: 'Why the log splits a product'
+      content: |-
+        For positive numbers $a$ and $b$, let $u=\ln a$ and $v=\ln b$. Then $a=e^u$ and $b=e^v$. Multiplying the powers adds their exponents, so $ab=e^{u+v}$. Reading off that exponent gives
+
+        $$
+        \ln(ab)=\ln a+\ln b.
+        $$
+
+        The product of the remaining positive probabilities is itself positive, so you can apply the same rule again until each probability has its own term.

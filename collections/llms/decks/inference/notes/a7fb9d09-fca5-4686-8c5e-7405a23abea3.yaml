@@ -22,7 +22,7 @@ content:
   supplementary:
     - title: 'Why the number of odd tokens drops out'
       content: |-
-        Sampling gives the whole group a $10\%$ chance on each step. Spreading that share over many thousands of candidates changes which odd token might appear, while leaving the chance of any odd token unchanged.
+        Sampling gives the whole group a $10\%$ chance on each step. That is one odd token per ten draws on average, with no promise about which positions will be odd. Spreading that share over many thousands of candidates changes which odd token might appear, while leaving the chance of any odd token unchanged.
     - title: 'How risk grows with reply length'
       content: |-
         Let $n$ count the tokens generated. Each column is rounded from exact probabilities, with three decimals in the last row to show the small chance of avoiding the tail.
@@ -34,7 +34,7 @@ content:
         | $20$ | $0.12$ | $0.88$ |
         | $50$ | $0.005$ | $0.995$ |
 
-        Real next-token probabilities change with the prefix. These numbers illustrate a constant conditional risk. If the share varies, use the appropriate conditional probability at each step.
+        Real next-token probabilities change with the prefix. These numbers illustrate a constant conditional risk. If the share varies, use the appropriate conditional probability at each step. With independent trials and a fixed chance $p$ of success the chance of $n$ successes would be $p^n$. Here the same multiplication works because the conditional chance of staying sensible remains $0.9$ after every all-sensible prefix.
     - title: 'Why trim the tail?'
       content: |-
         Once an unlikely choice enters the context, it can also change the predictions that follow. Top-k limits the number of eligible tokens. Top-p keeps enough leading tokens to reach a chosen probability mass. Both can remove many unlikely continuations before sampling, though a rare word can still be exactly right.

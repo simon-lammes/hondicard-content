@@ -22,7 +22,7 @@ content:
   supplementary:
     - title: 'What layer norm learns'
       content: |-
-        At one position, layer norm subtracts the mean of the token vector’s entries and divides by their standard deviation with a small stabiliser. It then applies a learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$ to the individual coordinates. Attention and the MLP each have their own pair of vectors.
+        At one position, layer norm subtracts the mean of the token vector’s entries and divides by their standard deviation with a small stabiliser. For a vector with appreciable variance, the result has mean zero and standard deviation close to one. Layer norm then applies a learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$ to the individual coordinates. Attention and the MLP each have their own pair of vectors.
     - title: 'Following the main path through 12 blocks'
       content: |-
         “Pre” and “post” refer to each sublayer. Both designs call layer norm twice per block, once for attention and once for the MLP. Compare the direct path through $12$ blocks, or $24$ sublayers, at the depth of GPT-2 small.
@@ -31,6 +31,8 @@ content:
         | --- | --- | --- |
         | post-norm | an addition, then a layer norm | $24$ additions and $24$ layer norms |
         | pre-norm | an addition only | $24$ additions, $0$ layer norms |
+
+        In the original 2017 transformer’s post-norm design, the sublayer $f$ reads the current stream $\mathbf{x}$. Its update joins the stream before normalisation, giving $\mathrm{LN}(\mathbf{x}+f(\mathbf{x}))$. That normalisation sets the input scale for the next sublayer.
 
         With pre-norm, earlier contributions can pass through those additions unchanged. In the backward direction each addition gives gradients a direct path with derivative $1$, alongside the path through the sublayer.
     - title: 'The final norm in GPT-2'

@@ -40,19 +40,19 @@ content:
         The two model turns can each involve many token predictions. The program performs the actual lookup between them.
     - title: 'The messages in a weather lookup'
       content: |-
-        The program sends the chat history, question and tool description, including the JSON Schema for the arguments. A model trained on examples in a tool-use chat template can generate the following request and signal that it is waiting for a result.
+        The program sends the chat history, question and tool description, including the JSON Schema for the arguments. A model trained on examples in a tool-use chat template can generate the following request and signal that it is waiting for a result, for instance by emitting a special stop token.
 
         ```json
         {"name": "get_weather", "arguments": {"city": "Paris"}}
         ```
 
-        After checking the request and calling the service, the program might add this tool-result message.
+        The program parses the JSON, checks that `get_weather` is available and checks the city argument against the schema. After calling the service, the program might add this tool-result message.
 
         ```json
         {"sky": "rain", "temp_c": 14}
         ```
 
-        On the second model turn, attention can use both the question and this new observation. A possible reply is *Yes, take an umbrella. Rain is expected and it’s about 14 °C.*
+        Reusing the keys and values already computed for the prompt (the *KV cache*) can save work, but those entries contain no record of the weather service’s reply. The program must still supply the new tokens. On the second model turn, attention can use both the question and this new observation. A possible reply is *Yes, take an umbrella. Rain is expected and it’s about 14 °C.*
     - title: 'Why the program checks the call'
       content: |-
         A call is generated token by token. Constrained decoding can mask choices that break the format, but the model might still choose the wrong tool or supply inappropriate arguments. Untrusted text in the context could also steer it toward an unintended action. The program checks the tool, arguments and permissions before execution.

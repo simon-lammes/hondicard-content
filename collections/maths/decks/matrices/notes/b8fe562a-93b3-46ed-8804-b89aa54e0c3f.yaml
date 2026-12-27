@@ -29,3 +29,15 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         With $n$ tokens and $d_k$ coordinates per key, $QK^\top$ gives an $n\times n$ table of query–key scores. Swapping the order to $K^\top Q$ gives a $d_k\times d_k$ table. Each entry now combines two coordinates across tokens, a different comparison.
+    - title: 'Checking both orders entry by entry'
+      content: |-
+        Take the matrix $A$ with rows $(1,2)$ and $(3,4)$, and the swap matrix $B$ with rows $(0,1)$ and $(1,0)$. In a product, pair row $i$ of the left matrix with column $j$ of the right matrix to get entry $(i,j)$. Swapping the factors changes both lists of numbers being paired.
+
+        | Entry | Dot product for $AB$ | Dot product for $BA$ |
+        | --- | --- | --- |
+        | $(1,1)$ | $1\cdot0+2\cdot1=2$ | $0\cdot1+1\cdot3=3$ |
+        | $(1,2)$ | $1\cdot1+2\cdot0=1$ | $0\cdot2+1\cdot4=4$ |
+        | $(2,1)$ | $3\cdot0+4\cdot1=4$ | $1\cdot1+0\cdot3=1$ |
+        | $(2,2)$ | $3\cdot1+4\cdot0=3$ | $1\cdot2+0\cdot4=2$ |
+
+        Geometrically, $B$ swaps the two coordinates. In $AB\mathbf x=A(B\mathbf x)$ that swap acts on the input. In $BA\mathbf x=B(A\mathbf x)$ it acts on the output of $A$.

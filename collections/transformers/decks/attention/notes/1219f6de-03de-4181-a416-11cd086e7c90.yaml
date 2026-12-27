@@ -48,3 +48,16 @@ content:
         Concatenation places vectors side by side, just as $(1,2)$ and $(3,4)$ become $(1,2,3,4)$. Only the output projection $W_O$ mixes these separate slices in the final step.
 
         The original 2017 transformer used $d_{\text{model}} = 512$ with $8$ heads—also $d_k = 64$. In *The transformer block*, this $n \times d_{\text{model}}$ output is added back onto the input $X$, which is another reason the final shape must match $n \times d_{\text{model}}$.
+    - title: 'Writing the multi-head operation'
+      content: |-
+        Let $H=n_{\text{heads}}$ and write $O_i$ for the output that head $i$ produces from input $X$. Each head uses its own scaled dot-product attention to produce $n$ rows of width $d_v$, one per token. Place those matrices side by side to form $C$.
+
+        $$
+        C=\mathrm{Concat}(O_1,\dots,O_H)
+        $$
+
+        $$
+        \mathrm{MultiHead}(X)=C W_O.
+        $$
+
+        The first $d_v$ columns of $C$ come entirely from head 1, the next $d_v$ from head 2, and so on. The learned output projection $W_O$ lets any final coordinate combine entries from all those groups.

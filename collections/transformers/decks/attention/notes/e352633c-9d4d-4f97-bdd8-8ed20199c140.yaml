@@ -31,9 +31,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **It grows 12-fold** — Twelve full-width heads would need many more weights. Each new head here is one twelfth as wide.
-        - **It shrinks 12-fold, to $196{,}608$** — This counts one head’s share of the weights, including one twelfth of the output projection. The other $11$ heads still need their shares.
-        - **It shrinks to $4 \cdot 64^2 = 16{,}384$** — A head reads 768 input coordinates. Reducing the output to 64 does not reduce the input width.
+        - **It grows 12-fold** — That would count twelve full-width projections of shape $768\times768$. Each query projection here has shape $768\times64$, one twelfth as wide. The same holds for keys and values.
+        - **It shrinks 12-fold, to $196{,}608$** — The count $4\cdot768\cdot64=196{,}608$ covers one head’s share of the weights, including one twelfth of the output projection. The other $11$ heads still need their shares.
+        - **It shrinks to $4 \cdot 64^2 = 16{,}384$** — This counts only one head and assumes $64\times64$ matrices. Each head reads all $768$ input coordinates to produce its $64$ entries. $W_O$ then mixes the full $768$ coordinates from all the joined heads.
     - title: 'One head versus twelve'
       content: |-
         The model width stays $768$. The query, key and value projections $W_Q,W_K,W_V$ are divided into narrower groups of columns. The output projection $W_O$ reads the joined vectors.

@@ -37,13 +37,13 @@ content:
       content: |-
         - **3 each time, since temperature never changes the order of the tokens** — The rank order is fixed, but top-p uses the running probability total. The same three tokens can have different combined probabilities.
         - **4, 3 and 2** — Lower temperatures concentrate probability on the leaders. They usually require fewer tokens to reach the threshold.
-        - **1, 3 and 5** — At $T=0.5$ the first token alone falls short. At $T=2$ the first four suffice without *moon*.
+        - **1, 3 and 5** — At $T=0.5$ the first token alone reaches only about $0.765$, short of $0.8$. At $T=2$ the first four already reach about $0.893$, so *moon* stays out.
     - title: 'Checking the first cutoff'
       content: |-
         For $T=0.5$, the five scaled logits are $(3.2,1.4,0.8,0,-1.4)$. Their exponentials sum to about $32.060$. Dividing the first two exponentials together by that sum gives $(e^{3.2}+e^{1.4})/32.060\approx 0.892$.
     - title: 'Probability of each word before the cutoff'
       content: |-
-        Apply softmax to the logits divided by temperature $T$. The columns are rounded independently to three decimals from exact values.
+        Apply softmax to the logits divided by temperature $T$. For example, at $T=2$ the scaled logits are $(0.8,0.35,0.2,0,-0.35)$. Each token $i$ with original logit $z_i$ gets probability $e^{z_i/T}/\sum_j e^{z_j/T}$, with $j$ running over all five words. The columns are rounded independently to three decimals from exact values.
 
         | Token | $T=0.5$ | $T=1$ | $T=2$ |
         | --- | --- | --- | --- |

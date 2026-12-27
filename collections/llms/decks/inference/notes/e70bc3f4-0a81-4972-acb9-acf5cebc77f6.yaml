@@ -58,8 +58,8 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **0 and 1** — Stopping before the crossing token would keep only about $0.70$ of the probability.
-        - **0, 1, 2 and 3** — Index `2` already reaches the threshold. The `+ 1` converts an index into a count, so it does not add a fourth token.
+        - **0 and 1** — Omitting the `+ 1` after `np.searchsorted` stops before the crossing token. That would keep only about $0.70$ of the probability.
+        - **0, 1, 2 and 3** — Four tokens would fit the default `top_p=0.9`. In this call `top_p=0.8`, so index `2` already reaches the threshold. The `+ 1` converts an index into a count, so it does not add a fourth token.
         - **Any of the five, since `rng.choice` draws at random** — Randomness operates only on the IDs passed to `rng.choice`. The last two have already been removed.
     - title: 'Tracing the NumPy arrays'
       content: |-
@@ -78,7 +78,7 @@ content:
         q                       # [0.586, 0.238, 0.176]
         ```
 
-        The last two arrays have shape `(3,)`. Each entry of `q` belongs to the ID at the same position in `keep`. The sampler draws one ID, and the next decoding step can repeat the process with fresh logits.
+        The last two arrays have shape `(3,)`. The slice `order[:3]` takes positions `0` through `2`. Their probabilities sum to about $0.850$. Dividing by that sum in `q = p[keep] / p[keep].sum()` makes the three probabilities add to one. Each entry of `q` belongs to the ID at the same position in `keep`. The sampler draws one ID, and the next decoding step can repeat the process with fresh logits.
     - title: 'What if the call used the default?'
       content: |-
         The function's default `top_p=0.9` would require four tokens. The first three reach about $0.850$, and the fourth takes the sum to about $0.950$. The explicit argument `top_p=0.8` overrides that default here.

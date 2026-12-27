@@ -38,7 +38,7 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **A curve that drops fast and then flattens out** — The curve looks that way on ordinary linear axes. Taking logs on both axes makes the slope constant.
+        - **A curve that drops fast and then flattens out** — On ordinary axes, each tenfold jump in compute covers ten times the horizontal distance of the previous jump, while loss drops by less. Taking logs on both axes makes the slope constant.
         - **A straight line sloping up** — The exponent is negative, so increasing compute lowers the plotted loss.
         - **An S-shaped curve** — An S-shaped curve would have a changing slope. The transformed power law has the same slope everywhere.
     - title: 'What if the loss has a floor?'
@@ -59,3 +59,11 @@ content:
     - title: 'What the plot can tell a researcher'
       content: |-
         An approximately straight stretch of a log–log plot suggests where a power law fits and lets us estimate the exponent from the negative slope. A bounded downstream metric such as test accuracy can look S-shaped as it moves from near zero to near full marks. That shape need not carry over to cross-entropy loss.
+    - title: 'The two log rules behind the line'
+      content: |-
+        For positive numbers $u,v$ and any real exponent $b$, the natural logarithm satisfies
+
+        - $\log(uv)=\log u+\log v$
+        - $\log(u^b)=b\log u$
+
+        In $L=aC^{-\alpha}$, the scale $a$ and compute $C$ are positive, so taking logs is valid. Separate the scale from the power, then bring the exponent $-\alpha$ to the front. With $x=\log C$ and $y=\log L$, the result is $y=\log a-\alpha x$. The exponent $\alpha$ (“alpha”) is positive, so the slope is negative.

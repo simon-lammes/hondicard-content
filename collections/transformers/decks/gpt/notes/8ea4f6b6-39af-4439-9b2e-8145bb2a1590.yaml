@@ -50,3 +50,16 @@ content:
     - title: 'A silent error with cross-entropy'
       content: |-
         In PyTorch, pass raw logits to `F.cross_entropy`. The function can compute stable log-probabilities directly. If you give it probabilities instead, it treats those as fresh scores and normalises them a second time. Shapes can match even though the loss and gradients are now wrong.
+    - title: 'Why the target logit survives'
+      content: |-
+        Let $Z=\sum_j e^{z_j}$ be the softmax denominator for logits $z_j$. The true token $i$ has probability $p_i=e^{z_i}/Z$. In exact arithmetic,
+
+        $$
+        \begin{aligned}
+        \log p_i&=\log(e^{z_i}/Z)\\
+        &=\log(e^{z_i})-\log Z\\
+        &=z_i-\log Z.
+        \end{aligned}
+        $$
+
+        This identity keeps $z_i$ even if its exponential would round to zero. To compute $\log Z$ safely, factor out $e^m$ where $m=\max_j z_j$. Then $\log Z=m+\log\sum_j e^{z_j-m}$. At least one term in the shifted sum equals $1$, so that sum cannot round to zero.

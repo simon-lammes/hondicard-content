@@ -30,7 +30,7 @@ content:
   supplementary:
     - title: 'What the loss function returns'
       content: |-
-        Here `N` counts predictions and `C` counts vocabulary classes. The flattened `(N, C)` logits and `(N,)` target IDs let one call score all positions in parallel. For compatible memory layouts, `view` needs no copy.
+        Here `N` counts predictions and `C` counts vocabulary classes. The flattened `(N, C)` logits and `(N,)` target IDs let one call score all positions in parallel. For compatible memory layouts, `view` needs no copy. On a GPU this lets the loss function process all $8{,}192$ predictions together without a Python loop over positions or texts.
 
         | Tensor | Shape |
         | --- | --- |

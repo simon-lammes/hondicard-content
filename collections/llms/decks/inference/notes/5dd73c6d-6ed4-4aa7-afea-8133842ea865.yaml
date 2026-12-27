@@ -26,7 +26,9 @@ content:
   supplementary:
     - title: 'How the other candidates gain probability'
       content: |-
-        Let $c_i$ count prior occurrences of token $i$ and $\alpha$ be the cost per occurrence. Its adjusted logit is $z'_i=z_i-\alpha c_i$, where $z_i$ is its original logit. For $\alpha=0.5$ the softmax denominator becomes $2e^2+e\approx17.496$. Each probability column is rounded to two decimals from exact values.
+        Let $c_i$ count prior occurrences of token $i$ and $\alpha$ be the cost per occurrence. Its adjusted logit is $z'_i=z_i-\alpha c_i$, where $z_i$ is its original logit. For $\alpha=0.5$, the weights are approximately $7.389$, $7.389$ and $2.718$. The softmax denominator becomes $2e^2+e\approx17.496$.
+
+        Dividing each weight by the sum gives $p_i=e^{z'_i}/\sum_j e^{z'_j}$, where $j$ runs over all three tokens. Using unrounded weights gives *cats* about $0.422$ of the probability. Each probability column is rounded to two decimals from exact values.
 
         | Token | Count $c_i$ | Original logit | Penalised logit | Probability before | Probability after |
         | --- | --- | --- | --- | --- | --- |

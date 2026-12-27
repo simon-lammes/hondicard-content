@@ -33,7 +33,7 @@ content:
         | Time per step (weight-read limited) | $\approx 7$ ms | $\approx 7$ ms |
         | Tokens per second, all users combined | $\approx 143$ | $\approx 4{,}571$ |
 
-        The batch replaces a single token row with a matrix of rows, turning a matrix–vector product into a matrix–matrix product. The arithmetic time is still below the $7$ ms read time. In this idealisation they meet at about $150$ users because the GPU can do $150$ FLOPs for each byte read and each user needs one FLOP per byte of weights.
+        The batch replaces a single token row of shape `(1, d_model)` with a matrix of shape `(32, d_model)`, turning a matrix–vector product into a matrix–matrix product. The arithmetic time is still below the $7$ ms read time. In this idealisation they meet at about $150$ users because the GPU can do $150$ FLOPs for each byte read and each user needs one FLOP per byte of weights. For one user the ideal arithmetic time is about $0.0467$ ms. Multiplying the exact time before rounding by $150$ gives the $7$ ms needed to read the weights.
     - title: 'How continuous batching works'
       content: |-
         Sharing each weight read can lower the cost per output token. With **continuous batching**, a server can replace finished requests with new ones at each decoding step. A short conversation frees its slot without waiting for the longest one to finish.

@@ -27,7 +27,7 @@ content:
   supplementary:
     - title: 'From a square grid to a value vector'
       content: |-
-        With $n$ tokens and key width $d_k$, the query and key matrices $Q$ and $K$ each have shape $n\times d_k$. The value matrix $V$ has shape $n\times d_v$, where $d_v$ is often equal to $d_k$.
+        With $n$ tokens and key width $d_k$, the query and key matrices $Q$ and $K$ each have shape $n\times d_k$. A query row $\mathbf{q}_i$ meets key column $\mathbf{k}_j$ in entry $(i,j)$ of $QK^\top$. The dot product $\mathbf{q}_i\cdot\mathbf{k}_j$ sums over the matching inner dimension $d_k$. The value matrix $V$ has shape $n\times d_v$, where $d_v$ is often equal to $d_k$.
 
         | Stage | Expression | Shape |
         | --- | --- | --- |
@@ -39,7 +39,7 @@ content:
         Row $i$ of the output is $\sum_{j=1}^n a_{ij}\mathbf{v}_j$, where $a_{ij}$ weights the value vector at position $j$. The product $(n\times n)(n\times d_v)$ leaves one vector of width $d_v$ per query.
     - title: 'Why scale before masking and softmax'
       content: |-
-        For independent entries with zero mean and unit variance, the score spread grows as $\sqrt{d_k}$. Without scaling, wide heads can give almost all weight to one key. The resulting row is close to one-hot, and the gradients through softmax become very small.
+        For independent entries with zero mean and unit variance, the score spread grows as $\sqrt{d_k}$. Dividing by $\sqrt{d_k}$ therefore brings the standard deviation back to $1$. Without scaling, wide heads can give almost all weight to one key. The resulting row is close to one-hot, and the gradients through softmax become very small.
 
         Causal masking is omitted from the compact formula, but decoder-only LLMs like GPT effectively set future scores ($j > i$) to $-\infty$ right *before* the softmax.
 

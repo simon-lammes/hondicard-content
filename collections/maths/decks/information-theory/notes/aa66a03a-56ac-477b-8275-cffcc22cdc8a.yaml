@@ -35,10 +35,39 @@ content:
         | $(0.99, 0.01)$ | $1.61$ |
     - title: 'Can one term be negative?'
       content: |-
-        Individual terms in the sum *can* be negative—for example, with $p = (0.5, 0.5)$ and $q = (0.8, 0.2)$, the heads term is $0.5 \ln \frac{0.5}{0.8} \approx -0.235$—because $q$ guessed higher than $p$ on that one outcome. Only the full sum is guaranteed to be $\ge 0$.
+        Yes. Suppose the coin is fair, so $p=(0.5,0.5)$, and the model predicts $q=(0.8,0.2)$. The model makes heads less surprising and tails more surprising than the true odds would. Weight each change by the chance of seeing that outcome.
+
+        - Heads contributes $0.5\ln(0.5/0.8)\approx-0.235$ nats.
+        - Tails contributes $0.5\ln(0.5/0.2)\approx0.458$ nats.
+
+        The changes add up to about $0.223$ nats of extra surprise per flip. An individual term can be negative even though the average is always nonnegative. This guarantee is called **Gibbs’ inequality**.
     - title: 'Where you’ll meet it again'
       content: |-
         Training aims to reduce the KL divergence of the model $q$ from the data distribution $p$. Its lowest possible value is zero, reached only when the distributions agree. A model with limited capacity may never be able to represent $p$ exactly.
     - title: 'What about zeros?'
       content: |-
         If $p(x)>0$ but $q(x)=0$, the KL divergence of $q$ from $p$ is infinite. If $p(x)=0$, the term on the left counts as zero, so the bound becomes $0\geq-q(x)$. Equality there still requires $q(x)=0$.
+
+        There’s another way to check the equality case. Let $S$ contain just the outcomes with $p(x)>0$ and write $D=D_{\mathrm{KL}}(p\|q)$. If $q$ is positive throughout $S$, we can reverse the ratio inside the log by changing the sign of $D$.
+
+        $$
+        \begin{aligned}
+        -D&=\sum_{x\in S}p(x)\ln\frac{q(x)}{p(x)}\\
+          &\leq\sum_{x\in S}q(x)-1\\
+          &\leq 0.
+        \end{aligned}
+        $$
+
+        For the first inequality, use $\ln u\leq u-1$ with $u=q(x)/p(x)$. Multiplying by $p(x)$ cancels the denominator and leaves $q(x)-p(x)$. The $p(x)$ terms sum to one.
+
+        For the second inequality, $q$ can assign at most one unit of probability to $S$. To get equality throughout, $q$ must match $p$ on $S$. Those probabilities already sum to one, so $q$ has nothing left to assign elsewhere.
+    - title: 'Why the logarithm bound is strict'
+      content: |-
+        For $u>0$, the gap between the line $u-1$ and the curve $\ln u$ is $g(u)=u-1-\ln u$. Try a value on each side of one.
+
+        - At $u=0.5$, the log is about $-0.693$, below $-0.5$.
+        - At $u=2$, the log is about $0.693$, below $1$.
+
+        The derivative $g'(u)=1-1/u$ is negative below one and positive above one. The gap therefore decreases to $g(1)=0$ and then increases. The line touches the curve only at $u=1$. Substituting $u=e^t$ gives the equivalent bound $e^t\geq 1+t$.
+
+        In the KL proof, $u=q(x)/p(x)$. For an outcome with positive probabilities, the bound is exact only when those probabilities agree.

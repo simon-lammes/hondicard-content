@@ -35,9 +35,19 @@ content:
         Implementations usually divide by $\sqrt{\sigma^2+\epsilon}$, with a tiny positive $\epsilon$ to keep the calculation defined even when every example has the same value.
 
         For a batch of size $B$, the feature mean is $\mu_B=\frac1B\sum_{i=1}^B x_i$ and the variance is $\sigma_B^2=\frac1B\sum_{i=1}^B(x_i-\mu_B)^2$. Here the four squared deviations sum to $16$, so the variance is $16/4=4$. With $\epsilon$ (“epsilon”) as small as $10^{-5}$, the difference between $\sqrt{4+\epsilon}$ and $2$ is tiny here.
+
+        With the numerical safeguard included, the hat denotes a standardised entry.
+
+        $$
+        \hat x_i=\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}.
+        $$
+
+        Here $\mu_B$ (“mu sub $B$”) is the batch mean and $\sigma_B^2$ (“sigma squared sub $B$”) is the batch variance.
     - title: 'What comes after standardisation?'
       content: |-
         If $\hat x_i$ is the standardised feature of example $i$, the layer can learn a scale $\gamma$ (“gamma”) and shift $\beta$ (“beta”) to produce $y_i=\gamma\hat x_i+\beta$. Here $\gamma=2$ and $\beta=4$ would even recover the original values, ignoring the numerical safeguard. These parameters are learned across batches.
+
+        For one fixed batch you can exactly undo the standardisation by choosing $\gamma=\sqrt{\sigma_B^2+\epsilon}$ and $\beta=\mu_B$. A single learned pair cannot generally undo the different standardisations of every batch.
     - title: 'Why evaluation mode matters'
       content: |-
         During training the same example can produce different outputs depending on its neighbours in the batch. At test time you may have only one example. With the usual running statistics enabled, `model.eval()` makes batch norm use estimates of the mean and variance collected during training. Forgetting the switch can change predictions.

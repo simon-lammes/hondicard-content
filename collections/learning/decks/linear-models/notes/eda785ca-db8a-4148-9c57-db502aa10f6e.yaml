@@ -30,9 +30,9 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **Exactly $0.6$** — Dividing $3$ by the sum of the raw scores gives $3/5=0.6$. Softmax exponentiates first.
-        - **About $0.88$** — Counting just one competitor gives $e^3/(e^3+e)\approx0.88$. Equal scores still belong to separate classes.
-        - **Exactly $1$** — Choosing the largest score outright gives a single winner. Softmax leaves positive probability for both competitors.
+        - **Exactly $0.6$** — Dividing the raw scores gives $3/(3+1+1)=0.6$. That shortcut can give negative shares when scores have mixed signs. Softmax exponentiates first, so a score gap of two gives a probability ratio of $e^2$.
+        - **About $0.88$** — Counting only one competitor gives $e^3/(e^3+e)$. Divide top and bottom by $e$ to obtain $e^2/(e^2+1)\approx0.881$. Equal scores still belong to separate classes, so both belong in the total.
+        - **Exactly $1$** — Argmax selects the highest-scoring class. Softmax assigns each class a share of the total. Since $e^{z_j}>0$ for every finite score $z_j$, both competitors retain some probability.
     - title: 'A shortcut with smaller numbers'
       content: |-
         Subtracting one from every score multiplies every weight by $e^{-1}$ and leaves each share unchanged. Now $(2,0,0)$ gives weights $(e^2,1,1)$, so the first probability is $e^2/(e^2+2)$. That gives about $7.389/9.389\approx0.787$, or $0.79$ to two decimals.

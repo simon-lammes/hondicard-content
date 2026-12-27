@@ -51,6 +51,8 @@ content:
         The weights on real observations add to $(1-\beta_1)(1+\beta_1)=1-\beta_1^2$. The remaining $\beta_1^2$ sits on the starting zero. After $t$ steps the remaining fraction is $\beta_1^t$. The superscript is an exponent, so at step $3$ with $\beta_1=0.9$ it means $0.9^3=0.729$.
 
         Both $\beta_1^t$ and $\beta_2^t$ shrink towards zero. The correction denominators approach $1$, so dividing by them changes less and less.
+
+        Each update of $m_t$ is a weighted average because $\beta_1+(1-\beta_1)=1$. On the first step with $\beta_1=0.9$, only $0.1$ of that weight belongs to the observed gradient. The other $0.9$ belongs to the initial zero. Read $\hat m_t$ as “$m$ hat $t$” and $\hat v_t$ as “$v$ hat $t$”. These corrected averages put all the weight on actual observations.
     - title: 'Reading Adam’s settings'
       content: |-
         Common starting values for Adam in PyTorch are $\beta_1=0.9$, $\beta_2=0.999$, $\eta=0.001$ and $\epsilon=10^{-8}$. “Beta one” and “beta two” control how slowly the averages forget. “Eta” sets the learning rate and “epsilon” guards the denominator. Choosing $\beta_2$ closer to one lets the gradient scale change more slowly than the direction.

@@ -44,8 +44,8 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **`tensor(8.)`** — This is one pass's contribution. Nothing clears the gradient before the second pass.
-        - **`tensor(64.)`** — The chain rule multiplies rates within a pass. Separate backward calls add their contributions to the stored gradient.
+        - **`tensor(8.)`** — This would happen if `backward()` overwrote `.grad` on each call, or if you cleared the field between passes. Here the second call adds to it.
+        - **`tensor(64.)`** — Multiplying $8\cdot8=64$ would treat the two iterations as successive operations on one path. They compute separate losses from the same weight, so their gradients add.
         - **An error, because `backward()` runs twice** — Calling backward twice on the same freed graph can fail. The loop computes a fresh `loss` each time.
     - title: 'A fresh graph and the same gradient field'
       content: |-

@@ -22,7 +22,7 @@ content:
   supplementary:
     - title: 'Following a small increase along both paths'
       content: |-
-        Raise $h$ by $0.01$. The first output rises by $3\cdot0.01=0.03$, raising the loss by about $0.5\cdot0.03=0.015$. The second output falls by $0.01$, lowering the loss by about $2\cdot0.01=0.02$. The net change is about $-0.005$. Dividing by $0.01$ gives the predicted rate of $-0.5$.
+        A small change $\Delta h$ reaches both outputs, so we add the two contributions to the loss change $\Delta L$. Raise $h$ by $0.01$. The first output rises by $3\cdot0.01=0.03$, raising the loss by about $0.5\cdot0.03=0.015$. The second output falls by $0.01$, lowering the loss by about $2\cdot0.01=0.02$. The net change is about $-0.005$. Dividing by $0.01$ gives the predicted rate of $-0.5$.
     - title: 'How a whole layer adds these contributions'
       content: |-
         For outputs $o_1,o_2$ with slopes $v_1,v_2$ in $h$, the multivariable chain rule gives
@@ -32,3 +32,5 @@ content:
         $$
 
         In a fully connected layer every hidden activation feeds every output. Let $W$ contain the weights, one row per output, and $\boldsymbol\delta$ (“delta”) collect the arriving loss gradients. The product $W^\top\boldsymbol\delta$ computes one such sum for every hidden activation.
+
+        To see why the slopes $v_1,v_2$ equal the weights here, write $o_1=v_1h+c_1$ and $o_2=v_2h+c_2$. Here $c_1$ and $c_2$ collect all terms that stay fixed as $h$ changes. Differentiating gives $\partial o_1/\partial h=v_1$ and $\partial o_2/\partial h=v_2$. Read $\partial L/\partial h$ as “partial $L$ with respect to $h$”. It includes both paths.

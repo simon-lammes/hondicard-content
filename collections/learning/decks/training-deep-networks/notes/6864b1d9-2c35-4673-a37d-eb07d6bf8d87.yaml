@@ -35,6 +35,18 @@ content:
         Consider scores $-2,-1,1,2$. Their mean square is $2.5$. After ReLU the values are $0,0,1,2$, whose mean square is $1.25$. The mean square halves, while the variance behaves differently because the new mean is positive.
 
         Before activation the mean square is $(4+1+1+4)/4$. After ReLU (“rel-you”) it is $(0+0+1+4)/4$. A zero-mean weight $w$ independent of the activation $a$ gives $\mathbb E[wa]=0$, so $\mathrm{Var}(wa)=\mathbb E[w^2]\mathbb E[a^2]$. That’s where the mean square enters.
+
+        For a zero bias, the next score is $z_{\rm next}=\sum_{i=1}^{n}w_i a_i$. Suppose the activations all have the same mean square $\mathbb E[a^2]$. With independent, zero-mean weights of variance $\sigma^2$ drawn independently of those activations, the cross terms vanish on average. This gives
+
+        $$
+        \begin{aligned}
+        \mathrm{Var}(z_{\rm next})
+        &=n\sigma^2\mathbb E[a^2]\\
+        &=\frac{n\sigma^2}{2}\,\mathrm{Var}(z).
+        \end{aligned}
+        $$
+
+        The last line uses the symmetry of the score $z$ before ReLU.
     - title: 'What changes with 512 inputs?'
       content: |-
         At $n=512$, He initialisation gives weight variance $2/512=1/256$. The standard deviation is $\sigma=\sqrt{1/256}=0.0625$. The factor of $2$ is in the variance, so the standard deviation is $\sqrt2$ times the linear-layer scale.

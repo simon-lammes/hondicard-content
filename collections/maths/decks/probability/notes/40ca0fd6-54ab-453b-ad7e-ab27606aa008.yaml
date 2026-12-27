@@ -30,16 +30,18 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **$P(\text{I})\,P(\text{love})\,P(\text{tea})$** — Multiplying three separate probabilities would work for independent positions. Word choices can depend on one another.
-        - **$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{love})$** — The final condition drops *I*. Two phrases ending in *love* can have different next-word probabilities depending on how they started.
+        - **$P(\text{I})\,P(\text{love})\,P(\text{tea})$** — This treats the three positions as independent. Learning that the first two words are *I love* can make *tea* much more plausible than it would be at a random third position. Using the three overall word frequencies loses that information.
+        - **$P(\text{I})\,P(\text{love} \mid \text{I})\,P(\text{tea} \mid \text{love})$** — The last factor remembers only *love*. Compare “I love …” with “a love …”. After “a love”, *of* is a natural continuation. The same last word can lead to different predictions depending on what came before it.
     - title: 'Why every word in the condition matters'
       content: |-
         The joint event “I love tea” can be factored in different orders, provided we keep conditioning on all the words already accounted for. The usual left-to-right order follows how a language model generates text.
 
         If you predict the third word from *love* alone, you’re using a two-word model called a bigram model. This shorter condition gives the exact same factor only if learning *I* as well doesn’t change the probability of that third word given *love*.
+
+        For three positions you can choose any of $3$ to start, then either of the $2$ remaining positions. That gives $3\cdot2\cdot1=6$ valid orders when the conditions have positive probability. Each order describes the very same joint event.
     - title: 'Where you’ll meet it again'
       content: |-
-        An *n-gram* language model looks back a fixed number of words so it can estimate next-word probabilities by counting. A causal transformer can use the whole preceding text within its context window. That gives it a chance to use a subject, fact or grammatical clue from much earlier in a passage.
+        An **autoregressive** language model predicts each word or token from the ones before it. An *n-gram* model looks back a fixed number of words so it can estimate next-word probabilities by counting. A causal transformer can use the whole preceding text within its context window. That gives it a chance to use a subject, fact or grammatical clue from much earlier in a passage.
     - title: 'Impossible prefixes'
       content: |-
         Each conditional fraction assumes its conditioning event has positive probability. If a required prefix or suffix has probability zero, the full text already has probability zero.

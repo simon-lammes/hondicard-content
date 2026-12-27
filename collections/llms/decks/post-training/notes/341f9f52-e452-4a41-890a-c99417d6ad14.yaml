@@ -37,7 +37,7 @@ content:
       content: |-
         - **KL divergence is symmetric, so the order does not matter** — Reversing the arguments changes which model supplies the weights and therefore which responses we would need to sample for a direct estimate.
         - **It is the same direction pretraining minimised, so the two losses can be added** — In pretraining the observed texts supply the weighting. The convenience here comes from the answers we are already drawing during reinforcement learning.
-        - **It is 0 whenever the two models give the same reward** — Two answers can earn the same reward even if the models assign them very different probabilities. This penalty compares the probability distributions.
+        - **It is 0 whenever the two models give the same reward** — Suppose every answer earns one point. Both models then average one point, even if they put most of their probability on different answers. The penalty is positive whenever the distributions differ.
     - title: 'Computing both directions for two replies'
       content: |-
         For one prompt, suppose the tuned model gives replies $y_1,y_2$ probabilities $p_\theta=(0.8,0.2)$ and the reference gives $p_{\text{ref}}=(0.5,0.5)$. Here $\log$ is the natural logarithm.
@@ -51,6 +51,8 @@ content:
         \end{aligned}
         $$
 
+        Across many independent samples from the tuned model, the two replies appear about $80\%$ and $20\%$ of the time. Averaging the sampled log-ratios therefore approaches the same $0.193$ nats.
+
         Reverse the ratios **and** use the reference weights to get the KL divergence of the tuned model from the reference,
 
         $$
@@ -63,9 +65,24 @@ content:
         The results differ. Both averages use exact log-ratios before rounding.
     - title: 'Which computation does reusing samples save?'
       content: |-
-        The tuned model is the **policy**, often written $\pi_\theta$ in papers. There are far too many full replies to enumerate. Drawing from the current policy gives an unbiased sample average of its log-ratios for a fixed prompt. The same replies can go to the reward model.
+        The tuned model is the **policy**, often written $\pi_\theta$ (“pi theta”) in papers. There are far too many full replies to enumerate. Drawing from the current policy gives an unbiased sample average of its log-ratios for a fixed prompt. The same replies can go to the reward model.
 
         The reference still has to score the replies. Since the token sequence is already known, a causally masked forward pass can score all its positions in parallel, just as in next-token training.
     - title: 'How pretraining orders the distributions'
       content: |-
         With a fixed data distribution $p_{\text{data}}$, minimising cross-entropy on training text also minimises $D_{\mathrm{KL}}(p_{\text{data}}\,\|\,p_\theta)$, the KL divergence of the model from the data. There the data supplies the weights. In the RLHF penalty the current policy supplies them.
+    - title: 'From an exact sum to a sample average'
+      content: |-
+        Fix the prompt $x$ and write $p(y)=p_\theta(y\mid x)$ for the tuned policy and $q(y)=p_{\text{ref}}(y\mid x)$ for the reference. For a response $y$, let $h(y)=\log(p(y)/q(y))$ with the natural logarithm. Assume the reference gives positive probability to every response the policy can produce.
+
+        The KL divergence of the reference $q$ from the policy $p$ is
+
+        $$
+        \begin{aligned}
+        D_{\mathrm{KL}}(p\,\|\,q)
+        &=\sum_y p(y)\,h(y)\\
+        &=\mathbb E_{y\sim p}[h(y)].
+        \end{aligned}
+        $$
+
+        The expected reward $\mathbb E_{y\sim p}[r(x,y)]$ uses exactly the same weights. For each reply drawn from $p$, we can record both the reward $r(x,y)$ and the log-ratio $h(y)$ and average each column separately.

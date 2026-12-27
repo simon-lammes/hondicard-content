@@ -27,6 +27,8 @@ content:
         For input $(2,5)$ and desired output $(2,6)$, the difference is $(0,1)$. The first coordinate already has the right value. Only the second needs to rise by one.
 
         A plain layer has to construct $(2,6)$ itself. If we wanted to keep $(2,5)$ unchanged, a residual branch could simply return $(0,0)$. A branch with a small output is already close to copying the input through the whole block.
+
+        For example, if the correction ends with a linear output layer whose weights and biases are close to zero, then for bounded inputs to that layer the correction can be small from the start. The shortcut already does the copying.
     - title: 'Editing a draft, many times'
       content: |-
         Think of marking edits on a draft. The original text is available, so you only record what needs to change. In a deep network dozens of blocks can each edit the running vector, and a correction needn’t be small. In a typical transformer, attention mixes information across positions and an MLP processes each position on its own. Each adds its result to that running vector, the *residual stream*.

@@ -46,7 +46,7 @@ content:
     - title: 'Why the others are tempting'
       content: |-
         - **`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`** — This is post-norm, the arrangement in the original 2017 transformer. It puts layer norm directly on the stream after each addition.
-        - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`** — The normalisations are in the right place, but assigning each output directly removes both shortcuts. Gradients now have to pass through the sublayers.
+        - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`** — The normalisations are in the right place, but assigning each output directly removes both shortcuts. Each sublayer has to produce the entire next representation, even to keep information unchanged. Gradients also have to pass through the sublayers.
         - **`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`** — This normalises each branch’s output. The sublayers still read the raw stream, whose scale can grow with depth.
     - title: 'The full forward pass with shapes'
       content: |-

@@ -29,7 +29,7 @@ content:
         | One-hot matmul ($\mathbf{x}^\top E$) | $50{,}257 \cdot 768 = 38{,}597{,}376$ multiplications ($38{,}596{,}608$ of them by $0$) | $50{,}257$-number one-hot vector |
         | Direct row lookup (`E[k]`) | $O(1)$ index jump + $768$ numbers copied | $1$ integer ID |
 
-        The dense product costs $O(\lvert V\rvert d_{\text{model}})$ work per token. The lookup takes constant time to locate the row and $O(d_{\text{model}})$ work to read it. Actual speed also depends on memory access and hardware.
+        The dense product costs $O(\lvert V\rvert d_{\text{model}})$ work per token. The lookup takes constant time to locate the row and $O(d_{\text{model}})$ work to read it. For each of the $768$ numbers copied by the lookup, the dense calculation performs $50{,}257$ multiplications. This ratio compares operation counts. Actual speed also depends on memory access and hardware.
     - title: 'Why the gradients agree too'
       content: |-
         For one token $k$, the embedding $\mathbf{e}$ is the sum of table rows weighted by the one-hot entries $x_i$. For loss $L$, row $i$ receives the gradient contribution $x_i\,\partial L/\partial\mathbf{e}$. Only row $k$ has multiplier $1$. A lookup routes the same gradient directly to that row.

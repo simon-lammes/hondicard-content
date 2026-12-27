@@ -35,7 +35,16 @@ content:
         | 3 | `The cat` | ` sat` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
         | 4 | `The cat sat` | `.` | $0.5 = 2^{-1}$ | $-1 \log 2 \approx -0.693$ |
 
-        The chain rule gives the sentence probability as a product of conditional probabilities. Taking the natural log turns that product into a sum.
+        This use of the chain rule is called the **autoregressive factorisation**. It gives the sentence probability as a product of conditional probabilities. For a sentence of $n$ tokens, write that product as
+
+        $$
+        \begin{aligned}
+        P&=p_\theta(x_1,\dots,x_n)\\
+        &=\prod_{t=1}^n p_\theta(x_t\mid x_{<t}).
+        \end{aligned}
+        $$
+
+        Each factor gives the probability of one token given all earlier tokens. Taking the natural log turns that product into a sum.
 
         The exponents add to $-(2+3+2+1)=-8$, so the log-probability is $-8\log 2\approx-5.545$. Negating and dividing by four gives $2\log 2\approx1.386$ nats of cross-entropy per token. The exact perplexity is $(e^{\log 2})^2=4$.
     - title: 'A check with four equal guesses'

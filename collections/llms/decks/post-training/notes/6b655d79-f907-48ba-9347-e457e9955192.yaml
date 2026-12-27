@@ -40,13 +40,31 @@ content:
         The term $\beta\log Z$ is the same for every answer to this prompt. It cancels when comparing two answers. DPO uses the trainable model in place of $p^*$ and learns directly from these comparisons.
     - title: 'Why that distribution is optimal'
       content: |-
-        For a fixed prompt, let $p$ be any candidate answer distribution. The objective averages $r(y)-\beta\log(p(y)/p_{\text{ref}}(y))$ under $p$. Set $Z$ to the sum of $p_{\text{ref}}(y)e^{r(y)/\beta}$ over all replies and let $p^*$ be those weights divided by $Z$. Substitution cancels the reference terms, giving
+        Fix a prompt, let $q$ be the frozen reference distribution and let $p$ be any candidate distribution over replies $y$ supported by $q$. Each reply has a reward $r(y)$. With penalty weight $\beta>0$, the objective is expected reward minus $\beta$ times the KL divergence of the reference $q$ from $p$.
 
         $$
-        \beta\log Z-\beta D_{\mathrm{KL}}(p\,\|\,p^*).
+        \begin{aligned}
+        J(p)&=\mathbb E_{y\sim p}[r(y)]\\
+        &\quad-\beta D_{\mathrm{KL}}(p\,\|\,q).
+        \end{aligned}
         $$
 
-        The KL divergence of $p^*$ from $p$ is nonnegative and vanishes when $p=p^*$. That is where this objective is largest.
+        Give each reply weight $q(y)e^{r(y)/\beta}$. Let $Z$ be their sum, assumed finite and positive, and let $p^*$ be those weights divided by $Z$. With $\log$ the natural logarithm, the reward can now be written
+
+        $$
+        r(y)=\beta\log\frac{p^*(y)}{q(y)}+\beta\log Z.
+        $$
+
+        For each reply sampled from $p$, the drift term subtracts $\beta\log(p(y)/q(y))$ from this reward. The two terms containing $\log q(y)$ cancel. What remains is $\beta\log Z-\beta\log(p(y)/p^*(y))$. Averaging over $p$ gives
+
+        $$
+        \begin{aligned}
+        J(p)&=\beta\log Z\\
+        &\quad-\beta D_{\mathrm{KL}}(p\,\|\,p^*).
+        \end{aligned}
+        $$
+
+        The first term stays fixed as $p$ changes. The KL divergence of $p^*$ from $p$ is nonnegative and vanishes only when $p=p^*$. That makes $p^*$ the unique maximiser over these distributions.
     - title: 'A numerical check'
       content: |-
         At the reference, both log-ratios are zero and the loss is $-\log(0.5)\approx 0.69$. With $\beta=0.1$ and log-ratios of $2$ for the winner and $-1$ for the loser, the gap becomes $0.1\cdot(2-(-1))=0.3$. The loss falls to about $0.55$.
@@ -77,4 +95,13 @@ content:
         \sum_{y'}p_{\text{ref}}(y'\mid x)e^{r(x,y')/\beta},
         $$
 
-        where $y'$ ranges over possible replies. This sum would be expensive to compute. Its log contributes the same $\beta\log Z(x)$ to both rewards and cancels in their difference. That leaves a scaled difference of log-ratios, which DPO evaluates with the trainable model. The same $\beta$ controls the cost of drift in the original reinforcement-learning objective.
+        where $y'$ ranges over possible replies. This sum would be expensive to compute. Its log contributes the same $\beta\log Z(x)$ to both rewards and cancels in their difference. For a fixed prompt $x$, abbreviate the trainable and frozen probabilities to $p_\theta(y)$ and $p_{\text{ref}}(y)$. Replacing the optimal distribution by the trainable model gives this score gap for the winner $y_w$ and loser $y_l$.
+
+        $$
+        \begin{aligned}
+        u&=\beta\log\frac{p_\theta(y_w)}{p_{\text{ref}}(y_w)}\\
+        &\quad-\beta\log\frac{p_\theta(y_l)}{p_{\text{ref}}(y_l)}.
+        \end{aligned}
+        $$
+
+        Minimising $-\log\sigma(u)$ rewards raising the winner’s log-ratio relative to the loser’s. The same $\beta$ controls the cost of drift in the original reinforcement-learning objective.

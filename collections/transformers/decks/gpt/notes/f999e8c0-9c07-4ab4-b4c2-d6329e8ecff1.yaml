@@ -45,6 +45,8 @@ content:
         | final layer norm | the vector is standardised | $768$ |
         | unembedding | dot product with all $\lvert V \rvert = 50{,}257$ token vectors (logits) | $50{,}257$ |
         | softmax | logits become probabilities that sum to $1$ | $50{,}257$ |
+
+        Without a mask or position information, attention can see the same collection of token vectors in different orders and give each word the same result. A causal mask changes which words are visible. GPT-2 also adds a learned position vector so that each block can use a direct signal of where the word occurs.
     - title: 'From probabilities to the next token'
       content: |-
         The same stages can be traced in PyTorch by tracking tensor shapes and counting the weights used at each stage. In *Inference and sampling*, a decoding rule picks the next token from that final row of $50{,}257$ probabilities.

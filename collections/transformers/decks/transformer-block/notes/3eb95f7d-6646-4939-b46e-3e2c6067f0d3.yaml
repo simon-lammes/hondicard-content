@@ -31,7 +31,7 @@ content:
   supplementary:
     - title: 'Why the others are tempting'
       content: |-
-        - **It differs, because “dog” comes first in one sentence and last in the other** — A left-to-right recurrent network has read different prefixes by the time it reaches *dog*. Here *dog* sees the whole sentence in both cases.
+        - **It differs, because “dog” comes first in one sentence and last in the other** — A left-to-right recurrent neural network (RNN) has read different prefixes by the time it reaches *dog*. Here *dog* sees the whole sentence in both cases.
         - **It differs, because the scores depend on how far apart two tokens are** — Here the scores depend on the query and key vectors alone. The layer has no measure of distance.
         - **It is the same at “dog”, but the output at “bites” differs** — The same argument works for each query, including the one for *bites*.
     - title: 'How the order disappears in the sum'
@@ -42,7 +42,7 @@ content:
         a_{ij}=\frac{e^{s_{ij}}}{\sum_m e^{s_{im}}}.
         $$
 
-        The denominator sums over all three words, so changing their order leaves it unchanged. Each value $\mathbf{v}_j$ keeps its own weight in the output $\sum_j a_{ij}\mathbf{v}_j$. Reordering the inputs reorders the output rows, but each word keeps its output. The layer has no way to tell who bit whom.
+        The denominator sums over all three words, so changing their order leaves it unchanged. The weights add up to $1$ in either order. Each value $\mathbf{v}_j$ keeps its own weight in the output $\sum_j a_{ij}\mathbf{v}_j$. Reordering the inputs reorders the output rows, but each word keeps its output. The layer has no way to tell who bit whom.
     - title: 'A causal mask changes what each word sees'
       content: |-
         In a GPT, the mask hides later tokens. At slot $0$, *dog* sees only itself. At slot $2$, it sees all three words. Researchers have found that causally masked models can infer some order information even without explicit position embeddings. Position vectors or rotary embeddings (RoPE) give attention a direct way to use order.
