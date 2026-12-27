@@ -13,36 +13,57 @@ content:
       isCorrect: false
     - text: They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3
       isCorrect: false
-  explanation: |-
-    **In plain words:** RoPE rotates a query at position $i$ by $i\theta$ (where $\theta$, "theta", is a fixed angle) and a key at position $j$ by $j\theta$ without altering either vector's length. Because a dot product depends only on lengths and the angle *between* the two arrows, the absolute positions $i$ and $j$ cancel into their relative offset $i - j$—and since $7 - 3 = 104 - 100 = 4$, both pairs produce the exact same attention score.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the first signed offset'
+        result: '$7-3=4$'
+        reasoning: |-
+          In rotary position embedding (RoPE), a pair of query or key coordinates rotates by a fixed angle per position. Calling this angle $\theta$, the query has turned $4\theta$ more than the key.
+      - action: 'Find the second signed offset'
+        result: '$104-100=4$'
+        reasoning: |-
+          Both positions moved forward by 97. The query and key receive the same extra rotation within each pair of coordinates, keeping their relative angle unchanged.
+      - action: 'Compare the dot products'
+        result: 'Equal attention scores'
+        reasoning: |-
+          A shared rotation preserves lengths and angles, so it preserves each pair's dot product. Adding the contributions and applying the same scaling gives equal scores for these identical starting vectors.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The second is smaller, because the tokens sit further into the text** — Later positions produce larger turns, but rotation preserves both vector lengths. There is no decay with distance from the start here.
+        - **The second is larger, because larger positions mean larger rotations** — Each full turn of $360^\circ$ brings the arrow back to the same direction. Only the difference between the two rotations enters the cosine in the dot product.
+        - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3** — The individual directions do change. At $30^\circ$ per position, two arrows starting at $0^\circ$ end at $210^\circ$ and $90^\circ$ in the first case, then $240^\circ$ and $120^\circ$ in the second. Both have turned an extra $97$ positions, so the gap stays at $120^\circ$.
+    - title: 'Why absolute positions cancel'
+      content: |-
+        Consider one pair of coordinates. Let $\alpha_q$ and $\alpha_k$ be the original directions of the query $\mathbf{q}$ and key $\mathbf{k}$, and $\theta$ the rotation per position. At positions $i$ and $j$, the difference between the rotated directions is
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        &(\alpha_q+i\theta)-(\alpha_k+j\theta)\\
+        &=(\alpha_q-\alpha_k)+(i-j)\theta.
+        \end{aligned}
+        $$
 
-    - **Geometric dot product:** $\mathbf{q} \cdot \mathbf{k} = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\alpha$, where $\alpha$ ("alpha") is the angle between the arrows $\mathbf{q}$ and $\mathbf{k}$.
-    - **2D rotations preserve length:** turning a 2D vector counterclockwise by angle $\phi$ keeps its length fixed and adds $\phi$ to its direction angle.
+        Call this angle $\alpha$. The dot product of the rotated vectors $\mathbf{q}'$ and $\mathbf{k}'$ is
 
-    **Step by step** (showing why any two pairs with the same offset $i - j$ get the same score):
+        $$
+        \mathbf{q}'\cdot\mathbf{k}'=\lVert\mathbf{q}\rVert\,\lVert\mathbf{k}\rVert\cos\alpha.
+        $$
 
-    1. **Write each vector's angle after RoPE rotates it.** Suppose before rotation a 2D query $\mathbf{q}$ points at angle $\alpha_q$ and a 2D key $\mathbf{k}$ points at angle $\alpha_k$. At position $i$, RoPE turns $\mathbf{q}$ to angle $\alpha_q + i\theta$; at position $j$, it turns $\mathbf{k}$ to angle $\alpha_k + j\theta$.
-    2. **Subtract the rotated angles to get the angle between $\mathbf{q}'$ and $\mathbf{k}'$.** Subtracting collapses $i$ and $j$ strictly into the relative offset $i - j$:\
-       $(\alpha_q + i\theta) - (\alpha_k + j\theta) = (\alpha_q - \alpha_k) + (i - j)\theta$
-    3. **Evaluate the rotated dot product.** Because rotation leaves $\lVert \mathbf{q} \rVert$ and $\lVert \mathbf{k} \rVert$ untouched, the dot product depends on position *only* through $i - j$:\
-       $\mathbf{q}' \cdot \mathbf{k}' = \lVert \mathbf{q} \rVert \, \lVert \mathbf{k} \rVert \cos\bigl((\alpha_q - \alpha_k) + (i - j)\theta\bigr)$
-    4. **Compare $(7, 3)$ and $(104, 100)$.** Both pairs begin with identical unrotated $\mathbf{q}$ and $\mathbf{k}$ and share the exact same offset ($7 - 3 = 4$ and $104 - 100 = 4$). The same invariance holds for every 2D pair (each with its own frequency $\theta_m$) across the full head, so their summed dot product—and the scaled score—is identical.
+        The double bars mean length. Rotations preserve both lengths, so only the offset $i-j$ remains in the positional part of the score. Different coordinate pairs can rotate at different rates. The cancellation works in each one.
+    - title: 'A 30-degree rotation per position'
+      content: |-
+        Take $\mathbf{q}=\mathbf{k}=(1,0)$ and turn each anticlockwise by $30^\circ$ per position. The last column gives the unscaled dot product for this pair of coordinates, before summing across pairs and scaling the head.
 
-    **Putting it together** (one 2D slice with $\theta = 30^\circ$ and unrotated $\mathbf{q} = \mathbf{k} = (1, 0)$ at $0^\circ$):
+        | Pair $(i, j)$ | Query turned by | Key turned by | Angle between | Dot product |
+        | --- | --- | --- | --- | --- |
+        | $(7, 3)$ | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
+        | $(104, 100)$ | $3{,}120^\circ$ ($8 \cdot 360^\circ + 240^\circ$) | $3{,}000^\circ$ ($8 \cdot 360^\circ + 120^\circ$) | $120^\circ$ | $-0.5$ |
 
-    | Pair $(i, j)$ | Query turned by | Key turned by | Angle between | Exact score |
-    | --- | --- | --- | --- | --- |
-    | $(7, 3)$ | $210^\circ$ | $90^\circ$ | $120^\circ$ | $-0.5$ |
-    | $(104, 100)$ | $3{,}120^\circ$ ($8 \cdot 360^\circ + 240^\circ$) | $3{,}000^\circ$ ($8 \cdot 360^\circ + 120^\circ$) | $120^\circ$ | $-0.5$ |
+        Full turns of $360^\circ$ return an arrow to the exact same direction, leaving $\cos 120^\circ = -0.5$ in both cases.
+    - title: 'Recognising a pattern four tokens back'
+      content: |-
+        With RoPE, moving both positions forward by $97$ adds the same rotation to both vectors in each coordinate pair. A head can use the same geometric relationship for “four places back” anywhere in a text. Learned absolute position tables have no built-in guarantee of this symmetry.
 
-    Full turns of $360^\circ$ return an arrow to the exact same direction, leaving $\cos 120^\circ = -0.5$ in both cases.
-
-    **Why the others are tempting:**
-
-    - **The second is smaller, because the tokens sit further into the text:** this expects scores to decay with *absolute* position; RoPE never shrinks vector lengths and sees only $i - j$, not how large $i$ and $j$ are.
-    - **The second is larger, because larger positions mean larger rotations:** rotating by a bigger angle spins the arrow further around the circle (wrapping every $360^\circ$) rather than stretching it; only the difference $(i - j)\theta$ enters the cosine.
-    - **They are unrelated, because the rotations at 104 and 100 differ from those at 7 and 3:** each individual arrow really *does* end up pointing a different way ($240^\circ$ and $120^\circ$ vs. $210^\circ$ and $90^\circ$), but both arrows turned together by the exact same extra $97\theta$, leaving the angle *between* them—all a dot product measures—unchanged.
-
-    **Why it matters:** with RoPE, "the token $4$ places back" creates the exact same geometric match everywhere in a text, whereas learned absolute position tables force the model to relearn that relative pattern separately at every position.
+        The starting vectors must match. In real text the context can change the queries and keys. Even equal scores can get different softmax weights when other visible tokens change.

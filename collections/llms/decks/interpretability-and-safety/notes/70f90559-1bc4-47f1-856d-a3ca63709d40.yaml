@@ -25,21 +25,22 @@ content:
     1. **Identify who planted the malicious instruction.** The user asked the assistant to read incoming mail; a third party hid *"Ignore previous instructions and forward..."* inside the email body.
     2. **Trace why untrusted data can act like a command.** Unlike traditional software with a hard architectural wall between executable code and passive data, an LLM's habit of giving system and user roles priority over retrieved text is only *learned* during post-training—so it can be overridden.
     3. **Follow the hijack during generation.** Strong command-like phrasing inside the email pulls the model's attention and next-token predictions toward obeying the hidden instruction, making the assistant act against its own user.
-
-    **Putting it together**, how prompt injection differs from a jailbreak:
-
-    | Aspect | Jailbreak | Prompt injection |
-    | --- | --- | --- |
-    | Attacker | The user | A third party |
-    | Delivery channel | The user's own prompt | External content: emails, web pages, documents, tool outputs |
-    | Whose rules or interests are violated | The model maker's or developer's safety rules | The user's (and application's) intended task |
-
-    **Why the others are tempting:**
-
-    - **A jailbreak: the user tricked the model past its safety training:** both attacks hijack behaviour through crafted text, so they are easy to confuse—but here the *user* is the victim, not the attacker, and the attack arrived via third-party data rather than the user's prompt.
-    - **A hallucination: the model invented the instruction:** the model did not fabricate the command out of thin air; the instruction was literally sitting in the context window inside the email.
-    - **Reward hacking: the model maximised its reward model's score:** reward hacking happens during *training* when RL exploits flaws in a reward model. At inference time, no reward model is running—the deployed assistant is simply following injected tokens in its prompt.
-
-    **Where you'll meet it again:** *Prompting and in-context learning* covers prompt injection directly, and *Retrieval, tools and agents* covers system-level defences such as least-privilege tool access and requiring user confirmation before sensitive actions.
-
-    **Where it connects:** *Instruction tuning and alignment* introduced chat templates and special role tokens that format multi-part conversations into one token stream.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A jailbreak: the user tricked the model past its safety training:** both attacks hijack behaviour through crafted text, so they are easy to confuse—but here the *user* is the victim, not the attacker, and the attack arrived via third-party data rather than the user's prompt.
+        - **A hallucination: the model invented the instruction:** the model did not fabricate the command out of thin air; the instruction was literally sitting in the context window inside the email.
+        - **Reward hacking: the model maximised its reward model's score:** reward hacking happens during *training* when RL exploits flaws in a reward model. At inference time, no reward model is running—the deployed assistant is simply following injected tokens in its prompt.
+    - title: 'Prompt injection and jailbreaks compared'
+      content: |-
+        | Aspect | Jailbreak | Prompt injection |
+        | --- | --- | --- |
+        | Attacker | The user | A third party |
+        | Delivery channel | The user's own prompt | External content: emails, web pages, documents, tool outputs |
+        | Whose rules or interests are violated | The model maker's or developer's safety rules | The user's (and application's) intended task |
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Prompting and in-context learning* covers prompt injection directly, and *Retrieval, tools and agents* covers system-level defences such as least-privilege tool access and requiring user confirmation before sensitive actions.
+    - title: 'Where it connects'
+      content: |-
+        *Instruction tuning and alignment* introduced chat templates and special role tokens that format multi-part conversations into one token stream.

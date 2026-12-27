@@ -16,16 +16,20 @@ content:
     1. **Negative logits distinguish *how* unlikely each wrong class is.** As $z_i$ goes more negative, $e^{z_i}$ shrinks rapidly ($e^{-1} \approx 0.368$ while $e^{-3} \approx 0.050$, over seven times smaller), letting softmax rank unlikely classes cleanly and assign tiny probabilities to implausible ones.
     2. **ReLU collapses every negative logit to the exact same floor ($0$).** Any class with $z_i < 0$ is forced to $z_i = 0$, giving $e^0 = 1$ in softmax's numerator—so classes with logits $-1$ and $-3$ become completely indistinguishable.
     3. **Shrinking a wrong class's probability becomes harder.** With negative scores blocked at $0$, the network can no longer lower an unlikely class's logit; the only way left to drive its probability down is to push the winning class's logit ever higher.
+  supplementary:
+    - title: 'Three logits before and after softmax'
+      content: |-
+        Take the three class logits $(2,-1,-3)$. Probabilities are rounded to three decimals.
 
-    **Putting it together** (logits $(2, -1, -3)$ for three classes; probabilities rounded to three decimals):
+        | Stage | Logits | Softmax probabilities |
+        | --- | --- | --- |
+        | as computed | $(2, -1, -3)$ | $(0.947, 0.047, 0.006)$ |
+        | after a ReLU | $(2, 0, 0)$ | $(0.787, 0.107, 0.107)$ |
 
-    | Stage | Logits | Softmax probabilities |
-    | --- | --- | --- |
-    | as computed | $(2, -1, -3)$ | $(0.947, 0.047, 0.006)$ |
-    | after a ReLU | $(2, 0, 0)$ | $(0.787, 0.107, 0.107)$ |
-
-    After ReLU, classes $2$ and $3$ both receive probability $0.107$, erasing the fact that class $3$ was originally nearly eight times less likely than class $2$.
-
-    **Why it matters:** non-linear activations belong after *hidden* layers so the network can bend its internal representations. The output layer's job is to emit values in the unconstrained range the loss expects (logits for cross-entropy, or unrestricted real numbers for regression), so it stays linear.
-
-    **Where you'll meet it again:** an LLM's final projection produces one raw logit per token in its vocabulary—with no activation—and softmax turns them into next-token probabilities.
+        After ReLU, classes $2$ and $3$ both receive probability $0.107$, erasing the fact that class $3$ was originally nearly eight times less likely than class $2$.
+    - title: 'Why it matters'
+      content: |-
+        Non-linear activations belong after *hidden* layers so the network can bend its internal representations. The output layer's job is to emit values in the unconstrained range the loss expects (logits for cross-entropy, or unrestricted real numbers for regression), so it stays linear.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        An LLM's final projection produces one raw logit per token in its vocabulary—with no activation—and softmax turns them into next-token probabilities.

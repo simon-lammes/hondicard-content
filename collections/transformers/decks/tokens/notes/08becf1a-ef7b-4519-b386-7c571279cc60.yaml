@@ -15,26 +15,37 @@ content:
       isCorrect: false
     - text: B, because the model can memorise the sums of frequent numbers
       isCorrect: false
-  explanation: |-
-    **In plain words:** adding long numbers is a uniform column-by-column procedure (add ones, carry left, add tens, carry left). Single-digit tokenization (A) keeps one token per place value so the model can learn one consistent addition algorithm, whereas uneven chunks (B) scramble place values differently for almost every pair of numbers.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Try adding $4821+179$'
+        result: 'A gives `4 8 2 1` and `1 7 9`'
+        reasoning: |-
+          The last token of each number is its ones digit. Even with different numbers of digits we can line up the two numbers from the right.
+      - action: 'Carry into the tens column'
+        result: '$1+9=10$, then $2+7+1=10$'
+        reasoning: |-
+          Write down a zero each time and carry 1 into the next column. With A, moving left one token in each number always reveals the next pair of digits.
+      - action: 'Try the same carry with B'
+        result: 'One possible split is `482` `1` and `179`'
+        reasoning: |-
+          Now the tens digit 2 is at the end of one token, while 7 is in the middle of another. The model has to recover those digits before it can apply the same addition rule. A makes the pattern easier to learn.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **B, because numbers take fewer tokens, so there is less to process** — Shorter sequences can save computation and leave more room in the context. Those savings come at a cost for addition, since one token may conceal several place values.
+        - **Both are the same, because the model sees the same digits either way** — The printed digits agree. Under B, `179` arrives as one ID, with no built-in arithmetic relationship to the IDs of `1`, `7` and `9`.
+        - **B, because the model can memorise the sums of frequent numbers** — Memorising sums can help with familiar years or round numbers. There are so many possible pairs of long numbers that a particular pair may never appear in training. A rule for adding one column and carrying works on new pairs too.
+    - title: 'Where each carry goes'
+      content: |-
+        Here is one possible split for $4{,}821+179=5{,}000$. The chunks for B are illustrative.
 
-    **Step by step** (comparing A and B on $4821 + 179 = 5000$, using a made-up chunking for B):
+        | Tokenizer | Tokens of $4821$ | Tokens of $179$ | Where the ones digits sit |
+        | --- | --- | --- | --- |
+        | A (single digits) | `4`, `8`, `2`, `1` | `1`, `7`, `9` | last token of each (`1` and `9`) |
+        | B (varying chunks) | `482`, `1` | `179` | `1` alone, `9` buried inside `179` |
 
-    1. **Locate the ones digits.** With A, the ones digits are always the final token of each number (`1` and `9`), no matter how many digits the numbers have. With B, `1` sits alone while `9` hides inside the single token `179`, so the model has to unpack each chunk first.
-    2. **Align higher place values.** With A, moving one token to the left always steps from ones to tens to hundreds in both numbers. With B, the tens digits (`2` at the end of `482` and `7` in the middle of `179`) sit at different positions inside differently sized tokens.
-    3. **Carry consistently from column to column.** With A, every carry moves strictly one token to the left—the exact same rule whether adding $4$-digit or $20$-digit numbers. With B, a carry sometimes stays inside a token and sometimes crosses between tokens, forcing the model to learn many irregular chunk patterns instead of one general rule.
-
-    **How $4821 + 179$ looks to each tokenizer:**
-
-    | Tokenizer | Tokens of $4821$ | Tokens of $179$ | Where the ones digits sit |
-    | --- | --- | --- | --- |
-    | A (single digits) | `4`, `8`, `2`, `1` | `1`, `7`, `9` | last token of each (`1` and `9`) |
-    | B (varying chunks) | `482`, `1` | `179` | `1` alone; `9` buried inside `179` |
-
-    **Why the others are tempting:**
-
-    - **B, because numbers take fewer tokens, so there is less to process:** shorter token sequences usually save compute and context, so this sounds appealing—but here compressing digits into uneven chunks destroys the column-by-column structure that addition depends on.
-    - **Both are the same, because the model sees the same digits either way:** the model never sees raw characters—it only receives opaque token ids. Under B, `179` arrives as a single integer id unrelated to the ids for `1`, `7`, and `9`.
-    - **B, because the model can memorise the sums of frequent numbers:** memorising sums only covers a tiny handful of common numbers (such as years or round numbers). Long multi-digit numbers almost never repeat in training, so the model has to generalise an addition rule rather than recall memorised pairs.
-
-    **Where you'll meet it again:** researchers have adopted single-digit number splitting in real LLMs specifically to help arithmetic—the original LLaMA models used single-digit tokenization for this reason (other approaches include fixed-width $3$-digit chunks or handing arithmetic to external code/calculator tools).
+        For A, each carry moves one token left, whether the number has $4$ digits or $20$. For B, a carry can stay inside `179` while the matching carry in the other number has to cross from `1` to `482`.
+    - title: 'How models handle numbers'
+      content: |-
+        The original LLaMA models split numbers into individual digits. Other approaches include grouping digits in chunks of up to three or giving the model a calculator or code tool for arithmetic. Digit splitting makes the column structure easier to see, but the model must still learn how to add.

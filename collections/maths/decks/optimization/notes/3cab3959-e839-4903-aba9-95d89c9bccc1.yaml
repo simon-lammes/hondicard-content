@@ -2,28 +2,35 @@ id: 3cab3959-e839-4903-aba9-95d89c9bccc1
 type: cloze
 content:
   text: '**Mini-batch gradient descent** estimates the gradient from $B$ randomly chosen examples: $\nabla L(\theta) \approx$ {{c1::$\dfrac{1}{B} \sum_{i=1}^{B} \nabla \ell_i(\theta)$}}.'
-  explanation: |-
-    **In plain words:** because the dataset's total loss is the average of every example's loss, its exact gradient is the average of all $N$ per-example gradients. Averaging the gradients of just $B$ randomly chosen examples gives a fast estimate that wobbles from batch to batch, yet centres on the true gradient on average.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Average the individual losses'
+        result: '$L(\theta)=\dfrac{1}{N}\sum_{i=1}^{N}\ell_i(\theta)$'
+        reasoning: |-
+          Let $N$ be the number of examples and $\ell_i(\theta)$ the loss on example $i$ with parameters $\theta$. The training objective gives every example the same weight.
+      - action: 'Differentiate the average'
+        result: '$\nabla L=\dfrac{1}{N}\sum_{i=1}^{N}\nabla\ell_i$'
+        reasoning: |-
+          A gradient collects partial derivatives. Each partial derivative distributes over a sum, and the constant factor $1/N$ stays outside. All terms use the same parameters.
+      - action: 'Average a random batch instead'
+        result: '$\nabla L(\theta)\approx\dfrac{1}{B}\sum_{i=1}^{B}\nabla\ell_i(\theta)$'
+        reasoning: |-
+          Now $i$ indexes the $B$ examples in the batch. Divide by $B$ so each batch gives an average on the same scale as the full gradient. With uniform random sampling, the average over repeated draws at fixed parameters equals the full gradient.
+  supplementary:
+    - title: 'Why batches disagree'
+      content: |-
+        One batch might contain many examples the model already handles well, another mostly difficult ones. Their gradients can differ even at identical parameter values. This variation is the noise in stochastic gradient descent.
 
-    **Reading the formula** ($\nabla L(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla \ell_i(\theta)$ reads "grad $L$ of theta is approximately one over $B$ times the sum from $i$ equals $1$ to $B$ of grad ell $i$ of theta"):
+        That noise can help near a saddle or a flat region. Individual examples may still pull in different directions even when their full average is tiny. A random subset can move the parameters to a point where the full gradient is larger.
+    - title: 'Two batches from four examples'
+      content: |-
+        Suppose $N=4$ examples give gradients $2,4,-1,3$ for one parameter at a fixed point. The full gradient is $(2+4-1+3)/4=2$.
 
-    - **$\ell_i(\theta)$** (cursive "ell"): the loss on training example $i$ alone.
-    - **$L(\theta)$:** the full-dataset loss—the average of $\ell_i(\theta)$ over all $N$ training examples.
-    - **$B$:** the batch size (how many examples are sampled for this step).
-    - **$\sum_{i=1}^{B}$:** sum notation—add the gradient vectors $\nabla \ell_1(\theta) + \nabla \ell_2(\theta) + \cdots + \nabla \ell_B(\theta)$.
-    - **$\approx$:** "is approximately equal to", because only $B$ of the $N$ examples are included.
-
-    **Step by step** (why the mini-batch formula takes this exact form):
-
-    1. **Write the full-dataset loss as an average over all $N$ examples.**\
-       $L(\theta) = \dfrac{1}{N} \sum_{i=1}^{N} \ell_i(\theta)$
-    2. **Move the gradient inside the sum and the constant factor $\frac{1}{N}$.** By the sum rule and constant-factor rule of differentiation, the gradient of an average equals the average of the individual gradients:\
-       $\nabla L(\theta) = \dfrac{1}{N} \sum_{i=1}^{N} \nabla \ell_i(\theta)$
-    3. **Replace all $N$ terms with a random sample of $B$ examples.** Dividing by $B$ (instead of $N$) keeps the estimate on the same scale as the full average, regardless of the batch size:\
-       $\nabla L(\theta) \approx \dfrac{1}{B} \sum_{i=1}^{B} \nabla \ell_i(\theta)$
-
-    **Putting it together** ($N = 4$ examples whose per-example gradients for one parameter are $2$, $4$, $-1$, $3$): the full gradient is $\frac{2 + 4 + (-1) + 3}{4} = 2$. Two disjoint mini-batches of size $B = 2$ give $\frac{2 + 4}{2} = 3$ and $\frac{-1 + 3}{2} = 1$. Each mini-batch is off by $1$ on its own, yet their average $\frac{3 + 1}{2} = 2$ hits the full gradient exactly.
-
-    **Why the noise is a feature:** that batch-to-batch wobble can shake training loose from saddle points and flat plateaus where the exact full-dataset gradient would barely budge it.
-
-    **Watch out:** strictly, *stochastic gradient descent* (SGD) refers to $B = 1$ (one random example per step), though the name is routinely used for mini-batches too.
+        Split them into two batches of size $B=2$. One gives $(2+4)/2=3$, the other $(-1+3)/2=1$. Both miss by $1$, but their mean $(3+1)/2=2$ recovers the full result because each example appears exactly once and the batches are equal in size.
+    - title: 'Reading the batch estimate'
+      content: |-
+        Read $\nabla L(\theta)$ as “grad $L$ of theta”. The symbol $\ell_i$ (“ell sub $i$”) is one example’s loss. The sum $\sum_{i=1}^{B}\nabla\ell_i(\theta)$ adds $B$ gradient vectors component by component. Dividing by $B$ gives their mean. The $\approx$ sign reminds us that a particular sample can miss the full gradient.
+    - title: 'What counts as SGD?'
+      content: |-
+        In the single-example version of *stochastic gradient descent* (SGD), $B=1$. In practice people also call the mini-batch version SGD. Using all $N$ examples exactly once per update gives full-batch gradient descent.

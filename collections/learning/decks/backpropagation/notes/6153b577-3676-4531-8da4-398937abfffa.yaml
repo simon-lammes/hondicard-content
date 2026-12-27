@@ -4,31 +4,37 @@ content:
   front: |-
     Backprop gave $\frac{\partial L}{\partial w_1} = -8$, $\frac{\partial L}{\partial b_1} = -4$ and $\frac{\partial L}{\partial w_2} = -1$ at $w_1 = 0.5$, $b_1 = -0.5$, $w_2 = 2$. After one gradient descent step with learning rate $\eta = 0.01$, what is $w_1$?
   back: '$0.58$'
-  explanation: |-
-    **In plain words:** backpropagation only tells each parameter which way is uphill and how steep; gradient descent then steps every parameter a small distance *opposite* to its gradient to lower the loss. Because $w_1$'s gradient is negative, stepping downhill means *increasing* $w_1$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Select the matching gradient'
+        result: '$\dfrac{\partial L}{\partial w_1}=-8$'
+        reasoning: |-
+          Each parameter uses its own partial derivative of the loss $L$. The gradients for $b_1$ and $w_2$ affect their own updates.
+      - action: 'Compute the change'
+        result: '$\Delta w_1=-0.01(-8)=0.08$'
+        reasoning: |-
+          Gradient descent moves opposite the slope and scales the move by the learning rate $\eta$. A negative slope calls for a positive change.
+      - action: 'Add it to the old weight'
+        result: '$w_{1,\text{new}}=0.5+0.08=0.58$'
+        reasoning: |-
+          The gradient describes a rate, and the scaled change tells us how far to move. The updated value starts from the old weight $0.5$.
+  supplementary:
+    - title: 'Updating the whole network'
+      content: |-
+        Apply $-\eta$ times each partial derivative to its own parameter, using the same learning rate $\eta=0.01$ and slopes from the same forward pass.
 
-    **Starting point:**
+        | Parameter | Old value | Gradient | Update ($-\eta \cdot \text{grad}$) | New value |
+        | --- | --- | --- | --- | --- |
+        | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
+        | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
+        | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
+    - title: 'Did the step help?'
+      content: |-
+        These gradients arise in a network with input $x=2$, target $y=2$, hidden score $z=w_1x+b_1$, activation $h=\mathrm{ReLU}(z)$, prediction $\hat y=w_2h$ and loss $L=(\hat y-y)^2$.
 
-    - Plain gradient descent updates every parameter $\theta$ by subtracting the learning rate $\eta$ ("eta") times its partial derivative: $\theta \leftarrow \theta - \eta \frac{\partial L}{\partial \theta}$.
-    - The minus sign moves *against* the gradient—since the gradient points uphill (toward higher loss), subtracting it steps downhill.
-
-    **Step by step:**
-
-    1. **Check what the negative gradient $\frac{\partial L}{\partial w_1} = -8$ means.** A negative derivative says nudging $w_1$ *up* makes the loss go *down*, so the update must add a positive amount to $w_1$.
-    2. **Compute the step $-\eta \frac{\partial L}{\partial w_1}$.** Multiply the learning rate $\eta = 0.01$ by the gradient $-8$ and negate:\
-       $-\eta \dfrac{\partial L}{\partial w_1} = -0.01 \cdot (-8) = +0.08$
-    3. **Apply the step to the old value $w_1 = 0.5$.** Add $+0.08$ to obtain the updated weight:\
-       $w_1 \leftarrow 0.5 + 0.08 = 0.58$
-    4. **Update the other parameters simultaneously from the same gradients.** Using the same rule gives $b_1 \leftarrow -0.5 - 0.01(-4) = -0.46$ and $w_2 \leftarrow 2 - 0.01(-1) = 2.01$.
-
-    **Putting it together** (checking the effect on the tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$ at $x = 2$, $y = 2$, where these gradients came from):
-
-    | Parameter | Old value | Gradient | Update ($-\eta \cdot \text{grad}$) | New value |
-    | --- | --- | --- | --- | --- |
-    | $w_1$ | $0.5$ | $-8$ | $+0.08$ | $0.58$ |
-    | $b_1$ | $-0.5$ | $-4$ | $+0.04$ | $-0.46$ |
-    | $w_2$ | $2$ | $-1$ | $+0.01$ | $2.01$ |
-
-    Before the step, $z = 0.5 \cdot 2 - 0.5 = 0.5$, $h = 0.5$, $\hat{y} = 1$, and $L = (1 - 2)^2 = 1$. Running forward again with the new parameters gives $z = 0.58 \cdot 2 - 0.46 = 0.7$, $h = 0.7$, $\hat{y} = 2.01 \cdot 0.7 = 1.407$, and $L = (1.407 - 2)^2 \approx 0.35$ (rounded to two decimals)—the loss dropped from $1$ down to about $0.35$ in one step.
-
-    **Why it matters:** forward pass, backward pass, and parameter update together form one complete training step. Training an LLM repeats this exact cycle across billions of parameters, substituting an adaptive optimiser such as Adam for the plain update rule.
+        - **Before the update.** $z=0.5\cdot2-0.5=0.5$, so $h=0.5$, $\hat y=2\cdot0.5=1$ and $L=(1-2)^2=1$.
+        - **After updating all three parameters.** $z=0.58\cdot2-0.46=0.7$, so $h=0.7$, $\hat y=2.01\cdot0.7=1.407$ and $L=(1.407-2)^2\approx0.35$.
+    - title: 'How this scales to an LLM'
+      content: |-
+        Forward pass, backward pass, and parameter update together form one complete training step. Training an LLM repeats this exact cycle across billions of parameters, substituting an adaptive optimiser such as Adam for the plain update rule.

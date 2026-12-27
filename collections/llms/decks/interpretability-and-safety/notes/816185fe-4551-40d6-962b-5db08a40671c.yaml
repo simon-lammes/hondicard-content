@@ -17,17 +17,22 @@ content:
     2. **Trace what heavy repetition does to the weights.** Every time *"The capital of France is Paris"* appears in pretraining, cross-entropy nudges the parameters to push $p_\theta(\text{Paris} \mid \text{context})$ closer to $1$. Thousands of repetitions carve out a sharp, low-entropy peak on the right answer.
     3. **Trace what happens to a rare fact.** A fact appearing once or twice generates tiny, infrequent gradient updates that are easily overwritten by billions of updates on other biographies. At inference, the model falls back on its generic template prior ("some plausible year"), yielding a flat distribution over dozens of wrong dates.
     4. **Emit a token from the flat distribution.** Whether you sample randomly or pick the top candidate, drawing from a thin spread over many years almost always lands on a fabricated date—stated just as fluently as *Paris*.
+  supplementary:
+    - title: 'Common and rare facts compared'
+      content: |-
+        Here’s an illustrative comparison of facts a model might encounter at very different rates.
 
-    **Putting it together**, a made-up but typical contrast:
-
-    | Fact | Appearances in training text | Shape of next-token distribution |
-    | --- | --- | --- |
-    | Capital of France | Very many | Sharply peaked near $1$ on *Paris* |
-    | Birth year of a famous scientist | Many | High probability on the right year |
-    | Birth year of an obscure scientist | Once or twice | Flat, spread thinly over many wrong years |
-
-    **Why it matters:** Kalai et al. (2025) argue along these lines that for arbitrary facts with no learnable pattern, the fraction of facts appearing only once in the training corpus sets an approximate statistical floor on how often a base model will hallucinate about such facts.
-
-    **Watch out:** "rare" is relative to the *training data*, not importance in the real world. A detail that is famous in one language or local domain can be rare or missing in a corpus dominated by English web text.
-
-    **Where it connects:** *Surprise, entropy and cross-entropy* defined entropy as average surprise across peaked versus flat distributions, and *Pretraining* covered how corpus frequency shapes what the weights absorb.
+        | Fact | Appearances in training text | Shape of next-token distribution |
+        | --- | --- | --- |
+        | Capital of France | Very many | Sharply peaked near $1$ on *Paris* |
+        | Birth year of a famous scientist | Many | High probability on the right year |
+        | Birth year of an obscure scientist | Once or twice | Flat, spread thinly over many wrong years |
+    - title: 'Why it matters'
+      content: |-
+        Kalai et al. (2025) argue along these lines that for arbitrary facts with no learnable pattern, the fraction of facts appearing only once in the training corpus sets an approximate statistical floor on how often a base model will hallucinate about such facts.
+    - title: 'Watch out'
+      content: |-
+        "Rare" is relative to the *training data*, not importance in the real world. A detail that is famous in one language or local domain can be rare or missing in a corpus dominated by English web text.
+    - title: 'Where it connects'
+      content: |-
+        *Surprise, entropy and cross-entropy* defined entropy as average surprise across peaked versus flat distributions, and *Pretraining* covered how corpus frequency shapes what the weights absorb.

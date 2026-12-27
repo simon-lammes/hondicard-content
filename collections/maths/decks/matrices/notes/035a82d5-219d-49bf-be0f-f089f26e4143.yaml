@@ -3,26 +3,36 @@ type: flashcard
 content:
   front: 'What is $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \begin{pmatrix} 2 \\ 1 \end{pmatrix}$?'
   back: '$\begin{pmatrix} -1 \\ 2 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** compute the product by taking the dot product of each row of the matrix with $(2, 1)$. Geometrically, this matrix turns every arrow in the plane a quarter turn ($90°$) anticlockwise.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Use the top row'
+        result: '$0\cdot2+(-1)\cdot1=-1$'
+        reasoning: |-
+          The top row determines the new horizontal coordinate. Its first weight is zero and its second weight changes the sign of the old vertical coordinate.
+      - action: 'Use the bottom row'
+        result: '$1\cdot2+0\cdot1=2$'
+        reasoning: |-
+          The bottom row copies the old horizontal coordinate into the new vertical position.
+      - action: 'Stack the two outputs'
+        result: '$\begin{pmatrix}-1\\2\end{pmatrix}$'
+        reasoning: |-
+          Each row produces one entry of the answer in order. The new arrow points one unit left and two units up.
+  supplementary:
+    - title: 'Seeing the quarter turn'
+      content: |-
+        For any input $(x,y)$ the rows give $(-y,x)$. The columns tell you where the two axis arrows go. The first takes $(1,0)$ from right to up. The second takes $(0,1)$ from up to left. Every vector is a combination of those arrows, so the whole plane turns $90°$ anticlockwise.
 
-    **Step by step:** a matrix–vector product computes one dot product per row (multiply matching entries and add).
+        Check the particular arrow $(2,1)$ and its image $(-1,2)$.
 
-    1. **Dot row $1$, $(0, -1)$, with $(2, 1)$ for the top entry:**\
-       $0 \cdot 2 + (-1) \cdot 1 = 0 - 1 = -1$
-    2. **Dot row $2$, $(1, 0)$, with $(2, 1)$ for the bottom entry:**\
-       $1 \cdot 2 + 0 \cdot 1 = 2 + 0 = 2$
-    3. **Stack the two entries into a column vector:**\
-       $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \begin{pmatrix} 2 \\ 1 \end{pmatrix} = \begin{pmatrix} -1 \\ 2 \end{pmatrix}$
+        - **Length.** By Pythagoras, the norm of $(x,y)$ is $\sqrt{x^2+y^2}$. Both lengths are $\sqrt5$.
+        - **Angle.** Their dot product is $2(-1)+1(2)=0$, so they’re perpendicular.
+        - **Direction.** The first arrow points mostly right and slightly up. The second points mostly up and slightly left. That tells us which way the turn went.
 
-    **Why this matrix is a $90°$ anticlockwise rotation:**
-
-    - **Column view (general reason):** the columns of a matrix show where the coordinate-axis arrows land. Column $1$ sends $(1, 0)$ (pointing right) to $(0, 1)$ (pointing up), and column $2$ sends $(0, 1)$ (pointing up) to $(-1, 0)$ (pointing left)—both axes rotate $90°$ anticlockwise, carrying the whole plane with them.
-    - **Check on $(2, 1)$ and $(-1, 2)$:**
-      - *Same length:* by Pythagoras, the vector norm $\lVert \mathbf{v} \rVert = \sqrt{v_1^2 + v_2^2}$ ("the norm of $\mathbf{v}$") gives $\lVert (2, 1) \rVert = \sqrt{2^2 + 1^2} = \sqrt{5}$ and $\lVert (-1, 2) \rVert = \sqrt{(-1)^2 + 2^2} = \sqrt{5}$.
-      - *Right angle:* two arrows are perpendicular when their dot product is $0$, and $(2, 1) \cdot (-1, 2) = 2(-1) + 1(2) = -2 + 2 = 0$.
-      - *Turning direction:* $(2, 1)$ points mostly right and slightly up, while $(-1, 2)$ points mostly up and slightly left—an anticlockwise quarter turn.
-
-    **Why it matters:** multiplying a vector by a matrix is not just algebraic bookkeeping—every matrix moves space, whether by rotating, stretching, shearing, or flattening.
-
-    **Where you'll meet it again:** RoPE (Rotary Position Embedding), the way many modern LLMs encode token positions, rotates pairs of coordinates inside query and key vectors using small $2 \times 2$ rotation matrices like this one, by an angle proportional to the token's position.
+        Write the length as $\lVert\mathbf v\rVert$, read “the norm of $\mathbf v$”. The input has length $\sqrt{2^2+1^2}=\sqrt5$ and the output has length $\sqrt{(-1)^2+2^2}=\sqrt5$. The sign change disappears on squaring.
+    - title: 'Why it matters'
+      content: |-
+        You can read a matrix as a transformation of space. The same row-by-column arithmetic can rotate, stretch, shear or flatten a shape. Looking at the columns often tells you which motion to expect before you multiply.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        RoPE (Rotary Position Embedding), the way many modern LLMs encode token positions, rotates pairs of coordinates inside query and key vectors using small $2 \times 2$ rotation matrices like this one, by an angle proportional to the token's position.

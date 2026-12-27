@@ -4,20 +4,35 @@ content:
   front: |-
     With a causal mask, the attention weights of *the*, *cat*, *sat* are the rows $(1, 0, 0)$, $(0.20, 0.80, 0)$ and $(0.07, 0.62, 0.31)$ (rounded). The values are $(1, 0)$, $(0, 1)$ and $(1, 1)$. What is the output matrix?
   back: '$\begin{pmatrix} 1 & 0 \\ 0.20 & 0.80 \\ 0.38 & 0.93 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** once the causal mask has produced the weight matrix $A$ (with $0$s above the diagonal), the output is still the matrix product $AV$: each token's output row is the weighted average of the value rows, automatically restricted to itself and earlier tokens because future weights are $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Mix values for *the*'
+        result: '$(1,0)$'
+        reasoning: |-
+          Each output row adds value vectors scaled by the corresponding weights. The first query puts all its weight on itself, so its value passes through unchanged.
+      - action: 'Mix values for *cat*'
+        result: '$(0.20,0.80)$'
+        reasoning: |-
+          The second row gives $0.20(1,0)+0.80(0,1)$. The mask gives the future token *sat* zero weight.
+      - action: 'Mix values for *sat*'
+        result: '$(0.38,0.93)$'
+        reasoning: |-
+          Now every value contributes. Add $0.07$ and $0.31$ for the first coordinate, then $0.62$ and $0.31$ for the second. Stack all three rows in query order to get the output matrix. The numbers use the rounded weights in the question.
+  supplementary:
+    - title: 'The matrix product in one view'
+      content: |-
+        The $3\times3$ weight matrix $A$ multiplies the $3\times2$ value matrix $V$. Using the rounded weights in the question,
 
-    **Step by step** (multiplying the $3 \times 3$ weight matrix $A$ by the $3 \times 2$ value matrix $V$, giving a $3 \times 2$ output):
+        $$
+        AV=\begin{pmatrix}
+        1&0\\
+        0.20&0.80\\
+        0.38&0.93
+        \end{pmatrix}.
+        $$
 
-    1. **Compute row $1$ (*the*, weights $(1, 0, 0)$).** Only *the* has non-zero weight, so *the* outputs its own value untouched:\
-       $1 \cdot (1, 0) + 0 \cdot (0, 1) + 0 \cdot (1, 1) = (1,\; 0)$
-    2. **Compute row $2$ (*cat*, weights $(0.20, 0.80, 0)$).** *cat* blends *the* and itself while ignoring *sat*:\
-       $0.20 \cdot (1, 0) + 0.80 \cdot (0, 1) + 0 \cdot (1, 1) = (0.20,\; 0.80)$
-    3. **Compute row $3$ (*sat*, weights $(0.07, 0.62, 0.31)$).** As the final token, *sat* blends all three values coordinate by coordinate:\
-       $0.07 \cdot (1, 0) + 0.62 \cdot (0, 1) + 0.31 \cdot (1, 1) = (0.07 + 0.31,\; 0.62 + 0.31) = (0.38,\; 0.93)$
-    4. **Stack the three rows into the $3 \times 2$ output matrix.**\
-       $AV = \begin{pmatrix} 1 & 0 \\ 0.20 & 0.80 \\ 0.38 & 0.93 \end{pmatrix}$
-
-    **Why it matters:** notice how every row uses only itself and earlier values: row $1$ depends only on $\mathbf{v}_1$, row $2$ only on $\mathbf{v}_1$ and $\mathbf{v}_2$, and row $3$ only on $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$. If a fourth token is appended to the text, none of these three outputs can change by even a single bit.
-
-    **Where you'll meet it again:** that invariance is what makes the **KV cache** possible during text generation (introduced in another note of this deck and examined in *Inference and sampling*).
+        The first row uses only value $\mathbf{v}_1$, the second uses $\mathbf{v}_1$ and $\mathbf{v}_2$, and the third uses all three. Every later column has weight zero in the earlier rows.
+    - title: 'Why a fourth token leaves these rows alone'
+      content: |-
+        Append a fourth token while keeping the earlier inputs and their positions fixed. The causal mask prevents all three earlier queries from reading the new token, so in exact arithmetic their outputs stay the same. Generation can therefore store the old keys and values in a *KV cache*. *Inference and sampling* examines its memory cost.

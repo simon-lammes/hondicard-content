@@ -22,23 +22,25 @@ content:
     1. **An oversized step jumps past the minimum onto the opposite wall.** Because the gradient only describes the slope right nearby, multiplying it by too big an $\eta$ lands the parameters *farther* from the minimum on the far side of the valley.
     2. **Landing higher up the wall produces an even bigger gradient.** On a curved loss surface, higher up the opposite wall is steeper, so the next update $-\eta \nabla L$ is larger than the last—overshooting farther still.
     3. **Repeated amplification overflows floating-point arithmetic into `nan`.** Once values grow exponentially step by step, they exceed the largest representable floating-point number (becoming `inf`), and the next invalid operation such as `inf - inf` yields `nan`. Lowering $\eta$ breaks the loop so steps shrink into the valley instead of magnifying.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Raise the learning rate, to get past the bad region faster:** raising $\eta$ makes every overshoot larger and accelerates the explosion—a rising loss is an unstable step size, not a flat spot that needs a harder push.
+        - **Train for more steps:** more steps simply continue amplifying the numbers, and once a value becomes `nan`, every subsequent calculation remains `nan` forever.
+        - **Use a bigger model:** adding parameters does not cure step-size instability; larger models typically need *smaller* learning rates to remain stable.
+    - title: 'Watching the updates overshoot'
+      content: |-
+        For $L(\theta)=\theta^2$, each update multiplies $\theta$ by $1-2\eta$. Start at $\theta=1$ and use $\eta=1.1$. The multiplier is then $1-2.2=-1.2$. The values are rounded to two decimals.
 
-    **Putting it together** (on $L(\theta) = \theta^2$, where each step multiplies $\theta$ by $1 - 2\eta$; starting at $\theta = 1$ with $\eta = 1.1$, so each step multiplies $\theta$ by $1 - 2.2 = -1.2$; rounded to two decimals):
+        | Step | $\theta$ | Loss $\theta^2$ |
+        | --- | --- | --- |
+        | 0 | $1$ | $1$ |
+        | 1 | $-1.2$ | $1.44$ |
+        | 2 | $1.44$ | $2.07$ |
+        | 3 | $-1.73$ | $2.99$ |
+        | 10 | $6.19$ | $38.34$ |
 
-    | Step | $\theta$ | Loss $\theta^2$ |
-    | --- | --- | --- |
-    | 0 | $1$ | $1$ |
-    | 1 | $-1.2$ | $1.44$ |
-    | 2 | $1.44$ | $2.07$ |
-    | 3 | $-1.73$ | $2.99$ |
-    | 10 | $6.19$ | $38.34$ |
-
-    Every step multiplies the loss by $(-1.2)^2 = 1.44$—by step $100$ it exceeds $10^{15}$, racing straight toward overflow. Lowering $\eta$ to $0.1$ changes the multiplier to $0.8$, and the same start converges smoothly to $0$.
-
-    **Why the others are tempting:**
-
-    - **Raise the learning rate, to get past the bad region faster:** raising $\eta$ makes every overshoot larger and accelerates the explosion—a rising loss is an unstable step size, not a flat spot that needs a harder push.
-    - **Train for more steps:** more steps simply continue amplifying the numbers, and once a value becomes `nan`, every subsequent calculation remains `nan` forever.
-    - **Use a bigger model:** adding parameters does not cure step-size instability; larger models typically need *smaller* learning rates to remain stable.
-
-    **Watch out:** the opposite mistake—a learning rate that is too small—looks completely different: a loss that falls smoothly without spikes, just painfully slowly. In deep networks, sudden `nan`s can also come from gradient spikes or invalid math like $\ln 0$, which is why training often combines a conservative learning rate with *warm-up* and *gradient clipping*.
+        Every step multiplies the loss by $(-1.2)^2 = 1.44$—by step $100$ it exceeds $10^{15}$, racing straight toward overflow. Lowering $\eta$ to $0.1$ changes the multiplier to $0.8$, and the same start converges smoothly to $0$.
+    - title: 'Watch out'
+      content: |-
+        The opposite mistake—a learning rate that is too small—looks completely different: a loss that falls smoothly without spikes, just painfully slowly. In deep networks, sudden `nan`s can also come from gradient spikes or invalid math like $\ln 0$, which is why training often combines a conservative learning rate with *warm-up* and *gradient clipping*.

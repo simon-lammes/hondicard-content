@@ -15,21 +15,25 @@ content:
     1. **Numbered sources with citations turn claims into checkable links.** Labelling each retrieved chunk `[1]`, `[2]`, … along with its source metadata and requiring inline citations attaches an address to every factual claim. A user—or an automated verification step—can jump directly to passage `[1]` and confirm it actually says what the model claims.
     2. **Explicit permission to abstain counters the bias to invent.** When search misses the right passage, the model still holds broad world knowledge in its weights and can easily guess a plausible-sounding figure. Telling it to answer *only* from the provided sources and say when they lack the answer shifts probability mass away from guessing and toward an honest "not in the sources."
     3. **Structured layout separates rules, evidence, and question.** Putting instructions first, numbered sources next, and the user's question last keeps evidence cleanly delimited and places the question right where generation starts.
+  supplementary:
+    - title: 'A prompt that includes the retrieved sources'
+      content: |-
+        Here’s one way to ask a model to ground its answer in the passages a search returned.
 
-    **Putting it together** (a typical grounded RAG prompt):
+        ```text
+        Answer the question using only the sources below.
+        Cite sources like [1]. If they do not contain the answer, say so.
 
-    ```text
-    Answer the question using only the sources below.
-    Cite sources like [1]. If they do not contain the answer, say so.
+        [1] New employees receive 25 vacation days per year. (handbook, section 4.2)
+        [2] The office is closed on public holidays. (handbook, section 4.5)
 
-    [1] New employees receive 25 vacation days per year. (handbook, section 4.2)
-    [2] The office is closed on public holidays. (handbook, section 4.5)
+        Question: How many days off do new staff get?
+        ```
 
-    Question: How many days off do new staff get?
-    ```
-
-    A well-grounded answer: *25 vacation days per year [1].*
-
-    **Why it matters:** without citations, a grounded fact and an ungrounded guess look identical on the page; citations make errors inspectable.
-
-    **Watch out:** models sometimes attach `[1]` to a claim that passage `[1]` only partly supports—or does not support at all. A citation is a pointer to verify, not a proof.
+        A well-grounded answer: *25 vacation days per year [1].*
+    - title: 'Why it matters'
+      content: |-
+        Without citations, a grounded fact and an ungrounded guess look identical on the page; citations make errors inspectable.
+    - title: 'Watch out'
+      content: |-
+        Models sometimes attach `[1]` to a claim that passage `[1]` only partly supports—or does not support at all. A citation is a pointer to verify, not a proof.

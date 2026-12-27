@@ -22,17 +22,17 @@ content:
     2. **Verbosity bias rewards X-v2's longer answers.** At equal answer quality, LLM judges often favour the longer, more detailed-looking response. Fix: control for length in the analysis, match response lengths, or instruct the rubric to penalise padding.
     3. **Position bias rewards always showing X-v2 first.** A judge with position bias favours a prompt slot (often the first answer shown) regardless of content, flipping its verdict when the two answers swap places. Fix: judge every pair in *both* orders (A then B, and B then A) and record disagreements as ties.
     4. **Stacking all three compounds the distortion.** Because all three biases lean toward X-v2 instead of cancelling out, the win rate cannot be trusted until every confound is removed and the judge is validated against blind human raters on a sample.
-
-    **Putting it together:**
-
-    | Bias | How it enters here | Mitigation |
-    | --- | --- | --- |
-    | Self-preference | X judges its own successor X-v2 | use a judge from another family, or several |
-    | Verbosity bias | X-v2 writes longer answers | control for length, or compare at matched length |
-    | Position bias | X-v2 is always shown first | judge both orders; count disagreements as ties |
-
-    **Why the others are tempting:**
-
-    - **None: an LLM judge applies its rubric the same way to every answer:** a written rubric *looks* objective, and the same judge weights process every pair—but consistency is not fairness. Systematic leanings toward the first slot, extra length, or a familiar style push verdicts quietly on every single pair even when the rubric never mentions them.
-
-    **Why it matters:** testing your own new release with an uncalibrated, self-hosted LLM judge is one of the easiest ways to fool your own team; check that your cleaned-up judge agrees with human raters about as often as humans agree with each other before trusting its leaderboard.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **None: an LLM judge applies its rubric the same way to every answer:** a written rubric *looks* objective, and the same judge weights process every pair—but consistency is not fairness. Systematic leanings toward the first slot, extra length, or a familiar style push verdicts quietly on every single pair even when the rubric never mentions them.
+    - title: 'Sources of bias and how to reduce them'
+      content: |-
+        | Bias | How it enters here | Mitigation |
+        | --- | --- | --- |
+        | Self-preference | X judges its own successor X-v2 | use a judge from another family, or several |
+        | Verbosity bias | X-v2 writes longer answers | control for length, or compare at matched length |
+        | Position bias | X-v2 is always shown first | judge both orders; count disagreements as ties |
+    - title: 'Why it matters'
+      content: |-
+        Testing your own new release with an uncalibrated, self-hosted LLM judge is one of the easiest ways to fool your own team; check that your cleaned-up judge agrees with human raters about as often as humans agree with each other before trusting its leaderboard.

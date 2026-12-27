@@ -11,26 +11,28 @@ content:
       isCorrect: false
     - text: It falls by about 23 %, the same share as the loss
       isCorrect: false
-  explanation: |-
-    **In plain words:** because perplexity is $e^{L}$, *subtracting* a fixed amount from the loss always *divides* the perplexity by a fixed factor. Here the loss drops by $0.69 \approx \log 2$ (where $\log$ is the natural logarithm), which cuts perplexity roughly in half no matter where you start.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure the change in loss'
+        result: '$2.31-3.00=-0.69$ nats'
+        reasoning: |-
+          The loss is an average per token. Its unit tells us to convert a loss $L$ to perplexity by raising $e$ to the power $L$.
+      - action: 'Take the ratio of perplexities'
+        result: '$\dfrac{e^{2.31}}{e^{3.00}}=e^{-0.69}$'
+        reasoning: |-
+          Dividing powers with the same base subtracts their exponents. A fixed drop in loss therefore gives a fixed factor in perplexity.
+      - action: 'Evaluate the factor'
+        result: '$e^{-0.69}\approx0.50$'
+        reasoning: |-
+          The new perplexity is about half the old one. Evaluating the two powers separately gives about 20.09 before training and 10.07 afterwards.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It falls by $0.69$, from about $20.09$ to about $19.40$** — Subtracting the loss change directly would give about $20.09-0.69=19.40$. This ignores the exponential that converts loss to perplexity.
+        - **It falls by about 23 %, the same share as the loss** — The loss falls by $0.69/3.00=23\%$. A percentage change in the exponent does not carry over to the exponential. The difference in the exponents determines the ratio.
+    - title: 'One bit less halves perplexity'
+      content: |-
+        A drop of one bit equals a drop of $\log 2\approx0.693$ nats, using the natural logarithm. If the initial average loss is $L$, the new perplexity is $e^{L-\log2}=e^L/2$. This halves the effective number of equally likely choices.
 
-    **Starting point:**
-
-    - For an average loss $L$ in nats, perplexity is $\mathrm{PPL} = e^{L}$.
-    - Subtracting in an exponent divides the powers: $e^{a - b} = \dfrac{e^{a}}{e^{b}}$.
-
-    **Step by step:**
-
-    1. **Find the drop in loss.** Subtracting the new loss from the old gives:\
-       $\Delta L = 3.00 - 2.31 = 0.69$ nats
-    2. **Take the ratio of the new perplexity to the old perplexity.** Using $e^{a - b} = \frac{e^{a}}{e^{b}}$ shows that the starting value $3.00$ cancels completely:\
-       $\dfrac{\mathrm{PPL}_{\text{after}}}{\mathrm{PPL}_{\text{before}}} = \dfrac{e^{2.31}}{e^{3.00}} = e^{2.31 - 3.00} = e^{-0.69} = \dfrac{1}{e^{0.69}}$
-    3. **Recognise $0.69 \approx \log 2$.** Because $\log 2 \approx 0.693$, we have $e^{0.69} \approx 1.994 \approx 2$ (rounded), so $\frac{1}{e^{0.69}} \approx 0.502$—the perplexity roughly halves.
-    4. **Check the actual start and end values.** Before training, $e^{3.00} \approx 20.09$; after training, $e^{2.31} \approx 10.07$—roughly from $20$ down to $10$.
-
-    **Why the others are tempting:**
-
-    - **Falling by $0.69$ (from about $20.09$ to $19.40$)** subtracts the loss drop directly from the perplexity, treating perplexity as linear when it lives on the exponentiated scale where subtraction becomes division.
-    - **Falling by about $23\%$** computes the relative drop of the loss, $\frac{0.69}{3.00} = 0.23$, and assumes percentages pass unchanged through $e^{x}$. Instead, $e^{x}$ turns equal *additive drops* (not equal percentage drops) into equal multiplicative factors.
-
-    **Why it matters:** every drop of $\log 2 \approx 0.693$ nats ($= 1$ bit) halves a model's perplexity—whether the loss falls from $5.00$ to $4.31$ or from $2.00$ to $1.31$. Cutting perplexity in half means the model now hesitates between half as many equally likely tokens on average.
+        A drop of $0.69$ nats is close. Since $e^{0.69}\approx1.994$, the ratio is about $0.502$ whether the loss goes from $5.00$ to $4.31$ or from $2.00$ to $1.31$.

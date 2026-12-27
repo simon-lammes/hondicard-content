@@ -12,14 +12,18 @@ content:
     - **Dividing by typical gradient magnitude equalises the stride.** For each parameter separately, Adam tracks a running average of its gradient (momentum) and a running average of its *squared* gradient, then divides the first by the square root of the second. When a parameter's gradient stays steady at $g$, its typical size is $\sqrt{g^2} = \lvert g \rvert$, so the update simplifies to:\
       $\text{Adam step} \approx \eta \cdot \dfrac{g}{\lvert g \rvert} = \pm \eta$\
       Here $\frac{g}{\lvert g \rvert}$ ("$g$ over the absolute value of $g$") cancels out the raw magnitude of $g$ and leaves just its sign ($+1$ or $-1$), scaling every parameter's move to roughly $\eta$.
+  supplementary:
+    - title: 'Two gradients of very different sizes'
+      content: |-
+        Suppose two parameters have steady gradients of $100$ and $0.01$. Use a learning rate of $\eta=0.001$.
 
-    **Putting it together** (two parameters whose gradients stay steady at $100$ and $0.01$, at learning rate $\eta = 0.001$):
-
-    | Parameter | Gradient $g$ | Plain GD step ($\eta \cdot g$) | Adam step (roughly) |
-    | --- | --- | --- | --- |
-    | $a$ | $100$ | $0.1$ (risks overshooting) | $0.001$ |
-    | $b$ | $0.01$ | $0.00001$ (barely moves) | $0.001$ |
-
-    **Why it exists:** in deep neural networks, gradients across different layers and parameter types routinely span several orders of magnitude. Giving each parameter its own adaptive scale lets the entire network learn cleanly under a single learning rate $\eta$.
-
-    **Where you'll meet it again:** Adam ("Adaptive Moment Estimation") and its variant **AdamW** are the standard optimizers for training LLMs. Because Adam stores two running averages for every parameter (gradient average and squared-gradient average), it also adds substantial optimizer memory during training.
+        | Parameter | Gradient $g$ | Plain GD step ($\eta \cdot g$) | Adam step (roughly) |
+        | --- | --- | --- | --- |
+        | $a$ | $100$ | $0.1$ (risks overshooting) | $0.001$ |
+        | $b$ | $0.01$ | $0.00001$ (barely moves) | $0.001$ |
+    - title: 'Why it exists'
+      content: |-
+        In deep neural networks, gradients across different layers and parameter types routinely span several orders of magnitude. Giving each parameter its own adaptive scale lets the entire network learn cleanly under a single learning rate $\eta$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Adam ("Adaptive Moment Estimation") and its variant **AdamW** are the standard optimizers for training LLMs. Because Adam stores two running averages for every parameter (gradient average and squared-gradient average), it also adds substantial optimizer memory during training.

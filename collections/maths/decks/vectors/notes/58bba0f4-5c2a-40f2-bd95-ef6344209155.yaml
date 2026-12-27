@@ -14,32 +14,42 @@ content:
       isCorrect: false
     - text: Both stay the same, because the direction did not change
       isCorrect: false
-  explanation: |-
-    **In plain words:** multiplying $\mathbf{a}$ by the positive scalar $3$ stretches the arrow to $3$ times its length without turning it. Because the dot product grows in proportion to each vector's length, it triples; because cosine similarity divides out both lengths, the extra factor of $3$ cancels top and bottom.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Scale the dot product'
+        result: '$(3\mathbf a)\cdot\mathbf b=3(\mathbf a\cdot\mathbf b)$'
+        reasoning: |-
+          Multiplying each entry of $\mathbf a$ by three triples every paired product in the sum. Only one vector changes.
+      - action: 'Scale the length'
+        result: '$\lVert3\mathbf a\rVert=3\lVert\mathbf a\rVert$'
+        reasoning: |-
+          The arrow stretches to three times its length in the same direction. Squaring the entries introduces a factor of nine, and taking the square root brings that back to three.
+      - action: 'Cancel the common factor'
+        result: '$\dfrac{3(\mathbf a\cdot\mathbf b)}{3\lVert\mathbf a\rVert\lVert\mathbf b\rVert}=\cos\theta$'
+        reasoning: |-
+          Let $\theta$ be the original angle. Its cosine is the original dot product divided by both lengths. For nonzero vectors the factors of three cancel, so the similarity stays the same.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both triple** — The numerator of the cosine triples, but so does the denominator.
+        - **The dot product grows 9-fold; the cosine similarity stays the same** — If both vectors tripled, each pair of entries would give $(3a_i)(3b_i)=9a_i b_i$. Here only the first entry in each pair triples, so $(3a_i)b_i=3a_i b_i$.
+        - **Both stay the same, because the direction did not change** — The angle stays fixed. The dot product multiplies its cosine by both lengths, so tripling one length triples the signed score. If the score was zero, three times zero is still zero.
+    - title: 'Checking with two vectors'
+      content: |-
+        Take $\mathbf a=(1,2)$ and $\mathbf b=(3,1)$. The second vector has length $\sqrt{10}\approx3.16$. Here’s what happens when we triple the first one.
 
-    **Starting point:**
+        | First vector | Length | Dot product with $\mathbf b$ |
+        | --- | --- | --- |
+        | $(1,2)$ | $\sqrt{5}\approx2.24$ | $1\cdot3+2\cdot1=5$ |
+        | $(3,6)$ | $3\sqrt{5}\approx6.71$ | $3\cdot3+6\cdot1=15$ |
 
-    - **Scalar multiplication:** multiplying $\mathbf{a} = (a_1, \ldots, a_n)$ by $3$ multiplies every entry by $3$, giving $3\mathbf{a} = (3a_1, \ldots, 3a_n)$.
-    - **Cosine similarity:** $\dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$, where $\lVert \mathbf{a} \rVert = \sqrt{a_1^2 + \cdots + a_n^2}$.
+        The cosine similarity goes from $\frac{5}{\sqrt5\sqrt{10}}$ to $\frac{15}{3\sqrt5\sqrt{10}}$. Both simplify to $1/\sqrt{2}\approx0.71$.
+    - title: 'What if the multiplier is negative?'
+      content: |-
+        Multiplying $\mathbf a$ by $-3$ reverses the arrow. The dot product is multiplied by $-3$, while the length is multiplied by $+3$. The cosine similarity therefore changes from $\cos\theta$ to $-\cos\theta$.
 
-    **Step by step:**
-
-    1. **Find how the dot product changes.** Multiply each scaled entry $3a_i$ by $b_i$, sum, and pull the common factor $3$ outside the sum—showing the dot product **triples**:\
-       $(3\mathbf{a}) \cdot \mathbf{b} = \sum_{i=1}^{n} (3a_i) b_i = 3 \sum_{i=1}^{n} a_i b_i = 3(\mathbf{a} \cdot \mathbf{b})$
-    2. **Find how the length of $\mathbf{a}$ changes.** Squaring every entry $3a_i$ pulls out $3^2 = 9$ inside the square root, and $\sqrt{9} = 3$, so the length triples as well:\
-       $\lVert 3\mathbf{a} \rVert = \sqrt{(3a_1)^2 + \cdots + (3a_n)^2} = \sqrt{9(a_1^2 + \cdots + a_n^2)} = 3\lVert \mathbf{a} \rVert$
-    3. **Substitute both into cosine similarity.** The factor of $3$ in the numerator and the factor of $3$ in the denominator cancel, so cosine similarity **stays the same** (matching geometry: stretching $\mathbf{a}$ does not change the angle $\theta$):\
-       $\dfrac{(3\mathbf{a}) \cdot \mathbf{b}}{\lVert 3\mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \dfrac{3(\mathbf{a} \cdot \mathbf{b})}{3\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$
-
-    **Check** with $\mathbf{a} = (1, 2)$ and $\mathbf{b} = (3, 1)$ (values marked $\approx$ rounded to two decimals):
-
-    - **Before scaling:** $\mathbf{a} \cdot \mathbf{b} = 1 \cdot 3 + 2 \cdot 1 = 5$, $\lVert \mathbf{a} \rVert = \sqrt{5} \approx 2.24$, $\lVert \mathbf{b} \rVert = \sqrt{10} \approx 3.16$, and cosine similarity $= \frac{5}{\sqrt{5}\sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.71$.
-    - **After scaling to $3\mathbf{a} = (3, 6)$:** $(3\mathbf{a}) \cdot \mathbf{b} = 3 \cdot 3 + 6 \cdot 1 = 15$ (tripled), $\lVert 3\mathbf{a} \rVert = \sqrt{45} = 3\sqrt{5} \approx 6.71$, and cosine similarity $= \frac{15}{3\sqrt{5}\sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.71$ (unchanged).
-
-    **Why the others are tempting:**
-
-    - **Both triple:** this follows the numerator $(3\mathbf{a}) \cdot \mathbf{b}$ tripling but forgets that $\lVert 3\mathbf{a} \rVert$ in the denominator also triples and cancels it. (Cosine similarity can never exceed $1$ anyway, so tripling a value like $0.71$ to $2.13$ is impossible.)
-    - **The dot product grows 9-fold; the cosine similarity stays the same:** $9 = 3^2$ is what happens if you triple *both* $\mathbf{a}$ and $\mathbf{b}$ (since $(3\mathbf{a}) \cdot (3\mathbf{b}) = 9(\mathbf{a} \cdot \mathbf{b})$). Here $\mathbf{b}$ was left untouched, so only one factor of $3$ enters each term $3a_i b_i$.
-    - **Both stay the same, because the direction did not change:** direction is all that cosine similarity measures, so *it* stays unchanged—but the dot product $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$ also multiplies by $\lVert \mathbf{a} \rVert$, which tripled.
-
-    **Watch out:** multiply $\mathbf{a}$ by a **negative** scalar like $-3$ instead, and the signs behave differently: the dot product multiplies by $-3$, while the length stays positive ($\lVert -3\mathbf{a} \rVert = +3\lVert \mathbf{a} \rVert$), so cosine similarity flips sign from $\cos\theta$ to $-\cos\theta$—matching the fact that the arrow reversed direction.
+        Multiplying by zero is a different case. The new arrow has no direction, so the cosine similarity is undefined.
+    - title: 'A quick way to catch a mistake'
+      content: |-
+        A cosine always lies between $-1$ and $1$. Tripling a cosine of about $0.71$ would give about $2.13$, which is impossible. If your result falls outside that range, check whether you scaled the denominator as well as the numerator.

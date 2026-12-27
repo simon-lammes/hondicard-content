@@ -13,24 +13,36 @@ content:
       isCorrect: false
     - text: 'A zero vector, because identical keys cancel out'
       isCorrect: false
-  explanation: |-
-    **In plain words:** within any row of attention scores, the query $\mathbf{q}_i$ is fixed while the keys vary across columns. If every token shares the exact same key vector $\mathbf{k}$, every column in row $i$ receives the exact same score—so softmax gives uniform weights $\frac{1}{n}$, and every token outputs the plain average of all $n$ value vectors.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Hold one query fixed'
+        result: 'All scores in its row match'
+        reasoning: |-
+          Every dot product compares this query with the very same key vector. Another query may give a different score, but its own row will also be constant.
+      - action: 'Apply softmax across the row'
+        result: 'Each weight is $1/n$'
+        reasoning: |-
+          For $n$ tokens and a common score $s$, the denominator is $n e^s$. Dividing $e^s$ by that total gives the same share for every position. With no mask, all $n$ positions participate.
+      - action: 'Combine the values'
+        result: '$\dfrac{1}{n}\sum_{j=1}^n\mathbf{v}_j$'
+        reasoning: |-
+          Every query uses every value vector $\mathbf{v}_j$ with equal weight. The resulting average is identical across positions even when the individual values differ.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Each token's own value vector** — To guarantee that each token returns its own value for arbitrary inputs, each row would need all its weight on the diagonal, $a_{ii}=1$. Identical keys give the query no way to prefer its own position.
+        - **The value of the token whose query is largest** — Changing the query can change the common score of its row. Softmax compares keys within that row. Queries in other rows do not compete for a share.
+        - **A zero vector, because identical keys cancel out** — A constant score row produces equal positive weights. Only values that happen to average to zero would give a zero output.
+    - title: 'A three-token average'
+      content: |-
+        Suppose three tokens share a key and have values $(1,0)$, $(0,1)$ and $(1,1)$. Each query gives weights $(1/3,1/3,1/3)$. Adding the values gives $(2,2)$. Dividing by three gives
 
-    **Step by step:**
+        $$
+        \left(\frac23,\frac23\right)\approx(0.67,0.67).
+        $$
 
-    1. **Compute row $i$'s scaled scores when every key equals $\mathbf{k}$.** Dotting query $\mathbf{q}_i$ with the identical key $\mathbf{k}$ across all columns $j = 1, \ldots, n$ yields the same constant number $c_i$ in every column:\
-       $s_{ij} = \dfrac{\mathbf{q}_i \cdot \mathbf{k}}{\sqrt{d_k}} = c_i \quad \text{for all } j = 1, \ldots, n$
-    2. **Apply row-wise softmax to $n$ identical scores.** Every numerator is $e^{c_i}$ and the denominator is $n$ copies of $e^{c_i}$, so $e^{c_i}$ cancels regardless of what $\mathbf{q}_i$ or $c_i$ is:\
-       $a_{ij} = \dfrac{e^{c_i}}{n\,e^{c_i}} = \dfrac{1}{n}$
-    3. **Compute the weighted sum of the values.** Plugging $a_{ij} = \frac{1}{n}$ into $\mathbf{o}_i = \sum_{j=1}^{n} a_{ij}\mathbf{v}_j$ gives the plain average of all values—with no dependence on $i$, so every token gets the identical vector:\
-       $\mathbf{o}_i = \dfrac{1}{n}\sum_{j=1}^{n} \mathbf{v}_j$
-
-    **Putting it together** ($3$ tokens with identical keys $\mathbf{k}$ and values $(1, 0)$, $(0, 1)$, and $(1, 1)$): every token receives weights $\left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right)$ and outputs $\frac{1}{3}\bigl((1, 0) + (0, 1) + (1, 1)\bigr) = \left(\frac{2}{3}, \frac{2}{3}\right) \approx (0.67, 0.67)$ (rounded).
-
-    **Why the others are tempting:**
-
-    - **Each token's own value vector:** that would require each row's weight to concentrate on the diagonal ($a_{ii} = 1$), but identical keys give no position any advantage over any other.
-    - **The value of the token whose query is largest:** a larger query $\mathbf{q}_i$ only raises the shared constant $c_i$ across *its own* row—which softmax cancels completely—and one token's query never competes against another token's query in the same softmax row.
-    - **A zero vector, because identical keys cancel out:** equal scores do not cancel to $0$; softmax turns equal scores into positive uniform weights $\frac{1}{n}$, and the average of non-zero vectors is generally non-zero.
-
-    **Why it matters:** because softmax is unchanged when every score in a row shifts by the same constant, attention's selectivity comes *entirely* from differences among keys within a row, never from the overall size of the scores.
+        All three tokens receive this same vector. The decimals are rounded.
+    - title: 'What would make a key stand out?'
+      content: |-
+        With query $\mathbf{q}_i$ at row $i$, common key $\mathbf{k}$ and key width $d_k$, every column gets the same score $\mathbf{q}_i\cdot\mathbf{k}/\sqrt{d_k}$. Call the common score $c_i$. Then $a_{ij}=e^{c_i}/(n e^{c_i})=1/n$ even when $c_i$ changes from row to row. Adding the same constant to an entire row leaves softmax unchanged. Selectivity in this unmasked calculation requires differences between the scores of individual keys.

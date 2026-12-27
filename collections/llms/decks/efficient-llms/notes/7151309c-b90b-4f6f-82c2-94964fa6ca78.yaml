@@ -3,34 +3,39 @@ type: flashcard
 content:
   front: 'With *sliding-window attention*, each token attends only to the last $w$ positions. For $n = 32{,}768$ tokens and $w = 4{,}096$, how many scores per head and layer does that need, against full attention''s $n^2$?'
   back: 'About $134$ million against about $1{,}074$ million, 8 times fewer'
-  explanation: |-
-    **In plain words:** full self-attention scores every token against every other token, producing an $n \times n$ grid of $n^2$ scores that explodes on long inputs. Sliding-window attention caps each token's look-back at a fixed window of $w$ positions, turning quadratic $n^2$ work into linear $n \cdot w$ work—here cutting scores by a factor of $n / w = 8$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the full grid of scores'
+        result: '$n^2\approx 1{,}074$ million'
+        reasoning: |-
+          Each of the $n=32{,}768$ query positions has a slot for each of the $n$ keys. This counts every slot in the square grid, including any that a causal mask would hide.
+      - action: 'Limit each row to $w$ slots'
+        result: '$nw\approx 134$ million'
+        reasoning: |-
+          A sliding window gives each row at most $w=4{,}096$ positions. Multiplying $32{,}768$ rows by $4{,}096$ slots per row gives $134{,}217{,}728$ slots.
+      - action: 'Compare the row widths'
+        result: '$\dfrac{n^2}{nw}=\dfrac{n}{w}=8$'
+        reasoning: |-
+          The number of rows stays the same. The windowed grid has one eighth as many slots because each row is one eighth as wide.
+  supplementary:
+    - title: 'Counting only valid causal scores'
+      content: |-
+        If a token can only see itself and earlier tokens, full attention uses $1+2+\dots+n$ scores, about $537$ million. Windowed attention also starts with short rows, then stops growing at $w$. That gives $nw-w(w-1)/2$, about $126$ million. Counting only these valid pairs gives a factor of about $4.27$.
 
-    **Starting point:**
+        The full causal triangle contains $n(n+1)/2=536{,}887{,}296$ pairs. A window of width $w$ leaves empty slots only at the start. The first row lacks $w-1$ keys, the second lacks $w-2$, and the count falls by one until the window fills. Their sum is $w(w-1)/2$, so subtract that from the full windowed grid of $nw$ slots. For this sequence the result is $125{,}831{,}168$ valid pairs.
 
-    - **Why full attention costs $n^2$:** each of the $n$ query positions computes one dot-product score against each of the $n$ key positions, filling an $n \times n$ score matrix per attention head and per layer.
-    - **What a sliding window restricts:** each of the $n$ query positions scores only at most $w$ nearby keys instead of all $n$, so the score count grows linearly with $n$ once $w$ is fixed.
+        These counts describe the pairs that can actually contribute. The grid sizes in the question count all allocated slots, including masked ones.
+    - title: 'How information travels beyond a window'
+      content: |-
+        A nearby token can already carry information from earlier tokens it attended to in a previous layer. Several layers can therefore pass information farther than one window, even though no single layer directly reads those distant tokens.
 
-    **Step by step:**
+        If the current position counts as one slot, each layer extends the reach by at most $w-1$ earlier positions. Eight layers with $w=4{,}096$ can therefore cover up to $1+8\cdot4{,}095=32{,}761$ positions including the current one. Relayed information can lose detail along the way. Some models interleave local and full-attention layers so distant tokens can also interact directly.
+    - title: 'Exact grid sizes and the rolling cache'
+      content: |-
+        | Slots per head and layer | Count |
+        | --- | --- |
+        | Full grid, $n^2$ | $1{,}073{,}741{,}824$ |
+        | Windowed grid, $nw$ | $134{,}217{,}728$ |
 
-    1. **Count the scores in full attention ($n^2$).** With $n = 32{,}768$ tokens:\
-       $n^2 = 32{,}768^2 = 1{,}073{,}741{,}824 \approx 1{,}074\text{ million}$
-    2. **Count the scores with a sliding window of width $w$ ($n \cdot w$).** Each of the $32{,}768$ tokens attends to $w = 4{,}096$ positions (ignoring the tiny ramp-up on the first $w - 1$ tokens):\
-       $n \cdot w = 32{,}768 \cdot 4{,}096 = 134{,}217{,}728 \approx 134\text{ million}$
-    3. **Take the ratio to see the savings factor.** One factor of $n$ cancels cleanly:\
-       $\dfrac{n^2}{n \cdot w} = \dfrac{n}{w} = \dfrac{32{,}768}{4{,}096} = 8$
-
-    **Putting it together:**
-
-    | Attention type | Formula | Exact scores (per head and layer) | Rounded |
-    | --- | --- | --- | --- |
-    | Full attention | $n^2 = 32{,}768^2$ | $1{,}073{,}741{,}824$ | $\approx 1{,}074\text{ million}$ |
-    | Sliding window ($w = 4{,}096$) | $n \cdot w = 32{,}768 \cdot 4{,}096$ | $134{,}217{,}728$ | $\approx 134\text{ million}$ |
-    | Ratio (full / window) | $n / w = 32{,}768 / 4{,}096$ | $8$ | $8\times$ fewer |
-
-    **Why it matters:** sliding-window attention does two things at once. First, it caps attention work at $O(n \cdot w)$ and lets each windowed layer store a fixed-size **rolling KV cache** of just $w$ tokens instead of growing forever with $n$. Second, information can still travel further than $w$ tokens by hopping across stacked layers: a token in layer $2$ sees $w$ tokens back, each of which already saw $w$ tokens back in layer $1$, so across $n_{\text{layers}}$ layers its theoretical reach is up to $n_{\text{layers}} \cdot w$ positions (here $8 \cdot 4{,}096 = 32{,}768$ tokens after $n_{\text{layers}} = 8$ layers).
-
-    **Watch out:** two subtle details matter in real decoders:
-
-    - **Causal masking changes the exact ratio:** full causal attention blanks out future tokens, roughly halving $n^2$ to $n(n + 1)/2 \approx 537\text{ million}$, whereas attending to the *last* $w$ positions is already causal (only the first $w - 1$ tokens see fewer than $w$ keys, giving $nw - w(w - 1)/2 \approx 126\text{ million}$), so the actual causal savings here are roughly $4.3\times$ rather than $8\times$.
-    - **Reach is not sharp recall:** information relayed hop by hop across many layers tends to blur compared with direct attention, which is why modern long-context models often interleave sliding-window layers with occasional full-attention layers.
+        For a fixed window width $w$, doubling the sequence length $n$ doubles the windowed grid and quadruples the full one. Each windowed layer can also keep a **rolling key–value cache** of just $w$ positions, replacing the oldest entry as a new token arrives.

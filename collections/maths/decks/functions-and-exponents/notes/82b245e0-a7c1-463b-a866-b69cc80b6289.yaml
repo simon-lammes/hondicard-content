@@ -3,21 +3,23 @@ type: flashcard
 content:
   front: If $f(x) = x^2$ and $g(x) = x + 1$, what is $f(g(2))$?
   back: '$9$'
-  explanation: |-
-    **In plain words:** $f(g(x))$ (read "$f$ of $g$ of $x$") is a *composition*—a pipeline of two functions. You run the inner machine $g$ first, then feed its output straight into the outer machine $f$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Apply $g$ first'
+        result: '$g(2)=2+1=3$'
+        reasoning: |-
+          In $f(g(2))$, the inner function takes the original input. Here $g$ adds one.
+      - action: 'Feed that result into $f$'
+        result: '$f(3)=3^2=9$'
+        reasoning: |-
+          The entire expression $g(2)$ occupies the input slot of $f$. That’s why you square $3$.
+  supplementary:
+    - title: 'What if you reverse the order?'
+      content: |-
+        The nested expression $f(g(x))$ is a *composition*. Read it as “f of g of x”. The function named first is applied last. The parentheses tell you which value becomes the input to $f$.
 
-    **Starting point:**
-
-    - **$g(x) = x + 1$** is the rule "take whatever sits inside the parentheses and add $1$."
-    - **$f(x) = x^2$** is the rule "take whatever sits inside the parentheses and square it (multiply it by itself)."
-
-    **Step by step:**
-
-    1. **Evaluate the inner function $g(2)$ first.** Because $f$ needs a single input number, start inside the parentheses by plugging $2$ into $g(x) = x + 1$:\
-       $g(2) = 2 + 1 = 3$
-    2. **Feed that output into the outer function $f$.** Replace $g(2)$ with $3$ so $f(g(2))$ becomes $f(3)$, then apply $f(x) = x^2$:\
-       $f(3) = 3^2 = 3 \cdot 3 = 9$
-
-    **Watch out:** order matters because the pipeline runs from the inside out. Swapping $f$ and $g$ squares first and adds $1$ second: $g(f(2)) = g(2^2) = g(4) = 4 + 1 = 5$, not $9$.
-
-    **Where you'll meet it again:** a deep neural network is one tall composition of layers, $f_3(f_2(f_1(x)))$, where each layer's output becomes the next layer's input. The *chain rule* for derivatives of compositions is what lets backpropagation train every layer at once.
+        In $g(f(2))$ you square first and add one afterwards. That gives $g(4)=4+1=5$. In the original order you added one before squaring and got $9$. The same two rules can give different answers depending on which receives the original input.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A deep neural network is one tall composition of layers, $f_3(f_2(f_1(x)))$, where each layer's output becomes the next layer's input. The *chain rule* for derivatives of compositions is what lets backpropagation train every layer at once.

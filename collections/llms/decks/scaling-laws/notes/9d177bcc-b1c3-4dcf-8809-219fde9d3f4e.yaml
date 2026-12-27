@@ -12,18 +12,22 @@ content:
     - **The output being predicted—held-out cross-entropy loss ($L$):** the average next-token surprise $-\log p$ on unseen text, where $p$ is the probability the model gives the true next token and $\log$ is the natural logarithm (so loss is measured in *nats* per token). Lower loss means better predictions.
     - **The three scaling inputs:** the number of model parameters ($N$), the number of training tokens ($D$), and the total training compute ($C$, measured in FLOP—individual floating-point additions or multiplications).
     - **The shape of the curve:** across huge ranges of $N$, $D$, and $C$, loss typically falls as a smooth **power law**—each tenfold jump in scale shrinks the remaining reducible loss by a consistent percentage, yielding steady but diminishing absolute gains.
+  supplementary:
+    - title: 'Ten times the training compute'
+      content: |-
+        Compare illustrative held-out losses for one model family as training compute increases tenfold at each step.
 
-    **Putting it together** (made-up held-out losses for one model family across tenfold jumps in compute):
+        | Training compute $C$ (FLOP) | Held-out loss $L$ (nats per token) | Drop from previous row |
+        | --- | --- | --- |
+        | $10^{18}$ | $3.50$ | |
+        | $10^{19}$ | $3.20$ | $0.30$ |
+        | $10^{20}$ | $2.95$ | $0.25$ |
+        | $10^{21}$ | $2.74$ | $0.21$ |
 
-    | Training compute $C$ (FLOP) | Held-out loss $L$ (nats per token) | Drop from previous row |
-    | --- | --- | --- |
-    | $10^{18}$ | $3.50$ | |
-    | $10^{19}$ | $3.20$ | $0.30$ |
-    | $10^{20}$ | $2.95$ | $0.25$ |
-    | $10^{21}$ | $2.74$ | $0.21$ |
-
-    Every $10\times$ increase in compute lowers the loss predictably, with each drop slightly smaller than the one before.
-
-    **Why it matters:** Kaplan et al. (2020) documented these regular power laws for neural language models in parameters, data, and compute. That predictability turned scaling up LLMs from guesswork into quantitative engineering.
-
-    **Watch out:** a scaling law is an *empirical* fit for one specific architecture, tokenizer, and data recipe—not a law of physics—and it predicts average next-token loss rather than directly telling you which specific tasks the model will solve.
+        Every $10\times$ increase in compute lowers the loss predictably, with each drop slightly smaller than the one before.
+    - title: 'Why it matters'
+      content: |-
+        Kaplan et al. (2020) documented these regular power laws for neural language models in parameters, data, and compute. That predictability turned scaling up LLMs from guesswork into quantitative engineering.
+    - title: 'Watch out'
+      content: |-
+        A scaling law is an *empirical* fit for one specific architecture, tokenizer, and data recipe—not a law of physics—and it predicts average next-token loss rather than directly telling you which specific tasks the model will solve.

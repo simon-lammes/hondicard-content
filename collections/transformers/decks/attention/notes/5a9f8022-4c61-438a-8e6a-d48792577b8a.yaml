@@ -13,29 +13,41 @@ content:
       isCorrect: false
     - text: 'Attention only looks at the most recent tokens, so old keys and values are rarely used'
       isCorrect: false
-  explanation: |-
-    **In plain words:** under a causal mask, information flows strictly forward in time: every token's vector in every layer depends only on itself and earlier tokens. Appending a new token at the end cannot change any earlier token's representation, so their keys and values come out bit-for-bit identical and can be stored and reused—the **KV cache**.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Append a new token'
+        result: 'Earlier inputs keep their positions'
+        reasoning: |-
+          With the same prefix and position indices, the old embeddings are unchanged. Applying the same learned projections therefore produces the same first-layer keys and values.
+      - action: 'Check one earlier query'
+        result: 'It cannot see the appended token'
+        reasoning: |-
+          A causal mask gives every later key zero weight. The old query sees exactly the same keys and mixes exactly the same values. Its output stays the same.
+      - action: 'Repeat through the layers'
+        result: 'Earlier keys and values stay valid'
+        reasoning: |-
+          The other operations in a standard decoder block work on each position separately. Starting with unchanged earlier vectors gives unchanged earlier outputs, so this argument carries through every layer. The model can cache those keys and values.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Keys and values are fixed parts of the trained model, like the weights** — The fixed weights are the key and value projections $W_K$ and $W_V$. For input rows $X$, the keys $K=XW_K$ and values $V=XW_V$ depend on the prompt.
+        - **Old tokens get so little weight that small errors in their keys and values do not matter** — An early instruction or a key noun can still receive a large weight. For unchanged positions in the same causal prefix, reusing keys and values is mathematically exact regardless of the attention weights.
+        - **Attention only looks at the most recent tokens, so old keys and values are rarely used** — In full causal attention a new query is scored against every earlier key, including the first. Even a token that received little weight on the last pass can matter on this one.
+    - title: 'Processing position 101'
+      content: |-
+        Suppose the cache already holds the first $100$ tokens and we feed in token $101$ to predict the next one. This compares a full dense pass with a cache for one head in one layer.
 
-    **Step by step** (why earlier keys and values stay unchanged when token $n + 1$ arrives):
+        | Work per step | Without a KV cache | With a KV cache |
+        | --- | --- | --- |
+        | Keys and values computed | $101$ of each | $1$ of each (for token $101$ only) |
+        | Attention scores computed | $101 \times 101$ | $1 \times 101$ (new query against all keys) |
 
-    1. **Check layer $1$'s inputs.** Each earlier token $i \leq n$ enters layer $1$ with the exact same embedding and position as on the previous step, so its projected key $\mathbf{k}_i = \mathbf{x}_i W_K$ and value $\mathbf{v}_i = \mathbf{x}_i W_V$ are unchanged.
-    2. **Check causal attention at every earlier position.** Because the causal mask forces $a_{ij} = 0$ for all $j > i$, token $i$'s attention output $\sum_{j \leq i} a_{ij}\mathbf{v}_j$ never reads position $n + 1$. Any per-token layers afterward (like the MLP) act on position $i$ alone.
-    3. **Carry the same invariance up every deeper layer.** Since layer $1$'s outputs at positions $1, \ldots, n$ are unchanged, layer $2$'s inputs—and therefore its keys and values—at positions $1, \ldots, n$ are unchanged too, repeating through the entire model.
-    4. **Compute only one new row per generated token.** Instead of recomputing an $(n + 1) \times (n + 1)$ score table, the model computes just $\mathbf{q}_{n+1}, \mathbf{k}_{n+1}, \mathbf{v}_{n+1}$ for the new token, appends $\mathbf{k}_{n+1}$ and $\mathbf{v}_{n+1}$ to the cache, and scores that single query against all $n + 1$ cached keys (a $1 \times (n + 1)$ row).
+        For an earlier query at $i$, every attention weight $a_{ij}$ for $j>i$ is zero. Its sum $\sum_{j\le i}a_{ij}\mathbf{v}_j$ therefore uses only earlier or current value vectors $\mathbf{v}_j$. When we add token $n+1$ to $n$ cached positions, only its new query needs scores against all $n+1$ keys. This reuse is exact for an unchanged causal prefix with fixed positions.
 
-    **Putting it together** (generating token $101$, per head and layer):
+        At each layer compute the query, key and value for token $n+1$. Append its key and value to the stored rows. The new query now produces a $1\times(n+1)$ score row, in place of a fresh $(n+1)\times(n+1)$ table.
+    - title: 'The memory cost of reuse'
+      content: |-
+        Caching turns each decode step from reprocessing the whole prefix into computing one new attention row—at the cost of memory that grows linearly with sequence length, unlike an RNN's fixed-size hidden state.
 
-    | Work per step | Without a KV cache | With a KV cache |
-    | --- | --- | --- |
-    | Keys and values computed | $101$ of each | $1$ of each (for token $101$ only) |
-    | Attention scores computed | $101 \times 101$ | $1 \times 101$ (new query against all keys) |
-
-    **Why the others are tempting:**
-
-    - **Keys and values are fixed parts of the trained model, like the weights:** only the projection matrices $W_K$ and $W_V$ are fixed weights. Keys and values ($K = XW_K$, $V = XW_V$) are computed from the current text, so every prompt produces its own.
-    - **Old tokens get so little weight that small errors in their keys and values do not matter:** KV caching is mathematically *exact*, not an approximation—and early tokens (such as instructions or key nouns) frequently receive large attention weights.
-    - **Attention only looks at the most recent tokens, so old keys and values are rarely used:** full attention scores the new token against *every* earlier position at every step, which is precisely why the cache must retain all of them.
-
-    **Why it matters:** caching turns each decode step from reprocessing the whole prefix into computing one new attention row—at the cost of memory that grows linearly with sequence length, unlike an RNN's fixed-size hidden state.
-
-    **Where you'll meet it again:** *Inference and sampling* analyses KV-cache memory use and why reading cached keys and values from memory—rather than arithmetic—often bottlenecks generation speed.
+        *Inference and sampling* analyses KV-cache memory use and why reading cached keys and values from memory often limits generation speed.

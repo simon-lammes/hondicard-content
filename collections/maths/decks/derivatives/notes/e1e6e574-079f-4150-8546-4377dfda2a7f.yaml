@@ -2,36 +2,47 @@ id: e1e6e574-079f-4150-8546-4377dfda2a7f
 type: cloze
 content:
   text: 'The chain rule: $\dfrac{d}{dx}\, f(g(x)) =$ {{c1::$f''(g(x)) \cdot g''(x)$}}.'
-  explanation: |-
-    **In plain words:** in a function of a function, rates of change **multiply**—just like interlocking gears. If the inner function moves $3$ times as fast as $x$, and the outer function moves $8$ times as fast as the inner one, then the whole composition moves $8 \cdot 3 = 24$ times as fast as $x$. (Read $f'(g(x)) \cdot g'(x)$ as "$f$ prime of $g$ of $x$, times $g$ prime of $x$.")
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Follow a small step through $g$'
+        result: '$\Delta u\approx g''(x)\,h$'
+        reasoning: |-
+          Call the inner output $u=g(x)$. A small input step $h$ changes $u$ by roughly the local slope of $g$ times the step. The symbol $\Delta$ means “change in”.
+      - action: 'Follow that change through $f$'
+        result: '$\Delta y\approx f''(u)\,\Delta u$'
+        reasoning: |-
+          The outer function receives $u$ as its input. Its slope at $u$ tells us how much its output $y=f(u)$ changes per unit of $u$.
+      - action: 'Combine the changes'
+        result: '$\Delta y\approx f''(g(x))\,g''(x)\,h$'
+        reasoning: |-
+          Feed the first estimate into the second. The inner slope converts an input step into a change in $u$, and the outer slope converts that change into a change in $y$.
+      - action: 'Take the rate as the step shrinks'
+        result: '$\dfrac{dy}{dx}=f''(g(x))\,g''(x)$'
+        reasoning: |-
+          Divide by $h$ to get change per unit of input. For differentiable functions the error in this rate tends to zero as $h$ approaches zero. The product of slopes is the chain rule.
+  supplementary:
+    - title: 'A square around a line'
+      content: |-
+        For $y=(3x+1)^2$ at $x=1$, the inner value is $4$ and its slope is $3$. The outer slope at $4$ is $2\cdot4=8$. Together they give $8\cdot3=24$. Evaluating the outer slope at $1$ would miss the fact that the square receives $4$.
+    - title: 'Checking by expanding first'
+      content: |-
+        By expanding first: $(3x + 1)^2 = 9x^2 + 6x + 1$, whose derivative is $18x + 6$, which equals $18(1) + 6 = 24$ at $x = 1$.
+    - title: 'Why it matters'
+      content: |-
+        For a polynomial you can sometimes expand first and differentiate each term. That trick doesn’t give you a finite polynomial for $e^{-x^2}$ or $\ln(1+e^x)$. The chain rule works through nested differentiable functions one layer at a time.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A neural network feeds its input through one layer after another until it reaches the loss, and **backpropagation** is this exact chain rule applied layer by layer from the loss back to every weight.
+    - title: 'Watch out'
+      content: |-
+        Evaluate the outer derivative $f'$ at the **inner expression** $g(x)$, not at bare $x$. For $(3x + 1)^2$, $f'(u) = 2u$ becomes $2(3x + 1)$ (not $2x$), and multiplying by $g'(x) = 3$ gives $6(3x + 1) = 18x + 6$.
+    - title: 'Reading the chain rule as two rates'
+      content: |-
+        Let $u=g(x)$ and $y=f(u)$. Read $f'(g(x))\,g'(x)$ as “f prime at g of x, times g prime at x”. In rate notation the same rule reads
 
-    **Starting point:**
+        $$
+        \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}.
+        $$
 
-    - **Function composition:** $f(g(x))$ is a two-stage pipeline—first feed $x$ into the **inner** function $g$ to get an intermediate value $u = g(x)$, then feed $u$ into the **outer** function $f$ to get the final output $y = f(u)$.
-    - **Local straight-line rule:** for a tiny step, any smooth function's output change is roughly its derivative times its input change ($\Delta\text{out} \approx \text{slope} \cdot \Delta\text{in}$).
-
-    **Step by step** (tracking a tiny nudge through the two stages):
-
-    1. **Nudge $x$ by a tiny $h$ and see how far the inner value $u = g(x)$ moves.** By the local straight-line rule for $g$ at $x$:\
-       $\Delta u \approx g'(x) \cdot h$
-    2. **Pass that change $\Delta u$ into the outer function $y = f(u)$.** Because $f$ is currently sitting at input $u = g(x)$, its local slope is $f'(u) = f'(g(x))$, so the final output moves by:\
-       $\Delta y \approx f'(g(x)) \cdot \Delta u$
-    3. **Substitute Step 1 into Step 2.** Replace $\Delta u$ with $g'(x) \cdot h$:\
-       $\Delta y \approx f'(g(x)) \cdot g'(x) \cdot h$
-    4. **Divide by $h$ and let $h \to 0$.** Dividing out $h$ yields the exact rate of change of $f(g(x))$ with respect to $x$:\
-       $\dfrac{d}{dx}\,f(g(x)) = f'(g(x)) \cdot g'(x)$\
-       In ratio notation (with $u = g(x)$ and $y = f(u)$), this reads $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dx}$ ("$d\,y$ $d\,x$ equals $d\,y$ $d\,u$ times $d\,u$ $d\,x$")—outer slope times inner slope.
-
-    **Putting it together** ($(3x + 1)^2$ at $x = 1$, where $u = g(x) = 3x + 1$ and $f(u) = u^2$):
-
-    - Inner slope: $g'(x) = 3$, and at $x = 1$ the inner value is $u = 3(1) + 1 = 4$.
-    - Outer slope at $u = 4$: $f'(u) = 2u$, so $f'(4) = 2(4) = 8$.
-    - Multiply: $8 \cdot 3 = 24$.
-
-    **Check** by expanding first: $(3x + 1)^2 = 9x^2 + 6x + 1$, whose derivative is $18x + 6$, which equals $18(1) + 6 = 24$ at $x = 1$.
-
-    **Why it exists:** expanding a composition is rarely possible (for example $e^{-x^2}$ or $\ln(1 + e^x)$). The chain rule differentiates any nested pipeline piece by piece.
-
-    **Where you'll meet it again:** a neural network feeds its input through one layer after another until it reaches the loss, and **backpropagation** is this exact chain rule applied layer by layer from the loss back to every weight.
-
-    **Watch out:** evaluate the outer derivative $f'$ at the **inner expression** $g(x)$, not at bare $x$. For $(3x + 1)^2$, $f'(u) = 2u$ becomes $2(3x + 1)$ (not $2x$), and multiplying by $g'(x) = 3$ gives $6(3x + 1) = 18x + 6$.
+        Think of two stages of gearing. If a small turn of the input produces three times as much rotation at the middle shaft, and the output turns eight times as far as the middle shaft, the overall factor is $8\cdot3=24$. A function’s rates can vary as you move, so we use both rates at the current position.

@@ -14,21 +14,27 @@ content:
       isCorrect: false
     - text: Both give about the same
       isCorrect: false
-  explanation: |-
-    **In plain words:** adding the same *amount* each day gives steady **linear** growth, while multiplying by the same *factor* each day gives **exponential** growth—every day's gain grows larger because yesterday's gains double too.
-
-    **Step by step:**
-
-    1. **Count Plan A by adding $2$ ten times.** You start with $1$ coin and add $2$ coins on each of the $10$ days, which adds $2 \cdot 10 = 20$ coins on top of your starting coin:\
-       $1 + 2 \cdot 10 = 21$
-    2. **Track Plan B day by day.** Doubling multiplies your *current* total by $2$: day $1$ gives $1 \cdot 2 = 2$, day $2$ gives $2 \cdot 2 = 4$, day $3$ gives $4 \cdot 2 = 8$, and so on.
-    3. **Write Plan B as a power of $2$.** Multiplying $1$ by $2$ ten times in a row is written $2^{10}$ ("two to the tenth"):\
-       $1 \cdot 2^{10} = 2 \cdot 2 \cdots 2 \text{ (10 copies)} = 1024$
-
-    **Why the others are tempting:**
-
-    - **"A gives 21, B gives 20"** treats doubling as multiplying the *number of days* by $2$ ($2 \cdot 10 = 20$), as if you only doubled your starting $1$ coin once per day instead of doubling the whole growing pile.
-    - **"A gives 20, B gives 100"** makes two slips at once: it forgets the $1$ coin you started with in Plan A ($2 \cdot 10 = 20$ instead of $1 + 20 = 21$), and it swaps base and exponent in Plan B ($10^2 = 100$ instead of $2^{10} = 1024$).
-    - **"Both give about the same"** underestimates how fast repeated multiplication pulls away from repeated addition: Plan B actually trails on day $1$ ($2$ coins vs $3$ coins), yet by day $10$ it is nearly $50$ times larger ($1024$ vs $21$).
-
-    **Why it matters:** exponentials stretch gaps dramatically. Later, softmax applies $e^x$ on purpose to turn small differences in a model's raw scores into big differences in probability.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Add two coins on each day of Plan A'
+        result: '$1+10\cdot2=21$'
+        reasoning: |-
+          Ten deposits give you $20$ extra coins. You also keep the coin you started with.
+      - action: 'Follow the first days of Plan B'
+        result: '$1,\ 2,\ 4,\ 8,\ \ldots$'
+        reasoning: |-
+          Every day you double the entire pile. Once you have four coins, the next day alone adds another four.
+      - action: 'Count ten doublings'
+        result: '$1\cdot 2^{10}=1024$'
+        reasoning: |-
+          Each day contributes one factor of $2$. The starting coin is there on day zero, so day ten includes exactly ten factors.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A gives 21, B gives 20** — The calculation $2\cdot10=20$ adds two coins on each of ten days. In Plan B the amount you add each day is the entire previous balance. Once you have four coins, for example, the next day adds four.
+        - **A gives 20, B gives 100** — Plan A starts with one coin, giving $1+2\cdot10=21$. In Plan B, $10^2=100$ swaps the base and exponent. Ten doublings give $2^{10}=1{,}024$.
+        - **Both give about the same** — Plan B actually trails on day one, with two coins against three. On day three it leads by just one, $8$ to $7$. But by day ten the ratio is $1{,}024/21\approx48.76$. That’s how far exponential growth has pulled ahead of linear growth.
+    - title: 'Why it matters'
+      content: |-
+        Repeated multiplication by a fixed factor makes gaps grow quickly. You’ll see that idea again in softmax, which turns raw scores into probabilities. For example, a score advantage of $2$ gives one option $e^2\approx7.39$ times as much probability as the other.

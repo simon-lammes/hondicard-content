@@ -3,28 +3,46 @@ type: flashcard
 content:
   front: In an encoder–decoder translator *with attention*, what does the decoder use at each output step instead of the single context vector?
   back: 'A weighted average of all the encoder hidden states, with fresh weights at every step'
-  explanation: |-
-    **In plain words:** instead of discarding every intermediate encoder state and keeping only the last one, attention saves *all* encoder hidden states—one per source word. Before writing each target word, the decoder scores how relevant each source position is right now and builds a fresh weighted average focused on the source words it needs at that moment.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Keep a state for every source position'
+        result: 'One vector per source token'
+        reasoning: |-
+          Each encoder state summarises information available at that position. Saving all the states gives the decoder access to details that might fade by the end of the sentence.
+      - action: 'Score the source positions'
+        result: 'One score per state'
+        reasoning: |-
+          The decoder uses its current state to judge which source positions are useful for the word it is about to write. When the decoder state changes, the scores can change too.
+      - action: 'Turn scores into weights'
+        result: 'Nonnegative weights summing to one'
+        reasoning: |-
+          Softmax exponentiates each score and divides by the total. Higher-scoring source positions get more of the weight.
+      - action: 'Combine the source states'
+        result: 'A fresh weighted average'
+        reasoning: |-
+          Multiply each saved vector by its weight and add the results. The decoder now has a context vector tailored to the current output step. It can focus on different source words when it predicts the next token.
+  supplementary:
+    - title: 'Translating “Ich sehe den Hund”'
+      content: |-
+        Suppose the decoder is writing *dog* in *I see the dog*. Here are illustrative attention weights $a_j$ for the source positions $j$.
 
-    **Step by step:**
+        | Source word | Weight $a_j$ |
+        | --- | --- |
+        | *Ich* | $0.05$ |
+        | *sehe* | $0.05$ |
+        | *den* | $0.10$ |
+        | *Hund* | $0.80$ |
 
-    1. **Save every encoder hidden state.** As the encoder reads an $n$-token source sentence, it keeps all $n$ states $\mathbf{h}_1, \mathbf{h}_2, \dots, \mathbf{h}_n$ rather than passing only $\mathbf{h}_n$.
-    2. **Score each source state for the current output step.** Comparing the decoder's current state against each encoder state $\mathbf{h}_j$ yields one relevance score per source word; applying softmax turns those scores into *attention weights* $a_1, \dots, a_n$ that are positive and sum to $1$.
-    3. **Combine the encoder states into a custom context vector.** Scale each encoder state $\mathbf{h}_j$ by its weight $a_j$ and add them up—$\sum_{j=1}^{n} a_j \mathbf{h}_j$ ("the sum over $j$ of $a_j$ times $\mathbf{h}_j$")—giving the decoder a tailored summary for this exact output step:\
-       $\mathbf{c}_{\text{step}} = \sum_{j=1}^{n} a_j \mathbf{h}_j$
-    4. **Recompute fresh weights at the next output step.** Once the decoder moves on to the next target word, its state updates and it computes brand-new attention weights so its focus shifts across the source sentence as needed.
+        For $n$ source states $\mathbf{h}_j$ the current context is
 
-    **Putting it together** (illustrative weights when writing *dog* while translating *Ich sehe den Hund* → *I see the dog*):
+        $$
+        \mathbf{c}_{\text{step}}=\sum_{j=1}^n a_j\mathbf{h}_j.
+        $$
 
-    | Source word | Weight $a_j$ |
-    | --- | --- |
-    | *Ich* | $0.05$ |
-    | *sehe* | $0.05$ |
-    | *den* | $0.10$ |
-    | *Hund* | $0.80$ |
+        This means “sum each state times its weight”. The weights add to $1$, with $80\%$ of the weight on *Hund*. Earlier, while writing *see*, the decoder could put most of the weight on *sehe*.
+    - title: 'From recurrent translation to transformers'
+      content: |-
+        Saving a state per source token lets available source memory grow with sentence length. The decoder no longer has to recover the whole sentence from the encoder’s last state. This was the motivation for *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho and Bengio, 2014).
 
-    Here $80\%$ of the context vector comes directly from the encoder state at *Hund* (and the weights sum to $1.00$); earlier, when writing *see*, the weights would shift onto *sehe* instead.
-
-    **Why it exists:** because the decoder can consult all $n$ encoder states directly, the fixed-size bottleneck vanishes—available source memory now scales with sentence length, so long sentences hold up far better. This idea was introduced in *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho, and Bengio, 2014): this is where modern attention began.
-
-    **Where you'll meet it again:** the Attention deck shows how to compute these relevance scores as dot products of *queries* and *keys*—and how *Attention Is All You Need* (2017) dropped the RNNs altogether and kept only attention.
+        The *Attention* deck develops another way to compute relevance, using dot products of queries and keys. *Attention Is All You Need* (2017) used attention to connect positions without recurrent layers.

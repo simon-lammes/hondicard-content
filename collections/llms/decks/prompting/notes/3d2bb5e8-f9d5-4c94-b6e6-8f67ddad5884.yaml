@@ -15,18 +15,22 @@ content:
     1. **Real text repeats patterns within a single document.** Vocabulary lists, Markdown tables, Q&A pages, dialogue transcripts, and textbook worksheets repeat the same input–output structure line after line.
     2. **Inferring the local rule lowers the training loss.** When a document lists several English–German pairs and then reaches *book –*, a model whose attention reads the rule from earlier lines assigns high probability to *Buch* and gets a much smaller loss than one guessing from general text frequencies.
     3. **A few-shot prompt recreates that exact situation.** At inference time, placing a few solved examples before a new input builds a short document whose highest-probability continuation is applying the same rule one more time—activating the pattern-completion circuits already learned during pretraining.
+  supplementary:
+    - title: 'Learning from a vocabulary list'
+      content: |-
+        Imagine this fragment of a vocabulary list in the pretraining text.
 
-    **Putting it together** (a vocabulary-list fragment as might appear in pretraining text):
+        | Line | Text | What predicting the next token requires |
+        | --- | --- | --- |
+        | 1 | *dog – Hund* | |
+        | 2 | *cat – Katze* | |
+        | 3 | *house – Haus* | |
+        | 4 | *book –* | inferring the rule from lines 1–3: output the German translation |
 
-    | Line | Text | What predicting the next token requires |
-    | --- | --- | --- |
-    | 1 | *dog – Hund* | |
-    | 2 | *cat – Katze* | |
-    | 3 | *house – Haus* | |
-    | 4 | *book –* | inferring the rule from lines 1–3: output the German translation |
-
-    Pretraining rewards getting line 4 right millions of times across lists, code blocks, and tables of every kind.
-
-    **Why it matters:** in-context learning was not explicitly programmed in; it emerged from next-token prediction over varied documents and grew markedly stronger with model scale in the GPT-3 experiments (Brown et al., 2020).
-
-    **Watch out:** document repetition is a widely held conceptual explanation, not a complete theory. Researchers are still investigating both what data properties drive in-context learning and which internal circuits implement it—another note in this deck examines one concrete circuit, *induction heads*.
+        Pretraining rewards getting line 4 right millions of times across lists, code blocks, and tables of every kind.
+    - title: 'Why it matters'
+      content: |-
+        In-context learning was not explicitly programmed in; it emerged from next-token prediction over varied documents and grew markedly stronger with model scale in the GPT-3 experiments (Brown et al., 2020).
+    - title: 'Watch out'
+      content: |-
+        Document repetition is a widely held conceptual explanation, not a complete theory. Researchers are still investigating both what data properties drive in-context learning and which internal circuits implement it—another note in this deck examines one concrete circuit, *induction heads*.

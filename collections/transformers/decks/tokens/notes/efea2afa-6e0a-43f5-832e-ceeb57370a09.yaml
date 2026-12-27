@@ -22,25 +22,30 @@ content:
       isCorrect: false
     - text: '`(4, 6, d_model)`, a vector for each token'
       isCorrect: false
-  explanation: |-
-    **In plain words:** before entering the model's first layer, tokenized texts are stored simply as a 2D grid of whole-number ids—one row per text and one column per token position—giving shape `(batch, seq)`. The vocabulary size $\lvert V \rvert$ sets which integer values can appear *inside* the grid, not an extra axis of the grid itself.
-
-    **Starting point:**
-
-    - **Tensor shape** lists the size along each axis from outermost to innermost: a 2D table with $r$ rows and $c$ columns has shape `(r, c)`.
-    - **Padding** appends a placeholder id (here `0`) to shorter texts so texts of different lengths can sit together in one rectangular grid. A separate mask later tells the model and its loss to ignore those padding slots.
-    - **$\lvert V \rvert$** ("the size of $V$") is the number of entries in the vocabulary. Here $\lvert V \rvert = 20$, so every valid token id is a whole number from $0$ through $\lvert V \rvert - 1 = 19$.
-
-    **Step by step:**
-
-    1. **Count the outer list (the batch axis).** `torch.tensor([...])` holds $4$ inner lists—one per text—so the first dimension is `batch = 4`.
-    2. **Count the entries in each row (the sequence axis).** After padding with `0`, every inner list holds $6$ integers—one per token position—so the second dimension is `seq = 6`.
-    3. **Check what sits inside each cell.** Each position stores a single whole-number id (`torch.int64`), not a vector of numbers, so there is no third axis. Together, the grid has shape `(4, 6)`.
-
-    **Why the others are tempting:**
-
-    - **`(4, 6, 20)`, a one-hot vector over the vocabulary for each position:** a *one-hot vector* encodes an id as a list of length $\lvert V \rvert$ filled with zeros except for a single $1$ at that id's index. That carries the exact same information as one integer, so real code never stores huge `(batch, seq, vocab_size)` arrays when a single integer per position does the job.
-    - **`(24,)`, since the tokens of all texts form one list:** the tensor is built from $4$ nested lists (`[[...], [...], [...], [...]]`), not one flat list. Flattening to `(24,)` would throw away where one text stops and the next starts.
-    - **`(4, 6, d_model)`, a vector for each token:** $d_{\text{model}}$ ("d model") is the length of each token's learned vector *after* the model looks up each id. `ids` is the integer input *before* that lookup happens.
-
-    **Where you'll meet it again:** in the *Embeddings* deck, the model's first layer takes this `(4, 6)` grid of ids and looks up one learned vector of length $d_{\text{model}}$ for every id, producing a tensor of shape `(4, 6, d_model)`.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the rows'
+        result: '`batch = 4`'
+        reasoning: |-
+          The outer list holds one inner list for each text. Together they form a batch.
+      - action: 'Count slots per row'
+        result: '`seq = 6`'
+        reasoning: |-
+          A padding ID takes up a slot even if the model later ignores it. The shortest row has two real tokens and four padding slots.
+      - action: 'Read the axes in order'
+        result: '`ids.shape = (4, 6)`'
+        reasoning: |-
+          Every slot holds one integer. The vocabulary size tells us which IDs can occur, here 0 through 19. There is no further dimension to count.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(4, 6, 20)`, a one-hot vector over the vocabulary for each position** — A one-hot encoding would replace each integer with $20$ entries. Only the entry indexed by that ID is $1$, and the rest are zeros. The input keeps the same information in one integer per position.
+        - **`(24,)`, since the tokens of all texts form one list** — There are 24 IDs in total. Flattening the grid would lose the row boundaries.
+        - **`(4, 6, d_model)`, a vector for each token** — A lookup in the embedding table would add a vector of length `d_model` at each position. This tensor supplies the IDs for that lookup.
+    - title: 'Padding and the input type'
+      content: |-
+        PyTorch stores these integer entries as `torch.int64`. The padding ID `0` fills the unused positions so the rows form a rectangle. A mask can keep padding out of attention and padded targets out of the loss. Simply writing a zero does not tell the model to ignore a position.
+    - title: 'What the embedding lookup adds'
+      content: |-
+        In the *Embeddings* deck, the model's first layer takes this `(4, 6)` grid of IDs and looks up one learned vector of length $d_{\text{model}}$ for every ID, producing a tensor of shape `(4, 6, d_model)`. A one-hot representation would instead store $4\cdot6\cdot20=480$ entries for the same $24$ IDs, most of them zeros.

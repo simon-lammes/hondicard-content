@@ -5,35 +5,46 @@ content:
     Softmax turns logits $z_i$ into probabilities $p_i$, and the loss $L$ is cross-entropy against
     a one-hot target $\mathbf{y}$. What is $\dfrac{\partial L}{\partial z_i}$?
   back: '$p_i - y_i$'
-  explanation: |-
-    **In plain words:** pairing softmax with cross-entropy makes the exponential in softmax and the logarithm in cross-entropy partially cancel, simplifying the gradient on every logit $z_i$ to "predicted probability minus target probability". Subtracting this gradient during training lifts the true class's logit and pushes every wrong class down in proportion to how much probability it wrongly took.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Name the softmax denominator'
+        result: '$S=\sum_j e^{z_j}$'
+        reasoning: |-
+          The index $j$ runs over all classes. Each class $i$ has a score $z_i$ and a probability $p_i=e^{z_i}/S$. The sum $S$ depends on every score.
+      - action: 'Write the loss for class $c$'
+        result: '$L=-\log(e^{z_c}/S)$'
+        reasoning: |-
+          Let $c$ be the correct class. The one-hot target assigns $y_c=1$ and zero to all other entries. Only the negative log of the correct class's probability contributes to cross-entropy. Here $\log$ is the natural logarithm.
+      - action: 'Split the log of the quotient'
+        result: '$L=\log S-z_c$'
+        reasoning: |-
+          The log of a quotient is the difference of the logs. Since $\log(e^{z_c})=z_c$, applying the leading minus sign leaves the log of the total minus the true score.
+      - action: 'Differentiate the shared term'
+        result: '$\dfrac{\partial\log S}{\partial z_i}=\dfrac{e^{z_i}}{S}=p_i$'
+        reasoning: |-
+          The derivative of $\log S$ is $1/S$ times the derivative of $S$. Only $e^{z_i}$ changes when $z_i$ varies, and its derivative is itself.
+      - action: 'Differentiate the true score'
+        result: '$\dfrac{\partial z_c}{\partial z_i}=y_i$'
+        reasoning: |-
+          The slope is one if $i=c$ and zero otherwise. Those are exactly the entries of the one-hot target.
+      - action: 'Subtract the two derivatives'
+        result: '$\dfrac{\partial L}{\partial z_i}=p_i-y_i$'
+        reasoning: |-
+          The loss subtracts the true score, so its slope carries a minus sign. The result compares the model's probability with the target for each class.
+  supplementary:
+    - title: 'Why the slopes sum to zero'
+      content: |-
+        Both the prediction and the target sum to one. Their difference sums to zero, which fits the fact that increasing every score by the same amount leaves all softmax probabilities unchanged.
+    - title: 'Which score gets the strongest push?'
+      content: |-
+        Take logits $2,1,0$ for *tea*, *cake* and *rain*, with *cake* the observed word. Imagine a gradient descent step directly on the three scores. Subtracting a positive slope lowers a score, and subtracting a negative one raises it. Each column is rounded to three decimals from exact values.
 
-    **Starting point:**
-
-    - **One-hot target $\mathbf{y}$:** $y_c = 1$ for the single true class $c$, and $y_i = 0$ for every other class $i \neq c$.
-    - **Log and derivative rules** (here $\log$ is the natural log, $\ln$): $\log\dfrac{a}{b} = \log a - \log b$, $\log(e^z) = z$, $\dfrac{d}{du}\log u = \dfrac{1}{u}$, and $\dfrac{d}{dz}e^z = e^z$.
-
-    **Step by step** (computing $\dfrac{\partial L}{\partial z_i}$, read "partial $L$ by partial $z_i$"):
-
-    1. **Write the cross-entropy loss in terms of the logits.** For a one-hot target with true class $c$, cross-entropy is $-\log p_c$, where softmax sets $p_c = \frac{e^{z_c}}{\sum_j e^{z_j}}$:\
-       $L = -\log\dfrac{e^{z_c}}{\sum_j e^{z_j}}$
-    2. **Split the log of the fraction into a difference.** Apply $\log\frac{a}{b} = \log a - \log b$, simplify $\log(e^{z_c}) = z_c$, and distribute the minus sign:\
-       $L = -\!\left(z_c - \log\sum_j e^{z_j}\right) = \log\sum_j e^{z_j} - z_c$
-    3. **Differentiate the first term $\log\sum_j e^{z_j}$ with respect to $z_i$.** Let $S = \sum_j e^{z_j}$. By the chain rule, $\frac{\partial}{\partial z_i}\log S = \frac{1}{S}\cdot\frac{\partial S}{\partial z_i}$. Inside the sum $S$, every term with $j \neq i$ does not depend on $z_i$ (derivative $0$), leaving only $\frac{\partial}{\partial z_i}e^{z_i} = e^{z_i}$:\
-       $\dfrac{\partial}{\partial z_i}\log\sum_j e^{z_j} = \dfrac{e^{z_i}}{\sum_j e^{z_j}} = p_i$
-    4. **Differentiate the second term $-z_c$ with respect to $z_i$.** If $i = c$, $\frac{\partial(-z_c)}{\partial z_i} = -1$; if $i \neq c$, $z_c$ is constant with respect to $z_i$, so the derivative is $0$. Since $y_c = 1$ and $y_i = 0$ for $i \neq c$, both cases equal $-y_i$:\
-       $\dfrac{\partial(-z_c)}{\partial z_i} = -y_i$
-    5. **Add the two pieces together.**\
-       $\dfrac{\partial L}{\partial z_i} = p_i - y_i$
-
-    **Putting it together** (logits *tea* $2$, *cake* $1$, *rain* $0$, with *cake* true, rounded to three decimals):
-
-    | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ | Effect of gradient descent |
-    | --- | --- | --- | --- | --- |
-    | *tea* | $0.665$ | $0$ | $+0.665$ | pushed down hardest |
-    | *cake* | $0.245$ | $1$ | $-0.755$ | pushed up |
-    | *rain* | $0.090$ | $0$ | $+0.090$ | pushed down slightly |
-
-    Notice a built-in sanity check: the gradients add up to $\sum_i p_i - \sum_i y_i = 1 - 1 = 0$, matching softmax's shift invariance (pushing every logit up by the same constant leaves the loss unchanged).
-
-    **Why it matters:** this remarkably clean vector $\mathbf{p} - \mathbf{y}$ is where an LLM's entire learning signal starts at every token position, before backpropagation carries it down into the layers below.
+        | Word | $p_i$ | $y_i$ | Gradient $p_i - y_i$ | Effect of gradient descent |
+        | --- | --- | --- | --- | --- |
+        | *tea* | $0.665$ | $0$ | $+0.665$ | pushed down hardest |
+        | *cake* | $0.245$ | $1$ | $-0.755$ | pushed up |
+        | *rain* | $0.090$ | $0$ | $+0.090$ | pushed down slightly |
+    - title: 'Where a language model’s learning signal starts'
+      content: |-
+        At each position, the model compares a vector $\mathbf p$ of predicted next-token probabilities with a one-hot target $\mathbf y$. The difference $\mathbf p-\mathbf y$ gives the slopes of that position’s loss with respect to the logits. *Backpropagation* carries those slopes back through the layers to find how the model’s actual parameters should change.

@@ -3,25 +3,32 @@ type: cloze
 content:
   text: |-
     At a node $y = f(x)$, backprop turns the upstream gradient into the gradient for the node's input: $\dfrac{\partial L}{\partial x} =$ {{c1::$\dfrac{\partial L}{\partial y} \cdot \dfrac{\partial y}{\partial x}$}}.
-  explanation: |-
-    **In plain words:** "how fast the loss reacts to my input" equals "how fast the loss reacts to my output" times "how fast my output reacts to my input". This single product is the chain rule applied locally to one node of a computation graph.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Read the incoming slope'
+        result: '$g=\dfrac{\partial L}{\partial y}$'
+        reasoning: |-
+          This upstream gradient tells us how sensitive the final loss $L$ is to the node's output $y$. It already accounts for the rest of the computation after this node.
+      - action: 'Find the local slope'
+        result: '$\dfrac{\partial y}{\partial x}=f''(x)$'
+        reasoning: |-
+          Look at the operation $y=f(x)$ and use the input value from the forward pass. This derivative tells us how rapidly the output changes when its input changes.
+      - action: 'Pass the product back'
+        result: '$\dfrac{\partial L}{\partial x}=g\,f''(x)$'
+        reasoning: |-
+          A tiny change in $x$ is scaled first by the local slope and then by the loss's sensitivity to $y$. Multiplying those rates gives this path's contribution to the gradient at $x$.
+  supplementary:
+    - title: 'A squaring node'
+      content: |-
+        For $y=x^2$ at $x=3$, the local slope is $2x=6$. If the incoming gradient is $-0.5$, the node sends $-0.5\cdot6=-3$ back to its input.
 
-    **Reading the formula** (read $\frac{\partial L}{\partial x}$ as "del $L$ by del $x$"):
+        That $-3$ is now the upstream gradient for whichever node produced $x$ along this path.
+    - title: 'How tiny changes give the product'
+      content: |-
+        A nudge $\Delta x$ changes the output by $\Delta y\approx(\partial y/\partial x)\Delta x$. The loss then changes by $\Delta L\approx(\partial L/\partial y)\Delta y$. Substitute the first estimate into the second, divide by $\Delta x$ and take the limit as the nudge shrinks to zero. This recovers the chain rule from *Derivatives*. For a loss $L=q(f(x))$, it reads $dL/dx=q'(f(x))f'(x)$.
 
-    - $L$: the scalar loss at the end of the graph.
-    - $y = f(x)$: the operation this node computes from its input $x$.
-    - $\frac{\partial L}{\partial y}$: the *upstream gradient* arriving from nodes closer to the loss, summarising how the entire rest of the network reacts to $y$.
-    - $\frac{\partial y}{\partial x}$: the node's *local derivative*, computed solely from $f$ and the forward value of $x$.
-    - $\frac{\partial L}{\partial x}$: the gradient for $x$, which becomes the upstream gradient handed to whatever node produced $x$.
-
-    **Why it holds:** nudging $x$ by a tiny amount $\Delta x$ shifts this node's output by $\Delta y \approx \frac{\partial y}{\partial x}\,\Delta x$. That change in $y$ then shifts the final loss by $\Delta L \approx \frac{\partial L}{\partial y}\,\Delta y \approx \frac{\partial L}{\partial y}\cdot\frac{\partial y}{\partial x}\,\Delta x$. Dividing both sides by $\Delta x$ gives the chain rule $\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y}\cdot\frac{\partial y}{\partial x}$—the exact same composition rule $\frac{d}{dx}g(f(x)) = g'(f(x))f'(x)$ from Derivatives, written with node names.
-
-    **Putting it together** (a squaring node $y = x^2$ that saw $x = 3$ during the forward pass and receives upstream gradient $\frac{\partial L}{\partial y} = -0.5$):
-
-    1. **Evaluate the local derivative at $x = 3$.** By the power rule, $\frac{\partial y}{\partial x} = 2x$:\
-       $\dfrac{\partial y}{\partial x} = 2 \cdot 3 = 6$
-    2. **Multiply upstream by local.** Combine the two rates:\
-       $\dfrac{\partial L}{\partial x} = (-0.5) \cdot 6 = -3$
-    3. **Pass $-3$ backwards.** Whatever node computed $x$ now receives $-3$ as its own upstream gradient.
-
-    **Why it exists:** because every node only multiplies two quantities it already has locally, one reverse walk from the loss computes gradients for every intermediate value and every parameter in the graph.
+        Read $\partial L/\partial x$ as “partial $L$ with respect to $x$”. The graph can have many intermediate values, but here $L$ is a single number whose sensitivity we trace backwards.
+    - title: 'Why one reverse pass is enough'
+      content: |-
+        Each node needs its local derivative from the forward calculation and the gradient arriving from the loss side. When several paths use an input, their contributions add. Working backwards lets the graph reuse the combined result for every earlier parameter that feeds that node.

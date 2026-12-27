@@ -4,33 +4,40 @@ content:
   front: |-
     Made-up embeddings: *king* $= (0.9, 0.7)$, *man* $= (0.1, 0.8)$, *woman* $= (0.1, -0.7)$, *queen* $= (0.8, -0.8)$. Compute *king* − *man* + *woman*. Which of the four words is it closest to?
   back: '$(0.9, -0.8)$, closest to *queen*'
-  explanation: |-
-    **In plain words:** when a relation such as male-to-female corresponds to a consistent *direction* in embedding space, taking *king*, subtracting *man*, and adding *woman* applies the "man $\to$ woman" shift to *king*—landing right next to *queen*.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the shift from *man* to *woman*'
+        result: '$(0,-1.5)$'
+        reasoning: |-
+          Subtract the starting point from the destination. The horizontal shift is $0.1-0.1=0$ and the vertical shift is $-0.7-0.8=-1.5$. We can group the terms this way because adding *woman* and subtracting *man* gives the same shift in either order.
+      - action: 'Apply the shift to *king*'
+        result: '$(0.9,0.7-1.5)=(0.9,-0.8)$'
+        reasoning: |-
+          The first coordinate stays fixed. The second drops by 1.5.
+      - action: 'Measure the distance to *queen*'
+        result: '$\sqrt{0.1^2+0^2}=0.1$'
+        reasoning: |-
+          The vector for *queen* differs by just 0.1 in the first coordinate and agrees exactly in the second. The straight-line distance is the square root of the sum of the squared differences.
+      - action: 'Rule out the other three'
+        result: '*queen* is closest'
+        reasoning: |-
+          The vertical distance to *king* alone is 1.5. Both *man* and *woman* are 0.8 away horizontally. Each of those gaps already exceeds 0.1.
+  supplementary:
+    - title: 'Distances to all four words'
+      content: |-
+        For $\mathbf{v}=(0.9,-0.8)$, subtract each word vector and use Pythagoras to find the difference vector’s length.
 
-    **Starting point:**
+        | Word | Vector | Difference $\mathbf{v} - \mathbf{v}_{\text{word}}$ | Distance |
+        | --- | --- | --- | --- |
+        | *queen* | $(0.8, -0.8)$ | $(0.1, 0.0)$ | $\sqrt{0.01} = 0.10$ |
+        | *woman* | $(0.1, -0.7)$ | $(0.8, -0.1)$ | $\sqrt{0.65} \approx 0.81$ (rounded) |
+        | *king* | $(0.9, 0.7)$ | $(0.0, -1.5)$ | $\sqrt{2.25} = 1.50$ |
+        | *man* | $(0.1, 0.8)$ | $(0.8, -1.6)$ | $\sqrt{3.20} \approx 1.79$ (rounded) |
 
-    - **Entrywise vector addition and subtraction:** add or subtract matching coordinates one entry at a time.
-    - **Euclidean distance between two vectors:** $\lVert \mathbf{a} - \mathbf{b} \rVert = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2}$ measures the straight-line gap between two points.
+        For vectors $\mathbf{a},\mathbf{b}$, the **Euclidean distance** in two dimensions is $\sqrt{(a_1-b_1)^2+(a_2-b_2)^2}$. Cosine similarity also selects *queen*, with a score of about $0.998$. Another way to reach $\mathbf{v}$ is to subtract *man* from *king* first, giving $(0.8,-0.1)$, then add *woman*, $(0.1,-0.7)$.
+    - title: 'What the analogy shows'
+      content: |-
+        With word2vec (2013), this kind of vector arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
 
-    **Step by step:**
-
-    1. **Subtract *man* from *king* entry by entry.** Removing $\mathbf{v}_{\text{man}}$ from $\mathbf{v}_{\text{king}}$ isolates what separates *king* from *man*:\
-       $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} = (0.9 - 0.1,\; 0.7 - 0.8) = (0.8, -0.1)$
-    2. **Add *woman* entry by entry.** Equivalently, this shifts $\mathbf{v}_{\text{king}}$ by the "man $\to$ woman" difference vector $\mathbf{v}_{\text{woman}} - \mathbf{v}_{\text{man}} = (0.0, -1.5)$:\
-       $\mathbf{v} = (0.8 + 0.1,\; -0.1 + (-0.7)) = (0.9, -0.8)$
-    3. **Measure the distance from $\mathbf{v} = (0.9, -0.8)$ to *queen* $= (0.8, -0.8)$.** Their first entries differ by $0.1$ and their second entries match:\
-       $\lVert \mathbf{v} - \mathbf{v}_{\text{queen}} \rVert = \sqrt{(0.9 - 0.8)^2 + (-0.8 - (-0.8))^2} = \sqrt{0.01} = 0.10$
-    4. **Compare against the other three words.** Every other word sits much farther away (table below; cosine similarity gives the same winner, with *queen* at $0.998$, rounded), so *queen* is clearly closest.
-
-    **Distance from $\mathbf{v} = (0.9, -0.8)$ to each word:**
-
-    | Word | Vector | Difference $\mathbf{v} - \mathbf{v}_{\text{word}}$ | Distance |
-    | --- | --- | --- | --- |
-    | *queen* | $(0.8, -0.8)$ | $(0.1, 0.0)$ | $\sqrt{0.01} = 0.10$ |
-    | *woman* | $(0.1, -0.7)$ | $(0.8, -0.1)$ | $\sqrt{0.65} \approx 0.81$ (rounded) |
-    | *king* | $(0.9, 0.7)$ | $(0.0, -1.5)$ | $\sqrt{2.25} = 1.50$ |
-    | *man* | $(0.1, 0.8)$ | $(0.8, -1.6)$ | $\sqrt{3.20} \approx 1.79$ (rounded) |
-
-    **Why it matters:** with word2vec (2013), this kind of vector arithmetic made it widely known that directions in embedding space can encode relations such as male–female or country–capital.
-
-    **Watch out:** these toy numbers were chosen to make the geometry work cleanly. In real embeddings, the result only lands *near* *queen*, the nearest-neighbour search usually excludes *king*, *man*, and *woman* themselves (otherwise *king* often comes out on top), and many other relations work far less reliably.
+        These numbers were chosen to make two shifts almost parallel. Real embeddings can capture a shared direction for some relations, but the same arithmetic can fail for other words or other training data. A nearest-neighbour search for an analogy usually excludes the input words *king*, *man* and *woman*. Otherwise an input such as *king* can be the closest result. Even a successful analogy typically lands near the desired vector rather than exactly on it.

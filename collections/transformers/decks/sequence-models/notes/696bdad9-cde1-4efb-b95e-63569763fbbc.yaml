@@ -13,15 +13,19 @@ content:
     - **Total capacity never grows.** Whether the source sentence has $5$ words or $500$, the final vector still holds only $512$ numbers.
     - **More facts compete for the same coordinates.** Every word's identity, modifiers, word order, and relationships must share those $512$ dimensions. As the sentence grows, new tokens keep overwriting the same fixed state, squeezing out earlier details that the translator still needs.
     - **The translator cannot look back.** If the decoder only receives that single summary vector, any detail lost during compression is gone for good—like summarising an entire chapter in one short text message and then trying to translate the chapter from that message alone.
+  supplementary:
+    - title: 'How much room is there for each word?'
+      content: |-
+        Imagine dividing the vector’s $512$ coordinates evenly among the words. A real network can share directions across words, so this is a rough picture of the pressure on capacity.
 
-    **Putting it together** (a back-of-the-envelope capacity picture—a real network shares directions across words rather than slicing coordinates neatly, yet the total capacity pressure is the same):
-
-    | Sentence length | Numbers per word, if shared evenly |
-    | --- | --- |
-    | $5$ words | $512 / 5 = 102.4$ |
-    | $50$ words | $512 / 50 = 10.24$ |
-    | $500$ words | $512 / 500 = 1.024$ |
-
-    **Why it matters:** early neural translators built around a single fixed-size summary vector were reported to drop sharply in quality on long sentences. Letting the translator look back at *every* source word's state instead of relying on one squeezed summary was the breakthrough that introduced *attention*.
-
-    **Where you'll meet it again:** the encoder–decoder notes in this deck show this bottleneck in action, and the Attention deck removes it completely.
+        | Sentence length | Numbers per word, if shared evenly |
+        | --- | --- |
+        | $5$ words | $512 / 5 = 102.4$ |
+        | $50$ words | $512 / 50 = 10.24$ |
+        | $500$ words | $512 / 500 = 1.024$ |
+    - title: 'Why it matters'
+      content: |-
+        Early neural translators built around a single fixed-size summary vector were reported to drop sharply in quality on long sentences. Letting the translator look back at *every* source word's state instead of relying on one squeezed summary was the breakthrough that introduced *attention*.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The encoder–decoder notes in this deck show this bottleneck in action, and the Attention deck removes it completely.

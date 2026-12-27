@@ -3,23 +3,35 @@ type: flashcard
 content:
   front: How does a recurrent language model turn its hidden state $\mathbf{h}_t$ into a prediction for the next token?
   back: '$\mathrm{softmax}(W_{\text{out}}\,\mathbf{h}_t + \mathbf{b}_{\text{out}})$'
-  explanation: |-
-    **In plain words:** predicting the next token is a multi-class classification over the entire vocabulary, using only the current hidden state $\mathbf{h}_t$ ("h t") as input. A linear layer scores every word in the vocabulary, and softmax converts those raw scores into probabilities that sum to $1$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Score each possible next token'
+        result: '$\mathbf{z}=W_{\text{out}}\mathbf{h}_t+\mathbf{b}_{\text{out}}$'
+        reasoning: |-
+          The state $\mathbf{h}_t$ summarises the text through position $t$. Each row of the output matrix $W_{\text{out}}$ takes a dot product with that state. Adding the corresponding bias from $\mathbf{b}_{\text{out}}$ gives one score, or logit, per vocabulary token.
+      - action: 'Turn scores into probabilities'
+        result: '$\mathbf{p}=\mathrm{softmax}(\mathbf{z})$'
+        reasoning: |-
+          Softmax raises $e$ to each score and divides by the sum of those positive numbers. The resulting probabilities $\mathbf{p}$ add up to one and give the highest score the largest probability.
+  supplementary:
+    - title: 'Output dimensions and softmax'
+      content: |-
+        - $\mathbf{h}_t$ — the hidden state after reading token $t$, a vector of $d_h$ numbers summarising everything up to step $t$.
+        - $W_{\text{out}}$ ("W out") — the output weight matrix of shape $\lvert V \rvert \times d_h$, where $\lvert V \rvert$ is the vocabulary size—one row per candidate token.
+        - $\mathbf{b}_{\text{out}}$ ("b out") — a bias vector with $\lvert V \rvert$ entries, one per vocabulary token.
+        - $\mathrm{softmax}$ — takes raw scores $\mathbf{z}$ and gives token $i$ its share of the total over all candidates $j$, $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
 
-    **Reading the formula:**
+        Next-token prediction is a classification problem with one class per vocabulary token. The logits can be negative or much larger than $1$. Exponentiation gives each a positive weight and preserves their order because $e^z$ increases with $z$. Dividing every weight by the same positive total also preserves that order.
+    - title: 'A three-word vocabulary after “I like”'
+      content: |-
+        Suppose the state $\mathbf{h}_2$ gives the logits *tea* $=2$, *cake* $=1$ and *rain* $=0$. Exponentiation gives $e^2\approx7.389$, $e^1\approx2.718$ and $e^0=1$, with total approximately $11.107$. Dividing by the total gives
 
-    - $\mathbf{h}_t$: the hidden state after reading token $t$, a vector of $d_h$ numbers summarising everything up to step $t$.
-    - $W_{\text{out}}$ ("W out"): the output weight matrix of shape $\lvert V \rvert \times d_h$, where $\lvert V \rvert$ is the vocabulary size—one row per candidate token.
-    - $\mathbf{b}_{\text{out}}$ ("b out"): a bias vector with $\lvert V \rvert$ entries, one per vocabulary token.
-    - $\mathrm{softmax}$: converts any vector of raw scores $\mathbf{z}$ into probabilities $\mathrm{softmax}(\mathbf{z})_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
+        - *tea* with probability $7.389/11.107\approx0.67$,
+        - *cake* with probability $2.718/11.107\approx0.24$,
+        - *rain* with probability $1/11.107\approx0.09$.
 
-    **Step by step:**
-
-    1. **Project $\mathbf{h}_t$ to one score per vocabulary token.** Because $\mathbf{h}_t$ has $d_h$ entries while we need one score for each of the $\lvert V \rvert$ possible next tokens, multiplying by $W_{\text{out}}$ ($\lvert V \rvert \times d_h$) takes a dot product between $\mathbf{h}_t$ and each vocabulary token's row, then adds $\mathbf{b}_{\text{out}}$ to give a vector of raw scores (*logits*):\
-       $\mathbf{z}_t = W_{\text{out}}\,\mathbf{h}_t + \mathbf{b}_{\text{out}}$
-    2. **Turn logits into a probability distribution with softmax.** Logits can be negative or arbitrarily large and do not sum to $1$. Exponentiating each logit makes every entry strictly positive while preserving order, and dividing by their sum forces all probabilities to lie between $0$ and $1$ and add up to $1$:\
-       $p_\theta(x_{t+1} \mid x_{\le t}) = \mathrm{softmax}(W_{\text{out}}\,\mathbf{h}_t + \mathbf{b}_{\text{out}})$
-
-    **Putting it together** (a tiny $3$-word vocabulary after reading *I like*): suppose $\mathbf{h}_2$ produces logits *tea* $= 2$, *cake* $= 1$, and *rain* $= 0$. Exponentiating gives $e^2 \approx 7.389$, $e^1 \approx 2.718$, and $e^0 = 1$, which sum to $11.107$. Dividing by the sum yields probabilities $\frac{7.389}{11.107} \approx 0.67$ for *tea*, $\frac{2.718}{11.107} \approx 0.24$ for *cake*, and $\frac{1}{11.107} \approx 0.09$ for *rain* (rounded).
-
-    **Why it matters:** the output head sees *only* $\mathbf{h}_t$, never raw earlier tokens, so everything needed to predict $x_{t+1}$ must live inside $\mathbf{h}_t$. Training minimises the cross-entropy loss $-\log p_\theta(x_{t+1} \mid x_{\le t})$ (where $\log$ is the natural logarithm, and $p_\theta(x_{t+1} \mid x_{\le t})$ is "the model's probability of $x_{t+1}$ given all tokens up to $t$")—the exact same next-token objective a GPT uses, with only the summary machinery differing.
+        These values are rounded from the full-precision calculation.
+    - title: 'The objective shared with GPT'
+      content: |-
+        The output head sees *only* $\mathbf{h}_t$, never raw earlier tokens, so everything needed to predict $x_{t+1}$ must live inside $\mathbf{h}_t$. For model parameters $\theta$, training minimises the cross-entropy loss $-\log p_\theta(x_{t+1} \mid x_{\le t})$ (where $\log$ is the natural logarithm, and $p_\theta(x_{t+1} \mid x_{\le t})$ is "the model's probability of $x_{t+1}$ given all tokens up to $t$"). GPT uses the same next-token objective with a different way of representing the prefix.

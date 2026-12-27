@@ -12,27 +12,33 @@ content:
       isCorrect: false
     - text: $x\,e^{x-1}$
       isCorrect: false
-  explanation: |-
-    **In plain words:** $x\,e^x$ is a **product** of two expressions that both change with $x$—$f(x) = x$ and $g(x) = e^x$. Because neither factor is constant, you must use the product rule: differentiate one factor while holding the other fixed, do the reverse, and add the two pieces.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Let the first factor change'
+        result: '$\dfrac{d}{dx}(x)\cdot e^x=e^x$'
+        reasoning: |-
+          A product can change through either factor. The first contribution is the slope of $x$, which is $1$, times the current value of the exponential.
+      - action: 'Let the exponential change'
+        result: '$x\cdot\dfrac{d}{dx}(e^x)=x e^x$'
+        reasoning: |-
+          The second contribution keeps $x$ as the multiplier and uses the slope of $e^x$, which is $e^x$ itself.
+      - action: 'Add both contributions'
+        result: '$e^x+xe^x=(1+x)e^x$'
+        reasoning: |-
+          The product rule adds the two rates because both factors change over the same step. Factoring out $e^x$ makes the answer easier to recognise.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$e^x$** — Multiplying the two derivatives gives $1\cdot e^x=e^x$. That happens to match the first term here, but it leaves out the contribution from the changing exponential. The product rule adds both contributions.
+        - **$x\,e^x$** — A fixed multiplier would stay in front. For instance, the derivative of $3e^x$ is $3e^x$. Here the multiplier $x$ changes too, adding $1\cdot e^x$ to the derivative.
+        - **$x\,e^{x-1}$** — This lowers the exponent as in the power rule and loses the leading factor $x$. The power rule applies to $x^n$ with $n$ fixed. In $e^x$ the base is fixed and the exponent varies, so the exponential is its own derivative.
+    - title: 'Checking the slope at one'
+      content: |-
+        At $x=1$ the derivative gives $(1+1)e^1=2e\approx5.437$. A step of $0.001$ gives
 
-    **Starting point:**
+        $$
+        \frac{1.001\,e^{1.001}-e}{0.001}\approx5.441.
+        $$
 
-    - **Product rule:** $\dfrac{d}{dx}\big[f(x)\,g(x)\big] = f'(x)\,g(x) + f(x)\,g'(x)$.
-    - **Building blocks:** $\dfrac{d}{dx}(x) = 1$ (power rule on $x^1$) and $\dfrac{d}{dx}(e^x) = e^x$.
-
-    **Step by step:**
-
-    1. **Identify the two factors and differentiate each one.** Split $x\,e^x$ into $f(x) = x$ and $g(x) = e^x$:\
-       $f'(x) = 1 \quad\text{and}\quad g'(x) = e^x$
-    2. **Apply the product rule $f'(x)\,g(x) + f(x)\,g'(x)$.** Substitute all four pieces:\
-       $\dfrac{d}{dx}(x\,e^x) = (1)(e^x) + (x)(e^x) = e^x + x\,e^x$
-    3. **Factor out the common $e^x$.** Rewriting $e^x + x\,e^x$ as $1 \cdot e^x + x \cdot e^x$ lets us pull out $e^x$:\
-       $e^x + x\,e^x = (1 + x)\,e^x$
-
-    **Check** (at $x = 1$, rounded to three decimals): the formula gives $(1 + 1)\,e^1 = 2e \approx 5.437$. A tiny nudge $h = 0.001$ gives $\dfrac{1.001\,e^{1.001} - 1 \cdot e^1}{0.001} \approx 5.441$, closing in on $5.437$.
-
-    **Why the others are tempting:**
-
-    - **$e^x$:** multiplies the two derivatives directly, $f'(x) \cdot g'(x) = 1 \cdot e^x = e^x$. The derivative of a product is *not* the product of the derivatives.
-    - **$x\,e^x$:** treats the $x$ in front as if it were a constant factor (like $3\,e^x$, whose derivative is $3\,e^x$). Here $x$ varies too, contributing the extra $+e^x$ term.
-    - **$x\,e^{x-1}$:** applies the power rule to $e^x$ (and drops the leading $x$). The power rule applies only when $x$ is in the base and the exponent is fixed.
+        This estimate approaches $2e$ as the step shrinks.

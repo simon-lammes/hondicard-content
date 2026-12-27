@@ -13,18 +13,21 @@ content:
     **Step by step** (computing epochs for two sources in GPT-3's $300$-billion-token run, using the paper's rounded shares):
 
     1. **Find how many training tokens come from each source.** Multiply the $300$-billion-token run length by each source's mixture share:\
-       $\text{Common Crawl: } 0.60 \cdot 300\text{ billion} = 180\text{ billion tokens}$\
-       $\text{Wikipedia: } 0.03 \cdot 300\text{ billion} = 9\text{ billion tokens}$
+       Common Crawl contributes $0.60 \cdot 300 = 180$ billion tokens.\
+       Wikipedia contributes $0.03 \cdot 300 = 9$ billion tokens.
     2. **Divide training tokens by stored tokens to get epochs.** Compare each source's training tokens against how many unique tokens sit on disk ($410$ billion for Common Crawl; $3$ billion for Wikipedia):\
-       $\text{Common Crawl epochs} = \dfrac{180}{410} \approx 0.44$ (rounded)\
-       $\text{Wikipedia epochs} = \dfrac{9}{3} = 3$
+       Common Crawl gets $\dfrac{180}{410} \approx 0.44$ epochs (rounded).\
+       Wikipedia gets $\dfrac{9}{3} = 3$ epochs.
     3. **See what single-pass training means for overfitting.** Recall that a batch's training loss is always measured *before* the gradient step updates the weights on that batch. When almost every batch brings unseen text ($\le 1$ epoch), the training loss behaves much like a held-out validation loss, so classic multi-epoch overfitting rarely occurs.
+  supplementary:
+    - title: 'Two sources in GPT-3’s training mix'
+      content: |-
+        Compare two sources used in GPT-3’s $300$-billion-token training run.
 
-    **Putting it together** (two contrasting sources in GPT-3's $300$-billion-token run):
-
-    | Source | Tokens stored | Share | Tokens trained on | Epochs |
-    | --- | --- | --- | --- | --- |
-    | Common Crawl | $410$ billion | $60\,\%$ | $180$ billion | about $0.44$ |
-    | Wikipedia | $3$ billion | $3\,\%$ | $9$ billion | about $3$ |
-
-    **Where you'll meet it again:** *Scaling laws* asks what happens as runs grow so large that fresh high-quality text runs short and models must repeat data across more epochs.
+        | Source | Tokens stored | Share | Tokens trained on | Epochs |
+        | --- | --- | --- | --- | --- |
+        | Common Crawl | $410$ billion | $60\,\%$ | $180$ billion | about $0.44$ |
+        | Wikipedia | $3$ billion | $3\,\%$ | $9$ billion | about $3$ |
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Scaling laws* asks what happens as runs grow so large that fresh high-quality text runs short and models must repeat data across more epochs.

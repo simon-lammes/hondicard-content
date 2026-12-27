@@ -12,21 +12,27 @@ content:
 
     What shapes do `tok`, `pos` and `x` have?
   back: '`(2, 4, 768)`, `(4, 768)` and `(2, 4, 768)`'
-  explanation: |-
-    **In plain words:** looking up token ids replaces every integer with its $768$-number row, appending a trailing axis of $768$. Position vectors are identical across all texts in the batch, so `pos` has no batch axis—PyTorch *broadcasts* `pos` across the batch when adding `tok + pos`.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Look up each token ID'
+        result: '`tok` has shape `(2, 4, 768)`'
+        reasoning: |-
+          The input grid has two texts of four tokens. A lookup replaces each integer with its 768-number vector, keeping both original axes.
+      - action: 'Look up the four positions'
+        result: '`pos` has shape `(4, 768)`'
+        reasoning: |-
+          `torch.arange(4)` gives a single list of indices from 0 to 3. Each selects one 768-number row. Both texts use the same positions, so no separate batch axis is needed.
+      - action: 'Add the vectors at each slot'
+        result: '`x` has shape `(2, 4, 768)`'
+        reasoning: |-
+          PyTorch aligns the last two axes and reuses the position table across the two texts. This is broadcasting. Addition combines matching coordinates without increasing the width.
+  supplementary:
+    - title: 'One table for each kind of index'
+      content: |-
+        An `nn.Embedding(n, d)` stores `n` rows of width `d`. An index tensor of any shape keeps its axes and gains one trailing axis of length `d` when passed to this layer. Selecting a row gives the same result as multiplying a one-hot row vector by the table. Here the eight token IDs select rows of the `(50257, 768)` table. The positions `[0, 1, 2, 3]` select the first four rows of the `(1024, 768)` table.
 
-    **Reading the code:**
-
-    - `nn.Embedding(n, d)`: stores a learned table of shape `(n, d)`. Calling it with an integer tensor of any shape replaces each id with that row (equivalent to multiplying a one-hot vector by the table), adding a trailing axis of size `d`.
-    - `torch.arange(4)`: creates the 1D tensor `[0, 1, 2, 3]` of shape `(4,)`—zero-based position indices for a $4$-token sequence.
-    - `tok + pos`: adds two tensors with different numbers of axes using broadcasting.
-
-    **Step by step:**
-
-    1. **Look up the token embeddings (`tok`).** `idx` has shape `(2, 4)` ($2$ texts, $4$ tokens each). Replacing each of the $8$ token ids with its $768$-number row from `tok_emb`'s `(50257, 768)` table yields shape `(2, 4, 768)`.
-    2. **Look up the position vectors (`pos`).** `torch.arange(4)` has shape `(4,)`. Replacing indices `0, 1, 2, 3` with the first $4$ rows of `pos_emb`'s `(1024, 768)` table yields shape `(4, 768)`.
-    3. **Broadcast `pos` across the batch to compute `x = tok + pos`.** PyTorch aligns tensor shapes from the right: `(4, 768)` matches the last two axes of `(2, 4, 768)` and behaves as `(1, 4, 768)`. A size-`1` axis repeats across size `2` without copying memory, adding the same `(4, 768)` block to both texts so `x` has shape `(2, 4, 768)`.
-
-    **Why it matters:** position vectors depend only on *where* a token sits, never on *which* text is in the batch, so one `(seq, d_model)` lookup serves every sequence in the batch at once.
-
-    **Watch out:** PyTorch counts positions from `0`, so GPT-2 small's $1{,}024$-row position table covers indices `0` through `1023`; passing index `1024` raises an out-of-range error.
+        PyTorch counts positions from `0`, so GPT-2 small's $1{,}024$-row position table covers indices `0` through `1023`. Passing index `1024` raises an out-of-range error.
+    - title: 'What broadcasting reuses'
+      content: |-
+        For addition, PyTorch treats `(4, 768)` as `(1, 4, 768)`. Its leading axis of size one can expand across both texts in `(2, 4, 768)` without making a separate copy of the position vectors. The result still stores one sum per token coordinate.

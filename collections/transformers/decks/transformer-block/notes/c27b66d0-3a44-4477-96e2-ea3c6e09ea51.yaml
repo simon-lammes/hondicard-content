@@ -13,32 +13,39 @@ content:
       isCorrect: false
     - text: The outputs are identical row by row, whatever order the tokens come in
       isCorrect: false
-  explanation: |-
-    **In plain words:** without positional information or a causal mask, every operation inside a transformer block treats the input tokens as an unordered set rather than a sequence. Permute the input rows, and every token computes the exact same output vector—merely relocated into its new row (a property called *permutation equivariance*).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Track the inputs after reordering'
+        result: 'A moves to row 2, B to 3, C to 1'
+        reasoning: |-
+          The vectors carry no position information. Each row goes through the same projections, so each token keeps its own query, key and value as it moves.
+      - action: 'Trace attention for A'
+        result: 'Same weighted sum for A'
+        reasoning: |-
+          Without a mask, A still sees all three keys. Each score and its softmax weight move with the corresponding value. The sum is unchanged, and the same reasoning applies to B and C.
+      - action: 'Follow the remaining operations'
+        result: 'Outputs now follow C, A, B'
+        reasoning: |-
+          Layer norm and the MLP operate on each row independently. Residual connections add matching rows. Those operations preserve the new order, so A's original output now sits in row 2.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **All three outputs change, because every token now has different neighbours** — Neighbours change, but this attention layer uses the same full set of keys for every query.
+        - **Only C's output changes, because C moved the furthest** — Distance moved is invisible to the block. The same calculation follows C to its new row.
+        - **The outputs are identical row by row, whatever order the tokens come in** — Each token keeps its output. The token occupying a particular row changes, so the outputs generally move to different rows.
+    - title: 'Equivariance versus invariance'
+      content: |-
+        A permutation rearranges rows. *Permutation equivariance* means the outputs follow the same rearrangement. *Permutation invariance* would leave the output unchanged row by row.
 
-    **Starting point:**
+        | Order fed in | Row $1$ | Row $2$ | Row $3$ |
+        | --- | --- | --- | --- |
+        | A, B, C | `out(A)` | `out(B)` | `out(C)` |
+        | C, A, B | `out(C)` | `out(A)` | `out(B)` |
 
-    - **Per-position vs. cross-position operations:** layer norm, the MLP, and residual additions act on each row independently without reading row numbers. Unmasked attention lets row $i$ compute $\sum_j a_{ij}\,\mathbf{v}_j$ over *all* rows $j$, where softmax weights $a_{ij}$ depend solely on dot-product scores $\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k}$.
+        The query $\mathbf{q}_A$ still meets every key $\mathbf{k}_j$ in scores $\mathbf{q}_A\cdot\mathbf{k}_j/\sqrt{d_k}$, where $d_k$ is the key width. Softmax sums the same exponentials in its denominator. Each weight $a_{Aj}$ follows its value $\mathbf{v}_j$, so A keeps the sum $\sum_j a_{Aj}\mathbf{v}_j$ and its projection through $W_O$.
+    - title: 'Can stacking recover the order?'
+      content: |-
+        Each block is *permutation-equivariant*, so a stack of these blocks still rearranges its outputs exactly as the inputs were rearranged. For *dog bites man* and *man bites dog*, each word keeps its representation however many such blocks you stack.
 
-    **Step by step** (tracking token A when the input order changes from `A, B, C` to `C, A, B`):
-
-    1. **Check the inputs and projections before attention.** With no position vectors added, token A enters with the exact same vector $\mathbf{x}_A$ whether it sits in row $1$ or row $2$. Layer norm $\mathrm{LN}_1$ and $W_Q, W_K, W_V$ depend only on each token's own coordinates, so A gets the exact same query $\mathbf{q}_A$, and the three tokens yield the exact same set of keys and values.
-    2. **Check unmasked attention at token A.** Because there is no causal mask, $\mathbf{q}_A$ dots with all three keys $\{\mathbf{k}_A, \mathbf{k}_B, \mathbf{k}_C\}$ in both orders. Softmax's denominator sums the same three exponentials regardless of order, producing identical weights $a_{Aj}$, and addition is order-independent, so $\sum_j a_{Aj}\,\mathbf{v}_j$ (and its output after $W_O$) is identical for A.
-    3. **Check the residual add and MLP at token A.** Adding that identical attention update to $\mathbf{x}_A$, running $\mathrm{LN}_2$, the position-wise MLP, and the second residual add touches only A's vector—so token A exits with the exact same `out(A)`, now sitting in row $2$ instead of row $1$ (and identically for B and C).
-
-    **Putting it together** (watching each token's output follow its row):
-
-    | Order fed in | Row $1$ | Row $2$ | Row $3$ |
-    | --- | --- | --- | --- |
-    | A, B, C | `out(A)` | `out(B)` | `out(C)` |
-    | C, A, B | `out(C)` | `out(A)` | `out(B)` |
-
-    **Why the others are tempting:**
-
-    - **All three outputs change, because every token now has different neighbours:** "neighbour" does not exist in an unmasked, position-free block—every token attends symmetrically to all tokens with zero sense of adjacency.
-    - **Only C's output changes, because C moved the furthest:** distance moved cannot affect a calculation that never records where any token started or ended up.
-    - **The outputs are identical row by row, whatever order the tokens come in:** this mixes up *permutation invariance* (identical output in row $1$ regardless of input order) with *permutation equivariance* (outputs permute alongside their tokens). Row $1$ holds `out(A)` for `A, B, C` and `out(C)` for `C, A, B`—each output follows its token, not the row number.
-
-    **Why it matters:** stacking more blocks cannot escape this symmetry—a stack of permutation-equivariant blocks is still permutation-equivariant, so *dog bites man* and *man bites dog* remain indistinguishable unless positional information is injected.
-
-    **Watch out:** turning on a *causal mask* immediately breaks permutation equivariance: in `A, B, C`, row $1$ (A) can only attend to A, whereas in `C, A, B`, row $2$ (A) can attend to both C and A, changing A's output.
+        Turning on a *causal mask* immediately breaks permutation equivariance. In `A, B, C`, row $1$ (A) can only attend to A, whereas in `C, A, B`, row $2$ (A) can attend to both C and A, potentially changing A's output.

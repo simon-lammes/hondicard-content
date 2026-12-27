@@ -3,19 +3,24 @@ type: flashcard
 content:
   front: 'What is $(1, 2, 3) \cdot (4, -5, 6)$?'
   back: '$12$'
-  explanation: |-
-    **In plain words:** the **dot product** $\mathbf{a} \cdot \mathbf{b}$ ("a dot b") pairs matching entries from two same-sized vectors, multiplies each pair, and adds all those products into a **single number**.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Multiply corresponding entries'
+        result: '$4,\ -10,\ 18$'
+        reasoning: |-
+          Pair entries in the same position. The products are $1\cdot4=4$, $2\cdot(-5)=-10$ and $3\cdot6=18$. The middle pair has opposite signs, so its contribution is negative.
+      - action: 'Add the three products'
+        result: '$4-10+18=12$'
+        reasoning: |-
+          Each pair contributes to a single score. Here the agreement in the first and third positions outweighs the disagreement in the second.
+  supplementary:
+    - title: 'Watch out'
+      content: |-
+        Read $\mathbf a\cdot\mathbf b$ as “a dot b”. The dot product turns two vectors into a single number, called a *scalar*.
 
-    **Step by step:**
-
-    1. **Multiply each pair of matching entries.** Pair 1st with 1st, 2nd with 2nd, and 3rd with 3rd (tracking minus signs carefully):\
-       $1 \cdot 4 = 4, \quad 2 \cdot (-5) = -10, \quad 3 \cdot 6 = 18$
-    2. **Add all the products into one scalar.** Sum the three products (notice how $-10$ pulls the total down while $4$ and $18$ push it up):\
-       $4 + (-10) + 18 = -6 + 18 = 12$
-
-    **Watch out:**
-
-    - **The result is a single number, not a vector.** Stopping at $(4, -10, 18)$ leaves you halfway done—that is only the entry-by-entry product before adding.
-    - **Both vectors must have the same dimension**, so every entry has a matching partner.
-
-    **Where you'll meet it again:** attention—the core operation of a transformer—computes a dot product like this between every pair of tokens (using vectors of $64$ numbers per head in GPT-2). In NumPy it is written `a @ b` or `np.dot(a, b)`.
+        - **Add the products.** Stopping at $(4, -10, 18)$ leaves you halfway done—that is only the entry-by-entry product before adding.
+        - **Both vectors must have the same dimension**, so every entry has a matching partner.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        In NumPy, `a @ b` and `np.dot(a, b)` both compute this score for two one-dimensional arrays. In GPT-2, each attention head compares a token’s query with the keys of the tokens it can attend to. Each comparison is a dot product of two vectors with $64$ entries apiece.

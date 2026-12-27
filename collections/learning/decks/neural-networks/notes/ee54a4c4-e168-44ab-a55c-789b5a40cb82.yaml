@@ -3,32 +3,49 @@ type: flashcard
 content:
   front: Why did ReLU largely replace the sigmoid as the activation of hidden layers?
   back: 'Its slope is $1$ for all positive inputs, so gradients don''t shrink'
-  explanation: |-
-    **In plain words:** during training, error signals travel backward through every layer, getting multiplied by each activation's local slope along the way. Because the sigmoid's slope can never exceed $0.25$ (and falls near $0$ away from the origin), multiplying many of them shrinks the signal toward zero; ReLU's slope is exactly $1$ wherever the neuron is active, passing the signal through intact.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the sigmoid slope'
+        result: '$\sigma''(z)=a(1-a)$'
+        reasoning: |-
+          Write $a=\sigma(z)=1/(1+e^{-z})$ for the output at input $z$. Differentiating the reciprocal by the chain rule gives $e^{-z}/(1+e^{-z})^2$. One factor is $a$, and the other is $e^{-z}/(1+e^{-z})=1-a$.
+      - action: 'Bound that slope'
+        result: '$a(1-a)=\tfrac14-(a-\tfrac12)^2$'
+        reasoning: |-
+          A square cannot be negative. The sigmoid therefore passes at most a quarter of the gradient through its activation, even at its steepest point.
+      - action: 'Cross five sigmoids'
+        result: 'At most $(1/4)^5=\dfrac{1}{1\,024}$'
+        reasoning: |-
+          Along one path the chain rule multiplies local slopes. Here we are counting only the factors from the activations. The weights on that path also affect the final gradient.
+      - action: 'Cross five active ReLUs'
+        result: '$1^5=1$'
+        reasoning: |-
+          At positive inputs ReLU returns the input unchanged, so its slope is one. These activations pass the signal through at full strength, making early layers easier to train.
+  supplementary:
+    - title: 'What happens on the other side of zero?'
+      content: |-
+        For negative inputs ReLU is flat, so it blocks the gradient on that path. If a neuron stays on this side for every training example, it gets no learning signal through its activation. This is often called a dead ReLU.
+    - title: 'Comparing local slopes'
+      content: |-
+        At $z=0$ the sigmoid has output $0.5$ and its maximum slope $0.25$. As the output approaches zero or one, the slope flattens. Sigmoid slopes below are rounded to three decimals. The convention for the ReLU corner here is PyTorch’s.
 
-    **Starting point:**
+        | $z$ | Sigmoid slope $\sigma'(z)$ | ReLU slope |
+        | --- | --- | --- |
+        | $-2$ | $0.105$ | $0$ |
+        | $0$ | $0.25$ | undefined at the corner, PyTorch uses $0$ |
+        | $2$ | $0.105$ | $1$ |
+        | $5$ | $0.007$ | $1$ |
+    - title: 'What differentiating the reciprocal does'
+      content: |-
+        Write $\sigma(z)=(1+e^{-z})^{-1}$. The outer reciprocal contributes $-(1+e^{-z})^{-2}$ and the inner derivative is $-e^{-z}$. The two minus signs cancel. The steepest the sigmoid gets is $0.25$, so five of its slopes contribute at most $1/1{,}024\approx0.00098$ along one path. At each positive input ReLU instead passes the value through unchanged. It can also be cheaper to compute because a comparison with zero replaces the exponential and division.
 
-    - **Chain rule:** when functions are stacked in sequence, the derivative across the whole stack multiplies the local derivatives (slopes) at every step along the chain.
-    - **Sigmoid:** $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of $z$") maps every real $z$ strictly into $(0, 1)$, with $\sigma(0) = 0.5$.
+        To see how the second factor appears in $\sigma'(z)$ (“sigma prime of $z$”), write $D=1+e^{-z}$. The numerator $e^{-z}$ is then $D-1$, so
 
-    **Step by step:**
+        $$
+        \frac{e^{-z}}{D}
+        =\frac{D-1}{D}
+        =1-\sigma(z).
+        $$
 
-    1. **Derive the sigmoid's slope $\sigma'(z)$ ("sigma prime of $z$").** Rewrite $\sigma(z) = (1 + e^{-z})^{-1}$ and apply the chain rule (using $\frac{d}{dz}e^{-z} = -e^{-z}$ and noting that $\frac{e^{-z}}{1 + e^{-z}} = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = 1 - \sigma(z)$):\
-       $\sigma'(z) = -(1 + e^{-z})^{-2}(-e^{-z}) = \dfrac{1}{1 + e^{-z}} \cdot \dfrac{e^{-z}}{1 + e^{-z}} = \sigma(z)\bigl(1 - \sigma(z)\bigr)$
-    2. **Show why $\sigma'(z)$ is at most $0.25$.** Write $p = \sigma(z) \in (0, 1)$ and complete the square: $p(1 - p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2$. Because a square is never negative, $\sigma'(z)$ reaches its maximum of $\frac{1}{4} = 0.25$ at $p = 0.5$ ($z = 0$) and drops toward $0$ whenever $z$ moves away from $0$ (where the S-curve flattens near $0$ or $1$).
-    3. **See what happens across stacked sigmoid layers.** Even in the absolute best case ($z = 0$ at every layer), $5$ sigmoid layers multiply the backward gradient by at most:\
-       $0.25^5 = \dfrac{1}{1{,}024} \approx 0.00098$
-    4. **Compare with ReLU.** For every positive pre-activation ($z > 0$), $\mathrm{ReLU}(z) = z$ is a straight line of constant slope $1$. Stacking $5$ active ReLU layers multiplies the signal by $1^5 = 1$, keeping the gradient intact back to early layers.
-
-    **Putting it together** (sigmoid slopes rounded to three decimals):
-
-    | $z$ | Sigmoid slope $\sigma'(z)$ | ReLU slope |
-    | --- | --- | --- |
-    | $-2$ | $0.105$ | $0$ |
-    | $0$ | $0.25$ | undefined at the corner; code uses $0$ |
-    | $2$ | $0.105$ | $1$ |
-    | $5$ | $0.007$ | $1$ |
-
-    **Why it exists:** deep stacks of sigmoids were notoriously hard to train because early layers received vanishingly tiny updates. The slope-shrinking argument above is the main explanation, and switching to ReLU did make deep networks dramatically easier to train—while also being much cheaper to compute (a comparison with zero instead of an exponential).
-
-    **Watch out:** for any negative input ($z < 0$), $\mathrm{ReLU}(z) = 0$ is completely flat, so its slope is $0$. Multiplying the backward error signal by $0$ zeroes out the gradient for that neuron's weights and bias; if a neuron ends up with $z < 0$ across *every* training example, its weights never receive a non-zero update again—a *dead ReLU*.
+        The other factor in $e^{-z}/D^2$ is $1/D=\sigma(z)$.

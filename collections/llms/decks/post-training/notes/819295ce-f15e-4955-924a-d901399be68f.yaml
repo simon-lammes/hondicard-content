@@ -22,8 +22,8 @@ content:
 
     **Step by step:**
 
-    1. **Check what RLHF with PPO needs each step.** Its objective $\mathbb{E}_{y \sim p_\theta}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$ (expected reward minus $\beta$ times the KL divergence of $p_{\text{ref}}$ from $p_\theta$, weighted by $p_\theta$) averages over samples from the *current* model $p_\theta$. Once $\theta$ updates, older rollouts go stale, so PPO keeps generating new answers from the model being trained.
-    2. **Check what standard DPO needs each step.** DPO minimises $-\log \sigma\!\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}\right)$ on pre-collected tuples $(x, y_w, y_l)$. Every sequence $y_w$ and $y_l$ is already fixed in the dataset, so $p_\theta$ and frozen $p_{\text{ref}}$ only run forward passes to score them—no generation required.
+    1. **Check what RLHF with PPO needs each step.** Its objective $\mathbb{E}_{y \sim p_\theta}[r(x, y)] - \beta D_{\mathrm{KL}}(p_\theta \| p_{\text{ref}})$ (expected reward minus $\beta$ times the KL divergence of $p_{\text{ref}}$ from $p_\theta$, weighted by $p_\theta$) averages over samples from the *current* model $p_\theta$. Once $\theta$ updates, older rollouts go stale, so PPO keeps generating new answers from the model being trained.
+    2. **Check what standard DPO needs each step.** For a prompt $x$, score each response $y$ by how much more likely the tuned model makes it than the reference model. With scale factor $\beta$, the score is $s(y) = \beta \log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$. DPO minimises $-\log \sigma(s(y_w) - s(y_l))$ on pre-collected tuples $(x, y_w, y_l)$, where raters preferred $y_w$ to $y_l$. Every sequence $y_w$ and $y_l$ is already fixed in the dataset, so $p_\theta$ and frozen $p_{\text{ref}}$ only run forward passes to score them—no generation required.
 
     | | RLHF with PPO | DPO |
     | --- | --- | --- |
@@ -31,11 +31,12 @@ content:
     | Scored by | a separate reward model | the pairs' pre-existing human labels |
     | Models in memory | tuned, reference, reward, usually a value model | tuned, reference |
     | Category | *online*, *on-policy* | *offline* |
-
-    **Why the others are tempting:**
-
-    - **DPO:** DPO's loss contains $p_\theta(y \mid x)$, which can look like sampling from $p_\theta$, yet it only *scores* responses already sitting in the dataset rather than generating new ones.
-    - **Both:** both methods align a model from human preferences, but only PPO runs autoregressive generation inside the training loop; basic DPO learns from static preference pairs gathered beforehand.
-    - **Neither: both learn only from human-written text:** neither method trains exclusively on human-written text—PPO trains on its own freshly sampled outputs, and DPO's preference pairs are typically candidate model answers that human raters compared.
-
-    **Why it matters:** skipping live generation (along with the reward and value models) makes DPO far simpler and faster per update. On the other hand, learning from fresh on-policy rollouts lets RL catch and fix new mistakes the evolving model invents—a trade-off researchers still study, and one reason *online DPO* variants periodically generate new pairs from the current model.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **DPO:** DPO's loss contains $p_\theta(y \mid x)$, which can look like sampling from $p_\theta$, yet it only *scores* responses already sitting in the dataset rather than generating new ones.
+        - **Both:** both methods align a model from human preferences, but only PPO runs autoregressive generation inside the training loop; basic DPO learns from static preference pairs gathered beforehand.
+        - **Neither: both learn only from human-written text:** neither method trains exclusively on human-written text—PPO trains on its own freshly sampled outputs, and DPO's preference pairs are typically candidate model answers that human raters compared.
+    - title: 'Why it matters'
+      content: |-
+        Skipping live generation (along with the reward and value models) makes DPO far simpler and faster per update. On the other hand, learning from fresh on-policy rollouts lets RL catch and fix new mistakes the evolving model invents—a trade-off researchers still study, and one reason *online DPO* variants periodically generate new pairs from the current model.

@@ -16,20 +16,24 @@ content:
     1. **Run the entire conversation through the forward pass.** Both the user's prompt and the assistant's reply enter the transformer together. Because causal attention lets every reply position attend back to earlier positions, the user tokens still shape every single prediction the assistant makes.
     2. **Mask out the loss on prompt positions.** Excluding user tokens from the loss means gradients never spend model capacity learning to predict user prompts (or messy user phrasing); every weight update focuses strictly on generating the reply and its end-of-turn stop token.
     3. **Average the loss over the reply tokens only.** Summing the losses on active positions and dividing by the count of reply tokens keeps the loss scale steady whether the user's prompt was five words or five pages long.
+  supplementary:
+    - title: 'Which tokens count towards the loss?'
+      content: |-
+        Consider a simplified six-token conversation. The per-token losses $-\log p_\theta$ are illustrative.
 
-    **Putting it together** (a simplified $6$-token conversation with made-up per-token losses $-\log p_\theta$):
+        | Token | Part | Loss | Counted? |
+        | --- | --- | --- | --- |
+        | `What` | user | $3.1$ | no |
+        | ` is` | user | $0.9$ | no |
+        | ` 2+2?` | user | $2.4$ | no |
+        | `It` | reply | $0.4$ | yes |
+        | `'s` | reply | $1.2$ | yes |
+        | ` 4` | reply | $0.2$ | yes |
 
-    | Token | Part | Loss | Counted? |
-    | --- | --- | --- | --- |
-    | `What` | user | $3.1$ | no |
-    | ` is` | user | $0.9$ | no |
-    | ` 2+2?` | user | $2.4$ | no |
-    | `It` | reply | $0.4$ | yes |
-    | `'s` | reply | $1.2$ | yes |
-    | ` 4` | reply | $0.2$ | yes |
-
-    Summing only the $3$ reply tokens gives $0.4 + 1.2 + 0.2 = 1.8$, and dividing by $3$ gives an average loss of $1.8 / 3 = 0.6$—completely unaffected by the $3.1 + 0.9 + 2.4 = 6.4$ of loss on the user prompt.
-
-    **Reading the code:** in PyTorch, setting the target id of every masked prompt position to `-100` makes `F.cross_entropy` ignore those positions automatically (both in the sum and in the denominator), because `-100` is its default `ignore_index`.
-
-    **Watch out:** "usually" matters—some SFT recipes do include prompt tokens (for example, to help the model adapt to domain-specific input formats), so loss masking is a widely used design choice rather than an absolute rule.
+        Summing only the $3$ reply tokens gives $0.4 + 1.2 + 0.2 = 1.8$, and dividing by $3$ gives an average loss of $1.8 / 3 = 0.6$—completely unaffected by the $3.1 + 0.9 + 2.4 = 6.4$ of loss on the user prompt.
+    - title: 'Masking targets in PyTorch'
+      content: |-
+        In PyTorch, setting the target id of every masked prompt position to `-100` makes `F.cross_entropy` ignore those positions automatically (both in the sum and in the denominator), because `-100` is its default `ignore_index`.
+    - title: 'Watch out'
+      content: |-
+        "Usually" matters—some SFT recipes do include prompt tokens (for example, to help the model adapt to domain-specific input formats), so loss masking is a widely used design choice rather than an absolute rule.

@@ -13,19 +13,39 @@ content:
       isCorrect: false
     - text: 'Its vocabulary cannot hold both *are* and *is*'
       isCorrect: false
-  explanation: |-
-    **In plain words:** two problems compound against the plain RNN at the same time. Going forward, the fact "the subject is plural" has to survive every intermediate word rewriting the same fixed-size hidden state. Going backward during training, the gradient that would teach the network to preserve that fact shrinks exponentially with each step back.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Locate the subject'
+        result: '*keys* is plural at position 2'
+        reasoning: |-
+          The choice between *are* and *is* depends on the number of the subject. The nearby noun *cabinet* is singular but belongs to the phrase describing which keys.
+      - action: 'Count updates before the prediction'
+        result: 'Five more words'
+        reasoning: |-
+          The RNN updates the same fixed-size state as it reads *to*, *the*, *old*, *wooden* and *cabinet*. The information that *keys* is plural must survive each update.
+      - action: 'Trace the learning signal back'
+        result: 'Five factors multiply'
+        reasoning: |-
+          The chain rule multiplies local sensitivities along the path. If each update passes back only half the signal, the fraction reaching *keys* is $0.5^5=1/32$. The exact factors vary, but repeated shrinking makes long-distance connections hard to learn.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **An RNN only sees the last few words, so “keys” is out of its view** — A fixed window describes an *n-gram* model. An RNN can in principle carry information from the beginning, but it has to preserve it through repeated updates.
+        - **The weights used at late positions get less training than those at early positions** — Every step uses the same $W_h$, $W_x$ and bias $\mathbf{b}$. Their gradient contributions add across positions, even though a contribution from a long path can be tiny.
+        - **Its vocabulary cannot hold both “are” and “is”** — Both verb forms can be available. The model can still give *is* a higher probability than *are* if the singular *cabinet* has displaced the plural cue from *keys*.
+    - title: 'What changes between positions 2 and 7?'
+      content: |-
+        From the state $\mathbf{h}_2$ after *keys* to $\mathbf{h}_7$ after *cabinet*, each step updates the same memory.
 
-    **Step by step:**
+        $$
+        \begin{aligned}
+        \mathbf{z}_t&=W_h\mathbf{h}_{t-1}+W_x\mathbf{x}_t+\mathbf{b}\\
+        \mathbf{h}_t&=\tanh(\mathbf{z}_t)
+        \end{aligned}
+        $$
 
-    1. **Count the forward rewrites between subject and verb.** *keys* enters at step $2$, while the model predicts *are* vs *is* from $\mathbf{h}_7$ after *cabinet*. Five steps sit in between, each pushing the whole state through $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, so *keys* must compete with *to*, *the*, *old*, *wooden*, and *cabinet* inside one fixed-size vector.
-    2. **Follow the gradient backward across those five steps.** By the chain rule, teaching the network that *keys* (rather than the nearby singular noun *cabinet*) decides the verb multiplies one local derivative per step—each combining $W_h$ with $\tanh$'s slope (at most $1$). If a typical step multiplies the signal by $0.5$, five steps shrink it to:\
-       $0.5^5 = 0.03125 \approx 0.03$ (rounded)
-    3. **See what happens as the gap widens.** Separate subject and verb by $30$ words instead of $5$, and the same $0.5$-per-step shrinkage leaves roughly one billionth of the learning signal—so gradient descent barely learns the long-range link and the model defaults to the nearest noun (*cabinet* → *is*):\
-       $0.5^{30} \approx 9.3 \times 10^{-10}$ (rounded)
-
-    **Why the others are tempting:**
-
-    - **An RNN only sees the last few words, so *keys* is out of its view:** a hard fixed window describes an *n-gram* model, not an RNN. In principle an RNN's hidden state can preserve information from arbitrarily far back; in practice, repeated rewrites and vanishing gradients make it very hard to keep.
-    - **The weights used at late positions get less training than those at early positions:** an RNN has no position-specific weights—the exact same $W_h$, $W_x$, and $\mathbf{b}$ are reused at every step and receive gradients summed over all positions.
-    - **Its vocabulary cannot hold both *are* and *is*:** both words are among the most common tokens in English and sit in any language model's vocabulary; the model fails by giving *is* higher probability than *are*, not by lacking *are*.
+        Here $\mathbf{z}_t$ is the input to the activation. The matrix $W_h$ mixes the previous state, $W_x$ maps the current token vector $\mathbf{x}_t$ into the same space and $\mathbf{b}$ adds a bias. The plural cue competes with new information in the forward pass. During training the signal going back depends on $W_h$ and the slope of $\tanh$, which is at most $1$.
+    - title: 'A gap of thirty words'
+      content: |-
+        With a factor of $0.5$ per step, five steps leave $0.5^5=0.03125$ of the signal. Thirty leave $0.5^{30}\approx9.3\times10^{-10}$ (rounded), about one billionth. That makes it hard to learn the distant link, and a nearby singular noun can favour the wrong verb.

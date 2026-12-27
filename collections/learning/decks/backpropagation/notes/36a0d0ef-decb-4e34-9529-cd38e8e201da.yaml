@@ -3,18 +3,25 @@ type: flashcard
 content:
   front: 'In backprop, what gradient does an add node $s = a + b$ pass to each of its inputs?'
   back: 'The upstream gradient, unchanged, to both'
-  explanation: |-
-    **In plain words:** in a sum $s = a + b$, nudging $a$ by any small amount shifts $s$ by that *exact* same amount, and nudging $b$ does the same. Because both local derivatives equal $1$, multiplying by the upstream gradient copies it unchanged to both inputs.
-
-    **Step by step:**
-
-    1. **Find the local derivatives of $s = a + b$.** Holding $b$ fixed, $s$ rises at rate $1$ with respect to $a$; holding $a$ fixed, $s$ rises at rate $1$ with respect to $b$. Notice that the actual values of $a$ and $b$ drop out completely:\
-       $\dfrac{\partial s}{\partial a} = 1 \quad \text{and} \quad \dfrac{\partial s}{\partial b} = 1$
-    2. **Multiply the upstream gradient by each local derivative.** By the chain rule, each input receives the upstream gradient $\frac{\partial L}{\partial s}$ ("del $L$ by del $s$") times $1$:\
-       $\dfrac{\partial L}{\partial a} = \dfrac{\partial L}{\partial s} \cdot 1 = \dfrac{\partial L}{\partial s} \quad \text{and} \quad \dfrac{\partial L}{\partial b} = \dfrac{\partial L}{\partial s} \cdot 1 = \dfrac{\partial L}{\partial s}$
-
-    **Putting it together** (with upstream gradient $\frac{\partial L}{\partial s} = 4$): whether $a = 100$ and $b = -3$ or $a = 0$ and $b = 0$, the add node sends $4 \cdot 1 = 4$ to $a$ and $4 \cdot 1 = 4$ to $b$.
-
-    **Watch out:** "copied to both" is **not** "split between them". Nudging $a$ alone by $0.01$ shifts $s$ by $0.01$ (moving $L$ by $0.04$), and nudging $b$ alone by $0.01$ *also* shifts $s$ by $0.01$ (moving $L$ by $0.04$), so each input receives the full $4$, not $2$.
-
-    **Why it matters:** an add node acts as a clean gradient router that never shrinks its signal. Inside a neuron $z = \mathbf{w} \cdot \mathbf{x} + b$, this means the bias gradient is simply $\frac{\partial L}{\partial z}$. Across layers, adding a layer's input directly to its output gives gradients an unobstructed path back through deep networks (*residual connections*, covered in the Training deep networks deck).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the local slopes'
+        result: '$\dfrac{\partial s}{\partial a}=\dfrac{\partial s}{\partial b}=1$'
+        reasoning: |-
+          In the sum $s=a+b$, increasing either input by one increases the sum by one when the other input stays fixed.
+      - action: 'Trace the path to $a$'
+        result: '$\dfrac{\partial L}{\partial a}=g\cdot1=g$'
+        reasoning: |-
+          Let $g=\partial L/\partial s$ be the incoming gradient of the loss $L$. By the chain rule, multiply $g$ by the slope with respect to $a$.
+      - action: 'Trace the path to $b$'
+        result: '$\dfrac{\partial L}{\partial b}=g\cdot1=g$'
+        reasoning: |-
+          The second slope is also one. Both inputs receive the full gradient because each derivative asks what happens when that input alone changes. There is no reason to divide by two.
+  supplementary:
+    - title: 'Why each input gets the full amount'
+      content: |-
+        Suppose the arriving loss gradient is $\partial L/\partial s=4$. Whether $a=100,b=-3$ or $a=b=0$, nudging $a$ alone by $0.01$ raises $s$ by $0.01$. That raises the loss by about $0.04$. Nudging $b$ alone has the same effect. Each input therefore gets $4$, rather than half of it.
+    - title: 'Where addition appears in a network'
+      content: |-
+        In $z=\mathbf w\cdot\mathbf x+b$, a neuron adds its bias $b$ to a weighted input. The bias gets the full slope $\partial L/\partial z$. A *residual connection* adds a layer’s input directly to its computed output. The shortcut carries the arriving gradient straight back, even when the path through the layer shrinks it. *Training deep networks* explores how this helps at depth.

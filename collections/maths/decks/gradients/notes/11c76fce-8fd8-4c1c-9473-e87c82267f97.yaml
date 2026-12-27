@@ -3,33 +3,39 @@ type: flashcard
 content:
   front: At a point where the gradient $\nabla f$ is not zero, in which direction does $f$ increase the fastest?
   back: 'The direction of $\nabla f$'
-  explanation: |-
-    **In plain words:** the rate at which $f$ rises in any direction is the dot product of the gradient $\nabla f$ ("grad $f$") with a unit vector pointing that way—and a dot product is largest when the two vectors point in the exact same direction.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Choose a unit direction $\mathbf{u}$'
+        result: '$\lVert\mathbf{u}\rVert=1$'
+        reasoning: |-
+          To compare directions fairly, measure how fast the height $f$ rises per unit of distance. Otherwise a longer step could win just by covering more ground.
+      - action: 'Find the slope along $\mathbf{u}$'
+        result: '$\nabla f\cdot\mathbf{u}$'
+        reasoning: |-
+          Each entry in the gradient $\nabla f$ tells you the slope along one coordinate. Multiply each slope by the component of the motion along that coordinate and add. That sum is the dot product.
+      - action: 'Use the angle $\theta$ to the gradient'
+        result: '$\lVert\nabla f\rVert\cos\theta$'
+        reasoning: |-
+          A dot product equals the product of the two vector lengths times the cosine of their angle. Here the direction vector has length $1$.
+      - action: 'Maximise the cosine'
+        result: '$\theta=0^\circ$, along $\nabla f$'
+        reasoning: |-
+          At this point the gradient has a fixed, positive length. The largest possible cosine is $1$, reached when the two vectors point the same way. The steepest slope is therefore the gradient's length.
+  supplementary:
+    - title: 'Comparing five directions'
+      content: |-
+        Read $\nabla f$ as “grad $f$” and $\nabla f\cdot\mathbf u$ as “grad $f$ dot $\mathbf u$”. For $\nabla f=(3,4)$, the gradient has length $\sqrt{3^2+4^2}=5$. Divide by that length to get the uphill unit vector $(3/5,4/5)$. Here $\mathbf u=(u_1,u_2)$ denotes a unit direction and $\theta$ its angle to the gradient.
 
-    **Starting point:**
+        | Unit direction $\mathbf{u}$ | Rate $\nabla f \cdot \mathbf{u} = 3u_1 + 4u_2$ |
+        | --- | --- |
+        | $(1, 0)$, along $x$ | $3$ |
+        | $(0, 1)$, along $y$ | $4$ |
+        | $(0.6, 0.8)$, along $\nabla f$ | $1.8 + 3.2 = 5$ |
+        | $(0.8, -0.6)$, at right angles ($\theta = 90^\circ$) | $2.4 - 2.4 = 0$ |
+        | $(-0.6, -0.8)$, opposite $\nabla f$ ($\theta = 180^\circ$) | $-5$ |
 
-    - To compare directions fairly without mixing in step length, represent any direction by a **unit vector** $\mathbf{u}$ (a vector of length $\lVert \mathbf{u} \rVert = 1$).
-    - Recall from the Vectors deck that the dot product of two vectors $\mathbf{a}$ and $\mathbf{b}$ satisfies $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$, where $\theta$ is the angle between them and $\cos\theta$ always lies between $-1$ and $+1$.
-
-    **Step by step:**
-
-    1. **Write the rate of change along direction $\mathbf{u}$.** Stepping along $\mathbf{u} = (u_1, u_2, \dots)$ changes $f$ by each input's partial derivative times its component of $\mathbf{u}$, summed up—which is the dot product $\nabla f \cdot \mathbf{u}$ ("grad $f$ dot $\mathbf{u}$"):\
-       $\text{rate along }\mathbf{u} = \nabla f \cdot \mathbf{u}$
-    2. **Rewrite the dot product using the angle $\theta$ between $\nabla f$ and $\mathbf{u}$.** Because $\lVert \mathbf{u} \rVert = 1$, the geometric dot-product formula simplifies to:\
-       $\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cdot 1 \cdot \cos\theta = \lVert \nabla f \rVert \cos\theta$
-    3. **Maximize $\cos\theta$ over all directions.** At a fixed point, $\lVert \nabla f \rVert > 0$ is fixed, so only $\cos\theta$ depends on $\mathbf{u}$. The largest possible value of $\cos\theta$ is $+1$, achieved solely when $\theta = 0^\circ$—meaning $\mathbf{u}$ points in the exact direction of $\nabla f$:\
-       $\max_{\lVert \mathbf{u} \rVert = 1} (\nabla f \cdot \mathbf{u}) = \lVert \nabla f \rVert \cdot 1 = \lVert \nabla f \rVert$
-
-    **Putting it together** ($\nabla f = (3, 4)$, which has length $\sqrt{3^2 + 4^2} = 5$):
-
-    | Unit direction $\mathbf{u}$ | Rate $\nabla f \cdot \mathbf{u} = 3u_1 + 4u_2$ |
-    | --- | --- |
-    | $(1, 0)$, along $x$ | $3$ |
-    | $(0, 1)$, along $y$ | $4$ |
-    | $(0.6, 0.8)$, along $\nabla f$ | $1.8 + 3.2 = 5$ |
-    | $(0.8, -0.6)$, at right angles ($\theta = 90^\circ$) | $2.4 - 2.4 = 0$ |
-    | $(-0.6, -0.8)$, opposite $\nabla f$ ($\theta = 180^\circ$) | $-5$ |
-
-    No unit direction beats $+5$, and the opposite direction ($-\nabla f$) gives the steepest drop, $-5$.
-
-    **Why it exists:** in a million dimensions you could never test directions one by one. This dot-product identity turns "which way is steepest up (or steepest down)?" into a single gradient calculation.
+        The cosine of the angle ranges from $-1$ to $1$, so no unit direction beats $+5$. The opposite direction gives the steepest drop, $-5$.
+    - title: 'Finding the steepest direction in high dimensions'
+      content: |-
+        The geometric dot product from *Vectors and the dot product* is $\mathbf a\cdot\mathbf b=\lVert\mathbf a\rVert\lVert\mathbf b\rVert\cos\theta$ for vectors meeting at angle $\theta$. It works in a million dimensions too. Computing one gradient gives both the steepest climb and the steepest descent without trying directions one by one.

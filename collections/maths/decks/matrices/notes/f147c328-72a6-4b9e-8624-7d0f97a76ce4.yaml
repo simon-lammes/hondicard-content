@@ -3,22 +3,41 @@ type: flashcard
 content:
   front: 'Which $2 \times 2$ matrix $I$ leaves every vector unchanged, so that $I\mathbf{x} = \mathbf{x}$?'
   back: '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** the *identity matrix* $I$ is the matrix version of the number $1$—it puts $1$s down its main diagonal (top left to bottom right) and $0$s everywhere else, so each output entry copies the matching input entry and ignores all others.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Choose a row that keeps $x$'
+        result: '$(1,0)\cdot(x,y)=x$'
+        reasoning: |-
+          Call the input coordinates $x$ and $y$. To reproduce the first one for every input, the top row must keep all of $x$ and none of $y$.
+      - action: 'Choose a row that keeps $y$'
+        result: '$(0,1)\cdot(x,y)=y$'
+        reasoning: |-
+          The bottom row must do the reverse. It ignores the first coordinate and passes through the second.
+      - action: 'Stack the rows'
+        result: '$I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$'
+        reasoning: |-
+          Each output copies the matching input. This is the identity matrix. In larger square matrices, the same construction puts ones on the diagonal and zeros everywhere else.
+  supplementary:
+    - title: 'Column view'
+      content: |-
+        Column $1$ is $(1, 0)$ and column $2$ is $(0, 1)$, so both coordinate-axis arrows stay exactly where they started—meaning every combination of them stays put too.
+    - title: 'Checking a vector with a negative entry'
+      content: |-
+        Try the column $\mathbf x=\begin{pmatrix}5\\-2\end{pmatrix}$. The first row gives $1\cdot5+0\cdot(-2)=5$. The second gives $0\cdot5+1\cdot(-2)=-2$. Both entries stay unchanged.
+    - title: 'Why it matters'
+      content: |-
+        Adding zero leaves a number alone. Multiplying by one does too. The identity matrix plays that second role for matrices. For a square matrix $A$ of the same size, $AI=IA=A$. For rectangular matrices you choose the size of the identity on each side to match.
 
-    **Step by step:** write any 2D vector as $\mathbf{x} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$ and an unknown $2 \times 2$ matrix as $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Remember that row $i$ of the matrix dots with $\mathbf{x}$ to give output entry $i$.
+        The identity also lets us say what it means to undo a transformation. If $A$ has an inverse $A^{-1}$, applying $A$ and then its inverse gives $A^{-1}A=I$.
+    - title: 'Watch out'
+      content: |-
+        An identity matrix is always square, and its size must match the vectors it acts on—for $3$-entry vectors it is $3 \times 3$ with $1$s on the diagonal and $0$s elsewhere (`np.eye(3)` in NumPy, `torch.eye(3)` in PyTorch).
+    - title: 'Why there’s only one choice'
+      content: |-
+        Start with unknown rows $(a,b)$ and $(c,d)$. Keeping every input $(x,y)$ unchanged requires both $ax+by=x$ and $cx+dy=y$ for every choice of $x$ and $y$.
 
-    1. **Choose row $1$ so the top output is always $x_1$.** We need $a x_1 + b x_2 = x_1$ for every choice of $x_1$ and $x_2$. That requires $1$ copy of $x_1$ and $0$ copies of $x_2$, forcing row $1$ to be $(1, 0)$:\
-       $1 \cdot x_1 + 0 \cdot x_2 = x_1$
-    2. **Choose row $2$ so the bottom output is always $x_2$.** Similarly, $c x_1 + d x_2 = x_2$ for every $x_1$ and $x_2$ requires $0$ copies of $x_1$ and $1$ copy of $x_2$, forcing row $2$ to be $(0, 1)$:\
-       $0 \cdot x_1 + 1 \cdot x_2 = x_2$
-    3. **Assemble $I$ and confirm $I\mathbf{x} = \mathbf{x}$ for every vector:**\
-       $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$
+        - Trying $(1,0)$ forces $a=1$ and $c=0$.
+        - Trying $(0,1)$ forces $b=0$ and $d=1$.
 
-    **Column view:** column $1$ is $(1, 0)$ and column $2$ is $(0, 1)$, so both coordinate-axis arrows stay exactly where they started—meaning every combination of them stays put too.
-
-    **Check** ($\mathbf{x} = \begin{pmatrix} 5 \\ -2 \end{pmatrix}$): row $1$ gives $1 \cdot 5 + 0 \cdot (-2) = 5$, and row $2$ gives $0 \cdot 5 + 1 \cdot (-2) = -2$, returning $\begin{pmatrix} 5 \\ -2 \end{pmatrix}$ unchanged.
-
-    **Why it exists:** just as $0$ is the "do nothing" value for addition and $1$ is the "do nothing" value for multiplying numbers, $I$ is the "do nothing" matrix. It also leaves any compatible matrix unchanged from either side ($AI = IA = A$), and it lets us define what *undoing* a matrix (an inverse, $A^{-1}A = I$) means.
-
-    **Watch out:** an identity matrix is always square, and its size must match the vectors it acts on—for $3$-entry vectors it is $3 \times 3$ with $1$s on the diagonal and $0$s elsewhere (`np.eye(3)` in NumPy, `torch.eye(3)` in PyTorch).
+        These two tests determine all four entries. For arbitrary $x$ and $y$, the two rows now give $1\cdot x+0\cdot y=x$ and $0\cdot x+1\cdot y=y$ as required.

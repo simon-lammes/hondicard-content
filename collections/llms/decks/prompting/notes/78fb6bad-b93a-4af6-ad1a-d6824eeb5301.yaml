@@ -17,17 +17,19 @@ content:
     1. **The examples enter purely as input tokens.** During the forward pass, the model embeds the prompt and uses causal self-attention to route information from the solved review–sentiment pairs into the final token position.
     2. **Activations adapt while parameters stay read-only.** Attention weights and residual-stream vectors shift to reflect the task demonstrated in the prompt, pushing the final softmax probabilities toward the right label—without modifying a single weight matrix.
     3. **The effect disappears once the prompt ends.** Because nothing was written into $\theta$, sending the next request without those examples returns the exact same unmodified model.
-
-    **Fine-tuning vs. in-context learning:**
-
-    | | Fine-tuning | In-context learning |
-    | --- | --- | --- |
-    | Where the examples go | into a training dataset | into the prompt |
-    | Gradients computed | yes | no |
-    | Weights $\theta$ changed | yes | no |
-    | Lasts | until the model is updated again | for this one request |
-    | Cost | a training run, once | extra prompt tokens, every request |
-
-    **Why it matters:** conditioning without weight updates lets one deployed model handle thousands of tasks in seconds—just swap the prompt instead of training and hosting a separate fine-tuned model for each job.
-
-    **Watch out:** the flexibility comes with a recurring cost in prompt tokens and context-window space on every request. Researchers are still studying the exact forward-pass mechanisms behind in-context learning; another note in this deck looks at one concrete circuit (*induction heads*).
+  supplementary:
+    - title: 'Fine-tuning and in-context learning compared'
+      content: |-
+        | | Fine-tuning | In-context learning |
+        | --- | --- | --- |
+        | Where the examples go | into a training dataset | into the prompt |
+        | Gradients computed | yes | no |
+        | Weights $\theta$ changed | yes | no |
+        | Lasts | until the model is updated again | for this one request |
+        | Cost | a training run, once | extra prompt tokens, every request |
+    - title: 'Why it matters'
+      content: |-
+        Conditioning without weight updates lets one deployed model handle thousands of tasks in seconds—just swap the prompt instead of training and hosting a separate fine-tuned model for each job.
+    - title: 'Watch out'
+      content: |-
+        The flexibility comes with a recurring cost in prompt tokens and context-window space on every request. Researchers are still studying the exact forward-pass mechanisms behind in-context learning; another note in this deck looks at one concrete circuit (*induction heads*).

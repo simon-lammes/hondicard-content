@@ -3,33 +3,41 @@ type: flashcard
 content:
   front: 'The target $p$ is one-hot: all probability on the correct token $y$. What does the cross-entropy $H(p, q)$ reduce to?'
   back: '$-\ln q(y)$'
-  explanation: |-
-    **In plain words:** a **one-hot** distribution puts probability $1$ on the single true token $y$ and $0$ on every other token. In the cross-entropy sum, every wrong token gets multiplied by $0$ and drops out, leaving only the model's surprise at the correct token $y$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write the cross-entropy'
+        result: '$H(p,q)=-\sum_x p(x)\ln q(x)$'
+        reasoning: |-
+          The true distribution $p$ weights the surprise assigned by the prediction $q$ to each token $x$.
+      - action: 'Keep the only nonzero term'
+        result: '$H(p,q)=-p(y)\ln q(y)$'
+        reasoning: |-
+          A one-hot target puts zero weight on every token except the correct token $y$. Those other terms contribute nothing to this average.
+      - action: 'Use $p(y)=1$'
+        result: '$H(p,q)=-\ln q(y)$'
+        reasoning: |-
+          The remaining surprise gets the entire weight. The model’s probability $q(y)$ can still be small even though the target gives $y$ probability one.
+  supplementary:
+    - title: 'Three possible tokens'
+      content: |-
+        Suppose the text contains `dog` and the model predicts $q=(0.2,0.7,0.1)$. The last column is $p(x)\cdot(-\ln q(x))$ in nats, rounded to two decimals.
 
-    **Starting point:**
+        | Token | Target $p(x)$ | Model $q(x)$ | Weighted surprise |
+        | --- | --- | --- | --- |
+        | cat | $0$ | $0.2$ | $0$ |
+        | dog | $1$ | $0.7$ | $0.36$ |
+        | fish | $0$ | $0.1$ | $0$ |
 
-    - **Cross-entropy:** $H(p, q) = -\sum_x p(x) \ln q(x)$, summing over every token $x$ in the vocabulary, with $p$ as the target and $q$ as the model.
-    - **One-hot target $p$:** $p(y) = 1$ for the correct token $y$, and $p(x) = 0$ for every other token $x \ne y$.
+        Only the `dog` row contributes, giving $H(p,q)=-\ln0.7\approx0.36$ nats.
+    - title: 'Why it matters'
+      content: |-
+        If the observed token is $y$, its target weight is $p(y)=1$. All other weights are zero. The only surviving term of the average is therefore $1\cdot(-\ln q(y))=-\ln q(y)$.
 
-    **Step by step:**
-
-    1. **Separate the correct token $y$ from all wrong tokens $x \ne y$.** Pulling out the $x = y$ term makes it easy to see what survives:\
-       $H(p, q) = -p(y) \ln q(y) - \sum_{x \ne y} p(x) \ln q(x)$
-    2. **Plug in $p(y) = 1$ and $p(x) = 0$ for every $x \ne y$.** Multiplying every wrong token's term by $0$ wipes out the entire remaining sum:\
-       $H(p, q) = -1 \cdot \ln q(y) - \sum_{x \ne y} 0 \cdot \ln q(x)$
-    3. **Drop the zero terms.** What remains is simply the model's surprise at the correct token $y$ ("minus the natural log of $q$ of $y$"):\
-       $H(p, q) = -\ln q(y)$
-
-    **Putting it together:** suppose the vocabulary has three tokens (`cat`, `dog`, `fish`), the true token is `dog`, and the model predicts $q = (0.2, 0.7, 0.1)$ (in nats, rounded to two decimals):
-
-    | Token | Target $p(x)$ | Model $q(x)$ | Weighted surprise $p(x) \cdot (-\ln q(x))$ |
-    | --- | --- | --- | --- |
-    | cat | $0$ | $0.2$ | $0$ |
-    | dog | $1$ | $0.7$ | $1 \cdot 0.36 = 0.36$ |
-    | fish | $0$ | $0.1$ | $0$ |
-
-    Only the `dog` row survives, giving $H(p, q) = -\ln 0.7 \approx 0.36$ nats.
-
-    **Why it exists:** real training text does not tell you "the next token is $70\%$ *dog*, $20\%$ *cat*"; it shows the single token that actually appeared. Writing that observed token as a one-hot distribution lets the general cross-entropy formula apply—and collapses a sum over tens of thousands of tokens into a single log evaluation.
-
-    **Where you'll meet it again:** this $-\ln q(y)$ term is the loss of every LLM at each token position. Notice also that a one-hot target has zero entropy ($H(p) = -1 \ln 1 = 0$), so for a one-hot target, cross-entropy $H(p, q)$ and $D_{\mathrm{KL}}(p \,\|\, q)$ (the KL divergence of $q$ from $p$) are the exact same number.
+        At each position, real training text shows one token that appeared. It doesn’t tell you the probabilities of every possible continuation. A one-hot target gives that one token weight $1$ and all others weight $0$. Even with tens of thousands of tokens in the vocabulary, you only need one term of the cross-entropy sum once you know the model’s probabilities.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A language model trained on the next token $y$ with a one-hot target uses the loss $-\ln q(y)$. The target’s entropy is $H(p)=-1\ln1=0$. So here cross-entropy $H(p,q)$ also equals $D_{\mathrm{KL}}(p\,\|\,q)$, the KL divergence of $q$ from $p$.
+    - title: 'Do the other scores matter?'
+      content: |-
+        Yes. When a model converts scores to probabilities, every score contributes to a shared denominator. Raising a competing token’s score can lower $q(y)$ and increase the loss.

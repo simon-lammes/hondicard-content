@@ -23,22 +23,44 @@ content:
       isCorrect: false
     - text: 'Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** `torch.triu(..., diagonal=1)` masks only entries strictly above the main diagonal—here just row $0$, column $1$. Row $0$ is left with a single visible score and puts weight $1$ on it, while row $1$ keeps both scores $(3, 4)$ and produces an ordinary softmax driven by their gap of $1$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Mark future positions'
+        result: 'Only `scores[0, 1]` is hidden'
+        reasoning: |-
+          `diagonal=1` starts just above the main diagonal. The first query may see itself, and the second may see both positions.
+      - action: 'Apply the mask before softmax'
+        result: '`[1, -inf]` and `[3, 4]`'
+        reasoning: |-
+          The mask replaces the hidden score with negative infinity. Its exponential is zero, so it receives none of that row's weight.
+      - action: 'Normalise the first row'
+        result: '`[1.00, 0.00]`'
+        reasoning: |-
+          Softmax along `dim=-1` divides by the sum across each row. Here the only positive exponential is divided by itself.
+      - action: 'Normalise the second row'
+        result: 'About `[0.27, 0.73]`'
+        reasoning: |-
+          Subtracting 3 from both scores preserves the proportions. The exponentials become 1 and $e$, giving weights $1/(1+e)$ and $e/(1+e)$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Rows of about `[0.27, 0.73]` and `[0.27, 0.73]`** — Without the mask, both $(1,2)$ and $(3,4)$ have a gap of $1$, so softmax gives both rows approximately `[0.27, 0.73]`. The mask removes the larger score in the first row.
+        - **Rows of about `[0.73, 0.27]` and `[0.27, 0.73]`** — Filling the masked entry with `0` gives scores `(1, 0)`. Since $e^0=1$, about $27\%$ of the weight still leaks to the future position.
+        - **Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`** — The second query can still attend to the earlier key. Softmax gives it a positive share. A diagonal-only mask or a hard maximum would give a different rule.
+    - title: 'The Boolean mask and exact row weights'
+      content: |-
+        `torch.ones` starts with four `True` entries. Keeping only those strictly above the diagonal leaves `[[False, True], [False, False]]`. Replacing the flagged entry gives
 
-    **Step by step:**
+        $$
+        \begin{pmatrix}1&-\infty\\3&4\end{pmatrix}.
+        $$
 
-    1. **Build the causal boolean mask.** `torch.ones(2, 2, dtype=torch.bool)` starts with all `True`, and `torch.triu(..., diagonal=1)` keeps only entries strictly above the diagonal ($j > i$), giving `[[False, True], [False, False]]`.
-    2. **Replace masked scores with $-\infty$.** `scores.masked_fill(mask, float('-inf'))` overwrites only the `True` entry at `(0, 1)`:\
-       $\begin{pmatrix} 1.0 & -\infty \\ 3.0 & 4.0 \end{pmatrix}$
-    3. **Run row-wise softmax (`dim=-1`) on row $0$.** Exponentiating $(1, -\infty)$ yields $(e^1, 0)$ because $e^{-\infty} = 0$, so dividing by the row sum $e^1$ puts all weight on position $0$:\
-       $\left(\dfrac{e^1}{e^1},\; \dfrac{0}{e^1}\right) = (1.00,\; 0.00)$
-    4. **Run row-wise softmax (`dim=-1`) on row $1$.** Both positions are visible; factoring out $e^3$ shows that only the gap of $1$ between $3$ and $4$ matters:\
-       $\left(\dfrac{e^3}{e^3 + e^4},\; \dfrac{e^4}{e^3 + e^4}\right) = \left(\dfrac{1}{1 + e},\; \dfrac{e}{1 + e}\right) \approx (0.27,\; 0.73)$\
-       (PyTorch prints four decimals: `[0.2689, 0.7311]`.)
+        The first row divides $(e,0)$ by $e$. In the second row, divide numerator and denominator by $e^3$.
 
-    **Why the others are tempting:**
+        $$
+        \frac{(e^3,e^4)}{e^3+e^4}
+        =\frac{(1,e)}{1+e}.
+        $$
 
-    - **Rows of about `[0.27, 0.73]` and `[0.27, 0.73]`:** the *unmasked* softmax of `scores`—row $0$'s original scores `(1.0, 2.0)` also have a gap of $1$, so forgetting the mask produces two identical rows.
-    - **Rows of about `[0.73, 0.27]` and `[0.27, 0.73]`:** what you get by filling the masked entry `(0, 1)` with `0` instead of `float('-inf')`—softmax of `(1.0, 0.0)` gives `[0.73, 0.27]`, leaking $27\%$ weight to the future position.
-    - **Rows of about `[1.00, 0.00]` and `[0.00, 1.00]`:** either assumes the mask hides everything off the main diagonal (blocking row $1$ from seeing position $0$), or treats softmax as a hard argmax picking only the largest score in each row.
+        With PyTorch’s usual four decimal places, the second row reads `[0.2689, 0.7311]`.

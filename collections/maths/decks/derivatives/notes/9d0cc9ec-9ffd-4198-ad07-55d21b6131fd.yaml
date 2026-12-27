@@ -12,31 +12,38 @@ content:
       isCorrect: false
     - text: '$f''(5) = 0$; $x$ is already at the minimum'
       isCorrect: false
-  explanation: |-
-    **In plain words:** differentiate $f(x) = (x - 3)^2$ to find the slope right where you stand ($x = 5$), then step **against** the sign of that slope to go downhill.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Differentiate the square'
+        result: '$f''(x)=2(x-3)$'
+        reasoning: |-
+          Treat $x-3$ as the input to the square. The derivative of a square is twice its input. The chain rule also multiplies by the derivative of $x-3$, which is $1$.
+      - action: 'Evaluate at $5$'
+        result: '$f''(5)=2(5-3)=4$'
+        reasoning: |-
+          The input to the square is $2$ here. Using $5$ in its place would ignore the shift by $3$.
+      - action: 'Move downhill'
+        result: 'Decrease $x$ a little'
+        reasoning: |-
+          A positive slope means the graph rises to the right. A short step left lowers the height. For instance, moving from $5$ to $4.6$ drops the value from $4$ to $2.56$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$f'(5) = 4$; increase $x$** — The slope is right, but increasing $x$ takes it farther from $3$ and raises the function value.
+        - **$f'(5) = 10$; decrease $x$** — The slope of $x^2$ at $5$ is $2\cdot5=10$. Expand the shifted square to see what’s missing. In $(x-3)^2=x^2-6x+9$, the term $-6x$ contributes $-6$ to the derivative. That brings the slope down to $10-6=4$.
+        - **$f'(5) = 0$; $x$ is already at the minimum** — The square reaches zero at $x=3$, where $f'(3)=0$. At $x=5$ the curve is already rising.
+    - title: 'Taking one downhill step'
+      content: |-
+        Start at $x=5$. The slope is $4$, so with a learning rate of $0.1$ the step to the left has length $0.1\cdot4=0.4$.
 
-    **Step by step:**
+        | Move | $x$ | $f(x)=(x-3)^2$ |
+        | --- | --- | --- |
+        | Start | $5$ | $2^2=4$ |
+        | Left | $4.6$ | $1.6^2=2.56$ |
+        | Right | $5.4$ | $2.4^2=5.76$ |
 
-    1. **Differentiate $f(x) = (x - 3)^2$ using the chain rule.** Treat $u = x - 3$ as the inner function ($\frac{du}{dx} = 1 - 0 = 1$) and $u^2$ as the outer function ($\frac{d}{du}\,u^2 = 2u$). Multiplying outer by inner gives:\
-       $f'(x) = 2(x - 3) \cdot 1 = 2(x - 3)$\
-       (Expanding first gives the exact same derivative: $(x - 3)^2 = x^2 - 6x + 9$, whose term-by-term derivative is $2x - 6 = 2(x - 3)$.)
-    2. **Evaluate the derivative at $x = 5$.** Plug $5$ into $f'(x)$:\
-       $f'(5) = 2(5 - 3) = 2 \cdot 2 = 4$
-    3. **Use the sign of $f'(5)$ to choose the downhill direction.** Because $f'(5) = +4$ is **positive**, the curve rises as you move right—so to make $f(x)$ smaller, you must move left (**decrease $x$**).
-
-    **Putting it together** (taking one small downhill step of size $0.1 \cdot f'(5) = 0.4$ from $x = 5$):
-
-    | | $x$ | $f(x) = (x - 3)^2$ |
-    | --- | --- | --- |
-    | before | $5$ | $(5 - 3)^2 = 4$ |
-    | after stepping left ($-0.4$) | $4.6$ | $(4.6 - 3)^2 = 1.6^2 = 2.56$ |
-
-    Stepping left lowers $f(x)$ from $4$ down to $2.56$ (whereas stepping right by $+0.4$ to $5.4$ would climb uphill to $2.4^2 = 5.76$).
-
-    **Why the others are tempting:**
-
-    - **$f'(5) = 4$; increase $x$:** gets the derivative right, then moves in the *same* direction as the positive slope—which climbs uphill instead of downhill.
-    - **$f'(5) = 10$; decrease $x$:** differentiates $x^2$ to $2x = 10$ at $x = 5$ and drops the $-3$ inside the parentheses. Expanding $(x - 3)^2 = x^2 - 6x + 9$ shows why $-3$ matters: it creates the $-6x$ term, whose derivative $-6$ shifts $10$ down to $10 - 6 = 4$.
-    - **$f'(5) = 0$; $x$ is already at the minimum:** mistakes $x = 5$ for the valley bottom. The square $(x - 3)^2$ reaches its minimum of $0$ at $x = 3$ (where $f'(3) = 0$), not at $x = 5$.
-
-    **Where you'll meet it again:** the update in the table, $x \leftarrow x - 0.1 \cdot f'(x)$, is literally one step of **gradient descent** with learning rate $\eta = 0.1$.
+        The left step lowers the value. The same distance to the right takes you uphill.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Updating $x$ by the rule $x\leftarrow x-0.1\cdot f'(x)$ gives one step of **gradient descent** with learning rate $\eta=0.1$. The minus sign makes the step point against the slope.

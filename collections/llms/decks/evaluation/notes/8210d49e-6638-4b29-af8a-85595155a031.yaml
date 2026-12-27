@@ -13,35 +13,45 @@ content:
       isCorrect: false
     - text: 'Nothing: ratings are counts of wins, while a reward model is a neural network'
       isCorrect: false
-  explanation: |-
-    **In plain words:** both a preference arena and an RLHF reward model use the exact same probability model of pairwise comparisons—the *Bradley–Terry* model. Each competitor gets a scalar strength, the chance that A beats B depends solely on the *difference* between their strengths, and the strengths are fitted so predicted win rates match human choices.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write A''s lead in the arena'
+        result: '$\Delta=R_A-R_B$'
+        reasoning: |-
+          The arena assigns each model a rating $R$. On the Elo scale a $400$-point lead means odds of ten to one in A's favour. For a lead of $\Delta$ points those odds are $10^{\Delta/400}$.
+      - action: 'Set $s=(\log 10)/400$'
+        result: '$10^{\Delta/400}=e^{s\Delta}$'
+        reasoning: |-
+          Here $\log$ is the natural logarithm. Since $10=e^{\log 10}$, we can write the same odds using base $e$. The factor $s$ converts the rating lead into natural log-odds.
+      - action: 'Convert the odds to a probability'
+        result: '$P(\text{A wins})=\sigma(s\Delta)$'
+        reasoning: |-
+          Divide the odds by one plus the odds. With odds $e^u$ that gives the sigmoid $\sigma(u)=1/(1+e^{-u})$. Equal scores give a win probability of one half.
+      - action: 'Compare the reward model'
+        result: '$P(\text{A wins})=\sigma(r_A-r_B)$'
+        reasoning: |-
+          Here $r_A$ and $r_B$ score two answers to the same prompt. Both systems learn from human comparisons by putting a score difference through the same curve. The arena learns model ratings, while the reward network can score new answers.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both are trained by next-token prediction on the winning answers** — Predicting the tokens of a winning answer would train a model to imitate it. The comparison tells us which of two items a person preferred.
+        - **Both need people to give each answer a score from 1 to 10** — A vote for one answer over the other supplies the comparison without requiring a numeric grade.
+        - **Nothing: ratings are counts of wins, while a reward model is a neural network** — A win against a strong opponent carries different information from one against a weak opponent. The fitted ratings account for this through the score gap.
+    - title: 'What the two systems fit'
+      content: |-
+        In the **Bradley–Terry** model, a win against a strong opponent carries more information than an expected win against a weak one. Let $R_A$ and $R_B$ denote model ratings, and $r(x,y)$ the reward network's score for answer $y$ to prompt $x$. The sigmoid $\sigma$ turns a score gap into a probability.
 
-    **Starting point:**
+        | | Preference arena | RLHF reward model |
+        | --- | --- | --- |
+        | Competitors | whole models | individual prompt–answer pairs |
+        | Strength | scalar rating $R$ | network score $r(x, y)$ |
+        | Predicted win chance | $\dfrac{1}{1 + 10^{(R_B - R_A)/400}}$ | $\sigma(r_A - r_B)$ |
+        | Fitted by | matching observed win rates over votes | minimising $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ |
 
-    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ maps any real-valued score gap $z$ into a win probability in $(0, 1)$, giving $0.5$ when $z = 0$.
-    - **Natural logarithm:** throughout this note, $\log$ denotes the natural logarithm (base $e$).
+        The Elo conversion factor is $s=(\log 10)/400$, with $\log$ the natural logarithm. Rewriting the base-ten power as $e^{-s(R_A-R_B)}$ makes the arena win probability $\sigma(s(R_A-R_B))$. *Instruction tuning and alignment* calls the two answer scores $r_{\text{chosen}}$ and $r_{\text{rejected}}$. Fitting those comparisons teaches the reward network to score new answers.
 
-    **Step by step** (proving that an arena and a reward model share the exact same curve):
-
-    1. **Compare what each system scores.** An arena assigns one scalar rating $R$ to each *model*. A reward model uses a neural network to output a scalar score $r(x, y)$ for any *prompt–answer pair*, so it can grade brand-new answers it has never seen.
-    2. **Write both predicted win probabilities from strength differences.** The arena predicts $P(\text{A wins}) = \dfrac{1}{1 + 10^{(R_B - R_A)/400}}$, while the reward model predicts $P(\text{A wins}) = \sigma(r_A - r_B) = \dfrac{1}{1 + e^{-(r_A - r_B)}}$ ("sigma of $r_A$ minus $r_B$").
-    3. **Convert base $10$ into base $e$ to reveal the identical curve.** Because $10 = e^{\log 10}$, replacing $10^u$ with $e^{u \log 10}$ turns the Elo formula directly into a sigmoid over the rescaled rating gap:\
-       $\dfrac{1}{1 + 10^{(R_B - R_A)/400}} = \dfrac{1}{1 + e^{-\frac{\log 10}{400}(R_A - R_B)}} = \sigma\!\left(\dfrac{\log 10}{400}(R_A - R_B)\right)$
-    4. **Fit the strengths to human pairwise wins.** Both systems tune their parameters (the rating table $R$, or the reward network's weights) to minimise the cross-entropy surprise $-\log P(\text{winner wins})$ across all comparisons—which for the reward model is $L = -\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$.
-
-    **Putting it together:**
-
-    | | Preference arena | RLHF reward model |
-    | --- | --- | --- |
-    | Competitors | whole models | individual prompt–answer pairs |
-    | Strength | scalar rating $R$ | network score $r(x, y)$ |
-    | Predicted win chance | $\dfrac{1}{1 + 10^{(R_B - R_A)/400}}$ | $\sigma(r_A - r_B)$ |
-    | Fitted by | matching observed win rates over votes | minimising $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ |
-
-    **Why the others are tempting:**
-
-    - **Both are trained by next-token prediction on the winning answers:** maximising next-token probability on good demonstrations is *supervised fine-tuning* (SFT), not pairwise preference fitting. Both arenas and reward models learn from *comparisons* between winner and loser.
-    - **Both need people to give each answer a score from 1 to 10:** avoiding absolute $1$-to-$10$ grading is precisely why both use pairwise comparisons—raters judge "A beats B" far more consistently than they keep a numeric scale calibrated.
-    - **Nothing: ratings are counts of wins, while a reward model is a neural network:** arena ratings are *not* raw win counts—beating a strong model raises your rating much more than beating a weak one because win probability depends on the *difference* in strengths. Only how the strength is represented differs (a per-model number vs. a neural network).
-
-    **Where it connects:** *Instruction tuning and alignment* introduces the reward model's Bradley–Terry loss $L = -\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$; an arena leaderboard applies that identical comparison model at the level of whole models.
+        Both fits can use the cross-entropy loss $-\log p$, with the natural log and $p$ the predicted probability of the observed winner. A confident prediction in favour of the loser incurs a large penalty.
+    - title: 'Why ask for a pairwise choice?'
+      content: |-
+        Raters may find it easier to choose the better of two answers than to keep a scale from one to ten calibrated across many prompts. Training a model to predict the tokens of the chosen answer would instead be supervised fine-tuning, which uses the winner as a demonstration.

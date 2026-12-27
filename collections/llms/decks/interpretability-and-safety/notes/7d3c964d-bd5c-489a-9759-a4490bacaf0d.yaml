@@ -4,28 +4,59 @@ content:
   front: |-
     Interpretability researchers train *sparse autoencoders* on a model's activations. What are they trying to recover?
   back: 'The individual features mixed together in superposition'
-  explanation: |-
-    **In plain words:** if each activation vector $\mathbf{h}$ is a sum of a few active features drawn from a much larger set packed in superposition, a *sparse autoencoder* (SAE) tries to undo that sum—learning a wide dictionary of candidate feature directions and reconstructing every $\mathbf{h}$ using only a handful of them at a time.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Record a layer''s response'
+        result: 'An activation vector $\mathbf{h}$'
+        reasoning: |-
+          Run a text through the language model and save the numbers at one position in a chosen layer. Several features can contribute to the same entries. This overlap is called superposition.
+      - action: 'Estimate which features are active'
+        result: 'A sparse vector $\mathbf{f}$'
+        reasoning: |-
+          The encoder gives each candidate feature a strength. It can have many more slots than the original vector has entries. “Sparse” means only a few slots should be active for any one input.
+      - action: 'Rebuild the original response'
+        result: '$\hat{\mathbf{h}}=W_{\text{dec}}\mathbf{f}+\mathbf{b}$'
+        reasoning: |-
+          Each column of the decoder matrix $W_{\text{dec}}$ is a candidate feature direction. Multiply each column by its strength and add the columns together, along with a learned baseline $\mathbf{b}$. The hat marks the reconstruction.
+      - action: 'Train on many examples'
+        result: 'Directions that can be reused across texts'
+        reasoning: |-
+          A good reconstruction must resemble the original activation while using few active features. The first requirement discourages switching everything off. The second discourages simply copying all the input numbers. Only the autoencoder is trained here.
+      - action: 'Inspect one feature at a time'
+        result: 'Passages that activate the same feature'
+        reasoning: |-
+          Look for a common pattern among passages that give a particular entry of $\mathbf{f}$ a high value. This suggests an interpretation. Changing the feature and measuring the model's response can test whether it plays the proposed role.
+  supplementary:
+    - title: 'One way to encourage sparsity'
+      content: |-
+        A common loss combines squared reconstruction error $\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2$ with a penalty $\lambda\sum_k |f_k|$ on the magnitudes of feature strengths $f_k$. With decoder directions kept at unit length, increasing the positive coefficient $\lambda$ makes it more costly to use many features.
 
-    **Starting point:**
+        Putting both terms together gives the loss on one activation,
 
-    - **Superposition:** a layer of width $d$ packs far more than $d$ sparse features by assigning them nearly perpendicular directions, so any activation vector $\mathbf{h}$ looks like a sparse weighted sum of those feature directions.
-    - **Overcomplete dictionary:** the autoencoder's hidden layer $\mathbf{f}$ has width $m \gg d$ (much wider than $\mathbf{h}$), providing enough slots to dedicate one slot per candidate feature.
+        $$
+        L=\lVert\mathbf{h}-\hat{\mathbf{h}}\rVert^2+\lambda\sum_k\lvert f_k\rvert.
+        $$
 
-    **Step by step:**
+        Training adjusts the encoder, decoder and biases while the language model stays frozen. With $\lambda=0$ a wide network has many ways to copy the input using dense, entangled features. With only the penalty, switching every feature off would minimise the loss.
+    - title: 'Is there only one right set of features?'
+      content: |-
+        Different choices of width and penalty can split a pattern across several features or merge several patterns into one. A feature found by an autoencoder is a candidate explanation that still needs testing.
 
-    1. **Collect activations from the frozen LLM.** Run diverse text through the language model and save activation vectors $\mathbf{h}$ (dimension $d$) from one chosen layer; the LLM's own weights stay untouched.
-    2. **Encode $\mathbf{h}$ into a wide, sparse vector of feature strengths $\mathbf{f}$.** Multiply by an encoder matrix $W_{\text{enc}}$, add a bias $\mathbf{b}_{\text{enc}}$, and apply an activation such as ReLU so inactive features clamp cleanly to $0$:\
-       $\mathbf{f} = \mathrm{ReLU}(W_{\text{enc}}\mathbf{h} + \mathbf{b}_{\text{enc}})$
-    3. **Decode back to a reconstructed activation $\hat{\mathbf{h}}$.** Here the hat on $\hat{\mathbf{h}}$ denotes the SAE's reconstruction of $\mathbf{h}$—a weighted sum of the $m$ columns $\mathbf{d}_k$ of the decoder matrix $W_{\text{dec}}$ (the learned candidate feature directions) plus bias $\mathbf{b}_{\text{dec}}$:\
-       $\hat{\mathbf{h}} = W_{\text{dec}}\mathbf{f} + \mathbf{b}_{\text{dec}} = \sum_{k=1}^{m} f_k \mathbf{d}_k + \mathbf{b}_{\text{dec}}$
-    4. **Optimise reconstruction and sparsity together.** Train $W_{\text{enc}}, W_{\text{dec}}$ and the biases to minimise squared reconstruction error plus a sparsity penalty weighted by $\lambda > 0$ (summed over the magnitudes $\lvert f_k \rvert$, encouraging most entries of $\mathbf{f}$ to be $0$):\
-       $L = \lVert \mathbf{h} - \hat{\mathbf{h}} \rVert^2 + \lambda \sum_{k=1}^{m} \lvert f_k \rvert$
-    5. **See why both terms are essential.** Without the sparsity penalty ($\lambda = 0$), an overcomplete network ($m \gg d$) can copy $\mathbf{h}$ in infinitely many tangled dense ways without separating features. Without the reconstruction loss, setting $\mathbf{f} = \mathbf{0}$ would minimise sparsity trivially. Balancing both pressures forces the decoder columns $\mathbf{d}_k$ toward reusable, rarely-active directions.
-    6. **Inspect and causally test each learned feature.** Check which text passages activate each $f_k > 0$, then intervene—for instance, clamp or amplify $\mathbf{d}_k$ inside the live model—to test whether it actually steers the model's outputs.
+        Reconstruction can also leave a residual $\mathbf{h}-\hat{\mathbf{h}}$ that the dictionary misses. Whether the learned directions correspond to the units the model actually computes with remains an open question.
+    - title: 'Inside the encoder and decoder'
+      content: |-
+        In a superposition model, many candidate features can share a space of width $d$ by using nearly perpendicular directions. A sparse autoencoder (SAE) can use $m$ feature slots with $m\gg d$. With more directions than dimensions, this is an *overcomplete dictionary*. For an activation $\mathbf{h}$, one encoder uses the ReLU from *Neural networks*,
 
-    **Why it matters:** in "Scaling Monosemanticity" (Templeton et al., 2024), Anthropic researchers trained sparse autoencoders on Claude 3 Sonnet and reported millions of interpretable features—including one firing on the Golden Gate Bridge—and showed that turning that feature up caused the model to weave the bridge into unrelated answers, providing causal evidence that the feature is used rather than merely correlated.
+        $$
+        \mathbf{f}=\mathrm{ReLU}(W_{\text{enc}}\mathbf{h}+\mathbf{b}_{\text{enc}}).
+        $$
 
-    **Watch out:** the dictionary depends on training hyperparameters such as dictionary width $m$ and penalty $\lambda$ (changing $m$ can split one feature into finer sub-features), and the reconstruction $\hat{\mathbf{h}}$ always leaves some residual error behind. Whether SAE directions match the model's "true" underlying computational units remains an open debate.
+        The encoder matrix $W_{\text{enc}}$ maps $d$ inputs to $m$ scores, the bias $\mathbf{b}_{\text{enc}}$ shifts them and ReLU sets negative entries to zero. As in *Matrices*, multiplying the decoder matrix by the strengths $\mathbf{f}$ gives a weighted sum of its columns $\mathbf{d}_k$. With decoder bias $\mathbf{b}$, the reconstruction is
 
-    **Where it connects:** *Neural networks* introduced ReLU and two-layer networks, and *Matrices* showed how multiplying a matrix $W_{\text{dec}}$ by a vector $\mathbf{f}$ forms a weighted sum of its columns.
+        $$
+        \hat{\mathbf{h}}=\mathbf{b}+\sum_{k=1}^m f_k\mathbf{d}_k.
+        $$
+    - title: 'An experiment with the Golden Gate Bridge'
+      content: |-
+        In *Scaling Monosemanticity* (Templeton et al., 2024), Anthropic researchers trained sparse autoencoders on Claude 3 Sonnet and reported millions of features. One responded to the Golden Gate Bridge. Amplifying it led the model to bring up the bridge in unrelated answers. A complementary experiment would clamp the feature at zero and check which predictions change. The amplification experiment gave evidence that changing this direction could influence the output.

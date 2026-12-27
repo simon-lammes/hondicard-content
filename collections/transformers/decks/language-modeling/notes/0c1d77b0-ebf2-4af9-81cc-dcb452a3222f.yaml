@@ -13,35 +13,37 @@ content:
       isCorrect: false
     - text: '$e^{3} \approx 20$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** each token's loss is its negative natural log-probability, $-\log p_t$. Because consecutive token probabilities multiply while their logarithms add, you get the probability of the whole text by summing the three losses first and then undoing the minus log with $e^{-(\text{total loss})}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Add the three losses'
+        result: '$0.5+1.0+1.5=3$ nats'
+        reasoning: |-
+          A token with conditional probability $p$ contributes $-\log p$, where $\log$ is the natural logarithm. The probabilities of successive tokens multiply, so their negative logs add.
+      - action: 'Recover the text''s log-probability'
+        result: '$\log P=-3$'
+        reasoning: |-
+          The total loss is the negative log of the whole text's probability $P$. Undo the minus sign before undoing the log.
+      - action: 'Exponentiate'
+        result: '$P=e^{-3}\approx0.05$'
+        reasoning: |-
+          Raising $e$ to a natural logarithm gives back the original number. The model puts about 5% probability on this sequence.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$0.5 \cdot 1.0 \cdot 1.5 = 0.75$** — Multiplying the losses gives $0.75$, but the chain rule multiplies the conditional probabilities. Their losses add because $\log(ab)=\log a+\log b$.
+        - **$e^{-1} \approx 0.37$** — The average loss is $3/3=1$ nat per token. This gives $e^{-1}\approx0.37$ (rounded), the geometric mean probability per token, equal to one over perplexity. The whole sequence needs the total loss.
+        - **$e^{3} \approx 20$** — Dropping the minus sign gives $e^3=1/P$, the reciprocal of the text’s probability. A probability cannot exceed $1$.
+    - title: 'Checking each probability'
+      content: |-
+        Let $\ell_t=-\log p_t$ be the loss on token $t$, where $p_t$ is its conditional probability and $\log$ the natural log. The inverse is $p_t=e^{-\ell_t}$. Probabilities are rounded to three decimals.
 
-    **Starting point:**
+        | Token | Loss $-\log p$ | Probability $p = e^{-\text{loss}}$ |
+        | --- | --- | --- |
+        | 1 | $0.5$ | $0.607$ |
+        | 2 | $1.0$ | $0.368$ |
+        | 3 | $1.5$ | $0.223$ |
 
-    - By the **chain rule of probability**, the probability of a $3$-token text is the product of its conditional next-token probabilities: $P = p_1 \cdot p_2 \cdot p_3$.
-    - Each token's loss in nats is $\ell_t = -\log p_t$ (where $\log$ is the natural logarithm), so negating and exponentiating recovers the token's probability: $p_t = e^{-\ell_t}$.
+        Multiplying the three probabilities gives $0.607 \cdot 0.368 \cdot 0.223 \approx 0.0498$, matching $e^{-3}$ to four decimal places.
 
-    **Step by step:**
-
-    1. **Write the text's probability in terms of the token losses.** Substitute $p_t = e^{-\ell_t}$ for each token into the chain-rule product $P = p_1 \cdot p_2 \cdot p_3$:\
-       $P = e^{-\ell_1} \cdot e^{-\ell_2} \cdot e^{-\ell_3}$
-    2. **Combine the product of exponentials by adding exponents.** Because $e^{a} \cdot e^{b} = e^{a + b}$, multiplying probabilities corresponds to adding their losses:\
-       $P = e^{-(\ell_1 + \ell_2 + \ell_3)} = e^{-(0.5 + 1.0 + 1.5)} = e^{-3}$
-    3. **Evaluate numerically.** Raising $e$ to $-3$ gives:\
-       $e^{-3} \approx 0.0498 \approx 0.05$ (rounded)
-
-    **Putting it together** (checking each token's probability individually, rounded to three decimals):
-
-    | Token | Loss $-\log p$ | Probability $p = e^{-\text{loss}}$ |
-    | --- | --- | --- |
-    | 1 | $0.5$ | $0.607$ |
-    | 2 | $1.0$ | $0.368$ |
-    | 3 | $1.5$ | $0.223$ |
-
-    Multiplying the three probabilities gives $0.607 \cdot 0.368 \cdot 0.223 \approx 0.0498$, matching $e^{-3}$.
-
-    **Why the others are tempting:**
-
-    - **$0.5 \cdot 1.0 \cdot 1.5 = 0.75$** multiplies the *losses* instead of the *probabilities*. Probabilities multiply; because $\log(ab) = \log a + \log b$, their log-losses add.
-    - **$e^{-1} \approx 0.37$** uses the *average* loss $\frac{0.5 + 1.0 + 1.5}{3} = 1.0$ instead of the *total* loss. That gives the geometric mean probability *per token* ($1 / \mathrm{PPL}$), not the joint probability of all three tokens together.
-    - **$e^{3} \approx 20$** drops the minus sign from $-\log p$. No probability can exceed $1$; $e^{3}$ is actually $1 / P$, the reciprocal of the text's probability.
+        The chain rule of probability gives $P=p_1p_2p_3$. The identity $e^a e^b=e^{a+b}$ turns the product $e^{-\ell_1}e^{-\ell_2}e^{-\ell_3}$ into $e^{-(\ell_1+\ell_2+\ell_3)}$.

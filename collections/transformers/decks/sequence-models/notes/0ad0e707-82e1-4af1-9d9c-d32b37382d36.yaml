@@ -28,31 +28,33 @@ content:
       isCorrect: false
     - text: '`(5,)`, and 45'
       isCorrect: false
-  explanation: |-
-    **In plain words:** inside the `for` loop, `h` is overwritten at every step rather than collected into a sequence, so after all `10` steps it still holds just one hidden vector per text in the batch—shape `(4, 5)`. And because `W_x`, `W_h`, and `b` are defined once before the loop and reused on every iteration, the parameter count depends only on `d_in` and `d_h`, never on `seq`.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Select one position across all texts'
+        result: '`X[:, t]` has shape `(4, 3)`'
+        reasoning: |-
+          The colon keeps all four texts. Choosing a single time index removes the sequence axis and leaves three inputs per text.
+      - action: 'Multiply by both weight matrices'
+        result: 'Both products have shape `(4, 5)`'
+        reasoning: |-
+          Multiplying `(4, 3)` by `(3, 5)` gives `(4, 5)`. The previous state already has shape `(4, 5)`, so multiplying it by the `(5, 5)` recurrent matrix gives the same shape.
+      - action: 'Update the state ten times'
+        result: '`print(h.shape)` prints `(4, 5)`'
+        reasoning: |-
+          The five bias entries apply to every row, and `tanh` acts on each number. Each assignment replaces `h`, so after the loop we have just the final state for each text.
+      - action: 'Count each learned array once'
+        result: '$3\cdot5+5\cdot5+5=45$'
+        reasoning: |-
+          The two matrices and the bias are created outside the loop. Each position uses the same parameters.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(4, 10, 5)`, and 45** — That shape would store all ten states per text. You could save each state to a list and stack them, or write them into a preallocated array. PyTorch’s `nn.RNN` with `batch_first=True` returns the sequence alongside the final state.
+        - **`(4, 5)`, and 450** — The product $45\cdot10=450$ counts the same arrays once per step. The loop uses each of the $45$ learned numbers ten times, but stores it once.
+        - **`(5,)`, and 45** — One text has five state entries. The batch keeps a separate state for each of the four texts.
+    - title: 'Why the matrices look transposed'
+      content: |-
+        This NumPy code stores the four texts as rows. At time `t`, `X[:, t] @ W_x` multiplies on the right, so `W_x` has shape `(d_in, d_h)`. A column-vector formula $W_x\mathbf{x}_t$ puts the matrix on the left with shape $d_h\times d_{\text{in}}$. Both take $d_{\text{in}}=3$ inputs to $d_h=5$ state entries.
 
-    **Reading the code** (where `X[:, t]` slices token `t` across all texts in the batch and `@` is matrix multiplication):
-
-    - `X[:, t]` takes the `t`-th token vector for all `4` texts: shape `(4, 3)`.
-    - `X[:, t] @ W_x` multiplies `(4, 3) @ (3, 5)`, giving shape `(4, 5)`.
-    - `h @ W_h` multiplies `(4, 5) @ (5, 5)`, also giving shape `(4, 5)`.
-    - `+ b` broadcasts the `5` biases across each of the `4` rows, and `np.tanh` operates entry by entry, keeping shape `(4, 5)`.
-    - `h = ...` replaces the old `h`, so when the loop finishes `h` holds only the final hidden state (`t = 9`) for each of the `4` texts.
-
-    Because NumPy and PyTorch stack batch examples as *rows* rather than columns, we multiply on the right (`X[:, t] @ W_x` and `h @ W_h`), so `W_x` has shape `(d_in, d_h)`—the transpose of the $d_h \times d_{\text{in}}$ matrix $W_x$ written in column-vector formulas.
-
-    **Step by step:**
-
-    1. **Read the final shape of `h`.** `h` starts at `(batch, d_h) = (4, 5)`, every line inside the loop preserves `(4, 5)`, and the loop overwrites `h` in place—so `print(h.shape)` prints `(4, 5)`.
-    2. **Count the learned numbers in each parameter array.** Multiply each array's dimensions to get its entry count (none of them uses `seq = 10`):\
-       $\text{parameters in } W_x = d_{\text{in}} \cdot d_h = 3 \cdot 5 = 15$\
-       $\text{parameters in } W_h = d_h \cdot d_h = 5 \cdot 5 = 25$\
-       $\text{parameters in } \mathbf{b} = d_h = 5$
-    3. **Add the three counts.** Summing them gives the total number of learned numbers stored in the cell:\
-       $15 + 25 + 5 = 45$
-
-    **Why the others are tempting:**
-
-    - **`(4, 10, 5)`, and 45:** you only get `(batch, seq, d_h) = (4, 10, 5)` if you append each step's `h` to a list or write into a preallocated `(4, 10, 5)` array (as PyTorch's `nn.RNN` returns alongside the final state). This loop keeps only the latest `h`.
-    - **`(4, 5)`, and 450:** multiplies the $45$ parameters by `seq = 10` ($45 \cdot 10 = 450$), as if each step had its own separate weight matrices. Weight sharing stores those $45$ parameters once and reuses them across all `10` iterations.
-    - **`(5,)`, and 45:** drops the batch dimension `4`. Because the RNN runs on `4` independent texts in parallel, `h` keeps one $5$-number hidden state per text, giving `(4, 5)`.
+        The loop ends at zero-based index `t = 9`. The learned arrays contain $3\cdot5=15$ input weights, $5\cdot5=25$ recurrent weights and $5$ biases. Extending the sequence adds iterations but keeps those counts fixed.

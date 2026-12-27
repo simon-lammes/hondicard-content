@@ -14,35 +14,45 @@ content:
       isCorrect: false
     - text: An argmax over the entries of $\mathbf{h}$
       isCorrect: false
-  explanation: |-
-    **In plain words:** every layer before the end of an LLM turns the text read so far into one summary vector $\mathbf{h}$. From that vector to the next-token probabilities, the output layer simply multiplies $\mathbf{h}$ by one weight row per token and applies softmax—which is literally a multi-class softmax classifier over the entire vocabulary.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Treat the hidden vector as features'
+        result: 'One input vector $\mathbf{h}$'
+        reasoning: |-
+          The earlier layers have already combined information from the preceding text. Hold their output fixed and follow just the calculation that turns it into probabilities.
+      - action: 'Score each possible token'
+        result: '$z_i=\mathbf{w}_i\cdot\mathbf{h}+b_i$'
+        reasoning: |-
+          Each vocabulary token $i$ has a weight vector $\mathbf{w}_i$ that picks out relevant features. The dot product gives a score called a logit. The offset $b_i$ is zero in models that omit the bias.
+      - action: 'Compare the scores together'
+        result: '$p_i=\dfrac{e^{z_i}}{\sum_j e^{z_j}}$'
+        reasoning: |-
+          Softmax gives each token a share of the total over all vocabulary entries $j$. The probabilities sum to one because only one token comes next.
+      - action: 'Identify the classifier'
+        result: 'Softmax regression over the vocabulary'
+        reasoning: |-
+          A linear score per class followed by a shared softmax is exactly softmax regression. Here the possible next tokens are the classes. The earlier layers can still be highly nonlinear.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Linear regression that predicts the next token's id number** — Token IDs are labels. A number halfway between two IDs need not stand for a related word. Minimising squared error on IDs would reward guesses close in dictionary number, even when they predict the wrong token.
+        - **A separate logistic regression for every token, each with its own sigmoid** — Independent sigmoids could all be high at once, so their outputs needn’t sum to one. The possible next tokens, including whole words and word pieces, compete for shares of one distribution.
+        - **An argmax over the entries of $\mathbf{h}$** — The entries of the hidden vector describe features. Picking the largest token score after projection would give one selection. Here we need the full probability distribution.
+    - title: 'Mapping a classifier onto a language model'
+      content: |-
+        Let $\lvert V\rvert$ be the number of vocabulary tokens and $d_{\text{model}}$ the number of features in $\mathbf h$. The matrix $W$ has shape $\lvert V\rvert\times d_{\text{model}}$. The optional bias vector $\mathbf b$ contains one offset per token. Let $\mathbf y$ put a one on the observed next token and zeros elsewhere.
 
-    **Starting point:**
+        | Softmax regression | LLM output layer |
+        | --- | --- |
+        | input vector $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
+        | one row of $W$ per class | one row per vocabulary token ($\lvert V \rvert$ rows) |
+        | logits $W\mathbf{x} + \mathbf{b}$ | one score per token ($W\mathbf{h} + \mathbf{b}$) |
+        | softmax | next-token probability distribution $\mathbf{p}$ |
+        | cross-entropy loss | next-token training loss |
+        | gradient $\mathbf{p} - \mathbf{y}$ | learning signal at each position |
 
-    - **$\mathbf{h}$** is a vector of $d_{\text{model}}$ numbers summarising the context up to the current position.
-    - **$\lvert V \rvert$** ("the size of $V$") is the number of tokens (words and word-pieces) in the model's fixed vocabulary—for example, $50{,}257$ in GPT-2.
-
-    **Step by step** (why the output layer matches softmax regression piece for piece):
-
-    1. **Compute one raw score (logit) per vocabulary token.** Treating $\mathbf{h}$ as the input vector $\mathbf{x}$, a weight matrix $W$ of shape $\lvert V \rvert \times d_{\text{model}}$ (one learned weight row per token) plus an optional bias $\mathbf{b}$ produces $\lvert V \rvert$ logits (many LLMs omit $\mathbf{b}$):\
-       $\mathbf{z} = W\mathbf{h} + \mathbf{b}$
-    2. **Convert all $\lvert V \rvert$ logits into one probability distribution with softmax.** Because the next token must be *exactly one* entry from the vocabulary, the classes are mutually exclusive and must sum to $1$:\
-       $\mathbf{p} = \mathrm{softmax}(W\mathbf{h} + \mathbf{b})$
-    3. **Train with cross-entropy against the one-hot true next token.** Comparing $\mathbf{p}$ to the true next token yields cross-entropy loss $-\log p_{\text{true}}$ (where $\log$ is the natural log, $\ln$) and the logit gradient $\mathbf{p} - \mathbf{y}$—the exact training loop of softmax regression.
-
-    **Putting it together** (mapping this deck's classifier directly onto an LLM):
-
-    | Softmax regression | LLM output layer |
-    | --- | --- |
-    | input vector $\mathbf{x}$ | final hidden vector $\mathbf{h}$ |
-    | one row of $W$ per class | one row per vocabulary token ($\lvert V \rvert$ rows) |
-    | logits $W\mathbf{x} + \mathbf{b}$ | one score per token ($W\mathbf{h} + \mathbf{b}$) |
-    | softmax | next-token probability distribution $\mathbf{p}$ |
-    | cross-entropy loss | next-token training loss |
-    | gradient $\mathbf{p} - \mathbf{y}$ | learning signal at each position |
-
-    **Why the others are tempting:**
-
-    - **Linear regression that predicts the next token's id number:** token ids are arbitrary dictionary labels, not numbers on a meaningful scale—token $500$ is not "between" tokens $499$ and $501$, so minimising squared distance between ids makes no sense.
-    - **A separate logistic regression for every token, each with its own sigmoid:** independent sigmoids let every token answer "yes/no" on its own without competing, so their outputs would not sum to $1$ and would not define a single probability distribution over the next token.
-    - **An argmax over the entries of $\mathbf{h}$:** $\mathbf{h}$ has $d_{\text{model}}$ hidden features (say $768$), not one entry per vocabulary token (say $50{,}257$), and $\arg\max$ picks a single index instead of producing probabilities.
+        Using $\log$ for the natural logarithm, the loss for the observed token is $-\log p_{\text{true}}$. Its gradient with respect to the logits is $\mathbf p-\mathbf y$, the predicted probabilities minus that one-hot target.
+    - title: 'Why hidden coordinates and token IDs differ'
+      content: |-
+        In GPT-2 small the hidden vector has $768$ features while the vocabulary contains $50{,}257$ tokens. Choosing a hidden coordinate would identify a feature. The output matrix instead turns those features into scores for actual vocabulary entries. Token IDs are dictionary labels, so an ID of $500$ carries no guarantee of being semantically halfway between $499$ and $501$.

@@ -14,17 +14,21 @@ content:
     - **Score every token (the last layer).** Everything before the last layer compresses the text so far into one vector of numbers. The last layer takes a dot product of that vector with one learned row of weights per vocabulary token, outputting one raw logit for every token at once ($50{,}257$ logits per position in GPT-2).
     - **Convert scores to probabilities (softmax).** Softmax turns that list of logits into positive probabilities that add up to $1$, giving a full probability distribution over the vocabulary.
     - **Select one token (decoding).** Only after probabilities exist does a separate decoding rule choose the actual next token—either always picking the top-probability token or randomly drawing according to the probabilities.
+  supplementary:
+    - title: 'Scoring the next word'
+      content: |-
+        Suppose the model gives these scores after *The cat sat on the*.
 
-    **Putting it together** (illustrative scores after *The cat sat on the*):
-
-    | Token | Logit |
-    | --- | --- |
-    | *mat* | $6.1$ |
-    | *floor* | $5.3$ |
-    | *roof* | $3.0$ |
-    | *banana* | $-2.4$ |
-    | … | one logit for every other token in the vocabulary |
-
-    **Why it matters:** seen this way, next-token prediction is a multi-class classification problem with one class per token, so everything this deck builds—logits, softmax, cross-entropy, and temperature—applies to LLMs directly.
-
-    **Where you'll meet it again:** *Inference and sampling* covers the decoding strategies used in the final step.
+        | Token | Logit |
+        | --- | --- |
+        | *mat* | $6.1$ |
+        | *floor* | $5.3$ |
+        | *roof* | $3.0$ |
+        | *banana* | $-2.4$ |
+        | … | one logit for every other token in the vocabulary |
+    - title: 'Why it matters'
+      content: |-
+        Seen this way, next-token prediction is a multi-class classification problem with one class per token, so everything this deck builds—logits, softmax, cross-entropy, and temperature—applies to LLMs directly.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Inference and sampling* covers the decoding strategies used in the final step.

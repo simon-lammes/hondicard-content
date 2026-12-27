@@ -17,15 +17,18 @@ content:
     - **Neighbouring ids are forced to look alike.** Multiplying an input by a weight $w$ is smooth: changing the input from $7$ to $8$ barely changes $w \cdot \text{id}$, so unrelated tokens that happen to sit next to each other in the vocabulary produce nearly identical signals.
     - **Related tokens with distant ids get wildly different outputs.** If two synonyms have ids $7$ and $4{,}012$, multiplying by $w$ makes one output more than $500$ times larger than the other. No choice of weight $w$ fixes this, because the ordering of ids has nothing to do with meaning.
     - **One number cannot express many kinds of similarity.** Even if you tried to sort ids by meaning, a single scalar only gives one dimension—putting *cat* beside *dog* leaves no separate direction to also relate *cat* to *cats* (plural) or *chat* (French).
+  supplementary:
+    - title: 'What if we use the ID as a number?'
+      content: |-
+        Apply the rule $0.1\cdot\text{id}$ to these made-up IDs.
 
-    **Putting it together** (a simple rule computing $0.1 \cdot \text{id}$ on made-up ids):
+        | Token | Id | Computed value ($0.1 \cdot \text{id}$) |
+        | --- | --- | --- |
+        | ` cat` | $7$ | $0.7$ |
+        | ` hug` | $8$ | $0.8$ |
+        | ` kitten` | $4{,}012$ | $401.2$ |
 
-    | Token | Id | Computed value ($0.1 \cdot \text{id}$) |
-    | --- | --- | --- |
-    | ` cat` | $7$ | $0.7$ |
-    | ` hug` | $8$ | $0.8$ |
-    | ` kitten` | $4{,}012$ | $401.2$ |
-
-    Here ` cat` and ` hug` land just $0.1$ apart purely because their ids are neighbours, while ` kitten`—close in meaning to ` cat`—lands $400.5$ away.
-
-    **Why it matters:** the input representation must identify *which* token arrived without pretending ids are sizes. **One-hot vectors** remove the fake ordering, and **learned embeddings** represent each token with a compact vector of learnable numbers (both covered in other notes of this deck).
+        Here ` cat` and ` hug` land just $0.1$ apart purely because their ids are neighbours, while ` kitten`—close in meaning to ` cat`—lands $400.5$ away.
+    - title: 'Why it matters'
+      content: |-
+        The input representation must identify *which* token arrived without pretending ids are sizes. **One-hot vectors** remove the fake ordering, and **learned embeddings** represent each token with a compact vector of learnable numbers (both covered in other notes of this deck).

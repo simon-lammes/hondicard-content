@@ -5,17 +5,27 @@ content:
   front: |-
     The loss rises by $2$ per unit increase of the output $\hat{y}$, and $\hat{y}$ rises by $3$ per unit increase of a hidden value $h$. How fast does the loss rise per unit increase of $h$?
   back: '$6$'
-  explanation: |-
-    **In plain words:** a small nudge to $h$ ripples forward in two stages: first it moves $\hat{y}$ at rate $3$, and then that movement of $\hat{y}$ moves the loss $L$ at rate $2$. Because rates along a chain multiply, the overall sensitivity of $L$ to $h$ is $2 \cdot 3 = 6$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Follow the effect of $h$ on the output'
+        result: '$\dfrac{\partial\hat y}{\partial h}=3$'
+        reasoning: |-
+          The output $\hat y$ changes about three times as much as a small change in the hidden value $h$.
+      - action: 'Follow the output to the loss'
+        result: '$\dfrac{\partial L}{\partial\hat y}=2$'
+        reasoning: |-
+          Each small change in the output produces about twice that change in the loss $L$. In backpropagation, this rate arrives from the loss side of the network.
+      - action: 'Multiply the two rates'
+        result: '$\dfrac{\partial L}{\partial h}=2\cdot3=6$'
+        reasoning: |-
+          The two changes happen in sequence. The first scales the original nudge by three and the second doubles the result. This is the chain rule.
+  supplementary:
+    - title: 'A nudge through two links'
+      content: |-
+        Increase $h$ by $0.01$. The output $\hat y$ should rise by about $3\cdot0.01=0.03$, then the loss by about $2\cdot0.03=0.06$. Divide by the starting nudge to get $0.06/0.01=6$.
 
-    **Step by step:**
-
-    1. **Write down the two rates along the chain.** A partial derivative $\frac{\partial L}{\partial \hat{y}}$ ("del $L$ by del $y$ hat") measures how fast $L$ changes per tiny nudge of $\hat{y}$ while everything else stays fixed. Here the two given rates along the chain from $h$ to $\hat{y}$ to $L$ are:\
-       $\dfrac{\partial \hat{y}}{\partial h} = 3 \quad \text{and} \quad \dfrac{\partial L}{\partial \hat{y}} = 2$
-    2. **Multiply the rates using the chain rule.** Whenever $h$ feeds $\hat{y}$ and $\hat{y}$ feeds $L$, a tiny change $\Delta h$ shifts $\hat{y}$ by about $\frac{\partial \hat{y}}{\partial h}\,\Delta h$, which shifts $L$ by about $\frac{\partial L}{\partial \hat{y}}$ times that amount. Dividing by $\Delta h$ shows why the rates multiply:\
-       $\dfrac{\partial L}{\partial h} = \dfrac{\partial L}{\partial \hat{y}} \cdot \dfrac{\partial \hat{y}}{\partial h} = 2 \cdot 3 = 6$
-    3. **Name the two factors in backprop.** Backpropagation calls $\frac{\partial L}{\partial \hat{y}} = 2$ the *upstream gradient* (arriving from nearer the loss) and $\frac{\partial \hat{y}}{\partial h} = 3$ the *local derivative* (of the node turning $h$ into $\hat{y}$). Their product, $6$, becomes the upstream gradient handed back to whatever computed $h$.
-
-    **Putting it together** (nudge $h$ up by $0.01$): $\hat{y}$ increases by $3 \cdot 0.01 = 0.03$, and $L$ then increases by $2 \cdot 0.03 = 0.06$. Dividing the loss change by the input nudge confirms $\frac{0.06}{0.01} = 6$—just like meshed gears where if $\hat{y}$ turns $3$ times per turn of $h$, and $L$ turns $2$ times per turn of $\hat{y}$, then $L$ turns $2 \cdot 3 = 6$ times per turn of $h$.
-
-    **Why it exists:** repeating this single multiplication node by node from the loss back to every weight is the entire engine of backpropagation.
+        The multiplication works like meshed gears. Three turns of the middle gear per input turn, followed by two output turns per middle turn, give six output turns. Unlike fixed gear ratios, these slopes can change as the input changes.
+    - title: 'Which rate gets passed back?'
+      content: |-
+        Read $\partial L/\partial\hat y$ as “partial $L$ by partial $y$ hat”. This is the *upstream gradient* of $2$, arriving from closer to the loss. The *local derivative* $\partial\hat y/\partial h$ is $3$. Their product $6$ becomes the upstream gradient for the node that produced $h$. Backpropagation repeats this multiplication at each node and adds the contributions of separate paths.

@@ -5,25 +5,41 @@ content:
   front: |-
     A neuron computes $z = wx + b$ and $a = \sigma(z)$, with loss $L = -\log a$ (the right class is 1). For $x = 2$, $w = 0.5$ and $b = -1$, what is $\frac{\partial L}{\partial w}$?
   back: '$-1$'
-  explanation: |-
-    **In plain words:** this is a single logistic-regression neuron paired with binary cross-entropy loss (here $\log$ is the natural log, $\ln$, base $e$). Run the forward pass to find the predicted probability $a$, then apply the chain rule backwards through the log loss, the sigmoid, and the linear combination $wx + b$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compute the neuron''s score'
+        result: '$z=0.5\cdot2-1=0$'
+        reasoning: |-
+          Multiply input $x$ by weight $w$ and add bias $b$. The bias exactly cancels the weighted input here.
+      - action: 'Apply the sigmoid'
+        result: '$a=\sigma(0)=\dfrac{1}{1+e^0}=0.5$'
+        reasoning: |-
+          Since $e^0=1$, the sigmoid assigns half the probability to the positive class.
+      - action: 'Differentiate the log loss'
+        result: '$\dfrac{\partial L}{\partial a}=-\dfrac{1}{a}=-2$'
+        reasoning: |-
+          The right label is one, so the loss is the negative log of $a$. Here $\log$ means the natural logarithm, whose derivative is the reciprocal of its argument.
+      - action: 'Pass through the sigmoid'
+        result: '$\dfrac{\partial L}{\partial z}=-2\cdot0.25=-0.5$'
+        reasoning: |-
+          Differentiating $1/(1+e^{-z})$ gives $e^{-z}/(1+e^{-z})^2$, which equals $a(1-a)$. At $a=0.5$ that slope is $0.25$. Multiply it by the arriving gradient.
+      - action: 'Pass through the weighted input'
+        result: '$\dfrac{\partial L}{\partial w}=-0.5\cdot2=-1$'
+        reasoning: |-
+          The score $wx+b$ has slope $x=2$ with respect to the weight. The negative result makes sense because increasing $w$ raises the probability of the right class.
+  supplementary:
+    - title: 'Checking with a small weight change'
+      content: |-
+        At $w=0.5$ the loss is $-\log(0.5)\approx0.693$. Raise only the weight to $0.51$. Now $z=0.51\cdot2-1=0.02$, so the loss is $-\log\sigma(0.02)\approx0.683$. The drop of about $0.010$ for an increase of $0.01$ agrees with the local slope of $-1$.
 
-    **Starting point:**
+        This one-neuron classifier is **logistic regression**. The quantity $a=\sigma(wx+b)$ is the predicted probability of class $1$, so for a positive example a higher $a$ means less surprise.
+    - title: 'Why sigmoid and cross-entropy work well together'
+      content: |-
+        For the positive label, multiply the loss slope by the sigmoid slope before inserting any numbers.
 
-    - Cross-entropy loss when the true class is $1$ is $L = -\log a$, where $a = \sigma(z) = \frac{1}{1 + e^{-z}}$ is the probability given to class $1$.
-    - We need three local derivatives: $\frac{d}{da}(-\log a) = -\frac{1}{a}$ (because $\log$ is the natural log), the sigmoid derivative $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$"), and $\frac{\partial(wx + b)}{\partial w} = x$.
+        $$
+        \frac{\partial L}{\partial z}=-\frac{1}{a}\,a(1-a)=a-1.
+        $$
 
-    **Step by step:**
-
-    1. **Run the forward pass to compute $z$, $a$, and $L$.** Substituting $x = 2$, $w = 0.5$, and $b = -1$ gives (with $L$ rounded to three decimals):\
-       $z = 0.5 \cdot 2 + (-1) = 0, \quad a = \sigma(0) = \dfrac{1}{1 + e^0} = 0.5, \quad L = -\log(0.5) \approx 0.693$
-    2. **Differentiate the log loss with respect to $a$.** Applying $\frac{d}{da}(-\log a) = -\frac{1}{a}$ at $a = 0.5$:\
-       $\dfrac{\partial L}{\partial a} = -\dfrac{1}{0.5} = -2$
-    3. **Backprop through the sigmoid $a = \sigma(z)$.** Multiply the upstream gradient by the local sigmoid slope $\sigma'(0) = a(1 - a) = 0.5 \cdot 0.5 = 0.25$:\
-       $\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a} \cdot a(1 - a) = (-2) \cdot 0.25 = -0.5$
-    4. **Backprop through $z = wx + b$ to reach $w$.** The local derivative $\frac{\partial z}{\partial w} = x = 2$ (and $\frac{\partial z}{\partial b} = 1$, giving $\frac{\partial L}{\partial b} = -0.5$):\
-       $\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial z} \cdot x = (-0.5) \cdot 2 = -1$
-
-    **Putting it together** (check by nudging $w$ from $0.5$ to $0.51$): $z$ becomes $0.02$ and $L = -\log \sigma(0.02) \approx 0.683$ instead of $0.693$ (rounded to three decimals)—a drop of about $0.010$ for a $+0.01$ nudge, confirming slope $-1$.
-
-    **Why it matters:** simplify step 3 algebraically before plugging in numbers: $\frac{\partial L}{\partial z} = \left(-\frac{1}{a}\right) \cdot a(1 - a) = a - 1$ (here $0.5 - 1 = -0.5$). The factor of $a$ cancels cleanly, leaving **prediction minus target** and preventing the sigmoid from squashing the output gradient—which is why sigmoid (and softmax) are always paired with cross-entropy loss.
+        The factor $a$ cancels. Even if the predicted probability $a$ is tiny, a confidently wrong prediction can still send a strong signal back to the score. This is the binary version of “prediction minus target” for softmax with cross-entropy. Since $z=wx+b$ has slope one in $b$, the bias gradient here is also $a-1=-0.5$.

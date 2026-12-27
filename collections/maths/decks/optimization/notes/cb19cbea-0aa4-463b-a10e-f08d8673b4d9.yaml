@@ -12,17 +12,21 @@ content:
     - **One number, not a vague impression.** A model makes many predictions across a dataset—some close, some far off. Combining every mistake into a single number lets you tell immediately whether changing the parameters made the model better ($L$ dropped) or worse ($L$ rose).
     - **Lower means better.** Framing the goal as *minimising* an error turns "train the model" into a concrete maths problem: find the parameter settings that make the function $L$ as small as possible.
     - **Smooth enough to have a slope.** Instead of a bare right/wrong flag, a loss shrinks steadily as predictions get closer to the truth, so derivatives can point out *which way* to nudge the parameters.
+  supplementary:
+    - title: 'Comparing squared errors'
+      content: |-
+        Use the squared error $L=(y-\hat{y})^2$. Here $y$ is the true value and $\hat{y}$, read “$y$ hat”, is the model’s prediction.
 
-    **Putting it together** (one common loss, the squared error $L = (y - \hat{y})^2$, where $y$ is the true value and $\hat{y}$, read "$y$ hat", is the model's prediction):
+        | True value $y$ | Prediction $\hat{y}$ | Loss $(y - \hat{y})^2$ |
+        | --- | --- | --- |
+        | $5$ | $3$ | $(5 - 3)^2 = 4$ |
+        | $5$ | $4.5$ | $(5 - 4.5)^2 = 0.25$ |
+        | $5$ | $5$ | $(5 - 5)^2 = 0$ |
 
-    | True value $y$ | Prediction $\hat{y}$ | Loss $(y - \hat{y})^2$ |
-    | --- | --- | --- |
-    | $5$ | $3$ | $(5 - 3)^2 = 4$ |
-    | $5$ | $4.5$ | $(5 - 4.5)^2 = 0.25$ |
-    | $5$ | $5$ | $(5 - 5)^2 = 0$ |
-
-    Squaring ensures that missing high and missing low both produce positive errors, and penalises big misses much more sharply than small ones.
-
-    **Why it exists:** "be a good model" is not something a computer can optimise. "Adjust your numbers to make $L$ smaller" is.
-
-    **Where you'll meet it again:** different tasks pick losses matched to their outputs—squared error for predicting numbers, and *cross-entropy* (a measure of how surprised the model was by the true next token) for LLMs. Whatever the loss, the engine that lowers it is the same: gradient descent.
+        Squaring ensures that missing high and missing low both produce positive errors, and penalises big misses much more sharply than small ones.
+    - title: 'Why it exists'
+      content: |-
+        "Be a good model" is not something a computer can optimise. "Adjust your numbers to make $L$ smaller" is.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Different tasks pick losses matched to their outputs—squared error for predicting numbers, and *cross-entropy* (a measure of how surprised the model was by the true next token) for LLMs. Whatever the loss, the engine that lowers it is the same: gradient descent.

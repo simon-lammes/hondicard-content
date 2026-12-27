@@ -12,29 +12,30 @@ content:
       isCorrect: false
     - text: '$0$, because every exact value has probability 0'
       isCorrect: false
-  explanation: |-
-    **In plain words:** for a continuous variable, what must equal $1$ is the total **area** under its density curve $p(x)$—not its height. Squeezing all of the probability into a range only half a unit wide forces the flat curve to stand twice as tall so the area stays $1$.
-
-    **Starting point:**
-
-    - **Continuous density $p(x)$:** a curve whose *area* over any interval equals the probability of landing in that interval, with total area across the entire range equal to $1$.
-    - **Uniform distribution:** every sub-stretch of equal length is equally likely, so $p(x)$ has one constant height $h$ across its range (a rectangle) and $0$ outside it.
-
-    **Step by step:**
-
-    1. **Write the total area of the uniform rectangle.** The interval $[0, 0.5]$ has width $0.5 - 0 = 0.5$ and constant height $h$:\
-       $\text{area} = \text{width} \cdot \text{height} = 0.5 \cdot h$
-    2. **Set the total area equal to $1$ and solve for $h$.** Divide both sides by $0.5$ (dividing by $\frac{1}{2}$ doubles a number):\
-       $0.5 \cdot h = 1 \quad \text{so} \quad h = \dfrac{1}{0.5} = 2$
-    3. **Read off the density on $[0, 0.5]$.** Across the entire range $[0, 0.5]$, the height of the density curve is:\
-       $p(x) = 2$
-
-    **Check:** the left half $[0, 0.25]$ should carry probability $0.5$. Its area is $0.25 \cdot 2 = 0.5$—an exact match.
-
-    **Why the others are tempting:**
-
-    - **$0.5$** copies the width of the range instead of dividing $1$ by the width.
-    - **"$1$, because a density can never be above 1"** confuses *densities* with *probabilities*. A probability is bounded by $1$, whereas a density is probability *per unit of length*—packed into a short interval, it can be arbitrarily large while every interval's area stays at most $1$.
-    - **"$0$, because every exact value has probability 0"** mixes up the density $p(x)$ (the height of the curve) with $P(X = x)$ (the area of a zero-width slice, which is $0 \cdot 2 = 0$).
-
-    **Where you'll meet it again:** a normal distribution with a small standard deviation also peaks well above $1$—with $\sigma = 0.02$ (as used when initializing some neural networks like GPT-2), its peak density $\frac{1}{\sigma\sqrt{2\pi}}$ reaches about $19.95$ (rounded).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the width of the interval'
+        result: '$0.5-0=0.5$'
+        reasoning: |-
+          A uniform density has constant height, so the area underneath it is a rectangle.
+      - action: 'Set the total area to one'
+        result: '$0.5\,h=1$'
+        reasoning: |-
+          Call the height $h$. The whole probability lies under the rectangle, and area equals width times height.
+      - action: 'Solve for the height'
+        result: '$h=\dfrac1{0.5}=2$'
+        reasoning: |-
+          A rectangle half a unit wide must be two units tall to enclose one unit of area. The height is a density. An interval’s probability comes from the area above it.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$0.5$** — The width is $0.5$. Using the same value as the height would give an area of $0.25$.
+        - **$1$, because a density can never be above 1** — A probability is bounded by one. A density measures probability per unit of length. Squeezing the same area into half the width doubles the height, and you can keep doing that for arbitrarily narrow intervals.
+        - **$0$, because every exact value has probability 0** — At a single point the slice has width zero even where the density is $2$. Its area is $0\cdot2=0$. A wider slice can have positive probability.
+    - title: 'Check'
+      content: |-
+        The left half $[0, 0.25]$ should carry probability $0.5$. Its area is $0.25 \cdot 2 = 0.5$—an exact match.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A normal distribution with a small standard deviation also peaks well above $1$—with $\sigma = 0.02$ (as used when initializing some neural networks like GPT-2), its peak density $\frac{1}{\sigma\sqrt{2\pi}}$ reaches about $19.95$ (rounded).

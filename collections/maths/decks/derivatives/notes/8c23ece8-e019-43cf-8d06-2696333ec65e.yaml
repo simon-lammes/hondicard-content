@@ -2,22 +2,36 @@ id: 8c23ece8-e019-43cf-8d06-2696333ec65e
 type: cloze
 content:
   text: 'The product rule: $\dfrac{d}{dx}\big[f(x)\,g(x)\big] =$ {{c1::$f''(x)\,g(x) + f(x)\,g''(x)$}}.'
-  explanation: |-
-    **In plain words:** picture a rectangle of width $f(x)$ and height $g(x)$, so its area is $f(x)\,g(x)$. Nudge $x$, and both sides grow together: the area gains one strip from $f$ changing (while $g$ stays fixed), a second strip from $g$ changing (while $f$ stays fixed), and a tiny corner where both changes meet that shrinks away in the limit. (Read $f'(x)\,g(x) + f(x)\,g'(x)$ as "$f$ prime of $x$ times $g$ of $x$, plus $f$ of $x$ times $g$ prime of $x$.")
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write the change in the product'
+        result: '$(f+\Delta f)(g+\Delta g)-fg$'
+        reasoning: |-
+          Let $f$ and $g$ stand for the two values at $x$. A small step $h$ changes them by $\Delta f$ and $\Delta g$. Subtract the old product from the new one.
+      - action: 'Expand and cancel $fg$'
+        result: '$g\,\Delta f+f\,\Delta g+\Delta f\,\Delta g$'
+        reasoning: |-
+          Picture a rectangle with sides $f$ and $g$. If both sides grow, the added area consists of two thin strips and a tiny corner where the strips meet.
+      - action: 'Divide by the input change'
+        result: '$g\,\dfrac{\Delta f}{h}+f\,\dfrac{\Delta g}{h}+\dfrac{\Delta f}{h}\Delta g$'
+        reasoning: |-
+          Dividing the change by $h$ gives a slope. Writing the last term this way lets us see what happens to the corner as the step shrinks.
+      - action: 'Let $h$ approach zero'
+        result: '$(fg)''=f''g+fg''$'
+        reasoning: |-
+          For differentiable functions the two ratios approach $f'$ and $g'$. In the last term a finite slope multiplies $\Delta g$, which goes to zero. The two strips account for the entire derivative.
+  supplementary:
+    - title: 'Checking against the power rule'
+      content: |-
+        Read $f'g+fg'$ as “f prime times g, plus f times g prime”. Each term differentiates one factor while keeping the other at its current value.
 
-    **Step by step** (deriving the product rule from rise over run):
+        Set $f(x)=g(x)=x$. Together the terms give $1\cdot x+x\cdot1=2x$, the slope of $x^2$. Multiplying the two derivatives alone would give $1$.
 
-    1. **Nudge $x$ by a tiny $h$ and expand the new product.** Write $f, g$ for $f(x), g(x)$, and let $\Delta f = f(x + h) - f(x)$ and $\Delta g = g(x + h) - g(x)$ be how much each factor changes. Multiplying out the new width times the new height gives:\
-       $(f + \Delta f)(g + \Delta g) = f\,g + (\Delta f)\,g + f\,(\Delta g) + (\Delta f)(\Delta g)$
-    2. **Subtract the starting product $f\,g$ to get the total rise.** The original area cancels, leaving the two strips plus the tiny corner:\
-       $\Delta(f\,g) = (\Delta f)\,g + f\,(\Delta g) + (\Delta f)(\Delta g)$
-    3. **Divide every term by the run $h$.** Grouping $\frac{\Delta f}{h}$ and $\frac{\Delta g}{h}$ exposes each factor's own rise-over-run ratio:\
-       $\dfrac{\Delta(f\,g)}{h} = \left(\dfrac{\Delta f}{h}\right)g + f\left(\dfrac{\Delta g}{h}\right) + \left(\dfrac{\Delta f}{h}\right)\Delta g$
-    4. **Let $h \to 0$.** As $h$ shrinks to nothing, $\dfrac{\Delta f}{h} \to f'(x)$, $\dfrac{\Delta g}{h} \to g'(x)$, and $\Delta g \to 0$. The corner term therefore vanishes ($\left(\frac{\Delta f}{h}\right)\Delta g \to f'(x) \cdot 0 = 0$), leaving the product rule:\
-       $\dfrac{d}{dx}\big[f(x)\,g(x)\big] = f'(x)\,g(x) + f(x)\,g'(x)$
-
-    **Putting it together** ($f(x) = x^2$ and $g(x) = x^3$, whose product is $x^5$): here $f'(x) = 2x$ and $g'(x) = 3x^2$, so the product rule gives $(2x)(x^3) + (x^2)(3x^2) = 2x^4 + 3x^4 = 5x^4$—matching the power rule on $x^5$ directly.
-
-    **Where you'll meet it again:** "let one factor vary while holding the other fixed, then add the contributions" is the exact idea behind partial derivatives and the backward pass through a multiplication node in a neural network.
-
-    **Watch out:** the derivative of a product is **not** the product of the derivatives. On $x^2 \cdot x^3$, computing $f'(x) \cdot g'(x) = (2x)(3x^2) = 6x^3$ is wrong—it ignores the two strips entirely.
+        Try two different powers, $f(x)=x^2$ and $g(x)=x^3$. Their product is $x^5$, with slope $5x^4$. The product rule agrees. The first contribution is $(2x)(x^3)=2x^4$ and the second is $(x^2)(3x^2)=3x^4$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Let one factor vary while holding the other fixed, then add the contributions. That idea returns in partial derivatives and in the backward pass through a multiplication in a neural network.
+    - title: 'Why can’t we multiply the derivatives?'
+      content: |-
+        For $x^2\cdot x^3$, multiplying the two slopes gives $(2x)(3x^2)=6x^3$. The actual derivative is $5x^4$. Multiplying slopes misses both contributions from the changing sides of the rectangle.

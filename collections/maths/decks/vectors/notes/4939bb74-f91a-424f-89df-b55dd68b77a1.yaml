@@ -15,28 +15,45 @@ content:
       isCorrect: false
     - text: The dot product prefers $\mathbf{c}$, cosine similarity prefers $\mathbf{b}$
       isCorrect: false
-  explanation: |-
-    **In plain words:** $\mathbf{b} = (10, 10)$ is very long but points $45°$ away from horizontal $\mathbf{a} = (1, 0)$, whereas $\mathbf{c} = (1, 0.1)$ is short but points almost straight along $\mathbf{a}$ (barely $5.7°$ off). The dot product rewards length and prefers $\mathbf{b}$; cosine similarity divides length out and prefers $\mathbf{c}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare the dot products'
+        result: '$\mathbf a\cdot\mathbf b=10,\quad \mathbf a\cdot\mathbf c=1$'
+        reasoning: |-
+          The vector $\mathbf a=(1,0)$ picks out the first coordinate of each candidate. The larger value puts $\mathbf b$ ahead.
+      - action: 'Find the candidate lengths'
+        result: '$\lVert\mathbf b\rVert=\sqrt{200},\quad\lVert\mathbf c\rVert=\sqrt{1.01}$'
+        reasoning: |-
+          Square and add the entries, then take the square root. For $\mathbf b$ the sum is $10^2+10^2$. For $\mathbf c$ it’s $1^2+0.1^2$.
+      - action: 'Compare the cosines'
+        result: '$\dfrac{10}{\sqrt{200}}\approx0.707$ and $\dfrac1{\sqrt{1.01}}\approx0.995$'
+        reasoning: |-
+          Divide each dot product by both vector lengths. Since $\mathbf a$ has length $1$, only the candidate length changes the score.
+      - action: 'Read the two rankings'
+        result: 'Dot product picks $\mathbf b$. Cosine picks $\mathbf c$.'
+        reasoning: |-
+          The long arrow $\mathbf b$ reaches farther along the horizontal axis. The shorter arrow $\mathbf c$ points more nearly along that axis, so it wins when length is removed.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both prefer $\mathbf{b}$** — The first coordinate gives $\mathbf b$ a $10$ to $1$ lead in the dot product. But $\mathbf b$ is about $14.14$ units long and points $45^\circ$ away from $\mathbf a$. Dividing out its length removes that advantage.
+        - **Both prefer $\mathbf{c}$** — The tip of $\mathbf c=(1,0.1)$ is very close to the tip of $\mathbf a=(1,0)$. That makes $\mathbf c$ look like the obvious match. The dot product measures how far the arrow reaches along $\mathbf a$, so a much longer arrow can win even when its tip is far away.
+        - **The dot product prefers $\mathbf{c}$, cosine similarity prefers $\mathbf{b}$** — The length advantage goes to $\mathbf b$ and affects only the raw score. The direction advantage goes to $\mathbf c$.
+    - title: 'Seeing the two rankings'
+      content: |-
+        The reference arrow $(1,0)$ lies along the horizontal axis. The other arrows differ in both length and angle. Each column below is rounded from exact values.
 
-    **Starting point:**
+        | Arrow | Length | Angle | Cosine |
+        | --- | --- | --- | --- |
+        | $(10,10)$ | $14.14$ | $45°$ | $0.707$ |
+        | $(1,0.1)$ | $1.005$ | $5.71°$ | $0.995$ |
 
-    - **Dot product:** $\mathbf{u} \cdot \mathbf{v} = u_1 v_1 + u_2 v_2$ (grows with both length and directional agreement).
-    - **Length (norm):** $\lVert \mathbf{v} \rVert = \sqrt{v_1^2 + v_2^2}$. For $\mathbf{a} = (1, 0)$, $\lVert \mathbf{a} \rVert = \sqrt{1^2 + 0^2} = 1$.
-    - **Cosine similarity:** $\dfrac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \, \lVert \mathbf{v} \rVert}$ (divides both lengths out so only direction remains).
+        The first arrow reaches ten times as far horizontally, so it wins the dot product. The shorter one follows the reference direction much more closely. Once you divide out the lengths, that closer alignment wins.
 
-    **Step by step:**
+        Pythagoras gives the two lengths $\sqrt{10^2+10^2}=\sqrt{200}$ and $\sqrt{1^2+0.1^2}=\sqrt{1.01}$. Divide the horizontal components $10$ and $1$ by those lengths to recover the two cosines.
+    - title: 'Search and attention'
+      content: |-
+        Two useful similarity scores can rank the very same candidates in opposite orders. A retrieval system often uses cosine similarity to match documents by the direction of their vectors, regardless of length.
 
-    1. **Compute both dot products with $\mathbf{a} = (1, 0)$.** Because $a_1 = 1$ and $a_2 = 0$, dotting with $\mathbf{a}$ picks out each candidate's first entry—since $10 > 1$, the **dot product prefers $\mathbf{b}$**:\
-       $\mathbf{a} \cdot \mathbf{b} = 1 \cdot 10 + 0 \cdot 10 = 10, \qquad \mathbf{a} \cdot \mathbf{c} = 1 \cdot 1 + 0 \cdot 0.1 = 1$
-    2. **Find the lengths of $\mathbf{b}$ and $\mathbf{c}$.** Apply Pythagoras to each candidate ($\lVert \mathbf{b} \rVert$ rounded to two decimals; $\lVert \mathbf{c} \rVert$ rounded to three decimals so the tiny gap above $1$ stays visible):\
-       $\lVert \mathbf{b} \rVert = \sqrt{10^2 + 10^2} = \sqrt{200} \approx 14.14, \qquad \lVert \mathbf{c} \rVert = \sqrt{1^2 + 0.1^2} = \sqrt{1.01} \approx 1.005$
-    3. **Divide each dot product by the lengths to get cosine similarity.** Using $\lVert \mathbf{a} \rVert = 1$, we get $0.995 > 0.71$, so **cosine similarity prefers $\mathbf{c}$**:\
-       $\cos\theta_{\mathbf{a},\mathbf{b}} = \dfrac{10}{1 \cdot \sqrt{200}} = \dfrac{1}{\sqrt{2}} \approx 0.71, \qquad \cos\theta_{\mathbf{a},\mathbf{c}} = \dfrac{1}{1 \cdot \sqrt{1.01}} \approx 0.995$
-
-    **Why the others are tempting:**
-
-    - **Both prefer $\mathbf{b}$:** $\mathbf{b}$ wins the dot product by a dramatic $10$-to-$1$ margin, so it is easy to assume it must win cosine similarity too. That misses how much of the $10$ came solely from $\mathbf{b}$'s length ($\approx 14.14$) rather than its direction ($45°$ off).
-    - **Both prefer $\mathbf{c}$:** visually, $\mathbf{c} = (1, 0.1)$ sits right next to $\mathbf{a} = (1, 0)$ in both location and direction, so it feels natural that any similarity score would rank $\mathbf{c}$ first. That forgets that the plain dot product is *not* distance—it scales linearly with length, letting long $\mathbf{b}$ overpower short $\mathbf{c}$.
-    - **The dot product prefers $\mathbf{c}$, cosine similarity prefers $\mathbf{b}$:** this swaps which score ignores length and which keeps it. Cosine similarity divides lengths away (favouring tightly aligned $\mathbf{c}$), while the plain dot product retains length (favouring long $\mathbf{b}$).
-
-    **Where you'll meet it again:** two sensible similarity scores can rank the exact same candidates in opposite order, so the choice matters. Retrieval systems usually use cosine similarity to match topic direction regardless of vector norm, whereas transformer attention uses scaled dot products so the model can learn to give important keys larger norms to draw more attention.
+        Transformer attention uses scaled dot products. The model can also use key length to influence the score. Stretching a key raises a positive score, pushes a negative one further below zero and leaves a zero score unchanged.

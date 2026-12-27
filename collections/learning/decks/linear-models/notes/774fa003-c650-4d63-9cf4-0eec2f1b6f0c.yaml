@@ -5,27 +5,30 @@ content:
     A logistic regression with weights $\mathbf{w} = (2, -1)$ and bias $b = 0.5$ sees the input
     $\mathbf{x} = (1, 2)$. What probability does it give the positive class?
   back: '$\approx 0.62$'
-  explanation: |-
-    **In plain words:** logistic regression is a two-stage pipeline—first a linear model computes one raw score (logit) from the input, and then the sigmoid function squashes that score into the probability of the positive ("yes") class.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Take the dot product'
+        result: '$\mathbf{w}\cdot\mathbf{x}=2\cdot1-1\cdot2=0$'
+        reasoning: |-
+          Multiply each feature by its own weight and add. The first input contributes $2$, and the second contributes $-2$, so the effects cancel.
+      - action: 'Add the bias'
+        result: '$z=0+0.5=0.5$'
+        reasoning: |-
+          Logistic regression adds the bias once after combining the features. This gives the raw score $z$, with zero marking even odds.
+      - action: 'Apply the sigmoid'
+        result: '$p=\dfrac{1}{1+e^{-0.5}}\approx0.62$'
+        reasoning: |-
+          The sigmoid converts the score into the probability $p$ of the positive class. The score is a little above zero, so a probability a little above half makes sense.
+  supplementary:
+    - title: 'Reading the probability'
+      content: |-
+        Read $P(y=1\mid\mathbf x)=\sigma(\mathbf w\cdot\mathbf x+b)$ as “the probability of label one given the input equals the sigmoid of the weighted sum plus bias”. Here $e^{-0.5}=1/e^{0.5}\approx0.607$. The probability is $1/(1+e^{-0.5})\approx0.622$, or $0.62$ to two decimals. The remaining probability, about $0.38$, belongs to label zero.
 
-    **Starting point:**
-
-    - **Logistic regression formula:** $P(y = 1 \mid \mathbf{x}) = \sigma(\mathbf{w} \cdot \mathbf{x} + b)$, read "the probability that $y$ equals $1$ given $\mathbf{x}$ equals sigma of $\mathbf{w}$ dot $\mathbf{x}$ plus $b$".
-    - **Dot product and sigmoid:** $\mathbf{w} \cdot \mathbf{x}$ multiplies matching entries and adds them up, and $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ maps any real score $z$ into $(0, 1)$, sending $0$ to $0.5$.
-
-    **Step by step** (using three decimals for intermediate values):
-
-    1. **Compute the linear score $z = \mathbf{w} \cdot \mathbf{x} + b$.** Multiply matching entries of $\mathbf{w} = (2, -1)$ and $\mathbf{x} = (1, 2)$, sum them, and add the bias $b = 0.5$:\
-       $z = 2 \cdot 1 + (-1) \cdot 2 + 0.5 = 2 - 2 + 0.5 = 0.5$
-    2. **Evaluate $e^{-z}$.** Since $z = 0.5$, we need $e^{-0.5} = \frac{1}{\sqrt{e}}$ (with $e \approx 2.718$):\
-       $e^{-0.5} \approx 0.607$
-    3. **Apply the sigmoid to convert $z$ into a probability.** Plug $e^{-0.5} \approx 0.607$ into $\dfrac{1}{1 + e^{-z}}$:\
-       $\sigma(0.5) = \dfrac{1}{1 + e^{-0.5}} \approx \dfrac{1}{1 + 0.607} = \dfrac{1}{1.607} \approx 0.622 \approx 0.62$
-
-    Because the score $z = 0.5$ is modestly positive, the model leans slightly above $0.5$: probability $\approx 0.62$ for the positive class ("yes") and $1 - 0.62 = 0.38$ for the negative class ("no").
-
-    **Why it exists:** many real problems are binary—spam or not, click or not, sick or healthy. Logistic regression outputs a calibrated probability rather than a bare verdict, and trains cleanly with cross-entropy.
-
-    **Watch out:** despite the word *regression* in its name, logistic regression is a *classifier*. Historically, the name reflects that its linear core "regresses" an unbounded real number (the log-odds score) before the sigmoid converts it to a class probability.
-
-    **Where you'll meet it again:** softmax regression—the many-class generalisation of logistic regression—is the last layer of every LLM.
+        The exponent $-0.5$ means the reciprocal of a square root, so $e^{-0.5}=1/\sqrt e$ with $e\approx2.718$. For any finite score $z$, the sigmoid lies strictly between $0$ and $1$. At $z=0$ it is $1/(1+1)=0.5$.
+    - title: 'Why a classifier is called regression'
+      content: |-
+        Logistic regression models an unrestricted number, the log-odds of the positive class, as a linear score. The sigmoid then turns that score into a probability. For tasks such as spam detection or click prediction, that lets us compare levels of confidence, choose a decision threshold and train with cross-entropy. A probability estimate still needs to be checked for calibration on held-out data.
+    - title: 'From two labels to a vocabulary'
+      content: |-
+        Softmax regression generalises this idea to many mutually exclusive classes. A language model’s final classifier can use one score per vocabulary token and turn all the scores together into probabilities for the next token.

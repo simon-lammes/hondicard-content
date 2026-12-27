@@ -12,25 +12,28 @@ content:
       isCorrect: false
     - text: $AC$
       isCorrect: false
-  explanation: |-
-    **In plain words:** write the matrix shapes side by side from left to right. A product is defined if and only if every neighbouring pair of **inner** sizes matches, because each entry dots a row of the left matrix with a column of the right matrix.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check the join in $AB$'
+        result: '$(2\times3)(3\times4)\ \to\ 2\times4$'
+        reasoning: |-
+          Each row of $A$ and each column of $B$ has three entries. Matching the inner sizes gives one dot product for every row–column pair.
+      - action: 'Append $C$ to that result'
+        result: '$(2\times4)(4\times2)\ \to\ 2\times2$'
+        reasoning: |-
+          The four columns of $AB$ match the four rows of $C$. Both joins in $ABC$ work.
+      - action: 'Check the remaining joins'
+        result: '$BA:\ 4\ne2,\qquad AC:\ 3\ne4$'
+        reasoning: |-
+          In $BA$, the four columns of $B$ would have to match the two rows of $A$. In $AC$, three columns would have to match four rows. Neither product exists.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$BA$** — With ordinary numbers, swapping the factors always works. Here reversing $AB$ changes which sizes meet. The four columns of $B$ can’t pair with the two rows of $A$.
+        - **$AC$** — Both outer sizes are $2$, but the inner sizes $3$ and $4$ differ. Reversing this particular pair does work. In $CA$ the shapes $(4\times2)(2\times3)$ give $4\times3$.
+    - title: 'The shape rule for a whole chain'
+      content: |-
+        A product $(m\times n)(n\times p)$ has outer dimensions $m\times p$. The shared $n$ counts how many entries go into each dot product. In a chain, check each neighbouring pair this way. You can group valid products differently while keeping the matrices in the same order.
 
-    **Starting point:**
-
-    - **Shape rule:** $(m \times n)(n \times p) = (m \times p)$. The two inner numbers (both $n$) must agree so each dot product pairs equal-length lists; the two outer numbers ($m$ and $p$) give the shape of the result.
-
-    **Step by step:** given $A$ ($2 \times 3$), $B$ ($3 \times 4$), and $C$ ($4 \times 2$):
-
-    1. **Check $AB$.** Line up $(2 \times 3)$ and $(3 \times 4)$: the inner sizes are both $3$, so $AB$ is **defined**:\
-       $(2 \times 3)(3 \times 4) = (2 \times 4)$
-    2. **Check $ABC$.** Chain $AB$ (now $2 \times 4$) with $C$ ($4 \times 2$): the inner sizes are both $4$, so $ABC$ is **defined** (grouping the other way gives the same result, since $BC$ is $(3 \times 4)(4 \times 2) = 3 \times 2$ and $A(BC)$ is $(2 \times 3)(3 \times 2) = 2 \times 2$):\
-       $(2 \times 4)(4 \times 2) = (2 \times 2)$
-    3. **Check $BA$.** Line up $(3 \times 4)$ and $(2 \times 3)$: the inner sizes are $4$ and $2$, which disagree, so $BA$ is **not defined**:\
-       $(3 \times 4)(2 \times 3) \text{ fails because } 4 \neq 2$
-    4. **Check $AC$.** Line up $(2 \times 3)$ and $(4 \times 2)$: the inner sizes are $3$ and $4$, which disagree, so $AC$ is **not defined**:\
-       $(2 \times 3)(4 \times 2) \text{ fails because } 3 \neq 4$
-
-    **Why the others are tempting:**
-
-    - **$BA$:** uses the exact same two matrices as $AB$, and with ordinary numbers swapping the order never breaks multiplication. With matrices, reversing the order changes which sizes meet in the middle—so $AB$ can exist while $BA$ is undefined.
-    - **$AC$:** the two *outer* sizes match ($A$ starts with $2$ and $C$ ends with $2$), which can look valid at a quick glance. Compatibility depends strictly on the *inner* pair ($3$ vs $4$); outer sizes only give the result's shape after the inner pair matches. (Reversing the order to $CA$ *would* be defined: $(4 \times 2)(2 \times 3) = 4 \times 3$.)
+        Here $BC$ has shape $3\times2$, so $A(BC)$ has shape $2\times2$, just like $(AB)C$. Regrouping changes the intermediate shape and leaves the final entries unchanged.

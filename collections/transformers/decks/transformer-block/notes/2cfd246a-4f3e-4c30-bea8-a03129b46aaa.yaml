@@ -3,22 +3,29 @@ type: flashcard
 content:
   front: GPT-2 small *learns* its position vectors as a table with one row per position. What shape does that table have?
   back: '`(1024, 768)`'
-  explanation: |-
-    **In plain words:** a learned position table works just like the token embedding table, except its rows are indexed by *position number* instead of *token id*. Its shape is `(context_length, d_model)`—one row for each slot the model can read, and one column for each entry of the residual stream.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the positions'
+        result: '1,024 rows'
+        reasoning: |-
+          GPT-2 small has room for 1,024 positions in its context. Each position gets a learned vector of its own. The row numbers run from zero through 1,023.
+      - action: 'Match the token width'
+        result: '768 columns'
+        reasoning: |-
+          The model adds the position vector to the token embedding before the first block. The addition pairs entries one by one, so both vectors need the same 768 entries.
+      - action: 'Put rows before columns'
+        result: '`(1024, 768)`'
+        reasoning: |-
+          Position selects the row, and each column gives one coordinate of that position’s vector. The vocabulary size belongs to a separate table indexed by token ID.
+  supplementary:
+    - title: 'How many values are learned?'
+      content: |-
+        Each table entry is a trainable number. Multiplying $1024\cdot768$ gives $786{,}432$ position parameters. That is about $0.6\%$ of GPT-2 small’s $124$ million parameters. The rows start with random values. Gradient descent adjusts them along with the rest of the model to reduce next-token loss.
 
-    **Starting point:**
+        At position $t$, the token ID selects an embedding $\mathbf{e}$ and the position selects a row $\mathbf{p}_t$. The residual stream entering the first block holds their sum $\mathbf{x}_t=\mathbf{e}+\mathbf{p}_t$. In general, the position table has shape `(context_length, d_model)`.
+    - title: 'What happens at position 1,024?'
+      content: |-
+        The first position is $0$, so a $1{,}025$th token would need row $1{,}024$. That row does not exist. This is why the generation loop in *GPT end to end* keeps only the last $1{,}024$ tokens and assigns them positions starting at zero.
 
-    - **Lookup table shape:** a learned embedding table holding $R$ distinct vectors of length $d$ is stored as a matrix of shape `(R, d)`. Looking up index $t$ simply picks row $t$.
-    - **Vector addition requires matching length:** before block $1$, GPT-2 adds each token's embedding $\mathbf{e}$ and its position vector $\mathbf{p}_t$ entry by entry ($\mathbf{x}_t = \mathbf{e} + \mathbf{p}_t$), so every row of the position table must have the exact same length $d_{\text{model}}$ as a token embedding.
-
-    **Step by step:**
-
-    1. **Count the rows from the maximum context length.** GPT-2 small supports sequences of up to $1{,}024$ tokens (positions $0$ through $1{,}023$). Each position needs its own row, giving $1{,}024$ rows.
-    2. **Count the columns from the residual stream width.** Each token vector in GPT-2 small has $d_{\text{model}} = 768$ numbers, so each position vector must also have $768$ entries, giving $768$ columns.
-    3. **Combine them into the table's shape and parameter count.** Putting rows and columns together yields `(1024, 768)`. These $1{,}024 \cdot 768 = 786{,}432$ numbers start random and are trained by gradient descent with the rest of the model—about $0.6\%$ of GPT-2 small's $124$ million parameters.
-
-    **Why it exists:** a learned lookup table is the simplest positional design—rather than hand-crafting sine waves, you let gradient descent learn whatever position vectors minimise the loss.
-
-    **Watch out:** there is no row $1{,}024$. A GPT-2 cannot even look up a $1{,}025$th position, so its hard context limit is baked straight into this table's row count. Sinusoidal encodings and RoPE can be computed for any position index, though models still meet positions beyond their training lengths unprepared unless adapted.
-
-    **Where you'll meet it again:** in *GPT end to end*, the generation loop keeps only the last $1{,}024$ tokens for exactly this reason.
+        Sinusoidal encodings and rotary position embeddings (RoPE) use formulas that can be evaluated at larger positions. A model trained only on shorter sequences may still need adaptation to work well there.

@@ -24,7 +24,10 @@ content:
     3. **Walk the graph backwards (`loss.backward()`).** Starting from $\frac{\partial L}{\partial L} = 1$, PyTorch differentiates the outer square ($\frac{\partial L}{\partial u} = 2u = 4$) and multiplies by the inner slope ($\frac{\partial u}{\partial w} = 2$):\
        $\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial u} \cdot \dfrac{\partial u}{\partial w} = 4 \cdot 2 = 8$
     4. **Store the result in `w.grad`.** PyTorch writes `tensor(8.)` into `w.grad` while leaving `w` itself unchanged at `3.0`.
-
-    **Why it exists:** you only write the forward pass; PyTorch builds and runs the backward pass for you. This mechanism is called *automatic differentiation* (*autograd*).
-
-    **Watch out:** `loss.backward()` only computes gradients—it never changes `w` (an optimiser does that), and calling `backward()` again adds onto existing `.grad` values unless you clear them first.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        You only write the forward pass; PyTorch builds and runs the backward pass for you. This mechanism is called *automatic differentiation* (*autograd*).
+    - title: 'Watch out'
+      content: |-
+        `loss.backward()` only computes gradients—it never changes `w` (an optimiser does that), and calling `backward()` again adds onto existing `.grad` values unless you clear them first.

@@ -3,20 +3,26 @@ type: flashcard
 content:
   front: What is $9^{1/2}$?
   back: '$3$'
-  explanation: |-
-    **In plain words:** $9^1$ scales a number by $9$ in one step, so $9^{1/2}$ ("nine to the one-half") must be the half-step multiplier: multiplying by it *twice* multiplies by $9$. That makes raising a number to the power $\frac{1}{2}$ the exact same thing as taking its square root.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Square the half power'
+        result: '$(9^{1/2})^2=9$'
+        reasoning: |-
+          Raising a power to another power multiplies the exponents. Here $\tfrac12\cdot2=1$, which leaves $9^1$.
+      - action: 'Choose the positive square root'
+        result: '$9^{1/2}=\sqrt9=3$'
+        reasoning: |-
+          Both $3$ and $-3$ square to $9$. By convention the square root symbol and the exponent $\tfrac12$ select the nonnegative root.
+  supplementary:
+    - title: 'From square roots to other roots'
+      content: |-
+        Read $9^{1/2}$ as “nine to the one-half”. Imagine multiplying a quantity by $9$ in two equal growth steps. Each step must multiply by $3$, because $3\cdot3=9$. The exponent counts half a step of growth in base $9$.
 
-    **Step by step:**
-
-    1. **Multiply two copies of $9^{1/2}$ together.** Multiplying powers of the same base adds their exponents ($a^m \cdot a^n = a^{m+n}$), and two halves add to $1$:\
-       $9^{1/2} \cdot 9^{1/2} = 9^{1/2 + 1/2} = 9^1 = 9$
-    2. **Translate that equation into a square root.** The line above says $9^{1/2}$ is a number that multiplies by itself to make $9$—which is the definition of the square root $\sqrt{9}$:\
-       $9^{1/2} = \sqrt{9}$
-    3. **Pick the positive number that squares to $9$.** Since $3 \cdot 3 = 9$, and fractional powers of a positive base always take the positive root:\
-       $9^{1/2} = 3$
-
-    **General rule:** the same reasoning works for any unit fraction $\frac{1}{n}$: multiplying $n$ copies of $a^{1/n}$ adds $n$ copies of $\frac{1}{n}$ to get $a^1 = a$, so $a^{1/n} = \sqrt[n]{a}$ (for example, $8^{1/3} = \sqrt[3]{8} = 2$ because $2 \cdot 2 \cdot 2 = 8$).
-
-    **Watch out:** even though $(-3) \cdot (-3) = 9$ too, both $\sqrt{9}$ and $9^{1/2}$ always denote the **positive** root $3$, never $-3$ or $\pm 3$. That keeps $a^x$ a single-valued, strictly positive function for every $x$.
-
-    **Where you'll meet it again:** rewriting roots as fractional exponents lets calculus differentiate them with the ordinary power rule—for instance, $\sqrt{x} = x^{1/2}$—and transformer attention scales scores by dividing by $\sqrt{d_k} = d_k^{1/2}$ (where $d_k$ is the key vector size).
+        For $a>0$ and a positive integer $n$, multiplying $n$ copies of $a^{1/n}$ adds $n$ copies of $1/n$ in the exponent. The result is $a^1=a$, so $a^{1/n}=\sqrt[n]{a}$. For example, $8^{1/3}=\sqrt[3]{8}=2$ because $2\cdot 2\cdot 2=8$.
+    - title: 'What about minus three?'
+      content: |-
+        Although $(-3)\cdot(-3)=9$, the symbols $\sqrt{9}$ and $9^{1/2}$ both specify the positive root, $3$. That convention gives $a^x$ a single positive value for every real $x$ when $a>0$. Solving the equation $x^2=9$ is a different question with two solutions, $3$ and $-3$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Rewriting roots as fractional exponents lets calculus differentiate them with the ordinary power rule—for instance, $\sqrt{x} = x^{1/2}$—and transformer attention scales scores by dividing by $\sqrt{d_k} = d_k^{1/2}$ (where $d_k$ is the key vector size).

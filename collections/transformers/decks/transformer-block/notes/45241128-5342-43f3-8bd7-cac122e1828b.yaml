@@ -15,9 +15,13 @@ content:
 
     1. **Look at what attention outputs once its weights are chosen.** Position $i$'s attention output is a weighted average $\sum_j a_{ij}\,\mathbf{v}_j$ (where the weights $a_{ij}$ are non-negative and sum to $1$), followed by a linear output projection $W_O$. That blends information across positions, but for fixed weights it is purely linear in the value vectors—it cannot switch a feature on or off based on a threshold.
     2. **See what the MLP does to that blended vector.** The MLP takes each position's vector $\mathbf{x}$, widens it into a larger hidden layer ($4 d_{\text{model}}$ in GPT-2), applies a non-linear activation (such as GELU or ReLU) to every hidden unit, and projects back to $d_{\text{model}}$. That activation lets hidden units fire selectively when specific combinations of features appear together, creating genuinely new representations from the context attention gathered.
-
-    **Putting it together** (two value vectors $\mathbf{v}_1 = (1, 0)$ and $\mathbf{v}_2 = (0, 1)$): with weights $0.75$ and $0.25$, attention outputs $0.75\,\mathbf{v}_1 + 0.25\,\mathbf{v}_2 = (0.75, 0.25)$. Whatever non-negative weights sum to $1$, the blend is confined to the straight line segment between $(1, 0)$ and $(0, 1)$. By contrast, an MLP neuron such as $\mathrm{ReLU}(x_1 - 0.5)$ turns $(0.75, 0.25)$ into $0.25$ and outputs $0$ for every blend with $x_1 \leq 0.5$—a sharp threshold switch that no weighted average of $\mathbf{v}_1$ and $\mathbf{v}_2$ can produce.
-
-    **Why it matters:** roughly two-thirds of each GPT-2 block's parameters sit in its MLP. Researchers have argued that much of what a language model memorises—such as factual associations—is stored in these MLP layers.
-
-    **Watch out:** attention as a whole is not completely linear, because softmax makes the weights $a_{ij}$ depend non-linearly on the query–key scores. Once those weights are determined, however, combining the values is a plain weighted average, so the MLP handles the heavy per-position non-linear transformation.
+  supplementary:
+    - title: 'Mixing two value vectors'
+      content: |-
+        Take $\mathbf{v}_1=(1,0)$ and $\mathbf{v}_2=(0,1)$ as the two value vectors. With weights $0.75$ and $0.25$, attention outputs $0.75\,\mathbf{v}_1 + 0.25\,\mathbf{v}_2$, which gives $(0.75, 0.25)$. Whatever non-negative weights sum to $1$, the blend is confined to the straight line segment between $(1, 0)$ and $(0, 1)$. By contrast, an MLP neuron such as $\mathrm{ReLU}(x_1 - 0.5)$ turns $(0.75, 0.25)$ into $0.25$ and outputs $0$ for every blend with $x_1 \leq 0.5$—a sharp threshold switch that no weighted average of $\mathbf{v}_1$ and $\mathbf{v}_2$ can produce.
+    - title: 'Why it matters'
+      content: |-
+        Roughly two-thirds of each GPT-2 block's parameters sit in its MLP. Researchers have argued that much of what a language model memorises—such as factual associations—is stored in these MLP layers.
+    - title: 'Watch out'
+      content: |-
+        Attention as a whole is not completely linear, because softmax makes the weights $a_{ij}$ depend non-linearly on the query–key scores. Once those weights are determined, however, combining the values is a plain weighted average, so the MLP handles the heavy per-position non-linear transformation.

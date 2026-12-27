@@ -3,25 +3,31 @@ type: flashcard
 content:
   front: GPT-2 small is generating, and its input has reached 1,024 tokens. Before predicting the next token, what must the loop do with the input?
   back: 'Keep only the last 1,024 tokens'
-  explanation: |-
-    **In plain words:** GPT-2 small uses a fixed table of learned position embeddings containing exactly $1{,}024$ rows—indices `0` through `1023`. Once the sequence fills those $1{,}024$ slots and appends one more token, there is literally no position vector for index `1024`, so the loop must slide a window keeping only the last $1{,}024$ tokens (`idx[:, -1024:]`, meaning all texts in the batch and the last $1{,}024$ positions).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check the last available position'
+        result: 'Index 1,023'
+        reasoning: |-
+          GPT-2 small has 1,024 learned position vectors, indexed from zero. At exactly 1,024 tokens the full input still fits. That pass can predict one more token.
+      - action: 'Append the prediction'
+        result: '1,025 tokens in the history'
+        reasoning: |-
+          Feeding the entire longer history back would request position index 1,024. The table has no such row.
+      - action: 'Keep the most recent window'
+        result: '`idx[:, -1024:]`'
+        reasoning: |-
+          Apply this slice before each pass. It keeps every text in the batch and at most its last 1,024 tokens. When the history is longer, the oldest tokens fall outside the window. The retained tokens use positions starting from zero again.
+  supplementary:
+    - title: 'When the position lookup fails'
+      content: |-
+        Each of the `(1024, 768)` position table’s rows stores a learned vector of length $768$. `torch.arange(1024)` produces 1,024 valid indices. Running `pos_emb(torch.arange(1025))` asks PyTorch for an extra row and raises an out-of-range error. Cropping leaves shorter inputs untouched.
 
-    **Starting point:**
-
-    - GPT-2 small's learned position table `pos_emb` has shape `(1024, 768)`: one learned vector per position from `0` up to `1023`.
-
-    **Step by step:**
-
-    1. **Check the lookup at length $1{,}024$.** With $1{,}024$ tokens, `torch.arange(1024)` requests rows `0` through `1023`, filling the position table completely and producing the $1{,}025\text{th}$ token.
-    2. **See what breaks once that token is appended.** Passing all $1{,}025$ tokens into the next iteration runs `pos_emb(torch.arange(1025))`, which asks for row `1024`. Because row `1024` does not exist, PyTorch stops with an out-of-bounds index error.
-    3. **Crop to the last $1{,}024$ tokens before every forward pass.** Slicing `idx[:, -1024:]` leaves shorter sequences untouched and drops the oldest token(s) once length exceeds $1{,}024$, keeping every lookup safely inside rows `0` to `1023`.
-
-    | Input length | Positions requested | All rows in `pos_emb`? |
-    | --- | --- | --- |
-    | $1{,}024$ | `0` to `1023` | yes |
-    | $1{,}025$ | `0` to `1024` | no (row `1024` does not exist) |
-    | $1{,}025$, cropped via `idx[:, -1024:]` | `0` to `1023` | yes |
-
-    **Why it matters:** the context window is a hard horizon—anything dropped from the front ceases to exist for the model and can no longer be attended to, no matter how important it was.
-
-    **Watch out:** once cropping begins, every surviving token shifts one slot to the left and receives a *new* position vector from `pos_emb`, so keys and values cached from earlier passes can no longer be reused directly.
+        | Input length | Positions requested | All rows in `pos_emb`? |
+        | --- | --- | --- |
+        | $1{,}024$ | `0` to `1023` | yes |
+        | $1{,}025$ | `0` to `1024` | no (row `1024` does not exist) |
+        | $1{,}025$, cropped via `idx[:, -1024:]` | `0` to `1023` | yes |
+    - title: 'Why cropping affects cached keys and values'
+      content: |-
+        In this loop the model can no longer attend to dropped tokens. Once cropping begins, every surviving token shifts one slot to the left and receives a *new* position vector from `pos_emb`, so keys and values cached from earlier passes can no longer be reused directly. A cache stores earlier keys and values to avoid recomputation while their inputs stay unchanged.

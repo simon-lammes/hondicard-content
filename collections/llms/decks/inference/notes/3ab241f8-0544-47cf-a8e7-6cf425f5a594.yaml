@@ -15,16 +15,20 @@ content:
 
     1. **On a peaked (low-entropy) distribution, top-p stops early while top-k lets in noise.** Because the single leading token already carries most of the probability mass, top-p crosses its threshold $p$ after $1$ or $2$ tokens and cuts off the rest. Top-k must still fill all $k$ slots, pulling in implausible low-probability tokens just to reach $k$.
     2. **On a flat (high-entropy) distribution, top-p widens while top-k clips good options.** Because no single token holds much mass, reaching cumulative probability $p$ requires keeping many roughly tied candidates—preserving genuine variety. Top-k slices right after token $k$, discarding token $k + 1$ even when it is nearly as likely as token $1$.
+  supplementary:
+    - title: 'Two ways to narrow the choice'
+      content: |-
+        Compare top-$k$ with $k=3$ and top-$p$ with $p=0.8$ on two illustrative distributions over five tokens.
 
-    **Putting it together** (two illustrative five-token distributions, comparing $k = 3$ against $p = 0.8$):
-
-    | | Peaked (low entropy, $H \approx 0.45$ nats) | Flat (high entropy, $H \approx 1.61$ nats) |
-    | --- | --- | --- |
-    | Probabilities, sorted | $0.90, 0.04, 0.03, 0.02, 0.01$ | $0.22, 0.21, 0.20, 0.19, 0.18$ |
-    | Running sums | $0.90, \ldots$ | $0.22, 0.43, 0.63, 0.82, \ldots$ |
-    | Top-k ($k = 3$) keeps | $3$ tokens (adds $4\%$ and $3\%$ noise) | $3$ tokens (drops $0.19$ and $0.18$) |
-    | Top-p ($p = 0.8$) keeps | $1$ token (stops at $0.90$) | $4$ tokens (stops at $0.82$) |
-
-    **Why it matters:** an LLM's entropy swings dramatically from token to token inside a single sentence—near zero when finishing a fixed phrase or closing a bracket, high when opening a new clause. Setting the threshold in probability lets the candidate pool track those swings automatically.
-
-    **Watch out:** top-p only follows the model's *own* confidence, not objective truth. If the model is confidently wrong and assigns $0.90$ to a false token, top-p with $p = 0.8$ keeps only that wrong token.
+        | | Peaked (low entropy, $H \approx 0.45$ nats) | Flat (high entropy, $H \approx 1.61$ nats) |
+        | --- | --- | --- |
+        | Probabilities, sorted | $0.90, 0.04, 0.03, 0.02, 0.01$ | $0.22, 0.21, 0.20, 0.19, 0.18$ |
+        | Running sums | $0.90, \ldots$ | $0.22, 0.43, 0.63, 0.82, \ldots$ |
+        | Top-k ($k = 3$) keeps | $3$ tokens (adds $4\%$ and $3\%$ noise) | $3$ tokens (drops $0.19$ and $0.18$) |
+        | Top-p ($p = 0.8$) keeps | $1$ token (stops at $0.90$) | $4$ tokens (stops at $0.82$) |
+    - title: 'Why it matters'
+      content: |-
+        An LLM's entropy swings dramatically from token to token inside a single sentence—near zero when finishing a fixed phrase or closing a bracket, high when opening a new clause. Setting the threshold in probability lets the candidate pool track those swings automatically.
+    - title: 'Watch out'
+      content: |-
+        Top-p only follows the model's *own* confidence, not objective truth. If the model is confidently wrong and assigns $0.90$ to a false token, top-p with $p = 0.8$ keeps only that wrong token.

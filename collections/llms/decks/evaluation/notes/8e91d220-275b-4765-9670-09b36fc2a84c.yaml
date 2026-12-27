@@ -27,11 +27,12 @@ content:
     2. **See what post-training changes.** Supervised fine-tuning and alignment move probability mass toward helpful, direct, conversational assistant replies—and even with a KL penalty anchoring it near the base model, the output distribution intentionally shifts.
     3. **Apply probability conservation.** Because probabilities across all $\lvert V \rvert$ vocabulary tokens must still sum to $1$, putting *more* mass on assistant-style continuations takes probability *away* from plain encyclopedia continuations. Lower probability $p$ on Wikipedia tokens increases $-\log p$, raising both average loss $L$ and perplexity $e^{L}$.
     4. **Match each metric to its target task.** Human voters are judging instruction-following replies—the exact behaviour post-training optimised—so higher Wikipedia perplexity alongside much stronger human preference is completely normal.
-
-    **Why the others are tempting:**
-
-    - **Yes: lower perplexity always means a better model, so the preference votes must be wrong:** "lower perplexity is better" only holds when comparing models at the *same* task of predicting that specific text distribution. A base model with lower Wikipedia perplexity can still fail to answer a user's question instead of continuing it like an article.
-    - **Yes: post-training must have broken the model, and people are fooled by its tone:** while polish can sometimes bias human raters, a modest rise in web-text perplexity is *not* evidence of damage—it is the expected consequence of specialising a general text predictor into an assistant.
-    - **No: the two models must use different tokenizers:** changing tokenizers *would* make perplexities incomparable, which makes this sound plausible—but post-training almost always keeps the base model's exact tokenizer (at most assigning a few special chat tokens), so the shift reflects changed probabilities, not a tokenizer mismatch.
-
-    **Why it matters:** practitioners sometimes call a modest drop on generic pretraining or base-model metrics after alignment the *alignment tax*—a trade-off worth monitoring, not an automatic sign that post-training failed.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Yes: lower perplexity always means a better model, so the preference votes must be wrong:** "lower perplexity is better" only holds when comparing models at the *same* task of predicting that specific text distribution. A base model with lower Wikipedia perplexity can still fail to answer a user's question instead of continuing it like an article.
+        - **Yes: post-training must have broken the model, and people are fooled by its tone:** while polish can sometimes bias human raters, a modest rise in web-text perplexity is *not* evidence of damage—it is the expected consequence of specialising a general text predictor into an assistant.
+        - **No: the two models must use different tokenizers:** changing tokenizers *would* make perplexities incomparable, which makes this sound plausible—but post-training almost always keeps the base model's exact tokenizer (at most assigning a few special chat tokens), so the shift reflects changed probabilities, not a tokenizer mismatch.
+    - title: 'Why it matters'
+      content: |-
+        Practitioners sometimes call a modest drop on generic pretraining or base-model metrics after alignment the *alignment tax*—a trade-off worth monitoring, not an automatic sign that post-training failed.

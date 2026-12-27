@@ -21,31 +21,44 @@ content:
       isCorrect: false
     - text: Exactly 0
       isCorrect: false
-  explanation: |-
-    **In plain words:** this snippet computes the **cosine similarity** of two independent random $768$-dimensional vectors. In high dimensions, independent random directions are almost always nearly perpendicular, so their cosine similarity clusters tightly around $0$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Identify the score'
+        result: '$\cos\theta=\dfrac{\mathbf a\cdot\mathbf b}{\lVert\mathbf a\rVert\lVert\mathbf b\rVert}$'
+        reasoning: |-
+          The operator `@` takes a dot product of two one-dimensional arrays. Each `norm` gives a length. Dividing by both lengths gives the cosine of the angle $\theta$.
+      - action: 'Estimate the size of the numerator'
+        result: '$\sqrt{768}\approx27.71$'
+        reasoning: |-
+          Each product of independent standard normal entries has mean zero. Its variance, the average squared distance from that mean, is one. Positive and negative terms tend to cancel. The variances add to $768$, and taking the square root gives the standard deviation, a measure of a typical fluctuation.
+      - action: 'Estimate the denominator'
+        result: '$\sqrt{768}\cdot\sqrt{768}=768$'
+        reasoning: |-
+          A standard normal entry has an average square of one. Each vector’s squared length sums $768$ such squares, so each length is usually near $\sqrt{768}$.
+      - action: 'Estimate the spread around zero'
+        result: '$\dfrac{\sqrt{768}}{768}\approx0.036$'
+        reasoning: |-
+          The denominator is usually close to $768$. Dividing the typical fluctuation by that size gives a sense of the spread. A score of $0.1$ is already nearly three such fluctuations from zero.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **A number close to 1, since both vectors come from the same generator** — The two draws share a distribution with mean zero and variance one. Each call draws $768$ fresh entries. At any coordinate the two independent signs agree only half the time, so roughly as many products subtract as add.
+        - **Any number from $-1$ to $1$, all about equally likely** — In two dimensions even unrelated arrows often line up fairly well by chance. Here hundreds of signed products have to reinforce one another to get near $1$ or $-1$. Most pairs of directions end up close to perpendicular.
+        - **Exactly 0** — Exact cancellation has probability zero for these independent continuous draws. The cosine fluctuates on a scale of $1/\sqrt{768}\approx0.036$ around zero, so a small nonzero value is typical.
+    - title: 'Reading the code'
+      content: |-
+        - `rng.standard_normal(768)` draws $768$ independent values with mean zero and variance one. The expected square of each entry is $1$.
+        - `a @ b` computes $\mathbf a\cdot\mathbf b=\sum_{i=1}^{768} a_i b_i$.
+        - `np.linalg.norm(a)` computes $\sqrt{\sum_{i=1}^{768} a_i^2}$. The call for `b` does the same for the second vector.
+        - `a @ b / (np.linalg.norm(a) * np.linalg.norm(b))` divides the dot product by both lengths to give $\cos\theta$, the cosine similarity.
+    - title: 'Why this matters for attention'
+      content: |-
+        With independent, centred entries of variance one, a dot product typically has size on the order of $\sqrt{d_k}$, where $d_k$ is the number of entries. Transformer attention divides by $\sqrt{d_k}$ to keep scores on a similar scale as the dimension changes.
 
-    **Reading the code:**
+        There’s another useful consequence. Random directions in high dimensions are often nearly perpendicular. In $768$ dimensions you can have far more than $768$ directions with small pairwise overlaps, even though at most $768$ can be exactly perpendicular. This helps explain how a model could represent thousands of features in the same space. Learned features can still interfere with one another.
+    - title: 'How close to a right angle?'
+      content: |-
+        In two dimensions, two random directions can line up quite well by chance. Their mean **absolute** cosine is $2/\pi\approx0.64$. In $768$ dimensions the signed products in the dot product cancel much like steps in a random walk. The squared entries used for the lengths all contribute positively.
 
-    - `rng.standard_normal(768)`: creates a $768$-entry vector of independent random numbers centred at $0$ with typical size around $1$ (their squares average to $1$).
-    - `a @ b`: the dot product $\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{768} a_i b_i$.
-    - `np.linalg.norm(a)` and `np.linalg.norm(b)`: the lengths $\lVert \mathbf{a} \rVert = \sqrt{\sum_{i=1}^{768} a_i^2}$ and $\lVert \mathbf{b} \rVert = \sqrt{\sum_{i=1}^{768} b_i^2}$.
-    - `a @ b / (np.linalg.norm(a) * np.linalg.norm(b))`: the cosine similarity $\cos\theta = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$.
-
-    **Step by step:**
-
-    1. **Estimate the denominator (the product of the two lengths).** Every squared entry $a_i^2$ is positive and averages to $1$, so summing $768$ of them lands close to $768$—meaning each vector has length $\lVert \mathbf{a} \rVert \approx \sqrt{768} \approx 27.71$ (rounded to two decimals). Multiplying the two lengths gives:\
-       $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \approx \sqrt{768} \cdot \sqrt{768} = 768$
-    2. **Estimate the numerator (the dot product $\mathbf{a} \cdot \mathbf{b}$).** Unlike the positive squares in the norm, each product $a_i b_i$ is equally likely to be positive or negative because $a_i$ and $b_i$ are independent and centred at $0$. Adding $768$ independent positive and negative steps acts like a random walk of $768$ coin flips: most terms cancel out, leaving a typical size around $\sqrt{768}$ rather than $768$:\
-       $\lvert \mathbf{a} \cdot \mathbf{b} \rvert \approx \sqrt{768} \approx 27.71$
-    3. **Divide numerator by denominator to find the typical cosine similarity.** The ratio shrinks as the dimension $n$ grows (rounded to two decimals):\
-       $\lvert \cos\theta \rvert \approx \dfrac{\sqrt{768}}{768} = \dfrac{1}{\sqrt{768}} \approx 0.04$
-
-    Even a relatively rare fluctuation of $2$–$3$ times that typical spread lands around $0.07$–$0.11$, so over $99\%$ of runs print a number between $-0.1$ and $+0.1$—meaning the two random arrows sit very close to $90°$ apart.
-
-    **Why the others are tempting:**
-
-    - **A number close to 1, since both vectors come from the same generator:** sharing the same random distribution means both vectors have similar statistical properties (mean $0$, typical entry size $1$), not the same entries. Each call draws $768$ fresh, independent numbers, so $a_i$ and $b_i$ agree in sign only half the time.
-    - **Any number from $-1$ to $1$, all about equally likely:** this carries 2D intuition into 768D. On a flat sheet of paper, two random arrows have only $2$ products to cancel, so their cosine spreads widely (average size $\frac{2}{\pi} \approx 0.64$). Across $768$ dimensions, cancellation pulls almost every pair close to $0$.
-    - **Exactly 0:** exact cancellation of $768$ continuous random products to $0.0000\ldots$ virtually never occurs—the result fluctuates around $0$ on the scale of $\pm 0.04$, not identically $0$.
-
-    **Where you'll meet it again:** step 2 explains why transformer **attention** divides its dot products by $\sqrt{d_k}$ (where $d_k$ is the vector dimension): dot products of independent vectors grow in typical size like $\sqrt{d_k}$, so dividing by $\sqrt{d_k}$ keeps scores at a steady scale regardless of dimension. This same high-dimensional geometry—where almost any two random directions are nearly orthogonal—also lets an LLM pack thousands of distinct concepts into a $768$-dimensional embedding space with minimal interference.
+        Here the standard deviation of the cosine is $1/\sqrt{768}\approx0.036$. Two or three times that spread is about $0.07$ to $0.11$. For these independent Gaussian draws, a normal approximation puts over $99\%$ of results between $-0.1$ and $0.1$. The arrows are usually close to $90°$ apart. Exact perpendicularity has probability zero in the continuous model.

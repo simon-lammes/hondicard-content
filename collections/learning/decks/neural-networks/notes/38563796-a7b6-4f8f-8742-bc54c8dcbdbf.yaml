@@ -4,32 +4,35 @@ content:
   front: |-
     In PyTorch, `layer = nn.Linear(4, 8)`. What is the shape of `layer.weight`, and what shape does `layer(X)` have for a batch `X` of shape `(32, 4)`?
   back: '`(8, 4)` and `(32, 8)`'
-  explanation: |-
-    **In plain words:** `nn.Linear(4, 8)` maps $4$-number inputs to $8$-number outputs. PyTorch stores `layer.weight` with one row per output neuron—shape `(8, 4)`—matching the column-vector formula $W\mathbf{x} + \mathbf{b}$; for a batch `X` where each example is a *row*, PyTorch multiplies by the transpose $W^\top$ ("$W$ transpose") to compute $XW^\top + \mathbf{b}$, giving shape `(32, 8)`.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Read `nn.Linear(4, 8)`'
+        result: '`layer.weight` has shape `(8, 4)`'
+        reasoning: |-
+          The arguments give the input and output widths. PyTorch stores one row of weights per output, with one column for each input feature.
+      - action: 'Transpose the weight matrix'
+        result: '`layer.weight.T` has shape `(4, 8)`'
+        reasoning: |-
+          The batch `X` stores examples as rows. Putting each output's weights in a column lets one input row take a dot product with each of the eight columns.
+      - action: 'Multiply and add the bias'
+        result: '`layer(X)` has shape `(32, 8)`'
+        reasoning: |-
+          Multiplying a `(32, 4)` batch by a `(4, 8)` matrix sums over the four input features. Adding the same eight biases to each row keeps all 32 rows and eight outputs.
+  supplementary:
+    - title: 'Every shape in the batch calculation'
+      content: |-
+        For one input column $\mathbf x$, the layer computes $W\mathbf x+\mathbf b$. With examples stacked as rows of $X$, the same calculation uses $W^\top$ (“$W$ transpose”) and adds $\mathbf b$ across all rows.
 
-    **Starting point:**
+        | Tensor | Shape | Meaning |
+        | --- | --- | --- |
+        | `X` | `(32, 4)` | $32$ examples, $4$ numbers each |
+        | `layer.weight` = $W$ | `(8, 4)` | $8$ neurons, $4$ weights each |
+        | $W^\top$ | `(4, 8)` | transposed so inner dimension $4$ aligns with `X` |
+        | `layer.bias` = $\mathbf{b}$ | `(8,)` | one bias per neuron, added to every row |
+        | $XW^\top + \mathbf{b}$ | `(32, 8)` | $32$ examples, $8$ outputs each |
 
-    - **Matrix product shape rule:** multiplying an $(m \times n)$ matrix by an $(n \times p)$ matrix requires matching inner dimensions ($n = n$) and produces shape $(m \times p)$.
-    - **Transpose ($W^\top$):** flips rows and columns, turning an $(8 \times 4)$ matrix into a $(4 \times 8)$ matrix.
-
-    **Step by step:**
-
-    1. **Determine `layer.weight` ($W$).** The layer has $8$ output neurons, and each neuron needs $4$ weights (one per input). Storing one neuron's weights per row gives shape `(out_features, in_features)`:\
-       $\text{shape}(W) = (8, 4)$
-    2. **Transpose $W$ to line up with the batch `X`.** The batch `X` has shape `(32, 4)` ($32$ examples as rows, $4$ numbers each). Putting each neuron's $4$ weights into a *column* via $W^\top$ gives shape `(4, 8)`, matching `X`'s inner size $4$.
-    3. **Multiply $XW^\top$ and add the bias $\mathbf{b}$.** By the shape rule $(32 \times 4)(4 \times 8) = (32 \times 8)$, each of the $32$ examples gets $8$ weighted sums. Adding `layer.bias` of shape `(8,)` to every row keeps the shape unchanged:\
-       $\text{shape}(XW^\top + \mathbf{b}) = (32, 8)$
-
-    **Putting it together:**
-
-    | Tensor | Shape | Meaning |
-    | --- | --- | --- |
-    | `X` | `(32, 4)` | $32$ examples, $4$ numbers each |
-    | `layer.weight` = $W$ | `(8, 4)` | $8$ neurons, $4$ weights each |
-    | $W^\top$ | `(4, 8)` | transposed so inner dimension $4$ aligns with `X` |
-    | `layer.bias` = $\mathbf{b}$ | `(8,)` | one bias per neuron, added to every row |
-    | $XW^\top + \mathbf{b}$ | `(32, 8)` | $32$ examples, $8$ outputs each |
-
-    **Why it exists:** stacking examples as rows lets a single matrix multiplication process the entire batch in parallel, which is how GPUs achieve high throughput.
-
-    **Watch out:** `nn.Linear(in_features, out_features)` takes `(4, 8)`, while `layer.weight` has the reversed shape `(out_features, in_features)` = `(8, 4)`. Mixing those up is a classic source of shape errors.
+        This layout lets a GPU process a whole batch in parallel with a single matrix multiplication.
+    - title: 'Why the arguments look reversed'
+      content: |-
+        `nn.Linear(in_features, out_features)` takes the widths in the order data travels through the layer. The stored weight uses `(out_features, in_features)`. Here that’s `(8, 4)`. Transposing swaps rows and columns, giving the `(4, 8)` matrix that fits the batch. The shape rule $(m\times n)(n\times p)=(m\times p)$ requires the inner sizes $n$ to agree.

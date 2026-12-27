@@ -13,31 +13,39 @@ content:
       isCorrect: false
     - text: 'It shrinks to $4 \cdot 64^2 = 16{,}384$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** splitting $d_{\text{model}} = 768$ into $12$ heads of $d_k = 64$ slices the same projection matrices into $12$ narrower strips—it neither adds nor removes a single weight. Because $12 \times 64 = 768$, the total weight count stays fixed at $4\,d_{\text{model}}^2 = 2{,}359{,}296$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count weights for one wide head'
+        result: '$4\cdot768^2=2{,}359{,}296$'
+        reasoning: |-
+          Three matrices map the 768 input coordinates to queries, keys and values. The fourth maps the output back to model width. Each has 768 rows and 768 columns here.
+      - action: 'Split each input projection'
+        result: '$12\cdot(768\cdot64)=768^2$'
+        reasoning: |-
+          Each head still reads all 768 inputs but produces only 64 coordinates. All twelve heads together produce the same width as the wide head. This applies separately to queries, keys and values.
+      - action: 'Join the outputs and recount'
+        result: 'Still $2{,}359{,}296$ weights'
+        reasoning: |-
+          Concatenating the twelve outputs restores 768 coordinates, so $W_O$ is still $768\times768$. All four matrix counts remain unchanged when biases are ignored.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It grows 12-fold** — That would count twelve full-width projections of shape $768\times768$. Each query projection here has shape $768\times64$, one twelfth as wide. The same holds for keys and values.
+        - **It shrinks 12-fold, to $196{,}608$** — The count $4\cdot768\cdot64=196{,}608$ covers one head’s share of the weights, including one twelfth of the output projection. The other $11$ heads still need their shares.
+        - **It shrinks to $4 \cdot 64^2 = 16{,}384$** — This counts only one head and assumes $64\times64$ matrices. Each head reads all $768$ input coordinates to produce its $64$ entries. $W_O$ then mixes the full $768$ coordinates from all the joined heads.
+    - title: 'One head versus twelve'
+      content: |-
+        The model width stays $768$. The query, key and value projections $W_Q,W_K,W_V$ are divided into narrower groups of columns. The output projection $W_O$ reads the joined vectors.
 
-    **Step by step:**
+        | Matrix | $1$ head ($d_k = 768$) | $12$ heads ($d_k = 64$) |
+        | --- | --- | --- |
+        | $W_Q$ | $768 \times 768 = 589{,}824$ | $12 \times (768 \times 64) = 589{,}824$ |
+        | $W_K$, $W_V$ | $589{,}824$ each | $589{,}824$ each |
+        | $W_O$ | $768 \times 768 = 589{,}824$ | $768 \times 768 = 589{,}824$ |
+        | **Total** | **$2{,}359{,}296$** | **$2{,}359{,}296$** |
+    - title: 'What actually grows with head count?'
+      content: |-
+        With $h=n_{\text{heads}}$ heads and model width $d=d_{\text{model}}$, each head has width $d_k=d/h$. The query weights therefore total $h\cdot d\cdot(d/h)=d^2$. The same cancellation holds for keys and values. Code can compute each projection across all heads in one matrix multiplication, then reshape the result.
 
-    1. **Count the weights in $W_Q$, $W_K$, and $W_V$ for $n_{\text{heads}}$ heads.** Each head reads all $d_{\text{model}}$ input features and projects down to $d_k = d_{\text{model}} / n_{\text{heads}}$, so its $W_Q^{(h)}$ has shape $d_{\text{model}} \times d_k$. Summing across all $n_{\text{heads}}$ heads cancels $n_{\text{heads}}$ identically:\
-       $n_{\text{heads}} \cdot (d_{\text{model}} \cdot d_k) = n_{\text{heads}} \cdot d_{\text{model}} \cdot \dfrac{d_{\text{model}}}{n_{\text{heads}}} = d_{\text{model}}^2$\
-       The exact same cancellation holds for $W_K$ and $W_V$, giving $3\,d_{\text{model}}^2$ weights across all three projections regardless of $n_{\text{heads}}$.
-    2. **Add the output projection $W_O$.** Concatenating the $n_{\text{heads}}$ head outputs restores width $n_{\text{heads}} \cdot d_k = d_{\text{model}}$, so $W_O$ is always $d_{\text{model}} \times d_{\text{model}}$—another $d_{\text{model}}^2$ weights, making $4\,d_{\text{model}}^2$ in total.
-    3. **Substitute $d_{\text{model}} = 768$.** Computing $768^2 = 589{,}824$ and multiplying by $4$ gives:\
-       $4 \cdot 768^2 = 4 \cdot 589{,}824 = 2{,}359{,}296$
-
-    **Putting it together** (comparing $1$ head vs $12$ heads at $d_{\text{model}} = 768$):
-
-    | Matrix | $1$ head ($d_k = 768$) | $12$ heads ($d_k = 64$) |
-    | --- | --- | --- |
-    | $W_Q$ | $768 \times 768 = 589{,}824$ | $12 \times (768 \times 64) = 589{,}824$ |
-    | $W_K$, $W_V$ | $589{,}824$ each | $589{,}824$ each |
-    | $W_O$ | $768 \times 768 = 589{,}824$ | $768 \times 768 = 589{,}824$ |
-    | **Total** | **$2{,}359{,}296$** | **$2{,}359{,}296$** |
-
-    **Why the others are tempting:**
-
-    - **It grows 12-fold:** imagines creating $12$ full-width $768 \times 768$ heads instead of splitting $d_{\text{model}}$ so each head is $12$ times narrower ($768 \times 64$).
-    - **It shrinks 12-fold, to $196{,}608$:** counts the projection weights for only *one* $768 \times 64$ head (and a $1/12$ slice of $W_O$), forgetting the other $11$ heads.
-    - **It shrinks to $4 \cdot 64^2 = 16{,}384$:** mistakenly assumes each head uses $64 \times 64$ matrices (and counts only one head), forgetting that every head still reads the full $768$-dimensional input vector and $W_O$ mixes the full $768$-dimensional concatenated output.
-
-    **Why it matters:** splitting into more heads buys more parallel *ways of looking* for zero extra parameters—in code, all $12$ heads are typically computed with one $768 \times 768$ matrix multiply and reshaped. What *does* grow with $n_{\text{heads}}$ is the number of $n \times n$ attention-weight tables ($12$ instead of $1$).
+        The heads still produce separate attention patterns. For $n$ tokens, twelve heads have twelve $n\times n$ weight tables where the single head has one.

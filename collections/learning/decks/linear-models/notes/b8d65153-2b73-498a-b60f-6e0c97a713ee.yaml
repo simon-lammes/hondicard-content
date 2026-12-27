@@ -29,29 +29,40 @@ content:
       isCorrect: false
     - text: 'Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** on paper both functions compute the exact same softmax, because softmax is shift-invariant. On a real computer, however, floating-point numbers have a finite ceiling, so $e^{1000}$ overflows to infinity and breaks the naive formula—whereas subtracting the largest logit first keeps every exponent at $0$ or below so overflow can never happen.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Trace `np.exp(z)`'
+        result: '`[inf inf]`'
+        reasoning: |-
+          The default NumPy floating-point type here cannot represent either $e^{1000}$ or $e^{999}$. Both exponentials overflow, so NumPy reports infinity for each entry.
+      - action: 'Divide by the overflowing sum'
+        result: 'Line 1 prints `[nan nan]`'
+        reasoning: |-
+          The sum is also infinite. Dividing infinity by infinity cannot recover the relative weights. NumPy returns `nan` for each invalid division and may print warnings.
+      - action: 'Subtract the largest score'
+        result: '`[0. -1.]`'
+        reasoning: |-
+          The second function subtracts $1000$ from both entries before exponentiating. In exact arithmetic this multiplies both weights by the same factor $e^{-1000}$, so each share stays unchanged.
+      - action: 'Exponentiate the shifted scores'
+        result: '$(1,e^{-1})$'
+        reasoning: |-
+          The largest exponential is now $e^0=1$. The other is $1/e\approx0.368$. Both fit comfortably in a floating-point number.
+      - action: 'Divide each weight by the total'
+        result: 'Line 2 gives about `[0.73 0.27]`'
+        reasoning: |-
+          The common total is $1+e^{-1}$. The first probability is $1/(1+e^{-1})$, and the second gets the rest.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both print about `[0.73 0.27]`** — In exact arithmetic both formulas agree. The first computation loses the weights to overflow before it can divide.
+        - **Line 1 prints `[1. 0.]`, line 2 about `[0.73 0.27]`** — Both raw exponentials overflow, so the first function cannot recover a winner from them.
+        - **Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`** — Subtracting the maximum keeps the one-point score gap. The second weight is $e^{-1}\approx0.368$ and the total is about $1.368$. The smaller score still receives $0.368/1.368\approx0.27$ of the probability.
+    - title: 'Where the numerical limit comes from'
+      content: |-
+        The `float64` values in this NumPy example can reach about $1.8\times10^{308}$. The natural logarithm of the largest finite value is about $709.78$. Both $999$ and $1{,}000$ are well above that threshold. Their exponentials overflow to `inf`. Dividing `inf` by `inf` gives `nan`, meaning “not a number”.
+    - title: 'Why subtract the maximum?'
+      content: |-
+        Subtracting a constant $c$ multiplies every exponential by $e^{-c}$ in exact arithmetic. That common factor cancels in the probabilities. Choosing the maximum `z.max()` as $c$ for finite scores puts every shifted score at or below zero, so every exponential is at most one. At least one is exactly $e^0=1$, keeping the total above zero even if some tiny weights underflow. Here the two shares become $1/(1+e^{-1})\approx0.731$ and $e^{-1}/(1+e^{-1})\approx0.269$.
 
-    **Starting point:**
-
-    - **Shift invariance:** subtracting the same constant $c$ from every logit leaves exact softmax unchanged, because the factor $e^{-c}$ cancels between numerator and denominator.
-    - **64-bit float ceiling (`float64`):** standard NumPy floats represent values up to about $1.8 \times 10^{308}$; since its natural log is $\log(1.8 \times 10^{308}) \approx 709.78$ (here $\log$ is $\ln$), any exponent above $709.78$ overflows to `inf`.
-
-    **Step by step:**
-
-    1. **Trace `softmax_naive(z)` — both exponentials overflow to `inf`.** Both $1000.0$ and $999.0$ far exceed $709.78$, so `np.exp(z)` overflows both entries and returns `[inf, inf]` (emitting a runtime warning).
-    2. **Divide `inf` by `e.sum()` — undefined `nan`.** The sum `inf + inf` is `inf`, and $\frac{\infty}{\infty}$ has no well-defined numerical value, so NumPy writes `nan` ("not a number"), printing `[nan nan]` on line 1.
-    3. **Trace `softmax_stable(z)` — subtract `z.max()` ($1000.0$).** Shift invariance keeps the true probabilities identical while pulling every exponent down to $0$ or below:\
-       $\mathbf{z} - 1000.0 = (0.0,\; -1.0)$
-    4. **Exponentiate safely and sum.** Because every shifted logit is $\le 0$, every exponential lands safely in $(0, 1]$ (overflow is impossible), and because the maximum shifted logit is $0$, at least one entry is $e^0 = 1$ (so the sum is at least $1$ and can never underflow to $0$):\
-       $e^0 = 1.000,\quad e^{-1} \approx 0.368,\quad \text{total} \approx 1.368$
-    5. **Divide each entry by the total (line 2).**\
-       $\dfrac{1.000}{1.368} \approx 0.731 \approx 0.73,\quad \dfrac{0.368}{1.368} \approx 0.269 \approx 0.27$
-
-    **Why the others are tempting:**
-
-    - **Both print about `[0.73 0.27]`:** true in exact algebra, because softmax ignores constant shifts, but overlooks floating-point overflow when computing $e^{1000}$ directly.
-    - **Line 1 prints `[1. 0.]`, line 2 about `[0.73 0.27]`:** assumes overflow lets the bigger logit win cleanly. Because *both* $e^{1000}$ and $e^{999}$ overflow to `inf`, their difference is lost and `inf / inf` yields `nan`.
-    - **Line 1 prints `[nan nan]`, line 2 prints `[1. 0.]`:** mistakes shifting by `z.max()` for driving the smaller logit to zero. Shifting only moves $999.0$ to $-1.0$, and $e^{-1} \approx 0.368$ still claims about $0.27$ of the total.
-
-    **Where you'll meet it again:** library implementations such as `torch.softmax` and `F.cross_entropy` build this max-subtraction trick in automatically, which is a key reason to use them instead of writing naive `exp(z) / exp(z).sum()`.
+        Library functions such as `torch.softmax` and PyTorch’s `F.cross_entropy` use stable calculations of this kind. Pass the original logits directly to `F.cross_entropy`.

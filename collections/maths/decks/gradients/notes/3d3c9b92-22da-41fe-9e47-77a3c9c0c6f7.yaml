@@ -12,15 +12,18 @@ content:
     - **One input vs. many inputs.** In school maths, $f(x)$ takes one number in and gives one number out. A many-input function like rectangle area $f(x, y) = x \cdot y$ ("f of $x$ and $y$") takes two numbers in and gives one number out: change either width $x$ or height $y$, and the output changes.
     - **Parameters act as the inputs during training.** A 7-billion-parameter LLM is defined by roughly $7$ billion tunable numbers (its weights and biases), often collected into one long list written $\theta$ (Greek *theta*).
     - **One loss score for all $7$ billion knobs.** Fix a batch of training text, plug all $7$ billion numbers in $\theta$ into the loss function $L(\theta)$ ("$L$ of theta"), and out comes a single scalar score $L$. Changing any one of those $7$ billion numbers can move $L$—so $L(\theta)$ is a function of about $7$ billion inputs.
+  supplementary:
+    - title: 'A function of two inputs'
+      content: |-
+        To see how a function can have many inputs, scale down from seven billion to two. Use the area of a rectangle, $f(x,y)=x\cdot y$.
 
-    **Putting it together** (scaling down from $7$ billion inputs to $2$, using rectangle area $f(x, y) = x \cdot y$):
+        | Width $x$ | Height $y$ | Area $f(x, y)$ |
+        | --- | --- | --- |
+        | $2$ | $5$ | $10$ |
+        | $3$ | $5$ | $15$ |
+        | $2$ | $6$ | $12$ |
 
-    | Width $x$ | Height $y$ | Area $f(x, y)$ |
-    | --- | --- | --- |
-    | $2$ | $5$ | $10$ |
-    | $3$ | $5$ | $15$ |
-    | $2$ | $6$ | $12$ |
-
-    A training loss works the exact same way, just with billions of tunable knobs instead of two.
-
-    **Why it matters:** training asks how to nudge every one of those $7$ billion numbers to make $L$ smaller. With one input, a single derivative answers that; with billions of inputs, you need one derivative per input—which is what partial derivatives and the gradient provide.
+        A training loss works the exact same way, just with billions of tunable knobs instead of two.
+    - title: 'Why it matters'
+      content: |-
+        Training asks how to nudge every one of those $7$ billion numbers to make $L$ smaller. With one input, a single derivative answers that; with billions of inputs, you need one derivative per input—which is what partial derivatives and the gradient provide.

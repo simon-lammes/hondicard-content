@@ -3,22 +3,26 @@ type: flashcard
 content:
   front: 'What is the length $\lVert (2, 3, 6) \rVert$?'
   back: '$7$'
-  explanation: |-
-    **In plain words:** a vector's length—also called its **norm** and written with double bars as $\lVert \mathbf{v} \rVert$ ("the norm of $\mathbf{v}$")—extends Pythagoras's theorem to as many dimensions as the vector has: square every entry, add the squares, and take the square root.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Add the squared entries'
+        result: '$2^2+3^2+6^2=49$'
+        reasoning: |-
+          The three entries measure distances along perpendicular axes. Applying Pythagoras first to two axes and then to the third gives the square of the full length.
+      - action: 'Take the square root'
+        result: '$\lVert(2,3,6)\rVert=\sqrt{49}=7$'
+        reasoning: |-
+          The double bars ask for the length itself. The square root returns it in the same units as the entries, and a length cannot be negative.
+  supplementary:
+    - title: 'Picture a walk in three dimensions'
+      content: |-
+        Read $\lVert\mathbf v\rVert$ as “the norm of v”. Squaring each entry gives $2^2=4$, $3^2=9$ and $6^2=36$. The geometry explains why those three squares add up.
 
-    **Starting point:**
-
-    - **Why Pythagoras still works in 3D:** picture walking $2$ units right and $3$ units forward across a flat floor, then climbing $6$ units straight up. The two floor steps meet at a $90°$ right angle, so by Pythagoras the diagonal across the floor has squared length $d_{\text{floor}}^2 = 2^2 + 3^2$. That floor diagonal then meets the vertical climb of $6$ at *another* $90°$ right angle, so applying Pythagoras a second time gives the full 3D squared length $d_{\text{floor}}^2 + 6^2 = 2^2 + 3^2 + 6^2$.
-
-    **Step by step:**
-
-    1. **Square every entry.** Squaring turns each coordinate into a non-negative contribution:\
-       $2^2 = 4, \quad 3^2 = 9, \quad 6^2 = 36$
-    2. **Add the squares together.** This gives the square of the 3D straight-line length:\
-       $4 + 9 + 36 = 49$
-    3. **Take the square root to recover the length.** Since $7 \cdot 7 = 49$:\
-       $\lVert (2, 3, 6) \rVert = \sqrt{49} = 7$
-
-    **Watch out:** the length is **not** the sum of the entries ($2 + 3 + 6 = 11$ is the detour along all three axes, which is always larger unless at most one entry is non-zero). And because every entry is squared, signs disappear: $\lVert (-2, 3, -6) \rVert = 7$ too.
-
-    **Where you'll meet it again:** LLM training often uses **gradient clipping**: it computes the norm $\lVert \mathbf{g} \rVert$ of the gradient vector across all parameters and, whenever that length exceeds a set threshold, scales the whole gradient down to keep one extreme batch from destabilising training.
+        Walk two units right and three forward, then climb six. The diagonal across the floor has squared length $2^2+3^2=13$. It meets the vertical climb at $90°$, so Pythagoras applies again. The squared straight-line distance is $13+6^2=13+36=49$.
+    - title: 'Watch out'
+      content: |-
+        The length is **not** the sum of the entries ($2 + 3 + 6 = 11$ is the detour along all three axes, which is always larger unless at most one entry is non-zero). And because every entry is squared, signs disappear: $\lVert (-2, 3, -6) \rVert = 7$ too.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        LLM training often uses **gradient clipping**: it computes the norm $\lVert \mathbf{g} \rVert$ of the gradient vector across all parameters and, whenever that length exceeds a set threshold, scales the whole gradient down to keep one extreme batch from destabilising training.

@@ -5,34 +5,58 @@ content:
     You raise the batch size from 32 to 128. By what factor does the random error of the
     mini-batch gradient, its standard deviation, shrink?
   back: 'By a factor of 2'
-  explanation: |-
-    **In plain words:** a mini-batch gradient is the average of $B$ independent single-example gradients. Averaging shrinks the *variance* by a factor of $B$, so taking the square root shrinks the *standard deviation* (the random error) by only $\sqrt{B}$—meaning $4$ times as many examples buys only $\sqrt{4} = 2$ times less noise.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Model the noise in one coordinate'
+        result: 'Variance $\sigma^2$ per example'
+        reasoning: |-
+          Fix the parameters and focus on one component of the gradient. Different examples give different estimates of that component. Let $\sigma$ be their standard deviation and assume independent draws from the same distribution.
+      - action: 'Add $B$ independent estimates'
+        result: 'Variance $B\sigma^2$'
+        reasoning: |-
+          Variances of independent contributions add. A sum of $B$ such contributions has $B$ times the variance of one.
+      - action: 'Average instead of summing'
+        result: 'Variance $\dfrac{B\sigma^2}{B^2}=\dfrac{\sigma^2}{B}$'
+        reasoning: |-
+          The batch gradient divides the sum by the batch size $B$. Variance measures squared deviations, so dividing each deviation by $B$ divides the variance by $B^2$.
+      - action: 'Take the square root'
+        result: 'Standard deviation $\dfrac{\sigma}{\sqrt B}$'
+        reasoning: |-
+          Standard deviation measures the typical size of the error in the original units. The square root is why the noise shrinks more slowly than the variance.
+      - action: 'Compare batches of 32 and 128'
+        result: '$\sqrt{128/32}=2$'
+        reasoning: |-
+          Divide the old standard deviation by the new one. The common $\sigma$ cancels. Using four times as many independent examples halves the typical error.
+  supplementary:
+    - title: 'Comparing the noise levels'
+      content: |-
+        Let $\sigma$ be the standard deviation of a single example’s gradient in one coordinate. Each column is rounded to three decimals from exact values.
 
-    **Starting point:**
+        | Batch size $B$ | $\sqrt{B}$ | Gradient noise $\sigma / \sqrt{B}$ |
+        | --- | --- | --- |
+        | $32$ | $5.657$ | $0.177\,\sigma$ |
+        | $128$ | $11.314$ | $0.088\,\sigma$ |
 
-    - **Mini-batch gradient as a sample mean:** $\bar{g} = \dfrac{1}{B}\sum_{i=1}^{B} g_i$, where the $B$ examples are drawn independently and each single-example gradient $g_i$ has variance $\sigma^2$ (standard deviation $\sigma$, "sigma").
-    - **Variance rules:** for independent random variables, variances add ($\mathrm{Var}(\sum X_i) = \sum \mathrm{Var}(X_i)$), and multiplying a random variable by a constant $a$ scales its variance by $a^2$ ($\mathrm{Var}(aX) = a^2 \mathrm{Var}(X)$).
+        The ratio is exactly $\sqrt{128/32}=2$. Dividing the rounded entries in the last column gives a slightly different result.
+    - title: 'Why bigger batches have diminishing returns'
+      content: |-
+        With the same work per example, a batch of $128$ costs four times as much computation as one of $32$, yet the standard deviation of its gradient estimate only halves. Larger batches can still use a GPU more efficiently. Practitioners sometimes increase the learning rate with the batch size because less noisy updates may allow longer steps.
+    - title: 'When a large batch won’t fit'
+      content: |-
+        *Gradient accumulation* lets four batches of $32$ contribute to a single update. For a mean loss over equal-sized pieces, divide each piece’s loss by $4$ before calling `loss.backward()`. PyTorch adds each contribution to `.grad`. Clear gradients once with `optimizer.zero_grad()` before all four pieces and call `optimizer.step()` once afterwards. This reproduces the mean gradient at fixed weights when examples contribute independently. Batch-dependent operations such as batch norm can make the two procedures differ.
+    - title: 'Why the factor is squared'
+      content: |-
+        Let $g_i$ be the gradient from example $i$ for one parameter at fixed weights. The batch estimate is the sample mean
 
-    **Step by step:**
+        $$
+        \bar g=\frac{1}{B}\sum_{i=1}^{B} g_i.
+        $$
 
-    1. **Find the variance of the sum of $B$ gradients.** Adding $B$ independent single-example gradients adds their variances:\
-       $\mathrm{Var}\!\left(\sum_{i=1}^{B} g_i\right) = \underbrace{\sigma^2 + \sigma^2 + \dots + \sigma^2}_{B\text{ times}} = B\sigma^2$
-    2. **Divide by $B$ to get the variance of the average.** Multiplying the sum by the constant $\dfrac{1}{B}$ multiplies its variance by $\left(\dfrac{1}{B}\right)^2 = \dfrac{1}{B^2}$:\
-       $\mathrm{Var}(\bar{g}) = \dfrac{1}{B^2} \cdot B\sigma^2 = \dfrac{\sigma^2}{B}$
-    3. **Take the square root to get the standard deviation.** Standard deviation is the square root of variance:\
-       $\mathrm{SD}(\bar{g}) = \sqrt{\dfrac{\sigma^2}{B}} = \dfrac{\sigma}{\sqrt{B}}$
-    4. **Compare batch size $128$ against batch size $32$.** Take the ratio of the old noise to the new noise so $\sigma$ cancels:\
-       $\dfrac{\sigma / \sqrt{32}}{\sigma / \sqrt{128}} = \sqrt{\dfrac{128}{32}} = \sqrt{4} = 2$
+        For independent draws, the variance of the sum is the sum of the variances. Write $S$ for the sum, so $\mathrm{Var}(S)=B\sigma^2$. Multiplying a quantity by a constant $a$ multiplies its variance by $a^2$, because each deviation from the mean is squared. Here $a=1/B$, giving
 
-    **Putting it together** (values rounded to three decimals):
-
-    | Batch size $B$ | $\sqrt{B}$ | Gradient noise $\sigma / \sqrt{B}$ |
-    | --- | --- | --- |
-    | $32$ | $5.657$ | $0.177\,\sigma$ |
-    | $128$ | $11.314$ | $0.088\,\sigma$ |
-
-    Quadrupling the batch size cuts the standard deviation exactly in half ($0.177 / 0.088 \approx 2$).
-
-    **Why it matters:** each step now costs $4\times$ the compute, yet its gradient estimate is only $2\times$ as accurate—so very large batches give diminishing returns per example processed. Still, larger batches keep GPUs busy, and practitioners often scale the learning rate up alongside batch size because less noisy steps can safely travel farther.
-
-    **Where you'll meet it again:** when a large batch does not fit in GPU memory, *gradient accumulation* runs several small batches without calling `optimizer.zero_grad()` between them so their gradients sum (or average) before one `optimizer.step()`. That is why PyTorch's `loss.backward()` adds into `.grad` by default instead of overwriting it.
+        $$
+        \mathrm{Var}(\bar g)
+        =\frac{\mathrm{Var}(S)}{B^2}
+        =\frac{\sigma^2}{B}.
+        $$

@@ -16,15 +16,18 @@ content:
     1. **Large positive inputs ($x \gg 0$):** $\Phi(x)$ approaches $1$, so $\mathrm{GELU}(x) = x \cdot \Phi(x) \approx x$, matching ReLU.
     2. **Large negative inputs ($x \ll 0$):** $\Phi(x)$ drops toward $0$ far faster than $x$ grows, so $\mathrm{GELU}(x) \approx 0$, also matching ReLU.
     3. **Near zero (including small negative inputs):** instead of jumping abruptly from $0$ to $1$ at $x = 0$, $\Phi(x)$ rises smoothly through $0.5$. That gives $\mathrm{GELU}(0) = 0 \cdot 0.5 = 0$, and for small negative $x$ (where $x < 0$ while $\Phi(x) > 0$) the curve dips gently below $0$—reaching a minimum of about $-0.17$ near $x = -0.75$—before rising back toward $0$.
+  supplementary:
+    - title: 'GELU at a few input values'
+      content: |-
+        Approximate values are rounded to three decimal places.
 
-    **Putting it together** (non-exact values rounded to three decimals):
-
-    | $x$ | $\Phi(x)$ | $\mathrm{GELU}(x) = x \cdot \Phi(x)$ | $\mathrm{ReLU}(x)$ |
-    | --- | --- | --- | --- |
-    | $-2$ | $0.023$ | $-0.046$ | $0$ |
-    | $-1$ | $0.159$ | $-0.159$ | $0$ |
-    | $0$ | $0.5$ | $0$ | $0$ |
-    | $1$ | $0.841$ | $0.841$ | $1$ |
-    | $2$ | $0.977$ | $1.954$ | $2$ |
-
-    **Why it exists:** GELU keeps ReLU's clean behaviour far from zero while staying smooth everywhere (no sharp corner at $x = 0$) and keeping a small non-zero slope for moderately negative inputs rather than hard-zeroing them. Transformers such as BERT and GPT-2 adopted it; GPT-2's implementation uses a fast $\tanh$-based approximation rather than evaluating the exact normal CDF.
+        | $x$ | $\Phi(x)$ | $\mathrm{GELU}(x) = x \cdot \Phi(x)$ | $\mathrm{ReLU}(x)$ |
+        | --- | --- | --- | --- |
+        | $-2$ | $0.023$ | $-0.046$ | $0$ |
+        | $-1$ | $0.159$ | $-0.159$ | $0$ |
+        | $0$ | $0.5$ | $0$ | $0$ |
+        | $1$ | $0.841$ | $0.841$ | $1$ |
+        | $2$ | $0.977$ | $1.954$ | $2$ |
+    - title: 'Why it exists'
+      content: |-
+        GELU keeps ReLU's clean behaviour far from zero while staying smooth everywhere (no sharp corner at $x = 0$) and keeping a small non-zero slope for moderately negative inputs rather than hard-zeroing them. Transformers such as BERT and GPT-2 adopted it; GPT-2's implementation uses a fast $\tanh$-based approximation rather than evaluating the exact normal CDF.

@@ -17,7 +17,10 @@ content:
     1. **Frame the user's message with turn markers.** The app wraps the user's text between a turn-start special token (labelled `user`) and a turn-end special token. Even if the user types something that looks like an unfinished sentence or a mock reply, the turn-end token shows the model unambiguously where the user stopped.
     2. **Open an assistant turn at the end of the prompt.** Right after the user's end marker, the app appends the turn-start token labelled `assistant`. Because every training conversation placed a reply immediately after that marker, the model's next-token distribution switches straight into answering.
     3. **Stop generating when the model emits the end-of-turn token.** Supervised fine-tuning trains the model to predict the turn-end special token right after the last word of its reply. When the app sees that token generated, it stops decoding and hands the turn back to the user.
-
-    **Where the analogy breaks:** an actor reads a script knowing which character they play; the model still only predicts the next token of one sequence. It respects turn boundaries solely because training conversations consistently put assistant replies after the assistant marker and closed them with the end-of-turn token.
-
-    **Why it exists:** without reserved boundary tokens, a conversation is just plain text, so the model could easily keep continuing the user's message or write the user's next turn right after its own reply.
+  supplementary:
+    - title: 'Where the analogy breaks'
+      content: |-
+        An actor reads a script knowing which character they play; the model still only predicts the next token of one sequence. It respects turn boundaries solely because training conversations consistently put assistant replies after the assistant marker and closed them with the end-of-turn token.
+    - title: 'Why it exists'
+      content: |-
+        Without reserved boundary tokens, a conversation is just plain text, so the model could easily keep continuing the user's message or write the user's next turn right after its own reply.

@@ -13,19 +13,23 @@ content:
     - **Place values move around unpredictably.** Because BPE merges frequent digit strings (such as `2024` or `179`) into single tokens while splitting less common numbers into arbitrary pieces, the ones digit might sit alone in one number and hide inside a three-digit token in another.
     - **Token ids hide the digits inside them.** The model receives opaque integer ids rather than separate digits, so before adding any column it must first recall which digits sit inside each chunk id and which positions match the same place value.
     - **Carrying changes shape for every chunk pattern.** Instead of one consistent move ("carry $1$ one token to the left"), a carry sometimes stays *inside* a multi-digit token and sometimes crosses into the previous token.
+  supplementary:
+    - title: 'Adding numbers across token boundaries'
+      content: |-
+        Try adding $4821+179=5000$ with this illustrative token split. Actual tokenizers can split the digits differently.
 
-    **Putting it together** (adding $4821 + 179 = 5000$ under a made-up split; real tokenizers differ):
+        | Number | Possible tokens | Where its ones digit sits |
+        | --- | --- | --- |
+        | $4821$ | `482`, `1` | alone in the 2nd token |
+        | $179$ | `179` | 3rd digit inside the 1st token |
+        | $5000$ | `5000` | 4th digit inside one single token |
 
-    | Number | Possible tokens | Where its ones digit sits |
-    | --- | --- | --- |
-    | $4821$ | `482`, `1` | alone in the 2nd token |
-    | $179$ | `179` | 3rd digit inside the 1st token |
-    | $5000$ | `5000` | 4th digit inside one single token |
-
-    1. **Align the ones column.** The model has to pair the standalone token `1` with the final digit buried inside the opaque token `179`, getting $1 + 9 = 10$ (write `0`, carry `1`).
-    2. **Carry into the tens column.** That carry jumps *out* of token `1` to the end of token `482`, while staying *inside* token `179` to reach its middle digit `7`.
-    3. **Learn every chunking pattern separately.** Because different numbers split at different widths, the model cannot rely on one uniform token-level procedure and has to learn many irregular chunk combinations.
-
-    **Why it matters:** irregular number tokenization is one reason LLMs make simple arithmetic slips that no calculator would. Some tokenizers—such as the original LLaMA models'—force every digit to be its own single-digit token specifically to restore place-value alignment.
-
-    **Watch out:** tokenization is one cause among others. Exact multi-step carrying is also hard when a model must produce the whole answer in one pass; models trained heavily on arithmetic, allowed to write out intermediate steps, or given a calculator tool do much better.
+        1. **Align the ones column.** The model has to pair the standalone token `1` with the final digit buried inside the opaque token `179`, getting $1 + 9 = 10$ (write `0`, carry `1`).
+        2. **Carry into the tens column.** That carry jumps *out* of token `1` to the end of token `482`, while staying *inside* token `179` to reach its middle digit `7`.
+        3. **Learn every chunking pattern separately.** Because different numbers split at different widths, the model cannot rely on one uniform token-level procedure and has to learn many irregular chunk combinations.
+    - title: 'Why it matters'
+      content: |-
+        Irregular number tokenization is one reason LLMs make simple arithmetic slips that no calculator would. Some tokenizers—such as the original LLaMA models'—force every digit to be its own single-digit token specifically to restore place-value alignment.
+    - title: 'Watch out'
+      content: |-
+        Tokenization is one cause among others. Exact multi-step carrying is also hard when a model must produce the whole answer in one pass; models trained heavily on arithmetic, allowed to write out intermediate steps, or given a calculator tool do much better.

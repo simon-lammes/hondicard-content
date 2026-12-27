@@ -13,38 +13,41 @@ content:
       isCorrect: false
     - text: No, the weights take about 70 GB, one byte per parameter
       isCorrect: false
-  explanation: |-
-    **In plain words:** real $4$-bit quantization does not cost *exactly* $4$ bits per weight—you must add the bits of the shared scale factors stored for each group. Dividing one $16$-bit scale across $64$ weights adds $0.25$ bits per weight ($4.25$ bits total), putting a $70\text{B}$ model's weights at about $37.2\text{ GB}$ and leaving roughly $11\text{ GB}$ on a $48\text{ GB}$ GPU.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Share the scale across its group'
+        result: '$16/64=0.25$ bits per weight'
+        reasoning: |-
+          Each group stores its 16-bit scale once. Dividing the cost among the $64$ weights tells us how much to add to each weight on average.
+      - action: 'Include the weight itself'
+        result: '$4+0.25=4.25$ bits'
+        reasoning: |-
+          The scale tells the decoder what the stored 4-bit codes mean. Both the codes and the scale must fit.
+      - action: 'Convert to gigabytes'
+        result: '$70\cdot 4.25/8\approx 37.19$ GB'
+        reasoning: |-
+          Divide by $8$ bits per byte. With $70$ billion weights, the answer in billions of bytes is the size in decimal gigabytes.
+      - action: 'Check the remaining space'
+        result: '$48-37.19\approx 10.81$ GB'
+        reasoning: |-
+          The weights fit. About $11$ GB remains for cached keys and values, activations and other buffers. Whether a particular batch fits depends on its size and context length.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Yes, the weights take exactly 35 GB, since 4 bits are half a byte** — The bare codes cost $70\cdot0.5=35$ GB. One two-byte scale for each group adds $70\cdot2/64\approx2.19$ GB.
+        - **No, the weights still take 140 GB** — Two bytes per weight would give $70\cdot2=140$ GB for the original 16-bit model.
+        - **No, the weights take about 70 GB, one byte per parameter** — One byte holds two 4-bit codes. Counting $70\cdot1=70$ GB assumes an 8-bit code for each weight before scales.
+    - title: 'What the extra scale bits buy'
+      content: |-
+        | Format | Effective bits / weight | Weight memory ($70\text{B}$) | Fits in $48\text{ GB}$? |
+        | --- | --- | --- | --- |
+        | 16-bit (`fp16` / `bf16`) | $16$ | $140\text{ GB}$ | No |
+        | 8-bit (`int8`, bare) | $8$ | $70\text{ GB}$ | No |
+        | 4-bit (bare, ignoring scales) | $4$ | $35\text{ GB}$ | Undercounts metadata |
+        | 4-bit + $16$-bit scale per $64$ | $4.25$ | $\approx 37.2\text{ GB}$ | Yes ($\approx 10.8\text{ GB}$ left) |
 
-    **Starting point:**
-
-    - **Bits to bytes:** $1\text{ byte} = 8\text{ bits}$, so $4$ bits alone are $0.5\text{ bytes/weight}$, and $1\text{ GB} = 10^9\text{ bytes}$.
-    - **Why store one scale per small group:** sharing a single scale across an entire layer lets one large outlier crush small weights to zero. Storing one $16$-bit scale for every $64$ weights isolates outliers to tiny blocks at a small metadata cost.
-
-    **Step by step:**
-
-    1. **Amortise the $16$-bit scale over its $64$ weights.** Dividing the scale's bits by the group size gives the extra overhead per weight:\
-       $\dfrac{16\text{ bits}}{64\text{ weights}} = 0.25\text{ bits/weight}$
-    2. **Add the weight bits and scale overhead to get effective bits per weight:**\
-       $4 + 0.25 = 4.25\text{ bits/weight}$
-    3. **Convert to bytes per weight and multiply by $70\text{ billion}$ parameters.** Dividing by $8$ gives $4.25 / 8 = 0.53125\text{ bytes/weight}$:\
-       $70 \cdot 10^9 \cdot \dfrac{4.25}{8}\text{ bytes} = 70 \cdot 10^9 \cdot 0.53125\text{ bytes} = 37.1875 \cdot 10^9\text{ bytes} \approx 37.2\text{ GB}$ (about $37\text{ GB}$)
-    4. **Subtract weight memory from the $48\text{ GB}$ GPU budget.** That leaves headroom for runtime needs:\
-       $48 - 37.2 = 10.8\text{ GB}$ (about $11\text{ GB}$ for the KV cache, activations, and buffers)
-
-    **Putting it together:**
-
-    | Format | Effective bits / weight | Weight memory ($70\text{B}$) | Fits in $48\text{ GB}$? |
-    | --- | --- | --- | --- |
-    | 16-bit (`fp16` / `bf16`) | $16$ | $140\text{ GB}$ | No |
-    | 8-bit (`int8`, bare) | $8$ | $70\text{ GB}$ | No |
-    | 4-bit (bare, ignoring scales) | $4$ | $35\text{ GB}$ | Undercounts metadata |
-    | 4-bit + $16$-bit scale per $64$ | $4.25$ | $\approx 37.2\text{ GB}$ | Yes ($\approx 10.8\text{ GB}$ left) |
-
-    **Why the others are tempting:**
-
-    - **Yes, the weights take exactly 35 GB, since 4 bits are half a byte:** $70 \cdot 0.5 = 35\text{ GB}$ counts only the bare $4$-bit integers and forgets the $16$-bit scale stored for every $64$ weights, which adds $\approx 2.2\text{ GB}$ (and asymmetric quantizers that also store a zero-point per group add even more).
-    - **No, the weights still take 140 GB:** $70 \cdot 2 = 140\text{ GB}$ is the unquantized $16$-bit size, ignoring the $4$-bit quantization altogether.
-    - **No, the weights take about 70 GB, one byte per parameter:** $70 \cdot 1 = 70\text{ GB}$ is the $8$-bit (`int8`) size, twice as large as $4$-bit quantization.
-
-    **Watch out:** whether the remaining $\approx 11\text{ GB}$ is enough depends on context length and batch size, because the KV cache grows with both. Models that shrink their KV cache—using **grouped-query attention (GQA)** (sharing $n_{\text{kv}}$ key–value heads across $n_{\text{heads}}$ query heads, cutting cache size by $n_{\text{heads}} / n_{\text{kv}}$), **multi-query attention (MQA)** ($n_{\text{kv}} = 1$), or KV-cache quantization—fit far longer contexts and bigger batches inside that leftover $11\text{ GB}$.
+        The scales raise the average to $4.25/8=0.53125$ bytes per weight. The total is $70\cdot0.53125=37.1875$ GB before rounding. Scales let a large outlier affect only its own group of $64$ weights. A single scale for the entire layer could round many small weights to zero. A format that also stores an offset, called a zero-point, per group needs additional space.
+    - title: 'Making the remaining 11 GB go further'
+      content: |-
+        The cache of past keys and values grows with the number of tokens and the number of conversations. Grouped-query attention (GQA) shares $n_{\text{kv}}$ key–value heads among $n_{\text{heads}}$ query heads. With the same head width, this divides the usual cache size by $n_{\text{heads}}/n_{\text{kv}}$. Multi-query attention (MQA) sets $n_{\text{kv}}=1$. Quantizing the cached vectors themselves can also free space for longer contexts or larger batches.

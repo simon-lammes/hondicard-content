@@ -5,37 +5,49 @@ content:
     A model's logits for the next word are *tea* $2$, *cake* $1$, *rain* $0$, and the word that
     really came next is *cake*. What is the cross-entropy loss?
   back: '$\approx 1.41$'
-  explanation: |-
-    **In plain words:** to score a classifier's raw logits against the word that really occurred, first convert the logits into probabilities with softmax, read off the probability assigned to the true word, and take minus its natural log—the model's surprise at what actually happened.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Exponentiate the logits'
+        result: '$(e^2,e,1)$'
+        reasoning: |-
+          Softmax turns raw scores into positive weights. In the order *tea*, *cake*, *rain*, the weights are $e^2$, $e^1$ and $e^0$. Even the word with score zero gets a positive weight.
+      - action: 'Add the weights'
+        result: '$S=e^2+e+1\approx11.107$'
+        reasoning: |-
+          A probability is a share of all the weight, so include all three words. Keep the exact expression for the next steps.
+      - action: 'Find the share for *cake*'
+        result: '$p_{\text{cake}}=e/S\approx0.245$'
+        reasoning: |-
+          *Cake* was the observed word. Its logit is $1$, so its weight $e$ goes in the numerator even though *tea* had the highest score.
+      - action: 'Take the negative log'
+        result: '$L=-\log(e/S)\approx1.41$'
+        reasoning: |-
+          With one observed word, cross-entropy measures how surprising that word was to the model. Here $\log$ is the natural logarithm, so the loss is in nats. A higher probability for *cake* would make this loss smaller.
+  supplementary:
+    - title: 'How surprising was each possible word?'
+      content: |-
+        The scores $z$ produce weights $e^z$. Each column is rounded to three decimals from exact values.
 
-    **Starting point:**
+        | Word | Logit $z$ | $e^z$ | Probability $p$ |
+        | --- | --- | --- | --- |
+        | *tea* | $2$ | $7.389$ | $0.665$ |
+        | *cake* | $1$ | $2.718$ | $0.245$ |
+        | *rain* | $0$ | $1.000$ | $0.090$ |
+        | total | | $11.107$ | $1.000$ |
 
-    - **Softmax** converts logits $\mathbf{z}$ into probabilities via $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
-    - **One-hot cross-entropy** simplifies to the surprise at the single true class $c$: $L = -\log p_c$, where $\log$ is the natural log ($\ln$, base $e$).
+        The observed word *cake* gets less than a quarter of the total. If the word had been *tea*, the loss would have been only about $0.41$ nats because the model put about $0.665$ of its probability there.
+    - title: 'Why libraries can skip the division'
+      content: |-
+        A one-hot target puts all its weight on the observed word. In the cross-entropy sum, only the negative log-probability of that word remains.
 
-    **Step by step** (keeping three decimals for intermediate values):
+        Let $c$ be the correct class, $z_c$ its score and $S=\sum_j e^{z_j}$ the sum of weights over classes $j$. The log of a quotient is the difference of the logs, and $\log(e^{z_c})=z_c$. That gives
 
-    1. **Exponentiate every logit and add them for the normalising total.**\
-       *tea*: $e^2 \approx 7.389$, *cake*: $e^1 \approx 2.718$, *rain*: $e^0 = 1.000$, total $= 11.107$
-    2. **Find the softmax probability of the true word (*cake*).** Divide *cake*'s exponential by the total:\
-       $p_{\text{cake}} = \dfrac{2.718}{11.107} \approx 0.245$
-    3. **Compute the cross-entropy loss as $-\log p_{\text{cake}}$.** Because the model gave the true word less than a quarter of its probability mass, its surprise is over $1$ nat:\
-       $L = -\log(0.245) \approx 1.41$
+        $$
+        L=-\log\frac{e^{z_c}}{S}=\log S-z_c.
+        $$
 
-    **Putting it together** (full probability table, rounded to three decimals):
-
-    | Word | Logit $z$ | $e^z$ | Probability $p$ |
-    | --- | --- | --- | --- |
-    | *tea* | $2$ | $7.389$ | $0.665$ |
-    | *cake* | $1$ | $2.718$ | $0.245$ |
-    | *rain* | $0$ | $1.000$ | $0.090$ |
-    | total | | $11.107$ | $1.000$ |
-
-    Had the true word been *tea* instead, the model would have been much less surprised: $-\log(0.665) \approx 0.41$.
-
-    **Why libraries skip the division:** substituting $p_c = \dfrac{e^{z_c}}{\sum_j e^{z_j}}$ into $-\log p_c$ and applying $\log\dfrac{a}{b} = \log a - \log b$ alongside $\log(e^{z_c}) = z_c$ turns the loss into:\
-    $L = -\log\dfrac{e^{z_c}}{\sum_j e^{z_j}} = \log\!\left(\sum_j e^{z_j}\right) - z_c$
-
-    Checking with our numbers: $\log(11.107) - 1 \approx 2.408 - 1 = 1.408 \approx 1.41$. Libraries such as PyTorch (`F.cross_entropy`) compute this form directly for speed and numerical stability.
-
-    **Where you'll meet it again:** this is an LLM's loss at one token position; its training loss is this exact calculation averaged over every position in every training text.
+        Here $\log S\approx2.408$, so the loss is about $2.408-1=1.408$ nats, or $1.41$ to two decimals. PyTorch’s `F.cross_entropy` can work from logits using a numerically stable version of this calculation, avoiding a separate softmax followed by a log.
+    - title: 'From one word to a language model'
+      content: |-
+        At each position a language model scores possible next tokens, which can be words or parts of words. Training commonly averages this cross-entropy over the positions selected for prediction. A position contributes more loss when the actual next token surprised the model more.

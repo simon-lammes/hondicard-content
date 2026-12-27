@@ -32,27 +32,53 @@ content:
       isCorrect: false
     - text: 'Any of the five, since `rng.choice` draws at random'
       isCorrect: false
-  explanation: |-
-    **In plain words:** `sample` applies temperature-scaled softmax, sorts tokens from most to least likely, finds the first position where the cumulative probability reaches `top_p`, and draws randomly *only* from that trimmed nucleus. At `T=1.0`, the first three tokens (`0`, `1`, `2`) reach $\approx 0.85 \ge 0.8$, so only those three ids can ever be returned.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Apply softmax at `T=1`'
+        result: '`p` starts with $0.498,0.202,0.150$'
+        reasoning: |-
+          Temperature leaves the logits unchanged. Subtracting their maximum keeps the exponentials small without changing their ratios. Dividing by their sum gives five probabilities, with the first three shown here to three decimals.
+      - action: 'Sort the token IDs'
+        result: '`order = [0, 1, 2, 3, 4]`'
+        reasoning: |-
+          `np.argsort(-p)` sorts the negated probabilities from smallest to largest, so the original probabilities run from largest to smallest. These logits were already in descending order.
+      - action: 'Accumulate the probabilities'
+        result: '$0.498,\ 0.700,\ 0.850,\ldots$'
+        reasoning: |-
+          `np.cumsum` adds each probability to the total so far. The first two fall short of $0.8$, and the third takes us past it. The displayed totals are rounded from the full-precision values.
+      - action: 'Convert the crossing index to a count'
+        result: '`n_keep = 2 + 1 = 3`'
+        reasoning: |-
+          `np.searchsorted` returns the first index at which the total reaches or exceeds the cutoff. Indices start at zero, so index `2` is the third entry.
+      - action: 'Sample from the kept IDs'
+        result: '`keep = [0, 1, 2]`'
+        reasoning: |-
+          The slice `order[:3]` includes the first three IDs. Dividing their probabilities by their combined mass gives a matching three-entry vector `q`. Each kept ID can be drawn.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **0 and 1** — Omitting the `+ 1` after `np.searchsorted` stops before the crossing token. That would keep only about $0.70$ of the probability.
+        - **0, 1, 2 and 3** — Four tokens would fit the default `top_p=0.9`. In this call `top_p=0.8`, so index `2` already reaches the threshold. The `+ 1` converts an index into a count, so it does not add a fourth token.
+        - **Any of the five, since `rng.choice` draws at random** — Randomness operates only on the IDs passed to `rng.choice`. The last two have already been removed.
+    - title: 'Tracing the NumPy arrays'
+      content: |-
+        At `T=1.0`, subtracting the maximum `1.6` keeps each exponential at most one and prevents overflow. The first arrays have shape `(5,)`, one entry per vocabulary item. Values are rounded to three decimals from exact intermediates.
 
-    **Starting point:**
+        ```python
+        # Shifted logits, then unnormalised weights
+        z - z.max()             # [0.0, -0.9, -1.2, -1.6, -2.3]
+        np.exp(z - z.max())     # [1.000, 0.407, 0.301, 0.202, 0.100]
+        # The weights sum to about 2.010 before normalisation.
+        p                       # [0.498, 0.202, 0.150, 0.100, 0.050]
+        order                   # [0, 1, 2, 3, 4]
+        cum                     # [0.498, 0.700, 0.850, 0.950, 1.000]
+        n_keep                  # 3 (a scalar)
+        keep                    # [0, 1, 2]
+        q                       # [0.586, 0.238, 0.176]
+        ```
 
-    - **Top-p (nucleus) sampling:** keeps the smallest set of highest-probability tokens whose cumulative probability is at least `top_p`—always including the token that crosses the threshold—then rescales their probabilities to sum to $1$.
-    - **Zero-based indexing in NumPy:** the five tokens have ids `0, 1, 2, 3, 4`, and slicing `order[:n_keep]` takes the first `n_keep` elements (positions `0` through `n_keep - 1`).
-
-    **Reading the code** (tracing `logits = np.array([1.6, 0.7, 0.4, 0.0, -0.7])`, `T=1.0`, `top_p=0.8`, rounded to three decimals):
-
-    1. **Apply temperature and numerically stable softmax (`z` and `p`, shape `(vocab,)`).** Dividing by `T = 1.0` leaves `z = [1.6, 0.7, 0.4, 0.0, -0.7]`. Subtracting `z.max()` (`1.6`) shifts every logit by the same constant—which cancels out of softmax—giving `[0.0, -0.9, -1.2, -1.6, -2.3]` so `np.exp` cannot overflow on large logits. Exponentiating gives `[1.000, 0.407, 0.301, 0.202, 0.100]` (sum `2.010`), and normalising gives `p ≈ [0.498, 0.202, 0.150, 0.100, 0.050]`.
-    2. **Sort token ids from most to least likely (`order`, shape `(vocab,)`).** `np.argsort` sorts in ascending order, so passing `-p` sorts from highest to lowest probability. Because these logits are already descending, `order` is `[0, 1, 2, 3, 4]`.
-    3. **Build the cumulative probability sums (`cum`, shape `(vocab,)`).** `np.cumsum(p[order])` sums the sorted probabilities step by step:\
-       `cum ≈ [0.498, 0.700, 0.850, 0.950, 1.000]`
-    4. **Find how many tokens cross `top_p = 0.8` (`n_keep`, scalar).** `np.searchsorted(cum, top_p)` returns the first index where `cum[i] >= top_p`. Here `cum[1] ≈ 0.700 < 0.8 <= 0.850 ≈ cum[2]`, so it returns index `2`. Adding `1` converts that 0-based index into a count (`n_keep = 3`), ensuring the crossing token at index `2` stays in the nucleus.
-    5. **Slice the nucleus, renormalise, and sample (`keep`, `q`, shape `(n_keep,)`).** `keep = order[:3]` selects ids `[0, 1, 2]`; `q = p[keep] / p[keep].sum()` divides by `0.850` to yield `q ≈ [0.586, 0.238, 0.176]`; and `rng.choice(keep, p=q)` draws one id exclusively from `keep`.
-
-    **Why the others are tempting:**
-
-    - **0 and 1:** forgets the `+ 1` after `searchsorted` (or stops *before* crossing $0.8$). Ids `0` and `1` sum to only `0.700 < 0.8`; top-p always keeps the token that pushes the running sum to or past $0.8$.
-    - **0, 1, 2 and 3:** uses the function's default `top_p=0.9` (where `cum` first reaches `0.950` at index `3`) instead of the `top_p=0.8` passed in the call.
-    - **Any of the five, since `rng.choice` draws at random:** assumes `rng.choice` draws from the whole vocabulary. Because it receives only `keep` (`[0, 1, 2]`) and `q`, tokens `3` and `4` have probability $0$ and can never be returned.
-
-    **Why it matters:** real LLM serving stacks run this exact sequence—temperature scaling, max-shifted softmax for numerical stability, descending sort, cumulative-sum cutoff, and renormalised sampling—at the end of every decode step.
+        The last two arrays have shape `(3,)`. The slice `order[:3]` takes positions `0` through `2`. Their probabilities sum to about $0.850$. Dividing by that sum in `q = p[keep] / p[keep].sum()` makes the three probabilities add to one. Each entry of `q` belongs to the ID at the same position in `keep`. The sampler draws one ID, and the next decoding step can repeat the process with fresh logits.
+    - title: 'What if the call used the default?'
+      content: |-
+        The function's default `top_p=0.9` would require four tokens. The first three reach about $0.850$, and the fourth takes the sum to about $0.950$. The explicit argument `top_p=0.8` overrides that default here.

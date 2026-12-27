@@ -3,33 +3,44 @@ type: flashcard
 content:
   front: 'Gradient descent on $L(\theta) = \theta^2$ with learning rate $\eta$: by what factor does each step multiply $\theta$?'
   back: '$1 - 2\eta$'
-  explanation: |-
-    **In plain words:** plugging the derivative of $L(\theta) = \theta^2$ into the gradient-descent rule puts $\theta$ in both terms. Factoring $\theta$ out collapses each step into multiplying $\theta$ by a single constant, $1 - 2\eta$—one tiny expression that exposes every learning-rate regime at once.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Differentiate the loss'
+        result: '$L''(\theta)=2\theta$'
+        reasoning: |-
+          For the square $L(\theta)=\theta^2$, the power rule brings the $2$ down as a multiplier and reduces the exponent by one.
+      - action: 'Substitute the slope'
+        result: '$\theta_{\text{new}}=\theta-\eta(2\theta)$'
+        reasoning: |-
+          Gradient descent subtracts the current slope scaled by the learning rate $\eta$. Both terms on the right use the old parameter value.
+      - action: 'Factor out $\theta$'
+        result: '$\theta_{\text{new}}=(1-2\eta)\theta$'
+        reasoning: |-
+          The first term contains one copy of $\theta$ and the subtraction removes $2\eta$ copies. The coefficient left over is the multiplier for each step.
+  supplementary:
+    - title: 'When the steps converge'
+      content: |-
+        Each step brings a nonzero starting value closer to zero precisely when $\lvert1-2\eta\rvert<1$, or $0<\eta<1$. At $\eta=0.5$ one step lands on zero. Between $0.5$ and $1$ the sign flips each time, but the distance still shrinks. At $\eta=1$ the sign flips without any decrease in distance.
 
-    **Starting point:**
+        More generally, after $k$ steps from $\theta_0$ the parameter is $\theta_k=(1-2\eta)^k\theta_0$. With $\eta>1$ the multiplier has magnitude above one, so a nonzero starting value grows in magnitude without bound.
 
-    - One step of gradient descent on a single parameter $\theta$ ("theta") with learning rate $\eta$ ("eta") is $\theta_{\text{new}} = \theta - \eta L'(\theta)$.
+        For a single parameter $\theta$ (“theta”) and learning rate $\eta$ (“eta”), the general rule is $\theta_{\rm new}=\theta-\eta L'(\theta)$. Here $\eta=1$ makes the multiplier $-1$. Starting from $1$ then gives $-1,1,-1,1,\ldots$, with the loss always equal to $1$.
+    - title: 'Five rates on the same bowl'
+      content: |-
+        Start at $\theta=1$ each time. The minimum is at $0$. The steps are rounded to two decimals from exact values.
 
-    **Step by step:**
+        | $\eta$ | Multiplier $1 - 2\eta$ | First three steps | What happens |
+        | --- | --- | --- | --- |
+        | $0.01$ | $0.98$ | $0.98$, $0.96$, $0.94$ | crawls at this rate |
+        | $0.1$ | $0.8$ | $0.8$, $0.64$, $0.51$ | smooth, steady descent |
+        | $0.5$ | $0$ | $0$, $0$, $0$ | hits the minimum in one step |
+        | $0.9$ | $-0.8$ | $-0.8$, $0.64$, $-0.51$ | overshoots and bounces, still shrinks |
+        | $1.1$ | $-1.2$ | $-1.2$, $1.44$, $-1.73$ | overshoots further each time and diverges |
 
-    1. **Differentiate $L(\theta) = \theta^2$ to find the slope.** By the power rule ($\frac{d}{d\theta}\,\theta^n = n\,\theta^{n-1}$):\
-       $L'(\theta) = 2\theta$
-    2. **Substitute $L'(\theta) = 2\theta$ into the gradient-descent update.**\
-       $\theta_{\text{new}} = \theta - \eta \cdot 2\theta$
-    3. **Factor out the common $\theta$.** Rewriting the first term as $1 \cdot \theta$ lets us pull $\theta$ out front (using $a\theta - b\theta = (a - b)\theta$):\
-       $\theta_{\text{new}} = 1 \cdot \theta - 2\eta \cdot \theta = (1 - 2\eta)\,\theta$
-    4. **Read off what repeated steps do from the size and sign of $1 - 2\eta$.** Taking $k$ steps multiplies the starting $\theta_0$ by $(1 - 2\eta)^k$. That shrinks toward the minimum at $0$ if and only if $\lvert 1 - 2\eta \rvert < 1$ (which holds for $0 < \eta < 1$). When $1 - 2\eta$ is negative ($\eta > 0.5$), $\theta$ flips sign every step and bounces across $0$; when $\lvert 1 - 2\eta \rvert > 1$ ($\eta > 1$), repeated powers grow without bound.
+        Notice that $0.1$ and $0.9$ give equal distances from zero at each step. Only the signs differ. Increasing the rate speeds up this problem only as far as $\eta=0.5$.
+    - title: 'Why the best rate depends on curvature'
+      content: |-
+        Replace the loss by $L(\theta)=a\theta^2$ for a positive constant $a$. The slope becomes $2a\theta$, so the multiplier becomes $1-2a\eta$. The stability condition is now $0<\eta<1/a$. A steeper bowl leaves less room for a large step.
 
-    **Putting it together** (starting at $\theta = 1$, where the minimum sits at $0$; values rounded to two decimals):
-
-    | $\eta$ | Multiplier $1 - 2\eta$ | First three steps | What happens |
-    | --- | --- | --- | --- |
-    | $0.01$ | $0.98$ | $0.98$, $0.96$, $0.94$ | crawls: too small |
-    | $0.1$ | $0.8$ | $0.8$, $0.64$, $0.51$ | smooth, steady descent |
-    | $0.5$ | $0$ | $0$, $0$, $0$ | hits the minimum in one step |
-    | $0.9$ | $-0.8$ | $-0.8$, $0.64$, $-0.51$ | overshoots and bounces, still shrinks |
-    | $1.1$ | $-1.2$ | $-1.2$, $1.44$, $-1.73$ | overshoots further each time: diverges |
-
-    **Why it matters:** every smooth valley has a hard stability limit for $\eta$ determined by its curvature—below that limit training converges, at the boundary ($\eta = 1$, multiplier $-1$) it bounces forever between $+1$ and $-1$, and above it training blows up. In real neural networks the curvature is unknown and varies across parameters and over time, so learning rates are chosen experimentally and often adapted during training.
-
-    **Watch out:** "bigger learning rate is faster" holds only up to the sweet spot ($\eta = 0.5$ here); pushing higher slows progress with bouncing before crossing into divergence.
+        In a neural network, curvature can differ across directions and change during training. That’s one reason to try rates experimentally and adjust them as training proceeds.

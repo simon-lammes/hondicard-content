@@ -12,15 +12,19 @@ content:
     1. **The context window sets a hard ceiling.** From *Inference and sampling*, every transformer processes up to a fixed maximum number of tokens at once. A $2{,}000$-page handbook at roughly $500$ tokens per page is about $1{,}000{,}000$ tokens—more than many models accept at all.
     2. **Every question pays for reading the whole document.** Even when the handbook fits, prefill must process all $n$ input tokens: self-attention compares pairs of tokens across the prompt (growing quadratically, as $n^2$, in standard attention), and the KV cache stores key and value vectors for every token across every layer (growing linearly with $n$). Unless the serving system reuses a cached KV prefix across questions, every user query repeats that latency and compute bill from scratch.
     3. **Irrelevant text competes for attention and buries the answer.** Because softmax attention weights across the prompt sum to $1$, hundreds of thousands of unrelated tokens compete with the handful of relevant lines—and researchers have found that models use information less reliably when it sits deep inside a very long input.
+  supplementary:
+    - title: 'How much text would fit?'
+      content: |-
+        Estimate the size of the documents using roughly $500$ tokens per page.
 
-    **Putting it together** (estimating roughly $500$ tokens per page):
-
-    | Quantity | Value |
-    | --- | --- |
-    | Whole handbook | $2{,}000 \cdot 500 = 1{,}000{,}000$ tokens |
-    | Relevant passage for one question | roughly $100$ tokens |
-    | Share of the prompt that matters | $100 / 1{,}000{,}000 = 0.01\,\%$ |
-
-    **Why it matters:** retrieval narrows a huge corpus down to a few relevant passages before the LLM ever runs—yielding a short prompt, a fast and cheap answer, and clean source pointers you can show the user.
-
-    **Watch out:** this is a trade-off, not a universal rule. For smaller document collections that comfortably fit inside a long-context model (especially when the serving system caches the shared document's KV prefix across queries), pasting everything avoids retrieval misses and can be simpler and more accurate.
+        | Quantity | Value |
+        | --- | --- |
+        | Whole handbook | $2{,}000 \cdot 500 = 1{,}000{,}000$ tokens |
+        | Relevant passage for one question | roughly $100$ tokens |
+        | Share of the prompt that matters | $100 / 1{,}000{,}000 = 0.01\,\%$ |
+    - title: 'Why it matters'
+      content: |-
+        Retrieval narrows a huge corpus down to a few relevant passages before the LLM ever runs—yielding a short prompt, a fast and cheap answer, and clean source pointers you can show the user.
+    - title: 'Watch out'
+      content: |-
+        This is a trade-off, not a universal rule. For smaller document collections that comfortably fit inside a long-context model (especially when the serving system caches the shared document's KV prefix across queries), pasting everything avoids retrieval misses and can be simpler and more accurate.

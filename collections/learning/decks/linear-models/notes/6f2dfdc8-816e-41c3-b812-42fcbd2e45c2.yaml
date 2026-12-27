@@ -3,35 +3,41 @@ type: flashcard
 content:
   front: If a logistic regression outputs $p = \sigma(z)$, what is the score $z$ in terms of $p$?
   back: '$z = \log \dfrac{p}{1 - p}$'
-  explanation: |-
-    **In plain words:** solving $p = \sigma(z)$ backwards for $z$ peels off the sigmoid one algebra step at a time. What comes out is the natural log of the *odds*—how many times more likely "yes" is than "no"—which is the *logit* function that gave raw classifier scores their name.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write the sigmoid as a fraction'
+        result: '$p=\dfrac{1}{1+e^{-z}}$'
+        reasoning: |-
+          The sigmoid turns the score $z$ into a probability $p$ strictly between zero and one. To recover the score, first isolate the exponential.
+      - action: 'Take reciprocals'
+        result: '$\dfrac{1}{p}=1+e^{-z}$'
+        reasoning: |-
+          Both sides are positive, so flipping them is safe. This brings the exponential out of the denominator.
+      - action: 'Subtract one'
+        result: '$e^{-z}=\dfrac{1-p}{p}$'
+        reasoning: |-
+          Write $1$ as $p/p$ to combine the two terms over the same denominator.
+      - action: 'Flip the ratio'
+        result: '$e^z=\dfrac{p}{1-p}$'
+        reasoning: |-
+          Since $e^{-z}=1/e^z$, taking the reciprocal changes the exponent from $-z$ to $z$. The ratio on the right is the odds of the positive class.
+      - action: 'Take the natural logarithm'
+        result: '$z=\log\dfrac{p}{1-p}$'
+        reasoning: |-
+          Here $\log$ means the natural logarithm, the inverse of raising $e$ to a power. That makes the logistic regression score the log of the odds.
+  supplementary:
+    - title: 'Reading the sign'
+      content: |-
+        The inverse sigmoid is called the *logit* function. The odds $p/(1-p)$ say how many times as likely “yes” is as “no”. For $p=0.8$ the odds are $0.8/0.2=4$, or four to one in favour. Here the scores are rounded to two decimals.
 
-    **Starting point:**
+        | Probability $p$ | Odds $\dfrac{p}{1 - p}$ | Logit $z = \log \dfrac{p}{1 - p}$ |
+        | --- | --- | --- |
+        | $0.5$ | $1$ | $0$ |
+        | $0.8$ | $4$ | $1.39$ |
+        | $0.2$ | $0.25$ | $-1.39$ |
 
-    - **The sigmoid formula** is $p = \sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of $z$"), whose output always satisfies $0 < p < 1$.
-    - **Exponent and logarithm rules:** $e^{-z} = \dfrac{1}{e^z}$, and here $\log$ denotes the natural logarithm ($\ln$, base $e$), which undoes the exponential: $\log(e^z) = z$.
-
-    **Step by step** (inverting $p = \dfrac{1}{1 + e^{-z}}$ to isolate $z$):
-
-    1. **Take the reciprocal of both sides.** Because $0 < p < 1$, neither side is zero, so flipping both fractions is valid and brings $e^{-z}$ out of the denominator:\
-       $1 + e^{-z} = \dfrac{1}{p}$
-    2. **Subtract $1$ from both sides to isolate $e^{-z}$.** Rewriting $1$ as $\frac{p}{p}$ combines the right-hand side into a single fraction:\
-       $e^{-z} = \dfrac{1}{p} - 1 = \dfrac{1 - p}{p}$
-    3. **Flip both sides again to turn $e^{-z}$ into $e^z$.** Since $e^{-z} = \frac{1}{e^z}$ and $1 - p > 0$, taking reciprocals removes the minus sign in the exponent:\
-       $e^z = \dfrac{p}{1 - p}$
-    4. **Take the natural log of both sides.** Applying $\log$ undoes $e^z$ on the left:\
-       $z = \log \dfrac{p}{1 - p}$
-
-    **What the formula means:** $\frac{p}{1 - p}$ is the **odds** of "yes" versus "no"—for example, $p = 0.8$ gives odds $\frac{0.8}{0.2} = 4$ ("4 to 1 in favour"). Taking $\log$ turns multiplicative odds into an additive score: every $+1$ added to $z$ multiplies the odds by $e \approx 2.72$.
-
-    **Putting it together** (values rounded to two decimals):
-
-    | Probability $p$ | Odds $\dfrac{p}{1 - p}$ | Logit $z = \log \dfrac{p}{1 - p}$ |
-    | --- | --- | --- |
-    | $0.5$ | $1$ | $0$ |
-    | $0.8$ | $4$ | $1.39$ |
-    | $0.2$ | $0.25$ | $-1.39$ |
-
-    Notice that mirror-image odds ($4$ to $1$ and $1$ to $4$) map to equal and opposite logits ($+1.39$ and $-1.39$), because $\log \frac{1}{a} = -\log a$.
-
-    **Where you'll meet it again:** with many classes in softmax, the gap $z_i - z_k$ between any two logits is the log of how many times more likely class $i$ is than class $k$.
+        Equal odds give zero. Swapping the two outcomes replaces the odds by their reciprocal, so the score switches sign by $\log(1/a)=-\log a$ for positive $a$.
+    - title: 'What adding one to a score does'
+      content: |-
+        Since the odds are $e^z$, increasing $z$ by one multiplies the odds by $e\approx2.72$. With many classes in softmax, the analogous quantity is a score gap. For class probabilities $p_i,p_k$ and scores $z_i,z_k$, the shared denominator cancels to give $\log(p_i/p_k)=z_i-z_k$.

@@ -5,33 +5,52 @@ content:
   front: |-
     Two layers with no activation in between compute $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$. Which single layer $W\mathbf{x} + \mathbf{b}$ computes exactly the same?
   back: '$W = W_2 W_1$ and $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$'
-  explanation: |-
-    **In plain words:** with no non-linear activation standing in the way, multiplying out the brackets merges both weight matrices into a single matrix $W = W_2 W_1$ and collapses both offsets into a single fixed bias vector $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$. Repeat the same algebra and *any* number of stacked linear layers collapses into one.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Distribute the second matrix'
+        result: '$W_2(W_1\mathbf{x})+W_2\mathbf{b}_1+\mathbf{b}_2$'
+        reasoning: |-
+          The first layer applies $W_1$ to the input $\mathbf{x}$ and adds its bias $\mathbf{b}_1$. The second matrix $W_2$ acts on that entire sum. Only its own bias $\mathbf{b}_2$ is added afterwards.
+      - action: 'Group the matrices'
+        result: '$W_2(W_1\mathbf{x})=(W_2W_1)\mathbf{x}$'
+        reasoning: |-
+          Matrix multiplication is associative. Changing the grouping preserves the result as long as the order stays the same. The first transformation still sits closest to the input.
+      - action: 'Read off the single weight matrix'
+        result: '$W=W_2W_1$'
+        reasoning: |-
+          The product is the coefficient of $\mathbf{x}$. It can be computed once because the two matrices are fixed for every input.
+      - action: 'Collect the constant terms'
+        result: '$\mathbf{b}=W_2\mathbf{b}_1+\mathbf{b}_2$'
+        reasoning: |-
+          Neither term depends on $\mathbf{x}$, so their sum is one bias. Together these choices give exactly $W\mathbf{x}+\mathbf{b}$.
+  supplementary:
+    - title: 'Where a nonlinear activation changes the argument'
+      content: |-
+        If ReLU sits between the layers, a hidden unit can turn on for some inputs and off for others. A single fixed matrix product generally cannot describe both behaviours.
 
-    **Starting point:**
+        Repeat the merging argument and any number of consecutive linear layers with biases reduces to one such layer. With an activation $\phi$ (“phi”) such as ReLU or GELU, the expression becomes $W_2\phi(W_1\mathbf x+\mathbf b_1)+\mathbf b_2$. We generally can’t distribute $W_2$ through $\phi$. That lets depth create new nonlinear relationships.
+    - title: 'Checking both routes with two matrices'
+      content: |-
+        Use input $\mathbf x=(1,1)$, first bias $\mathbf b_1=(1,0)$ and second bias $\mathbf b_2=(0,1)$. Choose the weight matrices
 
-    - **Distributivity of matrix multiplication:** multiplying a matrix by a sum of vectors distributes over the sum just like ordinary multiplication: $A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}$.
-    - **Associativity of matrix multiplication:** applying $W_1$ and then $W_2$ equals applying the product matrix $W_2 W_1$ once: $W_2(W_1\mathbf{x}) = (W_2 W_1)\mathbf{x}$. (Notice the order stays $W_2 W_1$: matrix multiplication is *not* commutative, and $W_1$ still acts on $\mathbf{x}$ first.)
+        $$
+        \begin{aligned}
+        W_1&=\begin{pmatrix}1&1\\0&1\end{pmatrix}\\
+        W_2&=\begin{pmatrix}2&0\\0&1\end{pmatrix}.
+        \end{aligned}
+        $$
 
-    **Step by step:**
+        | Route | Computation | Result |
+        | --- | --- | --- |
+        | layer 1 | $(1 + 1,\; 0 + 1) + (1, 0)$ | $(3, 1)$ |
+        | layer 2 | $(2 \cdot 3,\; 1) + (0, 1)$ | $(6, 2)$ |
+        | merged $W$ | $W_2 W_1 = \begin{pmatrix} 2 & 2 \\ 0 & 1 \end{pmatrix}$, times $\mathbf{x}$ | $(4, 1)$ |
+        | merged $\mathbf{b}$ | $W_2\mathbf{b}_1 + \mathbf{b}_2 = (2, 0) + (0, 1)$ | $(2, 1)$ |
+        | one layer | $(4, 1) + (2, 1)$ | $(6, 2)$ |
+    - title: 'Two easy mistakes when merging layers'
+      content: |-
+        - **Reversing the product.** The first matrix acts closest to the input. Matrix multiplication is generally order-sensitive, so $W_1W_2$ can give a different result from $W_2W_1$.
+        - **Adding the biases directly.** The first bias goes through $W_2$ along with the first weighted sum. For instance, take $\mathbf b_1=(1,0)$ and $\mathbf b_2=(0,1)$ with $W_2$ doubling the first coordinate and leaving the second alone. Adding the biases directly gives $(1,1)$. Applying $W_2$ first gives the correct merged bias $(2,1)$.
 
-    1. **Distribute $W_2$ over the bracket $W_1\mathbf{x} + \mathbf{b}_1$.** Treat $W_1\mathbf{x}$ and $\mathbf{b}_1$ as two vectors being added:\
-       $W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = W_2(W_1\mathbf{x}) + W_2\mathbf{b}_1 + \mathbf{b}_2$
-    2. **Regroup $W_2(W_1\mathbf{x})$ using associativity.** Multiplying $W_2$ and $W_1$ into a single matrix $W = W_2 W_1$ isolates the entire part that depends on $\mathbf{x}$:\
-       $(W_2 W_1)\mathbf{x} + W_2\mathbf{b}_1 + \mathbf{b}_2$
-    3. **Collect the constant terms into one bias vector.** Neither $W_2\mathbf{b}_1$ nor $\mathbf{b}_2$ depends on the input $\mathbf{x}$, so their sum is a single constant vector $\mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$:\
-       $W\mathbf{x} + \mathbf{b} \quad\text{where}\quad W = W_2 W_1,\;\; \mathbf{b} = W_2\mathbf{b}_1 + \mathbf{b}_2$
-
-    **Putting it together** ($W_1 = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_1 = (1, 0)$, $W_2 = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, $\mathbf{b}_2 = (0, 1)$, $\mathbf{x} = (1, 1)$):
-
-    | Route | Computation | Result |
-    | --- | --- | --- |
-    | layer 1 | $(1 + 1,\; 0 + 1) + (1, 0)$ | $(3, 1)$ |
-    | layer 2 | $(2 \cdot 3,\; 1) + (0, 1)$ | $(6, 2)$ |
-    | merged $W$ | $W_2 W_1 = \begin{pmatrix} 2 & 2 \\ 0 & 1 \end{pmatrix}$, times $\mathbf{x}$ | $(4, 1)$ |
-    | merged $\mathbf{b}$ | $W_2\mathbf{b}_1 + \mathbf{b}_2 = (2, 0) + (0, 1)$ | $(2, 1)$ |
-    | one layer | $(4, 1) + (2, 1)$ | $(6, 2)$ |
-
-    **Why it matters:** this algebra is why every hidden layer needs a non-linear activation such as ReLU or GELU. Put an activation $\phi$ ("phi") in between—$W_2\phi(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$—and $W_2$ can no longer distribute through $\phi$, so depth actually adds new non-linear capabilities; leave $\phi$ out, and stacking layers adds parameters without adding any new expressive power.
-
-    **Watch out:** the merged bias is $W_2\mathbf{b}_1 + \mathbf{b}_2$, *not* $\mathbf{b}_1 + \mathbf{b}_2$—the first layer's bias $\mathbf{b}_1$ passes through the second layer's weight matrix $W_2$.
+        The rule behind the bias calculation is **distributivity**. For vectors $\mathbf u$ and $\mathbf v$ of matching length, $A(\mathbf u+\mathbf v)=A\mathbf u+A\mathbf v$. Here $\mathbf u=W_1\mathbf x$ and $\mathbf v=\mathbf b_1$, so $W_2$ must act on both.

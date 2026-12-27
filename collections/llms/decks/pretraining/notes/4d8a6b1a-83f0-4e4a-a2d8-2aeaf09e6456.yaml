@@ -3,33 +3,50 @@ type: flashcard
 content:
   front: In the estimate $C \approx 6ND$, which 6 operations does each parameter cost per token?
   back: '2 in the forward pass and 4 in the backward pass'
-  explanation: |-
-    **In plain words:** during the forward pass, each weight in a linear layer does one multiplication and one addition ($2$ FLOP) per token. During the backward pass, that same weight does that work **twice** ($4$ FLOP): once to compute the gradient for updating the weight itself, and once to pass the error signal backward to earlier layers.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compute the output'
+        result: '$2$ operations'
+        reasoning: |-
+          Focus on one weight $w$ connecting input $x$ to an output. It contributes $wx$ to a sum. Multiplying and then adding to the running total costs two floating-point operations.
+      - action: 'Compute the weight gradient'
+        result: '$2$ more operations'
+        reasoning: |-
+          Let $g$ be the derivative of the loss with respect to the output. The derivative of $wx$ with respect to $w$ is $x$, so this token contributes $gx$ to the gradient of $w$. Multiply and add again.
+      - action: 'Pass the gradient to the input'
+        result: '$2$ more operations'
+        reasoning: |-
+          The derivative of $wx$ with respect to $x$ is $w$. Multiply the incoming gradient by $w$ and add $gw$ to the contributions from other outputs that use this input.
+      - action: 'Count the three multiply-adds'
+        result: '$2+2+2=6$'
+        reasoning: |-
+          The forward pass accounts for two operations and the backward pass for four. Applying that estimate to $N$ parameters on $D$ tokens gives the rough training cost $C\approx 6ND$.
+  supplementary:
+    - title: 'What the estimate leaves out'
+      content: |-
+        Scoring pairs of positions in attention with $QK^\top$, the product of queries and transposed keys, takes extra work, especially for long sequences. Normalisation, activation functions and optimizer updates also cost operations outside this simple count.
+    - title: 'Following one weight through backpropagation'
+      content: |-
+        In a linear layer, $z$ is one output sum, $w$ a weight and $x$ its input. The upstream gradient $g=\partial L/\partial z$ measures how the loss $L$ changes with that output. Read $\partial L/\partial z$ as “del $L$ by del $z$”. The chain rule multiplies $g$ by the local derivative of $wx$.
 
-    **Starting point:**
+        | Pass | Computation | FLOP |
+        | --- | --- | --- |
+        | Forward | multiply $w \cdot x$, add into $z$ | $2$ |
+        | Backward (for the weight) | multiply $x \cdot g$, add into $\frac{\partial L}{\partial w}$ | $2$ |
+        | Backward (for the input) | multiply $w \cdot g$, add into $\frac{\partial L}{\partial x}$ | $2$ |
+        | **Total** | | **$6$** |
 
-    - **One weight inside a dot product:** in any linear layer $\mathbf{z} = W\mathbf{x}$, a single weight $w$ multiplies one input coordinate $x$ and adds the product into an output sum $z = \dots + w x + \dots$.
-    - **Chain rule from *Backpropagation*:** once backprop delivers the upstream gradient $g = \frac{\partial L}{\partial z}$ ("del $L$ by del $z$"), multiplying $g$ by each local derivative gives the downstream gradients. For $w x$, the local derivative with respect to $w$ is $x$, and with respect to $x$ is $w$.
+        The arrow $\leftarrow$ means to update a running total. The forward operation is $z\leftarrow z+wx$. During the backward pass, each token contributes to the same weight gradient, and several outputs may contribute to the same input gradient.
 
-    **Step by step** (counting FLOP for one weight $w$ on one token):
+        $$
+        \begin{aligned}
+        \frac{\partial L}{\partial w}&\leftarrow\frac{\partial L}{\partial w}+xg\\
+        \frac{\partial L}{\partial x}&\leftarrow\frac{\partial L}{\partial x}+wg
+        \end{aligned}
+        $$
 
-    1. **Forward pass — compute the output sum ($2$ FLOP).** Multiply the weight by the input ($w \cdot x$, $1$ FLOP) and add the product into $z$ ($1$ FLOP):\
-       $z \leftarrow z + w \cdot x$
-    2. **Backward pass, part 1 — compute the weight gradient ($2$ FLOP).** To update $w$, the optimizer needs $\frac{\partial L}{\partial w}$ ("del $L$ by del $w$"). Multiply the local derivative $x$ by $g$ ($1$ FLOP) and accumulate it into $w$'s gradient ($1$ FLOP):\
-       $\dfrac{\partial L}{\partial w} \leftarrow \dfrac{\partial L}{\partial w} + x \cdot g$
-    3. **Backward pass, part 2 — pass the gradient back to the layer's input ($2$ FLOP).** Earlier layers below need $\frac{\partial L}{\partial x}$ ("del $L$ by del $x$") so they can compute *their* weight gradients. Multiply the local derivative $w$ by $g$ ($1$ FLOP) and add it into $\frac{\partial L}{\partial x}$ ($1$ FLOP):\
-       $\dfrac{\partial L}{\partial x} \leftarrow \dfrac{\partial L}{\partial x} + w \cdot g$
-    4. **Sum all three multiply-adds.** Adding $2$ forward FLOP and $2 + 2 = 4$ backward FLOP yields $6$ FLOP per parameter per token.
-
-    **Putting it together** (one weight $w$ on one token):
-
-    | Pass | Computation | FLOP |
-    | --- | --- | --- |
-    | Forward | multiply $w \cdot x$, add into $z$ | $2$ |
-    | Backward (for the weight) | multiply $x \cdot g$, add into $\frac{\partial L}{\partial w}$ | $2$ |
-    | Backward (for the input) | multiply $w \cdot g$, add into $\frac{\partial L}{\partial x}$ | $2$ |
-    | **Total** | | **$6$** |
-
-    **Why it matters:** this $2:4$ breakdown explains *Backpropagation*'s rule of thumb that a backward pass costs about twice a forward pass, making full training roughly $3\times$ forward compute ($6ND$ vs. $2ND$). It also tells you that running a trained model at inference—where no backward pass runs—costs about $2N$ FLOP per token.
-
-    **Watch out:** the $6$ counts only dense matrix multiplications with the weights. It omits attention scores ($QK^\top$), layer norms, activations, and optimizer updates, which are usually small next to the weight multiplies except at very long context lengths.
+        The weight gradient tells the optimizer how to update this layer. The input gradient lets earlier layers compute their own weight gradients.
+    - title: 'Why training costs about three forward passes'
+      content: |-
+        *Backpropagation* gives two operations forward and four backward per weight per token. For $N$ parameters over $D$ tokens, that makes training about $6ND$ floating-point operations (FLOP) against $2ND$ for the forward pass alone. *Inference and sampling* uses that forward part, about $2N$ FLOP per generated token.

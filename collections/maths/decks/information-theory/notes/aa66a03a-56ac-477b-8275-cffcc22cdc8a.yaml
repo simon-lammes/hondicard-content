@@ -3,35 +3,71 @@ type: flashcard
 content:
   front: 'When is the KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$ equal to zero?'
   back: 'Only when $q = p$'
-  explanation: |-
-    **In plain words:** $D_{\mathrm{KL}}(p \,\|\, q)$—**the KL divergence of $q$ from $p$**—measures the extra average surprise from using model $q$ when the true distribution is $p$ (which provides the weights). Because no wrong belief can beat the true odds on average, KL divergence is always $\ge 0$, and every mismatch adds a strictly positive penalty.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check what happens when $q=p$'
+        result: '$\ln\dfrac{p(x)}{q(x)}=\ln1=0$'
+        reasoning: |-
+          The KL divergence of $q$ from $p$ averages these log ratios using the true probabilities $p(x)$. If the distributions match, every outcome with positive probability contributes zero. Now we need to see why no other distribution can tie.
+      - action: 'Bound one log ratio'
+        result: '$-\ln u\geq1-u$'
+        reasoning: |-
+          For $u>0$, the graph of $\ln u$ lies below its tangent line $u-1$ and touches it only at $u=1$. Multiplying by $-1$ reverses the inequality.
+      - action: 'Set $u=q(x)/p(x)$ and weight by $p(x)$'
+        result: '$p(x)\ln\dfrac{p(x)}{q(x)}\geq p(x)-q(x)$'
+        reasoning: |-
+          Taking the reciprocal changes the sign of the log. Multiply both sides by the positive weight $p(x)$. This bound is strict whenever the two probabilities differ.
+      - action: 'Sum over the outcomes'
+        result: '$D_{\mathrm{KL}}(p\|q)\geq1-1=0$'
+        reasoning: |-
+          Each distribution sums to one. So the differences on the right cancel, while any strict inequality on the left makes the total positive. The KL divergence of $q$ from $p$ is zero exactly when all probabilities match.
+  supplementary:
+    - title: 'Moving away from a fair coin'
+      content: |-
+        For a fair coin $p = (0.5, 0.5)$, as $q$ drifts further from $p$, the KL divergence of $q$ from $p$ climbs steadily (in nats, rounded to two decimals):
 
-    **Starting point:**
+        | Model $q$ | KL of $q$ from $p$ (nats) |
+        | --- | --- |
+        | $(0.5, 0.5)$ | $0$ (every ratio is $1$, and $\ln 1 = 0$) |
+        | $(0.6, 0.4)$ | $0.02$ |
+        | $(0.8, 0.2)$ | $0.22$ |
+        | $(0.99, 0.01)$ | $1.61$ |
+    - title: 'Can one term be negative?'
+      content: |-
+        Yes. Suppose the coin is fair, so $p=(0.5,0.5)$, and the model predicts $q=(0.8,0.2)$. The model makes heads less surprising and tails more surprising than the true odds would. Weight each change by the chance of seeing that outcome.
 
-    - **KL divergence of $q$ from $p$:** $D_{\mathrm{KL}}(p \,\|\, q) = \sum_x p(x) \ln \dfrac{p(x)}{q(x)}$, where outcomes with $p(x) = 0$ contribute $0$ (by convention $0 \ln 0 = 0$).
-    - **A key logarithm bound:** for every positive number $u > 0$, $\ln u \le u - 1$, with equality *only* when $u = 1$. (This is the same fact as $e^t \ge 1 + t$ with $u = e^t$: for instance, $\ln 2 \approx 0.693 < 2 - 1 = 1$, and $\ln 0.5 \approx -0.693 < 0.5 - 1 = -0.5$.)
+        - Heads contributes $0.5\ln(0.5/0.8)\approx-0.235$ nats.
+        - Tails contributes $0.5\ln(0.5/0.2)\approx0.458$ nats.
 
-    **Step by step:**
+        The changes add up to about $0.223$ nats of extra surprise per flip. An individual term can be negative even though the average is always nonnegative. This guarantee is called **Gibbs’ inequality**.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Training aims to reduce the KL divergence of the model $q$ from the data distribution $p$. Its lowest possible value is zero, reached only when the distributions agree. A model with limited capacity may never be able to represent $p$ exactly.
+    - title: 'What about zeros?'
+      content: |-
+        If $p(x)>0$ but $q(x)=0$, the KL divergence of $q$ from $p$ is infinite. If $p(x)=0$, the term on the left counts as zero, so the bound becomes $0\geq-q(x)$. Equality there still requires $q(x)=0$.
 
-    1. **Check that matching distributions ($q = p$) give $0$.** When $q(x) = p(x)$ for every outcome, every ratio is $1$, and since $\ln 1 = 0$, every term vanishes:\
-       $D_{\mathrm{KL}}(p \,\|\, p) = \sum_x p(x) \ln 1 = 0$
-    2. **Flip the sign to prove $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$ (Gibbs' inequality).** If $q(x) = 0$ anywhere $p(x) > 0$, the divergence is already $+\infty$ (strictly positive); otherwise every $q(x) > 0$ where $p(x) > 0$, so $-\ln \frac{a}{b} = \ln \frac{b}{a}$ gives:\
-       $-D_{\mathrm{KL}}(p \,\|\, q) = \sum_{p(x) > 0} p(x) \ln \dfrac{q(x)}{p(x)}$
-    3. **Apply $\ln u \le u - 1$ to each ratio $u = \frac{q(x)}{p(x)}$.** Because every weight $p(x) > 0$, multiplying both sides by $p(x)$ preserves the $\le$ direction, and $p(x)$ cancels in $p(x) \cdot \frac{q(x)}{p(x)} = q(x)$:\
-       $-D_{\mathrm{KL}}(p \,\|\, q) \le \sum_{p(x) > 0} p(x) \left(\dfrac{q(x)}{p(x)} - 1\right) = \sum_{p(x) > 0} q(x) - \sum_{p(x) > 0} p(x)$
-    4. **Use the fact that probabilities sum to $1$, then flip the sign back.** The second sum equals $1$, and summing $q(x)$ over just the outcomes where $p(x) > 0$ gives at most $1$, so $-D_{\mathrm{KL}}(p \,\|\, q) \le 1 - 1 = 0$. Multiplying both sides by $-1$ reverses $\le$ to $\ge$:\
-       $D_{\mathrm{KL}}(p \,\|\, q) \ge 0$
-    5. **Check when equality ($0$) can hold.** Reaching $0$ requires *every* $\ln u \le u - 1$ step to be an exact equality, forcing $\frac{q(x)}{p(x)} = 1$—so $q(x) = p(x)$ wherever $p(x) > 0$. Because those probabilities already sum to $1$, $q$ has zero probability left for outcomes where $p(x) = 0$, forcing $q(x) = 0$ there too. Hence $q = p$ everywhere.
+        There’s another way to check the equality case. Let $S$ contain just the outcomes with $p(x)>0$ and write $D=D_{\mathrm{KL}}(p\|q)$. If $q$ is positive throughout $S$, we can reverse the ratio inside the log by changing the sign of $D$.
 
-    **Putting it together:** for a fair coin $p = (0.5, 0.5)$, as $q$ drifts further from $p$, the KL divergence of $q$ from $p$ climbs steadily (in nats, rounded to two decimals):
+        $$
+        \begin{aligned}
+        -D&=\sum_{x\in S}p(x)\ln\frac{q(x)}{p(x)}\\
+          &\leq\sum_{x\in S}q(x)-1\\
+          &\leq 0.
+        \end{aligned}
+        $$
 
-    | Model $q$ | KL of $q$ from $p$ (nats) |
-    | --- | --- |
-    | $(0.5, 0.5)$ | $0$ (every ratio is $1$, and $\ln 1 = 0$) |
-    | $(0.6, 0.4)$ | $0.02$ |
-    | $(0.8, 0.2)$ | $0.22$ |
-    | $(0.99, 0.01)$ | $1.61$ |
+        For the first inequality, use $\ln u\leq u-1$ with $u=q(x)/p(x)$. Multiplying by $p(x)$ cancels the denominator and leaves $q(x)-p(x)$. The $p(x)$ terms sum to one.
 
-    **Watch out:** individual terms in the sum *can* be negative—for example, with $p = (0.5, 0.5)$ and $q = (0.8, 0.2)$, the heads term is $0.5 \ln \frac{0.5}{0.8} \approx -0.235$—because $q$ guessed higher than $p$ on that one outcome. Only the full sum is guaranteed to be $\ge 0$.
+        For the second inequality, $q$ can assign at most one unit of probability to $S$. To get equality throughout, $q$ must match $p$ on $S$. Those probabilities already sum to one, so $q$ has nothing left to assign elsewhere.
+    - title: 'Why the logarithm bound is strict'
+      content: |-
+        For $u>0$, the gap between the line $u-1$ and the curve $\ln u$ is $g(u)=u-1-\ln u$. Try a value on each side of one.
 
-    **Where you'll meet it again:** because $D_{\mathrm{KL}}(p \,\|\, q)$ hits its floor of $0$ only when $q = p$, minimising it during training pushes a model toward the exact data distribution and never overshoots below $0$.
+        - At $u=0.5$, the log is about $-0.693$, below $-0.5$.
+        - At $u=2$, the log is about $0.693$, below $1$.
+
+        The derivative $g'(u)=1-1/u$ is negative below one and positive above one. The gap therefore decreases to $g(1)=0$ and then increases. The line touches the curve only at $u=1$. Substituting $u=e^t$ gives the equivalent bound $e^t\geq 1+t$.
+
+        In the KL proof, $u=q(x)/p(x)$. For an outcome with positive probabilities, the bound is exact only when those probabilities agree.

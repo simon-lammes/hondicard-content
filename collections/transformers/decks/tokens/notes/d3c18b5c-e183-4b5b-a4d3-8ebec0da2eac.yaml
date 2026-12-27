@@ -23,11 +23,12 @@ content:
     1. **Look up the word in the fixed vocabulary.** The tokenizer searches its word list for `unfriendliest` to retrieve an integer id.
     2. **Hit a miss with no smaller pieces to fall back on.** Because this vocabulary holds *only* whole training words, `unfriendliest` is absent and there are no subword or letter tokens available to assemble it from.
     3. **Emit the catch-all `<unk>` id.** To still hand the model a valid integer, the tokenizer outputs the single reserved id for `<unk>`—the exact same id it produces for typos, unfamiliar names, new slang, and foreign words.
-
-    **Why the others are tempting:**
-
-    - **It splits the word into known parts such as *un*, *friend* and *liest*:** that is how a *subword* tokenizer avoids `<unk>`. A strictly whole-word vocabulary contains nothing smaller than whole words, so pieces like `un` and `liest` do not exist in its list.
-    - **It looks up the known word with the closest spelling:** a tokenizer performs an exact lookup, not spell-checking. Even if you added nearest-spelling matching, swapping in a visually similar word can silently change the meaning.
-    - **It adds the new word to its vocabulary on the spot:** the vocabulary size is fixed into the model's architecture before training begins. Inventing a new id at test time would point to a row of model parameters that does not exist and was never trained.
-
-    **Why it matters:** real text constantly introduces new names, compounds, typos, and borrowed words, so whole-word vocabularies are permanently incomplete—one of the main reasons modern LLMs switched to **subword** tokenizers built from reusable pieces.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It splits the word into known parts such as *un*, *friend* and *liest*:** that is how a *subword* tokenizer avoids `<unk>`. A strictly whole-word vocabulary contains nothing smaller than whole words, so pieces like `un` and `liest` do not exist in its list.
+        - **It looks up the known word with the closest spelling:** a tokenizer performs an exact lookup, not spell-checking. Even if you added nearest-spelling matching, swapping in a visually similar word can silently change the meaning.
+        - **It adds the new word to its vocabulary on the spot:** the vocabulary size is fixed into the model's architecture before training begins. Inventing a new id at test time would point to a row of model parameters that does not exist and was never trained.
+    - title: 'Why it matters'
+      content: |-
+        Real text constantly introduces new names, compounds, typos, and borrowed words, so whole-word vocabularies are permanently incomplete—one of the main reasons modern LLMs switched to **subword** tokenizers built from reusable pieces.

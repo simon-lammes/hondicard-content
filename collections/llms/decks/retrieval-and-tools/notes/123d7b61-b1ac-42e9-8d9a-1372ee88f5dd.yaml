@@ -20,11 +20,12 @@ content:
     1. **Retrieval misses the answer, so the model fills the gap.** When none of the retrieved chunks actually answers the question, a model trained to be helpful may still fall back on its pretrained weights—or guess plausibly—instead of admitting the sources lack the answer.
     2. **Strong priors in the weights override a retrieved passage.** If the company handbook says *25 vacation days* while common training text strongly associates similar phrasing with *20*, the weights' prior probability can still outweigh the passage sitting in the prompt.
     3. **The model misreads or merges passages.** Attention can gloss over a qualifier—turning *after the first year, 25 days* into *25 days*—or stitch details from two separate chunks into a claim that neither passage supports.
-
-    **Why the others are tempting:**
-
-    - **No, because the model can only copy text from its context:** models often *do* quote their prompt accurately, which makes them look like copy machines, yet at every step the output layer still scores the full vocabulary $\lvert V \rvert$ using both context and pretrained weights.
-    - **Only if the passages contain mistakes:** accurate passages prevent bad-source errors, but all three failures above (a missing relevant chunk, weight priors overriding the text, or dropping a condition while summarising) still occur with flawless passages.
-    - **Only if the model was never trained on the topic:** familiarity from training can actually *increase* ungrounded overrides—confident prior knowledge in the weights is exactly what competes with an unusual or updated figure in the retrieved passage.
-
-    **Why it matters:** RAG cuts unsupported claims dramatically, yet it is a probability shift rather than a guarantee. Good systems number the retrieved passages, ask the model to cite which passage backs each claim, invite it to say when the sources lack the answer, and verify high-stakes citations.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **No, because the model can only copy text from its context:** models often *do* quote their prompt accurately, which makes them look like copy machines, yet at every step the output layer still scores the full vocabulary $\lvert V \rvert$ using both context and pretrained weights.
+        - **Only if the passages contain mistakes:** accurate passages prevent bad-source errors, but all three failures above (a missing relevant chunk, weight priors overriding the text, or dropping a condition while summarising) still occur with flawless passages.
+        - **Only if the model was never trained on the topic:** familiarity from training can actually *increase* ungrounded overrides—confident prior knowledge in the weights is exactly what competes with an unusual or updated figure in the retrieved passage.
+    - title: 'Why it matters'
+      content: |-
+        RAG cuts unsupported claims dramatically, yet it is a probability shift rather than a guarantee. Good systems number the retrieved passages, ask the model to cite which passage backs each claim, invite it to say when the sources lack the answer, and verify high-stakes citations.

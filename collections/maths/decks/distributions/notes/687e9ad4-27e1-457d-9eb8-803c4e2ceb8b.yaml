@@ -3,31 +3,49 @@ type: cloze
 content:
   text: |-
     With $\mu = \mathbb{E}[X]$, the **variance** of $X$ is {{c1::$\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big]$}}, and the **standard deviation** is {{c2::$\sigma = \sqrt{\mathrm{Var}(X)}$}}.
-  explanation: |-
-    **In plain words:** to measure how spread out a random variable is around its mean $\mu$ ("mu"), you might try averaging the distances $X - \mu$—but positive and negative distances always cancel out to zero. Squaring every distance stops cancellation and gives the *variance* $\mathrm{Var}(X)$ (also written $\sigma^2$, "sigma squared"); taking the square root brings the spread back to the original units of $X$ and gives the *standard deviation* $\sigma$ ("sigma").
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure each deviation'
+        result: '$X-\mu$'
+        reasoning: |-
+          The mean $\mu=\mathbb E[X]$ gives a centre. Subtract it to see how far a value falls above or below that centre.
+      - action: 'Square the deviations'
+        result: '$(X-\mu)^2$'
+        reasoning: |-
+          A value three units below the mean and one three units above both contribute nine. Squaring prevents the two signed differences from cancelling.
+      - action: 'Average the squared distances'
+        result: '$\mathrm{Var}(X)=\mathbb E[(X-\mu)^2]$'
+        reasoning: |-
+          Expectation weights each squared distance by how often it occurs. The result is the variance in the first gap, measured in squared units.
+      - action: 'Return to the original units'
+        result: '$\sigma=\sqrt{\mathrm{Var}(X)}$'
+        reasoning: |-
+          If $X$ is in metres, variance is in square metres. Taking the square root gives the standard deviation $\sigma$ in metres again, which explains the second gap.
+  supplementary:
+    - title: 'Reading the formulas'
+      content: |-
+        - $\mu = \mathbb{E}[X]$: the mean (center) of $X$.
+        - $(X - \mu)^2$: the squared distance of $X$ from the mean.
+        - $\mathbb{E}[\,\cdot\,]$: the probability-weighted average of those squared distances.
+        - $\sigma$: the standard deviation, so $\sigma^2 = \mathrm{Var}(X)$.
+    - title: 'A three-outcome example'
+      content: |-
+        Let $X$ take the values $0$, $2$ and $4$ with probabilities $0.25$, $0.5$ and $0.25$ respectively.
 
-    **Step by step** (building both formulas):
+        - The weighted mean is $\mu=0+1+1=2$.
+        - The squared distances from $2$ are $4$, $0$ and $4$.
+        - The variance is $4\cdot0.25+0\cdot0.5+4\cdot0.25=2$.
+        - The standard deviation is $\sigma=\sqrt2\approx1.41$.
+    - title: 'Why keep both measures of spread?'
+      content: |-
+        Standard deviation has the same units as the values, so you can compare it directly with the mean. Variance is especially convenient when adding independent random variables. Their variances add directly. To get the standard deviation of the sum, take the square root after adding the variances.
+    - title: 'Why signed distances always average to zero'
+      content: |-
+        Write $\mu=\mathbb E[X]$ for the mean. Subtracting the same constant from every value shifts the average by that constant. So
 
-    1. **Measure each value's signed distance from the mean.** Subtracting $\mu = \mathbb{E}[X]$ gives $X - \mu$: positive when $X$ lands above average, negative when it lands below.
-    2. **See why averaging $X - \mu$ directly gives zero.** By linearity of expectation, the outcomes above $\mu$ and below $\mu$ always balance out:\
-       $\mathbb{E}[X - \mu] = \mathbb{E}[X] - \mu = \mu - \mu = 0$
-    3. **Square each deviation before averaging to get the variance (first gap).** Squaring makes every term non-negative, $(X - \mu)^2 \geq 0$, so distances cannot cancel—and large misses count much more than small ones. Taking the probability-weighted average gives:\
-       $\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big]$
-    4. **Take the square root to restore the original units (second gap).** Squaring turned the units into *squared* units (square euros, square metres). Taking the square root returns a typical distance from the mean in the same units as $X$:\
-       $\sigma = \sqrt{\mathrm{Var}(X)}$
+        $$
+        \mathbb E[X-\mu]=\mathbb E[X]-\mu=0.
+        $$
 
-    **Reading the formulas:**
-
-    - $\mu = \mathbb{E}[X]$: the mean (center) of $X$.
-    - $(X - \mu)^2$: the squared distance of $X$ from the mean.
-    - $\mathbb{E}[\,\cdot\,]$: the probability-weighted average of those squared distances.
-    - $\sigma$: the standard deviation, so $\sigma^2 = \mathrm{Var}(X)$.
-
-    **Putting it together** (let $X$ take $0$, $2$, or $4$ with probabilities $0.25$, $0.5$, $0.25$):
-
-    - **Mean:** $\mu = 0 \cdot 0.25 + 2 \cdot 0.5 + 4 \cdot 0.25 = 2$.
-    - **Squared distances from $2$:** $(0 - 2)^2 = 4$, $(2 - 2)^2 = 0$, $(4 - 2)^2 = 4$.
-    - **Variance:** $\mathrm{Var}(X) = 4 \cdot 0.25 + 0 \cdot 0.5 + 4 \cdot 0.25 = 2$.
-    - **Standard deviation:** $\sigma = \sqrt{2} \approx 1.41$ (rounded).
-
-    **Why both exist:** standard deviation $\sigma$ is the number you read and compare directly with the mean, while variance $\sigma^2$ is the number with clean algebra—for independent random variables, *variances* add directly, whereas standard deviations do not.
+        This cancellation happens even when the values are far apart. For example, two equally likely deviations of $-3$ and $+3$ average to zero, but their squares both equal $9$. Squaring retains the size of the deviations.

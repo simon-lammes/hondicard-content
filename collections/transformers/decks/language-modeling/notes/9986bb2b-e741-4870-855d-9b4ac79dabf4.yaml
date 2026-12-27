@@ -4,32 +4,51 @@ content:
   front: |-
     A model reads *The cat sat.* as the 4 tokens `The`, ` cat`, ` sat`, `.` and gives them these probabilities, each given the tokens before it: $0.25$, $0.125$, $0.25$, $0.5$. What are the sentence's log-probability, the loss per token, and the perplexity?
   back: 'Log-probability $\approx -5.55$, loss $\approx 1.39$, perplexity $4$'
-  explanation: |-
-    **In plain words:** a sentence's probability, log-probability, average loss, and perplexity are four views of the exact same list of next-token probabilities. Taking logs turns the chain-rule product into a sum, negating and averaging gives the cross-entropy loss, and raising $e$ to that loss converts it back into an effective number of choices.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Multiply the four probabilities'
+        result: '$P=\dfrac14\cdot\dfrac18\cdot\dfrac14\cdot\dfrac12=\dfrac{1}{256}$'
+        reasoning: |-
+          Each probability already accounts for the tokens before it. The chain rule multiplies those conditional probabilities to give the probability $P$ of the whole sentence.
+      - action: 'Take the natural log'
+        result: '$\log P=-\log 256\approx-5.55$'
+        reasoning: |-
+          A reciprocal has the opposite log of its denominator. Here $\log$ means the natural logarithm, so the corresponding loss will be in nats.
+      - action: 'Negate and average'
+        result: '$L=\dfrac{\log 256}{4}=\log4\approx1.39$'
+        reasoning: |-
+          The loss per token $L$ spreads the total negative log-probability over four positions, including the full stop. Since $256=4^4$, dividing its log by four leaves $\log4$.
+      - action: 'Convert to perplexity'
+        result: '$e^L=e^{\log4}=4$'
+        reasoning: |-
+          Use the exact loss before rounding. This text is as surprising on average as four equally likely choices per token.
+  supplementary:
+    - title: 'The four log-probabilities'
+      content: |-
+        For model parameters $\theta$, each probability conditions on the prefix $x_{<t}$ before token $x_t$. Expressing a probability as $2^{-k}$ gives its natural log as $-k\log 2$. Each column is rounded from exact values.
 
-    **Starting point:**
+        | $t$ | Context $x_{<t}$ | Token $x_t$ | $p_\theta(x_t \mid x_{<t})$ | $\log p_\theta(x_t \mid x_{<t})$ |
+        | --- | --- | --- | --- | --- |
+        | 1 | (start of text) | `The` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+        | 2 | `The` | ` cat` | $0.125 = 2^{-3}$ | $-3 \log 2 \approx -2.079$ |
+        | 3 | `The cat` | ` sat` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
+        | 4 | `The cat sat` | `.` | $0.5 = 2^{-1}$ | $-1 \log 2 \approx -0.693$ |
 
-    - By the autoregressive factorisation, $p_\theta(x_1, \dots, x_n) = \prod_{t=1}^{n} p_\theta(x_t \mid x_{<t})$ (read *"p theta of $x_t$ given $x$ before $t$"*). Taking the natural logarithm ($\log$) turns that product into a sum: $\log p_\theta(x_1, \dots, x_n) = \sum_{t=1}^{n} \log p_\theta(x_t \mid x_{<t})$.
-    - Each probability here is a negative power of $2$ ($0.25 = 2^{-2}$, $0.125 = 2^{-3}$, $0.5 = 2^{-1}$), so $\log(2^{-k}) = -k \log 2$, with $\log 2 \approx 0.693$ (rounded to three decimals).
+        This use of the chain rule is called the **autoregressive factorisation**. It gives the sentence probability as a product of conditional probabilities. For a sentence of $n$ tokens, write that product as
 
-    **Per-token breakdown:**
+        $$
+        \begin{aligned}
+        P&=p_\theta(x_1,\dots,x_n)\\
+        &=\prod_{t=1}^n p_\theta(x_t\mid x_{<t}).
+        \end{aligned}
+        $$
 
-    | $t$ | Context $x_{<t}$ | Token $x_t$ | $p_\theta(x_t \mid x_{<t})$ | $\log p_\theta(x_t \mid x_{<t})$ |
-    | --- | --- | --- | --- | --- |
-    | 1 | (start of text) | `The` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
-    | 2 | `The` | ` cat` | $0.125 = 2^{-3}$ | $-3 \log 2 \approx -2.079$ |
-    | 3 | `The cat` | ` sat` | $0.25 = 2^{-2}$ | $-2 \log 2 \approx -1.386$ |
-    | 4 | `The cat sat` | `.` | $0.5 = 2^{-1}$ | $-1 \log 2 \approx -0.693$ |
+        Each factor gives the probability of one token given all earlier tokens. Taking the natural log turns that product into a sum.
 
-    **Step by step:**
+        The exponents add to $-(2+3+2+1)=-8$, so the log-probability is $-8\log 2\approx-5.545$. Negating and dividing by four gives $2\log 2\approx1.386$ nats of cross-entropy per token. The exact perplexity is $(e^{\log 2})^2=4$.
+    - title: 'A check with four equal guesses'
+      content: |-
+        Multiplying the raw probabilities gives $0.25 \cdot 0.125 \cdot 0.25 \cdot 0.5$, or $\frac{1}{256} \approx 0.0039$ (rounded). Because $\frac{1}{256} = \left(\frac{1}{4}\right)^{4}$, the model assigned the exact same overall probability as if it had put $p = \frac{1}{4}$ (choosing evenly among $4$ tokens) at every single position.
 
-    1. **Sum the log-probabilities for the whole sentence.** Because the log of a product equals the sum of the logs, add the four entries:\
-       $\log p_\theta(\text{The cat sat.}) = -(2 + 3 + 2 + 1)\log 2 = -8 \log 2 \approx -5.545 \approx -5.55$ (rounded)
-    2. **Negate and divide by $n = 4$ to get the average loss per token.** Cross-entropy loss averages the per-token surprises $-\log p_t$ across the $4$ tokens:\
-       $L = \dfrac{-(-8 \log 2)}{4} = 2 \log 2 \approx 1.386 \approx 1.39$ nats per token (rounded)
-    3. **Exponentiate the loss to get the perplexity.** Raising $e$ to $L$ undoes the natural log; rewriting $e^{2 \log 2} = (e^{\log 2})^{2} = 2^{2}$ gives an exact whole number:\
-       $\mathrm{PPL} = e^{L} = e^{2 \log 2} = 2^{2} = 4$
-
-    **Check:** multiplying the raw probabilities gives $0.25 \cdot 0.125 \cdot 0.25 \cdot 0.5 = \frac{1}{256} \approx 0.0039$ (rounded). Because $\frac{1}{256} = \left(\frac{1}{4}\right)^{4}$, the model assigned the exact same overall probability as if it had put $p = \frac{1}{4}$ (choosing evenly among $4$ tokens) at every single position.
-
-    **Why it matters:** training minimises the loss $L$, while papers often report perplexity $e^{L}$—both come straight from the same column of per-token log-probabilities.
+        Training minimises the loss $L$, while papers often report perplexity $e^{L}$—both come straight from the same column of per-token log-probabilities.

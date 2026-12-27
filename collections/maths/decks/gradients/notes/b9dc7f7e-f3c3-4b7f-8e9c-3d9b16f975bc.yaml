@@ -3,27 +3,36 @@ type: flashcard
 content:
   front: 'For $f(x, y) = x^2 + y^2$, you are at $(3, 4)$ and step along $-\nabla f$ with step size $\eta = 0.1$. Where do you land?'
   back: '$(2.4,\ 3.2)$'
-  explanation: |-
-    **In plain words:** a gradient-descent step follows the update $(x, y) - \eta \nabla f$ ("$(x, y)$ minus eta times grad $f$", where $\eta$ is Greek *eta*, the step size or learning rate): find the uphill gradient where you stand, scale it down by $\eta$, and subtract it to move downhill.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Differentiate each square'
+        result: '$\nabla f=(2x,2y)$'
+        reasoning: |-
+          The gradient gives the slope in each coordinate. When you vary $x$, the term $y^2$ stays constant. When you vary $y$, the term $x^2$ stays constant.
+      - action: 'Evaluate at $(3,4)$'
+        result: '$\nabla f(3,4)=(6,8)$'
+        reasoning: |-
+          Use the current coordinates for both slopes before changing either one.
+      - action: 'Scale and reverse the gradient'
+        result: '$-0.1(6,8)=(-0.6,-0.8)$'
+        reasoning: |-
+          The gradient points uphill. The minus sign turns it downhill and the learning rate $\eta$ sets how much of that vector to use.
+      - action: 'Add the move to your position'
+        result: '$(3-0.6,4-0.8)=(2.4,3.2)$'
+        reasoning: |-
+          Each component of the move is a change in the corresponding coordinate. Apply both to the same starting point.
+  supplementary:
+    - title: 'Checking the height before and after'
+      content: |-
+        | Stage | Point | $f(x, y) = x^2 + y^2$ |
+        | --- | --- | --- |
+        | Before | $(3, 4)$ | $3^2 + 4^2 = 9 + 16 = 25$ |
+        | After | $(2.4, 3.2)$ | $2.4^2 + 3.2^2=16$ |
 
-    **Step by step:**
+        The two squared terms after the step add up to $5.76+10.24=16$. The value drops from $25$ to $16$. Here the downhill direction points straight towards the bottom of the bowl at $(0,0)$.
+    - title: 'Choosing the learning rate'
+      content: |-
+        The general gradient descent rule is $\theta\leftarrow\theta-\eta\nabla L$, where $\theta$ collects the parameters and $L$ measures the loss. In the two-coordinate example, read $(x,y)-\eta\nabla f$ as “$(x,y)$ minus eta times grad $f$”. The learning rate $\eta$ (“eta”) scales the gradient. Here the gradient $(6,8)$ has length $10$, so a rate of $0.1$ gives a move of length $1$.
 
-    1. **Compute the partial derivatives of $f(x, y) = x^2 + y^2$.** To get $\frac{\partial f}{\partial x}$, hold $y$ fixed (so $y^2$ is constant and differentiates to $0$) and apply the power rule to $x^2$; repeat with $x$ fixed for $\frac{\partial f}{\partial y}$:\
-       $\dfrac{\partial f}{\partial x} = 2x,\quad \dfrac{\partial f}{\partial y} = 2y$
-    2. **Evaluate the gradient at your starting point $(3, 4)$.** Plug $x = 3$ and $y = 4$ into $\nabla f = (2x, 2y)$:\
-       $\nabla f(3, 4) = (2 \cdot 3,\ 2 \cdot 4) = (6, 8)$
-    3. **Scale the gradient by the step size $\eta = 0.1$.** Multiply each entry by $\eta$ so you take a small, controlled step instead of jumping past the minimum:\
-       $\eta \nabla f = 0.1 \cdot (6, 8) = (0.6, 0.8)$
-    4. **Subtract from your current position.** Because $\nabla f$ points uphill, subtracting $\eta \nabla f$ moves downhill along $-\nabla f$, coordinate by coordinate:\
-       $(3, 4) - (0.6, 0.8) = (3 - 0.6,\ 4 - 0.8) = (2.4,\ 3.2)$
-
-    **Check:** did $f$ actually decrease?
-
-    | Stage | Point | $f(x, y) = x^2 + y^2$ |
-    | --- | --- | --- |
-    | Before | $(3, 4)$ | $3^2 + 4^2 = 9 + 16 = 25$ |
-    | After | $(2.4, 3.2)$ | $2.4^2 + 3.2^2 = 5.76 + 10.24 = 16$ |
-
-    The value dropped from $25$ to $16$, moving straight toward the bowl's bottom at $(0, 0)$.
-
-    **Where you'll meet it again:** this exact move is one step of gradient descent, $\theta \leftarrow \theta - \eta \nabla L$, the update behind all LLM training. The Optimisation deck explores what happens when $\eta$ is too large (overshooting) or too small (crawling).
+        The *Optimization and gradient descent* deck explores how tiny rates can make training crawl and large ones can overshoot. Language models use the same gradient information, often with extra adjustments to the step for each weight.

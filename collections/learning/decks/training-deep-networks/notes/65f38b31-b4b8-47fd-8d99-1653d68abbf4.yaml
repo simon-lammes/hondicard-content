@@ -6,37 +6,59 @@ content:
 
     `loss.backward()`, `optimizer.step()`, `optimizer.zero_grad()`, `scheduler.step()`
   back: '`optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`, `scheduler.step()`'
-  explanation: |-
-    **In plain words:** each call in a PyTorch training step feeds directly into the next: erase last step's gradients, compute fresh ones for the current batch, apply them to update the parameters, then advance the learning-rate schedule for the following step.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Clear the previous batch''s gradients'
+        result: '`optimizer.zero_grad()`'
+        reasoning: |-
+          PyTorch adds new gradients to any values already present. Clearing first keeps each batch's update separate.
+      - action: 'Compute the loss and its gradients'
+        result: '`loss.backward()`'
+        reasoning: |-
+          Run the model on the new batch and calculate the loss first. The backward call uses that computation to fill the parameters' gradient fields.
+      - action: 'Update the parameters'
+        result: '`optimizer.step()`'
+        reasoning: |-
+          The optimiser reads those gradients and applies its update rule using the current learning rate.
+      - action: 'Prepare the next learning rate'
+        result: '`scheduler.step()`'
+        reasoning: |-
+          For a schedule that advances once per update, move it forward after the optimiser uses the current rate. Advancing it first could skip the initial scheduled rate.
+  supplementary:
+    - title: 'When to advance the schedule'
+      content: |-
+        Some schedules count epochs instead of individual updates. In that case the scheduler advances after the epoch, even though the optimiser still takes a step for each batch.
+    - title: 'A complete PyTorch loop'
+      content: |-
+        Here `batches` supplies inputs `x` and targets `y`. AdamW updates the weights, and the scheduler increases the rate over the first $1{,}000$ updates.
 
-    **Starting point:**
+        ```python
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=1e-3, weight_decay=0.1
+        )
 
-    - Each learnable parameter `p` stores its gradient in `p.grad`.
-    - `loss.backward()` runs backpropagation on the computation graph recorded during the forward pass, and **adds** (`+=`) each new partial derivative into `p.grad` rather than overwriting it.
+        def warm_up(step):
+            return min(1.0, (step + 1) / 1000)
 
-    **Step by step**, why the order cannot be scrambled:
+        scheduler = torch.optim.lr_scheduler.LambdaLR(
+            optimizer, lr_lambda=warm_up
+        )
 
-    1. **Clear stale gradients with `optimizer.zero_grad()`.** Because `backward()` accumulates by addition (which is useful when intentionally summing several micro-batches), forgetting `zero_grad()` silently adds the old batch's gradients onto the new batch's gradients and corrupts every update.
-    2. **Run the forward pass and call `loss.backward()`.** Computing `loss = loss_fn(model(x), y)` builds the computation graph, and `loss.backward()` walks backward through it in one pass to fill every parameter's `p.grad` with the current batch's gradients.
-    3. **Update weights with `optimizer.step()`.** The optimiser reads the fresh `p.grad` values and the current learning rate to nudge every parameter downhill. Calling it before `backward()` would update with empty gradients (or last step's stale ones).
-    4. **Advance the learning rate with `scheduler.step()`.** Now that this step has used its scheduled learning rate, the scheduler computes the rate for the *next* iteration. Calling `scheduler.step()` before `optimizer.step()` skips the very first learning rate value and triggers a PyTorch warning.
+        model.train()
+        for x, y in batches:
+            optimizer.zero_grad()
+            loss = loss_fn(model(x), y)
+            loss.backward()
+            optimizer.step()
+            scheduler.step()
+        ```
 
-    **Reading the code**, putting the four calls into a complete training loop:
+        `model.train()` enables training behaviour such as dropout. `warm_up` supplies a multiplier on the base rate $10^{-3}$. Calling the scheduler first can skip the initial rate and trigger a PyTorch warning. The *GPT end to end* deck uses the same pattern to train a language model.
+    - title: 'Where clipping and accumulation fit'
+      content: |-
+        If you use `clip_grad_norm_`, call it after `loss.backward()` and before `optimizer.step()`. The gradients now exist in each participating parameter’s `.grad` field and the optimiser has yet to use them.
 
-    ```python
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.1)
-    warm_up = lambda step: min(1.0, (step + 1) / 1000)   # multiplier on lr
-    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warm_up)
+        You can also split one large batch into smaller pieces. Clear gradients once, backpropagate the appropriately weighted loss of each piece, then clip and take one optimiser step. The contributions accumulate because `backward()` adds to `.grad`.
 
-    model.train()                          # enable training behaviour (e.g. dropout)
-    for x, y in batches:
-        optimizer.zero_grad()              # 1. clear last step's gradients
-        loss = loss_fn(model(x), y)        #    forward pass and loss
-        loss.backward()                    # 2. backprop: fill every p.grad
-        optimizer.step()                   # 3. update parameters using p.grad
-        scheduler.step()                   # 4. set the learning rate for next step
-    ```
-
-    If you also use gradient clipping (`clip_grad_norm_`), it slots right between `loss.backward()` and `optimizer.step()`—after gradients exist and before they move the weights.
-
-    **Where you'll meet it again:** the GPT deck trains a small language model with this exact loop; only the model architecture and the data pipeline change.
+        The forward calculation of `loss` records a computation graph. Calling `loss.backward()` walks it in reverse and adds partial derivatives to the gradient fields. If `optimizer.step()` ran first, it would see empty fields after a reset, or stale values if the reset was skipped.

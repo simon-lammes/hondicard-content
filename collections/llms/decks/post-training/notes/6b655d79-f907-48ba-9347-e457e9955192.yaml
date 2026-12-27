@@ -3,39 +3,105 @@ type: cloze
 content:
   text: |-
     For a prompt $x$ with a preferred answer $y_w$ and a rejected answer $y_l$, DPO minimises {{c1::$L = -\log \sigma\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref} }(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref} }(y_l \mid x)}\right)$}}.
-  explanation: |-
-    **In plain words:** the DPO loss is the Bradley–Terry pairwise reward loss with each answer's reward replaced by $\beta$ times how much the tuned model raised that answer's log-probability above the frozen reference. Minimising it pushes the preferred answer's log-ratio up and the rejected answer's log-ratio down.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare each answer with the reference'
+        result: '$a(y)=\log\dfrac{p_\theta(y\mid x)}{p_{\text{ref}}(y\mid x)}$'
+        reasoning: |-
+          For prompt $x$, compare the probability of the same complete reply $y$ under the trainable model $p_\theta$ and the frozen reference $p_{\text{ref}}$. Here $\log$ is the natural logarithm. A positive $a(y)$ means the reply has become more likely than it was under the reference.
+      - action: 'Compare winner and loser'
+        result: '$d=a(y_w)-a(y_l)$'
+        reasoning: |-
+          The human preferred $y_w$ over $y_l$. Subtracting their log-ratios measures how far the model has shifted the relative odds in favour of the winner. Both answers can be rare in absolute terms.
+      - action: 'Scale the preference gap'
+        result: '$u=\beta d$'
+        reasoning: |-
+          The positive coefficient $\beta$ converts the change in log-odds into a score difference. Multiplying it into the brackets gives the two terms inside the sigmoid in the question.
+      - action: 'Predict the human choice'
+        result: '$\sigma(u)=\dfrac{1}{1+e^{-u}}$'
+        reasoning: |-
+          The sigmoid $\sigma$ turns the score difference into a win probability. A gap of zero gives one half. A positive gap makes the observed preference more likely.
+      - action: 'Take the negative log'
+        result: '$L=-\log \sigma(u)$'
+        reasoning: |-
+          Direct preference optimization minimises the surprise of the observed choice. Substituting the two log-ratios back into $u$ gives the loss in the gap. A larger lead for the preferred answer lowers this loss.
+  supplementary:
+    - title: 'Why compare against the reference?'
+      content: |-
+        For a fixed prompt, let $r(y)$ be the reward for answer $y$ and abbreviate its reference probability to $p_{\text{ref}}(y)$. In reinforcement learning with a drift penalty, the ideal distribution $p^*$ gives each answer weight $p_{\text{ref}}(y)e^{r(y)/\beta}$. Divide by the sum of those weights, $Z$, to get probabilities.
 
-    **Starting point:**
+        Taking natural logs and rearranging gives
 
-    - **Whole-response log-probabilities:** $p_\theta(y \mid x)$ is the probability the model being trained gives full answer $y$ to prompt $x$ (papers often write $\pi_\theta$, "pi theta", and call it the *policy*), and $p_{\text{ref}}(y \mid x)$ is the frozen starting model's probability. By the chain rule of probability, $\log p_\theta(y \mid x)$ (where $\log$ is the natural log) is the sum of the next-token log-probabilities across every token of $y$.
-    - **Bradley–Terry pairwise loss:** given scores $r(x, y_w)$ for the preferred answer ($w$ for "won") and $r(x, y_l)$ for the rejected one ($l$ for "lost"), the pairwise loss is $-\log \sigma\big(r(x, y_w) - r(x, y_l)\big)$, where $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ is the sigmoid.
-    - **RLHF objective:** maximise $\mathbb{E}_{y \sim p}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$, where $D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}})$ is the KL divergence of $p_{\text{ref}}$ from $p$ ($p$ provides the weights).
+        $$
+        r(y)=\beta\log\dfrac{p^*(y)}{p_{\text{ref}}(y)}+\beta\log Z.
+        $$
 
-    **Step by step** (deriving the DPO loss from RLHF):
+        The term $\beta\log Z$ is the same for every answer to this prompt. It cancels when comparing two answers. DPO uses the trainable model in place of $p^*$ and learns directly from these comparisons.
+    - title: 'Why that distribution is optimal'
+      content: |-
+        Fix a prompt, let $q$ be the frozen reference distribution and let $p$ be any candidate distribution over replies $y$ supported by $q$. Each reply has a reward $r(y)$. With penalty weight $\beta>0$, the objective is expected reward minus $\beta$ times the KL divergence of the reference $q$ from $p$.
 
-    1. **Define the optimal RLHF policy $p^*$ and solve for $r(x, y)$.** Define the normalised distribution $p^*(y \mid x) = \dfrac{1}{Z(x)}\, p_{\text{ref}}(y \mid x) \exp\!\left(\dfrac{r(x, y)}{\beta}\right)$, where $Z(x) = \sum_{y'} p_{\text{ref}}(y' \mid x) \exp\!\left(\dfrac{r(x, y')}{\beta}\right)$ makes the probabilities sum to $1$. Taking natural logs and multiplying by $\beta$ solves directly for the reward:\
-       $r(x, y) = \beta \log \dfrac{p^*(y \mid x)}{p_{\text{ref}}(y \mid x)} + \beta \log Z(x)$
-    2. **Verify that $p^*$ uniquely maximises the RLHF objective.** Substitute that expression for $r(x, y)$ into $\mathbb{E}_{y \sim p}\!\left[r(x, y) - \beta \log \dfrac{p(y \mid x)}{p_{\text{ref}}(y \mid x)}\right]$: the $\log p_{\text{ref}}$ terms cancel, leaving a prompt-only constant $\beta \log Z(x)$ minus $\beta$ times $D_{\mathrm{KL}}(p \,\|\, p^*)$ (the KL divergence of $p^*$ from $p$, weighted by $p$). Because KL divergence is never negative and hits $0$ only when $p = p^*$, $p^*$ is the exact maximiser:\
-       $\mathbb{E}_{y \sim p}[r(x, y)] - \beta\, D_{\mathrm{KL}}(p \,\|\, p_{\text{ref}}) = \beta \log Z(x) - \beta\, D_{\mathrm{KL}}(p \,\|\, p^*)$
-    3. **Take the reward difference between winner and loser so $Z(x)$ vanishes.** Both $y_w$ and $y_l$ answer the *same* prompt $x$, so the intractable normalising constant $\beta \log Z(x)$ appears identically in both terms and cancels upon subtraction:\
-       $r(x, y_w) - r(x, y_l) = \beta \log \dfrac{p^*(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p^*(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}$
-    4. **Plug into Bradley–Terry and replace $p^*$ with the trainable model $p_\theta$.** Substituting that difference into $-\log \sigma(\cdot)$ yields the DPO training loss directly over $p_\theta$:\
-       $L = -\log \sigma\!\left(\beta \log \dfrac{p_\theta(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log \dfrac{p_\theta(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}\right)$
+        $$
+        \begin{aligned}
+        J(p)&=\mathbb E_{y\sim p}[r(y)]\\
+        &\quad-\beta D_{\mathrm{KL}}(p\,\|\,q).
+        \end{aligned}
+        $$
 
-    **Reading the formula:**
+        Give each reply weight $q(y)e^{r(y)/\beta}$. Let $Z$ be their sum, assumed finite and positive, and let $p^*$ be those weights divided by $Z$. With $\log$ the natural logarithm, the reward can now be written
 
-    - $y_w$, $y_l$: the preferred ("won") and rejected ("lost") responses to prompt $x$.
-    - $\log \dfrac{p_\theta(y \mid x)}{p_{\text{ref}}(y \mid x)}$: how much $p_\theta$ has increased response $y$'s log-probability over the frozen reference $p_{\text{ref}}$.
-    - $\beta$ ("beta"): scales how far $p_\theta$ may drift from $p_{\text{ref}}$, playing the same role as in RLHF's KL penalty.
-    - $-\log \sigma(\cdot)$: surprise at the preferred response beating the rejected one.
+        $$
+        r(y)=\beta\log\frac{p^*(y)}{q(y)}+\beta\log Z.
+        $$
 
-    **Putting it together** (with $\beta = 0.1$; each value computed exactly, then rounded to two decimals):
+        For each reply sampled from $p$, the drift term subtracts $\beta\log(p(y)/q(y))$ from this reward. The two terms containing $\log q(y)$ cancel. What remains is $\beta\log Z-\beta\log(p(y)/p^*(y))$. Averaging over $p$ gives
 
-    | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | $\sigma(\cdot)$ | Loss |
-    | --- | --- | --- | --- | --- | --- |
-    | start ($p_\theta = p_{\text{ref}}$) | $0$ | $0$ | $0$ | $0.50$ | $0.69$ |
-    | improved | $2.0$ | $-1.0$ | $0.3$ | $0.57$ | $0.55$ |
-    | reversed | $-2.0$ | $1.0$ | $-0.3$ | $0.43$ | $0.85$ |
+        $$
+        \begin{aligned}
+        J(p)&=\beta\log Z\\
+        &\quad-\beta D_{\mathrm{KL}}(p\,\|\,p^*).
+        \end{aligned}
+        $$
 
-    At the start, both log-ratios are $0$ so the loss is $-\log(0.5) = \log 2 \approx 0.69$. Raising the winner and lowering the loser makes the argument positive ($0.1 \cdot (2.0 - (-1.0)) = 0.3$) and lowers the loss to $0.55$; moving the wrong way makes the argument negative ($-0.3$) and raises the loss to $0.85$.
+        The first term stays fixed as $p$ changes. The KL divergence of $p^*$ from $p$ is nonnegative and vanishes only when $p=p^*$. That makes $p^*$ the unique maximiser over these distributions.
+    - title: 'A numerical check'
+      content: |-
+        At the reference, both log-ratios are zero and the loss is $-\log(0.5)\approx 0.69$. With $\beta=0.1$ and log-ratios of $2$ for the winner and $-1$ for the loser, the gap becomes $0.1\cdot(2-(-1))=0.3$. The loss falls to about $0.55$.
+
+        For $\beta=0.1$, each probability and loss below is rounded to two decimals from exact values.
+
+        | Moment | Log-ratio of $y_w$ | Log-ratio of $y_l$ | Inside $\sigma$ | $\sigma(\cdot)$ | Loss |
+        | --- | --- | --- | --- | --- | --- |
+        | start ($p_\theta = p_{\text{ref}}$) | $0$ | $0$ | $0$ | $0.50$ | $0.69$ |
+        | improved | $2.0$ | $-1.0$ | $0.3$ | $0.57$ | $0.55$ |
+        | reversed | $-2.0$ | $1.0$ | $-0.3$ | $0.43$ | $0.85$ |
+
+        If the model moves the wrong way, the score gap becomes $-0.3$. The predicted probability falls below one half and the loss climbs above its starting value.
+    - title: 'Scoring complete answers from token probabilities'
+      content: |-
+        Papers often call the trainable model the **policy** and write it as $\pi_\theta$. For a reply $y$ of $n$ tokens, let $y_t$ denote token $t$ and $y_{<t}$ the preceding tokens. The probability chain rule gives the full reply's log-probability $\log p_\theta(y\mid x)$ as a sum over tokens,
+
+        $$
+        \sum_{t=1}^n\log p_\theta(y_t\mid x,y_{<t}).
+        $$
+
+        Apply the same sum to the reference and subtract to get the log-ratio for that reply. The subscripts $w$ and $l$ stand for “won” and “lost”.
+    - title: 'From reward differences to DPO'
+      content: |-
+        Reinforcement learning from human feedback (RLHF) uses a reward with a penalty for drift. The Bradley–Terry loss for scores $r(x,y_w)$ and $r(x,y_l)$ is $-\log\sigma(r(x,y_w)-r(x,y_l))$. The optimal distribution for a fixed reward reweights each reference probability by $e^{r(x,y)/\beta}$. The normalising constant $Z(x)$ is the sum
+
+        $$
+        \sum_{y'}p_{\text{ref}}(y'\mid x)e^{r(x,y')/\beta},
+        $$
+
+        where $y'$ ranges over possible replies. This sum would be expensive to compute. Its log contributes the same $\beta\log Z(x)$ to both rewards and cancels in their difference. For a fixed prompt $x$, abbreviate the trainable and frozen probabilities to $p_\theta(y)$ and $p_{\text{ref}}(y)$. Replacing the optimal distribution by the trainable model gives this score gap for the winner $y_w$ and loser $y_l$.
+
+        $$
+        \begin{aligned}
+        u&=\beta\log\frac{p_\theta(y_w)}{p_{\text{ref}}(y_w)}\\
+        &\quad-\beta\log\frac{p_\theta(y_l)}{p_{\text{ref}}(y_l)}.
+        \end{aligned}
+        $$
+
+        Minimising $-\log\sigma(u)$ rewards raising the winner’s log-ratio relative to the loser’s. The same $\beta$ controls the cost of drift in the original reinforcement-learning objective.

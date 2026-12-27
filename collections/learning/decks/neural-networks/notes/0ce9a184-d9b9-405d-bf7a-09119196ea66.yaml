@@ -3,40 +3,62 @@ type: flashcard
 content:
   front: 'What is the output range of the activation $\tanh(z)$, and what is $\tanh(0)$?'
   back: 'Between $-1$ and $1$; $\tanh(0) = 0$'
-  explanation: |-
-    **In plain words:** $\tanh(z)$ ("tanh of $z$", often pronounced "tanch", short for *hyperbolic tangent*) has the same S-shape as the sigmoid, stretched to run from $-1$ to $1$ instead of $0$ to $1$ so that its outputs are centred on zero.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write the hyperbolic tangent'
+        result: '$\tanh(z)=\dfrac{e^{2z}-1}{e^{2z}+1}$'
+        reasoning: |-
+          The usual formula divides $e^z-e^{-z}$ by $e^z+e^{-z}$. Multiplying both by $e^z$ gives this simpler fraction. The quantity $e^{2z}$ is positive for every real input $z$.
+      - action: 'Evaluate at zero'
+        result: '$\tanh(0)=\dfrac{1-1}{1+1}=0$'
+        reasoning: |-
+          A zero exponent gives $1$, so the numerator vanishes while the denominator stays positive.
+      - action: 'Bound the fraction from above'
+        result: '$\tanh(z)=1-\dfrac{2}{e^{2z}+1}<1$'
+        reasoning: |-
+          The numerator is two less than the denominator. The positive fraction being subtracted gets arbitrarily small as $z$ increases.
+      - action: 'Bound the fraction from below'
+        result: '$\tanh(z)+1=\dfrac{2e^{2z}}{e^{2z}+1}>0$'
+        reasoning: |-
+          Adding one gives a positive fraction, so $\tanh(z)>-1$. The fraction approaches zero as $z$ becomes very negative. The curve is continuous, so it takes every value between the two limits without reaching either one.
+  supplementary:
+    - title: 'How tanh is related to sigmoid'
+      content: |-
+        $\tanh$ is short for *hyperbolic tangent*, often pronounced “tanch”. Write the sigmoid as $\sigma(u)=1/(1+e^{-u})$. Dividing the numerator and denominator of $(e^z-e^{-z})/(e^z+e^{-z})$ by $e^z$ gives
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        \tanh(z)&=\frac{1-e^{-2z}}{1+e^{-2z}}\\
+        &=\frac{2}{1+e^{-2z}}-1.
+        \end{aligned}
+        $$
 
-    - The exponential $e^u$ is strictly positive ($e^u > 0$) for every real number $u$, with $e^0 = 1$; it grows huge for large positive $u$ and shrinks toward $0$ for very negative $u$.
-    - The hyperbolic tangent is defined as $\tanh(z) = \dfrac{e^z - e^{-z}}{e^z + e^{-z}}$.
+        The last expression is $2\sigma(2z)-1$. Doubling the sigmoid’s output stretches its range to $(0,2)$, then subtracting one moves the midpoint from $1$ to $0$.
+    - title: 'Comparing four inputs'
+      content: |-
+        The sigmoid is $\sigma(u)=1/(1+e^{-u})$. Each column is rounded to three decimals from exact values.
 
-    **Step by step:**
+        | $z$ | $\sigma(2z)$ | $2\sigma(2z) - 1 = \tanh(z)$ |
+        | --- | --- | --- |
+        | $-2$ | $0.018$ | $-0.964$ |
+        | $0$ | $0.5$ | $0$ |
+        | $1$ | $0.881$ | $0.762$ |
+        | $2$ | $0.982$ | $0.964$ |
 
-    1. **Evaluate at $z = 0$.** Substitute $z = 0$ and use $e^0 = 1$:\
-       $\tanh(0) = \dfrac{e^0 - e^0}{e^0 + e^0} = \dfrac{1 - 1}{1 + 1} = 0$
-    2. **Show $\tanh(z)$ stays strictly below $1$.** Because $e^{-z} > 0$, subtracting $e^{-z}$ makes the numerator strictly smaller than the denominator ($e^z - e^{-z} < e^z + e^{-z}$). Dividing both sides by the positive denominator $e^z + e^{-z}$ keeps the inequality direction unchanged:\
-       $\tanh(z) = \dfrac{e^z - e^{-z}}{e^z + e^{-z}} < 1$
-    3. **Show $\tanh(z)$ stays strictly above $-1$.** Because $e^z > 0$, the numerator stays strictly above $-(e^z + e^{-z}) = -e^z - e^{-z}$. Dividing both sides by the positive denominator $e^z + e^{-z}$ gives:\
-       $\tanh(z) = \dfrac{e^z - e^{-z}}{e^z + e^{-z}} > -1$
-    4. **Connect to the sigmoid to see the S-shape.** Dividing numerator and denominator by $e^z$ rewrites $\tanh(z)$ in terms of the sigmoid $\sigma(u) = \dfrac{1}{1 + e^{-u}}$ ("sigma of $u$"):\
-       $\tanh(z) = \dfrac{1 - e^{-2z}}{1 + e^{-2z}} = \dfrac{2 - (1 + e^{-2z})}{1 + e^{-2z}} = \dfrac{2}{1 + e^{-2z}} - 1 = 2\sigma(2z) - 1$
+        The curve has odd symmetry, $\tanh(-z)=-\tanh(z)$. Inputs of opposite sign and equal size balance each other exactly.
+    - title: 'Why allow negative outputs?'
+      content: |-
+        Sigmoid outputs are always positive. With tanh, a symmetric input distribution gives outputs centred on zero, which can make learning easier. Recurrent networks, including long short-term memory networks (LSTMs), can use tanh to keep candidate memory values between $-1$ and $1$.
 
-    Because $\sigma(2z)$ ranges strictly over $(0, 1)$, multiplying by $2$ stretches it to $(0, 2)$ and subtracting $1$ shifts it to $(-1, 1)$—moving the midpoint from $0.5$ to $2(0.5) - 1 = 0$, approaching $1$ for large positive $z$ and $-1$ for very negative $z$ without ever reaching either bound.
+        Like the sigmoid, tanh flattens near its extremes. Its slope approaches zero, so passing a gradient through many saturated activations can leave early layers with tiny updates.
+    - title: 'A direct check of both bounds'
+      content: |-
+        Write $D=e^z+e^{-z}$ for the denominator and $N=e^z-e^{-z}$ for the numerator. Each exponential is positive. Compare the numerator with the positive and negative denominator.
 
-    **Putting it together** (values rounded to three decimals):
+        - $D-N=2e^{-z}>0$, so $N<D$.
+        - $N+D=2e^z>0$, so $N>-D$.
 
-    | $z$ | $\sigma(2z)$ | $2\sigma(2z) - 1 = \tanh(z)$ |
-    | --- | --- | --- |
-    | $-2$ | $0.018$ | $-0.964$ |
-    | $0$ | $0.5$ | $0$ |
-    | $1$ | $0.881$ | $0.762$ |
-    | $2$ | $0.982$ | $0.964$ |
+        Dividing $-D<N<D$ by the positive number $D$ preserves both inequalities, giving $-1<\tanh(z)<1$.
 
-    Negative inputs give negative outputs, positive inputs give positive outputs, and the curve is symmetric about zero ($\tanh(-z) = -\tanh(z)$).
-
-    **Why it exists:** a sigmoid's outputs are always positive, so the next layer only ever receives positive inputs. $\tanh$ balances outputs around zero when its inputs are centred, which is widely held to make training behave better than with the sigmoid.
-
-    **Where you'll meet it again:** recurrent networks and LSTMs use $\tanh$ to keep candidate memory values bounded between $-1$ and $1$.
-
-    **Watch out:** like the sigmoid, $\tanh$ flattens out near $-1$ and $1$, so its slope approaches $0$ for large inputs and slows down gradient updates in deep stacks.
+        The same terms explain the sigmoid identity. After dividing both parts by $e^z$, rewrite the numerator $1-e^{-2z}$ as $2-(1+e^{-2z})$. Its second term cancels the entire denominator to give the $-1$ in $2\sigma(2z)-1$.

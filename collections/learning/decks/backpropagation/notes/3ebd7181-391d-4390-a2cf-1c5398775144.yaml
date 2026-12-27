@@ -11,14 +11,18 @@ content:
     1. **Share upstream gradients across all weights below a layer.** By the chain rule, every weight feeding into a hidden vector $\mathbf{h}$ needs the exact same upstream gradient $\frac{\partial L}{\partial \mathbf{h}}$ ("del $L$ by del $\mathbf{h}$"). Nudging weights one by one would recompute that upper part of the graph $n$ separate times ($1 + n$ forward passes); backprop computes $\frac{\partial L}{\partial \mathbf{h}}$ once and hands it to every weight and earlier layer below.
     2. **Count the work per layer during that single backward pass.** While a linear layer $\mathbf{z} = W\mathbf{x}$ does **one** matrix multiplication in the forward pass ($W\mathbf{x}$), its backward pass does **two** matrix multiplications of the same size: one to get the weight gradient $\frac{\partial L}{\partial W}$ (to update this layer) and one to get the input gradient $\frac{\partial L}{\partial \mathbf{x}}$ (to send back to the previous layer).
     3. **Combine forward and backward cost.** Because the backward pass does about twice the matrix-multiplication work of the forward pass, one full gradient evaluation (forward + backward) costs roughly $1 + 2 = 3$ forward passes—completely independent of the number of weights $n$.
+  supplementary:
+    - title: 'Nudging weights or using backpropagation'
+      content: |-
+        Compare how many passes each method takes with $n$ weights.
 
-    **Putting it together** (comparing nudging vs. backprop for $n$ weights):
-
-    | Method | Passes per gradient | For $n = 1{,}000{,}000$ |
-    | --- | --- | --- |
-    | Nudge each weight | $1 + n$ forward | $1{,}000{,}001$ forward passes |
-    | Backpropagation | $1$ forward $+ 1$ backward ($\approx 3$ forward in compute) | $\approx 3$ forward passes |
-
-    **Where you'll meet it again:** in the Pretraining and Scaling laws decks, training compute for a model with $N$ parameters over $D$ tokens is estimated as $\approx 6ND$ floating-point operations (FLOPs): each parameter performs one multiply and one add ($2$ FLOPs) per token in the forward pass ($2ND$) and roughly twice that in the backward pass ($4ND$), giving $2ND + 4ND = 6ND$.
-
-    **Watch out:** "one backward pass" means one pass per *training batch* (one gradient calculation). Training still repeats forward, backward, and parameter updates over thousands or millions of batches.
+        | Method | Passes per gradient | For $n = 1{,}000{,}000$ |
+        | --- | --- | --- |
+        | Nudge each weight | $1 + n$ forward | $1{,}000{,}001$ forward passes |
+        | Backpropagation | $1$ forward $+ 1$ backward ($\approx 3$ forward in compute) | $\approx 3$ forward passes |
+    - title: 'Where you’ll meet it again'
+      content: |-
+        In the Pretraining and Scaling laws decks, training compute for a model with $N$ parameters over $D$ tokens is estimated as $\approx 6ND$ floating-point operations (FLOPs): each parameter performs one multiply and one add ($2$ FLOPs) per token in the forward pass ($2ND$) and roughly twice that in the backward pass ($4ND$), giving $2ND + 4ND = 6ND$.
+    - title: 'Watch out'
+      content: |-
+        "One backward pass" means one pass per *training batch* (one gradient calculation). Training still repeats forward, backward, and parameter updates over thousands or millions of batches.

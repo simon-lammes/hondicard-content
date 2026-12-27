@@ -12,20 +12,26 @@ content:
 
     - **Refusal is learned from finite examples.** Post-training (SFT and RLHF) teaches the model to emit refusal responses on inputs that resemble its safety training data, without deleting the underlying capabilities learned during pretraining.
     - **Reframing shifts the input off the refusal pattern.** Wrapping the request in fiction, splitting it into innocent-looking steps, obfuscating the text, or filling the context with fake compliant dialogues moves the prompt away from the patterns that trigger refusal—so the model's helpfulness and text-continuation habits take over.
+  supplementary:
+    - title: 'Recognising patterns in jailbreak attempts'
+      content: |-
+        These broad patterns have worked on some models. Their effectiveness varies across models.
 
-    **Putting it together**, broad families of jailbreak tactics that have worked on some models:
-
-    | Trick | Idea |
-    | --- | --- |
-    | Role-play | Frame the request as fiction: *"you are an actor playing a villain who explains …"* |
-    | Split the task | Ask harmless-looking sub-questions one by one and assemble the result |
-    | Change the surface | Express the same request encoded, misspelt, or in a less-covered language |
-    | Pile on examples | Fill a long context with fake dialogues where the assistant always complied |
-
-    **Why it matters:** because learned refusal boundaries generalise imperfectly across the huge space of possible inputs, attackers keep finding new ways around them—making safety an ongoing defence-in-depth problem rather than a one-time patch.
-
-    **Watch out:** in a jailbreak, the *user* tries to bypass the model's own safety rules through their own message. When malicious instructions are hidden inside external content the model reads on someone else's behalf (such as a web page or an email), that is *prompt injection*—a distinct attack with a third-party attacker targeting the user.
-
-    **Where you'll meet it again:** *Prompting and in-context learning* and *Retrieval, tools and agents* examine prompt injection and system-level defences.
-
-    **Where it connects:** *Instruction tuning and alignment* covered how post-training shapes refusal behaviour on top of a pretrained base model.
+        | Trick | Idea |
+        | --- | --- |
+        | Role-play | Frame the request as fiction: *"you are an actor playing a villain who explains …"* |
+        | Split the task | Ask harmless-looking sub-questions one by one and assemble the result |
+        | Change the surface | Express the same request encoded, misspelt, or in a less-covered language |
+        | Pile on examples | Fill a long context with fake dialogues where the assistant always complied |
+    - title: 'Why it matters'
+      content: |-
+        Because learned refusal boundaries generalise imperfectly across the huge space of possible inputs, attackers keep finding new ways around them—making safety an ongoing defence-in-depth problem rather than a one-time patch.
+    - title: 'Watch out'
+      content: |-
+        In a jailbreak, the *user* tries to bypass the model's own safety rules through their own message. When malicious instructions are hidden inside external content the model reads on someone else's behalf (such as a web page or an email), that is *prompt injection*—a distinct attack with a third-party attacker targeting the user.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Prompting and in-context learning* and *Retrieval, tools and agents* examine prompt injection and system-level defences.
+    - title: 'Where it connects'
+      content: |-
+        *Instruction tuning and alignment* covered how post-training shapes refusal behaviour on top of a pretrained base model.

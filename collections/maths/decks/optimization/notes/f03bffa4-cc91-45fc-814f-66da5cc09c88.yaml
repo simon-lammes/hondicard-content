@@ -3,24 +3,31 @@ type: flashcard
 content:
   front: 'Gradient descent on $L(\theta) = \theta^2$, starting at $\theta = 3$, with learning rate $\eta = 0.1$. What is $\theta$ after one step?'
   back: '$2.4$'
-  explanation: |-
-    **In plain words:** find the slope of $L(\theta) = \theta^2$ right where you stand ($\theta = 3$), scale that slope by the learning rate $\eta = 0.1$, and subtract the result from $3$ to step downhill.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Differentiate the square'
+        result: '$L''(\theta)=2\theta$'
+        reasoning: |-
+          The derivative tells us how quickly the loss changes as the parameter moves. The power rule gives twice the input for a square.
+      - action: 'Evaluate at the starting point'
+        result: '$L''(3)=2\cdot3=6$'
+        reasoning: |-
+          A positive slope means increasing $\theta$ would increase the loss here. To head downhill, decrease $\theta$.
+      - action: 'Scale the slope by $\eta$'
+        result: '$0.1\cdot6=0.6$'
+        reasoning: |-
+          The learning rate controls how much of the slope to use in the update. Here we use one tenth.
+      - action: 'Subtract from the old value'
+        result: '$\theta_{\text{new}}=3-0.6=2.4$'
+        reasoning: |-
+          Gradient descent subtracts the scaled slope. The new value lies closer to zero, where this square is smallest.
+  supplementary:
+    - title: 'Checking the loss'
+      content: |-
+        Before the update, the loss was $L(3) = 3^2 = 9$. After the update, it falls to $L(2.4) = 2.4^2 = 5.76$—closer to the bowl's minimum at $\theta = 0$.
+    - title: 'From one slope to billions'
+      content: |-
+        For one parameter $\theta$ (“theta”), the gradient is simply the derivative $L'(\theta)$ (“$L$ prime of theta”). Read $\theta\leftarrow\theta-\eta L'(\theta)$ as replacing the current value by the old one minus the learning rate $\eta$ (“eta”) times that derivative.
 
-    **Starting point:**
-
-    - For a single parameter $\theta$ ("theta"), the gradient is just the ordinary derivative $L'(\theta)$ ("$L$ prime of theta"). One gradient-descent update is $\theta \leftarrow \theta - \eta L'(\theta)$, where $\eta$ ("eta") is the learning rate and $\leftarrow$ means "is updated to".
-
-    **Step by step:**
-
-    1. **Differentiate $L(\theta) = \theta^2$ to get a formula for the slope.** Applying the power rule ($\frac{d}{d\theta}\,\theta^n = n\,\theta^{n-1}$) gives:\
-       $L'(\theta) = 2\theta$
-    2. **Evaluate the slope at the starting point $\theta = 3$.** Plugging in $\theta = 3$ tells us how steeply the loss is rising here:\
-       $L'(3) = 2 \cdot 3 = 6$
-    3. **Scale the slope by the learning rate $\eta = 0.1$.** Multiplying converts the slope into our actual stride length:\
-       $\eta \cdot L'(3) = 0.1 \cdot 6 = 0.6$
-    4. **Subtract that step from the current parameter value.** Because the slope is positive ($+6$), stepping downhill means lowering $\theta$:\
-       $\theta_{\text{new}} = 3 - 0.6 = 2.4$
-
-    **Check:** before the update, the loss was $L(3) = 3^2 = 9$. After the update, it falls to $L(2.4) = 2.4^2 = 5.76$—closer to the bowl's minimum at $\theta = 0$.
-
-    **Where you'll meet it again:** training an LLM runs this exact update across billions of parameters simultaneously at every step, with each parameter's derivative supplied by backpropagation.
+        In a large language model, *backpropagation* works backwards through the computation to supply a partial derivative for each of potentially billions of parameters. Plain gradient descent applies this subtraction to all of them at once. Other optimisers can also use information from earlier steps.

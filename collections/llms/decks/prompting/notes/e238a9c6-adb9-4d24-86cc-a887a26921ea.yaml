@@ -12,18 +12,22 @@ content:
     1. **The model retains nothing after a reply finishes.** Each turn runs forward passes over frozen weights $\theta$; nothing from your conversation is written into the parameters.
     2. **The application re-sends the transcript as context.** Before requesting reply $k$, the app concatenates the system prompt (if any) and every earlier user message and assistant reply into one token sequence—up to the model's **context window** (the maximum number of tokens it can take in a single input).
     3. **Attention reads the resent history on every generated token.** Because the earlier messages sit inside the current prefix $x_{<t}$, causal self-attention can attend straight back to what you said ten turns ago and condition the new reply on it.
+  supplementary:
+    - title: 'How a chat grows with each reply'
+      content: |-
+        Suppose every user message and every assistant reply is $50$ tokens long.
 
-    **Putting it together** (illustrative chat where every user message and every assistant reply is $50$ tokens):
+        | Reply | What the model receives as input | Input tokens |
+        | --- | --- | --- |
+        | 1 | message 1 | $50$ |
+        | 2 | message 1, reply 1, message 2 | $150$ |
+        | 3 | all of that, reply 2, message 3 | $250$ |
+        | 10 | all nine earlier exchanges, plus message 10 | $950$ |
 
-    | Reply | What the model receives as input | Input tokens |
-    | --- | --- | --- |
-    | 1 | message 1 | $50$ |
-    | 2 | message 1, reply 1, message 2 | $150$ |
-    | 3 | all of that, reply 2, message 3 | $250$ |
-    | 10 | all nine earlier exchanges, plus message 10 | $950$ |
-
-    Across just those $10$ replies, the input grows by $100$ tokens per turn, totalling $5{,}000$ input tokens sent.
-
-    **Why it matters:** this explains three everyday chatbot behaviours. Long chats get slower and costlier because every turn re-sends a longer prefix; once a chat overflows the context window, older messages must be dropped or summarised and the model genuinely loses them; and starting a new chat resets the prompt to empty. Serving engines often reuse the **KV cache** (keys and values of earlier turns from *Inference and sampling*) across turns to avoid recomputing the shared prefix, which speeds up prefill—but that is a compute shortcut, not permanent memory in the model.
-
-    **Watch out:** some chat apps offer a "memory" feature that carries facts across separate chats. Underneath, the application saves short text notes in external storage and injects them into the prompt at the start of future conversations—it is still prompt context, not updated weights.
+        Across just those $10$ replies, the input grows by $100$ tokens per turn, totalling $5{,}000$ input tokens sent.
+    - title: 'Why it matters'
+      content: |-
+        This explains three everyday chatbot behaviours. Long chats get slower and costlier because every turn re-sends a longer prefix; once a chat overflows the context window, older messages must be dropped or summarised and the model genuinely loses them; and starting a new chat resets the prompt to empty. Serving engines often reuse the **KV cache** (keys and values of earlier turns from *Inference and sampling*) across turns to avoid recomputing the shared prefix, which speeds up prefill—but that is a compute shortcut, not permanent memory in the model.
+    - title: 'Watch out'
+      content: |-
+        Some chat apps offer a "memory" feature that carries facts across separate chats. Underneath, the application saves short text notes in external storage and injects them into the prompt at the start of future conversations—it is still prompt context, not updated weights.

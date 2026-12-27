@@ -4,26 +4,35 @@ stage: mastery
 content:
   front: Treating $\mathbf{a}$ and $\mathbf{b}$ as column vectors, how do you write their dot product as a matrix product?
   back: '$\mathbf{a}^\top \mathbf{b}$'
-  explanation: |-
-    **In plain words:** two column vectors of length $n$ are both $n \times 1$ matrices, so their shapes do not line up to multiply directly. Flipping the first vector onto its side turns it into a $1 \times n$ row, making the single row-times-column product identical to their dot product.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Turn the first column into a row'
+        result: '$\mathbf a^\top:\ 1\times n$'
+        reasoning: |-
+          Let $n$ be the number of entries in each vector. Transposing $\mathbf a$ puts its entries across one row, ready to meet the column $\mathbf b$.
+      - action: 'Multiply row by column'
+        result: '$\mathbf a^\top\mathbf b=\sum_{i=1}^{n}a_i b_i$'
+        reasoning: |-
+          Matrix multiplication pairs entries in matching positions and adds the products. This gives a single value, exactly the dot product.
+  supplementary:
+    - title: 'Why two columns don’t fit'
+      content: |-
+        Each column has shape $n\times1$. For $n>1$, the single column on the left can’t match the $n$ rows on the right. Transposing the first column lines up a row of $n$ numbers with a column of $n$ numbers.
 
-    **Starting point:**
+        The result has just one entry, the sum $a_1b_1+\cdots+a_nb_n$. For $n=1$ the original columns are already single entries and transposing makes no difference.
 
-    - **Dot product:** for $\mathbf{a} = (a_1, \ldots, a_n)$ and $\mathbf{b} = (b_1, \ldots, b_n)$, multiply matching entries and add: $\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n$.
-    - **Column vector as a matrix:** standing upright, an $n$-entry column vector has shape $n \times 1$.
-    - **Matrix multiplication rule:** $(m \times k)(k \times p) = (m \times p)$, and entry $(i, j)$ is row $i$ of the left matrix dotted with column $j$ of the right matrix.
+        Read $\mathbf a^\top$ as “$a$ transpose”. It puts $a_1,\ldots,a_n$ in a single row. The shapes $(1\times n)(n\times1)$ give a $1\times1$ matrix whose only entry is the dot product.
+    - title: 'A dot product with three entries'
+      content: |-
+        Take columns $\mathbf a=(1,2,3)$ and $\mathbf b=(4,5,6)$. Transposing the first gives $(1\times3)(3\times1)$, a single-entry result. The entry is $1\cdot4+2\cdot5+3\cdot6=32$.
+    - title: 'What if you transpose the other vector?'
+      content: |-
+        Keeping the order and writing $\mathbf a\mathbf b^\top$ gives an $n\times n$ table of all pairwise products. This is called the *outer product*. To get the dot product with $\mathbf b$ first, write $\mathbf b^\top\mathbf a$.
 
-    **Step by step:**
+        For two columns of length three, the outer product has shape $(3\times1)(1\times3)$, giving nine entries. Entry $(i,j)$ is $a_i b_j$.
 
-    1. **See why $\mathbf{a}\mathbf{b}$ cannot be multiplied directly.** Both $\mathbf{a}$ and $\mathbf{b}$ have shape $n \times 1$, giving $(n \times 1)(n \times 1)$—whenever $n > 1$, the inner sizes $1$ and $n$ do not match.
-    2. **Transpose $\mathbf{a}$ into a row vector.** Taking the transpose $\mathbf{a}^\top$ ("$\mathbf{a}$ transpose") swaps rows and columns from $n \times 1$ to **$1 \times n$**, laying its entries horizontally as $\begin{pmatrix} a_1 & a_2 & \cdots & a_n \end{pmatrix}$.
-    3. **Check the shape of $\mathbf{a}^\top \mathbf{b}$.** Now the inner sizes are both $n$ and the outer sizes give a $1 \times 1$ matrix—a single scalar number:\
-       $(1 \times n)(n \times 1) = (1 \times 1)$
-    4. **Read off its single entry.** The product dots the one row of $\mathbf{a}^\top$ with the one column of $\mathbf{b}$, reproducing the dot product exactly:\
-       $\mathbf{a}^\top \mathbf{b} = \begin{pmatrix} a_1 & a_2 & \cdots & a_n \end{pmatrix} \begin{pmatrix} b_1 \\ b_2 \\ \vdots \\ b_n \end{pmatrix} = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n = \mathbf{a} \cdot \mathbf{b}$
-
-    **Putting it together:** for $\mathbf{a} = \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$ and $\mathbf{b} = \begin{pmatrix} 4 \\ 5 \\ 6 \end{pmatrix}$ ($n = 3$), $\mathbf{a}^\top \mathbf{b}$ has shape $(1 \times 3)(3 \times 1) = 1 \times 1$ and value $1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32$.
-
-    **Watch out:** putting the transpose on the *second* vector gives $\mathbf{a}\mathbf{b}^\top$, which has shape $(n \times 1)(1 \times n) = n \times n$—not a single number, but an entire table of pairwise products $a_i b_j$ (the *outer product*). For the $3$-entry vectors above, $\mathbf{a}\mathbf{b}^\top$ is a $3 \times 3$ matrix.
-
-    **Where you'll meet it again:** this is why ML papers write $\mathbf{q}^\top \mathbf{k}$ for one query–key attention score and $\mathbf{w}^\top \mathbf{x} + b$ for a single linear neuron—and why stacking queries as rows of $Q$ and keys as rows of $K$ generalizes one score $\mathbf{q}^\top \mathbf{k}$ to all scores at once as $QK^\top$.
+        With the transpose on the second vector, the shapes are $(n\times1)(1\times n)$. The shared length is only one, so each output cell contains just one multiplication.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        This is why ML papers write $\mathbf{q}^\top \mathbf{k}$ for one query–key attention score and $\mathbf{w}^\top \mathbf{x} + b$ for a single linear neuron—and why stacking queries as rows of $Q$ and keys as rows of $K$ generalizes one score $\mathbf{q}^\top \mathbf{k}$ to all scores at once as $QK^\top$.

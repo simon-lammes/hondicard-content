@@ -13,27 +13,42 @@ content:
       isCorrect: false
     - text: 'Show the attention map of layer 12 on negated sentences'
       isCorrect: false
-  explanation: |-
-    **In plain words:** a probe is purely observational—it shows that negation is *correlated* with layer-12 activations, not that downstream layers actually read it. To prove *causal* use, you have to intervene inside the forward pass, alter that specific direction, and verify that the model's output changes as negation predicts.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Choose a contrast that tests negation'
+        result: '*The film was good* vs *The film was not good*'
+        reasoning: |-
+          Ask for the sentiment of each sentence. First check that the unchanged model treats the two differently. A probe that can read out negation tells us the information is available at layer 12, but we still need to test whether it affects the answer.
+      - action: 'Change just the probed direction'
+        result: 'Layer 12 with the negation signal weakened'
+        reasoning: |-
+          For the negated sentence, remove the part of its activation pointing along the probe's direction. Keep the words and the model weights fixed. This tests what happens when we intervene on the representation itself.
+      - action: 'Run the remaining layers again'
+        result: 'A new sentiment prediction'
+        reasoning: |-
+          Reusing the same downstream layers lets us compare the prediction before and after the edit. If the direction carries information the model uses, the prediction may move toward the positive reading.
+      - action: 'Compare against control edits'
+        result: 'Does the shift follow negation?'
+        reasoning: |-
+          Repeat across many pairs and compare with equally large changes in unrelated directions. A consistent shift in the predicted direction is stronger evidence than any change at all. A missing effect could mean other pathways carry the same information.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Train a bigger probe and see if it reaches 99 %** — Even a perfect probe could read information the model ignores.
+        - **Probe every other layer too and find the most accurate one** — This can locate the layer where the signal is easiest to recover. It still leaves the original computation untouched.
+        - **Show the attention map of layer 12 on negated sentences** — A head might attend to *not* without using the particular direction the probe found.
+    - title: 'Removing one direction'
+      content: |-
+        Let $\mathbf{h}$ be the activation vector and $\mathbf{u}$ a unit vector along the probe's direction. The dot product $\mathbf{h}\cdot\mathbf{u}$ measures how far the activation extends along that direction. Subtracting $(\mathbf{h}\cdot\mathbf{u})\mathbf{u}$ removes that component and leaves perpendicular components unchanged. This operation is called an ablation.
 
-    **Starting point:**
+        A linear probe learns weights $\mathbf{w}$ using frozen layer-12 activations. For nonzero weights, dividing by their length gives $\mathbf{u}=\mathbf{w}/\lVert\mathbf{w}\rVert$. This is the unit direction from *Vectors and the dot product*. With that direction, the edited vector is
 
-    - **Linear probe direction:** a linear probe trains a weight vector $\mathbf{w}$ on frozen layer-12 activations $\mathbf{h}$ to predict negation; normalising it gives a unit direction $\mathbf{u} = \mathbf{w} / \lVert \mathbf{w} \rVert$ along which negated and non-negated sentences separate.
+        $$
+        \mathbf{h}'=\mathbf{h}-(\mathbf{h}\cdot\mathbf{u})\mathbf{u}.
+        $$
+    - title: 'Steering and patching as further tests'
+      content: |-
+        **Steering** shifts or flips the activation along the proposed direction. **Activation patching** can replace that component in the run for *The film was not good* with the corresponding component from *The film was good*. Keep the rest of the forward pass fixed and compare with matched control edits.
 
-    **Step by step:**
-
-    1. **Pick a prompt whose answer hinges on negation.** Feed *"The film was not good"* into the model and confirm its unmodified forward pass treats the sentiment as negative.
-    2. **Intervene along the probed direction $\mathbf{u}$ at layer 12.** Replace the layer-12 activation $\mathbf{h}$ by removing its component along $\mathbf{u}$ (*ablation*), flipping or shifting it (*steering*), or swapping it from a counterfactual run such as *"The film was good"* (*activation patching*). For ablation, subtracting the projection onto $\mathbf{u}$ zeros out that direction while leaving perpendicular directions intact:\
-       $\mathbf{h}_{\text{ablated}} = \mathbf{h} - (\mathbf{h} \cdot \mathbf{u})\mathbf{u}$
-    3. **Run the rest of the model unchanged.** Pass the edited activation through layer 13 to the final logits with every weight untouched so the intervention is the only difference.
-    4. **Check whether behaviour shifts as predicted.** If *"The film was not good"* is now treated as positive (while matched edits along random control directions have no such effect), the direction played a real causal role. If the output stays negative, the model likely computes negation elsewhere and the probe merely picked up an unused by-product.
-
-    **Why the others are tempting:**
-
-    - **Train a bigger probe and see if it reaches 99 %:** a stronger classifier still only measures whether the *probe* can extract negation from layer 12—and a nonlinear probe can even reconstruct negation itself from raw token clues, telling you even less about what the model uses.
-    - **Probe every other layer too and find the most accurate one:** comparing accuracy across layers locates *where* negation is easiest to read out, which is helpful context, but repeating an observational readout never tests causation.
-    - **Show the attention map of layer 12 on negated sentences:** attention weights show where heads route from, not whether a representation direction drives the prediction—attending to *"not"* does not verify causal reliance on the probed direction.
-
-    **Why it matters:** stepping from observational probes to causal interventions (*ablation*, *steering*, and *activation patching*) is the core experimental test separating "this property is present in activations" from "this circuit actually causes the model's output".
-
-    **Where it connects:** *Vectors and the dot product* introduced projecting a vector onto a unit direction, $(\mathbf{h} \cdot \mathbf{u})\mathbf{u}$—the exact component ablation subtracts out.
+        A more powerful nonlinear probe might itself infer negation from clues in the activations. Improved probe accuracy alone still leaves open whether the language model uses that signal.

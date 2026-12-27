@@ -12,16 +12,19 @@ content:
     2. **History and reply share the same token budget.** Every token the model generates is appended to the input for the next decode step, so the prompt, conversation history, *and* upcoming answer all count against the same window.
     3. **The surrounding application decides what to trim.** When a chat overflows the window, the chat software—not the model itself—typically keeps the system prompt and the most recent turns, and either drops the oldest messages or replaces them with a shorter summary.
     4. **Why context windows have a limit.** Three constraints meet here: positional encodings and training lengths (for example, GPT-2 learned one position vector for each of $1{,}024$ positions, so longer inputs were literally impossible; relative schemes like RoPE can run longer, yet models still degrade past the lengths they were trained on), linear KV cache memory growth, and quadratic prefill attention cost.
+  supplementary:
+    - title: 'Which messages fit in the context window?'
+      content: |-
+        Suppose a chat has an $8{,}000$-token context window.
 
-    **Putting it together** (illustrative chat with an $8{,}000$-token context window):
+        | Part of the chat | Tokens | In the input? |
+        | --- | --- | --- |
+        | System prompt | $500$ | yes, always kept |
+        | Oldest messages | $3{,}000$ | no: dropped or summarised |
+        | Recent messages | $6{,}500$ | yes |
+        | Room reserved for the answer | $1{,}000$ | yes, fills as the model writes |
 
-    | Part of the chat | Tokens | In the input? |
-    | --- | --- | --- |
-    | System prompt | $500$ | yes, always kept |
-    | Oldest messages | $3{,}000$ | no: dropped or summarised |
-    | Recent messages | $6{,}500$ | yes |
-    | Room reserved for the answer | $1{,}000$ | yes, fills as the model writes |
-
-    The kept pieces plus answer room fill the budget exactly: $500 + 6{,}500 + 1{,}000 = 8{,}000$ tokens, while the $3{,}000$ dropped tokens vanish completely from the model's view.
-
-    **Watch out:** fitting inside the window is not the same as being used well. Researchers have found that models can overlook information buried in the middle of long inputs, a topic covered in *Retrieval, tools and agents*.
+        The kept pieces plus answer room fill the budget exactly: $500 + 6{,}500 + 1{,}000 = 8{,}000$ tokens, while the $3{,}000$ dropped tokens vanish completely from the model's view.
+    - title: 'Watch out'
+      content: |-
+        Fitting inside the window is not the same as being used well. Researchers have found that models can overlook information buried in the middle of long inputs, a topic covered in *Retrieval, tools and agents*.

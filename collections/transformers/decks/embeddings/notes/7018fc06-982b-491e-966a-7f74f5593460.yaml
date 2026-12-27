@@ -12,14 +12,16 @@ content:
     1. **Tokenize both phrases.** Both "the river bank" and "my bank account" produce the exact same token ` bank` (including its leading space) and therefore the exact same integer id $k$.
     2. **Look up row $k$ in the embedding table $E$.** The lookup takes only the integer $k$ as input—no information from ` river` or ` account` enters this step—so both occurrences receive the exact same vector $E_{k,:}$.
     3. **Separate the meanings in deeper layers.** Only after the full sequence of vectors enters the model's layers can information from ` river` or ` account` mix into ` bank`'s vector, moving the two representations apart so each reflects its sense in that sentence.
-
-    **Static vs. contextual embeddings:**
-
-    | Kind | Where it lives | Uses surrounding tokens? | Result for ` bank` in the two phrases |
-    | --- | --- | --- | --- |
-    | **Static** | Input embedding table $E$ | No (depends only on token id) | One identical compromise vector |
-    | **Contextual** | Deeper layers of the model | Yes (blends information across positions) | Two distinct vectors (river vs. finance) |
-
-    **Where you'll meet it again:** *attention* (in a later deck of this collection) is the mechanism that lets every position read from other positions, turning static input rows into contextual vectors.
-
-    **Watch out:** leading spaces matter to subword tokenizers. At the very start of a text, `bank` (with no space before it) is usually a different token with a different id and its own separate row in $E$.
+  supplementary:
+    - title: 'Static and contextual embeddings'
+      content: |-
+        | Kind | Where it lives | Uses surrounding tokens? | Result for ` bank` in the two phrases |
+        | --- | --- | --- | --- |
+        | **Static** | Input embedding table $E$ | No (depends only on token id) | One identical compromise vector |
+        | **Contextual** | Deeper layers of the model | Yes (blends information across positions) | Two distinct vectors (river vs. finance) |
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Attention* (in a later deck of this collection) is the mechanism that lets every position read from other positions, turning static input rows into contextual vectors.
+    - title: 'Watch out'
+      content: |-
+        Leading spaces matter to subword tokenizers. At the very start of a text, `bank` (with no space before it) is usually a different token with a different id and its own separate row in $E$.

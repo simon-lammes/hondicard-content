@@ -21,11 +21,12 @@ content:
     1. **Recall why a base model does not stop on its own.** Pretrained only on ordinary documents, a base model emits an end-of-text token only where an entire document ends—not after a single item in a multi-question worksheet.
     2. **Follow the next-token probabilities after the answer.** Once the model writes the answer after the final `A:`, every earlier pair in the prompt followed its answer with a newline and `Q:`. Causal self-attention copies that structure, giving `\nQ:` high probability.
     3. **Halt generation with a stop sequence.** Configuring the inference engine with `\nQ:` as a stop sequence tells the decoder to stop generating the moment those tokens appear and strip the stop string off, leaving only the desired answer.
-
-    **Why the others are tempting:**
-
-    - **Lower the temperature to 0, so the model stops after the answer:** setting temperature $T = 0$ (greedy decoding) removes randomness by always picking the single highest-probability token—it does not shorten the output. Because `\nQ:` is already the most probable continuation of a Q&A list, greedy decoding generates the next question even more consistently.
-    - **Add *Answer only this question* at the end of the prompt:** direct instructions work on chat models shaped by post-training, not on a raw base model. A base model treats that sentence as ordinary document text—and sticking it after `A:` breaks the cue where the answer is supposed to begin.
-    - **Remove the few-shot examples, since they cause the repetition:** the `Q:` / `A:` examples are what steered the base model to produce an answer at all. Without them, a lone question often triggers a list of further questions instead of an answer.
-
-    **Why it matters:** chat models solve this during post-training (*Instruction tuning and alignment*) by learning to emit a dedicated end-of-turn special token when a reply finishes. Whenever you prompt a base model—or want to enforce a custom section boundary in any model—stop sequences let your application code decide where generation ends.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Lower the temperature to 0, so the model stops after the answer:** setting temperature $T = 0$ (greedy decoding) removes randomness by always picking the single highest-probability token—it does not shorten the output. Because `\nQ:` is already the most probable continuation of a Q&A list, greedy decoding generates the next question even more consistently.
+        - **Add *Answer only this question* at the end of the prompt:** direct instructions work on chat models shaped by post-training, not on a raw base model. A base model treats that sentence as ordinary document text—and sticking it after `A:` breaks the cue where the answer is supposed to begin.
+        - **Remove the few-shot examples, since they cause the repetition:** the `Q:` / `A:` examples are what steered the base model to produce an answer at all. Without them, a lone question often triggers a list of further questions instead of an answer.
+    - title: 'Why it matters'
+      content: |-
+        Chat models solve this during post-training (*Instruction tuning and alignment*) by learning to emit a dedicated end-of-turn special token when a reply finishes. Whenever you prompt a base model—or want to enforce a custom section boundary in any model—stop sequences let your application code decide where generation ends.

@@ -3,30 +3,41 @@ type: cloze
 content:
   text: |-
     A reward model $r$ is trained on pairs where people preferred one answer. It models the chance that the chosen answer wins as $P(\text{chosen wins}) =$ {{c1::$\sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}, and minimises the loss {{c2::$L = -\log \sigma(r_{\text{chosen} } - r_{\text{rejected} })$}}.
-  explanation: |-
-    **In plain words:** reward-model training treats each human comparison as a binary classification problem. Take the score gap between the chosen and rejected answers, push that gap through the sigmoid to turn it into a predicted win probability (first gap), and pay the cross-entropy surprise at the answer people actually picked (second gap).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the chosen answer''s lead'
+        result: '$d=r_{\text{chosen}}-r_{\text{rejected}}$'
+        reasoning: |-
+          The same reward model $r$ scores both answers to the prompt. Subtracting in this order makes the lead $d$ positive when the model agrees with the human preference.
+      - action: 'Convert the lead to a win probability'
+        result: '$\sigma(d)=\dfrac{1}{1+e^{-d}}$'
+        reasoning: |-
+          The first gap uses the sigmoid $\sigma$. It gives equally scored answers a win chance of one half and raises that chance as the preferred answer pulls ahead.
+      - action: 'Score the observed preference'
+        result: '$L=-\log \sigma(d)$'
+        reasoning: |-
+          The second gap is the negative natural log of the probability assigned to the human choice. If the model gave the winner very little chance, the observed win is surprising and the loss $L$ is large. Minimising it encourages a larger lead.
+  supplementary:
+    - title: 'Why the absolute scores can move'
+      content: |-
+        Adding a constant to both scores cancels in the subtraction. Human comparisons give evidence about which answer is better, without putting either answer on an absolute quality scale.
+    - title: 'How the score gap sets the odds'
+      content: |-
+        For a score difference $d$, the sigmoid gives $p=1/(1+e^{-d})$. As $d$ becomes very positive, $p$ approaches one. As $d$ becomes very negative, $p$ approaches zero. Dividing the chance of a win by the chance of a loss cancels the shared denominator.
 
-    **Starting point:**
+        $$
+        \frac{p}{1-p}=\frac{1}{e^{-d}}=e^d.
+        $$
 
-    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ smoothly maps any real number $z$ into a probability in $(0, 1)$, giving $0.5$ at $z = 0$, approaching $1$ for large positive $z$, and approaching $0$ for large negative $z$.
-    - **Cross-entropy for an observed outcome:** if a model gives probability $p$ to the event that actually happened, its loss (surprise) is $-\log p$, where $\log$ is the natural log. That loss approaches $0$ as $p \to 1$ and grows large as $p \to 0$.
+        When the model ranks the preferred answer higher, the odds exceed one. Raising its score or lowering the rejected score widens the lead. If the ranking is backwards, the odds fall below one and the observed choice is more surprising.
+    - title: 'What happens when the scores are reversed?'
+      content: |-
+        With chosen score $3$ and rejected score $1$, the lead is $2$. The predicted win probability is $\sigma(2)\approx0.881$ and the loss $-\log\sigma(2)$ is about $0.127$ nats, or $0.13$ to two decimals. Reversing the scores gives $\sigma(-2)\approx0.119$ and loss about $2.13$ nats. Both losses use the unrounded probabilities.
 
-    **Step by step:**
+        When the observed winner has very low predicted probability the gradient pushing the scores apart in the correct direction is stronger. As that probability approaches one, the loss tends to zero.
+    - title: 'The Bradley–Terry comparison model'
+      content: |-
+        Each comparison is a binary classification problem. If the chosen answer wins with predicted probability $p$, its observed win costs $-\log p$, with $\log$ the natural logarithm. This is cross-entropy for the recorded choice. A tied pair predicts $p=0.5$ and costs $\log 2\approx0.69$ nats.
 
-    1. **Compare the two answers by subtracting their scores.** Because raw reward scores have no absolute zero point, what matters is the margin $r_{\text{chosen}} - r_{\text{rejected}}$: positive when the model ranks the preferred answer higher, $0$ on a tie, and negative when it gets the pair backwards.
-    2. **Convert the score margin into a win probability with $\sigma$ (first gap).** Feeding $r_{\text{chosen}} - r_{\text{rejected}}$ into the sigmoid turns any score difference into a valid probability between $0$ and $1$:\
-       $P(\text{chosen wins}) = \sigma(r_{\text{chosen}} - r_{\text{rejected}})$
-    3. **Pay the surprise $-\log$ of that win probability as the loss (second gap).** Since human raters actually chose the winning answer, binary cross-entropy scores the model by $-\log P(\text{chosen wins})$. Minimising this loss pushes $r_{\text{chosen}}$ up and $r_{\text{rejected}}$ down, widening the gap in favour of the preferred reply:\
-       $L = -\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$
-
-    **Reading the formula:**
-
-    - $r_{\text{chosen}}$, $r_{\text{rejected}}$: the reward model's scalar scores for the preferred and rejected answers to the same prompt.
-    - $\sigma(z) = \dfrac{1}{1 + e^{-z}}$: the sigmoid mapping a score gap into a win probability.
-    - $-\log$: negative natural log, penalising the model when it assigns low probability to the human choice.
-
-    **Putting it together** ($r_{\text{chosen}} = 3$, $r_{\text{rejected}} = 1$; rounded to three decimals mid-calculation and two decimals for the final loss): the margin is $3 - 1 = 2$, so $\sigma(2) = \dfrac{1}{1 + e^{-2}} \approx 0.881$ and $L = -\log(0.881) \approx 0.127 \approx 0.13$. If the scores were reversed ($1$ vs. $3$, margin $-2$), $\sigma(-2) \approx 0.119$ and the loss jumps to $-\log(0.119) \approx 2.13$, giving a much stronger gradient to correct the mistake.
-
-    **Why it exists:** this is the *Bradley–Terry* model of pairwise comparisons, predating LLMs by decades: each item has an underlying strength, and the chance one beats another depends solely on their difference. Fitting it is literally logistic regression on $r_{\text{chosen}} - r_{\text{rejected}}$.
-
-    **Where you'll meet it again:** *Evaluating LLMs* ranks whole models on leaderboards from pairwise human votes using the exact same Bradley–Terry model.
+        This comparison rule predates LLMs. The **Bradley–Terry** model assigns each competitor a strength and applies a logistic curve to the difference. The comparison works like logistic regression on the score gap. Here we also train a neural network to produce the two scores. *Evaluating LLMs* uses the same idea to fit leaderboard ratings for whole models from pairwise votes.

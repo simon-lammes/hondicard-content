@@ -3,24 +3,37 @@ type: flashcard
 content:
   front: 'At some point, $\nabla f = (2, -1)$. You step by $(0.1, 0.3)$. About how much does $f$ change?'
   back: 'It falls by about $0.1$'
-  explanation: |-
-    **In plain words:** for a small step, each input nudges $f$ by roughly its partial derivative times its own nudge, and the total change is the sum of those shares—which is the dot product $\Delta f \approx \nabla f \cdot \Delta \mathbf{x}$ ("delta $f$ is about grad $f$ dot delta $\mathbf{x}$").
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Estimate the effect of the $x$ step'
+        result: '$2\cdot0.1=0.2$'
+        reasoning: |-
+          The first gradient entry is the slope along $x$. Multiply that local rate by the first component of your step.
+      - action: 'Estimate the effect of the $y$ step'
+        result: '$(-1)\cdot0.3=-0.3$'
+        reasoning: |-
+          Increasing $y$ takes you downhill because the second slope is negative. This part of the step more than offsets the rise along $x$.
+      - action: 'Add the two effects'
+        result: '$\Delta f\approx0.2-0.3=-0.1$'
+        reasoning: |-
+          The dot product of the gradient and the step estimates the change $\Delta f$. It uses the slopes at the starting point throughout, so curvature can make the actual change different.
+  supplementary:
+    - title: 'From the tangent line to the dot product'
+      content: |-
+        With one input, a tangent line predicts $\Delta f\approx f'(x)\Delta x$. With two, the step vector $\Delta\mathbf x=(\Delta x,\Delta y)$ records both nudges. Adding their effects gives $\Delta f\approx\nabla f\cdot\Delta\mathbf x$ (“delta $f$ is about grad $f$ dot delta $\mathbf x$”).
+    - title: 'Checking the effect of curvature'
+      content: |-
+        Take $f(x,y)=x^2-y$ at $(1,0.5)$, where $\nabla f=(2x,-1)=(2,-1)$. The initial value is $f(1,0.5)=1-0.5=0.5$. The step $(0.1,0.3)$ takes us to $(1.1,0.8)$. The new value is $1.21-0.8=0.41$. The actual change is $-0.09$, close to the tangent estimate of $-0.1$. The $0.01$ gap comes from the curvature of $x^2$.
+    - title: 'Why a small downhill step works'
+      content: |-
+        Let $L$ be a loss to minimise. Gradient descent takes a step $\Delta\mathbf x=-\eta\nabla L$ opposite its gradient, with positive learning rate $\eta$. The estimate becomes
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        \Delta L&\approx\nabla L\cdot(-\eta\nabla L)\\
+        &=-\eta\lVert\nabla L\rVert^2.
+        \end{aligned}
+        $$
 
-    - For a one-input function, a tiny nudge $\Delta x$ changes the output by roughly $\text{slope} \times \text{nudge} = f'(x)\,\Delta x$ (following the tangent line).
-    - With two inputs, $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right) = (2, -1)$ gives the tangent slope along $x$ ($2$) and along $y$ ($-1$), while $\Delta \mathbf{x} = (\Delta x, \Delta y) = (0.1, 0.3)$ holds the two nudges.
-
-    **Step by step:**
-
-    1. **Find the change contributed by nudging $x$.** Multiply the $x$-partial derivative by the $x$-nudge:\
-       $\dfrac{\partial f}{\partial x}\,\Delta x = 2 \cdot 0.1 = +0.2$
-    2. **Find the change contributed by nudging $y$.** Multiply the $y$-partial derivative by the $y$-nudge (the negative slope means raising $y$ pulls $f$ down):\
-       $\dfrac{\partial f}{\partial y}\,\Delta y = (-1) \cdot 0.3 = -0.3$
-    3. **Add the two shares together.** For a small step, the combined linear approximation is the sum of each input's share (the dot product $\nabla f \cdot \Delta \mathbf{x}$):\
-       $\Delta f \approx 0.2 + (-0.3) = -0.1$\
-       The minus sign means $f$ *falls* by about $0.1$.
-
-    **Check:** take $f(x, y) = x^2 - y$ at $(1, 0.5)$, where $\nabla f = (2x, -1) = (2, -1)$. Starting from $f(1, 0.5) = 1 - 0.5 = 0.5$ and stepping by $(0.1, 0.3)$ to $(1.1, 0.8)$ gives $f(1.1, 0.8) = 1.21 - 0.8 = 0.41$—an actual change of $-0.09$, very close to our $-0.1$ tangent estimate (the $0.01$ gap comes from the curve of $x^2$).
-
-    **Where you'll meet it again:** this approximation proves why gradient descent works: plugging in a small downhill step $\Delta \mathbf{x} = -\eta \nabla L$ (with $\eta > 0$) gives $\Delta L \approx \nabla L \cdot (-\eta \nabla L) = -\eta \lVert \nabla L \rVert^2 \le 0$, guaranteeing the loss goes down whenever the gradient is nonzero and $\eta$ is small enough.
+        A vector dotted with itself gives its squared length. For a nonzero gradient the predicted change is negative. At a differentiable point that first-order term dominates for sufficiently small steps. A large step can still overshoot.

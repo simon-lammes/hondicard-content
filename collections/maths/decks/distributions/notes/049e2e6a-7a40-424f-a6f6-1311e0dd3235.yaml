@@ -14,24 +14,28 @@ content:
     **Step by step** (why the sample average closes in on $\mathbb{E}[X]$):
 
     1. **Check where the sample average is centered.** Each draw $X_i$ has the same mean $\mathbb{E}[X]$. By linearity of expectation, the expected value of the average equals $\mathbb{E}[X]$ for every $n$:\
-       $\mathbb{E}\!\left[\dfrac{1}{n}\sum_{i=1}^{n} X_i\right] = \dfrac{1}{n} \cdot n\,\mathbb{E}[X] = \mathbb{E}[X]$
+       $\begin{aligned}\mathbb{E}\!\left[\dfrac{1}{n}\sum_{i=1}^{n} X_i\right] &= \dfrac{1}{n} \cdot n\,\mathbb{E}[X]\\ &= \mathbb{E}[X]\end{aligned}$
     2. **See how fast its spread shrinks.** Suppose one draw has standard deviation $\sigma$ (variance $\sigma^2$). Because the draws are *independent*, the variance of their sum adds up to $n\sigma^2$, so the sum's standard deviation grows only like $\sqrt{n}\,\sigma$. Dividing by $n$ to form the average shrinks the standard deviation to:\
        $\sigma_{\bar{x}} = \dfrac{\sqrt{n}\,\sigma}{n} = \dfrac{\sigma}{\sqrt{n}}$
     3. **Let $n$ grow large.** The sample average stays centered on $\mathbb{E}[X]$ while its typical wobble $\frac{\sigma}{\sqrt{n}}$ shrinks toward $0$, forcing $\bar{x}$ tighter and tighter around $\mathbb{E}[X]$.
+  supplementary:
+    - title: 'Simulating repeated rolls of a die'
+      content: |-
+        For a fair die the mean is $\mathbb{E}[X]=3.5$ and the standard deviation is $\sigma=\sqrt{35/12}\approx1.708$. Compare those values with a simulation.
 
-    **Putting it together** (simulating a fair die, where $\mathbb{E}[X] = 3.5$ and $\sigma = \sqrt{\frac{35}{12}} \approx 1.708$, rounded):
+        ```python
+        import numpy as np
+        for n in [10, 1000, 100_000]:
+            rolls = np.random.randint(1, 7, size=n)   # n rolls, each 1 to 6
+            print(n, rolls.mean())
+        ```
 
-    ```python
-    import numpy as np
-    for n in [10, 1000, 100_000]:
-        rolls = np.random.randint(1, 7, size=n)   # n rolls, each 1 to 6
-        print(n, rolls.mean())
-    ```
-
-    - With $n = 10$ rolls, the average's typical spread is $\frac{1.708}{\sqrt{10}} \approx 0.54$ (rounded), so landing at $3.0$ or $4.0$ is completely ordinary.
-    - With $n = 1{,}000$ rolls, $\frac{1.708}{\sqrt{1{,}000}} \approx 0.054$ (rounded), so the average usually sits within about $0.1$ of $3.5$.
-    - With $n = 100{,}000$ rolls, $\frac{1.708}{\sqrt{100{,}000}} \approx 0.0054$ (rounded), so it usually sits within about $0.01$ of $3.5$.
-
-    **Why it exists:** it is the bridge from theory to data. You almost never know the true probabilities needed to compute $\mathbb{E}[X]$ directly, but you *can* collect samples and average them—and this law guarantees that average approaches the true expectation.
-
-    **Where you'll meet it again:** a model's training loss is computed by averaging over a batch of real examples, using the sample average to stand in for the unknown expected loss over all text in the world.
+        - With $n = 10$ rolls, the average's typical spread is $\frac{1.708}{\sqrt{10}} \approx 0.54$ (rounded), so landing at $3.0$ or $4.0$ is completely ordinary.
+        - With $n = 1{,}000$ rolls, $\frac{1.708}{\sqrt{1{,}000}} \approx 0.054$ (rounded), so the average usually sits within about $0.1$ of $3.5$.
+        - With $n = 100{,}000$ rolls, $\frac{1.708}{\sqrt{100{,}000}} \approx 0.0054$ (rounded), so it usually sits within about $0.01$ of $3.5$.
+    - title: 'Why it exists'
+      content: |-
+        It is the bridge from theory to data. You almost never know the true probabilities needed to compute $\mathbb{E}[X]$ directly, but you *can* collect samples and average them—and this law guarantees that average approaches the true expectation.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A model's training loss is computed by averaging over a batch of real examples, using the sample average to stand in for the unknown expected loss over all text in the world.

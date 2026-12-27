@@ -2,29 +2,42 @@ id: bbc55187-055b-4ee4-a914-3bd4a6ebff9d
 type: cloze
 content:
   text: 'The probability of $A$ given $B$ is $P(A \mid B) =$ {{c1::$\dfrac{P(A, B)}{P(B)}$}}, defined whenever $P(B) > 0$.'
-  explanation: |-
-    **In plain words:** learning that $B$ happened lets you throw away every outcome where $B$ did not occur and treat $B$ as your entire new universe. Inside that shrunk universe of size $P(B)$, only the overlap $P(A, B)$ counts as $A$, so dividing by $P(B)$ measures what *fraction* of $B$'s world also has $A$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Keep only cases where $B$ happens'
+        result: 'The remaining probability mass is $P(B)$'
+        reasoning: |-
+          The vertical bar in $P(A\mid B)$ reads “given”. It tells us to restrict attention to the cases where $B$ is already known to have happened.
+      - action: 'Find which of those cases also satisfy $A$'
+        result: '$P(A,B)$'
+        reasoning: |-
+          Inside the restricted group, the cases we want are exactly the overlap of $A$ and $B$. The joint probability measures how much of the original total belongs to that overlap.
+      - action: 'Rescale to the group we kept'
+        result: '$P(A\mid B)=\dfrac{P(A,B)}{P(B)}$'
+        reasoning: |-
+          The cases in $B$ now make up our entire group. Dividing by $P(B)$ makes their probabilities add to one again. This requires $P(B)>0$.
+  supplementary:
+    - title: 'Conditioning on one row'
+      content: |-
+        Here’s a joint distribution for the weather.
 
-    **Starting point:**
+        | Sky | Rain | No rain |
+        | --- | --- | --- |
+        | Cloudy | $0.3$ | $0.2$ |
+        | Clear | $0.1$ | $0.4$ |
 
-    - **$P(A, B)$** (joint probability) is the probability that *both* $A$ and $B$ happen together.
-    - **$P(A \mid B)$** (read "the probability of $A$ given $B$") is the probability of $A$ once you know $B$ occurred.
-    - **Probabilities must sum to $1$:** any valid probability distribution over the remaining possibilities has to add up to $1$.
+        Given *cloudy*, keep just the first row. It totals $0.3+0.2=0.5$. Divide each entry by that row total.
 
-    **Step by step:**
+        - $P(\text{rain}\mid\text{cloudy})$ is $0.3/0.5=0.6$.
+        - $P(\text{no rain}\mid\text{cloudy})$ is $0.2/0.5=0.4$.
 
-    1. **Keep only the outcomes inside $B$.** Once $B$ is known to be true, every outcome outside $B$ becomes impossible (probability $0$). The only part of $A$ that can still happen is the overlap where *both* $A$ and $B$ occur, which had original probability $P(A, B)$.
-    2. **Measure the total probability left in this restricted world.** All remaining outcomes live inside $B$, so their original probabilities add up to $P(B)$—which is less than $1$ whenever $B$ was not already certain.
-    3. **Rescale by dividing by $P(B)$.** To turn the restricted world back into a valid probability distribution summing to $1$ without distorting relative proportions inside $B$, divide every remaining probability by the total remaining mass $P(B)$ (which requires $P(B) > 0$):\
-       $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$
+        Within the cloudy days, the two probabilities now sum to $1$.
 
-    **Putting it together** (with a weather joint table):
-
-    |  | rain | no rain |
-    | --- | --- | --- |
-    | cloudy | $0.3$ | $0.2$ |
-    | clear | $0.1$ | $0.4$ |
-
-    Given *cloudy*, keep only the cloudy row ($0.3$ and $0.2$), which totals $P(\text{cloudy}) = 0.3 + 0.2 = 0.5$. Dividing each entry by $0.5$ gives $P(\text{rain} \mid \text{cloudy}) = \frac{0.3}{0.5} = 0.6$ and $P(\text{no rain} \mid \text{cloudy}) = \frac{0.2}{0.5} = 0.4$—which now sum back to $0.6 + 0.4 = 1$.
-
-    **Watch out:** you always divide by the probability of the *condition* (the event after $\mid$). And if $P(B) = 0$, the denominator is zero—you cannot condition on an event that never happens.
+        Notice that the rainy and dry parts of that row were in the ratio $3:2$ before conditioning. After dividing both by the same number, $0.6:0.4$ is still $3:2$. Rescaling changes the total while keeping the relative chances inside the group intact.
+    - title: 'Which probability goes underneath?'
+      content: |-
+        Divide by the probability of the condition, the event after $\mid$. If $P(B)=0$, this ratio would divide by zero. The elementary conditional probability formula then gives no answer.
+    - title: 'A quick count'
+      content: |-
+        If 20 of 100 mornings are foggy and 5 are both foggy and rainy, the chance of rain given fog is $5/20=0.25$. The denominator counts only foggy mornings.

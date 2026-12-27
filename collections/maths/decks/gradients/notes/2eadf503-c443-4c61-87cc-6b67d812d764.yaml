@@ -3,25 +3,28 @@ type: flashcard
 content:
   front: 'For $f(\mathbf{w}) = \mathbf{w} \cdot \mathbf{x}$, with $\mathbf{x}$ fixed, what is the gradient $\nabla_{\mathbf{w}} f$?'
   back: '$\mathbf{x}$'
-  explanation: |-
-    **In plain words:** writing out the dot product $\mathbf{w} \cdot \mathbf{x}$ puts each weight $w_i$ in its own linear term $w_i x_i$. Differentiating with respect to $w_i$ leaves just its partner $x_i$, so collecting all the partial derivatives hands back the vector $\mathbf{x}$.
-
-    **Starting point:**
-
-    - The subscript in $\nabla_{\mathbf{w}} f$ ("grad of $f$ with respect to $\mathbf{w}$") tells you which vector holds the variables we differentiate; everything else ($\mathbf{x}$) is held fixed.
-    - Recall that the dot product of two $n$-entry vectors $\mathbf{w} = (w_1, \dots, w_n)$ and $\mathbf{x} = (x_1, \dots, x_n)$ multiplies matching entries and adds them up: $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + \dots + w_n x_n$.
-
-    **Step by step:**
-
-    1. **Expand the dot product as a sum of scalar terms.**\
-       $f(\mathbf{w}) = w_1 x_1 + w_2 x_2 + \dots + w_n x_n$
-    2. **Differentiate with respect to one weight $w_i$.** Hold every other weight $w_j$ ($j \neq i$) and every entry of $\mathbf{x}$ fixed. Every term without $w_i$ acts like a constant and drops to $0$; in the one surviving term $w_i x_i$, the fixed number $x_i$ acts like a constant coefficient on $w_i$ (just like $\frac{d}{dw}(5w) = 5$):\
-       $\dfrac{\partial f}{\partial w_i} = x_i$
-    3. **Collect every partial derivative into the gradient vector.** Since entry $i$ of $\nabla_{\mathbf{w}} f$ equals $x_i$ for every $i = 1, \dots, n$, the gradient reproduces $\mathbf{x}$ entry for entry:\
-       $\nabla_{\mathbf{w}} f = (x_1, x_2, \dots, x_n) = \mathbf{x}$
-
-    **Putting it together** ($\mathbf{w} = (1, 2, 3)$ and $\mathbf{x} = (4, 5, 6)$): expanding gives $f(\mathbf{w}) = 4w_1 + 5w_2 + 6w_3$ (whose value here is $4 + 10 + 18 = 32$). Holding $w_2 = 2$ and $w_3 = 3$ fixed leaves $f = 4w_1 + 28$, so $\frac{\partial f}{\partial w_1} = 4$. Doing the same for $w_2$ and $w_3$ yields $5$ and $6$, giving $\nabla_{\mathbf{w}} f = (4, 5, 6) = \mathbf{x}$.
-
-    **Why it matters:** every neuron begins with a weighted sum $\mathbf{w} \cdot \mathbf{x}$. This rule shows that a weight's gradient is proportional to the input it multiplies: a weight paired with a large input gets a strong learning signal, while a weight paired with a $0$ input gets zero gradient.
-
-    **Where you'll meet it again:** in attention, similarity scores are dot products $\mathbf{q} \cdot \mathbf{k}$. By the exact same symmetry, the score's gradient with respect to $\mathbf{q}$ is $\mathbf{k}$, and with respect to $\mathbf{k}$ is $\mathbf{q}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Expand the dot product'
+        result: '$f=\sum_{j=1}^n w_j x_j$'
+        reasoning: |-
+          For vectors of length $n$, each term pairs a weight $w_j$ with the matching fixed input $x_j$. The index $j$ runs over all positions.
+      - action: 'Vary just $w_i$'
+        result: '$\dfrac{\partial f}{\partial w_i}=x_i$'
+        reasoning: |-
+          Only the term $w_i x_i$ changes. Raising $w_i$ by one raises that term by $x_i$, with a negative input giving a decrease.
+      - action: 'Collect the slopes in weight order'
+        result: '$\nabla_{\mathbf{w}} f=(x_1,\ldots,x_n)=\mathbf{x}$'
+        reasoning: |-
+          The gradient with respect to the weights has one entry for each weight. Each entry is exactly the corresponding input.
+  supplementary:
+    - title: 'Three weights by hand'
+      content: |-
+        Take $\mathbf{w}=(1,2,3)$ and $\mathbf{x}=(4,5,6)$. The dot product is $4w_1+5w_2+6w_3$. With these weights it gives $4+10+18=32$. Holding $w_2=2$ and $w_3=3$ fixed gives $4w_1+28$, with slope $4$. The same calculation for the other two weights gives $5$ and $6$. Read $\nabla_{\mathbf{w}} f=(4,5,6)$ as “the gradient of $f$ with respect to $\mathbf{w}$”.
+    - title: 'What a zero input does'
+      content: |-
+        A neuron often begins with a weighted sum $\mathbf{w}\cdot\mathbf{x}$. If one input is zero, changing the matching weight leaves this sum unchanged. That path contributes zero to the weight’s gradient on this example. For a fixed change in a weight, a larger input magnitude makes a larger difference to the sum.
+    - title: 'How attention uses the same symmetry'
+      content: |-
+        *Attention* compares a query vector $\mathbf q$ describing what to look for with a key vector $\mathbf k$ describing a candidate. For the raw similarity score $s=\mathbf q\cdot\mathbf k$, the same argument gives $\nabla_{\mathbf q}s=\mathbf k$ and $\nabla_{\mathbf k}s=\mathbf q$. Swapping which vector we hold fixed swaps which one we get back.

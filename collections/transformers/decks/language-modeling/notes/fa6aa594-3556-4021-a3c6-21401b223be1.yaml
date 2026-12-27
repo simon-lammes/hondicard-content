@@ -13,33 +13,43 @@ content:
       isCorrect: false
     - text: Neither, perplexity does not depend on the tokenizer, so they are equally good
       isCorrect: false
-  explanation: |-
-    **In plain words:** perplexity *per token* measures uncertainty per prediction step, so it depends on how much text each token covers. Guessing one character at a time is a much smaller step than guessing a whole subword chunk, so a lower per-character perplexity can still correspond to a *higher* total surprise on the whole text.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Convert perplexity to loss per token'
+        result: 'A costs $\log 20$, B costs $\log 3$'
+        reasoning: |-
+          Here $\log$ is the natural logarithm. Perplexity raises $e$ to the average loss in nats, so a log undoes that step. A token of A may cover several of B's characters.
+      - action: 'Compare totals on the same text'
+        result: '$n_A\log20$ versus $n_B\log3$'
+        reasoning: |-
+          Let $n_A$ and $n_B$ count the tokens each model uses for this text. Multiplying by the matching count gives its total negative log-probability. A smaller total means a higher probability.
+      - action: 'Solve for when A wins'
+        result: '$\dfrac{n_B}{n_A}>\dfrac{\log20}{\log3}\approx2.73$'
+        reasoning: |-
+          Start with $n_A\log20<n_B\log3$ and divide by $n_A\log3$, which is positive. The ratio on the left counts how many characters one token of A covers on average.
+      - action: 'Look for the token counts'
+        result: 'More information is needed'
+        reasoning: |-
+          The question gives neither token count. Knowing the vocabulary size alone cannot tell us how many pieces A uses for this particular text.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **B, because its perplexity is lower** — B predicts a shorter piece at each step. A low cost per step may still add up over many more steps. Use the same tokenization or convert both scores to a common unit such as bits per byte.
+        - **A, because its vocabulary is larger** — A larger vocabulary can let A cover more characters per prediction. What matters here is whether the actual average exceeds about $2.73$ characters per token. Vocabulary size alone cannot tell us that.
+        - **Neither, perplexity does not depend on the tokenizer, so they are equally good** — Perplexity is independent of the logarithm base when converted correctly. The tokenizer still determines how much text one prediction covers.
+    - title: 'Two possible outcomes'
+      content: |-
+        If each A token covers two characters on average, B pays $2\log3=\log9$ nats for the same amount of text. That beats A's $\log20$. With three characters per A token, B pays $3\log3=\log27$ nats and A wins.
+    - title: 'Comparing two 600-character texts'
+      content: |-
+        Model A uses $n_A$ subwords while B uses $n_B$ characters. Using natural logs, A spends $\log20\approx2.996$ nats per subword and B spends $\log3\approx1.099$ nats per character. Each column is rounded from exact values.
 
-    **Starting point:**
+        | Text type | A tokens ($n_A$) | A total loss ($n_A \log 20$) | B chars ($n_B$) | B total loss ($n_B \log 3$) | Better model |
+        | --- | --- | --- | --- | --- | --- |
+        | Illustrative English ($\approx 4.6$ chars/token) | $130$ | $\approx 389.45$ nats | $600$ | $\approx 659.17$ nats | **A** |
+        | Hard-to-tokenize text ($2$ chars/token) | $300$ | $\approx 898.72$ nats | $600$ | $\approx 659.17$ nats | **B** |
 
-    - Perplexity per token is $\mathrm{PPL} = e^{L}$, so a model's average loss per token (in nats, where $\log$ is the natural logarithm) is $L = \log(\mathrm{PPL})$.
-    - If a tokenizer splits a text into $n$ tokens, the **total loss** on the entire text (its negative log-probability) is $n \cdot L = n \log(\mathrm{PPL})$. On the exact same text, the better model is whichever one has the lower *total* loss (assigning higher probability to the whole text).
+        Because either outcome is possible depending on $n_A$, the two per-token perplexities alone cannot decide which model is better.
 
-    **Step by step:**
-
-    1. **Write each model's total loss on the text.** Let model A split the text into $n_A$ subword tokens and model B split the exact same text into $n_B$ characters. Their whole-text losses are:\
-       $L_{\text{total}, A} = n_A \log 20 \approx 2.996 \, n_A$ and $L_{\text{total}, B} = n_B \log 3 \approx 1.099 \, n_B$
-    2. **Find the exact condition for model A to beat model B.** Model A assigns higher probability to the whole text whenever $n_A \log 20 < n_B \log 3$, which rearranges to:\
-       $\dfrac{n_B}{n_A} > \dfrac{\log 20}{\log 3} \approx \dfrac{2.996}{1.099} \approx 2.73$ (rounded)
-    3. **Spot the missing piece of information.** The ratio $\frac{n_B}{n_A}$ is the average number of characters per token for model A on *this* text—which is never given. On ordinary English prose (often $4$–$5$ characters per token), A easily wins; on random strings, unfamiliar scripts, or dense code where A averages under $2.73$ characters per token, B wins.
-
-    **Putting it together** (two concrete cases on a $600$-character text):
-
-    | Text type | A tokens ($n_A$) | A total loss ($n_A \log 20$) | B chars ($n_B$) | B total loss ($n_B \log 3$) | Better model |
-    | --- | --- | --- | --- | --- | --- |
-    | Typical English ($\approx 4.6$ chars/token) | $130$ | $\approx 389.45$ nats | $600$ | $\approx 659.17$ nats | **A** |
-    | Hard-to-tokenize text ($2$ chars/token) | $300$ | $\approx 898.72$ nats | $600$ | $\approx 659.17$ nats | **B** |
-
-    Because either outcome is possible depending on $n_A$, the two per-token perplexities alone cannot decide which model is better.
-
-    **Why the others are tempting:**
-
-    - **"B, because its perplexity is lower"** applies "lower perplexity is better" across two incompatible tokenizers. That shortcut only works when both models split the text into the *exact same* tokens (or after converting both scores to a shared unit such as bits per byte).
-    - **"A, because its vocabulary is larger"** assumes a harder per-step task automatically means a better model. Covering more characters per token helps A, but without knowing the actual ratio $\frac{n_B}{n_A}$ you cannot tell whether it clears the $2.73$ threshold.
-    - **"Neither, perplexity does not depend on the tokenizer"** confuses two different invariances: perplexity is independent of the *logarithm base* (nats vs bits), **not** independent of the *tokenizer*.
+        An English passage might average four or five characters per subword. Random strings, unfamiliar scripts or dense code can push that average below $2.73$. The comparison depends on the text and the tokenizer.

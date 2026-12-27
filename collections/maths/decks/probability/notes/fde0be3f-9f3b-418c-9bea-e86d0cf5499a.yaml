@@ -20,26 +20,30 @@ content:
       isCorrect: false
     - text: '$0.08$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** the condition after the vertical bar $\mid$ ("given") is "the first word is *New*." Throw away every phrase starting with another word, keep only the *New* row, and ask what fraction of *that* row has *York* as its second word.
-
-    **Starting point:**
-
-    - **Conditional probability from counts:** by definition, $P(A \mid B) = \dfrac{P(A, B)}{P(B)}$. When probabilities are estimated from a corpus of $N$ phrases, the factor $\frac{1}{N}$ cancels from top and bottom, leaving $\dfrac{\text{count}(A \text{ and } B)}{\text{count}(B)}$.
-
-    **Step by step:**
-
-    1. **Count all phrases matching the condition (*1st word is New*).** Add across the entire *New* row to find the denominator:\
-       $\text{count}(\text{1st} = \text{New}) = 60 + 40 = 100$
-    2. **Count the phrases in that row whose 2nd word is *York*.** Read the top-left cell where both conditions hold:\
-       $\text{count}(\text{1st} = \text{New}, \text{2nd} = \text{York}) = 60$
-    3. **Divide the overlap count by the condition count.** (Equivalently, $\frac{60/1000}{100/1000} = \frac{0.06}{0.10} = 0.6$ in probabilities:)\
-       $P(\text{2nd} = \text{York} \mid \text{1st} = \text{New}) = \dfrac{60}{100} = 0.6$
-
-    **Why the others are tempting:**
-
-    - **$0.75$** ($\frac{60}{80}$) divides by the *York* column total ($60 + 20 = 80$) instead of the *New* row total. That computes the reverse conditional $P(\text{1st} = \text{New} \mid \text{2nd} = \text{York})$ ("given the second word is *York*, how often did *New* precede it?").
-    - **$0.06$** ($\frac{60}{1{,}000}$) divides by all $1{,}000$ phrases in the corpus. That is the *joint* probability $P(\text{New}, \text{York})$—it forgets to restrict the denominator to the *New* row.
-    - **$0.08$** ($\frac{80}{1{,}000}$) divides all occurrences of *York* ($60 + 20 = 80$) by $1{,}000$. That is the unconditional *marginal* probability $P(\text{2nd} = \text{York})$, ignoring the condition that the first word is *New*.
-
-    **Where you'll meet it again:** counting how often each word follows another word and dividing every row by its row total is literally how a *bigram model*—the simplest statistical language model—estimates next-word probabilities.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Select the row starting with *New*'
+        result: '$60+40=100$'
+        reasoning: |-
+          The part after the vertical bar sets the group. All 100 phrases beginning with *New* belong in the denominator, even when the second word is different.
+      - action: 'Keep the phrases ending in *York*'
+        result: '60 of those 100 phrases'
+        reasoning: |-
+          The cell where the *New* row meets the *York* column gives the number that meet both conditions.
+      - action: 'Compute the conditional fraction'
+        result: '$\dfrac{60}{100}=0.6$'
+        reasoning: |-
+          Restricting the count to the chosen row makes this the chance of *York* after *New*.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$0.75$** — The *York* column has $60+20=80$ phrases. Dividing $60/80=0.75$ gives the **reverse conditional**. Among phrases ending in *York*, how many began with *New*?
+        - **$0.06$** — Dividing $60/1{,}000=0.06$ gives the **joint probability** of *New York* in the entire corpus. We already know the first word, so the denominator should include only phrases beginning with *New*.
+        - **$0.08$** — All $80$ phrases ending in *York* count towards $80/1{,}000=0.08$. This is the **marginal probability** of *York* in second position, ignoring which word came first.
+    - title: 'Checking with probabilities'
+      content: |-
+        Of all $1{,}000$ phrases, $60$ are *New York*, so the joint probability is $0.06$. There are $100$ starting with *New*, giving $P(\text{New})=0.1$. Dividing $0.06$ by $0.1$ gives $0.6$, the same result as counting within the row. The total corpus size cancels from the ratio.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A *bigram model* predicts a word from the one just before it. It counts how often each word follows another and divides each nonempty row of counts by its row total. Each row then gives a distribution of possible next words.

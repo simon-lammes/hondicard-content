@@ -12,18 +12,22 @@ content:
     1. **Training teaches the model to notice and continue repetition.** Attention looks back across earlier positions; when a phrase has just appeared, assigning extra probability to repeating it is a useful bet on real documents.
     2. **One repeat changes the context into a repeating pattern.** Because autoregressive generation conditions on its own previous output, the moment a sentence appears twice, the prompt the model now sees says "this text is repeating this sentence", pushing the next repeat's probability higher still.
     3. **Greedy decoding removes every exit.** Greedy decoding deterministically chooses the single highest-probability token ($\arg\max$) at every step. Once the repeat takes first place, greedy selects it every time; each added copy strengthens the pattern in the context and raises the repeat's probability even further, creating a self-reinforcing loop.
+  supplementary:
+    - title: 'How repetition can reinforce itself'
+      content: |-
+        These illustrative probabilities show how likely the model is to begin the same sentence again as copies accumulate.
 
-    **Putting it together** (illustrative probabilities for starting the same sentence again as copies accumulate):
+        | Copies of the sentence in context | Probability of starting it again |
+        | --- | --- |
+        | $1$ | $0.20$ |
+        | $2$ | $0.55$ |
+        | $3$ | $0.80$ |
+        | $4$ | $0.90$ |
 
-    | Copies of the sentence in context | Probability of starting it again |
-    | --- | --- |
-    | $1$ | $0.20$ |
-    | $2$ | $0.55$ |
-    | $3$ | $0.80$ |
-    | $4$ | $0.90$ |
-
-    Once the repeat crosses into first place (here by copy 2), greedy decoding chooses it unconditionally, driving the probability toward $1$ with every pass.
-
-    **Why it matters:** researchers called this failure mode text "degeneration" (Holtzman et al., 2020) and proposed sampling from a trimmed distribution (such as *top-p* nucleus sampling) instead. Random sampling can draw an alternative continuation and escape a budding loop; greedy decoding never can.
-
-    **Where you'll meet it again:** another note of this deck introduces *repetition penalties*, which directly lower the logits of tokens that have already appeared in the text.
+        Once the repeat crosses into first place (here by copy 2), greedy decoding chooses it unconditionally, driving the probability toward $1$ with every pass.
+    - title: 'Why it matters'
+      content: |-
+        Researchers called this failure mode text "degeneration" (Holtzman et al., 2020) and proposed sampling from a trimmed distribution (such as *top-p* nucleus sampling) instead. Random sampling can draw an alternative continuation and escape a budding loop; greedy decoding never can.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Another note of this deck introduces *repetition penalties*, which directly lower the logits of tokens that have already appeared in the text.

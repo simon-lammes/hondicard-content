@@ -3,25 +3,32 @@ type: flashcard
 content:
   front: Two non-zero vectors have a dot product of $0$. How do their arrows lie?
   back: 'At a right angle to each other'
-  explanation: |-
-    **In plain words:** a dot product of $0$ between two non-zero vectors means their directions neither agree nor disagree—the arrows meet at a $90°$ right angle. In 2D or 3D we call them **perpendicular**; in any dimension, the general term is **orthogonal**, written $\mathbf{a} \perp \mathbf{b}$ ("$\mathbf{a}$ is orthogonal to $\mathbf{b}$").
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Express the dot product using the angle'
+        result: '$\lVert\mathbf a\rVert\lVert\mathbf b\rVert\cos\theta=0$'
+        reasoning: |-
+          Call the two vectors $\mathbf a$ and $\mathbf b$, and the angle between them $\theta$. Their dot product measures how much they point along each other, scaled by their lengths.
+      - action: 'Divide by both lengths'
+        result: '$\cos\theta=0$'
+        reasoning: |-
+          Both vectors are nonzero, so neither length can be responsible for the zero product. This division would fail for a zero vector.
+      - action: 'Find the angle'
+        result: '$\theta=90^\circ$'
+        reasoning: |-
+          Among angles from $0^\circ$ to $180^\circ$, only a right angle gives zero cosine. Neither arrow reaches any distance along the other.
+  supplementary:
+    - title: 'Draw a quarter-turn'
+      content: |-
+        Take $\mathbf a=(2,1)$ and $\mathbf b=(-1,2)$. Their dot product is $2\cdot(-1)+1\cdot2=0$. On squared paper, go two right and one up to draw the first arrow. From the same starting point, go one left and two up for the second. You’ve turned a quarter of a circle anticlockwise.
+    - title: 'What orthogonality tells you'
+      content: |-
+        Two directions at right angles are *perpendicular*. The term **orthogonal** works in any number of dimensions. We write $\mathbf a\perp\mathbf b$, read “a is orthogonal to b”.
 
-    **Starting point:**
+        In an embedding space, moving along one of two perpendicular directions gives zero movement along the other. That’s a precise geometric sense in which the directions are unrelated. Whether they represent unrelated ideas also depends on how the model learned its embeddings.
+    - title: 'Watch out'
+      content: |-
+        The zero vector $\mathbf{0}$ has a dot product of $0$ with every vector purely because its length is $0$, not because of a $90°$ angle—it has no direction at all. That is why the question specifies *non-zero* vectors.
 
-    - **Geometric dot product:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$, where $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$ are the two lengths and $\theta$ is the angle between them (between $0°$ and $180°$).
-    - **Zero-product rule:** a product of numbers equals $0$ only if at least one of its factors equals $0$.
-
-    **Step by step:**
-
-    1. **Set the geometric dot product equal to $0$.** We are given $\mathbf{a} \cdot \mathbf{b} = 0$, so:\
-       $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta = 0$
-    2. **Rule out the two lengths being $0$.** Because both vectors are non-zero, both lengths are strictly positive ($\lVert \mathbf{a} \rVert > 0$ and $\lVert \mathbf{b} \rVert > 0$). By the zero-product rule, the remaining factor must be $0$:\
-       $\cos\theta = 0$
-    3. **Read off the angle $\theta$.** Between $0°$ and $180°$, $\cos\theta$ equals $0$ at only one angle—when an arrow casts zero shadow along the other:\
-       $\theta = 90°$
-
-    **Putting it together** with $\mathbf{a} = (2, 1)$ and $\mathbf{b} = (-1, 2)$: their dot product is $2 \cdot (-1) + 1 \cdot 2 = -2 + 2 = 0$. On squared paper, $(2, 1)$ goes $2$ right and $1$ up while $(-1, 2)$ goes $1$ left and $2$ up—a quarter-turn ($90°$) counterclockwise.
-
-    **Why it matters:** in embedding spaces, orthogonal vectors correspond to **unrelated** directions: moving along one carries zero component along the other.
-
-    **Watch out:** the zero vector $\mathbf{0}$ has a dot product of $0$ with every vector purely because its length is $0$, not because of a $90°$ angle—it has no direction at all. That is why the question specifies *non-zero* vectors.
+        This is the zero-product rule in action. If a product is zero, at least one factor must be zero. Once both lengths are positive, the only factor left that can vanish is $\cos\theta$.

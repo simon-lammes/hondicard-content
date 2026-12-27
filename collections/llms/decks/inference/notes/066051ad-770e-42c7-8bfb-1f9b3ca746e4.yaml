@@ -12,19 +12,23 @@ content:
     1. **Compute the next-token distribution.** Given the text so far, the model (with learned parameters $\theta$) runs a forward pass and outputs a probability $p_\theta(x \mid \text{text})$ for every token $x$ in the vocabulary.
     2. **Select the highest-probability token.** Instead of sampling, greedy decoding takes $\arg\max_x p_\theta(x \mid \text{text})$ ("the arg max over $x$": the token $x$ that maximises the probability, not the probability value itself). Only which token is first matters, never how confident the model is—a leader with $0.21$ wins just as surely as a leader with $0.99$.
     3. **Append and repeat.** The winning token is added to the text and fed back in for the next step. In terms of temperature, this is the limiting case as temperature $T \to 0$, where dividing logits by a tiny $T$ piles essentially all softmax probability onto the single top token.
+  supplementary:
+    - title: 'Which token does greedy decoding choose?'
+      content: |-
+        Suppose the model assigns these probabilities after *The cat sat on the*.
 
-    **Putting it together** (illustrative probabilities after *The cat sat on the*):
+        | Token | Probability | Greedy picks it? |
+        | --- | --- | --- |
+        | *mat* | $0.50$ | yes |
+        | *floor* | $0.20$ | no |
+        | *sofa* | $0.15$ | no |
+        | *roof* | $0.10$ | no |
+        | *moon* | $0.05$ | no |
 
-    | Token | Probability | Greedy picks it? |
-    | --- | --- | --- |
-    | *mat* | $0.50$ | yes |
-    | *floor* | $0.20$ | no |
-    | *sofa* | $0.15$ | no |
-    | *roof* | $0.10$ | no |
-    | *moon* | $0.05$ | no |
-
-    *mat* wins every single time, whether its probability is $0.50$ or $0.21$, and the remaining four tokens are never explored.
-
-    **Why it exists:** greedy decoding is the simplest deterministic rule and works well when there is one clear right answer, such as a short factual lookup or a canonical line of code.
-
-    **Watch out:** picking the locally best token at each step does not guarantee the highest-probability *overall* sequence (another note of this deck demonstrates why with numbers), and on long open-ended text greedy decoding easily falls into repetitive loops.
+        *mat* wins every single time, whether its probability is $0.50$ or $0.21$, and the remaining four tokens are never explored.
+    - title: 'Why it exists'
+      content: |-
+        Greedy decoding is the simplest deterministic rule and works well when there is one clear right answer, such as a short factual lookup or a canonical line of code.
+    - title: 'Watch out'
+      content: |-
+        Picking the locally best token at each step does not guarantee the highest-probability *overall* sequence (another note of this deck demonstrates why with numbers), and on long open-ended text greedy decoding easily falls into repetitive loops.

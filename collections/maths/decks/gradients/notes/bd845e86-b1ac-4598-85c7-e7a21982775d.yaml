@@ -12,33 +12,38 @@ content:
       isCorrect: false
     - text: It depends on whether you nudge up or down
       isCorrect: false
-  explanation: |-
-    **In plain words:** in a product $f(x, y) = x \cdot y$, each input's partial derivative equals the *other* input. So the smaller input ($x = 2$) has the larger lever ($y = 5$), meaning nudging $x$ changes $f$ more.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Increase $x$ by $0.01$'
+        result: '$\Delta f=5\cdot0.01=0.05$'
+        reasoning: |-
+          Hold $y=5$ fixed. The product becomes $5x$, so each change in $x$ gets multiplied by five. Here $\Delta f$ means the change in the output.
+      - action: 'Increase $y$ by $0.01$ instead'
+        result: '$\Delta f=2\cdot0.01=0.02$'
+        reasoning: |-
+          Start again from $(2,5)$. Holding $x=2$ fixed gives $2y$, so the same nudge is doubled.
+      - action: 'Compare the changes'
+        result: '$x$ has the larger effect, $0.05>0.02$'
+        reasoning: |-
+          Each input's effect is set by the other factor in the product. For one input at a time this rule is exact because the other factor stays fixed.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$y$** — Although $y$ has the larger value, its change gets multiplied by the smaller number $x=2$.
+        - **Both the same** — Swapping $x$ and $y$ leaves the product unchanged. Yet equal nudges act through different multipliers here, $5$ and $2$.
+        - **It depends on whether you nudge up or down** — Reversing a nudge reverses its effect without changing its size.
+    - title: 'Checking both nudges'
+      content: |-
+        Start with $f(2,5)=10$. Read $\partial f/\partial x$ as “del $f$ by del $x$”. Each partial derivative is the other input, held fixed during the change.
 
-    **Step by step:**
+        | Nudge | Partial derivative | Change in $f$ | New value of $f$ |
+        | --- | --- | --- | --- |
+        | None | — | $0$ | $2 \cdot 5 = 10$ |
+        | $x$ raised to $2.01$ | $\frac{\partial f}{\partial x} = y = 5$ | $+0.05$ | $2.01 \cdot 5 = 10.05$ |
+        | $y$ raised to $5.01$ | $\frac{\partial f}{\partial y} = x = 2$ | $+0.02$ | $2 \cdot 5.01 = 10.02$ |
 
-    1. **Find how sensitive $f$ is to $x$.** To take $\frac{\partial f}{\partial x}$ ("del $f$ by del $x$"), hold $y$ fixed as a constant multiplier on $x$ (just like $\frac{d}{dx}(5x) = 5$):\
-       $\dfrac{\partial f}{\partial x} = y = 5$\
-       So nudging $x$ by $0.01$ changes $f$ by $5 \cdot 0.01 = 0.05$.
-    2. **Find how sensitive $f$ is to $y$.** Now hold $x$ fixed as a constant multiplier on $y$:\
-       $\dfrac{\partial f}{\partial y} = x = 2$\
-       So nudging $y$ by $0.01$ changes $f$ by $2 \cdot 0.01 = 0.02$.
-    3. **Compare the two sensitivities.** Since $5 > 2$ (equivalently $0.05 > 0.02$), nudging $x$ moves $f$ by $2.5$ times as much as nudging $y$.
-
-    **Check** (starting from $f(2, 5) = 2 \cdot 5 = 10$):
-
-    | Nudge | Partial derivative | Change in $f$ | New value of $f$ |
-    | --- | --- | --- | --- |
-    | None | — | $0$ | $2 \cdot 5 = 10$ |
-    | $x$ raised to $2.01$ | $\frac{\partial f}{\partial x} = y = 5$ | $+0.05$ | $2.01 \cdot 5 = 10.05$ |
-    | $y$ raised to $5.01$ | $\frac{\partial f}{\partial y} = x = 2$ | $+0.02$ | $2 \cdot 5.01 = 10.02$ |
-
-    Because $x \cdot y$ is linear in each input individually, the partial-derivative prediction is exact.
-
-    **Why the others are tempting:**
-
-    - **$y$:** $y = 5$ is the bigger number, so intuition says moving the larger variable should have the larger impact—but in a product, what amplifies your nudge is what it gets *multiplied by*, which is the *other* variable.
-    - **Both the same:** the formula $x \cdot y$ looks symmetric, so it is easy to assume both variables have equal leverage. That only happens when $x = y$, not at $(2, 5)$.
-    - **It depends on whether you nudge up or down:** nudging down by $-0.01$ instead of up by $+0.01$ flips only the *sign* of each change ($-0.05$ vs. $-0.02$), not its *magnitude*—$x$ still changes $f$ more.
-
-    **Where you'll meet it again:** this "swap rule" for multiplication sits at the heart of backpropagation: a weight's gradient is proportional to the input it multiplies, and an input's gradient is proportional to its weight. In attention, a query's gradient comes from the keys, and a key's from the queries.
+        The ratio is $0.05/0.02=2.5$. Nudging down gives $-0.05$ and $-0.02$, the same ratio of magnitudes. Equal positive inputs would give equal leverage.
+    - title: 'Why multiplication swaps the factors'
+      content: |-
+        In a neural network, a weight multiplies an input. Working backwards to find the loss gradient (*backpropagation*), the weight gets the arriving slope times the input, while the input gets the slope times the weight. The same rule applies in *attention*, where a query and a key are vectors compared by multiplying matching entries and adding. Each query entry’s slope depends on the matching key entry, and vice versa.

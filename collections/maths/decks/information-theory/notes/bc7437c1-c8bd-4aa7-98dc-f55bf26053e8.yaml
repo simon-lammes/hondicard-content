@@ -3,25 +3,31 @@ type: flashcard
 content:
   front: 'Why is surprise defined as $-\ln p$ and not simply as $\dfrac{1}{p}$?'
   back: 'So that the surprises of independent events add up'
-  explanation: |-
-    **In plain words:** both $-\ln p$ and $\frac{1}{p}$ ("one over $p$") grow larger as an event becomes rarer, so $\frac{1}{p}$ looks simpler at first glance. The decisive test is what happens when two unrelated events occur together: their probabilities *multiply*, and we want their surprises to *add*, not multiply.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the chance of both events'
+        result: '$P(A,B)=pq$'
+        reasoning: |-
+          Let $p$ and $q$ be the positive probabilities of two independent events $A$ and $B$. Independence means learning about one leaves the other’s chance unchanged, so their probabilities multiply.
+      - action: 'Take the negative log'
+        result: '$-\ln(pq)=-\ln p-\ln q$'
+        reasoning: |-
+          The logarithm turns a product into a sum. The minus sign makes the surprise nonnegative because probabilities are at most one. Two independent pieces of news now contribute their surprises separately.
+      - action: 'Try the reciprocal instead'
+        result: '$\dfrac1{pq}=\dfrac1p\cdot\dfrac1q$'
+        reasoning: |-
+          The reciprocal makes rarer events score higher too, but the scores multiply. Even a certain outcome gets a score of $1$, so adding its score would suggest that a certainty provides extra information.
+  supplementary:
+    - title: 'A coin and a die'
+      content: |-
+        A fair coin lands heads with probability $1/2$. A fair die shows six with probability $1/6$. If the toss and the roll are independent, the probability of getting both is $\frac12\cdot\frac16=\frac1{12}$.
 
-    **Starting point:**
-
-    - **Independent events multiply:** if events $A$ and $B$ do not influence each other, $P(A\text{ and }B) = p_A \cdot p_B$.
-    - **Log product rule:** $\ln(a \cdot b) = \ln a + \ln b$, and $\ln 1 = 0$.
-
-    **Step by step:**
-
-    1. **Test $-\ln p$ on two independent events.** Substitute the joint probability $p_A \cdot p_B$ and split the log of the product into a sum:\
-       $-\ln(p_A \cdot p_B) = -(\ln p_A + \ln p_B) = (-\ln p_A) + (-\ln p_B)$
-    2. **Test $\frac{1}{p}$ on the same two independent events.** Plugging in $p_A \cdot p_B$ *multiplies* the two individual scores instead of adding them:\
-       $\dfrac{1}{p_A \cdot p_B} = \dfrac{1}{p_A} \cdot \dfrac{1}{p_B}$
-    3. **Check a certain event ($p = 1$).** A guaranteed outcome should have $0$ surprise. While $-\ln 1 = 0$, the reciprocal gives $\frac{1}{1} = 1$, claiming a sure thing is still surprising.
-
-    **Putting it together:** take a fair coin landing heads ($p_A = \frac{1}{2}$) and an independent fair die rolling six ($p_B = \frac{1}{6}$), so together $p = \frac{1}{2} \cdot \frac{1}{6} = \frac{1}{12}$ (rounded to three decimals; recall $-\ln \frac{1}{x} = \ln x$):
-
-    - With $-\ln p$: together $\ln 12 \approx 2.485$, and separately $\ln 2 + \ln 6 \approx 0.693 + 1.792 = 2.485$—they add up cleanly.
-    - With $\frac{1}{p}$: together $12$, but separately $2 + 6 = 8$—they do not match.
-
-    **Why it exists:** the logarithm is the mathematical bridge from multiplication to addition. That is why $-\ln p$ fits language models so cleanly: a whole sentence's probability is a product over its tokens, so taking $-\ln$ turns the sentence's total surprise into a simple sum over its tokens.
+        - **Logarithmic surprise** adds up. Since $-\ln(1/x)=\ln x$, we get $\ln2+\ln6=\ln12$. To three decimal places, $0.693+1.792=2.485$ nats.
+        - **Reciprocal scores** give $2+6=8$ separately, yet $12$ for the pair.
+    - title: 'Why it exists'
+      content: |-
+        The logarithm is the mathematical bridge from multiplication to addition. That is why $-\ln p$ fits language models so cleanly: a whole sentence's probability is a product over its tokens, so taking $-\ln$ turns the sentence's total surprise into a simple sum over its tokens.
+    - title: 'Two independent one-in-three events'
+      content: |-
+        The reciprocal scores are $3$ apiece, yet the pair scores $9$ instead of $6$. With logarithms the pair gives $\ln9=2\ln3$, exactly twice the surprise of either event.

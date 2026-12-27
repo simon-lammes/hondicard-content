@@ -7,32 +7,37 @@ content:
     Attention first: {{c1::$\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$}}
 
     Then the MLP: {{c2::$\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$}}
-  explanation: |-
-    **In plain words:** a pre-norm block runs two rounds of the exact same pattern—normalise a copy of the stream, pass that copy through a sublayer, and add the sublayer's output straight back onto the untouched stream. The first round runs attention (gathering context across positions), and the second round runs the MLP on that updated stream (processing each position alone).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Prepare the attention input'
+        result: '$\mathrm{LN}_1(\mathbf{x})$'
+        reasoning: |-
+          The residual stream $\mathbf{x}$ is the running representation at each position. The first layer norm prepares a copy for attention while preserving the original vector.
+      - action: 'Add the attention output'
+        result: '$\mathbf{h}=\mathbf{x}+\mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$'
+        reasoning: |-
+          The first gap gives the intermediate stream $\mathbf{h}$. Attention can draw information from other positions. Adding the result lets that information join what was already present.
+      - action: 'Prepare the MLP input'
+        result: '$\mathrm{LN}_2(\mathbf{h})$'
+        reasoning: |-
+          The second layer norm has its own parameters. It reads the updated stream so the feed-forward network can use the information attention just added.
+      - action: 'Add the MLP output'
+        result: '$\mathbf{y}=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$'
+        reasoning: |-
+          The second gap gives the block output $\mathbf{y}$. The MLP processes each position separately and returns a vector of the same width, so it can be added directly to $\mathbf{h}$.
+  supplementary:
+    - title: 'Two updates to a four-entry vector'
+      content: |-
+        For one position at model width $4$, suppose the sublayers return the following updates.
 
-    **Starting point:**
+        - The stream enters at $\mathbf{x} = (2, 0, 1, 1)$.
+        - Attention reads $\mathrm{LN}_1(\mathbf{x})$ and returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2.5, -0.5, 1, 1)$.
+        - The MLP reads $\mathrm{LN}_2(\mathbf{h})$ and returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, 0.5, 1, 0)$.
 
-    - **Pre-norm residual pattern:** $\text{out} = \text{in} + f(\mathrm{LN}(\text{in}))$. Layer norm ($\mathrm{LN}$) standardises each position's vector to mean $0$ and standard deviation $1$, then applies a learned per-entry scale $\boldsymbol{\gamma}$ ("gamma") and shift $\boldsymbol{\beta}$ ("beta"). Putting $\mathrm{LN}$ on the copy entering $f$ keeps $f$'s inputs well scaled while leaving the main stream as pure additions.
+        Track the second entry through the two additions. Attention changes $0$ to $0+(-0.5)=-0.5$. The MLP then adds $1$ to the updated entry, giving $-0.5+1=0.5$.
+    - title: 'What the two branches compute'
+      content: |-
+        Each layer norm standardises the entries of one position’s vector to mean zero and approximately unit standard deviation, then applies its own learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. This controls each branch’s input scale while leaving a direct path for gradients through both additions.
 
-    **Step by step:**
-
-    1. **Apply the pre-norm template to attention (first gap).** Normalise a copy of the incoming stream $\mathbf{x}$ with $\mathrm{LN}_1$, run causal multi-head attention across the visible positions, and add its output back onto the un-normalised $\mathbf{x}$ to form the intermediate stream $\mathbf{h}$:\
-       $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$
-    2. **Apply the same template to the MLP, starting from $\mathbf{h}$ (second gap).** Take $\mathbf{h}$ (so the MLP builds on what attention just added), normalise a copy with a *second* layer norm $\mathrm{LN}_2$ (which has its own $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$), run the position-wise MLP ($d_{\text{model}} \to 4 d_{\text{model}} \to d_{\text{model}}$ with GELU), and add the result back onto $\mathbf{h}$ to get the block's output $\mathbf{y}$:\
-       $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$
-
-    **Reading the formulas:**
-
-    - $\mathbf{x}$: the residual stream entering the block ($d_{\text{model}}$ numbers per position).
-    - $\mathrm{LN}_1$, $\mathrm{LN}_2$: two separate layer norms, one before each sublayer.
-    - $\mathrm{Attn}$: causal multi-head attention (including its output projection $W_O$).
-    - $\mathrm{MLP}$: the position-wise two-layer network applied identically to each position on its own.
-    - $\mathbf{h}$: the stream between the two sublayers; $\mathbf{y}$: the stream leaving the block.
-
-    **Putting it together** (one position with $d_{\text{model}} = 4$ and made-up sublayer outputs):
-
-    - The stream enters at $\mathbf{x} = (2, 0, 1, 1)$.
-    - Attention reads $\mathrm{LN}_1(\mathbf{x})$ and returns $(0.5, -0.5, 0, 0)$, so $\mathbf{h} = (2, 0, 1, 1) + (0.5, -0.5, 0, 0) = (2.5, -0.5, 1, 1)$.
-    - The MLP reads $\mathrm{LN}_2(\mathbf{h})$ and returns $(0, 1, 0, -1)$, so $\mathbf{y} = (2.5, -0.5, 1, 1) + (0, 1, 0, -1) = (2.5, 0.5, 1, 0)$.
-
-    **Why it exists:** the two layer norms give attention and the MLP steady input scales no matter how large the residual stream grows with depth, while the plain additions preserve an unobstructed gradient highway through every block.
+        In GPT-2, attention mixes information from visible positions across several heads and uses the output projection $W_O$ to restore the model width $d_{\text{model}}$. The MLP applies the same two layers at each position. It expands to $4d_{\text{model}}$, applies the GELU activation and projects back to $d_{\text{model}}$.

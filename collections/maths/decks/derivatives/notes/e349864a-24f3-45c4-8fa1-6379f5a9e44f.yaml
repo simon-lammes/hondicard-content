@@ -2,33 +2,52 @@ id: e349864a-24f3-45c4-8fa1-6379f5a9e44f
 type: cloze
 content:
   text: 'The power rule: $\dfrac{d}{dx}\, x^n =$ {{c1::$n\,x^{n-1}$}}.'
-  explanation: |-
-    **In plain words:** to differentiate $x$ raised to any fixed number $n$, bring the exponent $n$ down in front as a multiplier, then lower the exponent by $1$. (Read $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$ as "$d$ by $d\,x$ of $x$ to the $n$ equals $n$ times $x$ to the $n$ minus $1$.")
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with a positive integer $n$'
+        result: '$\dfrac{(x+h)^n-x^n}{h}$'
+        reasoning: |-
+          Compare the heights of $x^n$ at inputs $x+h$ and $x$. The step $h$ is nonzero for now. We want the slope as $h$ shrinks.
+      - action: 'Find the terms with just one $h$'
+        result: '$n x^{n-1}h$'
+        reasoning: |-
+          In the product of $n$ copies of $(x+h)$, pick $h$ from one factor and $x$ from every other factor. There are $n$ choices, each giving $x^{n-1}h$.
+      - action: 'Subtract $x^n$ and divide by $h$'
+        result: '$nx^{n-1}+\text{terms containing }h$'
+        reasoning: |-
+          Choosing $x$ from every factor gave $x^n$, which cancels. The single-$h$ terms lose their $h$ when we divide. Every term with two or more copies of $h$ keeps at least one.
+      - action: 'Let $h$ approach zero'
+        result: '$\dfrac{d}{dx}x^n=nx^{n-1}$'
+        reasoning: |-
+          Terms with a remaining factor of $h$ vanish in the limit. The surviving term explains both parts of the rule, the coefficient $n$ and the new exponent $n-1$.
+  supplementary:
+    - title: 'Four powers side by side'
+      content: |-
+        Notice what happens as the exponent falls to zero. Here $x^0=1$ for $x\ne0$. The constant function $f(x)=1$ has slope zero everywhere.
 
-    **Step by step** (why the rule holds for any positive integer $n$):
+        | $f(x)$ | Exponent $n$ | Derivative $f'(x) = n\,x^{n-1}$ |
+        | --- | --- | --- |
+        | $x^3$ | $3$ | $3x^2$ |
+        | $x^2$ | $2$ | $2x$ |
+        | $x = x^1$ | $1$ | $1 \cdot x^0 = 1$ |
+        | $1 = x^0$ | $0$ | $0$ (a constant never changes) |
+    - title: 'Checking a cube at two'
+      content: |-
+        At $x=2$ the power rule predicts a slope of $3\cdot2^2=12$ for $x^3$. With a step of $0.001$, the estimate is $\frac{2.001^3-8}{0.001}\approx12.006$. It approaches $12$ as the step shrinks.
+    - title: 'Why it exists'
+      content: |-
+        Polynomials, square roots ($x^{1/2}$), and reciprocals ($x^{-1}$) are all powers of $x$, so this one rule covers most algebraic terms you differentiate by hand.
+    - title: 'Watch out'
+      content: |-
+        The power rule needs $x$ in the **base** and a **fixed** exponent $n$. When $x$ sits in the exponent—like $2^x$ or $e^x$—the power rule does *not* apply (so the derivative of $e^x$ is not $x\,e^{x-1}$).
+    - title: 'Beyond whole numbers'
+      content: |-
+        Read $nx^{n-1}$ as “n times x to the power n minus one”. Counting the ways to choose one $h$ from $n$ factors proves the rule for positive whole numbers. For a fractional or negative exponent we need a different argument.
 
-    1. **Start from the limit definition of the derivative.** Nudge $x$ by a tiny step $h$ and write rise over run:\
-       $\dfrac{d}{dx}\,x^n = \lim_{h \to 0} \dfrac{(x + h)^n - x^n}{h}$
-    2. **Expand $(x + h)^n$ by counting how many $h$s each term picks.** Multiplying $n$ copies of $(x + h)$ gives one $x^n$ (pick $x$ from every bracket), then $n$ copies of $x^{n-1}h$ (pick $h$ from any one of the $n$ brackets and $x$ from the remaining $n - 1$), plus terms carrying $h^2$ or higher (just like $(x + h)^2 = x^2 + 2xh + h^2$ and $(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3$):\
-       $(x + h)^n = x^n + n\,x^{n-1}h + (\text{terms with } h^2 \text{ and higher})$
-    3. **Subtract $x^n$ and divide every term by $h$.** Subtracting $x^n$ removes the leading term, and dividing by $h$ (valid since $h \neq 0$ inside the limit) cancels the single $h$ in $n\,x^{n-1}h$ while leaving at least one factor of $h$ in all remaining terms:\
-       $\dfrac{(x + h)^n - x^n}{h} = n\,x^{n-1} + (\text{terms still multiplied by } h)$
-    4. **Take the limit as $h \to 0$.** Every term still carrying a factor of $h$ vanishes, leaving the power rule:\
-       $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$
+        For $x>0$ the rule works for any fixed real $n$. Write $x^n=e^{n\ln x}$. The chain rule gives $e^{n\ln x}\cdot n/x=nx^{n-1}$. In $e^x$, by contrast, the exponent itself varies.
 
-    The same formula also works when $n$ is zero, negative, or a fraction (such as $\sqrt{x} = x^{1/2}$ or $\frac{1}{x} = x^{-1}$).
+        Here are two useful cases for $x>0$.
 
-    **Putting it together** (remembering that $x^0 = 1$ for $x \neq 0$):
-
-    | $f(x)$ | Exponent $n$ | Derivative $f'(x) = n\,x^{n-1}$ |
-    | --- | --- | --- |
-    | $x^3$ | $3$ | $3x^2$ |
-    | $x^2$ | $2$ | $2x$ |
-    | $x = x^1$ | $1$ | $1 \cdot x^0 = 1$ |
-    | $1 = x^0$ | $0$ | $0$ (a constant never changes) |
-
-    **Check** ($x^3$ at $x = 2$): the power rule predicts $3 \cdot 2^2 = 12$. A tiny nudge $h = 0.001$ gives $\dfrac{2.001^3 - 8}{0.001} \approx 12.006$ (rounded to three decimals), closing in on $12$ as $h$ shrinks.
-
-    **Why it exists:** polynomials, square roots ($x^{1/2}$), and reciprocals ($x^{-1}$) are all powers of $x$, so this one rule covers most algebraic terms you differentiate by hand.
-
-    **Watch out:** the power rule needs $x$ in the **base** and a **fixed** exponent $n$. When $x$ sits in the exponent—like $2^x$ or $e^x$—the power rule does *not* apply (so the derivative of $e^x$ is not $x\,e^{x-1}$).
+        - **Square root.** Write $\sqrt{x}=x^{1/2}$. Its derivative is $\tfrac12x^{-1/2}=1/(2\sqrt{x})$.
+        - **Reciprocal.** Write $1/x=x^{-1}$. Its derivative is $-x^{-2}=-1/x^2$.

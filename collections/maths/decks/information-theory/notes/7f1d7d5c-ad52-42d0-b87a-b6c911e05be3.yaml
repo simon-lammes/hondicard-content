@@ -12,29 +12,30 @@ content:
       isCorrect: false
     - text: '5 bits'
       isCorrect: false
-  explanation: |-
-    **In plain words:** entropy in bits is the *probability-weighted* average of each outcome's surprise $-\log_2 p(x)$. Because all three probabilities here are exact powers of $\frac{1}{2}$, every surprise is a clean whole number.
-
-    **Starting point:**
-
-    - **Entropy in bits:** $H(p) = -\sum_x p(x) \log_2 p(x)$ ("minus the sum over $x$ of $p(x)$ times log base $2$ of $p(x)$").
-    - **Powers of $\frac{1}{2}$ in base $2$:** since $\frac{1}{2^k} = 2^{-k}$, we have $-\log_2(2^{-k}) = k$ bits—each halving of probability adds $1$ bit of surprise.
-
-    **Step by step:**
-
-    1. **Compute each outcome's surprise in bits.** Rewrite $0.5 = \frac{1}{2} = 2^{-1}$ and $0.25 = \frac{1}{4} = 2^{-2}$:\
-       $-\log_2(0.5) = 1\text{ bit}, \quad -\log_2(0.25) = 2\text{ bits}$
-    2. **Weight each surprise by its probability.** Multiply each outcome's surprise by how often it occurs:\
-       $0.5 \cdot 1 = 0.5, \quad 0.25 \cdot 2 = 0.5, \quad 0.25 \cdot 2 = 0.5$
-    3. **Sum the weighted surprises to get the entropy.**\
-       $H(p) = 0.5 + 0.5 + 0.5 = 1.5\text{ bits}$
-
-    **Why the others are tempting:**
-
-    - **$1.58$ bits** is $\log_2 3 \approx 1.58$ (rounded to two decimals), the entropy of the *uniform* distribution $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$ over three outcomes. Uniform is the ceiling; leaning toward the first outcome brings the entropy below it.
-    - **$1.67$ bits** is $\frac{1 + 2 + 2}{3} \approx 1.67$, the *unweighted* average of the three surprises—ignoring that the less surprising first outcome happens twice as often as each of the others.
-    - **$5$ bits** is $1 + 2 + 2 = 5$, simply adding the surprises with no probability weights at all.
-
-    **Putting it together:** you can see the $1.5$ bits directly as yes/no questions. First ask "Is it outcome $1$?" ($1$ question). Half the time the answer is yes and you stop; the other half of the time you ask $1$ more question to separate outcomes $2$ and $3$. On average, that takes $0.5 \cdot 1 + 0.5 \cdot 2 = 1.5$ questions per draw.
-
-    **Where you'll meet it again:** the same probability-weighted sum computes every expectation, including a model's average cross-entropy loss.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the three surprises'
+        result: '$1$ bit, $2$ bits, $2$ bits'
+        reasoning: |-
+          In bits the surprise is $-\log_2 p$. A probability of $\tfrac12$ requires one halving from certainty. Each $\tfrac14$ requires two.
+      - action: 'Weight by the true probabilities'
+        result: '$\tfrac12\cdot1+\tfrac14\cdot2+\tfrac14\cdot2$'
+        reasoning: |-
+          Entropy is an average over observations. The first outcome occurs twice as often as either of the others, so it gets twice the weight.
+      - action: 'Add the contributions'
+        result: '$0.5+0.5+0.5=1.5\text{ bits}$'
+        reasoning: |-
+          Each rare outcome is twice as surprising as the common one but occurs half as often. That’s why all three contribute equally here.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **1.58 bits** — $\log_2 3\approx1.58$ bits is the maximum for three outcomes. It requires equal probabilities of $1/3$. Favouring the first outcome makes the result more predictable.
+        - **1.67 bits** — Taking $(1+2+2)/3\approx1.67$ weights the three surprises equally. The one-bit surprise occurs half the time, twice as often as either two-bit surprise.
+        - **5 bits** — Adding $1+2+2=5$ counts all three outcomes once each. On a single draw only one occurs. Its expected surprise is the probability-weighted average.
+    - title: 'A guessing game with two questions'
+      content: |-
+        First ask “Is it outcome 1?” Half the time the answer is yes and you can stop. Otherwise you ask one more question to separate outcomes $2$ and $3$. On average that takes $0.5\cdot1+0.5\cdot2=1.5$ questions per draw, exactly the entropy in bits here.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        The same probability-weighted sum computes every expectation, including a model's average cross-entropy loss.

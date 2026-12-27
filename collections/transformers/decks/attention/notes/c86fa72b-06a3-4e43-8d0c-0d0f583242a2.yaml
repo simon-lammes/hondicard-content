@@ -4,19 +4,45 @@ content:
   front: |-
     Three tokens *the*, *cat*, *sat* have the scores $QK^\top = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 2 & 1 \\ 1 & 4 & 3 \end{pmatrix}$, from queries and keys of $d_k = 2$ numbers each. What are the scaled scores $QK^\top / \sqrt{d_k}$, to two decimals?
   back: '$\begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$'
-  explanation: |-
-    **In plain words:** before softmax, attention divides every entry of the score matrix $QK^\top$ by $\sqrt{d_k}$—the square root of the query/key vector length. Dividing every entry by the same positive number preserves the ranking within each row while shrinking the gaps between scores so the coming softmax stays well behaved.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the common divisor'
+        result: '$\sqrt{d_k}=\sqrt{2}$'
+        reasoning: |-
+          The key width $d_k$ counts coordinates in one key. There are two coordinates here even though the score grid has three rows.
+      - action: 'Scale the scores in the first two rows'
+        result: '$(0.71,0,0.71)$ and $(0,1.41,0.71)$'
+        reasoning: |-
+          The first two rows contain only 0, 1 and 2. Divide each entry separately. Zeros stay zero, $1/\sqrt{2}\approx0.71$ and $2/\sqrt{2}\approx1.41$.
+      - action: 'Fill in the last row'
+        result: '$(0.71,2.83,2.12)$'
+        reasoning: |-
+          The raw row is $(1,4,3)$. Use the exact divisor $\sqrt{2}$ for each entry before rounding to two decimals. In particular $4/\sqrt{2}\approx2.83$, whereas multiplying a rounded $0.71$ by four would give $2.84$.
+  supplementary:
+    - title: 'The five distinct scores'
+      content: |-
+        The divisor is $\sqrt2\approx1.414$. Using the exact value until the end gives
 
-    **Step by step:**
+        | Raw score | Scaled score | Rounded |
+        | --- | --- | --- |
+        | $0$ | $0$ | $0$ |
+        | $1$ | $1/\sqrt2$ | $0.71$ |
+        | $2$ | $\sqrt2$ | $1.41$ |
+        | $3$ | $3/\sqrt2$ | $2.12$ |
+        | $4$ | $2\sqrt2$ | $2.83$ |
 
-    1. **Compute the scaling divisor $\sqrt{d_k}$.** Each query and key holds $d_k = 2$ numbers, so every score is divided by:\
-       $\sqrt{d_k} = \sqrt{2} \approx 1.414$ (rounded to three decimals)
-    2. **Divide each distinct score in $QK^\top$ by $\sqrt{2}$.** Computing from unrounded $\sqrt{2}$ and rounding to two decimals:\
-       $0 / \sqrt{2} = 0, \quad 1 / \sqrt{2} \approx 0.71, \quad 2 / \sqrt{2} = \sqrt{2} \approx 1.41$\
-       $3 / \sqrt{2} \approx 2.12, \quad 4 / \sqrt{2} = 2\sqrt{2} \approx 2.83$
-    3. **Substitute the scaled entries back into the $3 \times 3$ matrix.** Dividing every entry by a scalar never changes the matrix shape:\
-       $\dfrac{QK^\top}{\sqrt{2}} \approx \begin{pmatrix} 0.71 & 0 & 0.71 \\ 0 & 1.41 & 0.71 \\ 0.71 & 2.83 & 2.12 \end{pmatrix}$
+        The shape stays $3\times3$. Dividing by a positive constant never changes which key scores highest in a row. It only controls how sharply softmax concentrates weight on the top scores.
 
-    **Why it exists:** with $d_k = 2$, dividing by $1.414$ is mild, but real heads use $d_k = 64$ or more. Because a dot product sums $d_k$ terms, random queries and keys of size $d_k$ yield scores whose standard deviation grows like $\sqrt{d_k}$—large enough to push softmax toward near one-hot weights with tiny gradients. Dividing by $\sqrt{d_k}$ works just like a fixed softmax temperature $T = \sqrt{d_k}$, keeping score spread near $1$ for any head size (derived in other notes of this deck).
+        Putting the scaled entries back in their original positions gives the full score matrix $QK^\top/\sqrt2$, rounded to two decimals.
 
-    **Watch out:** dividing by a positive constant never changes which key scores highest in a row; it only controls how sharply softmax concentrates weight on the top scores.
+        $$
+        \begin{pmatrix}
+        0.71&0&0.71\\
+        0&1.41&0.71\\
+        0.71&2.83&2.12
+        \end{pmatrix}.
+        $$
+    - title: 'Why the same rule works for wider heads'
+      content: |-
+        For independent query and key entries of mean zero and variance one, a dot product of width $d_k$ has standard deviation $\sqrt{d_k}$. At width $64$, that gives $8$. Large gaps can concentrate almost all the softmax weight on one position and shrink gradients. Dividing by $\sqrt{d_k}$ acts like a fixed temperature $T=\sqrt{d_k}$, bringing the estimated spread back to one.

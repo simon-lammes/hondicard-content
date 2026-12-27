@@ -22,21 +22,36 @@ content:
       isCorrect: false
     - text: An error, because `backward()` runs twice
       isCorrect: false
-  explanation: |-
-    **In plain words:** PyTorch *accumulates* (adds) each new gradient into `.grad` rather than overwriting it. Because the loop calls `loss.backward()` twice without clearing `w.grad` or changing `w`, two identical gradients of $8$ add up to $16$—which is why training loops call `optimizer.zero_grad()` between steps.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compute the inner value'
+        result: '$2w-4=2\cdot3-4=2$'
+        reasoning: |-
+          The loop squares this expression to get the loss. The weight starts at $3$ and never changes because the loop contains no update.
+      - action: 'Differentiate one pass'
+        result: '$\dfrac{dL}{dw}=2(2w-4)\cdot2=8$'
+        reasoning: |-
+          The square contributes twice its input. The inner expression contributes a slope of two. The chain rule multiplies the two factors for the loss $L$.
+      - action: 'Run the first `backward()`'
+        result: '`w.grad` holds $8$'
+        reasoning: |-
+          PyTorch tracks `w` because `requires_grad=True`. Its gradient field starts empty, so the first backward pass stores the derivative there.
+      - action: 'Run the second `backward()`'
+        result: '$8+8=16$, printed as `tensor(16.)`'
+        reasoning: |-
+          Each iteration builds a fresh computation with the same weight. Gradients accumulate in that weight's `.grad` field until cleared, so the second pass adds another eight.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`tensor(8.)`** — This would happen if `backward()` overwrote `.grad` on each call, or if you cleared the field between passes. Here the second call adds to it.
+        - **`tensor(64.)`** — Multiplying $8\cdot8=64$ would treat the two iterations as successive operations on one path. They compute separate losses from the same weight, so their gradients add.
+        - **An error, because `backward()` runs twice** — Calling backward twice on the same freed graph can fail. The loop computes a fresh `loss` each time.
+    - title: 'A fresh graph and the same gradient field'
+      content: |-
+        Before the first backward pass `w.grad` is `None`. The first call fills it and normally releases saved intermediate values used by that graph. Recomputing `loss` creates a fresh graph, but both graphs refer to the same tensor `w`. Its stored gradient survives even though the earlier graph’s saved values have been released.
+    - title: 'How accumulation saves GPU memory'
+      content: |-
+        When a large batch won’t fit, use smaller *micro-batches*. Clear gradients once with `optimizer.zero_grad()`, call `loss.backward()` for each piece at the same weights, then call `optimizer.step()` once. For equal-sized pieces with a mean loss, divide each loss by the number of pieces before backpropagating to obtain a mean gradient.
 
-    **Step by step:**
-
-    1. **Compute the gradient for one forward-backward pass.** Let $u = 2w - 4$. At $w = 3$, we have $u = 2 \cdot 3 - 4 = 2$ and $L = u^2$. By the chain rule (outer slope $\frac{\partial L}{\partial u} = 2u$ times inner slope $\frac{\partial u}{\partial w} = 2$):\
-       $\dfrac{\partial L}{\partial w} = 2u \cdot 2 = 4(2w - 4) = 4 \cdot 2 = 8$
-    2. **Trace the first loop iteration.** PyTorch builds a computation graph for `loss`, calls `loss.backward()`, and—because `w.grad` starts as `None`—stores `tensor(8.)` in `w.grad`, then frees that graph.
-    3. **Trace the second loop iteration.** Recomputing `loss = (2 * w - 4) ** 2` builds a *fresh* graph with `w` still equal to `3.0`. Calling `loss.backward()` computes another gradient of $8$ and **adds** it onto the existing `w.grad`:\
-       `w.grad` $= 8 + 8 = 16$
-
-    **Why the others are tempting:**
-
-    - **`tensor(8.)`:** assumes `.grad` is overwritten on each `backward()` call like a normal variable assignment. PyTorch instead adds into `.grad` by default.
-    - **`tensor(64.)`:** multiplies the two gradients ($8 \cdot 8$) as if the two loop iterations were chained in series. They are two separate losses evaluated at the same `w`, so their gradients add rather than multiply.
-    - **An error, because `backward()` runs twice:** calling `loss.backward()` twice on the *same* computation graph does raise a runtime error by default (PyTorch frees the graph after the first pass to save memory). Here each loop iteration recomputes `loss`, creating a new graph, so both calls succeed.
-
-    **Why it matters:** gradient accumulation is a deliberate feature, not a quirk. When a batch is too large to fit in GPU memory, you can split it into smaller micro-batches, run `loss.backward()` on each so their gradients sum together, and call `optimizer.step()` and `optimizer.zero_grad()` once at the end (*gradient accumulation*). Forgetting `zero_grad()` triggers the same behaviour by accident and corrupts training.
+        When independent updates are intended, clear the fields between them. Otherwise the new gradient includes old contributions evaluated at earlier weights.

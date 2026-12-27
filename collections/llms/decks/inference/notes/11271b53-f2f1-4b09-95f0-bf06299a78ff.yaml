@@ -4,31 +4,35 @@ content:
   front: |-
     After *The cat sat on the*, a model gives *mat* $0.50$, *floor* $0.20$, *sofa* $0.15$, *roof* $0.10$ and *moon* $0.05$. With *top-k* sampling and $k = 2$, with which probabilities is the next token drawn?
   back: '*mat* $\approx 0.71$, *floor* $\approx 0.29$, all others $0$'
-  explanation: |-
-    **In plain words:** top-k sampling keeps only the $k$ highest-probability tokens, zeroes out every token below them, and rescales the survivors so their probabilities add up to $1$ again before drawing.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Keep the top two'
+        result: '*mat* $0.50$, *floor* $0.20$'
+        reasoning: |-
+          Top-k fixes the number of candidates. These two have the highest probabilities, so *sofa*, *roof* and *moon* get probability zero.
+      - action: 'Add the surviving probabilities'
+        result: '$0.50+0.20=0.70$'
+        reasoning: |-
+          The two eligible words account for only $70\%$ of the original probability. We need to distribute the entire next draw between them.
+      - action: 'Divide both by $0.70$'
+        result: '*mat* $\approx 0.71$, *floor* $\approx 0.29$'
+        reasoning: |-
+          Dividing by their sum preserves the original ratio of $5$ to $2$. The exact probabilities are $5/7$ and $2/7$. They add to one.
+  supplementary:
+    - title: 'Following every token through the cutoff'
+      content: |-
+        | Rank | Token | Probability | Kept? | Running sum of kept | Renormalised |
+        | --- | --- | --- | --- | --- | --- |
+        | $1$ | *mat* | $0.50$ | yes | $0.50$ | $0.50 / 0.70 \approx 0.71$ |
+        | $2$ | *floor* | $0.20$ | yes | $0.70$ | $0.20 / 0.70 \approx 0.29$ |
+        | $3$ | *sofa* | $0.15$ | no | | $0$ |
+        | $4$ | *roof* | $0.10$ | no | | $0$ |
+        | $5$ | *moon* | $0.05$ | no | | $0$ |
 
-    **Starting point:**
+        The last column is rounded to two decimals. The odds of *mat* against *floor* are unchanged. Dividing both entries by $0.70$ cancels out in their ratio, so *mat* stays $0.50/0.20=2.5$ times as likely.
+    - title: 'What happens at the extremes of k?'
+      content: |-
+        Across a long reply, many draws give the model repeated chances to sample something from the tail of unlikely tokens. A cutoff can reduce those surprises while leaving variety among likely continuations.
 
-    - **Renormalising a trimmed distribution:** a valid probability distribution must sum to $1$. After dropping tokens, the survivors sum to less than $1$; dividing every survivor by their subtotal restores a total of $1$ while preserving the exact relative odds between every pair of kept tokens.
-
-    **Step by step:**
-
-    1. **Rank the tokens and keep only the top $k = 2$.** Sorting from highest to lowest probability gives *mat* ($0.50$) and *floor* ($0.20$) as the top $2$. The remaining tokens (*sofa*, *roof*, *moon*) are dropped and assigned probability $0$.
-    2. **Sum the surviving probabilities.** Adding the kept tokens gives the probability mass that survived the cutoff:\
-       $0.50 + 0.20 = 0.70$
-    3. **Divide each survivor by $0.70$ to renormalise.** Rescaling brings the total back to $1$ while keeping *mat* $2.5$ times as likely as *floor* ($0.50 / 0.20 = 2.5$):\
-       $P_{\text{new}}(\text{mat}) = \dfrac{0.50}{0.70} \approx 0.71, \qquad P_{\text{new}}(\text{floor}) = \dfrac{0.20}{0.70} \approx 0.29$ (rounded to two decimals)
-
-    **Putting it together** (tokens sorted most to least likely, rounded to two decimals):
-
-    | Rank | Token | Probability | Kept? | Running sum of kept | Renormalised |
-    | --- | --- | --- | --- | --- | --- |
-    | $1$ | *mat* | $0.50$ | yes | $0.50$ | $0.50 / 0.70 \approx 0.71$ |
-    | $2$ | *floor* | $0.20$ | yes | $0.70$ | $0.20 / 0.70 \approx 0.29$ |
-    | $3$ | *sofa* | $0.15$ | no | | $0$ |
-    | $4$ | *roof* | $0.10$ | no | | $0$ |
-    | $5$ | *moon* | $0.05$ | no | | $0$ |
-
-    **Why it exists:** over a long reply, sampling from the full vocabulary frequently lands in the long tail of unlikely tokens. Keeping only the top $k$ removes most nonsense while keeping natural variety among the leading candidates.
-
-    **Watch out:** $k = 1$ collapses into greedy decoding, and $k = \lvert V \rvert$ (the full vocabulary size) is unrestricted sampling. Because $k$ is fixed, top-k always keeps the same number of tokens at every step—whether the model is nearly certain of one answer or split evenly across dozens.
+        At $k=1$ the result is greedy decoding. At $k=\lvert V\rvert$, where $\lvert V\rvert$ is the vocabulary size, sampling is unrestricted. A fixed $k$ keeps the same number of candidates whether one word dominates or dozens are plausible.

@@ -4,29 +4,29 @@ content:
   front: |-
     A layer of 2 ReLU neurons has weights $W = \begin{pmatrix} 1 & -1 \\ 2 & 1 \end{pmatrix}$ and biases $\mathbf{b} = (0.5, -1)$. What does it output for the input $\mathbf{x} = (1, 2)$?
   back: '$(0, 3)$'
-  explanation: |-
-    **In plain words:** a whole layer of ReLU neurons computes $\mathbf{h} = \mathrm{ReLU}(W\mathbf{x} + \mathbf{b})$ in one matrix step: each row of $W$ holds one neuron's weights, so multiplying $W\mathbf{x}$ computes every neuron's weighted sum at once; then each neuron adds its bias and applies ReLU to its own number.
-
-    **Starting point:**
-
-    - **Matrix–vector product ($W\mathbf{x}$):** entry $i$ of $W\mathbf{x}$ is the dot product of row $i$ of $W$ with $\mathbf{x}$ (multiply matching entries and sum).
-    - **Element-wise ReLU:** $\mathrm{ReLU}(z) = \max(0, z)$ ("relu of $z$") acts on each vector entry separately—negative entries become $0$ and non-negative entries pass unchanged.
-
-    **Step by step:**
-
-    1. **Multiply $W\mathbf{x}$ by dotting each row of $W$ with $\mathbf{x} = (1, 2)$.** Row $1$ is $(1, -1)$ and row $2$ is $(2, 1)$:\
-       $W\mathbf{x} = \bigl(1(1) + (-1)(2),\; 2(1) + 1(2)\bigr) = (1 - 2,\; 2 + 2) = (-1, 4)$
-    2. **Add the bias vector $\mathbf{b} = (0.5, -1)$ entry by entry.** This gives the layer's pre-activations $\mathbf{z} = W\mathbf{x} + \mathbf{b}$:\
-       $\mathbf{z} = (-1 + 0.5,\; 4 + (-1)) = (-0.5, 3)$
-    3. **Apply ReLU to each entry separately.** Entry $1$ is negative ($-0.5 \mapsto 0$) and entry $2$ is positive ($3 \mapsto 3$):\
-       $\mathbf{h} = \mathrm{ReLU}(-0.5, 3) = (0, 3)$
-
-    Neuron $1$ stays silent ($0$) for this input while neuron $2$ is active ($3$).
-
-    **Reading the formula** ($\mathbf{h} = \mathrm{ReLU}(W\mathbf{x} + \mathbf{b})$):
-
-    - $W$: weight matrix with one row per neuron and one column per input (here $2 \times 2$).
-    - $\mathbf{b}$: bias vector, one learned offset per neuron.
-    - $\mathbf{h}$: the layer's output vector, one activation per neuron, passed onward to the next layer.
-
-    **Why it exists:** packing every neuron of a layer into one matrix $W$ lets a GPU compute thousands of neurons in a single matrix multiplication instead of looping over one neuron at a time.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compute the first row''s dot product'
+        result: '$1\cdot1+(-1)\cdot2=-1$'
+        reasoning: |-
+          Each row of $W$ holds one neuron's weights. Match those weights to the entries of the input $\mathbf{x}=(1,2)$, multiply and add.
+      - action: 'Compute the second row''s dot product'
+        result: '$2\cdot1+1\cdot2=4$'
+        reasoning: |-
+          The second neuron reads the same input with its own weights. Together the two dot products give $W\mathbf{x}=(-1,4)$.
+      - action: 'Add the biases'
+        result: '$(-1+0.5,4-1)=(-0.5,3)$'
+        reasoning: |-
+          Each neuron gets one matching entry from the bias vector $\mathbf{b}$. Add it before deciding whether that neuron is active.
+      - action: 'Apply ReLU to each entry'
+        result: '$(0,3)$'
+        reasoning: |-
+          ReLU takes the larger of zero and its input. It clips the first score to zero and passes the positive second score through unchanged.
+  supplementary:
+    - title: 'Reading the layer as one formula'
+      content: |-
+        Write the whole operation as $\mathbf h=\mathrm{ReLU}(W\mathbf x+\mathbf b)$. The $2\times2$ matrix $W$ has one row per neuron and one column per input. The bias vector $\mathbf b$ supplies one learned offset per neuron. The output $\mathbf h$ carries both activations to the next layer. Here the first neuron is silent and the second sends $3$.
+    - title: 'Why pack neurons into a matrix?'
+      content: |-
+        Putting all the weights into a matrix $W$ lets a GPU compute the weighted sums for thousands of neurons in parallel. Each output entry is a dot product of one row with the shared input.

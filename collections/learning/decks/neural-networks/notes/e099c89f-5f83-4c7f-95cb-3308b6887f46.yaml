@@ -3,30 +3,37 @@ type: flashcard
 content:
   front: 'Which values can the sigmoid $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ output?'
   back: 'Only numbers strictly between $0$ and $1$'
-  explanation: |-
-    **In plain words:** the sigmoid $\sigma(z) = \dfrac{1}{1 + e^{-z}}$ ("sigma of $z$") squashes any real number—from $-\infty$ to $+\infty$—strictly inside $(0, 1)$, approaching $0$ for very negative inputs and $1$ for very positive ones without ever reaching either end, with $z = 0$ landing right in the middle at $0.5$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Bound the exponential'
+        result: '$e^{-z}>0$'
+        reasoning: |-
+          A power of $e$ stays positive for every finite real score $z$. A negative exponent gives the reciprocal of another positive number.
+      - action: 'Add one'
+        result: '$1+e^{-z}>1$'
+        reasoning: |-
+          This is the denominator of the sigmoid. Even when the exponential is tiny, adding it puts the exact denominator above one.
+      - action: 'Take the reciprocal'
+        result: '$0<\sigma(z)<1$'
+        reasoning: |-
+          Dividing one by a positive number greater than one gives a positive fraction below one. For very negative scores the denominator grows without bound, and for very positive scores it approaches one. The continuous curve covers every intermediate value.
+  supplementary:
+    - title: 'Why a computer might display an endpoint'
+      content: |-
+        With limited precision, a computer can round a tiny probability to zero. A probability close enough to certainty can round to one. The strict bounds describe the mathematical function.
+    - title: 'From negative to positive scores'
+      content: |-
+        At $z=0$, the exponential is $1$, so $\sigma(0)=1/(1+1)=0.5$. Here $\sigma$ is read “sigma”. Each column is rounded from exact values.
 
-    **Starting point:**
+        | $z$ | $e^{-z}$ | $\sigma(z)$ |
+        | --- | --- | --- |
+        | $-5$ | $148.4$ | $0.0067$ |
+        | $0$ | $1$ | $0.5$ |
+        | $2$ | $0.135$ | $0.881$ |
+        | $5$ | $0.0067$ | $0.993$ |
+    - title: 'Probabilities, gates and small gradients'
+      content: |-
+        Logistic regression uses the sigmoid to turn a score into a probability. In long short-term memory networks (LSTMs) a sigmoid can act as a *gate*, deciding what fraction of a signal passes through.
 
-    - For every real number $z$, the exponential $e^{-z} = \dfrac{1}{e^z}$ is strictly positive ($e^{-z} > 0$), equals $1$ at $z = 0$, grows arbitrarily large when $z$ is very negative, and shrinks toward $0$ when $z$ is very positive.
-
-    **Step by step:**
-
-    1. **Prove $\sigma(z) > 0$ (never reaches $0$).** Because $e^{-z} > 0$, the denominator $1 + e^{-z}$ is strictly positive. Dividing the positive numerator $1$ by a positive denominator always gives a strictly positive number:\
-       $\sigma(z) = \dfrac{1}{1 + e^{-z}} > 0$
-    2. **Prove $\sigma(z) < 1$ (never reaches $1$).** Again because $e^{-z} > 0$, adding it to $1$ forces the denominator to be strictly greater than $1$ ($1 + e^{-z} > 1$). Dividing $1$ by a number larger than $1$ always yields a result strictly less than $1$:\
-       $\sigma(z) = \dfrac{1}{1 + e^{-z}} < 1$
-    3. **Check the midpoint and both extremes.** At $z = 0$, $e^0 = 1$, giving $\sigma(0) = \dfrac{1}{1 + 1} = 0.5$. As $z$ grows very positive, $e^{-z} \to 0$ and $\sigma(z)$ approaches $\dfrac{1}{1 + 0} = 1$; as $z$ becomes very negative, $e^{-z}$ grows huge and $\sigma(z)$ shrinks toward $0$. Because $\sigma(z)$ climbs smoothly across all of $(0, 1)$, it can output every number strictly between $0$ and $1$, and nothing outside.
-
-    **Putting it together** (non-exact values rounded to three decimals, or two significant digits for tiny values):
-
-    | $z$ | $e^{-z}$ | $\sigma(z)$ |
-    | --- | --- | --- |
-    | $-5$ | $148.4$ | $0.0067$ |
-    | $0$ | $1$ | $0.5$ |
-    | $2$ | $0.135$ | $0.881$ |
-    | $5$ | $0.0067$ | $0.993$ |
-
-    **Why it exists:** a number strictly between $0$ and $1$ reads directly as a probability, which is why binary classifiers (logistic regression) apply sigmoid to their output score. Early networks also used it inside hidden layers, though today it mostly appears where a bounded $(0, 1)$ value or gate is wanted (such as LSTM gates).
-
-    **Watch out:** near both $0$ and $1$, the curve goes almost flat—meaning a tiny slope that shrinks training signals through deep stacks (explored further in the Backpropagation deck).
+        It was also common in early networks’ hidden layers. Near both limits the curve flattens and the slope approaches zero. The *Backpropagation* deck explores why multiplying those tiny slopes through many layers can make early weights learn slowly.

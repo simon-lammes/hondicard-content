@@ -39,8 +39,9 @@ Two readers meet each note, and it serves both:
   prerequisites behind** (rusty on definitions or rules from earlier cards or earlier decks, without
   going 10 steps back to basic arithmetic).
 
-Every note has an `explanation`: flashcards, clozes and quizzes alike. The answer never repeats it,
-and it never repeats the answer as its first line.
+The file format makes `content.explanation` optional. In this learning path we write one for
+every flashcard, cloze and quiz. Start with the idea that makes the answer click. The learner
+can already see the answer.
 
 ### How to write an explanation
 
@@ -49,28 +50,94 @@ note, and do not impose a word cap. Take the space needed so every logical step 
 and keep the layout easy to scan so a learner who understands most of it can skip straight to the
 part they missed.
 
-**Core principles:**
+**Choose the form that best teaches this answer.**
+
+- Keep `explanation` as a Markdown string for definitions, comparisons, a single observation or a
+  short explanation that reads best in one go. A numbered list alone is no reason to change it.
+- Use `type: derivation` when following a sequence of moves helps the learner reach the answer.
+  A calculation, a proof, a trace through code or a sequence of tensor shapes can all qualify.
+  If you have to invent intermediate results to fill the rows, keep the explanation in prose.
+- Both forms share the same optional `content.supplementary` list. Put it beside `explanation`,
+  at the same indentation. It belongs to the note and can also stand on its own. Each entry
+  has a plain-text `title` and a Markdown `content` string. The app shows the titles in the order
+  you write them. Each topic starts closed and opens independently.
+- Write Markdown directly as a string, usually with `|-`. There is no `type: prose` wrapper.
+  A derivation contains only `type` and `steps`. Never nest `supplementary` in a derivation or a
+  step. A bold label inside Markdown stays visible as text. Use a list entry for anything
+  the learner should be able to open separately.
+
+**Writing a derivation**
+
+- Write one or more `steps` in order. Give each a short `action`, its immediate `result` and
+  the `reasoning` behind it.
+  The learner sees the actions and results together and can open any reason independently.
+  First read just the visible rows. Can you follow the calculation all the way to the answer?
+- Start the action with a verb. Show the resulting expression, value, shape or observation in
+  `result`. Leave enough space for fractions on a phone. Split a long chain at a useful intermediate
+  result. The app supplies the numbers and the control for opening each step.
+- Explain the specific choice or rule in `reasoning`. Define unfamiliar symbols when they first
+  appear. Someone who opens only this step should be able to understand it from the visible rows
+  and this explanation. Use the same Markdown, code and KaTeX conventions as elsewhere.
+- Keep the existing note type, prompt and answer separate from the explanation. The logarithm
+  example below shows the complete form.
+
+**Preserving depth in both forms**
+
+- **Keep the background comprehensive.** A learner should be free to skip it or read all of it.
+  There is no word limit or target number of sections. Keep the answer quick to check and the
+  main explanation easy to scan. Use the expandable sections to give detailed explanations room.
+- **Put each idea where a learner needs it.** Keep essential definitions, assumptions and
+  examples in the main Markdown or in the `reasoning` of the step that uses them. If a reader
+  needs a snippet to follow a line-by-line explanation, keep the two together. Use
+  `supplementary` for deeper intuition, a second solution, a worked check, a proof, the origins
+  of a method, a counterexample or a practical application.
+  A detailed example can include its intermediate arithmetic, table, code, output and interpretation.
+  Give readers the assumptions, units and rounding conventions needed to reproduce it.
+- **Give each independent question its own entry.** Use a short, plain-text `title` that tells
+  the reader what they can learn, such as “Bits and nats” or “What if a wrong answer costs one
+  point?”. In `content` use Markdown, math, tables and fenced code as needed. Readers may open
+  these sections in any order. Restate any inputs they need and avoid references to another
+  closed section. Keep a table and its interpretation together. Combine overlapping explanations
+  when that helps the reader, preserving the distinct details of both.
+- **Explain why it matters and make the connections explicit.** Keep useful warnings, limits of
+  analogies, named sources and links, and the links between ideas across the learning path.
+  “Where you’ll meet it again” points to a later or parallel deck. “Where it connects” recalls an
+  earlier one. Name the concept and explain how it applies here. For example, a note about
+  guessing on a benchmark can show how a penalty changes the expected score, explain why a
+  leaderboard might reward bluffing, cite the research and connect the example to both
+  expectation and model evaluation. Use only the sections that teach something on this note.
+- **Compare revisions with the original note.** Account for every useful detail, including
+  examples inside numbered steps, definitions, reasoning about wrong options and paragraphs
+  without headings. Reuse good explanations. Correct errors and qualify claims that depend on
+  assumptions. Move useful material out of the visible path before considering any deletion.
+  Omit `supplementary` only when there really is no further useful context. If the format can’t
+  express an important distinction, flag it for the app team and preserve the material.
+- **When revising Markdown**, read past the bold labels. A worked example may be essential to
+  the argument or it may be a useful extra check. In the latter case, move the entire example
+  into one entry and give it a specific title. Turn any context in the old heading into a
+  sentence in the body. Remove the repeated label and check that the remaining prose still flows.
+
+**Teaching principles for both forms**
 
 - **Take 1–3 steps back, right where the prerequisite is needed.** Never bury prerequisites in a
   callout at the bottom (do not use `> 🔙 Refresher`). Instead, place each needed definition or rule
   where the learner first relies on it:
   - **Inline in the step that uses it (the flexible default):** ideal when different prerequisites
     enter at different points in a chain (for example, a causal mechanism or multi-stage calculation).
-  - **Upfront under `**Starting point:**`:** ideal when the reasoning depends on 1–2 definitions or
-    facts before step 1 even begins (for example, refreshing what $\log_2 x$ and $\ln x$ mean before
-    deriving change of base). Someone 2–3 steps behind gets them in order; someone who already knows
-    them skips the whole **Starting point** block in one glance.
+  - **At the start of a Markdown explanation** when the reader needs one or two definitions before
+    the argument begins. Put them under **Starting point** so a reader who knows them can skip
+    straight to the argument.
 - **Explain the logic, not just a numeric check.** Never substitute plugging numbers into an
   unexplained formula for explaining *why* the answer holds. Every logical step must state both
   **the move** and **why it is valid or why we make it**, with no unexplained leaps.
 - **Use examples only when they serve a clear purpose:**
   - *Inside a step*, a tiny concrete parallel when it makes an abstract rule click immediately
     (such as `(just like $(10^2)^3 = 10^{2 \cdot 3}$)`).
-  - *At the end* (**Putting it together** or **Check**), a small concrete example showing how the
-    finished formula or mechanism works as a whole.
+  - *In a supplementary entry*, a worked example showing how the finished formula or mechanism
+    works as a whole. Name the case or the question it answers in the title.
   - When the card itself asks to compute a specific case (such as $9^{1/2}$ or tensor shapes for
     concrete dimensions), walking through that case *is* the step-by-step chain.
-- **Make every explanation easy to scan:**
+- **Make Markdown explanations easy to scan:**
   - Start with **In plain words:**—one or two sentences giving the big-picture intuition or strategy
     (a roadmap, not an unexplained abstract conclusion).
   - In **Step by step:**, use a numbered list where each step begins with a short **bold action or
@@ -91,24 +158,17 @@ part they missed.
     into the prose where they help (such as `$\log_2 x$ ("log base $2$ of $x$")`), and add an
     explicit spoken reading only when genuinely unfamiliar symbols or notation appear (such as
     $\nabla L$, $\sum$, $\prod$, $D_{\mathrm{KL}}(p \,\|\, q)$, or $\sigma(z)$).
-- **Quizzes:** end the core explanation with **Why the others are tempting** (keep the same heading
-  even on multi-select quizzes with one wrong option), starting each bullet with the bolded wrong
-  option—the misconception that makes it look right and why it fails. Place it right *before* any
-  optional bottom context (**Watch out**, **Why it matters**, **Where you'll meet it again**,
-  **Where it connects**).
+- **Quizzes** need a complete explanation of the correct answer with all topics closed. Make
+  **Why the others are tempting** the first supplementary title, even on a multi-select quiz
+  with one wrong option. Start each bullet with the bolded wrong option. Show the reasoning or
+  calculation that makes it look right and explain where it fails.
 - **Multi-gap clozes:** when a cloze tests more than one gap, explicitly explain *every* gap and
   rule it tests, not just the first one. Refer to gaps in learner-facing terms (`first gap`,
   `second gap`), never raw YAML markup (`` `c1` ``, `` `c2` ``).
-- **Optional deeper context at the bottom:** include **Why it exists**, **Why it matters**,
-  **Where you'll meet it again** (for downstream or parallel decks), **Where it connects** (for
-  callbacks to already-completed prerequisite decks), **Watch out**, or **Where the analogy breaks**
-  *only* when it adds genuine value—never as required boilerplate. When there is rich background
-  worth sharing (such as why both bits and nats exist in ML), give the curious learner room to keep
-  reading; since it sits at the bottom, readers who only wanted the solution can stop earlier.
 
 ### Validation checklist
 
-Read every explanation back against four tests before considering it done:
+Read every explanation back against six tests before considering it done:
 
 1. **2–3 steps behind test:** can a learner who forgot 1–3 layers of prerequisites follow every step
    from top to bottom and genuinely understand the solution?
@@ -118,8 +178,14 @@ Read every explanation back against four tests before considering it done:
    still explain *why* the answer is true? (Exception: for "Is X always true? → No" cards, a
    concrete counterexample *is* a valid proof of "No"—still pair it with structural intuition for
    *why* it fails.)
-4. **2-second skip test:** by scanning only the bold step lead-ins (and **Starting point** if
-   present), can a learner who already knows most of it jump straight to the step they missed?
+4. **2-second skip test:** can a learner spot the step they missed by scanning just the actions
+   and results of a derivation or the lead-ins of a Markdown explanation?
+5. **Depth check.** Can a curious learner find the intuition, limits, worked examples and
+   connections? When revising, compare the two versions side by side. Where did each useful
+   detail go, including the sources and the examples embedded in the old steps?
+6. **Independent reading.** Can a learner follow the solution with every section closed, then
+   open any single reason or background topic and understand it? Read tables, formulas and code
+   at phone width. Split long expressions at meaningful points and keep all the reasoning.
 
 ### The kinds of notes
 
@@ -196,42 +262,98 @@ Every deck uses all three stages, and its new cards come in that order:
   own line with a trailing backslash `\` (no trailing spaces after it). When a step has stacked
   equations or a short follow-up sentence directly below an equation, put a trailing `\` on every
   preceding equation line (or start follow-up text after a blank line) so GFM does not pull lines
-  together. Keep Markdown tables outside numbered lists (e.g. after the list or under **Putting it
-  together**) so they do not split list numbering.
+  together. Keep Markdown tables outside numbered lists so they do not split list numbering.
+  This applies inside supplementary entries too.
 
-### A note in this repository's style
+### A Markdown explanation with supplementary reading
+
+```yaml
+type: flashcard
+stage: warmUp
+content:
+  front: 'Which news tells you more: "the sun rose this morning" or "it snowed in the Sahara this morning"?'
+  back: 'The snow in the Sahara'
+  explanation: |-
+    **In plain words:** The more surprising the news, the more it tells you. If you were already certain something would happen, hearing that it did adds nothing. If you thought it was almost impossible, you may have to rethink what you know about the world.
+
+    | News | Probability you gave it beforehand | What you learn when it happens |
+    | --- | --- | --- |
+    | The sun rose | Almost $1$ (practically certain) | Almost nothing—you already knew |
+    | Snow in the Sahara | Tiny (close to $0$) | A lot—something rare and unexpected happened |
+  supplementary:
+    - title: 'How to measure surprise'
+      content: |-
+        Information theory gives this idea a number. If you gave an outcome a probability of $p$, its **surprise** (or *information content*) is $-\ln p$. A certain outcome gives $-\ln 1 = 0$. The smaller the probability, the larger the surprise. Another note in this deck explains why we use a logarithm.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        When a language model predicts the next token, its loss measures how surprised it is by the token that actually comes next. Training adjusts the model to make those tokens less surprising on average.
+```
+
+### A worked derivation
 
 ```yaml
 type: flashcard
 content:
   front: How do you compute $\log_2 x$ if your calculator only has $\ln$?
   back: '$\log_2 x = \dfrac{\ln x}{\ln 2}$'
-  explanation: |-
-    **In plain words:** we want an exponent in base $2$, but the calculator only gives exponents in base $e$. The strategy is to rewrite $2$ as a power of $e$, turning the whole problem into base $e$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Call the exponent $y$'
+        result: '$2^y = x$'
+        reasoning: |-
+          $\log_2 x$ asks which power of $2$ gives $x$. Calling that power $y$ turns the question into an equation. This works for any $x > 0$.
+      - action: 'Write $2$ as a power of $e$'
+        result: '$(e^{\ln 2})^y = x$'
+        reasoning: |-
+          The $\ln$ key tells us which power of $e$ gives a number. For $2$, that power is $\ln 2$. So $e^{\ln 2}$ is just $2$ written in the calculator’s base.
+      - action: 'Multiply the exponents'
+        result: '$e^{y\,\cdot\,\ln 2} = x$'
+        reasoning: |-
+          Raising a power to another power multiplies the exponents. Here we multiply $\ln 2$ by $y$. We can write the two factors in either order.
 
-    **Starting point:**
+          $(a^m)^n = a^{m\,\cdot\,n}$
+      - action: 'Identify the exponent'
+        result: '$y \cdot \ln 2 = \ln x$'
+        reasoning: |-
+          The previous line says that raising $e$ to $y \cdot \ln 2$ gives $x$. Only one exponent does that, and by definition it’s $\ln x$.
+      - action: 'Divide both sides by $\ln 2$'
+        result: '$y = \dfrac{\ln x}{\ln 2}$'
+        reasoning: |-
+          Since $\ln 2$ is nonzero, we can divide by it to undo the multiplication. That leaves $y$ on its own, and we know from step 1 that $y = \log_2 x$.
+  supplementary:
+    - title: 'Bits and nats'
+      content: |-
+        Imagine picking one of eight equally likely cards. A yes-or-no question that splits the possibilities evenly gives you **one bit** of information, just like learning the result of a fair coin flip. Three such answers narrow eight cards down to four, then two, then one. That’s $\log_2 8=3$ bits. Bits make it easy to relate information to binary decisions and compression.
 
-    - **$\log_2 x$** ("log base $2$ of $x$") is the power you raise $2$ to in order to get $x$. Calling that unknown power $y$ gives $2^y = x$.
-    - **$\ln x$** ("the natural log of $x$") asks the same question for the fixed base $e \approx 2.718$. Because $\ln 2$ is the power on $e$ that gives $2$, raising $e$ to $\ln 2$ gives $2$ back: $2 = e^{\ln 2}$ (just as $2^{\log_2 8} = 2^3 = 8$).
+        **Nats** measure the same information using base $e$. In *Surprise, entropy and cross-entropy*, you’ll meet surprise (how unexpected one outcome is), entropy (average surprise) and cross-entropy (average surprise under a prediction). You can express all three in either unit.
 
-    **Step by step:**
+        $$
+        \text{bits}=\dfrac{\text{nats}}{\ln 2}
+        $$
 
-    1. **Substitute $2 = e^{\ln 2}$ into $2^y = x$.** Replacing $2$ puts the equation in base $e$, which the calculator understands:\
-       $(e^{\ln 2})^y = x$
-    2. **Combine the stacked exponents.** Raising a power to another power multiplies the exponents (just like $(10^2)^3 = 10^{2 \cdot 3}$):\
-       $e^{y \cdot \ln 2} = x$
-    3. **Read off the exponent as $\ln x$.** The line above says raising $e$ to $y \cdot \ln 2$ gives $x$. By definition, the power on $e$ that gives $x$ is $\ln x$, so those two exponents must be equal:\
-       $y \cdot \ln 2 = \ln x$
-    4. **Solve for $y$.** Divide both sides by $\ln 2$, and recall that $y = \log_2 x$:\
-       $\log_2 x = \dfrac{\ln x}{\ln 2}$
+        One bit is $\ln 2\approx 0.693$ nats. One nat is about $1.44$ bits. So learning which card was picked gives you $\ln 8\approx 2.079$ nats, the same three bits as before.
+    - title: 'Why training losses often use nats'
+      content: |-
+        The natural log works especially well with calculus. The slope of $\ln x$ is simply $1/x$, while the slope of $\log_2 x$ has an extra factor of $1/\ln 2$. And the slope of $e^x$ is $e^x$ itself.
 
-    **Putting it together** ($x = 8$): $\ln 8 \approx 2.079$ and $\ln 2 \approx 0.693$, so $\dfrac{2.079}{0.693} = 3$—matching $2^3 = 8$. Nothing in these steps is special to base $2$; for any base $b$, $\log_b x = \dfrac{\ln x}{\ln b}$.
+        Softmax, the function that turns model scores into probabilities, uses powers of $e$. Taking a natural log undoes that exponential, since $\ln(e^z)=z$. This is one reason libraries such as PyTorch use natural logs for cross-entropy loss.
 
-    **Where you'll meet it again:** in information theory and LLMs, surprise, entropy, and cross-entropy are measured in either **bits** (using $\log_2$) or **nats** (using $\ln$), and both exist for good reasons:
+        Changing the whole loss from nats to bits multiplies every value by the same positive constant. The same models minimise it. The slopes also scale, though, so the same learning rate can give different training steps.
+    - title: 'Try it on a calculator'
+      content: |-
+        For $x=8$, enter $\ln 8$ and divide by $\ln 2$. To three decimal places the two logs are $2.079$ and $0.693$. Their ratio is $3$. Check by raising $2$ to that power. You get $2^3=8$.
 
-    - **Bits ($\log_2$) are built for intuition and binary choices.** One bit is the information in a single fair coin flip, or one yes/no question that halves the remaining possibilities. Identifying $1$ of $8$ equally likely options takes $\log_2 8 = 3$ yes/no questions—$3$ bits. That is why papers, compression, and human explanations often report entropy in bits.
-    - **Nats ($\ln$, base $e$) are built for calculus and training.** The derivative of $\ln x$ is simply $\frac{1}{x}$ (and the derivative of $e^x$ is $e^x$), whereas differentiating $\log_2 x$ drags along an extra $\frac{1}{\ln 2}$ factor everywhere. On top of that, softmax builds probabilities with $e^x$, which $\ln$ cancels cleanly without extra constants. That is why ML libraries like PyTorch compute cross-entropy loss in nats.
-    - **Switching between them is just one constant.** Our formula $\log_2 x = \frac{\ln x}{\ln 2}$ means converting nats to bits divides by $\ln 2 \approx 0.693$ (equivalently multiplies by $\frac{1}{\ln 2} \approx 1.44$, so $1\text{ nat} \approx 1.44\text{ bits}$). Because every loss scales by the exact same positive constant, training in nats and training in bits find the exact same model—only the unit changes.
+        Two familiar rules explain why the calculator trick works. Just as $2^{\log_2 8}=8$, the natural log gives $e^{\ln 2}=2$, with $e\approx 2.718$. And $(10^2)^3=10^{2\cdot 3}$ illustrates why we multiply the exponents in step 3.
+    - title: 'Can I use another base?'
+      content: |-
+        Replace $2$ throughout by a base $b$. For $x>0$ and $b>0$ with $b\ne 1$, the same argument gives
+
+        $$
+        \log_b x=\dfrac{\ln x}{\ln b}.
+        $$
+
+        Base $1$ fails for two related reasons. Every power of $1$ is $1$, so there’s no unique exponent to recover, and $\ln 1=0$ would make us divide by zero.
 ```
 
 ### Workflow for agents
@@ -242,9 +364,9 @@ content:
    where a concept is already taught and to avoid duplicates.
 2. Write new notes as files in the deck's `notes/` directory, one note each, any file name.
 3. Run `node .hondicard/validate.mjs --assign-ids` and fix every error and warning.
-4. Read every note back against the four validation tests above (2–3 steps behind, no magic moves,
-   delete-the-example, 2-second skip) and verify that the short answer stays short. Then read it as
-   the expert: is every claim and computed number correct, precise, and worth a review?
+4. Read every note back against the six validation tests above, including the original note when
+   revising. Verify that the short answer stays short, every claim and computed number is
+   accurate, and the full background is there for readers who want it.
 
 <!-- hondicard:begin -->
 

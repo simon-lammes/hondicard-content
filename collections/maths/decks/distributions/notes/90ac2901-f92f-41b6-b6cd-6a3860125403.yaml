@@ -3,26 +3,39 @@ type: flashcard
 content:
   front: Two fair dice are rolled and $X$ is their sum. What is $P(X = 7)$?
   back: '$\dfrac{1}{6}$'
-  explanation: |-
-    **In plain words:** a *discrete* random variable takes separate, countable values, so a table pairing every possible value with its probability describes it completely—that table is its *distribution*. To find $P(X = 7)$ ("the probability that $X$ equals $7$"), count how many equally likely die pairs sum to $7$ out of all possible pairs.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the ordered pairs'
+        result: '$6\cdot6=36$'
+        reasoning: |-
+          For each number on the first die there are six on the second. With independent fair dice all these pairs have the same chance.
+      - action: 'Find a partner for each first roll'
+        result: '6 favourable pairs'
+        reasoning: |-
+          If the first roll is $a$, the second must be $7-a$. Each of the six possible first rolls has exactly one partner. For example, $(1,6)$ and $(6,1)$ count separately.
+      - action: 'Divide favourable pairs by all pairs'
+        result: '$P(X=7)=\dfrac6{36}=\dfrac16$'
+        reasoning: |-
+          Each of the six successful pairs has probability $1/36$. The possible sums themselves have different numbers of pairs, so they aren’t equally likely.
+  supplementary:
+    - title: 'All eleven possible sums'
+      content: |-
+        Each entry counts the ordered pairs that give a sum $x$. Divide the count by $36$ to get $P(X=x)$.
 
-    **Step by step:**
+        | Sum | Pairs | Sum | Pairs |
+        | --- | --- | --- | --- |
+        | $2$ | $1$ | $8$ | $5$ |
+        | $3$ | $2$ | $9$ | $4$ |
+        | $4$ | $3$ | $10$ | $3$ |
+        | $5$ | $4$ | $11$ | $2$ |
+        | $6$ | $5$ | $12$ | $1$ |
+        | $7$ | $6$ | | |
 
-    1. **Count all equally likely outcomes.** Treating the two dice as distinct (imagine one red, one blue), the first die has $6$ outcomes and the second independently has $6$ outcomes, so every ordered pair $(a, b)$ has the same probability $\frac{1}{36}$:\
-       $6 \cdot 6 = 36\text{ equally likely ordered pairs}$
-    2. **Count every ordered pair that sums to $7$.** Because the dice are distinct, $(3, 4)$ and $(4, 3)$ are two different outcomes. Each of the $6$ faces on the first die pairs with exactly one face on the second die to make $7$:\
-       $(1, 6),\; (2, 5),\; (3, 4),\; (4, 3),\; (5, 2),\; (6, 1) \quad (6\text{ pairs})$
-    3. **Divide favorable pairs by total pairs.** The $6$ pairs cannot happen at the same time, so their probabilities add up:\
-       $P(X = 7) = \dfrac{6}{36} = \dfrac{1}{6}$
-
-    **Putting it together** (the full discrete distribution of $X$; divide each count by $36$ to get $P(X = x)$):
-
-    | $x$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ | $8$ | $9$ | $10$ | $11$ | $12$ |
-    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-    | pairs | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ | $5$ | $4$ | $3$ | $2$ | $1$ |
-
-    The counts add up to $36$, so the probabilities add up to $\frac{36}{36} = 1$.
-
-    **Why it exists:** once you have a discrete variable's probability table, any probability question reduces to a lookup or a sum—for example, $P(X \geq 11) = P(X = 11) + P(X = 12) = \frac{2}{36} + \frac{1}{36} = \frac{3}{36} = \frac{1}{12}$.
-
-    **Watch out:** the sums are *not* equally likely even though both dice are fair. Only one pair—$(1, 1)$—sums to $2$, while six different pairs sum to $7$.
+        The counts add up to $36$, so the probabilities add up to $36/36=1$.
+    - title: 'What’s the chance of at least eleven?'
+      content: |-
+        Once you have the distribution you can add up the cases that qualify. Two pairs give $11$ and one gives $12$, so $P(X\ge11)$ is $2/36+1/36=1/12$. The three qualifying pairs are $(5,6)$, $(6,5)$ and $(6,6)$. Counting them directly gives $3/36=1/12$ too.
+    - title: 'Watch out'
+      content: |-
+        The sums are *not* equally likely even though both dice are fair. Only one pair—$(1, 1)$—sums to $2$, while six different pairs sum to $7$.

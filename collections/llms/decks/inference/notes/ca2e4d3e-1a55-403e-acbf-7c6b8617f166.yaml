@@ -16,17 +16,21 @@ content:
     1. **Every token adds a fixed payload across every layer.** In each of the $n_{\text{layers}}$ transformer layers, a token produces one key vector and one value vector (each as wide as the model's hidden size $d_{\text{model}}$ across all heads in standard multi-head attention), adding $2 \cdot d_{\text{model}} \cdot n_{\text{layers}}$ stored numbers for that token.
     2. **Nothing can be thrown away during generation.** Each new token still needs to attend back to every earlier token in the context, so the cache keeps appending rather than overwriting.
     3. **Memory scales directly with length and concurrent users.** Doubling the text length doubles the cache size, and serving $10$ conversations at once requires keeping $10$ separate caches in memory simultaneously.
+  supplementary:
+    - title: 'What GPT-2 small caches for each token'
+      content: |-
+        GPT-2 small has $12$ layers and a width of $d_{\text{model}}=768$.
 
-    **Putting it together** (GPT-2 small: $12$ layers, $d_{\text{model}} = 768$):
+        | Per token, per layer | Numbers stored |
+        | --- | --- |
+        | One key vector | $768$ |
+        | One value vector | $768$ |
+        | Both, across all $12$ layers | $2 \cdot 768 \cdot 12 = 18{,}432$ |
 
-    | Per token, per layer | Numbers stored |
-    | --- | --- |
-    | One key vector | $768$ |
-    | One value vector | $768$ |
-    | Both, across all $12$ layers | $2 \cdot 768 \cdot 12 = 18{,}432$ |
-
-    Over a $1{,}024$-token text, that comes to $18{,}432 \cdot 1{,}024 = 18{,}874{,}368$ (about $18.9$ million) stored numbers—for one text alone.
-
-    **Why it matters:** for large models and long conversations, the KV cache grows to gigabytes per user and often becomes the main limit on how many conversations one GPU can serve at once.
-
-    **Where you'll meet it again:** another note of this deck turns this count into an exact formula in bytes, and *Making LLMs efficient* covers techniques that shrink the cache.
+        Over a $1{,}024$-token text, that comes to $18{,}432 \cdot 1{,}024 = 18{,}874{,}368$ (about $18.9$ million) stored numbers—for one text alone.
+    - title: 'Why it matters'
+      content: |-
+        For large models and long conversations, the KV cache grows to gigabytes per user and often becomes the main limit on how many conversations one GPU can serve at once.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Another note of this deck turns this count into an exact formula in bytes, and *Making LLMs efficient* covers techniques that shrink the cache.

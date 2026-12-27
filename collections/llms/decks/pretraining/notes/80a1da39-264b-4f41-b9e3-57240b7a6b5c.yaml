@@ -3,16 +3,32 @@ type: flashcard
 content:
   front: A pretraining run uses batches of 512 sequences of 2,048 tokens each. How many tokens does one step see, and about how many steps does it take to train on 20 billion tokens?
   back: '$1{,}048{,}576$ tokens per step; about $19{,}000$ steps'
-  explanation: |-
-    **In plain words:** in next-token prediction, every token position in a sequence generates its own training loss, so LLM batch sizes are measured in **tokens per step** rather than just documents. Multiply sequences per batch by tokens per sequence to find one step's tokens, then divide the total token budget by that batch size to count optimizer steps.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count one batch'
+        result: '$512\cdot 2{,}048=1{,}048{,}576$ tokens'
+        reasoning: |-
+          The batch has $512$ rows. Each row contributes $2{,}048$ token positions. Assuming one full batch per update, this is the number of tokens the optimizer sees per step.
+      - action: 'Divide the token budget by the batch size'
+        result: '$\dfrac{20\cdot10^9}{1{,}048{,}576}\approx 19{,}073.49$'
+        reasoning: |-
+          The numerator counts tokens for the entire run. The denominator counts tokens per step, so the quotient measures steps.
+      - action: 'Round to a practical estimate'
+        result: 'About $19{,}000$ steps'
+        reasoning: |-
+          The question asks for a rough count. To process at least the stated budget using only full batches, round the unrounded quotient up to $19{,}074$ steps.
+  supplementary:
+    - title: 'What if gradients accumulate?'
+      content: |-
+        If one optimizer update combines several of these batches, each update covers more tokens. Multiply by the number of batches per update before dividing the token budget.
+    - title: 'Why training batches are counted in tokens'
+      content: |-
+        In *GPT end to end*, causal masking lets each position predict its next token in parallel with the other positions. With a target at every position, a batch gives $512\cdot2{,}048=2^9\cdot2^{11}=2^{20}$ predictions. Counting documents would obscure how many token positions contribute.
 
-    **Step by step:**
+        A small network might process $32$ or $128$ examples in one update. Here even the count of $512$ sequences hides the scale of the batch. More than a million next-token targets can contribute to one update, although neighbouring targets in the same sequence are related.
 
-    1. **Count the tokens processed in one optimizer step.** Recall from *GPT end to end* that causal masking lets one forward pass over a $2{,}048$-token sequence make a next-token prediction at every position, giving $2{,}048$ training tokens per sequence. Across $512$ sequences—using $512 = 2^{9}$ and $2{,}048 = 2^{11}$—that is $2^{20}$ (just over one million) tokens per step:\
-       $512 \cdot 2{,}048 = 2^{9} \cdot 2^{11} = 2^{20} = 1{,}048{,}576\text{ tokens}$
-    2. **Divide total training tokens by tokens per step.** Each weight update consumes $1{,}048{,}576$ tokens out of the $20$-billion-token run ($20 \cdot 10^{9}$), giving about $19{,}000$ optimizer steps:\
-       $\dfrac{20{,}000{,}000{,}000}{1{,}048{,}576} \approx 19{,}073\text{ steps}$ (rounded)
-
-    **Why it matters:** million-token batches are huge compared to the $32$ or $128$ examples used for small networks. Averaging gradients across a million tokens reduces gradient noise and lets thousands of accelerators process slices of the same batch in parallel before syncing one weight update. In addition, learning-rate schedules (warm-up and decay from *Training deep networks*) are laid out over the number of **steps**, not raw tokens.
-
-    **Watch out:** growing the batch size further is not free progress forever. Beyond a problem-dependent *critical batch size*, packing even more tokens into one step barely improves the gradient direction, so the same total tokens buy less learning.
+        A large cluster can split one batch across thousands of accelerators. They process different tokens in parallel, then synchronise their gradients before the shared update. When the warm-up and decay schedules from *Training deep networks* are specified in steps, changing the tokens per update also changes how much text the model sees during warm-up.
+    - title: 'Why keep the batch from growing indefinitely?'
+      content: |-
+        Averaging gradients across more tokens can reduce noise. Beyond a problem-dependent **critical batch size**, extra tokens in one update may improve its direction very little. For the same total tokens, a larger batch also buys fewer opportunities to update the weights.

@@ -10,33 +10,37 @@ content:
 
     What shape does `q` have afterwards?
   back: '`(batch, 12, seq, 64)`'
-  explanation: |-
-    **In plain words:** `view` slices each position's $768$-number query into $12$ heads of $64$ numbers without copying data, and `transpose(1, 2)` moves the `12`-head axis in front of `seq`. Putting `(seq, 64)` in the last two axes lets PyTorch run all $12$ heads across the entire batch in a single batched matrix multiplication, treating each head like an extra batch element.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Split the last axis into heads'
+        result: '`(batch, seq, 12, 64)`'
+        reasoning: |-
+          Each position holds $768=12\cdot64$ numbers. The call to `view` groups them into 12 heads of 64 coordinates without changing their order.
+      - action: 'Swap axes 1 and 2'
+        result: '`(batch, 12, seq, 64)`'
+        reasoning: |-
+          Axes are numbered from zero. The sequence axis is 1 and the new head axis is 2. After `transpose`, each head has its own table of positions by coordinates.
+  supplementary:
+    - title: 'From projections to joined heads'
+      content: |-
+        The projection $W_Q$ produces the queries. Keys `k` and values `v` split and transpose in the same way. Scale and mask the scores before applying softmax.
 
-    **Starting point:**
+        | Operation | Shape |
+        | --- | --- |
+        | `q` after $W_Q$ | `(batch, seq, 768)` |
+        | `q.view(batch, seq, 12, 64)` | `(batch, seq, 12, 64)` |
+        | `.transpose(1, 2)` | `(batch, 12, seq, 64)` |
+        | scores `q @ k.transpose(-2, -1)`, then softmax weights | `(batch, 12, seq, seq)` |
+        | weighted values `weights @ v` | `(batch, 12, seq, 64)` |
+        | `.transpose(1, 2)` and rejoin heads | `(batch, seq, 768)` |
+        | output projection $W_O$ (added to stream) | `(batch, seq, 768)` |
+    - title: 'Why put heads before positions?'
+      content: |-
+        For a tensor with four axes numbered `0` to `3`, `view` groups entries without copying them when the memory layout permits. PyTorch’s `@` multiplies the last two axes as matrices, treating the earlier axes as batch dimensions. If those batch dimensions differ, PyTorch uses **broadcasting**. For instance, a matrix with a head dimension of size one can be reused across all twelve heads. Here each head has its own `(seq, 64)` matrix, so a batched multiplication handles all texts and heads together.
 
-    - **Per-head width $d_k$:** multi-head attention runs $n_{\text{heads}}$ smaller attention computations in parallel, dividing $d_{\text{model}}$ evenly into slices of size $d_k = d_{\text{model}} / n_{\text{heads}} = 768 / 12 = 64$.
-    - **0-based axes and batched `@`:** a 4D tensor's axes are indexed `0, 1, 2, 3`. PyTorch's `@` operator multiplies the *last two axes* (`-2` and `-1`) as 2D matrices while broadcasting independently over every earlier axis.
+        In `q @ k.transpose(-2, -1)`, negative indices count from the end, so `(-2, -1)` swaps `seq` and `64` to form `(batch, 12, 64, seq)`—computing $K^\top$ for every batch item and every head at once.
 
-    **Step by step:**
+        Splitting the $768\times768$ projections this way adds no parameters. Heads can still specialise, for example in attending to the previous token or to a grammatical subject.
 
-    1. **Start with the projected queries from $W_Q$.** Multiplying the `(batch, seq, 768)` stream by $W_Q$ gives `q` of shape `(batch, seq, 768)` (axis `0 = batch`, axis `1 = seq`, axis `2 = 768`).
-    2. **Split axis `2` into $12$ heads of $64$ with `.view(batch, seq, 12, 64)`.** Since $12 \cdot 64 = 768$, the total number of entries is unchanged; `q` now has shape `(batch, seq, 12, 64)` (axis `1 = seq`, axis `2 = 12`).
-    3. **Swap axis `1` (`seq`) and axis `2` (`12`) with `.transpose(1, 2)`.** Moving the head axis ahead of `seq` gives each head its own `(seq, 64)` matrix on the last two axes, ready for `q @ k.transpose(-2, -1)`:\
-       `(batch, seq, 12, 64)` $\to$ `(batch, 12, seq, 64)`
-
-    **Putting it together** (tracing every shape through the attention sublayer; `k` and `v` are split and transposed the exact same way):
-
-    | Operation | Shape |
-    | --- | --- |
-    | `q` after $W_Q$ | `(batch, seq, 768)` |
-    | `q.view(batch, seq, 12, 64)` | `(batch, seq, 12, 64)` |
-    | `.transpose(1, 2)` | `(batch, 12, seq, 64)` |
-    | scores `q @ k.transpose(-2, -1)`, then softmax weights | `(batch, 12, seq, seq)` |
-    | weighted values `weights @ v` | `(batch, 12, seq, 64)` |
-    | `.transpose(1, 2)` and rejoin heads | `(batch, seq, 768)` |
-    | output projection $W_O$ (added to stream) | `(batch, seq, 768)` |
-
-    **Why it matters:** splitting into heads adds zero parameters—the same $768 \times 768$ matrices produce $12$ parallel views, letting different heads specialise (one tracking the previous token, another tracking a grammatical subject) in a single GPU matrix multiply.
-
-    **Watch out:** in `q @ k.transpose(-2, -1)`, negative indices count from the end, so `(-2, -1)` swaps `seq` and `64` to form `(batch, 12, 64, seq)`—computing $K^\top$ for every batch item and every head at once.
+        For $n_{\text{heads}}$ equal heads, each has width $d_k=d_{\text{model}}/n_{\text{heads}}$. Here $768/12=64$. The two leading axes act like a batch of independent matrices. PyTorch can submit one batched matrix multiplication to the GPU instead of looping over heads in Python.

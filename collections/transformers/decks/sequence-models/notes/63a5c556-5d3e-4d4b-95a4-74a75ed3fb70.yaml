@@ -11,13 +11,16 @@ content:
     - **Forget gate $\mathbf{f}_t$ (what to erase vs keep).** Multiplies the previous cell state entry by entry ($\mathbf{f}_t \odot \mathbf{c}_{t-1}$). An entry near $0$ erases that slot of old memory; an entry near $1$ leaves it intact. (Watch the direction: despite its name, $1$ means *keep* and $0$ means *forget*.)
     - **Input gate $\mathbf{i}_t$ (what new content to write).** Multiplies a newly proposed candidate vector $\tilde{\mathbf{c}}_t$ ("c tilde t", computed by a $\tanh$ layer from $\mathbf{x}_t$ and $\mathbf{h}_{t-1}$) before adding it into the cell ($\mathbf{i}_t \odot \tilde{\mathbf{c}}_t$). Entries near $1$ write new facts in; entries near $0$ ignore irrelevant tokens so they do not overwrite stored memory.
     - **Output gate $\mathbf{o}_t$ (what to show right now).** Multiplies the squashed cell state $\tanh(\mathbf{c}_t)$ to produce the hidden state $\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)$. This lets the cell quietly hold long-term facts in storage while exposing only what is relevant at step $t$.
+  supplementary:
+    - title: 'Remembering a plural subject'
+      content: |-
+        In *The cats that sat by the door were hungry*, the verb has to agree with *cats*. The table illustrates how gates could track that plural subject. Real learned gates spread information across many coordinates. The labels here describe possible roles.
 
-    **Putting it together** (illustrating how gates *could* track "plural subject" in *The cats that sat by the door were hungry*—real learned gates spread information across many coordinates rather than neat single labels):
-
-    | Gate | Symbol | Role | Illustrative action |
-    | --- | --- | --- | --- |
-    | input | $\mathbf{i}_t$ | how much of $\tilde{\mathbf{c}}_t$ to write | writes "plural subject" at *cats* |
-    | forget | $\mathbf{f}_t$ | how much of $\mathbf{c}_{t-1}$ to keep | stays near $1$ through *that sat by the door* |
-    | output | $\mathbf{o}_t$ | how much of $\tanh(\mathbf{c}_t)$ to reveal in $\mathbf{h}_t$ | opens just before *were* |
-
-    **Why it exists:** a plain RNN rewrites its entire hidden state through $W_h$ and $\tanh$ at every token, blurring old facts and shrinking gradients. Gating a separate cell state lets an LSTM carry chosen coordinates across dozens or hundreds of steps untouched. LSTMs were introduced by Hochreiter and Schmidhuber in 1997 and served as the standard sequence model for much of the 2010s.
+        | Gate | Symbol | Role | Illustrative action |
+        | --- | --- | --- | --- |
+        | input | $\mathbf{i}_t$ | how much of $\tilde{\mathbf{c}}_t$ to write | writes "plural subject" at *cats* |
+        | forget | $\mathbf{f}_t$ | how much of $\mathbf{c}_{t-1}$ to keep | stays near $1$ through *that sat by the door* |
+        | output | $\mathbf{o}_t$ | how much of $\tanh(\mathbf{c}_t)$ to reveal in $\mathbf{h}_t$ | opens just before *were* |
+    - title: 'Why it exists'
+      content: |-
+        A plain RNN rewrites its entire hidden state through $W_h$ and $\tanh$ at every token, blurring old facts and shrinking gradients. Gating a separate cell state lets an LSTM carry chosen coordinates across dozens or hundreds of steps untouched. LSTMs were introduced by Hochreiter and Schmidhuber in 1997 and served as the standard sequence model for much of the 2010s.

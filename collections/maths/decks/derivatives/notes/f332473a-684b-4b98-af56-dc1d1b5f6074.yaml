@@ -3,31 +3,40 @@ type: flashcard
 content:
   front: At which $x$ does $f(x) = x^2 - 4x + 5$ have its minimum?
   back: '$x = 2$'
-  explanation: |-
-    **In plain words:** at the bottom of a smooth valley, the slope is $0$. So differentiate $f(x)$, find where $f'(x) = 0$, and verify that the curve falls before that point and rises after it.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the slope'
+        result: '$f''(x)=2x-4$'
+        reasoning: |-
+          The power rule gives $2x$ for the square. The line $-4x$ has slope $-4$, and the constant $5$ disappears because it never changes.
+      - action: 'Find where the slope is zero'
+        result: '$2x-4=0\quad\Rightarrow\quad x=2$'
+        reasoning: |-
+          At the bottom of a smooth valley the tangent is horizontal. Add $4$ to both sides, then divide by $2$ to find the candidate.
+      - action: 'Check the slope on both sides'
+        result: 'Negative for $x<2$, positive for $x>2$'
+        reasoning: |-
+          To the left the graph falls as you move right. To the right it rises. This change from falling to rising confirms the minimum. A flat tangent by itself wouldn’t settle it.
+  supplementary:
+    - title: 'Checking both sides of the stationary point'
+      content: |-
+        | $x$ | Slope $2x-4$ | Curve |
+        | --- | --- | --- |
+        | $1$ | $-2$ | Falling |
+        | $2$ | $0$ | Flat |
+        | $3$ | $+2$ | Rising |
 
-    **Step by step:**
-
-    1. **Differentiate $f(x) = x^2 - 4x + 5$ term by term.** Using the power rule ($x^2$ gives $2x$, $x$ gives $1$ with the constant factor $-4$ kept in front) and the constant rule ($+5$ gives $0$):\
-       $f'(x) = 2x - 4$
-    2. **Set the derivative equal to $0$ to locate flat spots.** A smooth minimum must have slope $0$ (otherwise you could take a tiny step downhill to get lower):\
-       $2x - 4 = 0$
-    3. **Solve for $x$.** Add $4$ to both sides ($2x = 4$), then divide both sides by $2$:\
-       $x = 2$
-    4. **Check the sign of $f'(x)$ on both sides of $x = 2$ to confirm it is a valley.** Test one input below $2$ and one above $2$:\
-       $f'(1) = 2(1) - 4 = -2 < 0$ (falling) and $f'(3) = 2(3) - 4 = +2 > 0$ (rising)\
-       Because $f'(x) < 0$ for every $x < 2$ and $f'(x) > 0$ for every $x > 2$, the curve falls into $x = 2$ and rises forever after it—confirming $x = 2$ is the global minimum, with height $f(2) = 2^2 - 4(2) + 5 = 1$.
-
-    | $x$ | Slope $f'(x) = 2x - 4$ | The curve here |
-    | --- | --- | --- |
-    | $1$ | $-2$ | falling |
-    | $2$ | $0$ | flat (minimum) |
-    | $3$ | $+2$ | rising |
-
-    **Check** (by completing the square): $x^2 - 4x + 5 = (x - 2)^2 + 1$. Since a square $(x - 2)^2$ can never be negative, its smallest possible value is $0$ right at $x = 2$.
-
-    **Why it exists:** setting the derivative to $0$ pinpoints the optimum algebraically without testing inputs by trial and error. (Had the slope switched from positive to negative instead, it would have been a maximum.)
-
-    **Where you'll meet it again:** for a neural network loss with billions of parameters, you cannot solve "derivative $= 0$" in closed form with algebra. Instead, **gradient descent** repeatedly steps against the slope until the slopes are close to zero.
-
-    **Watch out:** $f'(x) = 0$ alone only proves the curve is flat—it could be a minimum, a maximum, or a flat ledge (such as $x^3$ at $x = 0$). Always check what the slope does on either side.
+        The slope is a straight line that crosses zero only once. The curve falls everywhere to the left of $2$ and rises everywhere to its right, so the minimum is global.
+    - title: 'A check without derivatives'
+      content: |-
+        Complete the square to get $f(x)=(x-2)^2+1$. The square can never be negative. Its smallest value is zero, reached exactly at $x=2$.
+    - title: 'Why look for a zero slope?'
+      content: |-
+        Setting the derivative to zero finds a candidate algebraically, without trying inputs one by one. Here the slope changes from negative to positive, giving a minimum. A change from positive to negative would give a maximum.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Solving for every zero slope in a neural network with billions of parameters is generally impractical. **Gradient descent** uses the slopes it can compute at the current point to take repeated downhill steps. A tiny gradient alone doesn’t guarantee the best possible loss.
+    - title: 'Watch out'
+      content: |-
+        $f'(x) = 0$ alone only proves the curve is flat—it could be a minimum, a maximum, or a flat ledge (such as $x^3$ at $x = 0$). Always check what the slope does on either side.

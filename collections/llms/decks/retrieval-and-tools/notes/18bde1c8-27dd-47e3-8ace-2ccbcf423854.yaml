@@ -21,11 +21,12 @@ content:
     1. **Catch the invalid name in host validation.** Before running anything, the host program looks up `get_wether` in its registered tool list and finds no match.
     2. **Send a specific error back as the observation.** Instead of crashing, the host appends a tool-result message—such as `Error: unknown tool "get_wether". Available tools: get_weather, search.`—back into the prompt so it enters the model's context on the next pass.
     3. **Let the model retry within a hard limit.** Reading the exact error alongside the valid names, the model typically emits `{"name": "get_weather", "arguments": {"city": "Paris"}}` on the next turn and succeeds. Capping retries (for instance, at $3$ attempts) prevents an infinite loop if the model remains stuck.
-
-    **Why the others are tempting:**
-
-    - **Stop the whole task with an exception:** aborting is safe against bad execution, yet it throws away an entire multi-step task over a trivial spelling slip that one observation turn would have rescued.
-    - **Quietly run the tool whose name is most similar:** fuzzy guessing looks convenient on `get_wether` vs. `get_weather`, yet silently executing an unrequested tool breaks explicit validation—if two tools share similar names (such as `delete_draft` and `delete_account`), a silent guess can trigger an unintended side effect.
-    - **Ignore the call and return the model's text to the user:** dumping raw JSON straight to the user exposes internal plumbing and leaves their question unanswered.
-
-    **Why it matters:** validating every tool name and argument schema—and feeding structured errors back as observations—makes step failures **recoverable**. In a multi-step agent loop, recoverable errors stop one minor slip from sinking the whole task, directly countering compounding failure rates (where $k$ unrecoverable independent steps at per-step success probability $p$ succeed end to end only with probability $p^k$).
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Stop the whole task with an exception:** aborting is safe against bad execution, yet it throws away an entire multi-step task over a trivial spelling slip that one observation turn would have rescued.
+        - **Quietly run the tool whose name is most similar:** fuzzy guessing looks convenient on `get_wether` vs. `get_weather`, yet silently executing an unrequested tool breaks explicit validation—if two tools share similar names (such as `delete_draft` and `delete_account`), a silent guess can trigger an unintended side effect.
+        - **Ignore the call and return the model's text to the user:** dumping raw JSON straight to the user exposes internal plumbing and leaves their question unanswered.
+    - title: 'Why it matters'
+      content: |-
+        Validating every tool name and argument schema—and feeding structured errors back as observations—makes step failures **recoverable**. In a multi-step agent loop, recoverable errors stop one minor slip from sinking the whole task, directly countering compounding failure rates (where $k$ unrecoverable independent steps at per-step success probability $p$ succeed end to end only with probability $p^k$).

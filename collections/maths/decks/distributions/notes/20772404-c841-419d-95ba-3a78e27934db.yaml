@@ -12,31 +12,44 @@ content:
       isCorrect: false
     - text: Mean $8$, standard deviation $36$
       isCorrect: false
-  explanation: |-
-    **In plain words:** multiplying $X$ by $3$ stretches every value—and every distance from the mean—to $3$ times its original size. Adding $5$ slides the entire distribution $5$ units to the right, moving the mean up by $5$ while leaving every distance from the mean completely unchanged.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Triple the values'
+        result: 'Mean $3$, standard deviation $6$'
+        reasoning: |-
+          Multiplying each value by three moves the average from $1$ to $3$. Each distance from the average also triples, so the standard deviation grows from $2$ to $6$.
+      - action: 'Shift the whole distribution by five'
+        result: 'Mean $8$, standard deviation $6$'
+        reasoning: |-
+          Every value and the mean move together. The average becomes $3+5=8$, while the distances to the new average stay exactly as they were.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Mean $8$, standard deviation $11$** — $3\cdot2+5=11$ applies the shift to the spread. Adding five moves each value and the centre by exactly the same distance. Their separation stays the same.
+        - **Mean $3$, standard deviation $6$** — Scaling gives a mean of $3\cdot1=3$ for $3X$. Shifting every value up by five moves that mean up to $3+5=8$.
+        - **Mean $8$, standard deviation $36$** — The variance scales by the square of the multiplier, giving $3^2\cdot2^2=36$. The standard deviation is the square root, $\sqrt{36}=6$.
+    - title: 'Checking via the variance'
+      content: |-
+        Write $\mu=\mathbb E[X]=1$. By linearity of expectation, $\mathbb E[3X+5]=3\mathbb E[X]+5$. The new mean is $3\mu+5=8$. Subtract that from one transformed value to see where the shift goes.
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        &(3X+5)-(3\mu+5)\\
+        &\quad=3(X-\mu)
+        \end{aligned}
+        $$
 
-    - **Linearity of expectation:** $\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b$ for fixed numbers $a$ and $b$.
-    - **Variance and standard deviation:** with $\mu = \mathbb{E}[X]$, $\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \sigma^2$ and $\sigma = \sqrt{\mathrm{Var}(X)}$.
+        Each deviation triples, so its square grows by a factor of nine. The old variance is $2^2=4$. The new variance is $9\cdot4=36$, giving a standard deviation of $\sqrt{36}=6$.
+    - title: 'What if the scale is negative?'
+      content: |-
+        Let $Y=aX+b$ for fixed numbers $a$ and $b$. Write $\sigma$ for the standard deviation of $X$.
 
-    **Step by step:**
+        - The new mean is $\mathbb E[Y]=a\mathbb E[X]+b$.
+        - The new variance is $\mathrm{Var}(Y)=a^2\mathrm{Var}(X)$.
+        - Taking the square root gives a standard deviation of $\lvert a\rvert\sigma$.
 
-    1. **Find the new mean $\mu_{\text{new}}$ using linearity of expectation.** Substitute $\mathbb{E}[X] = 1$ into $\mathbb{E}[3X + 5] = 3\,\mathbb{E}[X] + 5$:\
-       $\mu_{\text{new}} = 3 \cdot 1 + 5 = 8$
-    2. **Express each value's new distance from $\mu_{\text{new}}$.** Subtract $\mu_{\text{new}} = 3\mu + 5$ from $3X + 5$—the $+5$ shift cancels out completely:\
-       $(3X + 5) - (3\mu + 5) = 3X - 3\mu = 3(X - \mu)$
-    3. **Square and average to get the new variance.** Squaring multiplies the squared deviation by $3^2 = 9$, and linearity pulls that constant $9$ outside $\mathbb{E}[\,\cdot\,]$:\
-       $\mathrm{Var}(3X + 5) = \mathbb{E}\big[(3(X - \mu))^2\big] = 9\,\mathbb{E}\big[(X - \mu)^2\big] = 9\,\mathrm{Var}(X)$
-    4. **Plug in $\mathrm{Var}(X) = \sigma^2 = 2^2 = 4$ and take the square root.** Converting back from variance to standard deviation gives:\
-       $\mathrm{Var}(3X + 5) = 9 \cdot 4 = 36 \quad \text{and} \quad \sigma_{\text{new}} = \sqrt{36} = 6$
-
-    **In general:** for any fixed numbers $a$ and $b$, $\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b$, $\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)$, and the new standard deviation is $\lvert a \rvert\,\sigma$ (we use absolute value $\lvert a \rvert = \sqrt{a^2}$ because a negative factor like $-3$ flips the distribution without making spread negative: $\sqrt{(-3)^2} = 3$).
-
-    **Why the others are tempting:**
-
-    - **Mean $8$, standard deviation $11$** computes $3 \cdot 2 + 5 = 11$, applying the $+5$ shift to the spread as if it were the mean—but sliding every value by $+5$ moves the center and the values together, leaving spread unchanged.
-    - **Mean $3$, standard deviation $6$** scales the mean by $3$ ($3 \cdot 1 = 3$) and forgets to add the $+5$ shift.
-    - **Mean $8$, standard deviation $36$** stops at the *variance* ($3^2 \cdot 2^2 = 36$) without taking its square root.
-
-    **Where you'll meet it again:** *normalisation* layers in neural networks run this transformation in reverse—subtract the mean (shifting the mean to $0$) and divide by the standard deviation (scaling the standard deviation to $1$) before applying a learned scale and shift.
+        A negative scale flips the distribution. For example, $a=-3$ still triples the spread because $\sqrt{(-3)^2}=3$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Some normalisation layers in neural networks centre values by subtracting their mean, then divide by their standard deviation to bring the spread close to one. In practice a small constant in the denominator keeps this safe near zero variance. The layer can then apply a learned scale and shift.

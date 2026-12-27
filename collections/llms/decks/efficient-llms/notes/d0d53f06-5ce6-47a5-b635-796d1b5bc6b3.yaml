@@ -4,30 +4,36 @@ content:
   front: |-
     A mixture-of-experts model has 2 billion parameters shared by every token (embeddings, attention, norms) and 8 experts with 5 billion parameters each (counted over all layers). The router picks 2 experts per token. How many parameters does it have in total, and how many are *active* for one token?
   back: '42 billion in total, 12 billion active'
-  explanation: |-
-    **In plain words:** a mixture-of-experts (MoE) model separates how much it can *store* from how much it must *compute* per token. **Total** parameters count the shared backbone plus all $8$ experts (everything that must sit in memory); **active** parameters count the shared backbone plus only the $2$ experts chosen for one token.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the experts in the whole model'
+        result: '$8\cdot 5=40$ billion'
+        reasoning: |-
+          Each expert contributes its own weights. The count of $5$ billion per expert already includes all layers.
+      - action: 'Add the shared weights once'
+        result: '$40+2=42$ billion total'
+        reasoning: |-
+          The embeddings, attention and normalisation weights belong to the common part of the model. There is only one copy of this part, regardless of how many experts there are.
+      - action: 'Count just the selected experts'
+        result: '$2\cdot 5=10$ billion'
+        reasoning: |-
+          For a single token, the router chooses two experts. The other six can serve different tokens but do no work for this one.
+      - action: 'Include the shared path'
+        result: '$10+2=12$ billion active'
+        reasoning: |-
+          Every token uses the shared part as well as its selected experts. This is why the shared $2$ billion appear in both totals.
+  supplementary:
+    - title: 'Which count matters for hardware?'
+      content: |-
+        Storing all $42$ billion weights at $2$ bytes each takes $84$ GB. For a rough estimate of arithmetic per token, count the $12$ billion active weights. At two operations each that gives $2\cdot12\cdot10^9=2.4\cdot10^{10}$ floating-point operations.
 
-    **Starting point:**
+        | Quantity | Calculation | Parameters | Hardware cost it governs |
+        | --- | --- | --- | --- |
+        | Total | $2 + 8 \cdot 5$ | $42\text{ billion}$ | Memory needed to hold the weights |
+        | Active per token | $2 + 2 \cdot 5$ | $12\text{ billion}$ | Compute per token ($\approx 2N_{\text{active}}$ FLOPs) |
 
-    - **Shared vs expert parameters:** embeddings, attention layers, layer norms, and the unembedding layer run for every token, so they enter *both* total and active counts. Only the MLP experts are routed sparsely.
-    - **Compute rule per generated token:** from *Inference and sampling*, generating one token costs roughly $2N$ floating-point operations (FLOPs) for the $N$ parameters that token actually passes through (one multiply and one add per weight).
-
-    **Step by step:**
-
-    1. **Add the shared weights and all $8$ experts to get total parameters.** Because the next token in a sequence—or another token in a batch—may route to any expert, all $8$ experts must be stored in memory:\
-       $N_{\text{total}} = 2 + 8 \cdot 5 = 2 + 40 = 42\text{ billion}$
-    2. **Add the shared weights and only the $2$ chosen experts to get active parameters.** For any single token, the router skips $6$ of the $8$ experts, so the token only touches:\
-       $N_{\text{active}} = 2 + 2 \cdot 5 = 2 + 10 = 12\text{ billion}$
-    3. **Link each count to its hardware cost.** Weight memory scales with $N_{\text{total}} = 42\text{ billion}$ (for example $84\text{ GB}$ at $16$-bit), while arithmetic compute per generated token scales only with $N_{\text{active}} = 12\text{ billion}$:\
-       $\text{compute per token} \approx 2 N_{\text{active}} = 2 \cdot 12 \cdot 10^{9} = 2.4 \cdot 10^{10}\text{ FLOPs}$
-
-    **Putting it together:**
-
-    | Quantity | Calculation | Parameters | Hardware cost it governs |
-    | --- | --- | --- | --- |
-    | Total | $2 + 8 \cdot 5$ | $42\text{ billion}$ | Memory needed to hold the weights |
-    | Active per token | $2 + 2 \cdot 5$ | $12\text{ billion}$ | Compute per token ($\approx 2N_{\text{active}}$ FLOPs) |
-
-    **Why it matters:** MoE aims for the knowledge capacity of a much larger model at the per-token compute budget of a smaller dense model. Mistral AI's Mixtral 8x7B, for example, was reported with about $46.7\text{ billion}$ parameters in total and about $12.9\text{ billion}$ active per token.
-
-    **Watch out:** names like "8x7B" invite multiplying $8 \cdot 7 = 56\text{ billion}$, which overcounts because embeddings, attention layers, and norms are shared once rather than copied $8$ times—only the expert MLP blocks are multiplied by $8$.
+        Here $N_{\text{active}}$ counts the weights on one token's path. The estimate from *Inference and sampling* treats each as a multiply and an add. Another token in the batch can select different experts, so all of them need to be available.
+    - title: 'Why Mixtral 8x7B has fewer than 56 billion weights'
+      content: |-
+        A mixture of experts aims to offer more capacity at a fixed arithmetic budget. Mistral AI reported about $46.7$ billion parameters in total and $12.9$ billion active per token for Mixtral 8x7B. Multiplying $8\cdot7$ counts shared parts repeatedly. Only the expert MLPs have eight versions. Common parts such as embeddings, attention, normalisation and the output projection (the *unembedding*) count once.

@@ -11,15 +11,16 @@ content:
 
     - **Even the starting gradient at the loss needs the prediction.** For squared error $L = (\hat{y} - y)^2$, the starting derivative $\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y)$ cannot be evaluated until the forward pass produces $\hat{y}$.
     - **Almost every node's local slope depends on where it operated.** Only a pure add node ($s = a + b$, slope $1$ everywhere) has a constant local derivative. For multiplication, ReLU, sigmoid, and other nonlinear operations, the local derivative changes with the node's forward inputs or output.
+  supplementary:
+    - title: 'What three operations need from the forward pass'
+      content: |-
+        | Node | Formula | Local derivative | Needed from forward pass |
+        | --- | --- | --- | --- |
+        | Multiply | $z = w \cdot x$ | $\frac{\partial z}{\partial w} = x$ (the *other* input) | the input $x$ |
+        | ReLU | $h = \max(0, z)$ | $1$ if $z > 0$, else $0$ | whether $z$ was positive |
+        | Sigmoid | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$") | the output $a$ |
 
-    **Putting it together** (what three common nodes need from the forward pass):
-
-    | Node | Formula | Local derivative | Needed from forward pass |
-    | --- | --- | --- | --- |
-    | Multiply | $z = w \cdot x$ | $\frac{\partial z}{\partial w} = x$ (the *other* input) | the input $x$ |
-    | ReLU | $h = \max(0, z)$ | $1$ if $z > 0$, else $0$ | whether $z$ was positive |
-    | Sigmoid | $a = \sigma(z)$ | $\sigma'(z) = a(1 - a)$ ("sigma prime of $z$") | the output $a$ |
-
-    For instance, a multiply node that saw $x = 3$ during the forward pass sends $3$ times the incoming gradient back to $w$, whereas if it saw $x = 0$ it sends back $0$—there is no way to know which without running forward first.
-
-    **Why it matters:** the forward pass cannot discard intermediate layer outputs as soon as the next layer consumes them; it must *keep* them in memory until the backward pass finishes reading them. That saved activation cache is the main reason training a network needs far more memory than simply running it.
+        For instance, a multiply node that saw $x = 3$ during the forward pass sends $3$ times the incoming gradient back to $w$, whereas if it saw $x = 0$ it sends back $0$—there is no way to know which without running forward first.
+    - title: 'Why it matters'
+      content: |-
+        The forward pass cannot discard intermediate layer outputs as soon as the next layer consumes them; it must *keep* them in memory until the backward pass finishes reading them. That saved activation cache is the main reason training a network needs far more memory than simply running it.

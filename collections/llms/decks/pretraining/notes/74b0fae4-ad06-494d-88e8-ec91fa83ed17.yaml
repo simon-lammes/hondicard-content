@@ -21,22 +21,25 @@ content:
     1. **Frequent facts receive thousands of independent gradient pushes.** *Paris* follows *The capital of France is* across encyclopedias, news articles, travel sites, and quizzes. Each distinct occurrence nudges the weights to push $p_\theta(\text{Paris} \mid \text{context})$ closer to $1$.
     2. **Rare facts get overwritten by competing updates.** An obscure painter's birth year may appear only a few times across the entire corpus. Those few tiny gradient nudges compete with billions of other tokens touching the same weights, leaving the exact year unreliable.
     3. **The surrounding *pattern* is still frequent, producing plausible errors.** Even when the exact year is fuzzy, phrases like "was born in" followed by an 18th-century year occur millions of times—so the model still emits a fluent, confident-looking wrong year rather than hesitating.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Capitals are stored in a special lookup table inside the model:** a transformer has no separate encyclopedia or fact table—world facts, grammar, and dates all live distributed across the exact same attention and MLP weight matrices, learned through the exact same training loop.
+        - **Numbers cannot be learned by next-token prediction:** digits and years are ordinary tokens just like words. Models recall frequent numbers (such as *1776* or *1969*) reliably whenever they appear often enough in training data.
+        - **The painter's year was removed by deduplication:** deduplication removes repeated copies of the *same* document, not rare facts—and when a common fact appears in thousands of *different* articles (as Paris does), deduplication keeps those distinct documents.
+    - title: 'How often does the model encounter a fact?'
+      content: |-
+        The counts below illustrate how often different facts might appear.
 
-    **Putting it together** (illustrative counts):
+        | Fact | Distinct documents stating it | Gradient reinforcement |
+        | --- | --- | --- |
+        | Capital of France | $100{,}000$ | very strong |
+        | Obscure painter's birth year | $3$ | weak |
 
-    | Fact | Distinct documents stating it | Gradient reinforcement |
-    | --- | --- | --- |
-    | Capital of France | $100{,}000$ | very strong |
-    | Obscure painter's birth year | $3$ | weak |
-
-    Researchers have reported that LLMs answer factual questions about an entity more accurately the more frequently that entity appears in the pretraining corpus.
-
-    **Why the others are tempting:**
-
-    - **Capitals are stored in a special lookup table inside the model:** a transformer has no separate encyclopedia or fact table—world facts, grammar, and dates all live distributed across the exact same attention and MLP weight matrices, learned through the exact same training loop.
-    - **Numbers cannot be learned by next-token prediction:** digits and years are ordinary tokens just like words. Models recall frequent numbers (such as *1776* or *1969*) reliably whenever they appear often enough in training data.
-    - **The painter's year was removed by deduplication:** deduplication removes repeated copies of the *same* document, not rare facts—and when a common fact appears in thousands of *different* articles (as Paris does), deduplication keeps those distinct documents.
-
-    **Why it matters:** this frequency gap is a major root of **hallucination**—next-token prediction rewards outputting a plausible-looking token even when the weights never solidly retained a rare fact.
-
-    **Where you'll meet it again:** *Interpretability, limits and safety* examines hallucination in depth, and *Retrieval, tools and agents* shows how to fetch rare or current facts at question time instead of relying on weight memory.
+        Researchers have reported that LLMs answer factual questions about an entity more accurately the more frequently that entity appears in the pretraining corpus.
+    - title: 'Why it matters'
+      content: |-
+        This frequency gap is a major root of **hallucination**—next-token prediction rewards outputting a plausible-looking token even when the weights never solidly retained a rare fact.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Interpretability, limits and safety* examines hallucination in depth, and *Retrieval, tools and agents* shows how to fetch rare or current facts at question time instead of relying on weight memory.

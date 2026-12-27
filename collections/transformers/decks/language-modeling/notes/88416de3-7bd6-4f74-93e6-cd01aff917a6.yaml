@@ -4,24 +4,47 @@ content:
   front: |-
     A trigram model, trained by counting, meets a trigram in a test text that never occurred in its training text. What probability does it give that token, and what is its loss there?
   back: 'Probability $0$, infinite loss'
-  explanation: |-
-    **In plain words:** a count-based $n$-gram model divides how often a sequence appeared in training by how often its context appeared. Any trigram missing from training has count $0$, so its estimated probability is $0$—and assigning probability $0$ to an event that actually happens produces infinite surprise ($-\log 0 = \infty$), blowing up the average loss of the entire test text.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Look for *my pet iguana*'
+        result: '0 matches in 5 uses of *my pet*'
+        reasoning: |-
+          A trigram model predicts from two preceding tokens. Suppose *my pet* was followed by *cat* three times and *dog* twice. Then *iguana* never followed *my pet* in training.
+      - action: 'Divide by the context count'
+        result: '$p=\dfrac{0}{3+2}=0$'
+        reasoning: |-
+          The unsmoothed model uses the fraction of times the two-token context led to the observed next token. We assume the context itself occurred. If it never appeared either, the raw count ratio would be undefined.
+      - action: 'Find the loss as $p$ approaches zero'
+        result: '$-\log p\to+\infty$'
+        reasoning: |-
+          Here $\log$ is the natural logarithm. The smaller the probability of the actual token, the greater the penalty. A prediction of exactly zero gives infinite loss, even if every other token was easy.
+  supplementary:
+    - title: 'What the trigram counts measure'
+      content: |-
+        Let $x_t$ be the observed token at position $t$, and $u=(x_{t-2},x_{t-1})$ the preceding pair. Given that the preceding pair occurred with at least one successor, the unsmoothed estimate is
 
-    **Starting point:**
+        $$
+        P(x_t\mid u)=
+        \frac{\mathrm{count}(u,x_t)}
+        {\mathrm{count}(u)}.
+        $$
 
-    - A count-based trigram model ($n = 3$) estimates $P(x_t \mid x_{t-2}, x_{t-1}) = \dfrac{\text{count}(x_{t-2}, x_{t-1}, x_t)}{\text{count}(x_{t-2}, x_{t-1})}$.
-    - Cross-entropy loss at a single token is its surprise $-\log p$, where $\log$ is the natural logarithm. As $p$ shrinks toward $0$, $\log p$ plunges toward $-\infty$ (because $e^{-M}$ approaches $0$ only as $M \to \infty$), so $-\log 0 = \infty$.
+        Count only contexts with a following token in the denominator. The numerator can still be zero, as it is for *my pet iguana*.
+    - title: 'Why one zero affects a whole text'
+      content: |-
+        A token with predicted probability $p$ contributes $-\log p$ to the sum of surprises, using the natural log. The mean of those surprises is the cross-entropy loss per token.
 
-    **Step by step:**
+        For $n$ tokens with true-token probabilities $p_t$, the average loss in nats is
 
-    1. **Estimate the probability of an unseen trigram.** Since the trigram never occurred in training, its numerator count is $0$, making the ratio $0$ regardless of how often the 2-token context occurred:\
-       $P(x_t \mid x_{t-2}, x_{t-1}) = \dfrac{0}{\text{count}(x_{t-2}, x_{t-1})} = 0$
-    2. **Take the surprise $-\log p$ at that token.** Declaring an observed token completely impossible earns infinite penalty:\
-       $-\log 0 = \infty$
-    3. **Trace the damage to the whole text's score.** A text's average loss is $L = \frac{1}{n} \sum_{t=1}^{n} (-\log p_t)$ and its perplexity is $e^{L}$. Even one $\infty$ inside the sum makes both $L$ and perplexity infinite, no matter how well the model predicted every other token.
+        $$
+        L=\frac{1}{n}\sum_{t=1}^n(-\log p_t).
+        $$
 
-    **Putting it together:** suppose *my pet* occurred $5$ times in training ($3$ times before *cat*, $2$ times before *dog*), and the test text contains *my pet iguana*. Then $P(\text{iguana} \mid \text{my pet}) = \frac{0}{5} = 0$, giving loss $-\log 0 = \infty$ and infinite perplexity for the entire test set.
-
-    **Why it matters:** real language constantly creates unseen word combinations, and the larger $n$ gets, the more test $n$-grams were never seen in training. Classical count-based models patch this by reserving probability mass for unseen continuations: *add-one smoothing* adds $1$ to every token's count—turning $\frac{0}{5}$ into $\frac{0 + 1}{5 + \lvert V \rvert}$, where $\lvert V \rvert$ ("the size of $V$") is the vocabulary size—and *back-off* falls back to a shorter context (such as a bigram or unigram) when a trigram count is $0$.
-
-    **Where you'll meet it again:** neural language models never output an exact $0$ when their final layer applies *softmax*, which turns raw scores $z_i$ into probabilities proportional to $e^{z_i}$; because $e^{z_i} > 0$ for every finite $z_i$, every vocabulary token keeps a strictly positive probability.
+        The natural log approaches $-\infty$ as its input approaches zero. No finite loss $M$ can give $e^{-M}=0$. A zero-probability observation therefore gives infinite loss in the limiting sense, making both the average and perplexity $e^L$ infinite.
+    - title: 'Smoothing and back-off'
+      content: |-
+        Longer $n$-grams tend to leave more unseen combinations. Add-one smoothing gives each possible next token one extra count. If the vocabulary contains $\lvert V\rvert$ tokens, *iguana* now gets probability $1/(5+\lvert V\rvert)$. *Back-off* uses a shorter context such as a bigram or unigram when the longer one offers too little evidence.
+    - title: 'Why softmax helps'
+      content: |-
+        Neural language models can use softmax to give each token a probability proportional to $e^{z_i}$ for its score $z_i$. In exact arithmetic this is strictly positive for every finite score. In finite precision very small probabilities can underflow, one reason to compute the loss from logits directly.

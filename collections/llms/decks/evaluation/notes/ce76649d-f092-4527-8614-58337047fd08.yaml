@@ -12,19 +12,24 @@ content:
     - **Prompt formatting and examples:** changing the question wording, including or omitting worked examples before the question, or reordering multiple-choice options shifts the next-token probabilities the model outputs.
     - **How the answer is elicited:** on multiple-choice tasks, one harness might let the model generate free text and extract a letter, while another compares the probabilities the model assigns to each option text directly—those two protocols routinely differ by several points on the same model.
     - **Answer extraction and grading rule:** strict exact-match grading penalises harmless differences like capitalisation, trailing punctuation, or a surrounding sentence, whereas looser rules forgive them—and can accidentally accept wrong answers too.
+  supplementary:
+    - title: 'One question, three grading rules'
+      content: |-
+        Ask “Capital of Australia?” and use *Canberra* as the expected answer.
 
-    **Putting it together** (one question, *Capital of Australia?*, with expected answer *Canberra*, graded under three rules):
+        | Reply | Exact match | Case- and punctuation-insensitive | Contains the answer |
+        | --- | --- | --- | --- |
+        | `Canberra` | right | right | right |
+        | `canberra.` | wrong | right | right |
+        | `It's Canberra, not Sydney.` | wrong | wrong | right |
 
-    | Reply | Exact match | Case- and punctuation-insensitive | Contains the answer |
-    | --- | --- | --- | --- |
-    | `Canberra` | right | right | right |
-    | `canberra.` | wrong | right | right |
-    | `It's Canberra, not Sydney.` | wrong | wrong | right |
-
-    The exact same three replies score $1/3$, $2/3$, or $3/3$ purely by changing the scoring script.
-
-    **Why it matters:** a gap of a few percentage points between two published scores may reflect different evaluation harnesses rather than a stronger model. Comparisons are fair only when everything except the model is held fixed—which is why labs publish their harness settings and use shared evaluation suites.
-
-    **Watch out:** a looser rule is not automatically fairer. "Contains the answer" would also mark `Sydney or Canberra` (or even `Not Canberra`) as correct.
-
-    **Where you'll meet it again:** *Prompting and in-context learning* explores why small changes to wording, worked examples, and output formatting alter an LLM's behaviour so strongly.
+        The exact same three replies score $1/3$, $2/3$, or $3/3$ purely by changing the scoring script.
+    - title: 'Why it matters'
+      content: |-
+        A gap of a few percentage points between two published scores may reflect different evaluation harnesses rather than a stronger model. Comparisons are fair only when everything except the model is held fixed—which is why labs publish their harness settings and use shared evaluation suites.
+    - title: 'Watch out'
+      content: |-
+        A looser rule is not automatically fairer. "Contains the answer" would also mark `Sydney or Canberra` (or even `Not Canberra`) as correct.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        *Prompting and in-context learning* explores why small changes to wording, worked examples, and output formatting alter an LLM's behaviour so strongly.

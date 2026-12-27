@@ -15,9 +15,13 @@ content:
     | --- | --- |
     | Running (inference) | The parameters, plus only the current layer's activations |
     | Training | The parameters, **every layer's activations** for the whole batch, one gradient per parameter, and optimiser state |
-
-    **Putting it together** (a tiny network $z = w_1 x + b_1$, $h = \mathrm{ReLU}(z)$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$): inference can discard $z$ once $h$ is computed and discard $h$ once $\hat{y}$ is computed. Training must retain $x$, $z$, $h$, and $\hat{y}$ until the backward pass uses $\hat{y}$ for the loss derivative, $h$ for $w_2$'s gradient, $z$'s sign for ReLU, and $x$ for $w_1$'s gradient. Scale that up to a deep LLM and the GPU caches activations for every layer, every example in the batch, and every token position.
-
-    **Why it matters:** activation memory grows with depth, batch size, and sequence length, and often sets the limit on how large a batch fits on a GPU. A standard trick, *activation checkpointing*, keeps only selected layers' activations and recomputes the rest during the backward pass—trading extra compute for much lower memory use.
-
-    **Where you'll meet it again:** on top of activations and gradients, the Adam optimiser (from the Optimization deck) maintains two running averages per parameter, requiring twice the memory of the weights themselves.
+  supplementary:
+    - title: 'Which values must a network keep?'
+      content: |-
+        Consider a small network. Compute $z=w_1x+b_1$, then $h=\mathrm{ReLU}(z)$ and $\hat{y}=w_2h$. The loss is $L=(\hat{y}-y)^2$. Inference can discard $z$ once $h$ is computed and discard $h$ once $\hat{y}$ is computed. Training must retain $x$, $z$, $h$, and $\hat{y}$ until the backward pass uses $\hat{y}$ for the loss derivative, $h$ for $w_2$'s gradient, $z$'s sign for ReLU, and $x$ for $w_1$'s gradient. Scale that up to a deep LLM and the GPU caches activations for every layer, every example in the batch, and every token position.
+    - title: 'Why it matters'
+      content: |-
+        Activation memory grows with depth, batch size, and sequence length, and often sets the limit on how large a batch fits on a GPU. A standard trick, *activation checkpointing*, keeps only selected layers' activations and recomputes the rest during the backward pass—trading extra compute for much lower memory use.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        On top of activations and gradients, the Adam optimiser (from the Optimization deck) maintains two running averages per parameter, requiring twice the memory of the weights themselves.

@@ -21,25 +21,31 @@ content:
       isCorrect: false
     - text: Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`
       isCorrect: false
-  explanation: |-
-    **In plain words:** in NumPy, `@` performs matrix multiplication and `.T` takes the transpose. Matrix multiplication strictly enforces the inner-size rule—transposing `W` makes the shared `768` dimension line up in the middle, whereas leaving `.T` off causes a shape mismatch error.
-
-    **Starting point:**
-
-    - **NumPy operators:** `A @ B` multiplies matrices $A$ and $B$; `W.T` is the transpose $W^\top$ ("$W$ transpose"), which swaps rows and columns (turning `(3072, 768)` into `(768, 3072)`).
-    - **Shape rule:** $(m \times n)(n \times p) = (m \times p)$—the two inner sizes must match, and the outer sizes give the output shape.
-
-    **Step by step:**
-
-    1. **Evaluate line 1 (`X @ W.T`).** `X` has shape `(32, 768)` and `W.T` flips `(3072, 768)` to `(768, 3072)`. The inner sizes are both $768$, so every input row dots cleanly with every transposed weight column, giving shape `(32, 3072)`:\
-       $(32 \times 768)(768 \times 3{,}072) = (32 \times 3{,}072)$
-    2. **Evaluate line 2 (`X @ W`).** Without `.T`, `W` stays `(3072, 768)`. Lining up the shapes puts $768$ beside $3{,}072$—the inner sizes do not match, so NumPy raises a `ValueError`:\
-       $(32 \times 768)(3{,}072 \times 768) \text{ is undefined because } 768 \neq 3{,}072$
-
-    **Why the others are tempting:**
-
-    - **Both print `(32, 3072)`:** assumes NumPy sees the shared `768` axis and flips `W` automatically. NumPy never guesses—shapes must match strictly in the order written.
-    - **Line 1 prints `(3072, 32)`, line 2 raises an error:** reverses the two outer dimensions. `(3072, 32)` is the shape of `W @ X.T` (`(3072, 768) @ (768, 32)`), which holds the same numbers transposed (outputs as rows instead of columns).
-    - **Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`:** assumes that because `X` and `W` both end in `768`, `X @ W` somehow keeps `X`'s shape `(32, 768)`. For `@`, matching the *last* axes of both matrices does not work—the second axis of the left matrix must match the *first* axis of the right matrix.
-
-    **Where you'll meet it again:** shape errors like line 2 are one of the most common bugs when building neural networks. Writing the shape in a comment next to every matrix—as in the snippet above—catches them before you even run the code.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Transpose the weights'
+        result: '`W.T.shape` is `(768, 3072)`'
+        reasoning: |-
+          Each row of `W` stores the weights for one output. The transpose puts each set of weights in a column so each input row can take a dot product with it.
+      - action: 'Match the axes on line 1'
+        result: '`(32, 768) @ (768, 3072)`'
+        reasoning: |-
+          The rows of `X` and the columns of `W.T` both contain 768 entries. NumPy can pair those entries and sum their products.
+      - action: 'Keep the outer sizes'
+        result: 'Line 1 prints `(32, 3072)`'
+        reasoning: |-
+          Every one of the 32 input rows produces 3,072 outputs. The shared input dimension disappears into the dot products.
+      - action: 'Check the untransposed weights'
+        result: 'Line 2 raises a `ValueError`'
+        reasoning: |-
+          A column of `W` has 3,072 entries. A row of `X` has only 768. These lengths must agree before NumPy can compute even one dot product.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Both print `(32, 3072)`** — NumPy doesn’t transpose a matrix automatically when it sees a shared size. Here `@` multiplies the matrices in the orientations given. Only line 1 requests `W.T` (“$W$ transpose”).
+        - **Line 1 prints `(3072, 32)`, line 2 raises an error** — The outer sizes survive in order, so the 32 inputs come first. To get `(3072, 32)` you could use `W @ X.T`, multiplying shapes `(3072, 768)` and `(768, 32)`. That gives the same values transposed, with outputs in rows.
+        - **Line 1 prints `(32, 3072)`, line 2 prints `(32, 768)`** — Both matrices end in 768, but `@` needs the **columns** of the left matrix to match the **rows** of the right. Line 2 pairs 768 with 3,072 and stops before it can produce a shape.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Shape errors like line 2 are one of the most common bugs when building neural networks. Writing the shape in a comment next to every matrix—as in the snippet above—catches them before you even run the code.

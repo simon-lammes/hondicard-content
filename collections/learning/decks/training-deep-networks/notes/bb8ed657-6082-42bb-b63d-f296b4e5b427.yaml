@@ -3,34 +3,28 @@ type: cloze
 content:
   text: |-
     **Gradient clipping** with threshold $c$: whenever the gradient $\mathbf{g}$ is longer than $c$, it is replaced by {{c1::$c \, \dfrac{\mathbf{g} }{\lVert \mathbf{g} \rVert}$}}.
-  explanation: |-
-    **In plain words:** gradient clipping keeps the gradient's *direction* while capping its *length* at $c$. Dividing $\mathbf{g}$ by its own length shrinks it to a length-$1$ arrow pointing the exact same way; multiplying that unit arrow by $c$ gives a vector of length $c$ in the same direction.
-
-    **Starting point:**
-
-    - **Vector length (norm):** $\lVert \mathbf{g} \rVert = \sqrt{g_1^2 + g_2^2 + \dots + g_d^2}$ ("the norm of $\mathbf{g}$") is Pythagoras in any number of dimensions.
-    - **Scaling by a positive number:** multiplying every entry of $\mathbf{g}$ by the same positive scalar $k > 0$ multiplies its length by $k$ ($\lVert k\mathbf{g} \rVert = k\lVert \mathbf{g} \rVert$) while leaving its direction completely unchanged.
-
-    **Step by step:**
-
-    1. **Check whether the gradient exceeds the threshold.** Compare $\lVert \mathbf{g} \rVert$ with $c$. If $\lVert \mathbf{g} \rVert \le c$, do nothing—normal gradients pass through untouched.
-    2. **Normalise $\mathbf{g}$ to a unit vector.** When $\lVert \mathbf{g} \rVert > c$, divide $\mathbf{g}$ by its own positive length $\lVert \mathbf{g} \rVert$. Because $\dfrac{1}{\lVert \mathbf{g} \rVert} > 0$, the direction stays identical and the new length is $\dfrac{\lVert \mathbf{g} \rVert}{\lVert \mathbf{g} \rVert} = 1$:\
-       $\mathbf{u} = \dfrac{\mathbf{g}}{\lVert \mathbf{g} \rVert}$
-    3. **Rescale the unit vector to length $c$.** Multiply $\mathbf{u}$ by the positive threshold $c > 0$ so its length becomes $c \cdot 1 = c$ while still pointing along $\mathbf{g}$:\
-       $\mathbf{g}_{\text{clipped}} = c\,\mathbf{u} = c\,\dfrac{\mathbf{g}}{\lVert \mathbf{g} \rVert}$
-
-    Equivalently, $\mathbf{g}$ is multiplied by the single positive shrink factor $\dfrac{c}{\lVert \mathbf{g} \rVert} < 1$.
-
-    **Reading the formula:**
-
-    - $\mathbf{g}$: every learnable parameter's partial derivative packed into one long gradient vector.
-    - $\lVert \mathbf{g} \rVert$: the global length (Euclidean norm) of that entire gradient vector.
-    - $c$: the maximum allowed norm; $1.0$ is a common default in LLM training.
-
-    **Putting it together** with $\mathbf{g} = (6, 8)$ and $c = 5$:
-
-    - Compute the length: $\lVert \mathbf{g} \rVert = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10$. Since $10 > 5$, clip.
-    - Unit vector: $\mathbf{u} = \dfrac{(6, 8)}{10} = (0.6, 0.8)$ (length $1$).
-    - Multiply by $c = 5$: $5 \cdot (0.6, 0.8) = (3, 4)$, whose length is $\sqrt{3^2 + 4^2} = 5$. Both entries shrank by the same factor $\frac{5}{10} = 0.5$, preserving the exact $3:4$ direction.
-
-    **Watch out:** clipping each entry individually to $[-c, c]$ (*clipping by value*) is different and can twist the direction of the step—clipping $(6, 8)$ by value at $5$ gives $(5, 5)$, which no longer points along $(6, 8)$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Compare the norm with the cap'
+        result: 'Clip only if $\lVert\mathbf{g}\rVert>c$'
+        reasoning: |-
+          The norm is the length of the gradient vector $\mathbf{g}$, computed as the square root of the sum of its squared entries. A positive threshold $c$ leaves shorter vectors unchanged, including the zero vector.
+      - action: 'Make a unit vector'
+        result: '$\mathbf{u}=\dfrac{\mathbf{g}}{\lVert\mathbf{g}\rVert}$'
+        reasoning: |-
+          For an oversized gradient the length is positive. Dividing every entry by this same length gives a vector of length one pointing in the original direction.
+      - action: 'Scale to the allowed length'
+        result: '$\mathbf{g}_{\text{clipped}}=c\,\mathbf{u}$'
+        reasoning: |-
+          Multiplying a unit vector by $c$ gives it length $c$. Substituting for $\mathbf{u}$ gives the rule on the card. The same positive factor acts on every entry, so the direction is preserved.
+  supplementary:
+    - title: 'Clipping a two-dimensional gradient'
+      content: |-
+        The vector $(6,8)$ has length $\sqrt{6^2+8^2}=\sqrt{36+64}=10$. Dividing by $10$ gives the unit vector $(0.6,0.8)$. Multiplying by the cap $c=5$ gives $(3,4)$, with length $\sqrt{3^2+4^2}=5$. Both entries have shrunk by $5/10=0.5$, preserving the ratio $3:4$.
+    - title: 'Clipping by value changes the direction'
+      content: |-
+        Clipping each entry separately to the interval $[-c,c]$ is called *clipping by value*. With $c=5$, this sends $(6,8)$ to $(5,5)$, changing the ratio to $1:1$. Its length $\sqrt{50}$ even exceeds $5$.
+    - title: 'What global means in a large model'
+      content: |-
+        For global norm clipping, imagine packing all parameters’ partial derivatives into one long vector $\mathbf g$. For $d$ entries, its length (the **Euclidean norm**) is $\lVert\mathbf g\rVert=\sqrt{g_1^2+\cdots+g_d^2}$, just like Pythagoras in two dimensions. Multiplying by any positive number $k$ gives $\lVert k\mathbf g\rVert=k\lVert\mathbf g\rVert$, with every component scaled in the same proportion. A common cap in language model training is $c=1.0$. When clipping is needed, every entry receives the same positive factor $c/\lVert\mathbf g\rVert$.

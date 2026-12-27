@@ -16,16 +16,20 @@ content:
     1. **Hit the serial-depth limit on a direct answer.** When a task requires chaining several dependent sub-steps (such as multi-digit arithmetic or multi-hop logic), demanding the answer in one or two tokens forces all sequential dependencies into a single pass of $n_{\text{layers}}$ layers.
     2. **Buy extra serial passes with intermediate tokens.** Writing $k$ intermediate tokens executes $k$ sequential forward passes—$k \cdot n_{\text{layers}}$ layer applications in total—giving the model room to resolve one manageable sub-step at a time.
     3. **Pass intermediate state through the token stream.** Because each partial result is written into the context and stored in the KV cache, causal self-attention lets later tokens read those exact values back rather than squeezing every intermediate state into one hidden vector.
+  supplementary:
+    - title: 'Counting layer passes for one multiplication'
+      content: |-
+        Ask a model with $n_{\text{layers}}=32$ layers to multiply $17$ by $24$. The answer is $408$.
 
-    **Putting it together** (a model with $n_{\text{layers}} = 32$ asked for $17 \cdot 24 = 408$):
+        | Strategy | Tokens written | Layer passes in total | Partial results stored in the text |
+        | --- | --- | --- | --- |
+        | Answer at once | about $2$ | about $2 \cdot 32 = 64$ | none |
+        | Chain of thought | about $30$ | about $30 \cdot 32 = 960$ | $340$, $68$ |
 
-    | Strategy | Tokens written | Layer passes in total | Partial results stored in the text |
-    | --- | --- | --- | --- |
-    | Answer at once | about $2$ | about $2 \cdot 32 = 64$ | none |
-    | Chain of thought | about $30$ | about $30 \cdot 32 = 960$ | $340$, $68$ |
-
-    Without intermediate tokens, all the work must finish inside the passes that emit `408`; with a chain of thought, `340` and `68` are computed separately, cached in context, and read back for the final sum.
-
-    **Why it matters:** this explains *where* chain of thought helps most—tasks with several dependent reasoning steps—and why it adds little on direct factual recall, where a single forward pass already suffices.
-
-    **Watch out:** extra reasoning tokens cost extra latency, compute, and context-window space. Researchers have argued for fixed-depth serial computation plus external working memory as a key explanation of why chain of thought works, though it is not yet a complete theory of every case where reasoning text helps.
+        Without intermediate tokens, all the work must finish inside the passes that emit `408`; with a chain of thought, `340` and `68` are computed separately, cached in context, and read back for the final sum.
+    - title: 'Why it matters'
+      content: |-
+        This explains *where* chain of thought helps most—tasks with several dependent reasoning steps—and why it adds little on direct factual recall, where a single forward pass already suffices.
+    - title: 'Watch out'
+      content: |-
+        Extra reasoning tokens cost extra latency, compute, and context-window space. Researchers have argued for fixed-depth serial computation plus external working memory as a key explanation of why chain of thought works, though it is not yet a complete theory of every case where reasoning text helps.

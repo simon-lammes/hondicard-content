@@ -4,29 +4,31 @@ stage: warmUp
 content:
   front: The attention weights that one token gives to all the positions it looks at add up to what?
   back: '$1$'
-  explanation: |-
-    **In plain words:** attention turns one token's raw relevance scores into weights using softmax, which gives each position a positive fraction of a shared total. Because those fractions are shares of one whole, they always sum to $1$, making the output a *weighted average* of the values.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the row total before normalising'
+        result: '$Z=\sum_j e^{s_j}$'
+        reasoning: |-
+          Keep one query fixed and call its scores $s_j$, one per visible position $j$. Softmax exponentiates each score and adds the positive amounts. This gives a positive total $Z$ as long as a position is visible.
+      - action: 'Add the normalised weights'
+        result: '$\sum_j \dfrac{e^{s_j}}{Z}=\dfrac{Z}{Z}=1$'
+        reasoning: |-
+          Every weight divides by the same total. Adding the numerators recovers exactly that total. Hidden positions contribute zero.
+  supplementary:
+    - title: 'Three scores sharing one denominator'
+      content: |-
+        For scores $(2,1,0)$ the denominator is $Z=e^2+e^1+e^0$. Each position $j$ gets weight $a_j=e^{s_j}/Z$ for score $s_j$. Even a negative finite score has a positive exponential, so it still gets a share of the total. Each column is rounded from exact values, with exponentials to three decimals and weights to two.
 
-    **Starting point:**
-
-    - **Softmax** turns any list of scores $z_1, z_2, \ldots, z_n$ into weights by taking $e^{z_j}$ (always strictly positive, even for negative scores) and dividing by the sum across all positions the token can see: $a_j = \dfrac{e^{z_j}}{\sum_{m=1}^{n} e^{z_m}}$.
-
-    **Step by step:**
-
-    1. **Sum all weights for one token.** Add the softmax formula over every visible position $j$:\
-       $\sum_{j=1}^{n} a_j = \sum_{j=1}^{n} \dfrac{e^{z_j}}{\sum_{m=1}^{n} e^{z_m}}$
-    2. **Pull out the common denominator.** Every term divides by the exact same total $S = \sum_{m=1}^{n} e^{z_m}$, so the numerator and denominator match identically:\
-       $\sum_{j=1}^{n} a_j = \dfrac{\sum_{j=1}^{n} e^{z_j}}{\sum_{m=1}^{n} e^{z_m}} = \dfrac{S}{S} = 1$
-
-    **Putting it together** (one token with scores $2$, $1$, $0$ across three positions; $e^{\text{score}}$ rounded to three decimals, weights to two):
-
-    | Position | Score | $e^{\text{score}}$ | Weight |
-    | --- | --- | --- | --- |
-    | $1$ | $2$ | $7.389$ | $7.389 / 11.107 \approx 0.67$ |
-    | $2$ | $1$ | $2.718$ | $2.718 / 11.107 \approx 0.24$ |
-    | $3$ | $0$ | $1.000$ | $1.000 / 11.107 \approx 0.09$ |
-    | **Total** | | $11.107$ | $1.00$ |
-
-    **Why it matters:** because the weights are non-negative and sum to $1$, every coordinate of the output stays between the smallest and largest value across the positions it reads. Attention *mixes* existing values without inflating their scale, no matter how many tokens are in the sequence.
-
-    **Watch out:** the weights a token *gives* (one row of the weight matrix) sum to $1$, not the weights a token *receives* (one column). A key word can be attended to heavily by many tokens—so its column can sum to far more than $1$—while an ignored word's column can sum to near $0$.
+        | Position | Score | $e^{\text{score}}$ | Weight |
+        | --- | --- | --- | --- |
+        | $1$ | $2$ | $7.389$ | $7.389 / 11.107 \approx 0.67$ |
+        | $2$ | $1$ | $2.718$ | $2.718 / 11.107 \approx 0.24$ |
+        | $3$ | $0$ | $1.000$ | $1.000 / 11.107 \approx 0.09$ |
+        | **Total** | | $11.107$ | $1.00$ |
+    - title: 'What the sum tells us about the output'
+      content: |-
+        Nonnegative weights summing to $1$ make the output a weighted average. Each coordinate stays between the smallest and largest corresponding coordinates of the visible value vectors, regardless of how many positions there are.
+    - title: 'Can a column sum to more than one?'
+      content: |-
+        The weights a token *gives* (one row of the weight matrix) sum to $1$, not the weights a token *receives* (one column). A key word can be attended to heavily by many tokens—so its column can sum to far more than $1$—while an ignored word's column can sum to near $0$.

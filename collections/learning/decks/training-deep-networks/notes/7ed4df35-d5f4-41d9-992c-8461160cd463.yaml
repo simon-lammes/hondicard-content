@@ -14,34 +14,44 @@ content:
       isCorrect: false
     - text: The model overfits more, because removing the shortcuts adds parameters
       isCorrect: false
-  explanation: |-
-    **In plain words:** a deep transformer stacks dozens of processing blocks in sequence, and residual connections are the gradient highway linking them. Remove those shortcuts and the gradient from the loss has to survive $48$ consecutive multiplications on its way back to block $1$, where even a slight mismatch from $1$ per block compounds exponentially into vanishing or exploding gradients.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Trace a shortcut in one dimension'
+        result: '$\dfrac{d}{dx}[x+f(x)]=1+f''(x)$'
+        reasoning: |-
+          A residual block adds its input $x$ to a learned correction $f(x)$. The direct route contributes slope one, letting the gradient reach the input even when the correction's slope is tiny.
+      - action: 'Remove the shortcut'
+        result: 'Only $f''(x)$ remains'
+        reasoning: |-
+          Every part of the backward signal now has to pass through the learned transformation. In a transformer the gradients are vectors, but the same direct route disappears.
+      - action: 'Estimate the effect over 48 blocks'
+        result: 'A repeated factor $r$ gives $r^{48}$'
+        reasoning: |-
+          The chain rule multiplies local effects along a path. In a simplified example, shrinking by a factor $0.9$ at every block gives $0.9^{48}\approx0.0064$. Growing by $1.1$ gives $1.1^{48}\approx97.02$.
+      - action: 'Assess the risk for early layers'
+        result: 'Training can stall or become unstable'
+        reasoning: |-
+          Tiny gradients leave the earliest weights barely changing. Huge gradients can cause erratic updates. The scalar example illustrates the risk of removing all shortcuts while keeping the same training settings.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Little changes, because attention already connects every position to every other** — Attention lets positions exchange information inside a block. Residual connections carry information and gradients across the depth of the network.
+        - **Training gets faster, because each block saves an addition** — Saving a few additions does little to reduce the cost of the large matrix products. Difficult optimisation can cost many more steps.
+        - **The model overfits more, because removing the shortcuts adds parameters** — Adding the input directly requires no learned parameters. Removing that addition leaves the count unchanged. A high training loss suggests trouble fitting the training set. Overfitting would mean that gains on the training set fail to carry over to fresh data.
+    - title: 'Comparing 48 multiplications'
+      content: |-
+        In one dimension a plain block contributes a derivative $f'(x)$. Adding the input gives $1+f'(x)$. For illustration, suppose the factor stays fixed through all $48$ blocks. Small values are rounded to two significant digits and larger ones to two decimals.
 
-    **Starting point:**
+        | Per-block derivative factor | Combined factor after $48$ blocks |
+        | --- | --- |
+        | $0.9$ (plain) | $0.9^{48} \approx 0.0064$ |
+        | $1.1$ (plain) | $1.1^{48} \approx 97.02$ |
+        | $1 + 0.01 = 1.01$ (with residual) | $1.01^{48} \approx 1.61$ |
 
-    - **Chain rule across blocks:** backpropagation multiplies the local derivatives of every block along the path from the loss to block $1$.
-    - **Residual vs. plain derivative:** in one dimension, a plain block computes $y = f(x)$ with derivative $f'(x)$ ("f prime of $x$"), whereas a residual block computes $y = x + f(x)$ with derivative $\dfrac{dy}{dx} = 1 + f'(x)$ by the sum rule (in vectors, the $1$ becomes the identity matrix).
+        Even a $10\%$ decrease per block shrinks the gradient more than $150$-fold. A $10\%$ increase per block amplifies it nearly $100$-fold. The residual row illustrates a small correction. Its factor can also vary.
+    - title: 'Can the plain network still represent a good solution?'
+      content: |-
+        Yes. A model can have enough capacity but be hard to optimise. If even the training loss stays high, the problem may be getting a useful gradient to early layers. This echoes the *degradation problem* seen when adding layers made plain networks harder to train before ResNets introduced residual blocks.
 
-    **Step by step:**
-
-    1. **Remove the "$+1$" shortcut from every block.** Deleting the residual connections turns every block from $y = x + f(x)$ into a plain block $y = f(x)$, replacing its per-block derivative factor $1 + f'(x)$ with $f'(x)$ alone.
-    2. **Compound the per-block factors across $48$ blocks.** By the chain rule, the gradient reaching block $1$ is multiplied by the product of all $48$ blocks' local derivatives. If a plain block's factor averages $r$, passing through $48$ blocks scales the gradient by $r^{48}$—which plunges toward $0$ for $r < 1$ and shoots up for $r > 1$.
-    3. **See why training stalls or blows up.** If the gradient reaching the early blocks vanishes, those blocks barely update and the loss stalls; if it explodes, updates overshoot wildly and training diverges. With residuals, each block contributes $1 + f'(x)$, so the constant $1$ carries an intact gradient straight back to block $1$.
-
-    **Putting it together** (illustrative constant factor per block across $48$ blocks; small value rounded to two significant digits, others to two decimals):
-
-    | Per-block derivative factor | Combined factor after $48$ blocks |
-    | --- | --- |
-    | $0.9$ (plain) | $0.9^{48} \approx 0.0064$ |
-    | $1.1$ (plain) | $1.1^{48} \approx 97.02$ |
-    | $1 + 0.01 = 1.01$ (with residual) | $1.01^{48} \approx 1.61$ |
-
-    Even a $10\%$ deviation from $1$ per block shrinks the gradient by more than $150\times$ or blows it up nearly $100\times$ across $48$ blocks.
-
-    **Why the others are tempting:**
-
-    - **Little changes, because attention already connects every position to every other:** attention mixes information horizontally across *positions* inside a single block; it does not create a vertical shortcut across *blocks* (depth), which is what residual connections provide for backpropagation.
-    - **Training gets faster, because each block saves an addition:** elementwise addition is tiny compared to the matrix multiplications in a transformer block, so saving $48$ additions saves virtually no compute while breaking optimisation completely.
-    - **The model overfits more, because removing the shortcuts adds parameters:** a residual shortcut $\mathbf{x} + f(\mathbf{x})$ has zero learnable parameters—it is just an addition—so removing it leaves the parameter count unchanged (and failing to train causes high training loss, not overfitting).
-
-    **Watch out:** in principle, a 48-block plain network can still represent good functions; the failure is an *optimisation* failure, the same degradation problem seen in very deep plain networks before ResNets.
+        For vectors, the shortcut contributes an identity matrix, which passes a gradient through unchanged along that path. Other paths can reinforce or cancel it, so a shortcut alone gives no guarantee of a stable total gradient.

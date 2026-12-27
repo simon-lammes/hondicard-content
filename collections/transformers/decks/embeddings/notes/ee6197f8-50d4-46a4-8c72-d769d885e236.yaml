@@ -18,7 +18,10 @@ content:
     2. **Measure the prediction loss.** The loss scores how badly the predicted next-token probabilities missed the actual tokens in the text.
     3. **Compute gradients back to the used rows.** Applying the chain rule backward through the network (*backpropagation*) calculates how nudging each entry in the looked-up rows would raise or lower the loss.
     4. **Nudge the used rows downhill.** Gradient descent updates every entry of those looked-up rows slightly opposite its gradient. After millions of steps across huge amounts of text, rows of tokens that appear in similar contexts drift into similar directions.
-
-    **Why it exists:** hand-designed features ("is it an animal?", "is it plural?") could never capture all the subtle patterns in language, and nobody knows the right list. Learning the entries from data discovers whatever structure best supports prediction.
-
-    **Watch out:** the embedding table is a regular trainable layer, not a fixed preprocessing step. In PyTorch, `nn.Embedding` stores the table in `emb.weight`, which receives gradients and updates alongside every other parameter.
+  supplementary:
+    - title: 'Why it exists'
+      content: |-
+        Hand-designed features ("is it an animal?", "is it plural?") could never capture all the subtle patterns in language, and nobody knows the right list. Learning the entries from data discovers whatever structure best supports prediction.
+    - title: 'Watch out'
+      content: |-
+        The embedding table is a regular trainable layer, not a fixed preprocessing step. In PyTorch, `nn.Embedding` stores the table in `emb.weight`, which receives gradients and updates alongside every other parameter.

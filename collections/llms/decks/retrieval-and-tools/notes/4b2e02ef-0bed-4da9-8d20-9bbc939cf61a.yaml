@@ -4,25 +4,29 @@ stage: warmUp
 content:
   front: An LLM has never seen your company's internal handbook. What is the simplest way to let it answer questions about it, without any training?
   back: 'Find the passages relevant to the question and put them into the prompt'
-  explanation: |-
-    **In plain words:** an LLM's weights freeze once training finishes, so private, recent, or company-specific documents are missing from them. Rather than retraining the weights, the simplest solution is to search your documents for the relevant passages and place them directly into the prompt alongside the question—a pattern called *retrieval-augmented generation* (RAG; Lewis et al., 2020), like taking an open-book exam instead of a closed-book one.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Search the handbook'
+        result: 'A passage about the question'
+        reasoning: |-
+          Suppose an employee asks about vacation days for new hires. Search the current handbook for the relevant policy. The search gives the application a passage the model never saw during training.
+      - action: 'Include the passage with the question'
+        result: 'The model can read the policy in its prompt'
+        reasoning: |-
+          For example, the retrieved passage might say “New employees receive 25 vacation days a year.” Putting that text in the prompt supplies the missing fact for this request.
+      - action: 'Answer from the passage'
+        result: '“The handbook gives new hires 25 days a year.”'
+        reasoning: |-
+          The model uses the words in its current context to predict its reply. This process is called retrieval-augmented generation, or RAG. The model’s weights stay fixed throughout.
+  supplementary:
+    - title: 'What if the search misses?'
+      content: |-
+        A passage about public holidays might use some of the same words but leave the vacation question unanswered. The application can show the source and ask the model to flag missing evidence, so the reader has a way to check the reply.
 
-    **Starting point:**
+        The open-book exam analogy has a limit. In basic RAG the search program chooses the pages before the model reads the question and passages together. A confident answer can still be wrong if the search left out the decisive page.
+    - title: 'Why a new passage changes the answer'
+      content: |-
+        In retrieval-augmented generation (RAG), described by Lewis et al. (2020), the program places selected text inside the model's context window. At position $t$, causal attention can use that passage among the earlier tokens $x_{<t}$. This changes $p_\theta(x_t\mid x_{<t})$, the probability of next token $x_t$ given those earlier tokens, while the learned parameters $\theta$ stay fixed.
 
-    - **Frozen weights vs. live context:** during inference, the model's parameters $\theta$ never change, so any fact absent from its training data cannot come from the weights. What *does* change on every request is the prompt: causal self-attention lets every generated token read earlier tokens $x_{<t}$ in the context window, shifting $p_\theta(x_t \mid x_{<t})$ (the model's probability for the next token $x_t$ given earlier tokens) without touching a single weight.
-
-    **How it works:**
-
-    1. **Search the external documents first.** Before calling the LLM, a search step scans the handbook and selects only the few passages relevant to the user's question—keeping the prompt small and focused.
-    2. **Place the retrieved passages into the prompt.** The application puts those passages into the context together with the user's question.
-    3. **Condition next-token generation on the retrieved text.** Because the handbook wording now sits inside $x_{<t}$, the model's attention reads the facts directly from the prompt and writes a grounded answer—with no training required.
-
-    **Putting it together** (answering a handbook question):
-
-    1. **Question:** the user asks *How many vacation days do new employees get?*
-    2. **Retrieve:** search over the handbook pulls back *New employees receive 25 vacation days per year.*
-    3. **Augment and generate:** the prompt carries that passage followed by the question, and the model answers *25 days per year.*
-
-    **Where the analogy breaks:** in an open-book exam, you choose which page to turn to. In basic RAG, the external search picks the pages ahead of time—if it brings back the wrong passage, the model never sees the right page and may still write a confident-sounding wrong answer.
-
-    **Why it exists:** retraining a model whenever a document changes is slow, expensive, and still does not guarantee exact recall of a specific rule. Searching external text is cheap, reflects updates as soon as the index is refreshed, and lets the application show the exact source passage.
+        That makes retrieval useful for private or frequently updated material. Refreshing the index can expose a changed policy immediately and preserve the source text for citations. Retraining for every edit can be costly and still gives no guarantee of exact recall.

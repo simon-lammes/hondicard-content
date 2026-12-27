@@ -22,25 +22,36 @@ content:
       isCorrect: false
     - text: '`(4, 768)`; each row, over the 768 numbers'
       isCorrect: false
-  explanation: |-
-    **In plain words:** multiplying `h @ W` scores each of the $4$ hidden vectors against all $50{,}257$ vocabulary tokens, producing one row of $50{,}257$ logits per example. Running softmax with `dim=-1` then normalises across each row so every example gets its own next-token probability distribution summing to $1$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Match the inner dimensions'
+        result: '`768` features on each side'
+        reasoning: |-
+          Each row of `h` describes one example with 768 numbers. Each column of `W` has one weight for each of those numbers. The shared length lets `@` compute a dot product for every row and column pair.
+      - action: 'Multiply `h @ W`'
+        result: '`logits.shape` is `(4, 50257)`'
+        reasoning: |-
+          The four input rows and 50,257 output columns remain. Each entry is one token's score for one example. The 768 feature products have already been summed into that score.
+      - action: 'Apply `softmax` along `dim=-1`'
+        result: '`probs` has shape `(4, 50257)`'
+        reasoning: |-
+          The index `-1` means the last axis, here the vocabulary. Softmax replaces each score by a probability and keeps the number of entries unchanged.
+      - action: 'Sum over the vocabulary'
+        result: 'Each row adds up to $1$'
+        reasoning: |-
+          The token scores in one row share a normalising total. Each example therefore gets its own probability distribution over the vocabulary.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`(4, 50257)`; each column, over the 4 examples of the batch** — A column contains scores for one token across four different examples. Normalising that axis would use `dim=0`.
+        - **`(768, 50257)`; each row, over the 50,257 tokens** — This is the shape of `W` alone. In the product the first dimension comes from the example count in `h`. The feature dimension is summed away.
+        - **`(4, 768)`; each row, over the 768 numbers** — This is the shape before the matrix product. Each hidden vector becomes a score for every vocabulary entry.
+    - title: 'Which axis does softmax use?'
+      content: |-
+        For a matrix in PyTorch, `dim=1` and `dim=-1` (“dim minus one”) both run across each row. Choosing `dim=0` would run down each column, forcing four unrelated examples to compete for probability on a single token. The desired competition is among tokens for the same example.
 
-    **Starting point:**
-
-    - **Matrix product shape rule:** multiplying an `(m, n)` matrix by an `(n, p)` matrix requires the inner dimension `n` to match and gives shape `(m, p)`—entry `(r, c)` is the dot product of row `r` on the left with column `c` on the right.
-    - **Axis indexing (`dim=-1`):** in PyTorch, `dim=-1` ("dim minus one") always refers to the *last* axis. For a 2D `(rows, cols)` tensor, `dim=0` runs down each column (across examples) and `dim=1` (equivalently `dim=-1`) runs across each row (across columns).
-
-    **Step by step** (tracing shapes line by line):
-
-    1. **Read the input shapes.** `h` has shape `(4, 768)`—$4$ examples stacked as rows, each described by a $768$-number hidden vector. `W` has shape `(768, 50257)`—one $768$-number column of weights for each of the $50{,}257$ tokens in the vocabulary.
-    2. **Compute `logits = h @ W`.** The inner `768` dimensions match and collapse, leaving one row of $50{,}257$ token scores per example:\
-       $(4 \times 768)(768 \times 50{,}257) = (4 \times 50{,}257)$
-    3. **Apply `probs = torch.softmax(logits, dim=-1)`.** Softmax keeps the shape at `(4, 50257)` and normalises along the last axis (`50257`, the vocabulary axis), so each of the $4$ rows holds $50{,}257$ probabilities that add up to $1$.
-
-    **Why the others are tempting:**
-
-    - **`(4, 50257)`; each column, over the 4 examples of the batch:** that would require `dim=0`. Taking softmax down a column would make $4$ unrelated examples compete for probability on a single token, which makes no sense.
-    - **`(768, 50257)`; each row, over the 50,257 tokens:** `(768, 50257)` is the shape of `W` before multiplying by `h`; the inner `768` disappears in `h @ W` and is replaced by the batch size `4`.
-    - **`(4, 768)`; each row, over the 768 numbers:** `(4, 768)` is the shape of `h` before projecting onto the $50{,}257$-token vocabulary.
-
-    **Where you'll meet it again:** `768` and `50257` are the hidden size and vocabulary size of the smallest GPT-2, where `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ parameters (about $38.6$ million). In a full LLM processing multi-token sequences, `h` has shape `(batch, seq, d_model)` and `logits` has shape `(batch, seq, vocab)`—and `dim=-1` still normalises over the vocabulary at every position.
+        The matrix rule behind this is that an `(m, n)` matrix times an `(n, p)` matrix gives shape `(m, p)`. Entry `(r, c)` is the dot product of row `r` of the first with column `c` of the second. Here `m=4`, `n=768` and `p=50257`.
+    - title: 'From four rows to a whole sequence'
+      content: |-
+        `768` and `50257` are the hidden size and vocabulary size of the smallest GPT-2, where `W` alone holds $768 \cdot 50{,}257 = 38{,}597{,}376$ parameters (about $38.6$ million). In a full LLM processing multi-token sequences, `h` has shape `(batch, seq, d_model)` and `logits` has shape `(batch, seq, vocab)`—and `dim=-1` still normalises over the vocabulary at every position.

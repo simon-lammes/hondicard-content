@@ -25,9 +25,9 @@ content:
     1. **Scope what the old scaling law claims.** Fitting $a_{\text{old}}$ and $\alpha_{\text{old}}$ forecasts held-out loss only for runs that keep the *same* architecture, data pipeline, and tokenizer while scaling $C$.
     2. **See what better data and architecture change in $L(C) = E + a\,C^{-\alpha}$.** Cleaner training data and architectural improvements extract more learning from every FLOP, which lowers the efficiency constant ($a_{\text{new}} < a_{\text{old}}$) and can also alter the exponent $\alpha_{\text{new}}$.
     3. **Compare the two curves on a log–log plot.** Plotting reducible loss $L - E$ against $C$ on log–log axes still yields a straight downward line for each recipe; the new recipe's line simply sits lower, reaching any target loss with less compute.
-
-    **Why the others are tempting:**
-
-    - **Scaling laws have been disproved, since a model beat the predicted loss:** a scaling law fitted to recipe A makes no promise about recipe B. Beating an older curve with better data or architecture is normal progress—teams routinely fit a fresh curve to quantify how much compute a new recipe saves.
-    - **The new recipe must have used more compute than reported:** higher-quality filtering and architectural refinements routinely lower loss at identical FLOP budgets; no hidden compute is needed to beat an older recipe.
-    - **The irreducible floor $E$ of the text has been lowered:** $E$ reflects the inherent unpredictability (entropy) of the *held-out evaluation text* under its tokenizer. Cleaning the *training* data or tweaking the architecture does not make the evaluation text itself more predictable—the improvement comes from shrinking $a\,C^{-\alpha}$. (Changing the evaluation set or tokenizer *would* shift $E$, but then the two recipes' losses could no longer be compared directly.)
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Scaling laws have been disproved, since a model beat the predicted loss:** a scaling law fitted to recipe A makes no promise about recipe B. Beating an older curve with better data or architecture is normal progress—teams routinely fit a fresh curve to quantify how much compute a new recipe saves.
+        - **The new recipe must have used more compute than reported:** higher-quality filtering and architectural refinements routinely lower loss at identical FLOP budgets; no hidden compute is needed to beat an older recipe.
+        - **The irreducible floor $E$ of the text has been lowered:** $E$ reflects the inherent unpredictability (entropy) of the *held-out evaluation text* under its tokenizer. Cleaning the *training* data or tweaking the architecture does not make the evaluation text itself more predictable—the improvement comes from shrinking $a\,C^{-\alpha}$. (Changing the evaluation set or tokenizer *would* shift $E$, but then the two recipes' losses could no longer be compared directly.)

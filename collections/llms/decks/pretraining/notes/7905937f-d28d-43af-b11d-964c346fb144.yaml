@@ -15,18 +15,36 @@ content:
 
     What is `chunk`?
   back: '`[[5, 9, 2, 0], [7, 3, 0, 8]]`, shape `(2, 4)`'
-  explanation: |-
-    **In plain words:** real documents have wildly different lengths, whereas a GPU batch must be a rectangular tensor of shape `(batch, seq)`. Rather than padding short documents with wasted dummy tokens, pretraining **packs** documents end to end into one continuous token stream—putting a special end-of-text token (`eot`, such as GPT-2's `<|endoftext|>`) after each document—and cuts that stream into fixed-length rows.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Mark the document boundaries'
+        result: '`[5, 9, 2, 0]`, `[7, 3, 0]`, `[8, 8, 4, 6, 0]`'
+        reasoning: |-
+          Each loop iteration appends the document's token IDs followed by the end-of-text ID `0`. That boundary marker takes up a position just like a word token.
+      - action: 'Take `stream[:8]`'
+        result: '`[5, 9, 2, 0, 7, 3, 0, 8]`'
+        reasoning: |-
+          The loop extends a single flat list. The first two documents and their markers occupy seven slots, so the first token of the third document fills slot eight.
+      - action: 'Apply `.view(2, 4)`'
+        result: '`[[5, 9, 2, 0], [7, 3, 0, 8]]`'
+        reasoning: |-
+          The view groups consecutive entries into two rows of four without changing their order. The result has shape `(batch, seq) = (2, 4)`. The row boundary need not coincide with a document boundary.
+  supplementary:
+    - title: 'What the end marker does'
+      content: |-
+        It signals a document boundary to the model, so the model can learn to expect a new topic after the marker. By itself it does not block attention across that boundary. A training setup that requires strict separation also needs an attention mask.
 
-    **Step by step** (tracing the code line by line):
+        The example uses ID `0` as a stand-in for a special token such as GPT-2's `<|endoftext|>`. In this PyTorch batch the two rows cannot attend to one another. Within the row `[7, 3, 0, 8]`, however, a plain causal mask lets `8` look at `7` and `3`. A document-boundary mask can block those connections.
+    - title: 'What happens to the rest of the stream?'
+      content: |-
+        Packing can fill rectangular batches without padding each short document. All eight positions in this batch carry text or boundary markers, so the model spends no computation on padding. The code creates a list of twelve IDs, including the end markers.
 
-    1. **Append `eot = 0` to each document and glue them into `stream`.** Inside the loop, `d + [eot]` marks where each document ends and `stream += ...` extends the flat list, yielding $12$ tokens in total:\
-       `stream` = `[5, 9, 2, 0]` + `[7, 3, 0]` + `[8, 8, 4, 6, 0]` = `[5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]`
-    2. **Take the first 8 tokens with `stream[:8]`.** Slicing indices `0` through `7` produces a 1D tensor of shape `(8,)`, leaving `[8, 4, 6, 0]` for the next chunk:\
-       `[5, 9, 2, 0, 7, 3, 0, 8]`
-    3. **Reshape to `(batch, seq) = (2, 4)` with `.view(2, 4)`.** PyTorch fills rows left to right—the first $4$ tokens into row 0 (document 1 plus its `eot`), and the next $4$ into row 1 (document 2, its `eot`, and the first token of document 3):\
-       `[[5, 9, 2, 0], [7, 3, 0, 8]]`
+        ```python
+        stream = [5, 9, 2, 0, 7, 3, 0, 8, 8, 4, 6, 0]
+        first = torch.tensor(stream[:8])  # shape (8,)
+        chunk = first.view(2, 4)          # shape (2, 4)
+        remaining = stream[8:]            # [8, 4, 6, 0]
+        ```
 
-    **Why it matters:** packing fills $100\,\%$ of every batch with real tokens—zero compute spent on padding—while letting long documents continue into the next chunk. The `eot` token signals to the model that the text after it starts an unrelated document, so it should reset context instead of continuing the old topic.
-
-    **Watch out:** inserting `eot` does not automatically stop self-attention from looking across document boundaries inside the same row. Under a plain causal mask, rows in the batch do not see each other, but inside row 1 (`[7, 3, 0, 8]`), token `8` from document 3 can still attend back to tokens `7` and `3` from document 2. Many pretraining pipelines add a **document-boundary attention mask** so attention stops at every `eot` token.
+        The final document continues in the unused part of the stream. Its first `8` has already filled the second row of this batch.

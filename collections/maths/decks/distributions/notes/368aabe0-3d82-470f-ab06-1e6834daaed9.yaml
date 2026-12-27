@@ -10,18 +10,23 @@ content:
 
     - **$\max_x P(X = x)$:** check every possible value $x$ and return the *highest probability* found.
     - **$\arg\max_x P(X = x)$** ("arg max over $x$ of $P(X = x)$"): *arg* is short for *argument*—the input you pass into a function. So $\arg\max$ returns the **input $x$** that maximizes the probability, not the probability itself.
+  supplementary:
+    - title: 'Choosing a colour for the sky'
+      content: |-
+        For *The sky is …*, suppose the model gives *blue* probability $0.6$, *grey* $0.3$ and *green* $0.1$.
 
-    **Putting it together** (for *The sky is …* with *blue* $0.6$, *grey* $0.3$, *green* $0.1$):
+        | Expression | Question it asks | Result |
+        | --- | --- | --- |
+        | $\max_x P(X = x)$ | What is the highest probability? | $0.6$ |
+        | $\arg\max_x P(X = x)$ | Which value achieves that probability? | *blue* |
 
-    | Expression | Question it asks | Result |
-    | --- | --- | --- |
-    | $\max_x P(X = x)$ | What is the highest probability? | $0.6$ |
-    | $\arg\max_x P(X = x)$ | Which value achieves that probability? | *blue* |
-
-    In NumPy, for `p = np.array([0.6, 0.3, 0.1])`, `np.max(p)` returns `0.6`, whereas `np.argmax(p)` returns `0`—the *index* (position) of the winner.
-
-    **Why it exists:** when you want a single concrete decision instead of a random draw—such as a classifier's predicted label or the top next token—you need the winning option, not just its probability.
-
-    **Where you'll meet it again:** always picking $\arg\max$ at each step of text generation is called *greedy decoding*, and it yields the exact same text every time. *Temperature* (in a later deck) reshapes the probabilities before sampling: lowering the temperature makes sampling behave more and more like $\arg\max$.
-
-    **Watch out:** $\arg\max$ ignores everything except who finished first. Probabilities $(0.34, 0.33, 0.33)$ produce the exact same $\arg\max$ as $(0.99, 0.005, 0.005)$, hiding how confident or unsure the distribution actually was.
+        In NumPy, for `p = np.array([0.6, 0.3, 0.1])`, `np.max(p)` returns `0.6`, whereas `np.argmax(p)` returns `0`—the *index* (position) of the winner.
+    - title: 'Why it exists'
+      content: |-
+        When you want a single concrete decision instead of a random draw—such as a classifier's predicted label or the top next token—you need the winning option, not just its probability.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Always picking $\arg\max$ at each step of text generation is called *greedy decoding*, and it yields the exact same text every time. *Temperature* (in a later deck) reshapes the probabilities before sampling: lowering the temperature makes sampling behave more and more like $\arg\max$.
+    - title: 'Watch out'
+      content: |-
+        $\arg\max$ ignores everything except who finished first. Probabilities $(0.34, 0.33, 0.33)$ produce the exact same $\arg\max$ as $(0.99, 0.005, 0.005)$, hiding how confident or unsure the distribution actually was.

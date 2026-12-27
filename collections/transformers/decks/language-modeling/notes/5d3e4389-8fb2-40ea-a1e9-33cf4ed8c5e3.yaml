@@ -20,35 +20,48 @@ content:
       isCorrect: false
     - text: Normal training, only one position less per text
       isCorrect: false
-  explanation: |-
-    **In plain words:** a causal language model at position $t$ is allowed to see input tokens $0$ through $t$ so it can predict token $t + 1$. When you forget to shift the targets, the label at position $t$ is token $t$ itself—which the model is already looking at—so it trivially learns to copy its latest input, driving the loss near $0$ while learning nothing about predicting future tokens.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Trace a row of scores'
+        result: 'Position $t$ can already see token $t$'
+        reasoning: |-
+          Causal attention includes the current position. It hides future tokens, so position $t$ would normally be a good place to predict the next token.
+      - action: 'Check the label beside that row'
+        result: 'The target is token $t$ itself'
+        reasoning: |-
+          Flattening `ids` keeps the order of the input positions. The code pairs each row of scores with the ID the model just read. For example, after reading *the cat*, it gets rewarded for predicting *cat*.
+      - action: 'Minimise the accidental loss'
+        result: 'Copying can drive loss near zero'
+        reasoning: |-
+          If the model assigns the visible token probability $p$ close to 1, its loss $-\log p$ approaches zero. Here $\log$ is the natural logarithm. The model has little incentive to learn what comes next.
+      - action: 'Try generating from that row'
+        result: 'The model tends to echo the last token'
+        reasoning: |-
+          Generation interprets the scores as predictions for a new position. The copying rule that did so well in training is useless for this task.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The loss stays near $\log \lvert V \rvert$, because the targets cannot be predicted** — A uniform guess gives $p=1/\lvert V\rvert$ for vocabulary size $\lvert V\rvert$ and loss $\log\lvert V\rvert$. The visible target gives the model a shortcut to a much smaller loss.
+        - **An error, because the targets must be one token shorter than the inputs** — `logits.view(-1, V)` gives one row of scores for every input position, and `targets.view(-1)` gives one ID per position. Those counts match, so the error in the labels can go unnoticed.
+        - **Normal training, only one position less per text** — The correct shift does cost one position per text because the last token has no successor in the text. Here every position gets its own visible token as its target.
+    - title: 'Aligning the targets'
+      content: |-
+        For a batch of token IDs, take `inputs = ids[:, :-1]` and `targets = ids[:, 1:]`. The two slices have equal length, and now the token after each input supplies its label.
 
-    **Starting point:**
+        For a text with IDs `[5, 9, 2, 7]`, compare the first three predictions.
 
-    - In a **causal** language model, position $t$ reads input tokens $0, 1, \dots, t$ (everything up to and including $t$, never future positions).
-    - `logits` holds raw vocabulary scores of shape `(batch, seq, V)` (where $\lvert V \rvert$, "the size of $V$", is the vocabulary size), and `F.cross_entropy` applies softmax to each row and averages $-\log p(\text{target})$ (with $\log$ the natural logarithm) across all flattened positions.
-    - Correct next-token training shifts by $1$: `inputs = ids[:, :-1]` and `targets = ids[:, 1:]`.
+        | Position $t$ | Model sees | Intended target (`ids[t + 1]`) | Buggy target (`ids[t]`) |
+        | --- | --- | --- | --- |
+        | 0 | `5` | `9` | `5` |
+        | 1 | `5, 9` | `2` | `9` |
+        | 2 | `5, 9, 2` | `7` | `2` |
 
-    **Step by step:**
+        Every buggy target already appears at the end of the "Model sees" column.
+    - title: 'Spotting target leakage'
+      content: |-
+        For logits shaped `(batch, seq, vocab)` the last axis contains one score per token in the vocabulary. The loss pairs every flattened row with one target. `F.cross_entropy` effectively applies softmax over each row and averages $-\log p$ across positions, where $p$ is the probability of the target and $\log$ is the natural logarithm. It can check the number of labels but has no way to tell if each label comes from the right time.
 
-    1. **Compare what position $t$ sees against its unshifted target.** Passing `ids` as both inputs and targets asks position $t$—which already receives `ids[0], ..., ids[t]`—to predict `ids[t]`, the newest token right in front of it.
-    2. **Follow what minimising cross-entropy learns.** The easiest way to push $p(\text{target}) \to 1$ is simply to copy the current input token straight to the output. Copying earns $p \approx 1$ and loss $-\log 1 = 0$ almost immediately, with no need to learn grammar or facts.
-    3. **Trace what happens when you try to generate text.** Because the model only learned "repeat the last input token", giving it a prompt at inference causes it to echo the prompt's final token over and over instead of writing a continuation.
+        If training loss plunges suspiciously quickly toward zero, check for *target leakage*. Print a few input prefixes alongside their labels. The model may already have the answer in its input.
 
-    **Putting it together** (with `ids = [5, 9, 2, 7]`):
-
-    | Position $t$ | Model sees | Intended target (`ids[t + 1]`) | Buggy target (`ids[t]`) |
-    | --- | --- | --- | --- |
-    | 0 | `5` | `9` | `5` |
-    | 1 | `5, 9` | `2` | `9` |
-    | 2 | `5, 9, 2` | `7` | `2` |
-
-    Every buggy target already appears at the end of the "Model sees" column.
-
-    **Why the others are tempting:**
-
-    - **"The loss stays near $\log \lvert V \rvert$"** describes a model that can do no better than uniform guessing over all $\lvert V \rvert$ tokens (where $p = \frac{1}{\lvert V \rvert}$ gives loss $-\log \frac{1}{\lvert V \rvert} = \log \lvert V \rvert$). Here the answer is leaked into the input, not hidden.
-    - **"An error, because the targets must be one token shorter"** gets the shape requirement wrong. `F.cross_entropy` only checks that `logits.view(-1, V)` and `targets.view(-1)` have the *same* number of entries; both come from `ids`, so the shapes match and the bug runs without raising any error.
-    - **"Normal training, only one position less per text"** describes the *correct* shift (`ids[:, :-1]` and `ids[:, 1:]`), which genuinely loses $1$ position per text because the last token has nothing after it to predict.
-
-    **Watch out:** in real training runs, a loss that plunges suspiciously fast toward $0$ is a classic red flag for *target leakage*—the answer sneaking into the model's input.
+        The cross-entropy loss for an observed target is smallest when the model gives it probability one. If the target is already visible, copying it can drive this loss almost to zero without teaching the model to predict what comes next.

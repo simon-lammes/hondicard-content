@@ -12,7 +12,10 @@ content:
     1. **Break one hard calculation into shallow sub-steps.** Computing $17 \cdot 20 = 340$ and $17 \cdot 4 = 68$ turns one tricky product into two tiny steps that each fit comfortably within a single token's forward pass.
     2. **Park each partial result in the context.** Once `340` and `68` are written, they live in the prompt-plus-output stream $x_{<t}$ (and in the KV cache), so the model does not have to juggle every intermediate carry inside one hidden vector at once.
     3. **Attend back to combine the pieces.** When predicting the final answer ($340 + 68 = 408$), causal self-attention reads `340` and `68` straight from the earlier tokens and performs one straightforward addition.
-
-    **Where the analogy breaks:** a student's scrap paper is usually a faithful record of how they thought through the problem. A model's written steps are generated text conditioned on the prompt; while later tokens do attend to them, the written prose is not guaranteed to reflect everything that actually drove the final answer (another note in this deck examines this faithfulness limit).
-
-    **Why it matters:** this intuition—buying extra per-problem computation and external working memory by emitting intermediate tokens—is the idea behind *chain-of-thought* prompting, which helps most on multi-step problems where later steps depend on earlier results.
+  supplementary:
+    - title: 'Where the analogy breaks'
+      content: |-
+        A student's scrap paper is usually a faithful record of how they thought through the problem. A model's written steps are generated text conditioned on the prompt; while later tokens do attend to them, the written prose is not guaranteed to reflect everything that actually drove the final answer (another note in this deck examines this faithfulness limit).
+    - title: 'Why it matters'
+      content: |-
+        This intuition—buying extra per-problem computation and external working memory by emitting intermediate tokens—is the idea behind *chain-of-thought* prompting, which helps most on multi-step problems where later steps depend on earlier results.

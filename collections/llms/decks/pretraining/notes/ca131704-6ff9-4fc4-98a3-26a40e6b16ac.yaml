@@ -12,9 +12,13 @@ content:
     2. **Assemble negative examples from the raw crawl.** Sample a comparable number of random unfiltered web pages to represent typical crawl quality (mostly noisy or mixed).
     3. **Train a fast binary classifier.** Using lightweight text features and a fast model (such as logistic regression from *Linear models and softmax*), train it to output a score for "resembles the trusted set" versus "resembles random crawl". Speed matters because the classifier must score billions of pages.
     4. **Score every crawled page and filter.** Keep the high scorers—often using probabilistic sampling (keeping high scorers with high probability and a small random slice of lower scorers) to preserve diversity rather than drawing a brittle hard cutoff.
-
-    **Putting it together:** the GPT-3 paper (Brown et al., 2020) filtered Common Crawl this way, using WebText, Wikipedia, and books as positives and raw Common Crawl as negatives, then keeping crawled pages according to their classifier score.
-
-    **Why it exists:** a classifier learns subtle cues of clarity, coherence, and informative prose from examples—cues that brittle hand-crafted heuristics miss—while remaining cheap enough to run across trillions of tokens.
-
-    **Watch out:** the classifier only measures similarity to its positive set, not universal quality. Valuable writing in informal dialects, niche forums, technical communities, or languages under-represented in the trusted set can score low and be filtered out alongside real spam.
+  supplementary:
+    - title: 'How GPT-3 filtered Common Crawl'
+      content: |-
+        In the GPT-3 paper, Brown et al. (2020) describe filtering Common Crawl by using WebText, Wikipedia, and books as positives and raw Common Crawl as negatives, then keeping crawled pages according to their classifier score.
+    - title: 'Why it exists'
+      content: |-
+        A classifier learns subtle cues of clarity, coherence, and informative prose from examples—cues that brittle hand-crafted heuristics miss—while remaining cheap enough to run across trillions of tokens.
+    - title: 'Watch out'
+      content: |-
+        The classifier only measures similarity to its positive set, not universal quality. Valuable writing in informal dialects, niche forums, technical communities, or languages under-represented in the trusted set can score low and be filtered out alongside real spam.

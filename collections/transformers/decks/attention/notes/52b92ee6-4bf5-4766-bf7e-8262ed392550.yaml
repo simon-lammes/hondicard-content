@@ -3,25 +3,43 @@ type: cloze
 content:
   text: |-
     For one token $i$, attention turns its scores into weights, $a_{ij} =$ {{c1::$\dfrac{\exp(\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k})}{\sum_{m} \exp(\mathbf{q}_i \cdot \mathbf{k}_m / \sqrt{d_k})}$}}, and outputs $\mathbf{o}_i =$ {{c2::$\sum_{j} a_{ij}\, \mathbf{v}_j$}}.
-  explanation: |-
-    **In plain words:** this is the matrix formula $\mathrm{softmax}(QK^\top / \sqrt{d_k})V$ written out for a single token $i$. Token $i$ scores every visible key against its query, turns those scores into positive weights summing to $1$, and uses those weights to average the value vectors.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Score one query and key'
+        result: '$s_{ij}=\dfrac{\mathbf{q}_i\cdot\mathbf{k}_j}{\sqrt{d_k}}$'
+        reasoning: |-
+          Position $i$ supplies query $\mathbf{q}_i$, while position $j$ supplies key $\mathbf{k}_j$. Their dot product measures the match. Dividing by the square root of the key width $d_k$ keeps scores from spreading too far as vectors grow wider.
+      - action: 'Turn scores into weights'
+        result: '$a_{ij}=\dfrac{e^{s_{ij}}}{\sum_m e^{s_{im}}}$'
+        reasoning: |-
+          For the first gap, substitute the scaled score above. The notation $\exp(s)$ means $e^s$. Keep the query fixed and sum over all available key positions $m$. Each numerator gets a share of the same total, so the weights sum to one.
+      - action: 'Combine the values'
+        result: '$\mathbf{o}_i=\sum_j a_{ij}\mathbf{v}_j$'
+        reasoning: |-
+          The second gap asks for the output vector at $i$. Multiply the value vector $\mathbf{v}_j$ at each position by its own weight and add the vectors coordinate by coordinate. Higher weights pass on more of that position's value.
+  supplementary:
+    - title: 'A complete query for “sat”'
+      content: |-
+        Take $\mathbf{q}=(1,2)$ for *sat*, with key width $d_k=2$. Each column is rounded from exact values to two decimals where needed.
 
-    **Reading the formula:**
+        | Position | Key | Value | Dot product | Scaled score | Weight |
+        | --- | --- | --- | --- | --- | --- |
+        | 1 | $(1,0)$ | $(1,0)$ | $1$ | $0.71$ | $0.07$ |
+        | 2 | $(0,2)$ | $(0,1)$ | $4$ | $2.83$ | $0.62$ |
+        | 3 | $(1,1)$ | $(1,1)$ | $3$ | $2.12$ | $0.31$ |
 
-    - $\mathbf{q}_i$: query vector of token $i$ (the token doing the looking), of length $d_k$.
-    - $\mathbf{k}_j$, $\mathbf{v}_j$: key and value vectors of token $j$ (the token being looked at).
-    - $a_{ij}$ ("$a$ $i$ $j$"): attention weight token $i$ places on token $j$; across all visible $j$, the weights sum to $1$.
-    - $\exp(x)$: another way to write $e^x$, often used when the exponent is a fraction.
-    - $m$: summation index running over every position token $i$ is allowed to see (all positions without a mask, or $m \leq i$ with a causal mask). Using $m$ instead of $j$ keeps the denominator's sum distinct from the specific target position $j$ in the numerator.
-    - $\mathbf{o}_i$: output vector produced for token $i$.
+        Using the displayed weights gives
 
-    **Step by step:**
+        $$
+        \begin{aligned}
+        \mathbf{o}&\approx0.07(1,0)+0.62(0,1)\\
+        &\quad+0.31(1,1)\\
+        &=(0.38,0.93).
+        \end{aligned}
+        $$
+    - title: 'One row or a whole matrix'
+      content: |-
+        For matrices of queries $Q$, keys $K$ and values $V$, the unmasked formula is $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$. At row $i$, use $j$ for the particular key being scored and $m$ for the denominator’s summation index. With a causal mask, include only $m\le i$.
 
-    1. **Convert token $i$'s scaled dot-product scores into softmax weights (gap 1).** Score query $\mathbf{q}_i$ against key $\mathbf{k}_j$ via the dot product $\mathbf{q}_i \cdot \mathbf{k}_j$, divide by $\sqrt{d_k}$ so wide vectors do not saturate softmax, exponentiate so every term is positive, and divide by the sum across every visible key $m$:\
-       $a_{ij} = \dfrac{\exp(\mathbf{q}_i \cdot \mathbf{k}_j / \sqrt{d_k})}{\sum_{m} \exp(\mathbf{q}_i \cdot \mathbf{k}_m / \sqrt{d_k})}$
-    2. **Take the weighted average of the value vectors (gap 2).** Multiply each visible position's value vector $\mathbf{v}_j$ by its weight $a_{ij}$ and sum across all $j$:\
-       $\mathbf{o}_i = \sum_{j} a_{ij}\, \mathbf{v}_j$
-
-    **Putting it together** (token *sat* with query $\mathbf{q} = (1, 2)$, $d_k = 2$, keys $\mathbf{k}_1 = (1, 0)$, $\mathbf{k}_2 = (0, 2)$, $\mathbf{k}_3 = (1, 1)$, and values $\mathbf{v}_1 = (1, 0)$, $\mathbf{v}_2 = (0, 1)$, $\mathbf{v}_3 = (1, 1)$, all rounded to two decimals): dot products give $(1, 4, 3)$; dividing by $\sqrt{2}$ gives $(0.71, 2.83, 2.12)$; softmax turns that row into weights $(0.07, 0.62, 0.31)$; and the weighted sum $0.07(1, 0) + 0.62(0, 1) + 0.31(1, 1)$ gives $\mathbf{o} = (0.38, 0.93)$.
-
-    **Why it matters:** when a language model generates text one token at a time using a KV cache, only the newest token needs an output—and this single-row form is the exact calculation it runs instead of recomputing earlier rows.
+        When a language model generates text one token at a time using a KV cache of earlier keys and values, only the newest token needs an output—and this single-row form is the exact calculation it runs instead of recomputing earlier rows.

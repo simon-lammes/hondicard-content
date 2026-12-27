@@ -3,35 +3,48 @@ type: flashcard
 content:
   front: A model with 8 billion parameters was trained on 15 trillion tokens. Over its life it generates 10 trillion tokens for users. Which costs more compute, the training or the serving?
   back: 'The training: about $7.2 \times 10^{23}$ FLOP against $1.6 \times 10^{23}$'
-  explanation: |-
-    **In plain words:** training costs roughly $6$ FLOP per parameter per token (forward plus backward pass), whereas generating a token costs roughly $2$ FLOP per parameter (forward pass only). Because training is $3\times$ costlier per token *and* this model trained on more tokens ($15$ trillion) than it generated ($10$ trillion), training still takes much more compute—$4.5$ times the serving compute.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count the training operations per token'
+        result: '$6\cdot8\cdot10^9=48$ billion FLOP'
+        reasoning: |-
+          In a dense model, each parameter costs roughly two floating-point operations for the forward pass and four for backpropagation. There are $8$ billion parameters.
+      - action: 'Include all training tokens'
+        result: '$48\cdot 15\cdot10^{21}=7.2\cdot10^{23}$ FLOP'
+        reasoning: |-
+          Training processes $15$ trillion token positions. Multiplying the cost per token in billions by the token count in trillions gives a factor of $10^9\cdot 10^{12}=10^{21}$.
+      - action: 'Count the operations per generated token'
+        result: '$2\cdot8\cdot10^9=16$ billion FLOP'
+        reasoning: |-
+          Generation needs the forward pass only. This estimate covers the work in the weight matrices.
+      - action: 'Include all generated tokens'
+        result: '$16\cdot10^9\cdot10^{13}=1.6\cdot10^{23}$ FLOP'
+        reasoning: |-
+          Ten trillion generated tokens is $10^{13}$ tokens. We count the generated tokens in the question, leaving out prompt processing and additional attention work.
+      - action: 'Compare the two totals'
+        result: '$7.2/1.6=4.5$'
+        reasoning: |-
+          Training costs about $4.5$ times as much arithmetic in this example. Each training token costs three times as much, and training processes $1.5$ times as many tokens.
+  supplementary:
+    - title: 'When would generation catch up?'
+      content: |-
+        At a third of the training work per token, generation would have to process three times the training-token count to match the training total. With these assumptions that is $45$ trillion generated tokens.
 
-    **Starting point:**
+        For $N$ parameters, $D$ training tokens and $D_{\text{serve}}$ generated tokens, the forward-only arithmetic exceeds the training arithmetic when $2ND_{\text{serve}}>6ND$. Dividing by the positive count $2N$ leaves $D_{\text{serve}}>3D$. The model size cancels because the same model does both jobs.
+    - title: 'What if a larger model served the same users?'
+      content: |-
+        Let $N$ be parameters, $D$ training tokens and $D_{\text{serve}}$ generated tokens. Here B means billion and T means trillion.
 
-    - **Training compute ($C_{\text{train}} \approx 6ND$):** $N$ parameters trained on $D$ tokens ($2$ forward + $4$ backward FLOP per parameter per token).
-    - **Serving compute ($C_{\text{serve}} \approx 2N D_{\text{serve}}$):** $N$ parameters generating $D_{\text{serve}}$ output tokens over the model's lifetime ($2$ forward FLOP per parameter per token, no backward pass).
+        | Work | Formula | Calculation | Approx. FLOP |
+        | --- | --- | --- | --- |
+        | Training ($8$B on $15$T) | $6ND$ | $6 \times (8 \times 10^9) \times (15 \times 10^{12})$ | $7.2 \times 10^{23}$ |
+        | Serving ($8$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (8 \times 10^9) \times 10^{13}$ | $1.6 \times 10^{23}$ |
+        | Serving ($70$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (7 \times 10^{10}) \times 10^{13}$ | $1.4 \times 10^{24}$ |
 
-    **Step by step:**
+        The smaller model's generation work is $1.6/7.2=2/9$, about $22\%$ of its training work. For $70$ billion parameters and $10^{13}$ generated tokens, the forward pass costs about $2\cdot7\cdot10^{10}$ operations per token. Across those tokens the bill is $1.4\cdot10^{24}$ operations. The smaller model’s training used $7.2\cdot10^{23}$ operations, so serving the larger one alone would cost $14/7.2\approx1.94$ times that budget.
+    - title: 'Why plan for lifetime compute?'
+      content: |-
+        For a dense model, $6ND+2ND_{\text{serve}}$ estimates weight arithmetic over training and generation. With enough demand, a smaller model trained on more tokens can be a good trade if it meets the quality target. A training-only optimum ignores that recurring expense.
 
-    1. **Compute the training cost for $N = 8 \times 10^9$ and $D = 15 \times 10^{12}$.**\
-       $C_{\text{train}} \approx 6 \times (8 \times 10^9) \times (15 \times 10^{12}) = 720 \times 10^{21} = 7.2 \times 10^{23}\text{ FLOP}$
-    2. **Compute the serving cost for $N = 8 \times 10^9$ and $D_{\text{serve}} = 10 \times 10^{12} = 10^{13}$.**\
-       $C_{\text{serve}} \approx 2 \times (8 \times 10^9) \times 10^{13} = 16 \times 10^{22} = 1.6 \times 10^{23}\text{ FLOP}$
-    3. **Compare serving against training.** Divide $C_{\text{serve}}$ by $C_{\text{train}}$:\
-       $\dfrac{C_{\text{serve}}}{C_{\text{train}}} = \dfrac{1.6 \times 10^{23}}{7.2 \times 10^{23}} = \dfrac{2}{9} \approx 0.22$ (rounded)\
-       Serving the $8$-billion model for $10$ trillion tokens is about $22\,\%$ of its training compute (training is $7.2 / 1.6 = 4.5$ times larger). In general, $2N D_{\text{serve}}$ exceeds $6ND$ only once $D_{\text{serve}} > 3D$ (here, beyond $45$ trillion generated tokens).
-    4. **See why overtraining the $8$B model still pays off against a $70$B alternative.** Serving a $70$-billion model ($N = 7 \times 10^{10}$) for those same $10$ trillion tokens would cost:\
-       $C_{\text{serve, 70B}} \approx 2 \times (7 \times 10^{10}) \times 10^{13} = 1.4 \times 10^{24}\text{ FLOP}$\
-       That serving bill alone is nearly double ($\dfrac{1.4 \times 10^{24}}{7.2 \times 10^{23}} \approx 1.94$, rounded) the $8$-billion model's entire training budget.
-
-    **Putting it together:**
-
-    | Work | Formula | Calculation | Approx. FLOP |
-    | --- | --- | --- | --- |
-    | Training ($8$B on $15$T) | $6ND$ | $6 \times (8 \times 10^9) \times (15 \times 10^{12})$ | $7.2 \times 10^{23}$ |
-    | Serving ($8$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (8 \times 10^9) \times 10^{13}$ | $1.6 \times 10^{23}$ |
-    | Serving ($70$B for $10$T) | $2N D_{\text{serve}}$ | $2 \times (7 \times 10^{10}) \times 10^{13}$ | $1.4 \times 10^{24}$ |
-
-    **Why it matters:** for a widely deployed model, total lifetime compute ($6ND + 2N D_{\text{serve}}$) is what actually matters, and minimising that sum favours smaller models trained on far more tokens than the training-only optimum.
-
-    **Watch out:** $2N D_{\text{serve}}$ counts only ideal arithmetic FLOP for generated output tokens. Real serving also processes prompt tokens and is often limited by GPU memory bandwidth rather than peak arithmetic speed, so real-world serving costs are higher than this FLOP estimate suggests.
+        A real server also processes incoming prompts and reads the key–value cache. GPU memory bandwidth may limit decoding speed even when arithmetic is cheap, so an operation count alone cannot predict the bill.

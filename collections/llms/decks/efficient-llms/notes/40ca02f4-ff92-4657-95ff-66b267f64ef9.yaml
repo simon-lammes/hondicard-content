@@ -3,30 +3,50 @@ type: flashcard
 content:
   front: 'Generating one token at a time is limited by reading the weights from memory. A 7-billion-parameter model on a GPU that reads 2 TB/s: what is the best possible speed in tokens per second at 16 bits and at 4 bits?'
   back: 'About 143 at 16 bits and about 571 at 4 bits'
-  explanation: |-
-    **In plain words:** when generating one token at a time for a single user, the GPU must stream every model weight from main memory once per token, leaving the arithmetic units waiting on memory bandwidth. Cutting weight precision from $16$ bits to $4$ bits moves four times fewer bytes per token, raising the memory-bandwidth speed ceiling by a factor of four.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the bytes read per token'
+        result: '$14$ GB and $3.5$ GB'
+        reasoning: |-
+          Assume that each token requires reading all $7$ billion weights once. At 16 bits each weight takes $2$ bytes. At 4 bits two weights share one byte. Here $1$ GB is a billion bytes.
+      - action: 'Express bandwidth in GB per second'
+        result: '$2$ TB/s $=2{,}000$ GB/s'
+        reasoning: |-
+          Using the same unit for each read and for the bandwidth lets us count how many complete reads fit into one second.
+      - action: 'Divide by the 16-bit size'
+        result: '$2{,}000/14 \approx 143$ tokens/s'
+        reasoning: |-
+          Each token uses $14$ GB of that one-second allowance. The estimate is rounded to the nearest whole token per second.
+      - action: 'Divide by the 4-bit size'
+        result: '$2{,}000/3.5 \approx 571$ tokens/s'
+        reasoning: |-
+          Each read is a quarter as large, so four times as many fit in a second. Rounding the two rates separately accounts for the small difference from four times the displayed first rate.
+  supplementary:
+    - title: 'What limits real speed?'
+      content: |-
+        The bound spends the entire bandwidth on weights. An actual decoder also reads cached keys and values, reads quantization scales and unpacks weights. A batch changes the calculation because several users can share one weight read.
 
-    **Starting point:**
+        Real kernels may sustain only part of the advertised bandwidth and spend time converting integer codes back to usable values. At long contexts, sharing cached keys and values across query heads or quantizing the cache itself can save substantial traffic. With enough users sharing each weight read, arithmetic can become the bottleneck.
+    - title: 'The same speed limit in milliseconds'
+      content: |-
+        In *Inference and sampling*, one token vector passes through each dense weight matrix. A weight read from high-bandwidth memory (HBM) buys roughly one multiply and one addition. The GPU's arithmetic units can spend much of their time waiting for the next bytes.
 
-    - **Why single-user decode is memory-bound:** from *Inference and sampling*, generating one token multiplies a single token vector by every weight matrix—performing only about $2$ floating-point operations per weight while having to read that weight from GPU main memory (HBM). Because GPUs compute much faster than HBM ships bytes, the minimum time per token is simply $\text{weight bytes} / \text{memory bandwidth}$.
-    - **Units:** $1\text{ TB/s}$ (one terabyte per second) is $10^{12}\text{ bytes/s}$, and $1\text{ GB} = 10^9\text{ bytes}$.
+        Divide the bytes read by the bandwidth, $2\cdot10^{12}$ bytes per second. For the 16-bit and 4-bit formats respectively, the read times in seconds are
 
-    **Step by step:**
+        $$
+        t_{16}=\frac{14\cdot10^9}{2\cdot10^{12}}=0.007,
+        $$
 
-    1. **Calculate total weight bytes at each precision.** Multiply $7 \cdot 10^9$ parameters by $2\text{ bytes}$ ($16$-bit) and by $0.5\text{ bytes}$ ($4$-bit):\
-       $16$-bit: $7 \cdot 10^9 \cdot 2 = 14 \cdot 10^9\text{ bytes}$; $4$-bit: $7 \cdot 10^9 \cdot 0.5 = 3.5 \cdot 10^9\text{ bytes}$
-    2. **Divide weight bytes by bandwidth ($2 \cdot 10^{12}\text{ bytes/s}$) to get minimum time per token.** This is the fastest possible read time if $100\%$ of bandwidth goes to streaming weights:\
-       $t_{16} = \dfrac{14 \cdot 10^9}{2 \cdot 10^{12}} = 0.007\text{ s} = 7\text{ ms}, \qquad t_{4} = \dfrac{3.5 \cdot 10^9}{2 \cdot 10^{12}} = 0.00175\text{ s} = 1.75\text{ ms}$
-    3. **Invert time per token to get maximum tokens per second.** Since each token takes $t$ seconds, at most $1 / t$ tokens fit in one second:\
-       $\dfrac{1}{0.007} \approx 142.86 \approx 143\text{ tokens/s}, \qquad \dfrac{1}{0.00175} \approx 571.43 \approx 571\text{ tokens/s}$ (rounded to the nearest whole token; notice $571.43 / 142.86 = 4$ exactly)
+        $$
+        t_4=\frac{3.5\cdot10^9}{2\cdot10^{12}}=0.00175.
+        $$
 
-    **Putting it together:**
+        For a read time of $t$ seconds per token, the rate is $1/t$ tokens per second. The table rounds the two rates to whole tokens per second.
 
-    | Format | Bytes of weights | Minimum read time per token | Max tokens per second |
-    | --- | --- | --- | --- |
-    | 16-bit (`fp16` / `bf16`) | $14 \cdot 10^{9}$ ($14\text{ GB}$) | $7\text{ ms}$ | $\approx 143$ |
-    | 4-bit (`int4`) | $3.5 \cdot 10^{9}$ ($3.5\text{ GB}$) | $1.75\text{ ms}$ | $\approx 571$ |
+        | Weights | Read per token | Minimum time | Tokens per second |
+        | --- | --- | --- | --- |
+        | `fp16` or `bf16` | $14$ GB | $7$ ms | $\approx 143$ |
+        | `int4` | $3.5$ GB | $1.75$ ms | $\approx 571$ |
 
-    **Why it matters:** quantization is not only a memory-fitting trick for small devices. In memory-bound decoding, fewer bytes per weight directly buy lower latency and higher tokens per second on the exact same GPU.
-
-    **Watch out:** these figures are theoretical upper bounds for batch size $1$. Real throughput is lower because the GPU never sustains $100\%$ of peak bandwidth, quantized weights must be unpacked and scaled back into floats for computation (and scale factors read too), and the **KV cache** must also be read at every step—which is why shrinking the KV cache (via grouped-query attention or KV-cache quantization) also accelerates long-context decoding. At large batch sizes, one weight read is reused across many tokens at once, so arithmetic compute eventually replaces memory bandwidth as the bottleneck.
+        The fourfold cut in read time explains why quantization can help latency even when the larger weights already fit.

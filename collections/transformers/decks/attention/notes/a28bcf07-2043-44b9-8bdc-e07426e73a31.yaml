@@ -4,24 +4,31 @@ content:
   front: |-
     The attention weights of *sat* over *the*, *cat*, *sat* are $(0.07, 0.62, 0.31)$, and their value vectors are $(1, 0)$, $(0, 1)$ and $(1, 1)$. What does attention output for *sat*?
   back: '$\approx (0.38,\ 0.93)$'
-  explanation: |-
-    **In plain words:** the final step of attention computes a weighted average of the value vectors, letting each token's value contribute in proportion to its attention weight. The weighted sum runs independently on every coordinate of the value vectors.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Weight *the* and *cat*'
+        result: '$(0.07,0)$ and $(0,0.62)$'
+        reasoning: |-
+          Each weight multiplies every coordinate of its own value vector. The value for *the* contributes only to the first coordinate, and the value for *cat* contributes only to the second.
+      - action: 'Weight *sat* itself'
+        result: '$0.31(1,1)=(0.31,0.31)$'
+        reasoning: |-
+          A token can attend to itself. Its value has a 1 in both coordinates, so both receive the same contribution.
+      - action: 'Add matching coordinates'
+        result: '$(0.38,0.93)$'
+        reasoning: |-
+          Using the printed weights, the first coordinate is $0.07+0.31=0.38$ and the second is $0.62+0.31=0.93$. The weights sum to one, so this is a weighted average.
+  supplementary:
+    - title: 'Blending all three positions at once'
+      content: |-
+        Stack the weights into $A$ and the values into $V$. The product $AV$ has shape $(3\times3)(3\times2)=3\times2$. Row $i$ is $\sum_j a_{ij}\mathbf{v}_j$, the sum of each value vector $\mathbf{v}_j$ multiplied by its weight in row $i$. The three values are $(1,0)$, $(0,1)$ and $(1,1)$. Use the rounded weights shown.
 
-    **Step by step:**
-
-    1. **Multiply each token's value vector by *sat*'s attention weight for it.** Scaling a vector multiplies each of its entries by that weight:\
-       $0.07 \cdot (1, 0) = (0.07,\; 0), \quad 0.62 \cdot (0, 1) = (0,\; 0.62), \quad 0.31 \cdot (1, 1) = (0.31,\; 0.31)$
-    2. **Add the scaled vectors entry by entry.** This evaluates $\mathbf{o}_{\text{sat}} = \sum_j a_{\text{sat}, j}\,\mathbf{v}_j$ ("the sum over $j$ of $a_{\text{sat}, j}$ times $\mathbf{v}_j$"):\
-       $\mathbf{o}_{\text{sat}} = (0.07 + 0 + 0.31,\; 0 + 0.62 + 0.31) = (0.38,\; 0.93)$
-
-    **Putting it together:** running this weighted average for every token in parallel is the matrix product $AV$, where row $i$ of $A$ holds token $i$'s attention weights and row $j$ of $V$ holds token $j$'s value vector: $(3 \times 3)(3 \times 2) = 3 \times 2$. Using all three rows of weights—*the*: $(0.40, 0.20, 0.40)$, *cat*: $(0.14, 0.58, 0.28)$, *sat*: $(0.07, 0.62, 0.31)$—gives (rounded):
-
-    | Token | Weights | Weighted sum of values | Output |
-    | --- | --- | --- | --- |
-    | *the* | $(0.40, 0.20, 0.40)$ | $0.40(1, 0) + 0.20(0, 1) + 0.40(1, 1)$ | $(0.80, 0.60)$ |
-    | *cat* | $(0.14, 0.58, 0.28)$ | $0.14(1, 0) + 0.58(0, 1) + 0.28(1, 1)$ | $(0.42, 0.86)$ |
-    | *sat* | $(0.07, 0.62, 0.31)$ | $0.07(1, 0) + 0.62(0, 1) + 0.31(1, 1)$ | $(0.38, 0.93)$ |
-
-    **Why it matters:** *sat*'s output $(0.38, 0.93)$ is now heavily shaped by *cat*'s value $(0, 1)$ alongside its own. Moving and blending information across token positions is the entire job of attention.
-
-    **Where you'll meet it again:** in *The transformer block*, this output is added back onto each token's representation, and an MLP then processes each position on its own.
+        | Token | Weights | Weighted sum of values | Output |
+        | --- | --- | --- | --- |
+        | *the* | $(0.40, 0.20, 0.40)$ | $(0.40+0.40, 0.20+0.40)$ | $(0.80, 0.60)$ |
+        | *cat* | $(0.14, 0.58, 0.28)$ | $(0.14+0.28, 0.58+0.28)$ | $(0.42, 0.86)$ |
+        | *sat* | $(0.07, 0.62, 0.31)$ | $(0.07+0.31, 0.62+0.31)$ | $(0.38, 0.93)$ |
+    - title: 'Where the blended information goes'
+      content: |-
+        The output $(0.38,0.93)$ for *sat* reflects the value $(0,1)$ for *cat* alongside its own content. In *The transformer block*, the output projection combines the heads, the result is added to each token’s representation and an MLP processes each updated position on its own.

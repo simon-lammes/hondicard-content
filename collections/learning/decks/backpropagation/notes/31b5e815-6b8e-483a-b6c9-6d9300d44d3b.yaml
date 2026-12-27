@@ -13,16 +13,20 @@ content:
     1. **Trace a forward-mode sweep.** Starting at one chosen weight $w_j$ with $\frac{\partial w_j}{\partial w_j} = 1$, a forward sweep carries $\frac{\partial z}{\partial w_j}$ ("del $z$ by del $w_j$") through every intermediate node $z$ up to the loss, yielding $\frac{\partial L}{\partial w_j}$ for that single weight (and for every output simultaneously if there were many outputs). Covering all $n$ weights therefore requires **$n$ separate sweeps**.
     2. **Trace a backward-mode sweep (backprop).** Starting at the single loss $L$ with $\frac{\partial L}{\partial L} = 1$, a backward sweep carries $\frac{\partial L}{\partial z}$ ("del $L$ by del $z$") back through every node down to every weight, producing $\frac{\partial L}{\partial w_1}, \dots, \frac{\partial L}{\partial w_n}$ all in **$1$ sweep** (or $m$ sweeps if there are $m$ outputs).
     3. **Match the sweep direction to the shape of training.** Both orders apply the exact same chain rule and multiply the exact same local derivatives—they only group the multiplications from the input side vs. the output side. Because training maps $n \gg 1$ weights to $m = 1$ scalar loss, $1$ backward sweep beats $n$ forward sweeps by a factor of $n$.
+  supplementary:
+    - title: 'Forward and reverse mode compared'
+      content: |-
+        Compare the two modes for a calculation with $n$ weights and one loss.
 
-    **Putting it together** (forward mode vs. reverse mode for $n$ weights and $1$ loss):
+        | Order | Quantity carried at each node $z$ | Sweeps for all gradients | Best when |
+        | --- | --- | --- | --- |
+        | Forward mode | $\frac{\partial z}{\partial w_j}$, for one chosen weight $w_j$ | $n$ (one per weight) | few inputs, many outputs |
+        | Reverse mode (backprop) | $\frac{\partial L}{\partial z}$, for the one scalar loss $L$ | $1$ (one per loss) | many inputs, one output |
 
-    | Order | Quantity carried at each node $z$ | Sweeps for all gradients | Best when |
-    | --- | --- | --- | --- |
-    | Forward mode | $\frac{\partial z}{\partial w_j}$, for one chosen weight $w_j$ | $n$ (one per weight) | few inputs, many outputs |
-    | Reverse mode (backprop) | $\frac{\partial L}{\partial z}$, for the one scalar loss $L$ | $1$ (one per loss) | many inputs, one output |
-
-    Even for a single neuron $z = w_1 x + b_1$, computing $\frac{\partial L}{\partial z}$ once in the backward pass immediately gives both $\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial z} \cdot x$ and $\frac{\partial L}{\partial b_1} = \frac{\partial L}{\partial z} \cdot 1$ without recomputing anything above $z$.
-
-    **Why it matters:** backpropagation is simply *reverse-mode automatic differentiation* applied to neural networks—and needing $1$ sweep instead of $n$ is what makes training billion-parameter models possible.
-
-    **Where you'll meet it again:** this is why PyTorch requires `loss` to be a single scalar before calling `loss.backward()`. On a multi-element tensor, PyTorch refuses unless you supply weights saying how to combine its entries into one scalar.
+        Even for a single neuron $z = w_1 x + b_1$, computing $\frac{\partial L}{\partial z}$ once in the backward pass immediately gives both $\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial z} \cdot x$ and $\frac{\partial L}{\partial b_1} = \frac{\partial L}{\partial z} \cdot 1$ without recomputing anything above $z$.
+    - title: 'Why it matters'
+      content: |-
+        Backpropagation is simply *reverse-mode automatic differentiation* applied to neural networks—and needing $1$ sweep instead of $n$ is what makes training billion-parameter models possible.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        This is why PyTorch requires `loss` to be a single scalar before calling `loss.backward()`. On a multi-element tensor, PyTorch refuses unless you supply weights saying how to combine its entries into one scalar.

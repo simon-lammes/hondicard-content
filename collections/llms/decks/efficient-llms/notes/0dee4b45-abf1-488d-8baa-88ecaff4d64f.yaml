@@ -27,19 +27,21 @@ content:
     2. **See why sampling still targets the same underlying teacher distribution.** If the teacher generated many completions from the same context, token $i$ would appear with frequency $p_i$, so the expected one-hot loss matches full distillation:\
        $\mathbb{E}_{y \sim p}[-\log q_y] = -\sum_i p_i \log q_i$
     3. **See why it is cruder.** Each individual position is a noisy single-sample estimate of $p$: recovering the probabilities of close alternatives takes many generated examples, whereas full-distribution distillation delivers the exact distribution in one forward pass.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It is not distillation at all, since the student never sees the teacher:** in *no* form of distillation does the student copy the teacher's weights directly—distillation is defined by training a smaller student to imitate a stronger teacher's input–output behaviour, and training on generated answers does exactly that.
+        - **It is exactly as informative as training on the teacher's probabilities:** one sampled token discards the relative ranking of all $\lvert V \rvert - 1$ unchosen tokens at that position, losing the rich "near-miss" signal that soft targets supply immediately.
+        - **It cannot work, because a model can only learn from human-written text:** cross-entropy loss cares only about token sequences, not who produced them; synthetic text from a stronger model is routinely used to train smaller models (though reusing a model's own mistakes repeatedly can degrade diversity).
+    - title: 'What the teacher’s probabilities tell us'
+      content: |-
+        After *I drank a cup of*, suppose the teacher assigns *tea* probability $0.6$ and *coffee* $0.35$, with the rest split across other tokens.
 
-    **Putting it together** (illustrative teacher probabilities after *I drank a cup of*: *tea* $0.6$, *coffee* $0.35$, …):
-
-    | Training setup | Target signal at this position |
-    | --- | --- |
-    | Full teacher probabilities | *tea* $0.6$, *coffee* $0.35$, … all at once |
-    | One sampled teacher answer | *tea* $1$, everything else $0$ (*coffee* looks as wrong as *bricks*) |
-    | Many sampled teacher answers | *tea* about $60\%$ of the time, *coffee* about $35\%$ (recovers $p$ slowly) |
-
-    **Why the others are tempting:**
-
-    - **It is not distillation at all, since the student never sees the teacher:** in *no* form of distillation does the student copy the teacher's weights directly—distillation is defined by training a smaller student to imitate a stronger teacher's input–output behaviour, and training on generated answers does exactly that.
-    - **It is exactly as informative as training on the teacher's probabilities:** one sampled token discards the relative ranking of all $\lvert V \rvert - 1$ unchosen tokens at that position, losing the rich "near-miss" signal that soft targets supply immediately.
-    - **It cannot work, because a model can only learn from human-written text:** cross-entropy loss cares only about token sequences, not who produced them; synthetic text from a stronger model is routinely used to train smaller models (though reusing a model's own mistakes repeatedly can degrade diversity).
-
-    **Why it matters:** black-box distillation on generated answers is widespread in practice because many frontier models are accessible only through text-only APIs (or under terms/interfaces that do not expose full vocabulary logits), making generated completions the only teacher signal available.
+        | Training setup | Target signal at this position |
+        | --- | --- |
+        | Full teacher probabilities | *tea* $0.6$, *coffee* $0.35$, … all at once |
+        | One sampled teacher answer | *tea* $1$, everything else $0$ (*coffee* looks as wrong as *bricks*) |
+        | Many sampled teacher answers | *tea* about $60\%$ of the time, *coffee* about $35\%$ (recovers $p$ slowly) |
+    - title: 'Why it matters'
+      content: |-
+        Black-box distillation on generated answers is widespread in practice because many frontier models are accessible only through text-only APIs (or under terms/interfaces that do not expose full vocabulary logits), making generated completions the only teacher signal available.

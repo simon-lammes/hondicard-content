@@ -5,32 +5,55 @@ content:
     The sigmoid's slope can be computed from its own output: $\sigma'(z) =$ {{c1::$\sigma(z)\,\big(1 - \sigma(z)\big)$}}.
 
     It is largest at $z = 0$, where it equals {{c2::$0.25$}}.
-  explanation: |-
-    **In plain words:** differentiating the sigmoid $\sigma(z)$ ("sigma of $z$") simplifies cleanly to $a(1 - a)$, where $a = \sigma(z)$ is the forward output—so backprop needs no extra exponentials. Because $a$ always lies between $0$ and $1$, the product $a(1 - a)$ peaks right in the middle at $a = 0.5$ (where $z = 0$), capping the slope at $0.25$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Name the denominator'
+        result: '$u=1+e^{-z},\quad\sigma(z)=1/u$'
+        reasoning: |-
+          The sigmoid $\sigma$ takes the reciprocal of a positive quantity $u$. Naming it lets us differentiate the two operations separately.
+      - action: 'Differentiate the denominator'
+        result: '$\dfrac{du}{dz}=-e^{-z}$'
+        reasoning: |-
+          The constant contributes zero. The exponential gives itself times the slope of its exponent $-z$, which is $-1$.
+      - action: 'Differentiate the reciprocal'
+        result: '$\sigma''(z)=\dfrac{e^{-z}}{(1+e^{-z})^2}$'
+        reasoning: |-
+          The slope of $1/u$ is $-1/u^2$. Multiplying by $-e^{-z}$ from the inner derivative cancels the two negative signs.
+      - action: 'Express the slope using the output'
+        result: '$\sigma''(z)=\sigma(z)(1-\sigma(z))$'
+        reasoning: |-
+          One factor of the fraction is $1/u=\sigma(z)$. The other is $e^{-z}/u$. Since $e^{-z}=u-1$, that gives $(u-1)/u=1-\sigma(z)$. This lets the backward pass reuse the forward output.
+      - action: 'Find the largest possible slope'
+        result: '$a(1-a)=\tfrac14-(a-\tfrac12)^2$'
+        reasoning: |-
+          Write $a=\sigma(z)$. Expanding the square on the right gives $a-a^2$. Since a square is nonnegative, the largest value is one quarter, reached when $a=0.5$.
+      - action: 'Locate the maximum'
+        result: '$\sigma''(0)=0.25$'
+        reasoning: |-
+          The sigmoid returns $0.5$ at $z=0$ because $e^0=1$. At this midpoint the slope is $0.5(1-0.5)=0.25$. Near either end of the sigmoid the slope shrinks towards zero.
+  supplementary:
+    - title: 'How the slope changes across the curve'
+      content: |-
+        Here $a$ is the output and $\sigma'(z)$ (“sigma prime of $z$”) is the local slope. Each column is rounded to three decimals from exact values.
 
-    **Starting point:**
+        | $z$ | $a = \sigma(z)$ | $1 - a$ | $\sigma'(z) = a(1 - a)$ |
+        | --- | --- | --- | --- |
+        | $0$ | $0.500$ | $0.500$ | $0.250$ |
+        | $2$ | $0.881$ | $0.119$ | $0.105$ |
+        | $-2$ | $0.119$ | $0.881$ | $0.105$ |
+        | $5$ | $0.993$ | $0.007$ | $0.007$ |
 
-    - The sigmoid function is $\sigma(z) = \dfrac{1}{1 + e^{-z}} = (1 + e^{-z})^{-1}$, mapping every real $z$ to a number $a = \sigma(z)$ strictly between $0$ and $1$, with $\sigma(0) = \frac{1}{1 + e^0} = 0.5$.
-    - From Derivatives, the power rule with the chain rule gives $\frac{d}{dz}(u^{-1}) = -u^{-2}\frac{du}{dz}$, and $\frac{d}{dz}(e^{-z}) = -e^{-z}$.
+        Opposite inputs swap the factors $a$ and $1-a$, so they give the same slope.
+    - title: 'Why the maximum matters in backpropagation'
+      content: |-
+        A backward pass can use the saved output $a$ to compute $a(1-a)$ without another exponential. Each sigmoid on a path contributes a factor of at most $0.25$. Repeated factors can shrink the signal exponentially, leaving early layers with *vanishing gradients*. Weights and other paths also affect the total.
+    - title: 'A second way to find the peak'
+      content: |-
+        For any finite input $z$, the output $a=\sigma(z)$ lies strictly between $0$ and $1$. Write the sigmoid slope as $a-a^2$ and differentiate this expression with respect to $a$ using the power rule from *Derivatives*.
 
-    **Step by step** (deriving both gaps):
+        $$
+        \frac{d}{da}(a-a^2)=1-2a.
+        $$
 
-    1. **Differentiate $\sigma(z) = (1 + e^{-z})^{-1}$ with the chain rule.** Let $u = 1 + e^{-z}$ be the inner function, whose derivative is $\frac{du}{dz} = -e^{-z}$. Applying $-u^{-2}\frac{du}{dz}$ gives:\
-       $\sigma'(z) = -(1 + e^{-z})^{-2} \cdot (-e^{-z}) = \dfrac{e^{-z}}{(1 + e^{-z})^2}$
-    2. **Factor the fraction into $\sigma(z)\big(1 - \sigma(z)\big)$ (first gap).** Notice that $\frac{1}{1 + e^{-z}} = \sigma(z)$ and $1 - \sigma(z) = 1 - \frac{1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$. Splitting step 1 into the product of those two fractions gives the derivative $\sigma'(z)$ ("sigma prime of $z$") purely in terms of $\sigma(z)$:\
-       $\sigma'(z) = \dfrac{1}{1 + e^{-z}} \cdot \dfrac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big)$
-    3. **Complete the square on $a(1 - a)$ to locate its peak (second gap).** Writing $a = \sigma(z)$ and expanding $0.25 - (a - 0.5)^2 = 0.25 - (a^2 - a + 0.25) = a - a^2$ rewrites the slope as:\
-       $a(1 - a) = 0.25 - (a - 0.5)^2$
-    4. **Read off the maximum value at $z = 0$ (second gap).** Since $(a - 0.5)^2 \ge 0$ everywhere, subtracting it can only pull the slope below $0.25$; the maximum occurs when $a = 0.5$ (which also matches setting $\frac{d}{da}(a - a^2) = 1 - 2a = 0$). Because $\sigma(0) = 0.5$, the largest slope is at $z = 0$:\
-       $\sigma'(0) = 0.5 \cdot (1 - 0.5) = 0.25$
-
-    **Putting it together** (values rounded to three decimals):
-
-    | $z$ | $a = \sigma(z)$ | $1 - a$ | $\sigma'(z) = a(1 - a)$ |
-    | --- | --- | --- | --- |
-    | $0$ | $0.500$ | $0.500$ | $0.250$ |
-    | $2$ | $0.881$ | $0.119$ | $0.105$ |
-    | $-2$ | $0.119$ | $0.881$ | $0.105$ |
-    | $5$ | $0.993$ | $0.007$ | $0.007$ |
-
-    **Why it matters:** during backpropagation, every sigmoid layer multiplies the incoming gradient by $\sigma'(z) \le 0.25$. Stacking many sigmoid layers multiplies these small factors together and makes gradients shrink exponentially—the *vanishing gradient* problem explored in other notes of this deck.
+        This derivative is positive below $a=0.5$ and negative above it. The slope therefore peaks at $a=0.5$, where it equals $0.25$. Here we used the derivative of the **slope as a function of the output** to locate the maximum.

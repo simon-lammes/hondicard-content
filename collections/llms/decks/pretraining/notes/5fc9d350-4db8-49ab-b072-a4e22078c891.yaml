@@ -11,18 +11,22 @@ content:
     1. **Raw source sizes are heavily skewed.** A filtered web crawl can hold hundreds of times more tokens than Wikipedia or a curated book corpus. If batches sampled every stored document uniformly, tiny high-value sources would shrink to a sliver of $1\,\%$ and barely influence the weights.
     2. **Sampling weights decouple training share from storage size.** By assigning each source a target share of the training tokens, teams **upsample** small, clean sources (passing over them multiple times) and **downsample** massive web crawls (seeing only part of the stored crawl).
     3. **The mixture steers what the model excels at.** Gradient updates reflect the tokens actually sampled into batches: raising the share of code improves programming ability, while raising the share of a language strengthens fluency in that language.
+  supplementary:
+    - title: 'GPT-3’s training mix'
+      content: |-
+        Brown et al. (2020) reported the following shares for GPT-3. Rounding each share to a whole percentage point makes the displayed values add to $101\,\%$.
 
-    **Putting it together** (shares reported for GPT-3 in Brown et al., 2020; individual values were rounded to whole percents, so they sum to $101\,\%$):
+        | Source | Share of training tokens |
+        | --- | --- |
+        | Filtered Common Crawl (web) | $60\,\%$ |
+        | WebText2 (pages linked from Reddit) | $22\,\%$ |
+        | Two book collections | $8\,\%$ each |
+        | Wikipedia | $3\,\%$ |
 
-    | Source | Share of training tokens |
-    | --- | --- |
-    | Filtered Common Crawl (web) | $60\,\%$ |
-    | WebText2 (pages linked from Reddit) | $22\,\%$ |
-    | Two book collections | $8\,\%$ each |
-    | Wikipedia | $3\,\%$ |
-
-    Filtered Common Crawl held the vast majority of stored tokens, yet supplied only $60\,\%$ of training tokens—while Wikipedia, well under $1\,\%$ of stored data, was upsampled to $3\,\%$.
-
-    **Why it matters:** choosing the mixture is one of the highest-leverage levers in pretraining, so teams typically test candidate mixtures on small trial runs before launching the full model.
-
-    **Watch out:** a *training share* is not a *storage size*. Upsampling a tiny source too aggressively forces many repetitions of the same pages, trading away fresh data for memorisation risk.
+        Filtered Common Crawl held the vast majority of stored tokens, yet supplied only $60\,\%$ of training tokens—while Wikipedia, well under $1\,\%$ of stored data, was upsampled to $3\,\%$.
+    - title: 'Why it matters'
+      content: |-
+        Choosing the mixture is one of the highest-leverage levers in pretraining, so teams typically test candidate mixtures on small trial runs before launching the full model.
+    - title: 'Watch out'
+      content: |-
+        A *training share* is not a *storage size*. Upsampling a tiny source too aggressively forces many repetitions of the same pages, trading away fresh data for memorisation risk.

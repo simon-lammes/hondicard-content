@@ -25,11 +25,12 @@ content:
     1. **Check why no runtime error occurs.** The index stores $768$-number vectors from model A, and the query service computes a $768$-number vector from model B. Because the shapes match—`(n_chunks, 768) @ (768,)`—vector search computes the dot products silently with no crash.
     2. **Compare coordinates across two unaligned spaces.** Coordinate $i$ in model A has no relationship to coordinate $i$ in model B; the entire space of model B is rotated and warped relative to model A. Multiplying matching entries $q_i c_i$ of a question vector $\mathbf{q}$ and chunk vector $\mathbf{c}$ therefore mixes unrelated directions.
     3. **Trace the impact on rankings.** Comparing vectors across the two models is like comparing map coordinates from two maps with different origins and orientations—cosine similarity stops tracking semantic relevance, and the top results are close to meaningless.
-
-    **Why the others are tempting:**
-
-    - **The search crashes, because the vectors come from different models:** plain numeric arrays do not know which neural network created them. Unless the index explicitly enforces model-ID metadata, matching vector lengths (`768 == 768`) makes this a silent failure rather than an exception.
-    - **Results improve, because model B is newer:** model B may well build a stronger embedding space, but that improvement only materialises when *both* the document chunks and the queries are embedded with model B.
-    - **Results get slightly worse, since both models capture meaning in a similar way:** both models may place *cat* near *dog* inside their *own* space, yet orient the animal cluster in completely different directions across $768$ dimensions. Similar internal structure does not line up two independent coordinate systems.
-
-    **Why it matters:** the document index and the query encoder must always use the **exact same embedding model** (and version). Upgrading the embedder requires re-embedding every chunk in the index, which is why vector indexes record which model generated their vectors.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The search crashes, because the vectors come from different models:** plain numeric arrays do not know which neural network created them. Unless the index explicitly enforces model-ID metadata, matching vector lengths (`768 == 768`) makes this a silent failure rather than an exception.
+        - **Results improve, because model B is newer:** model B may well build a stronger embedding space, but that improvement only materialises when *both* the document chunks and the queries are embedded with model B.
+        - **Results get slightly worse, since both models capture meaning in a similar way:** both models may place *cat* near *dog* inside their *own* space, yet orient the animal cluster in completely different directions across $768$ dimensions. Similar internal structure does not line up two independent coordinate systems.
+    - title: 'Why it matters'
+      content: |-
+        The document index and the query encoder must always use the **exact same embedding model** (and version). Upgrading the embedder requires re-embedding every chunk in the index, which is why vector indexes record which model generated their vectors.

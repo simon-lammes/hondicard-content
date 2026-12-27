@@ -14,30 +14,48 @@ content:
       isCorrect: false
     - text: A better validation loss, because dropout regularises
       isCorrect: false
-  explanation: |-
-    **In plain words:** `torch.no_grad()` only stops PyTorch from recording gradients—it does *not* switch layers out of training mode. Because PyTorch models start in training mode by default and stay there until you call `model.eval()`, `nn.Dropout` keeps randomly zeroing activations during validation, so every evaluation scores a different, randomly weakened network.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Check the model''s mode'
+        result: 'Dropout is still active'
+        reasoning: |-
+          Training mode stays in effect until changed. The `torch.no_grad()` context stops PyTorch from recording operations for gradients. It leaves the model's training mode alone.
+      - action: 'Trace one validation pass'
+        result: 'About $10\%$ of activations are zeroed'
+        reasoning: |-
+          In training mode, `nn.Dropout(p=0.1)` independently drops entries with probability $0.1$ and scales survivors by $1/0.9$. This happens during prediction itself.
+      - action: 'Repeat on the same examples'
+        result: 'Predictions and loss can vary'
+        reasoning: |-
+          Every pass samples a fresh mask. Even with fixed weights and inputs, different activations can reach the next layer. This noise often raises validation loss, though any one pass can be lucky.
+      - action: 'Switch to evaluation mode'
+        result: '`model.eval()` disables dropout'
+        reasoning: |-
+          Call it before validation, keeping `torch.no_grad()` to save memory. Use `model.train()` again before resuming training.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **No difference, because dropout only acts during the backward pass** — Dropout changes the forward computation, so it affects predictions even when no gradients are calculated.
+        - **An error, because dropout cannot run inside `torch.no_grad()`** — Choosing a random mask and multiplying entries require no gradient tracking. The forward pass still runs.
+        - **A better validation loss, because dropout regularises** — Dropout can improve the weights learned during training. Adding random noise while scoring fixed weights serves a different purpose and can hurt the score.
+    - title: 'Two modes of the same dropout layer'
+      content: |-
+        Each entry has a $10\%$ chance of being dropped in training mode. The actual fraction varies from pass to pass. A dropped entry also passes back zero gradient along that path.
 
-    **Starting point:**
+        | Mode | Switched on by | What `nn.Dropout(p=0.1)` does |
+        | --- | --- | --- |
+        | Training | `model.train()` (the default) | Drops each entry with probability $0.1$, scales survivors by $\frac{1}{0.9} \approx 1.11$ |
+        | Evaluation | `model.eval()` | Every activation passes through unchanged |
+    - title: 'A validation pass in PyTorch'
+      content: |-
+        In a newly created model, `model.training` is `True`. Calling `model.eval()` switches dropout off. It also makes batch norm layers such as `nn.BatchNorm1d` use their stored running statistics when those are enabled. Without that switch, batch norm can keep using and updating batch statistics during validation. `torch.no_grad()` separately saves the work and memory of recording a graph for backpropagation.
 
-    - PyTorch separates two independent controls: `with torch.no_grad():` disables autograd tracking (saving memory and compute when you will not call `backward()`), while `model.train()` / `model.eval()` toggles layers whose forward-pass behaviour differs between training and evaluation (such as `nn.Dropout` and `nn.BatchNorm`).
+        ```python
+        model.eval()
+        with torch.no_grad():
+            val_loss = loss_fn(model(x_val), y_val)
+        model.train()  # resume training
+        ```
 
-    **Step by step:**
-
-    1. **Check the model's active mode.** Because you never called `model.eval()`, `model.training` remains `True` even inside `with torch.no_grad():`.
-    2. **Trace what `nn.Dropout(p=0.1)` does on every forward pass.** Still in training mode, each dropout layer randomly sets $10\%$ of activations to $0$ and multiplies the surviving $90\%$ by $\dfrac{1}{1 - 0.1} = \dfrac{1}{0.9} \approx 1.11$ (rounded to two decimals).
-    3. **Read the two symptoms in the validation loss.** First, randomly deleting $10\%$ of features injects noise into every layer and degrades predictions, making the validation loss worse than the full trained model's true loss. Second, because a fresh random dropout mask is drawn on every forward pass, running validation twice on the exact same dataset returns two different loss values.
-
-    **Putting it together**, the two modes of `nn.Dropout(p=0.1)`:
-
-    | Mode | Switched on by | What `nn.Dropout(p=0.1)` does |
-    | --- | --- | --- |
-    | Training | `model.train()` (the default) | Zeroes $10\%$ at random, scales survivors by $\frac{1}{0.9} \approx 1.11$ |
-    | Evaluation | `model.eval()` | Nothing: every activation passes through unchanged |
-
-    **Why the others are tempting:**
-
-    - **No difference, because dropout only acts during the backward pass:** dropout modifies the activations right inside the *forward* pass (it only affects the backward pass because zeroed activations pass zero gradient through).
-    - **An error, because dropout cannot run inside `torch.no_grad()`:** `torch.no_grad()` merely skips building the autograd graph; forward operations including random dropout masking run without raising any error.
-    - **A better validation loss, because dropout regularises:** dropout helps *during training* by shaping the weights the network learns; leaving random masking turned on *during evaluation* only injects noise and discards $10\%$ of the network's features.
-
-    **Watch out:** `nn.BatchNorm` has the exact same trap—without `model.eval()`, it keeps using mini-batch statistics instead of its stored running averages. Proper evaluation uses *both* `model.eval()` and `with torch.no_grad():`, followed by `model.train()` when resuming training.
+        Here `x_val` and `y_val` are validation inputs and targets, and `loss_fn` scores the predictions.

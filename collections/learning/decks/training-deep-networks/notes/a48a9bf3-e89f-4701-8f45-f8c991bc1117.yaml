@@ -5,30 +5,43 @@ content:
     **Layer norm** standardises a vector $\mathbf{x}$ of $d$ numbers, then scales and shifts it: $\mathrm{LN}(\mathbf{x}) = \boldsymbol{\gamma} \odot$ {{c1::$\dfrac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon} }$}} $+ \boldsymbol{\beta}$.
 
     The mean $\mu$ and the variance $\sigma^2$ are taken {{c2::over the $d$ entries of that one vector}}.
-  explanation: |-
-    **In plain words:** layer norm takes a single feature vector $\mathbf{x}$ completely on its own, centres its entries around $0$ and rescales their spread to $1$, then lets two learned vectors stretch and shift each feature coordinate to whatever range helps the next layer.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Choose the entries to normalise'
+        result: 'The $d$ entries of one vector $\mathbf{x}$'
+        reasoning: |-
+          In layer norm each vector supplies its own statistics. For a sequence of token vectors, the other tokens and other examples in the batch play no part in this calculation.
+      - action: 'Compute the mean'
+        result: '$\mu=\dfrac1d\sum_{i=1}^{d}x_i$'
+        reasoning: |-
+          Average the entries $x_i$ to get the mean $\mu$. Subtract that mean from each entry to measure its distance above or below the centre.
+      - action: 'Measure the spread'
+        result: '$\sigma^2=\dfrac1d\sum_{i=1}^{d}(x_i-\mu)^2$'
+        reasoning: |-
+          Variance is the average squared distance from the mean. Squaring prevents positive and negative deviations from cancelling.
+      - action: 'Standardise each entry'
+        result: '$\dfrac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}$'
+        reasoning: |-
+          Divide the centred value by the standard deviation with a small safeguard. The positive constant $\epsilon$ prevents division by zero if all entries are identical.
+      - action: 'Scale and shift'
+        result: '$\boldsymbol{\gamma}\odot\hat{\mathbf{x}}+\boldsymbol{\beta}$'
+        reasoning: |-
+          Here $\hat{\mathbf{x}}$ collects the standardised entries. The symbol $\odot$ means entry-by-entry multiplication. The network learns one scale $\gamma_i$ and one offset $\beta_i$ for each feature, shared across vectors.
+  supplementary:
+    - title: 'Reading the scale and shift'
+      content: |-
+        The mean $\mu$ (“mu”) and variance $\sigma^2$ (“sigma squared”) are two numbers computed from the current vector, unlike batch norm’s statistics across examples. A typical safeguard is $\epsilon=10^{-5}$ (“epsilon”). The learned vectors $\boldsymbol\gamma$ (“gamma”) and $\boldsymbol\beta$ (“beta”) each have $d$ entries. They commonly start at all ones and all zeros respectively, leaving the standardised values unchanged.
 
-    **Step by step**, covering both parts of the definition:
+        Before the learned adjustment, subtracting the mean centres the entries on zero. For nonzero variance, ignoring $\epsilon$ would give standard deviation one. With $\epsilon$ included, the standard deviation is $\sigma/\sqrt{\sigma^2+\epsilon}$. The learned scales and shifts let the next layer receive values with a different centre and spread.
+    - title: 'A four-feature example'
+      content: |-
+        Take $\mathbf x=(1,1,5,5)$ with scales $(1,1,1,1)$ and shifts $(0,0,0,0)$.
 
-    1. **Compute $\mu$ and $\sigma^2$ across the $d$ entries of $\mathbf{x}$ alone (second gap).** Unlike batch norm—which averages one feature across many examples in a mini-batch—layer norm averages the $d$ entries $x_1, \dots, x_d$ inside this single vector:\
-       $\mu = \dfrac{1}{d}\sum_{i=1}^{d} x_i, \qquad \sigma^2 = \dfrac{1}{d}\sum_{i=1}^{d} (x_i - \mu)^2$
-    2. **Standardise $\mathbf{x}$ to mean $0$ and standard deviation $1$ (first gap).** Subtracting $\mu$ from every entry shifts the vector's average to $0$, and dividing by $\sqrt{\sigma^2 + \epsilon}$ rescales its spread to $1$ while avoiding division by $0$ if all entries happen to match, giving the standardised vector $\hat{\mathbf{x}}$ (here the hat marks the standardised version):\
-       $\hat{\mathbf{x}} = \dfrac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}$
-    3. **Apply a learned per-feature scale and shift.** Multiply the standardised vector $\hat{\mathbf{x}}$ entry by entry ($\odot$, the *elementwise product*) by a learned scale vector $\boldsymbol{\gamma}$ ("gamma") and add a learned shift vector $\boldsymbol{\beta}$ ("beta") so the network is not stuck with mean $0$ and variance $1$ when another scale works better:\
-       $\mathrm{LN}(\mathbf{x}) = \boldsymbol{\gamma} \odot \hat{\mathbf{x}} + \boldsymbol{\beta}$
-
-    **Reading the formula:**
-
-    - $\mu$ ("mu") and $\sigma^2$ ("sigma squared"): the scalar mean and variance of the $d$ entries inside $\mathbf{x}$.
-    - $\epsilon$ ("epsilon"): a tiny positive constant such as $10^{-5}$ that guards against dividing by $0$ when $\sigma^2 = 0$.
-    - $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$: learned vectors of length $d$, normally initialised to all $1$s and all $0$s so training starts with pure standardisation.
-    - $\odot$: elementwise multiplication—entry $i$ of $\boldsymbol{\gamma}$ scales only entry $i$ of the standardised vector.
-
-    **Putting it together** with $\mathbf{x} = (1, 1, 5, 5)$ and initial parameters $\boldsymbol{\gamma} = (1, 1, 1, 1)$, $\boldsymbol{\beta} = (0, 0, 0, 0)$:
-
-    - Mean over the $4$ entries: $\mu = \dfrac{1 + 1 + 5 + 5}{4} = 3$.
-    - Centred vector: $\mathbf{x} - \mu = (-2, -2, 2, 2)$.
-    - Variance and std: $\sigma^2 = \dfrac{4 + 4 + 4 + 4}{4} = 4$, so $\sqrt{\sigma^2} = 2$.
-    - Standardised output: $(-1, -1, 1, 1)$ (the tiny $\epsilon$ shifts it only in distant decimal places).
-
-    **Where you'll meet it again:** GPT-style transformer blocks apply layer norm to each position's vector right before attention and right before the MLP—an arrangement called *pre-norm*. Because $\mu$ and $\sigma^2$ come only from that one vector, layer norm behaves identically during training and single-example generation.
+        - The mean is $\mu=(1+1+5+5)/4=3$.
+        - Subtracting it gives $(-2,-2,2,2)$.
+        - The variance is $(4+4+4+4)/4=4$, so the standard deviation is $2$.
+        - The output is $(-1,-1,1,1)$ if we ignore the tiny effect of $\epsilon$.
+    - title: 'Where GPT uses layer norm'
+      content: |-
+        In a *pre-norm* GPT block, layer norm acts on each position’s vector before attention, which mixes information across positions, and before the MLP, which transforms one position at a time. Because the statistics come from that vector alone, the same calculation works in training and single-example generation.

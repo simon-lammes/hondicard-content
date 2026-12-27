@@ -8,19 +8,23 @@ content:
 
     **Why the parameter count never depends on sequence length:**
 
-    - **Only the vectors carry a time index $t$.** In the RNN update $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$, the hidden state $\mathbf{h}_t$ and token embedding $\mathbf{x}_t$ change at every step, while $W_h$, $W_x$, and $\mathbf{b}$ have no subscript $t$—they are fixed matrices shared across all steps.
+    - **Only the vectors carry a time index $t$.** In the RNN update $\begin{aligned}\mathbf{z}_t &= W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b}\\ \mathbf{h}_t &= \tanh(\mathbf{z}_t)\end{aligned}$, the hidden state $\mathbf{h}_t$ and token embedding $\mathbf{x}_t$ change at every step, while $W_h$, $W_x$, and $\mathbf{b}$ have no subscript $t$—they are fixed matrices shared across all steps.
     - **Longer texts add computation, not parameters.** Reading $1{,}000$ tokens instead of $10$ simply executes the update loop $1{,}000$ times instead of $10$ using the same single $W_h$.
     - **Weight sharing solves generalization across positions.** If every position had its own $W_h^{(t)}$, the model would explode in size for long texts, still could not read a text longer than its preset maximum, and could not reuse what it learned about a word at position $2$ when that word appears at position $700$.
+  supplementary:
+    - title: 'Counting the recurrent parameters'
+      content: |-
+        Use an input size of $d_{\text{in}}=3$ and a hidden size of $d_h=4$.
 
-    **Putting it together** (all recurrent parameters for input size $d_{\text{in}} = 3$ and hidden size $d_h = 4$):
-
-    | Parameter | Shape | Count |
-    | --- | --- | --- |
-    | $W_h$ | $4 \times 4$ | $16$ |
-    | $W_x$ | $4 \times 3$ | $12$ |
-    | $\mathbf{b}$ | $4$ | $4$ |
-    | **Total** | | **$32$**, for $10$ tokens, $1{,}000$ tokens, or any length |
-
-    **Watch out:** sharing the same weights does *not* force the same token to produce the same output everywhere. Because the previous hidden state $\mathbf{h}_{t-1}$ carries the context so far, the token *bank* after *river* and *bank* after *money* enter the shared formula with different $\mathbf{h}_{t-1}$ and produce different $\mathbf{h}_t$.
-
-    **Where you'll meet it again:** transformers also share weights across positions—every token in a sequence passes through the exact same layer weight matrices regardless of how long the context is.
+        | Parameter | Shape | Count |
+        | --- | --- | --- |
+        | $W_h$ | $4 \times 4$ | $16$ |
+        | $W_x$ | $4 \times 3$ | $12$ |
+        | $\mathbf{b}$ | $4$ | $4$ |
+        | **Total** | | **$32$**, for $10$ tokens, $1{,}000$ tokens, or any length |
+    - title: 'Watch out'
+      content: |-
+        Sharing the same weights does *not* force the same token to produce the same output everywhere. Because the previous hidden state $\mathbf{h}_{t-1}$ carries the context so far, the token *bank* after *river* and *bank* after *money* enter the shared formula with different $\mathbf{h}_{t-1}$ and produce different $\mathbf{h}_t$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Transformers also share weights across positions—every token in a sequence passes through the exact same layer weight matrices regardless of how long the context is.

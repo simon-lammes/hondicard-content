@@ -13,26 +13,40 @@ content:
       isCorrect: false
     - text: 'It shrinks by the factor $\frac{13}{3}$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** the Bradley–Terry pairwise loss depends strictly on the *difference* between the chosen and rejected scores, never on their absolute level. Shifting every score up by the same constant $c$ cancels before the sigmoid ever sees it, leaving the loss completely unchanged—so reward-model scores are *shift-invariant* and have no fixed zero point.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Calculate the original lead'
+        result: '$3-1=2$'
+        reasoning: |-
+          The loss uses the difference between the score of the chosen answer and that of the rejected answer. The preferred answer starts two points ahead.
+      - action: 'Add ten to both scores'
+        result: '$13-11=2$'
+        reasoning: |-
+          Raising both scores moves them together. The added tens cancel when we subtract, leaving the same lead.
+      - action: 'Evaluate the unchanged loss'
+        result: '$-\log \sigma(2)\approx 0.13$'
+        reasoning: |-
+          The sigmoid $\sigma(2)=1/(1+e^{-2})$ still gives a win probability of about $0.881$. Applying the negative natural logarithm to the same probability gives the same loss.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It falls to nearly 0, because both scores are now high** — Large absolute scores can still describe a close contest. Only the gap enters the sigmoid.
+        - **It rises, because the rejected answer now scores $11$** — Raising the rejected score alone would reduce the lead and increase the loss. Here the chosen score rises by the same ten points, from $3$ to $13$.
+        - **It shrinks by the factor $\frac{13}{3}$** — That ratio tracks only the chosen score. The loss is a function of the difference between the two scores.
+    - title: 'Why the zero point is arbitrary'
+      content: |-
+        Write $a=r_{\text{chosen}}$ and $b=r_{\text{rejected}}$. For any constant $c$ the Bradley–Terry score gap satisfies
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        (a+c)&-(b+c)\\
+        &=a-b+c-c\\
+        &=a-b.
+        \end{aligned}
+        $$
 
-    - **Sigmoid $\sigma(z)$** ("sigma of $z$"): $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, mapping any real score difference $z$ into a win probability in $(0, 1)$.
-    - **Natural log:** here $\log$ is the natural logarithm (base $e$).
-
-    **Step by step:**
-
-    1. **Check the algebra for any uniform shift $c$.** Adding the same constant $c$ to both $r_{\text{chosen}}$ and $r_{\text{rejected}}$ cancels identically inside the subtraction:\
-       $(r_{\text{chosen}} + c) - (r_{\text{rejected}} + c) = r_{\text{chosen}} - r_{\text{rejected}}$
-    2. **See that $\sigma$ and $-\log$ receive the exact same input.** Because the score gap is untouched, both the predicted win probability $\sigma(r_{\text{chosen}} - r_{\text{rejected}})$ and the loss $-\log \sigma(r_{\text{chosen}} - r_{\text{rejected}})$ stay identical.
-    3. **Verify the numerical value for this pair ($3.0$, $1.0$, shifted by $c = 10$).** Before the shift, $3.0 - 1.0 = 2.0$; after the shift, $13.0 - 11.0 = 2.0$. Keeping three decimals mid-calculation, $\sigma(2.0) = \dfrac{1}{1 + e^{-2}} \approx 0.881$, giving:\
-       $L = -\log(0.881) \approx 0.127 \approx 0.13$
-
-    **Why the others are tempting:**
-
-    - **It falls to nearly 0, because both scores are now high:** a large score for the chosen answer only lowers the loss when it pulls *ahead* of the rejected answer; shifting both up equally leaves their gap unchanged.
-    - **It rises, because the rejected answer now scores $11$:** raising the rejected score alone would hurt the loss, but the chosen score also rose by $10$ (from $3$ to $13$), cancelling the effect completely.
-    - **It shrinks by the factor $\frac{13}{3}$:** the loss depends on the *difference* $r_{\text{chosen}} - r_{\text{rejected}}$, never on the ratio $r_{\text{chosen}} / r_{\text{rejected}}$—adding a constant alters ratios while preserving differences.
-
-    **Where you'll meet it again:** softmax over logits is shift-invariant for the exact same reason—adding a constant $c$ to every logit multiplies every $e^{z_i}$ term in numerator and denominator by $e^c$, which cancels out so only differences between logits matter.
+        Even the ratio of chosen to rejected scores changes from $3/1$ to $13/11$ here. The difference stays fixed, so comparisons alone cannot fix an absolute zero for reward.
+    - title: 'The same cancellation in softmax'
+      content: |-
+        In *Linear models and softmax*, adding $c$ to every logit $z_i$ multiplies each exponential by the same factor because $e^{z_i+c}=e^{z_i}e^c$. Dividing by the sum cancels $e^c$. Both the sigmoid comparison and softmax depend on differences.

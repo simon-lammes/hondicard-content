@@ -11,16 +11,19 @@ content:
 
     1. **To define a proper probability over complete texts of any length.** Without a stopping token, multiplying the probabilities of *Hi* and *!* gives only the probability that a text *begins* with *Hi!*—which includes *Hi! How are you?* and every longer continuation. Multiplying by $p_\theta(\text{end-of-text} \mid \text{Hi!})$ pins down the probability of *exactly* the finished two-token text *Hi!*, keeping probabilities across all lengths from double-counting and ensuring they sum to $1$.
     2. **To give generation a natural stopping rule.** During autoregressive generation, the model keeps predicting and appending tokens until it picks the end-of-text token—so it can write a short answer or a long essay without needing a fixed output length in advance.
+  supplementary:
+    - title: 'Scoring a greeting'
+      content: |-
+        Score *Hi!* with these illustrative next-token probabilities.
 
-    **Putting it together** (scoring *Hi!* with made-up next-token probabilities):
+        | Context | Next token | Probability |
+        | --- | --- | --- |
+        | (start of text) | Hi | $0.1$ |
+        | Hi | ! | $0.4$ |
+        | Hi! | end-of-text | $0.5$ |
 
-    | Context | Next token | Probability |
-    | --- | --- | --- |
-    | (start of text) | Hi | $0.1$ |
-    | Hi | ! | $0.4$ |
-    | Hi! | end-of-text | $0.5$ |
-
-    - Probability of all texts *starting* with *Hi!*: $0.1 \cdot 0.4 = 0.04$.
-    - Probability of the *complete* text *Hi!* (stopping right there): $0.1 \cdot 0.4 \cdot 0.5 = 0.02$.
-
-    **Where you'll meet it again:** GPT-2's vocabulary of $50{,}257$ tokens is made of $256$ raw bytes, $50{,}000$ BPE merges, and $1$ special end-of-text token written `<|endoftext|>`. During pretraining, that same token also separates independent documents packed into one training sequence.
+        - Probability of all texts *starting* with *Hi!*: $0.1 \cdot 0.4 = 0.04$.
+        - Probability of the *complete* text *Hi!* (stopping right there): $0.1 \cdot 0.4 \cdot 0.5 = 0.02$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        GPT-2's vocabulary of $50{,}257$ tokens is made of $256$ raw bytes, $50{,}000$ BPE merges, and $1$ special end-of-text token written `<|endoftext|>`. During pretraining, that same token also separates independent documents packed into one training sequence.

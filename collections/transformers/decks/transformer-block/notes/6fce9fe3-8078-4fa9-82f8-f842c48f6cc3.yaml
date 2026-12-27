@@ -26,13 +26,15 @@ content:
     1. **Check what enters position $t$ at the bottom.** Position $t$ starts with $\mathbf{x}_t = \mathbf{e}_{x_t} + \mathbf{p}_t$, containing zero information about earlier tokens $x_0, \dots, x_{t-1}$.
     2. **Check every remaining layer inside each block.** Layer norm averages across the $d_{\text{model}}$ entries of position $t$'s *own* vector. The position-wise MLP multiplies position $t$'s *own* vector by $W_1$ and $W_2$. The residual connection adds position $t$'s MLP output back onto position $t$'s *own* stream. No operation ever reads from any position $j \neq t$.
     3. **Trace this isolation to the output probabilities.** Because every block keeps each position sealed in its own vertical lane, the final vector at position $t$—and the next-token distribution predicted from it—is strictly a function of $\mathbf{e}_{x_t} + \mathbf{p}_t$: the current token and its position alone.
-
-    **Putting it together** (comparing *I like green* and *We ate green* at position $2$, counting from $0$): both sentences place the exact same token (*green*) in the exact same slot ($2$), so the exact same vector $\mathbf{e}_{\text{green}} + \mathbf{p}_2$ enters every layer norm, MLP, and residual addition. Without attention, both must output the exact same next-token probabilities—unable to favour *tea* in the first sentence and *beans* in the second.
-
-    **Why the others are tempting:**
-
-    - **The whole text before it, carried along by the residual stream:** it is easy to confuse the residual stream with an RNN's hidden state flowing *sideways* across time; in a transformer, each position has its own residual stream flowing *upward* through depth, never sideways to other positions.
-    - **Nothing at all; it predicts the same distribution at every position:** removing attention removes *surrounding context*, not the current position's own input. Different tokens (and different slot indices) still feed different vectors $\mathbf{e} + \mathbf{p}_t$ into the MLPs, producing different predictions.
-    - **The whole text, because each MLP sees the full sequence:** a transformer's MLP is strictly *position-wise*—it applies the same small network separately to each `(d_model,)` vector and never mixes entries across the `seq` axis.
-
-    **Why it matters:** this ablation isolates the exact division of labour inside a transformer—without attention to move information across positions, stacking $12$ or $96$ deep MLPs still has only the one-token memory of a bigram model from *Language modeling*.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The whole text before it, carried along by the residual stream:** it is easy to confuse the residual stream with an RNN's hidden state flowing *sideways* across time; in a transformer, each position has its own residual stream flowing *upward* through depth, never sideways to other positions.
+        - **Nothing at all; it predicts the same distribution at every position:** removing attention removes *surrounding context*, not the current position's own input. Different tokens (and different slot indices) still feed different vectors $\mathbf{e} + \mathbf{p}_t$ into the MLPs, producing different predictions.
+        - **The whole text, because each MLP sees the full sequence:** a transformer's MLP is strictly *position-wise*—it applies the same small network separately to each `(d_model,)` vector and never mixes entries across the `seq` axis.
+    - title: 'The same word in two contexts'
+      content: |-
+        Compare *I like green* with *We ate green*. Count positions from $0$. Both sentences place the exact same token (*green*) in the exact same slot ($2$), so the exact same vector $\mathbf{e}_{\text{green}} + \mathbf{p}_2$ enters every layer norm, MLP, and residual addition. Without attention, both must output the exact same next-token probabilities—unable to favour *tea* in the first sentence and *beans* in the second.
+    - title: 'Why it matters'
+      content: |-
+        This ablation isolates the exact division of labour inside a transformer—without attention to move information across positions, stacking $12$ or $96$ deep MLPs still has only the one-token memory of a bigram model from *Language modeling*.

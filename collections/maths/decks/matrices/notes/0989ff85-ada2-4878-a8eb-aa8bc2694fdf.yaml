@@ -15,26 +15,36 @@ content:
       isCorrect: false
     - text: None; it needs five separate products
       isCorrect: false
-  explanation: |-
-    **In plain words:** multiplying a matrix by a column vector computes the dot product of **every row of the matrix** with that vector. Because the five keys already sit in the rows of $K$, one matrix–vector product scores the query against all five keys together.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Match a key to the query'
+        result: '$\mathbf k_i\cdot\mathbf q$'
+        reasoning: |-
+          Row $i$ of $K$ holds the four entries of key $\mathbf k_i$. Multiplying corresponding entries by the query and adding gives that key’s score.
+      - action: 'Use all the rows at once'
+        result: '$(K\mathbf q)_i=\mathbf k_i\cdot\mathbf q$'
+        reasoning: |-
+          A matrix acting on a column vector takes exactly one such dot product per row. Writing the key first makes no difference to the score.
+      - action: 'Check the output size'
+        result: '$(5\times4)(4\times1)\ \to\ 5\times1$'
+        reasoning: |-
+          The four input positions match. Five rows produce five scores, one for each key.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **$K^\top \mathbf{q}$** — You might remember $QK^\top$ from attention. Here $K^\top$ (“$K$ transpose”) places the five keys in columns. Its five columns no longer match the four entries of the query.
+        - **$KK^\top$** — The shapes do fit, giving a $5\times5$ table. But this compares every key with every key. The query never enters that product.
+        - **None; it needs five separate products** — We do need five dot products. A single matrix–vector multiplication computes all five.
+    - title: 'Which vectors are being compared?'
+      content: |-
+        For a key $\mathbf k_i$ and query $\mathbf q$, the dot product is the same in either order. The matrix shapes still matter.
 
-    **Starting point:**
+        - $K\mathbf q$ pairs a $5\times4$ table with a $4\times1$ query. Its five entries score one query against five keys.
+        - $K^\top\mathbf q$ would pair $4\times5$ with $4\times1$. The inner sizes don’t match.
+        - $KK^\top$ pairs $5\times4$ with $4\times5$. It has $25$ entries comparing the keys with one another, including the five self-comparisons on the diagonal.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Write one query as a $1\times4$ row. The product $\mathbf q^\top K^\top$ puts the same five scores into a $1\times5$ row.
 
-    - **Column vector as a matrix:** a $4$-entry column vector $\mathbf{q}$ has shape $4 \times 1$.
-    - **Matrix–vector rule:** for an $m \times n$ matrix $A$ and an $n \times 1$ vector $\mathbf{x}$, the inner sizes ($n$) must match, the output has shape $m \times 1$, and entry $i$ is row $i$ of $A$ dotted with $\mathbf{x}$.
-
-    **Step by step:**
-
-    1. **Check that the shapes of $K\mathbf{q}$ line up.** $K$ is $5 \times 4$ ($5$ key rows, $4$ numbers each) and $\mathbf{q}$ is $4 \times 1$. The two inner sizes are both $4$, so the product is defined and produces a $5$-entry vector:\
-       $(5 \times 4)(4 \times 1) = (5 \times 1)$
-    2. **Read off what each entry of $K\mathbf{q}$ computes.** Entry $i$ is row $i$ of $K$ (which is key $\mathbf{k}_i$) dotted with $\mathbf{q}$. Because dot products are symmetric ($\mathbf{k}_i \cdot \mathbf{q} = \mathbf{q} \cdot \mathbf{k}_i$), entry $i$ is key $i$'s score against the query:\
-       $(K\mathbf{q})_i = \mathbf{k}_i \cdot \mathbf{q} = \mathbf{q} \cdot \mathbf{k}_i$
-    3. **Collect all five scores.** Running $i = 1, \ldots, 5$ produces all five dot products $\mathbf{q} \cdot \mathbf{k}_1, \ldots, \mathbf{q} \cdot \mathbf{k}_5$ in a single vector.
-
-    **Why the others are tempting:**
-
-    - **$K^\top \mathbf{q}$:** a reflex from seeing $QK^\top$ in attention. Here the transpose $K^\top$ ("$K$ transpose") swaps rows and columns from $5 \times 4$ to $4 \times 5$, so $(4 \times 5)(4 \times 1)$ fails—the inner sizes $5$ and $4$ do not match.
-    - **$KK^\top$:** this is a valid $(5 \times 4)(4 \times 5) = 5 \times 5$ product, so it does not cause a shape error, but it dots every key with every other key—the query $\mathbf{q}$ never appears at all.
-    - **None; it needs five separate products:** computing five dot products one by one gives the exact same numbers, but bundling many dot products against one vector into a single operation is precisely what matrix–vector multiplication is built for.
-
-    **Where you'll meet it again:** once you stack *many* queries as the rows of a matrix $Q$, each query row needs to dot against every key as a column—giving $QK^\top$, every query scored against every key in one product. (Written lying down as a $1 \times 4$ row vector, $\mathbf{q}^\top K^\top$ gives the exact same five numbers as a $1 \times 5$ row.)
+        Now stack many queries as the rows of $Q$. Each query row meets every key column of $K^\top$. That gives the attention score table $QK^\top$ in one product.

@@ -13,16 +13,18 @@ content:
     - **Leading spaces stay glued to words to save tokens.** If spaces were always separate tokens, nearly half the positions in ordinary prose would just be `" "`. GPT-style tokenizers avoid that overhead by keeping the space before a word attached to that word—making ` dog` a different string from `dog`.
     - **Uppercase and lowercase letters are different bytes.** In UTF-8, lowercase `d` is byte `100` while capital `D` is byte `68`. Because BPE matches exact byte sequences, `Dog` and `dog` do not match the same merge rules or vocabulary entries.
     - **Each surface form receives an unrelated id.** Whenever all four forms occur often enough in training to become single tokens, each gets its own distinct integer id—and the model must learn from data that all four refer to the same animal.
-
-    **Putting it together** (where each form appears in ordinary text):
-
-    | Form | Typical place in a text |
-    | --- | --- |
-    | ` dog` | inside a sentence: *the dog* |
-    | `Dog` | at the very start of a text or a line |
-    | ` Dog` | at the start of a sentence after a full stop |
-    | `dog` | after a character that is not a space: *hot-dog*, *(dog)* |
-
-    **Why it matters:** tiny surface edits—an extra space, unusual capitalisation, or a trailing space at the end of a prompt—change the exact token ids the model receives and can alter its answer. Ending a prompt with a trailing space is especially awkward: in normal text that space belongs to the *next* word's token, so a lone space forces the model onto an unusual token boundary.
-
-    **Watch out:** whether every one of the four forms gets a *single* whole token depends on the tokenizer and how often each form appeared in its training text—a rarer form may split into pieces (such as `D` + `og`), which still produces a different token sequence from the other forms.
+  supplementary:
+    - title: 'Where the different token forms occur'
+      content: |-
+        | Form | Typical place in a text |
+        | --- | --- |
+        | ` dog` | inside a sentence: *the dog* |
+        | `Dog` | at the very start of a text or a line |
+        | ` Dog` | at the start of a sentence after a full stop |
+        | `dog` | after a character that is not a space: *hot-dog*, *(dog)* |
+    - title: 'Why it matters'
+      content: |-
+        Tiny surface edits—an extra space, unusual capitalisation, or a trailing space at the end of a prompt—change the exact token ids the model receives and can alter its answer. Ending a prompt with a trailing space is especially awkward: in normal text that space belongs to the *next* word's token, so a lone space forces the model onto an unusual token boundary.
+    - title: 'Watch out'
+      content: |-
+        Whether every one of the four forms gets a *single* whole token depends on the tokenizer and how often each form appeared in its training text—a rarer form may split into pieces (such as `D` + `og`), which still produces a different token sequence from the other forms.

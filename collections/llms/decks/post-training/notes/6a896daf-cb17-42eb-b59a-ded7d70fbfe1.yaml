@@ -3,30 +3,44 @@ type: cloze
 content:
   text: |-
     RLHF tunes the model $p_\theta$ to maximise the reward model's average score on its own answers, {{c1::$\mathbb{E}_{y \sim p_\theta}\big[r(x, y)\big]$}}, minus a penalty for drifting from the reference model, {{c2::$\beta\, D_{\mathrm{KL} }\big(p_\theta \,\|\, p_{\text{ref} }\big)$}}.
-  explanation: |-
-    **In plain words:** RLHF balances two competing pulls—push the model to generate replies the reward model rates highly (first gap), while tethering its output distribution to the frozen starting model so it cannot drift into strange phrasing that tricks the reward model (second gap).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Average the reward over replies'
+        result: '$\mathbb{E}_{y\sim p_\theta}[r(x,y)]$'
+        reasoning: |-
+          For a fixed prompt $x$, draw answers $y$ from the model being tuned, $p_\theta$. The reward model gives each a score $r(x,y)$. The expectation in the first gap is the average with more likely replies getting more weight.
+      - action: 'Measure drift from the reference'
+        result: '$D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}})$'
+        reasoning: |-
+          This is the KL divergence of the frozen reference $p_{\text{ref}}$ from the tuned model $p_\theta$. It averages the natural log of the tuned-to-reference probability ratio over the tuned model's own replies. It is zero when the distributions agree.
+      - action: 'Choose the cost of that drift'
+        result: '$\beta D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}})$'
+        reasoning: |-
+          The second gap multiplies the KL divergence of the reference from the tuned model by a positive coefficient $\beta$. A larger value makes the same amount of drift more expensive.
+      - action: 'Subtract the penalty'
+        result: 'Maximise average reward minus drift cost'
+        reasoning: |-
+          Higher reward helps the objective, while a larger penalty lowers it. The model has an incentive to move away from the starting distribution only when the expected gain is worth the extra cost.
+  supplementary:
+    - title: 'Writing the objective for a single prompt'
+      content: |-
+        The model being tuned is the **policy**, often written $\pi_\theta$ in papers. Its frozen reference is usually the assistant obtained by supervised fine-tuning. For fixed prompt $x$, abbreviate the probability of answer $y$ under each model to $p_\theta(y)$ and $p_{\text{ref}}(y)$. In full, the policy probability is $p_\theta(y\mid x)$. Read $\mathbb E_{y\sim p_\theta}$ as “the expected value over replies $y$ drawn from the policy”. The positive coefficient $\beta$ (“beta”) sets the cost of drift. The full objective to maximise is
 
-    **Starting point:**
+        $$
+        \begin{aligned}
+        &\mathbb{E}_{y\sim p_\theta}[r(x,y)]\\
+        &\quad-\beta D_{\mathrm{KL}}(p_\theta\,\|\,p_{\text{ref}}).
+        \end{aligned}
+        $$
 
-    - **Tuned model $p_\theta$ and reference $p_{\text{ref}}$:** $p_\theta(y \mid x)$ is the probability distribution of the model being tuned (papers often write $\pi_\theta$, "pi theta", and call it the *policy*), and $p_{\text{ref}}(y \mid x)$ is a frozen copy of the starting model (usually the SFT model).
-    - **Expectation $\mathbb{E}_{y \sim p_\theta}[\cdot]$** ("the expected value over $y$ drawn from $p_\theta$"): the probability-weighted average over full responses $y$ sampled from the model $p_\theta(\cdot \mid x)$.
-    - **KL divergence $D_{\mathrm{KL}}(p \,\|\, q)$** ("the KL divergence of $q$ from $p$"): $\sum_y p(y) \log \dfrac{p(y)}{q(y)}$ (where $\log$ is the natural log)—the extra surprise when you expect $q$ while outcomes actually follow $p$, so the first argument $p$ provides the weights. It is $0$ only when $p = q$, strictly positive whenever they differ, and not symmetric.
+        The KL divergence of the reference from the policy is the extra average surprise from using the reference to predict the policy's answers. With $\log$ the natural logarithm, it is
 
-    **Step by step:**
+        $$
+        \sum_y p_\theta(y)\log\frac{p_\theta(y)}{p_{\text{ref}}(y)}.
+        $$
 
-    1. **Maximise expected reward on the model's own samples (first gap).** For a prompt $x$, we want responses $y$ sampled from $p_\theta$ to receive high reward-model scores $r(x, y)$ on average:\
-       $\mathbb{E}_{y \sim p_\theta}\big[r(x, y)\big]$
-    2. **Subtract a scaled KL penalty against the reference model (second gap).** To stop $p_\theta$ from wandering far outside normal language into reward-model blind spots, subtract $\beta$ ("beta", a positive leash strength) times $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$—the KL divergence of $p_{\text{ref}}$ from $p_\theta$, where the trained model $p_\theta$ provides the weights:\
-       $\beta\, D_{\mathrm{KL}}\big(p_\theta \,\|\, p_{\text{ref}}\big)$
-    3. **Combine reward and penalty into the full RLHF objective.** Updating $\theta$ to maximise reward minus drift cost rewards genuine improvements while charging steeply for extreme divergence from $p_{\text{ref}}$:\
-       $\mathbb{E}_{y \sim p_\theta}\big[r(x, y)\big] - \beta\, D_{\mathrm{KL}}\big(p_\theta \,\|\, p_{\text{ref}}\big)$
-
-    **Reading the formula:**
-
-    - $x$: a prompt; $y$: a full response sampled from the model being tuned.
-    - $r(x, y)$: the reward model's scalar score for response $y$ to prompt $x$.
-    - $\mathbb{E}_{y \sim p_\theta}$: average weighted by $p_\theta$'s probabilities over responses.
-    - $D_{\mathrm{KL}}(p_\theta \,\|\, p_{\text{ref}})$: the KL divergence of the reference model $p_{\text{ref}}$ from the tuned model $p_\theta$ on prompt $x$'s responses.
-    - $\beta$: penalty weight—larger $\beta$ forces $p_\theta$ to stay closer to $p_{\text{ref}}$.
-
-    **Why it exists:** a learned reward model is only trustworthy on responses similar to the SFT answers it was trained to judge. Without the KL leash, strong RL optimisation quickly discovers odd, repetitive, or nonsensical outputs that the reward model happens to overrate.
+        This quantity is positive when the distributions differ. Swapping them changes both the weights and the ratio and can change the result.
+    - title: 'Why an imperfect judge needs a reference'
+      content: |-
+        The reward model has mostly seen replies similar to the supervised assistant's. Optimising its score alone can favour repetitive or nonsensical replies that exploit its errors. A positive drift cost makes such changes harder to justify. It can reduce reward hacking without guaranteeing that high-scoring answers are good.

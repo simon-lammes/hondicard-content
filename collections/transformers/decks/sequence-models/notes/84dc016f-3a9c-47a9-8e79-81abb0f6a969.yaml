@@ -4,26 +4,35 @@ content:
   front: |-
     A tiny RNN with a single hidden number computes $h_t = \tanh(0.5\,h_{t-1} + x_t)$, starting from $h_0 = 0$. It reads $x_1 = 1$, then $x_2 = 0$ and $x_3 = 0$. What is $h_3$, to two decimals?
   back: '$\approx 0.18$'
-  explanation: |-
-    **In plain words:** one non-zero input arrives at step $1$, followed by two silent steps ($0$ and $0$). Each step multiplies the previous hidden state by $0.5$ and then squashes the result with $\tanh$, so the trace of that first input fades steadily with every tick.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Read the first input'
+        result: '$h_1=\tanh(0.5\cdot0+1)\approx0.76$'
+        reasoning: |-
+          The initial state contributes zero, so the input 1 supplies the entire signal. The function $\tanh$ squeezes it into the range between $-1$ and $1$.
+      - action: 'Carry the state into step 2'
+        result: '$h_2=\tanh(0.5h_1)\approx0.36$'
+        reasoning: |-
+          The new input is zero, but the state is still there. Halve it before applying $\tanh$ again. Keep the unrounded state for the next calculation.
+      - action: 'Repeat for the last zero'
+        result: '$h_3=\tanh(0.5h_2)\approx0.18$'
+        reasoning: |-
+          For small values, $\tanh$ changes its input only slightly. That is why this step leaves roughly half of the previous value. The numbers shown are rounded to two decimals.
+  supplementary:
+    - title: 'The intermediate values before rounding'
+      content: |-
+        Let $z_t=0.5h_{t-1}+x_t$ be the input to $\tanh$ at step $t$. Here $0.5$ plays the role of the recurrent matrix $W_h$, and $1$ that of the input matrix $W_x$. Each column is rounded from exact values.
 
-    **Starting point:**
+        | Step | $z_t$ | $h_t=\tanh(z_t)$ |
+        | --- | --- | --- |
+        | 1 | $1$ | $0.762$ |
+        | 2 | $0.381$ | $0.363$ |
+        | 3 | $0.182$ | $0.180$ |
 
-    - **$\tanh(z)$** ("tan-h of $z$", the hyperbolic tangent) is an S-shaped activation that squashes any input into $(-1, 1)$ with $\tanh(0) = 0$. Near $0$ its slope is $1$, so $\tanh(z) \approx z$ for small $z$; for larger inputs it bends downward and compresses them (for example $\tanh(1) \approx 0.762$).
-    - Here the scalar $0.5$ plays the role of $W_h$ and $1$ plays the role of $W_x$; real RNNs apply the exact same recursion with vectors and matrices.
+        At zero the S-shaped $\tanh$ curve has slope $1$, so $\tanh(z)\approx z$ near zero. Larger inputs are compressed more strongly.
+    - title: 'What remains after ten steps?'
+      content: |-
+        Suppose every further input is zero. Each silent step cuts the remaining trace of $x_1$ by at least half—by step $10$, $h_{10} \approx 0.0014$ (rounded to two significant digits). Trained RNNs can learn weights that retain signals longer, but any information that must survive many steps still gets pushed repeatedly through $W_h$ and $\tanh$ while new tokens keep writing over the same state.
 
-    **Step by step** (computed from unrounded values, displaying $3$ decimals at intermediate steps):
-
-    1. **Compute step $1$ ($h_0 = 0$, $x_1 = 1$).** Plug the initial state and first input into $h_t = \tanh(0.5\,h_{t-1} + x_t)$:\
-       $z_1 = 0.5 \cdot 0 + 1 = 1$\
-       $h_1 = \tanh(1) \approx 0.762$
-    2. **Compute step $2$ ($x_2 = 0$).** Halve $h_1$ and squash through $\tanh$ again; both the $0.5$ weight and $\tanh$ reduce the magnitude:\
-       $z_2 = 0.5 \cdot 0.762 + 0 \approx 0.381$\
-       $h_2 = \tanh(0.381) \approx 0.363$
-    3. **Compute step $3$ ($x_3 = 0$).** Halve $h_2$ and apply $\tanh$; because $z_3$ is now small, $\tanh(z_3) \approx z_3$, leaving $0.18$ to two decimals:\
-       $z_3 = 0.5 \cdot 0.363 + 0 \approx 0.182$\
-       $h_3 = \tanh(0.182) \approx 0.180 \approx 0.18$ (rounded)
-
-    **Why it matters:** each silent step cuts the remaining trace of $x_1$ by at least half—by step $10$, $h_{10} \approx 0.0014$ (rounded to two significant digits). Trained RNNs can learn weights that retain signals longer, but any information that must survive many steps still gets pushed repeatedly through $W_h$ and $\tanh$ while new tokens keep writing over the same state.
-
-    **Where you'll meet it again:** another note in this deck computes the backward gradient through these exact three steps, and the LSTM notes introduce a separate cell state designed to hold a value unchanged for many steps.
+        Another note in this deck computes the backward gradient through these exact three steps, and the LSTM notes introduce a separate cell state designed to hold a value unchanged for many steps.

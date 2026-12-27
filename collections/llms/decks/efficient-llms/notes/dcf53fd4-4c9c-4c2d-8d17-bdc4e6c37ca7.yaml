@@ -4,22 +4,36 @@ stage: warmUp
 content:
   front: What does it mean to *quantize* an LLM?
   back: 'To store its weights with fewer bits each, rounding them to a small set of values'
-  explanation: |-
-    **In plain words:** pretrained weights are stored as high-precision decimals such as $0.4137\ldots$, taking $16$ or $32$ bits each, yet small rounding nudges barely change most predictions. Quantization replaces those fine-grained floats with compact integer codes (such as $8$-bit or $4$-bit integers) paired with a shared *scale factor* that maps the integers back to approximate real weights.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Measure a weight in steps of $0.01$'
+        result: '$0.4137/0.01=41.37$'
+        reasoning: |-
+          Suppose a group of weights shares a scale of $0.01$. This is the distance between two consecutive values we can store. Dividing tells us where the original weight falls on that grid.
+      - action: 'Store the nearest integer'
+        result: '$41$'
+        reasoning: |-
+          A small integer code such as $41$ fits in one byte. We save space compared with a 16-bit weight, but lose the fraction of a step.
+      - action: 'Recover the weight from the code'
+        result: '$41\cdot 0.01=0.41$'
+        reasoning: |-
+          Multiplying by the scale turns the stored count back into a weight. This reverse operation is called dequantization.
+      - action: 'Measure the rounding error'
+        result: '$0.4137-0.41=0.0037$'
+        reasoning: |-
+          Rounding discarded part of the original value. With the same range, fewer bits give us fewer values to choose from and can increase that error.
+  supplementary:
+    - title: 'What sets the precision?'
+      content: |-
+        An `int8` code stores a whole number, such as $41$, so the fractional weight $0.4137$ needs a scale to be represented approximately. A symmetric grid can use the codes $-127$ through $127$. With a fixed number of codes, a wider range means larger gaps between possible values. Giving small groups of weights separate scales helps keep one unusually large weight from reducing precision everywhere.
 
-    **Starting point:**
+        For a step size of $0.01$, rounding to the nearest point within the grid costs at most half a step, $0.005$. The error $0.0037$ is within that bound.
+    - title: 'How fewer bits save memory and time'
+      content: |-
+        A 32-bit floating-point weight takes four bytes, a 16-bit float takes two and an 8-bit integer code takes one. Two 4-bit codes can share a byte. An 8-bit code takes half the space of a 16-bit weight, and a 4-bit code takes a quarter. A group also needs its scale.
 
-    - **Why a scale factor is needed:** an integer format like `int8` can only store whole integers (such as $-127$ to $127$), not small fractions like $0.4137$. Dividing a group of weights by a shared step size $s$ stretches them onto the integer grid before rounding, and multiplying back by $s$ recovers approximate real numbers when the layer computes.
-
-    **Step by step** (quantizing a single weight $w = 0.4137$ with an `int8` quantizer of scale $s = 0.01$):
-
-    1. **Divide the weight by the scale to express it in grid steps.** Measuring $w$ in units of $s = 0.01$ puts it on the integer scale:\
-       $0.4137 / 0.01 = 41.37$
-    2. **Round to the nearest integer and store the compact code.** Rounding $41.37$ gives the integer $q = 41$, which fits in $1$ byte (`int8`) instead of $2$ or $4$ bytes.
-    3. **Multiply back by the scale when computing (*dequantize*).** Reconstructing the weight yields:\
-       $41 \cdot 0.01 = 0.41$
-    4. **Inspect the rounding error.** The stored value misses the original by only $\lvert 0.4137 - 0.41 \rvert = 0.0037$—less than half a step ($s / 2 = 0.005$)—while cutting memory in half compared to $16$-bit floats (or by $4\times$ at $4$ bits).
-
-    **Why it exists:** storing fewer bits per weight shrinks a model so it fits on smaller hardware, *and* speeds up token-by-token generation—because single-user decoding is bottlenecked by reading weights from GPU memory, reading half or a quarter as many bytes directly lifts throughput. Quantization can also compress the **KV cache** (keys and values stored per token), letting longer contexts and larger batches fit in memory.
-
-    **Where the analogy breaks:** quantization is like rounding prices to whole cents: tiny individual errors, much less to write down. Unlike independent prices, however, billions of neural-network weights interact across layers, and a handful of unusually large *outlier* weights or activations can hurt accuracy badly if rounded carelessly—so practical quantizers use small groups with separate scales or handle outliers at higher precision.
+        Smaller weights fit on smaller devices and can speed up single-user decoding when reading the weights limits generation. The same idea can compress the keys and values cached for each token, leaving more room for longer contexts or larger batches.
+    - title: 'Where the rounding analogy breaks'
+      content: |-
+        Rounding to a grid is like rounding prices to whole cents. In a network, rounding errors interact across many layers. A few outlier weights or activation channels can matter disproportionately for accuracy. Some quantizers keep those values at higher precision.

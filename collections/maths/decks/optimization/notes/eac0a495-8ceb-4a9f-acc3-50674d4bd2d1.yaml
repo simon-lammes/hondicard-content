@@ -14,27 +14,50 @@ content:
       isCorrect: false
     - text: 'About $0.2\,\eta$'
       isCorrect: false
-  explanation: |-
-    **In plain words:** because both running averages start at $0$, after step $1$ they hold only small fractions of $g_1$ and $g_1^2$. Adam's bias correction divides out those exact fractions, recovering $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$—so the ratio becomes $\frac{g_1}{\sqrt{g_1^2}} = \frac{g_1}{\lvert g_1 \rvert} = \pm 1$, giving an update of size $1 \cdot \eta$ for *any* non-zero first gradient.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Update the average gradient'
+        result: '$m_1=(1-0.9)\cdot2=0.2$'
+        reasoning: |-
+          Adam keeps a fraction $\beta_1$ of the previous average and gives the new gradient the remaining weight. The old average is zero on this first step.
+      - action: 'Average the squared gradient'
+        result: '$v_1=(1-0.999)\cdot2^2=0.004$'
+        reasoning: |-
+          The second average starts at zero too. It uses $\beta_2$ and the square of the gradient to track size regardless of sign.
+      - action: 'Correct both averages'
+        result: '$\hat m_1=\dfrac{0.2}{0.1}=2$ and $\hat v_1=\dfrac{0.004}{0.001}=4$'
+        reasoning: |-
+          Starting at zero left only $0.1$ of the weight on the observed gradient and $0.001$ on its square. Divide $0.2$ by $0.1$ and $0.004$ by $0.001$ to recover the two observations.
+      - action: 'Find the size of the step'
+        result: '$\eta\dfrac{2}{\sqrt{4}}=\eta$'
+        reasoning: |-
+          Adam divides the corrected gradient by the square root of the corrected squared gradient, ignoring $\epsilon$ here. The ratio is one. Since the gradient is positive, the parameter decreases by one learning rate $\eta$.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **About $2\eta$** — Plain gradient descent would multiply the learning rate by the raw gradient $2$.
+        - **About $3.16\,\eta$** — Skipping bias correction gives $0.2/\sqrt{0.004}\approx3.16$. The two averages start with different amounts of weight on zero, so their biases do not cancel.
+        - **About $0.2\,\eta$** — This uses the first raw average alone and skips both bias correction and the division by the gradient scale.
+    - title: 'What if the first gradient is negative?'
+      content: |-
+        For any nonzero first gradient $g_1$, ignoring $\epsilon$ gives the ratio $g_1/\sqrt{g_1^2}=g_1/\lvert g_1\rvert$. A negative gradient reverses the direction while leaving the size of this first step unchanged.
 
-    **Starting point:**
+        Starting both averages at zero gives $m_1=(1-\beta_1)g_1$ and $v_1=(1-\beta_2)g_1^2$. The corrections divide out those two factors, so $\hat m_1$ (“$m$ hat one”) equals $g_1$ and $\hat v_1$ (“$v$ hat one”) equals $g_1^2$. This cancellation works for either sign of $g_1$.
+    - title: 'Adam’s rule beyond the first step'
+      content: |-
+        At step $t$, let $g_t$ be this parameter’s gradient, and let $\beta_1,\beta_2$ specify how much of each previous average to keep. Adam updates two quantities.
 
-    - At step $t$, Adam updates $m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$ and $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$, bias-corrects them with $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}$ ("$m$ hat $t$") and $\hat{v}_t = \frac{v_t}{1 - \beta_2^t}$ ("$v$ hat $t$"), and updates the parameter by $\theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$.
+        - Signed gradient average $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$.
+        - Squared gradient average $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$.
 
-    **Step by step** (at $t = 1$, with $m_0 = v_0 = 0$, $\beta_1 = 0.9$, $\beta_2 = 0.999$, and $g_1 = 2$):
+        To remove the weight left on their initial zeros, use $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$. The hats mark the corrected averages. With learning rate $\eta$, the new parameter is
 
-    1. **Compute the raw averages $m_1$ and $v_1$.** Because $m_0 = 0$ and $v_0 = 0$, the previous-step terms vanish, leaving only the $(1 - \beta)$ shares of $g_1$ and $g_1^2$:\
-       $m_1 = 0.9 \cdot 0 + (1 - 0.9) \cdot 2 = 0.1 \cdot 2 = 0.2$\
-       $v_1 = 0.999 \cdot 0 + (1 - 0.999) \cdot 2^2 = 0.001 \cdot 4 = 0.004$
-    2. **Apply bias correction to remove the zero-start shrinkage.** Divide $m_1$ by $1 - \beta_1^1 = 0.1$ and $v_1$ by $1 - \beta_2^1 = 0.001$:\
-       $\hat{m}_1 = \dfrac{0.2}{1 - 0.9^1} = \dfrac{0.2}{0.1} = 2$\
-       $\hat{v}_1 = \dfrac{0.004}{1 - 0.999^1} = \dfrac{0.004}{0.001} = 4$
-    3. **Plug $\hat{m}_1$ and $\hat{v}_1$ into Adam's update (ignoring $\epsilon$).**\
-       $\text{update size} = \eta \cdot \dfrac{\hat{m}_1}{\sqrt{\hat{v}_1}} = \eta \cdot \dfrac{2}{\sqrt{4}} = \eta \cdot \dfrac{2}{2} = 1 \cdot \eta$
-    4. **See why the gradient's size cancels completely at step 1.** For *any* non-zero $g_1$, the factors $(1 - \beta_1)$ and $(1 - \beta_2)$ cancel out in step 2, leaving $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$, so $\frac{\hat{m}_1}{\sqrt{\hat{v}_1}} = \frac{g_1}{\lvert g_1 \rvert} = \pm 1$: at step $1$, Adam moves every parameter by about $\eta$ against its gradient's sign.
+        $$
+        \theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.
+        $$
 
-    **Why the others are tempting:**
-
-    - **About $2\eta$:** that is plain gradient descent ($\eta \cdot g_1 = 2\eta$), without dividing by the gradient's scale.
-    - **About $3.16\,\eta$:** that is what you get if you *omit bias correction*: $\eta \cdot \frac{m_1}{\sqrt{v_1}} = \eta \cdot \frac{0.2}{\sqrt{0.004}} = \eta \cdot \sqrt{10} \approx 3.16\,\eta$ (rounded to two decimals). Because $\beta_2 = 0.999$ shrinks $v_1$ by $1{,}000\times$ (shrinking $\sqrt{v_1}$ by $\sqrt{1{,}000} \approx 31.6\times$) while $\beta_1 = 0.9$ shrinks $m_1$ by only $10\times$, their uncorrected ratio comes out $\sqrt{10} \approx 3.16$ times too big.
-    - **About $0.2\,\eta$:** uses the uncorrected $m_1 = 0.2$ directly as $\eta \cdot m_1$, skipping both bias correction and the division by $\sqrt{\hat{v}_1}$.
+        The small positive $\epsilon$ prevents division by zero. Once there’s a history of different gradients, the two averages need no longer describe the same single observation.
+    - title: 'Where the factor of 3.16 comes from'
+      content: |-
+        The first raw average $m_1$ keeps $1-0.9=0.1$ of the gradient. The second, $v_1$, keeps only $1-0.999=0.001$ of its square. That makes the numerator $10$ times smaller and the denominator $\sqrt{1000}\approx31.62$ times smaller. Before bias correction their ratio is therefore too large by a factor of $\sqrt{1000}/10=\sqrt{10}\approx3.16$, ignoring $\epsilon$.

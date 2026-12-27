@@ -10,20 +10,25 @@ content:
 
     - **Nodes (operations):** each node performs one basic operation—such as add, multiply, square, or $\exp$—on the numbers arriving along its incoming edges.
     - **Edges (values):** directed arrows carry the output value of one operation to the input of the next, showing the exact order in which intermediate values depend on each other.
+  supplementary:
+    - title: 'Tracing a computation graph'
+      content: |-
+        Evaluate $f=(a+b)\cdot c$ at $a=1$, $b=2$ and $c=4$.
 
-    **Putting it together** ($f = (a + b) \cdot c$ at $a = 1$, $b = 2$, $c = 4$):
+        Running the graph from inputs to output—the **forward pass**—evaluates one node at a time:
 
-    Running the graph from inputs to output—the **forward pass**—evaluates one node at a time:
+        | Node | Operation | Inputs | Output value |
+        | --- | --- | --- | --- |
+        | $s$ | add | $a = 1$, $b = 2$ | $3$ |
+        | $f$ | multiply | $s = 3$, $c = 4$ | $12$ |
 
-    | Node | Operation | Inputs | Output value |
-    | --- | --- | --- | --- |
-    | $s$ | add | $a = 1$, $b = 2$ | $3$ |
-    | $f$ | multiply | $s = 3$, $c = 4$ | $12$ |
-
-    Here, edges carry $a$ and $b$ into the add node, an edge carries its result $s = 3$ alongside $c = 4$ into the multiply node, and the final edge outputs $f = 12$.
-
-    **Why it exists:** differentiating a giant formula in one leap is error-prone, but every atomic node has a trivial *local* derivative (an add node passes changes through with factor $1$; a multiply node scales each input's change by the other input). Once the graph is built, the chain rule can walk it backward mechanically from the output to compute every input's gradient.
-
-    **Where you'll meet it again:** PyTorch records a computation graph automatically as your model runs its forward pass. Calling `loss.backward()` walks that graph in reverse to compute every parameter's gradient—that reverse walk is *backpropagation*.
-
-    **Watch out:** a computation graph tracks elementary maths operations, not a network's high-level neuron diagram. Even a single neuron breaks into several computation-graph nodes (multiply weights by inputs, sum them, add bias, apply an activation).
+        Here, edges carry $a$ and $b$ into the add node, an edge carries its result $s = 3$ alongside $c = 4$ into the multiply node, and the final edge outputs $f = 12$.
+    - title: 'Why it exists'
+      content: |-
+        Differentiating a giant formula in one leap is error-prone, but every atomic node has a trivial *local* derivative (an add node passes changes through with factor $1$; a multiply node scales each input's change by the other input). Once the graph is built, the chain rule can walk it backward mechanically from the output to compute every input's gradient.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        PyTorch records a computation graph automatically as your model runs its forward pass. Calling `loss.backward()` walks that graph in reverse to compute every parameter's gradient—that reverse walk is *backpropagation*.
+    - title: 'Watch out'
+      content: |-
+        A computation graph tracks elementary maths operations, not a network's high-level neuron diagram. Even a single neuron breaks into several computation-graph nodes (multiply weights by inputs, sum them, add bias, apply an activation).

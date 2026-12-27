@@ -27,37 +27,52 @@ content:
       isCorrect: false
     - text: '`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** pre-norm means "normalise a copy going *into* the sublayer, then add the sublayer's output onto the untouched residual stream"—first for attention, then for the MLP. In code, that puts `self.ln1(x)` innermost inside `self.attn(...)` and `x + ...` outermost on the stream.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Feed attention a normalised copy'
+        result: '`self.attn(self.ln1(x))`'
+        reasoning: |-
+          In a pre-norm block, each branch reads a normalised version of the current stream. The original `x` stays available for the residual addition.
+      - action: 'Add the attention update'
+        result: '`x = x + self.attn(self.ln1(x))`'
+        reasoning: |-
+          Attention can bring in information from other positions. Assigning the sum to `x` makes this new information available to the MLP.
+      - action: 'Use the updated stream for the MLP'
+        result: '`x = x + self.mlp(self.ln2(x))`'
+        reasoning: |-
+          The second branch has its own layer norm. It processes each updated position separately, then adds its output to the same unnormalised stream.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`** — This is post-norm, the arrangement in the original 2017 transformer. It puts layer norm directly on the stream after each addition.
+        - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`** — The normalisations are in the right place, but assigning each output directly removes both shortcuts. Each sublayer has to produce the entire next representation, even to keep information unchanged. Gradients also have to pass through the sublayers.
+        - **`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`** — This normalises each branch’s output. The sublayers still read the raw stream, whose scale can grow with depth.
+    - title: 'The full forward pass with shapes'
+      content: |-
+        In this PyTorch block, both `nn.LayerNorm(d_model)` and `nn.Linear` work on the last axis. That leaves the batch and sequence axes in place.
 
-    **Starting point:**
+        ```python
+            def forward(self, x):              # x: (batch, seq, d_model)
+                a = self.attn(self.ln1(x))     # (batch, seq, d_model), mixes positions
+                x = x + a                      # (batch, seq, d_model), first residual add
+                m = self.mlp(self.ln2(x))      # (batch, seq, 4*d_model) inside, (batch, seq, d_model) out
+                x = x + m                      # (batch, seq, d_model), second residual add
+                return x                       # same shape as the input
+        ```
 
-    - **Pre-norm equations:** $\mathbf{h} = \mathbf{x} + \mathrm{Attn}(\mathrm{LN}_1(\mathbf{x}))$, followed by $\mathbf{y} = \mathbf{h} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{h}))$.
-    - **PyTorch axis behaviour:** `nn.LayerNorm(d_model)` and `nn.Linear` both operate strictly on the *last* axis (`d_model`), applying independently to every `(batch, seq)` position in parallel.
+        - `self.ln1(x)` — returns a normalised copy. The stream `x` itself stays unchanged.
+        - `self.attn(...)` — causal multi-head attention, including its output projection $W_O$.
+        - `self.mlp(self.ln2(x))` — normalises the updated stream with `ln2`, expands to $4 d_{\text{model}}$, applies GELU, and projects back to $d_{\text{model}}$ at each position independently.
+    - title: 'The two updates in symbols'
+      content: |-
+        Let $\mathbf{x}$ be the input, $\mathbf{h}$ the intermediate stream and $\mathbf{y}$ the output. The two assignments to `x` implement
 
-    **Step by step** (translating both equations into `forward`):
+        $$
+        \begin{aligned}
+        \mathbf{h}&=\mathbf{x}+\mathrm{Attn}(\mathrm{LN}_1(\mathbf{x})),\\
+        \mathbf{y}&=\mathbf{h}+\mathrm{MLP}(\mathrm{LN}_2(\mathbf{h})).
+        \end{aligned}
+        $$
 
-    1. **Normalise a copy of `x` and run causal attention.** Calling `self.attn(self.ln1(x))` hands attention standardised inputs without mutating `x`, returning a `(batch, seq, d_model)` update that mixes across positions.
-    2. **Add attention's output onto the raw stream `x`.** Writing `x = x + self.attn(self.ln1(x))` keeps the residual addition outside `ln1`, preserving an unbroken additive gradient highway.
-    3. **Repeat the same pattern with `self.ln2` and `self.mlp`.** Writing `x = x + self.mlp(self.ln2(x))` passes a normalised copy of the post-attention stream through the `d_model -> 4 * d_model -> d_model` GELU MLP and adds its result back onto `x`.
-
-    **Reading the code** (full `forward` with shapes at every line):
-
-    ```python
-        def forward(self, x):              # x: (batch, seq, d_model)
-            a = self.attn(self.ln1(x))     # (batch, seq, d_model), mixes positions
-            x = x + a                      # (batch, seq, d_model), first residual add
-            m = self.mlp(self.ln2(x))      # (batch, seq, 4*d_model) inside, (batch, seq, d_model) out
-            x = x + m                      # (batch, seq, d_model), second residual add
-            return x                       # same shape as the input
-    ```
-
-    - `self.ln1(x)`: returns a normalised copy; the stream `x` itself stays unchanged.
-    - `self.attn(...)`: causal multi-head attention, including its output projection $W_O$.
-    - `self.mlp(self.ln2(x))`: normalises the updated stream with `ln2`, expands to $4 d_{\text{model}}$, applies GELU, and projects back to $d_{\text{model}}$ at each position independently.
-
-    **Why the others are tempting:**
-
-    - **`x = self.ln1(x + self.attn(x))`, then `x = self.ln2(x + self.mlp(x))`:** this is *post-norm* (the 2017 transformer), which applies layer norm *after* the addition directly on the main residual stream rather than before each sublayer.
-    - **`x = self.attn(self.ln1(x))`, then `x = self.mlp(self.ln2(x))`:** this keeps pre-norm ordering but deletes both `x +` residual shortcuts, breaking the gradient highway and forcing every sublayer to rebuild the whole stream from scratch.
-    - **`x = x + self.ln1(self.attn(x))`, then `x = x + self.ln2(self.mlp(x))`:** this normalises each sublayer's *output* instead of its *input*, leaving attention and the MLP to read the raw stream whose scale grows with depth.
+        In this code both `nn.LayerNorm(d_model)` and `nn.Linear` operate on the last axis independently at each `(batch, seq)` location. Causal attention is what lets positions exchange information.

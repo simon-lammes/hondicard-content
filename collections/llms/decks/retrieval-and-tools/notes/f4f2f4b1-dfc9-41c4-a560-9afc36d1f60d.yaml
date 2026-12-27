@@ -21,11 +21,12 @@ content:
     1. **Pinpoint which half of RAG failed.** The handbook contains the right section, yet none of the $5$ chunks handed to the model mentions notice periods. The breakdown therefore occurred *upstream* of the LLM—during chunking, indexing, or search.
     2. **Identify the likely retrieval culprits.** Common causes include wording mismatch (the handbook may say *termination* or *resignation* rather than *notice period*, which hybrid keyword + vector search or query rewriting helps bridge), awkward chunk boundaries separating the heading from the rule, a stale index missing a handbook update, or the right chunk ranking just below top $5$ (retrieve top $50$ and apply a reranker).
     3. **Verify retrieval directly before touching generation.** After improving search, inspect the returned chunks—and measure on a small set of test questions with known target chunks whether the right chunk now lands in the top $5$.
-
-    **Why the others are tempting:**
-
-    - **Switch to a larger, more capable LLM:** a stronger model may guess a plausible general-world notice period from its pretrained weights, making the reply sound polished while still missing your company's actual handbook policy.
-    - **Add *Read the sources very carefully* to the prompt:** stricter grounding instructions help when the right passage *is* present and being ignored (or nudge the model to admit the answer is missing), yet reading five off-topic chunks more carefully cannot invent the missing section.
-    - **Lower the temperature to 0:** from *Inference and sampling*, temperature $0$ (greedy decoding) simply selects the highest-probability token deterministically. With the evidence absent from the prompt, it only makes the same wrong answer more consistent.
-
-    **Why it matters:** RAG pipelines have two independently testable halves—retrieval and generation. Inspecting retrieved chunks first keeps you from wasting hours tuning prompts for a search problem.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Switch to a larger, more capable LLM:** a stronger model may guess a plausible general-world notice period from its pretrained weights, making the reply sound polished while still missing your company's actual handbook policy.
+        - **Add *Read the sources very carefully* to the prompt:** stricter grounding instructions help when the right passage *is* present and being ignored (or nudge the model to admit the answer is missing), yet reading five off-topic chunks more carefully cannot invent the missing section.
+        - **Lower the temperature to 0:** from *Inference and sampling*, temperature $0$ (greedy decoding) simply selects the highest-probability token deterministically. With the evidence absent from the prompt, it only makes the same wrong answer more consistent.
+    - title: 'Why it matters'
+      content: |-
+        RAG pipelines have two independently testable halves—retrieval and generation. Inspecting retrieved chunks first keeps you from wasting hours tuning prompts for a search problem.

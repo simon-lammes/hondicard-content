@@ -4,35 +4,42 @@ content:
   front: |-
     Two vectors each hold $d_k$ random numbers, every number drawn with mean 0 and standard deviation 1. How large is their dot product typically, for $d_k = 64$?
   back: 'About $8$, in either direction'
-  explanation: |-
-    **In plain words:** a dot product adds up $d_k$ random products $a_i b_i$. Because each product is randomly positive or negative around $0$, the terms partly cancel instead of growing like $d_k$—just like a random walk—so the total's typical size (its standard deviation) grows as $\sqrt{d_k}$. For $d_k = 64$, that is $\sqrt{64} = 8$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the spread of one product'
+        result: '$\mathrm{Var}(ab)=1$'
+        reasoning: |-
+          Take independent entries $a$ and $b$, each with mean zero and standard deviation one. Their product has mean zero. Independence also gives $\mathbb{E}[a^2b^2]=\mathbb{E}[a^2]\mathbb{E}[b^2]=1$. These averages of squares give the variances because the means are zero.
+      - action: 'Add the 64 products'
+        result: 'Variance $=64$'
+        reasoning: |-
+          A dot product adds one product per matching coordinate. Assuming independent draws across coordinates, the variances add even though the signed products can cancel.
+      - action: 'Take the square root'
+        result: '$\sqrt{64}=8$'
+        reasoning: |-
+          Standard deviation gives a typical scale for the distance from the mean. The mean is still zero, so a score can lie on either side of zero. Individual scores can be much smaller or larger than eight.
+  supplementary:
+    - title: 'Why variances add'
+      content: |-
+        Variance measures mean squared distance from the mean $\mu$, so $\mathrm{Var}(X)=\mathbb E[(X-\mu)^2]$. Here $\mathbb E$ means an average over possible draws. Independent zero-mean entries satisfy $\mathbb E[a_i b_i]=\mathbb E[a_i]\mathbb E[b_i]=0$.
 
-    **Starting point:**
+        When you square the sum of independent zero-mean products, the cross terms average to zero. That leaves one variance per coordinate, so $\mathrm{Var}(\mathbf{a}\cdot\mathbf{b})=d_k$ for $d_k$ independent unit-variance products.
 
-    - **Variance and standard deviation:** variance measures average squared distance from the mean, $\mathrm{Var}(X) = \mathbb{E}[(X - \mu)^2]$. When the mean is $\mu = 0$, this simplifies to $\mathrm{Var}(X) = \mathbb{E}[X^2]$. The **standard deviation** is $\sqrt{\mathrm{Var}(X)}$, giving a typical distance from $0$ in the original units.
-    - **Rules for independent random variables:** if $X$ and $Y$ are independent, expectations multiply ($\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$) and variances add ($\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$).
+        For independent variables $X$ and $Y$, the variance of $X+Y$ is $\mathrm{Var}(X)+\mathrm{Var}(Y)$. Variance is in squared units, so take its square root to express the spread in the original units of the dot product.
+    - title: 'A random walk at different head sizes'
+      content: |-
+        These theoretical spreads assume independent entries with zero mean and unit variance. Non-exact values are rounded to two decimals.
 
-    **Step by step:**
+        | Head size $d_k$ | Variance $d_k$ | Standard deviation $\sqrt{d_k}$ |
+        | --- | --- | --- |
+        | $2$ | $2$ | $1.41$ |
+        | $16$ | $16$ | $4$ |
+        | $64$ | $64$ | $8$ |
+        | $256$ | $256$ | $16$ |
+        | $512$ | $512$ | $22.63$ |
 
-    1. **Find the mean of one product term $a_i b_i$.** Because $a_i$ and $b_i$ are independent with mean $0$, their product is also centred at $0$:\
-       $\mathbb{E}[a_i b_i] = \mathbb{E}[a_i]\,\mathbb{E}[b_i] = 0 \cdot 0 = 0$
-    2. **Find the variance of one product term $a_i b_i$.** With mean $0$, its variance is $\mathbb{E}[(a_i b_i)^2] = \mathbb{E}[a_i^2 b_i^2]$. By independence, $a_i^2$ and $b_i^2$ factor, and each has expectation $\mathrm{Var} = 1^2 = 1$:\
-       $\mathrm{Var}(a_i b_i) = \mathbb{E}[a_i^2]\,\mathbb{E}[b_i^2] = 1 \cdot 1 = 1$
-    3. **Sum the variances across all $d_k$ terms.** The dot product $\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{d_k} a_i b_i$ adds $d_k$ independent terms of variance $1$, so their variances add up:\
-       $\mathrm{Var}(\mathbf{a} \cdot \mathbf{b}) = \underbrace{1 + 1 + \cdots + 1}_{d_k \text{ terms}} = d_k$
-    4. **Take the square root to get the standard deviation, then plug in $d_k = 64$.** Converting variance back to the original units gives:\
-       $\mathrm{SD}(\mathbf{a} \cdot \mathbf{b}) = \sqrt{d_k} = \sqrt{64} = 8$
-
-    **Putting it together** (exact theoretical spread across head sizes, rounded to two decimals where needed):
-
-    | Head size $d_k$ | Variance $d_k$ | Standard deviation $\sqrt{d_k}$ |
-    | --- | --- | --- |
-    | $2$ | $2$ | $1.41$ |
-    | $16$ | $16$ | $4$ |
-    | $64$ | $64$ | $8$ |
-    | $256$ | $256$ | $16$ |
-    | $512$ | $512$ | $22.63$ |
-
-    For concrete intuition, suppose every coordinate is a fair coin flip in $\{-1, +1\}$ (mean $0$, variance $1$). Every product $a_i b_i$ is then also $\pm 1$, so the dot product is literally a $d_k$-step random walk whose typical distance from $0$ is $\sqrt{d_k}$.
-
-    **Why it matters:** this is the exact reason *Attention Is All You Need* divides raw scores by $\sqrt{d_k}$—dividing a score of standard deviation $\sqrt{d_k}$ by $\sqrt{d_k}$ brings the spread back to $1$ for every head size, preventing softmax from saturating (shown in another note of this deck).
+        For concrete intuition, suppose every coordinate is a fair coin flip in $\{-1, +1\}$ (mean $0$, variance $1$). Every product $a_i b_i$ is then also $\pm 1$, so the dot product is literally a $d_k$-step random walk whose typical distance from $0$ is $\sqrt{d_k}$.
+    - title: 'Why attention divides by the square root'
+      content: |-
+        In *Attention Is All You Need*, dividing dot products by $\sqrt{d_k}$ brings the standard deviation back to $1$ under these assumptions. This reduces the risk that a wide head’s softmax concentrates almost all its weight on one position before training.

@@ -16,16 +16,20 @@ content:
     1. **Keep the weights frozen.** Running a prompt performs forward passes only—no loss is computed and no gradient updates touch $\theta$.
     2. **Prepend the instruction to the context.** Putting *Translate into French:* in front of *cheese =* extends the prefix $x_{<t}$. Inside each transformer block, causal self-attention lets later positions attend directly back to those instruction tokens.
     3. **Shift the next-token probabilities.** Because the attention-weighted representations entering the output layer now carry the *Translate into French:* context, the softmax classifier puts high probability on French continuations and suppresses English ones—using the exact same weights.
+  supplementary:
+    - title: 'What comes after “cheese =”?'
+      content: |-
+        Compare illustrative next-token probabilities after *cheese =* in different contexts.
 
-    **Putting it together** (illustrative next-token probabilities after *cheese =*):
+        | Context in front | *fromage* | *cheddar* | *delicious* |
+        | --- | --- | --- | --- |
+        | *cheese =* | $0.05$ | $0.20$ | $0.15$ |
+        | *Translate into French: cheese =* | $0.85$ | $0.01$ | $0.01$ |
 
-    | Context in front | *fromage* | *cheddar* | *delicious* |
-    | --- | --- | --- | --- |
-    | *cheese =* | $0.05$ | $0.20$ | $0.15$ |
-    | *Translate into French: cheese =* | $0.85$ | $0.01$ | $0.01$ |
-
-    Same model, same frozen weights—only the conditioning context $x_{<t}$ changed.
-
-    **Why it matters:** this single mechanism unifies all of prompting. Instructions, few-shot examples, personas, and pasted documents all steer generation in the same way: by putting text into $x_{<t}$ that pushes $p_\theta(x_t \mid x_{<t})$ toward the continuation you want.
-
-    **Watch out:** post-training makes chat models follow instructions so reliably that it is easy to picture a prompt as a command the model "obeys". Underneath, it is still next-token conditioning, which is why phrasing, example order, and stray text in the prompt can unexpectedly shift the probabilities.
+        Same model, same frozen weights—only the conditioning context $x_{<t}$ changed.
+    - title: 'Why it matters'
+      content: |-
+        This single mechanism unifies all of prompting. Instructions, few-shot examples, personas, and pasted documents all steer generation in the same way: by putting text into $x_{<t}$ that pushes $p_\theta(x_t \mid x_{<t})$ toward the continuation you want.
+    - title: 'Watch out'
+      content: |-
+        Post-training makes chat models follow instructions so reliably that it is easy to picture a prompt as a command the model "obeys". Underneath, it is still next-token conditioning, which is why phrasing, example order, and stray text in the prompt can unexpectedly shift the probabilities.

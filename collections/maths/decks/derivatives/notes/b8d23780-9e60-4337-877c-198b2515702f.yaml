@@ -3,38 +3,50 @@ type: flashcard
 content:
   front: What is the derivative of $\ln x$, for $x > 0$?
   back: '$\dfrac{1}{x}$'
-  explanation: |-
-    **In plain words:** $\ln x$ ("the natural log of $x$") is the exact inverse of $e^x$, so its graph is $e^x$ reflected across the diagonal line $y = x$. Swapping the $x$ and $y$ axes flips rise over run into run over rise—turning the slope of $e^y$ (which is $e^y = x$) into its reciprocal $\dfrac{1}{x}$.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write $y=\ln x$ as a power'
+        result: '$e^y=x$'
+        reasoning: |-
+          The natural log asks which exponent on $e$ produces $x$. We can use what we know about the slope of the exponential to find how fast that exponent changes.
+      - action: 'Differentiate both sides in $x$'
+        result: '$e^y\,\dfrac{dy}{dx}=1$'
+        reasoning: |-
+          The right side is $x$, whose slope is one. On the left, the exponential has derivative $e^y$ with respect to $y$. The chain rule multiplies that by the rate at which $y$ changes with $x$.
+      - action: 'Isolate the slope'
+        result: '$\dfrac{dy}{dx}=\dfrac1{e^y}=\dfrac1x$'
+        reasoning: |-
+          The exponential is positive, so we can divide by it. The original equation says that this denominator is just $x$.
+  supplementary:
+    - title: 'Seeing the reciprocal on the graph'
+      content: |-
+        The graphs of $e^x$ and $\ln x$ are reflections across the diagonal $y=x$. Inverting the function exchanges rise and run, so a nonzero slope becomes its reciprocal. At height $x$ the exponential has slope $x$. At the corresponding input $x$ the logarithm therefore has slope $1/x$.
+    - title: 'Why the curve flattens'
+      content: |-
+        A fixed increase in $x$ has less effect on the log as it becomes a smaller fraction of the starting value.
 
-    **Starting point:**
+        | $x$ | Slope $1/x$ | How the curve rises |
+        | --- | --- | --- |
+        | $0.1$ | $10$ | Steeply |
+        | $1$ | $1$ | At $45°$ on equally scaled axes |
+        | $2$ | $0.5$ | More gently |
+        | $10$ | $0.1$ | Almost flat |
+    - title: 'Checking the slope at two'
+      content: |-
+        At $x = 2$ with a tiny nudge $h = 0.001$: $\dfrac{\ln 2.001 - \ln 2}{0.001} \approx 0.49988$ (rounded to five decimals), matching $\dfrac{1}{2} = 0.5$.
+    - title: 'Why it matters'
+      content: |-
+        This clean $\dfrac{1}{x}$ is why calculus and machine learning default to $\ln$ instead of $\log_2$ or $\log_{10}$. Because $\log_b x = \dfrac{\ln x}{\ln b}$, differentiating any other base carries an extra $\dfrac{1}{\ln b}$ factor everywhere.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        A language model’s loss on a target token assigned probability $p$ is $-\ln p$. Its slope with respect to $p$ is $-1/p$, so a small increase in probability saves more loss when $p$ starts small. To get the rate of change with respect to a model weight you also need the chain rule.
+    - title: 'Following a small change backwards'
+      content: |-
+        Let $y=\ln x$, so $x=e^y$. A small step $\Delta y$ on the exponential gives a change of about its slope times that step. Since the exponential’s slope is its height,
 
-    - **What $\ln x$ means:** for $x > 0$, $y = \ln x$ is the exponent you put on $e$ to get $x$—equivalently, $e^y = x$. (Because $e^y$ is always positive for every real $y$, $\ln x$ exists only for $x > 0$.)
-    - **Derivative of $e^y$:** the slope of $e^y$ with respect to $y$ equals $e^y$ itself, so a tiny nudge $\Delta y$ changes $e^y$ by roughly $e^y \cdot \Delta y$.
+        $$
+        \Delta x\approx e^y\,\Delta y=x\,\Delta y.
+        $$
 
-    **Step by step:**
-
-    1. **Rewrite $y = \ln x$ in exponential form.** Switching to $e^y$ lets us use the derivative we already know:\
-       $e^y = x$
-    2. **Nudge $x$ by a tiny $\Delta x$ and relate it to the matching nudge $\Delta y$.** Because $x = e^y$ has slope $e^y$ with respect to $y$, a tiny change $\Delta y$ shifts $x$ by:\
-       $\Delta x \approx e^y \cdot \Delta y$
-    3. **Substitute $e^y = x$ back in.** Step 1 says $e^y$ is just $x$:\
-       $\Delta x \approx x \cdot \Delta y$
-    4. **Solve for $\dfrac{\Delta y}{\Delta x}$ and let the nudge shrink to $0$.** Divide both sides by $x$ and by $\Delta x$ (valid since $x > 0$):\
-       $\dfrac{\Delta y}{\Delta x} \approx \dfrac{1}{x}$\
-       As $\Delta x \to 0$, the approximation becomes exact:\
-       $\dfrac{d}{dx}\,\ln x = \dfrac{1}{x}$
-
-    **Putting it together** (reading the shape of $\ln x$ from $\dfrac{1}{x}$):
-
-    | $x$ | Slope $\dfrac{1}{x}$ | How $\ln x$ behaves here |
-    | --- | --- | --- |
-    | $0.1$ | $10$ | climbing steeply near $0$ |
-    | $1$ | $1$ | climbing at a $45^\circ$ angle |
-    | $2$ | $0.5$ | rising more gently |
-    | $10$ | $0.1$ | nearly flat |
-
-    **Check** at $x = 2$ with a tiny nudge $h = 0.001$: $\dfrac{\ln 2.001 - \ln 2}{0.001} \approx 0.49988$ (rounded to five decimals), matching $\dfrac{1}{2} = 0.5$.
-
-    **Why it matters:** this clean $\dfrac{1}{x}$ is why calculus and machine learning default to $\ln$ instead of $\log_2$ or $\log_{10}$. Because $\log_b x = \dfrac{\ln x}{\ln b}$, differentiating any other base carries an extra $\dfrac{1}{\ln b}$ factor everywhere.
-
-    **Where you'll meet it again:** an LLM's training loss on one token is $-\ln p$, the negative log of the probability assigned to the right token. Its derivative $-\dfrac{1}{p}$ shows up in every training step, pushing far harder when $p$ is tiny than when $p$ is close to $1$.
+        For $x>0$ and a nonzero step, rearranging gives $\Delta y/\Delta x\approx 1/x$. As the step shrinks, this ratio approaches the exact slope of the log curve.

@@ -8,39 +8,53 @@ content:
   gaps:
     - number: 1
       hint: rows × columns
-  explanation: |-
-    **In plain words:** the table $E$ stores one row per vocabulary token and one column per embedding number, giving shape $\lvert V \rvert \times d_{\text{model}}$ (**first gap**). Multiplying a token's one-hot row vector $\mathbf{x}^\top$ on the left of $E$ zeroes out every other row and copies that token's row through unchanged, giving $\mathbf{e} = \mathbf{x}^\top E$ (**second gap**).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Lay out one row per token'
+        result: '$E$ has shape $\lvert V\rvert\times d_{\text{model}}$'
+        reasoning: |-
+          The first gap asks for the table dimensions. The vocabulary size $\lvert V\rvert$ counts rows, and the embedding width $d_{\text{model}}$ counts numbers in each row.
+      - action: 'Turn the one-hot vector into a row'
+        result: '$\mathbf{x}^\top$ has shape $1\times\lvert V\rvert$'
+        reasoning: |-
+          The transpose symbol $\top$ turns a column into a row. Its one entry per token lines up with the rows of $E$.
+      - action: 'Select the row with weight 1'
+        result: '$\mathbf{e}=\mathbf{x}^\top E$'
+        reasoning: |-
+          The second gap asks for the embedding $\mathbf{e}$. Multiplication adds the rows of $E$ with the weights in $\mathbf{x}$. Only the token's own row has weight 1. Every other row gets weight 0.
+  supplementary:
+    - title: 'Why every column selects the same row'
+      content: |-
+        For token ID $k$, the one-hot column $\mathbf{x}$ has $x_k=1$ and $x_i=0$ for every other index $i$. Transposing gives a row to multiply by each column $j$ of $E$. With vocabulary size $\lvert V\rvert$,
 
-    **Starting point:**
+        $$
+        (\mathbf{x}^\top E)_j
+        =\sum_{i=0}^{\lvert V\rvert-1}x_i E_{i,j}
+        =E_{k,j}.
+        $$
 
-    - **Matrix shape and multiplication:** a matrix's shape is written $(\text{rows}) \times (\text{columns})$. Multiplying an $(m \times n)$ matrix by an $(n \times p)$ matrix requires the inner sizes $n$ to match and yields an $(m \times p)$ matrix whose entry $(i, j)$ is the dot product of row $i$ of the first matrix with column $j$ of the second.
-    - **Transpose ($^\top$):** vectors are written as columns by convention (here $\lvert V \rvert \times 1$); adding $^\top$ ("transpose") lays $\mathbf{x}$ flat as a row vector ($1 \times \lvert V \rvert$).
+        This dot product picks the same row $k$ for every coordinate, so the complete result is exactly that row.
 
-    **Reading the symbols:**
+        The inner dimensions in the matrix product must match. Reading the two shapes gives
 
-    - $\lvert V \rvert$ ("the size of $V$"): the vocabulary size—how many distinct tokens exist (written with bars so it never reads as a matrix $V$).
-    - $d_{\text{model}}$ ("$d$ model"): the embedding dimension—how many numbers represent each token.
-    - $\mathbf{x}$: the token's one-hot column vector of length $\lvert V \rvert$, with a $1$ at the token's id $k$ and $0$ everywhere else.
-    - $\mathbf{e}$: the resulting embedding vector of $d_{\text{model}}$ numbers.
+        $$
+        \begin{aligned}
+        &(1\times\lvert V\rvert)(\lvert V\rvert\times d_{\text{model}})\\
+        &\quad\text{gives shape }1\times d_{\text{model}}.
+        \end{aligned}
+        $$
+    - title: 'Row and column conventions in GPT-2 small'
+      content: |-
+        Read $\lvert V\rvert$ as “the size of the vocabulary”. The bars distinguish this count from the value matrix $V$ used later in attention. For an embedding width $d_{\text{model}}=768$ and $50{,}257$ tokens, the inner dimensions match and the outer dimensions give the result.
 
-    **Step by step:**
+        | Quantity | Shape |
+        | --- | --- |
+        | $\mathbf{x}^\top$ (one-hot row) | $1 \times 50{,}257$ |
+        | $E$ (embedding table) | $50{,}257 \times 768$ |
+        | $\mathbf{e} = \mathbf{x}^\top E$ (embedding row) | $1 \times 768$ |
 
-    1. **Determine the shape of $E$ (first gap).** The table has one row for each of the $\lvert V \rvert$ tokens and $d_{\text{model}}$ numbers across each row. Writing rows first and columns second gives:\
-       $\text{shape}(E) = \lvert V \rvert \times d_{\text{model}}$
-    2. **Match the inner dimensions to write the lookup as a product (second gap).** Because $E$ has $\lvert V \rvert$ rows, a vector multiplying on its left must have $\lvert V \rvert$ columns. Transposing $\mathbf{x}$ ($\lvert V \rvert \times 1$) into $\mathbf{x}^\top$ ($1 \times \lvert V \rvert$) lines up the inner $\lvert V \rvert$s:\
-       $(1 \times \lvert V \rvert)(\lvert V \rvert \times d_{\text{model}}) = 1 \times d_{\text{model}}$
-    3. **Check algebraically why $\mathbf{x}^\top E$ picks row $k$.** Entry $j$ of $\mathbf{x}^\top E$ is the dot product of $\mathbf{x}^\top$ with column $j$ of $E$. Since $x_k = 1$ and $x_i = 0$ for every $i \neq k$, every term except $i = k$ drops out:\
-       $(\mathbf{x}^\top E)_j = \sum_{i=0}^{\lvert V \rvert - 1} x_i E_{i,j} = 1 \cdot E_{k,j} = E_{k,j}$
-    4. **Read off the full embedding.** Because this holds for every column $j$, $\mathbf{x}^\top E$ reproduces row $k$ of $E$ entry for entry—the exact embedding of token $k$.
-
-    **Putting it together** (GPT-2's smallest model, with $\lvert V \rvert = 50{,}257$ and $d_{\text{model}} = 768$):
-
-    | Quantity | Shape |
-    | --- | --- |
-    | $\mathbf{x}^\top$ (one-hot row) | $1 \times 50{,}257$ |
-    | $E$ (embedding table) | $50{,}257 \times 768$ |
-    | $\mathbf{e} = \mathbf{x}^\top E$ (embedding row) | $1 \times 768$ |
-
-    **Watch out:** some texts store the table transposed as $d_{\text{model}} \times \lvert V \rvert$ (one *column* per token) and select a column with $E\mathbf{x}$. It is the same lookup—always check whether tokens sit along rows or columns before multiplying.
-
-    **Where you'll meet it again:** for a whole sequence of $n$ tokens, stacking the $n$ one-hot rows into a matrix $X$ ($n \times \lvert V \rvert$) lets $XE$ ($n \times d_{\text{model}}$) embed every token in the sequence at once.
+        Some texts store the table transposed as $d_{\text{model}} \times \lvert V \rvert$ (one *column* per token) and select a column with $E\mathbf{x}$. It is the same lookup—always check whether tokens sit along rows or columns before multiplying.
+    - title: 'Embedding a sequence at once'
+      content: |-
+        For a whole sequence of $n$ tokens, stacking the $n$ one-hot rows into a matrix $X$ ($n \times \lvert V \rvert$) lets $XE$ ($n \times d_{\text{model}}$) embed every token in the sequence at once.

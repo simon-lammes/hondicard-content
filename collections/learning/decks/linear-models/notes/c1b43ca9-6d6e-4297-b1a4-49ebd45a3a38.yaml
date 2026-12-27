@@ -16,13 +16,16 @@ content:
 
     - **Hard $\arg\max$ breaks gradient descent.** Start with scores *tea* $2$, *cake* $1$, *rain* $0$: nudging *cake*'s score from $1$ all the way to $1.99$ leaves the $\arg\max$ vector stuck at $(1, 0, 0)$ (zero slope, so no learning signal), and crossing $2$ to $2.01$ flips it discontinuously to $(0, 1, 0)$ (a vertical cliff with no derivative).
     - **Softmax changes smoothly with every nudge.** Increasing *cake*'s score slightly immediately raises its probability and trims *tea*'s, giving informative, smooth derivatives everywhere so gradient descent knows how to update the weights.
+  supplementary:
+    - title: 'Choosing one word or assigning probabilities'
+      content: |-
+        Give *tea* a score of $2$, *cake* a score of $1$ and *rain* a score of $0$. The softmax values are rounded to two decimals.
 
-    **Putting it together** (scores *tea* $2$, *cake* $1$, *rain* $0$, softmax rounded to two decimals):
-
-    | Word | Score $z$ | $\arg\max$ (one-hot) | Softmax |
-    | --- | --- | --- | --- |
-    | *tea* | $2$ | $1$ | $0.67$ |
-    | *cake* | $1$ | $0$ | $0.24$ |
-    | *rain* | $0$ | $0$ | $0.09$ |
-
-    **Watch out:** literally, a "soft max" would return a smooth version of the largest *value* ($2$). Despite its name, softmax is a smooth *arg*max: it reports *which* entry is largest, spread smoothly across probabilities.
+        | Word | Score $z$ | $\arg\max$ (one-hot) | Softmax |
+        | --- | --- | --- | --- |
+        | *tea* | $2$ | $1$ | $0.67$ |
+        | *cake* | $1$ | $0$ | $0.24$ |
+        | *rain* | $0$ | $0$ | $0.09$ |
+    - title: 'Watch out'
+      content: |-
+        Literally, a "soft max" would return a smooth version of the largest *value* ($2$). Despite its name, softmax is a smooth *arg*max: it reports *which* entry is largest, spread smoothly across probabilities.

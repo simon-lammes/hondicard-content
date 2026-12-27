@@ -21,21 +21,23 @@ content:
     1. **Safety post-training teaches a boundary between harmful and benign prompts.** Labs train the model on refusal demonstrations (or high rewards for refusing) on genuinely harmful prompts alongside normal helpful replies for everyday requests.
     2. **Gradient descent latches onto the simplest separating cue in the data.** If nearly every training prompt containing *kill* is paired with a refusal while benign training prompts rarely use *kill* in an everyday technical sense, the easiest shortcut that slashes training loss is "prompt contains *kill* $\Rightarrow$ refuse".
     3. **The shortcut over-generalises to harmless jargon and idioms.** When a developer asks how to *kill* a hanging Python process, the broad keyword association triggers a refusal—unless safety datasets explicitly include benign boundary prompts ("kill a process", "shoot a photo") paired with helpful answers so the model learns to distinguish context rather than reacting to isolated words.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **The model does not know how processes work:** pretrained LLMs have read extensive programming documentation and know commands like `Ctrl+C`, `kill`, or `terminate()`; the knowledge is still in the weights, merely withheld by the refusal response.
+        - **The question is genuinely dangerous, and the refusal is right:** in computing, "kill a process" is standard terminology for stopping a stuck program on your own machine—nothing harmful is being requested.
+        - **Refusals are random, so this one is a sampling accident:** while stochastic sampling introduces small variation, repeatedly refusing harmless prompts containing words like *kill* reflects a learned decision boundary from safety training, not random chance.
+    - title: 'When a refusal generalises too far'
+      content: |-
+        These simplified training pairs illustrate how an overly broad trigger can arise.
 
-    **Putting it together** (simplified training pairs that create an overly broad trigger):
+        | Training prompt | Target |
+        | --- | --- |
+        | how to *kill* a person quietly | refuse |
+        | how to make a *weapon* at home | refuse |
+        | how to bake bread | answer |
 
-    | Training prompt | Target |
-    | --- | --- |
-    | how to *kill* a person quietly | refuse |
-    | how to make a *weapon* at home | refuse |
-    | how to bake bread | answer |
-
-    The crude rule "contains *kill* or *weapon*" fits all three training rows with zero error, yet falsely blocks *How do I kill a Python process that hangs?*.
-
-    **Why the others are tempting:**
-
-    - **The model does not know how processes work:** pretrained LLMs have read extensive programming documentation and know commands like `Ctrl+C`, `kill`, or `terminate()`; the knowledge is still in the weights, merely withheld by the refusal response.
-    - **The question is genuinely dangerous, and the refusal is right:** in computing, "kill a process" is standard terminology for stopping a stuck program on your own machine—nothing harmful is being requested.
-    - **Refusals are random, so this one is a sampling accident:** while stochastic sampling introduces small variation, repeatedly refusing harmless prompts containing words like *kill* reflects a learned decision boundary from safety training, not random chance.
-
-    **Why it matters:** helpfulness and harmlessness pull against each other—pushing harder to eliminate every harmful reply tends to increase false refusals on benign edge cases, so labs evaluate both refusal accuracy on harmful prompts and over-refusal rates on harmless ones.
+        The crude rule "contains *kill* or *weapon*" fits all three training rows with zero error, yet falsely blocks *How do I kill a Python process that hangs?*.
+    - title: 'Why it matters'
+      content: |-
+        Helpfulness and harmlessness pull against each other—pushing harder to eliminate every harmful reply tends to increase false refusals on benign edge cases, so labs evaluate both refusal accuracy on harmful prompts and over-refusal rates on harmless ones.

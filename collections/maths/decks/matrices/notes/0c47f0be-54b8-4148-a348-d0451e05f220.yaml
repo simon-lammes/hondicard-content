@@ -10,22 +10,27 @@ content:
     **How one output is built:**
 
     1. **Take a weighted sum of all inputs.** Each output has its own weight $w_j$ for every input $x_j$—a positive weight pushes the output up when that input is positive, a negative weight pulls it down, and $0$ ignores it. Multiplying matching entries of the weights $\mathbf{w}$ and inputs $\mathbf{x}$ and summing them is a dot product:\
-       $\mathbf{w} \cdot \mathbf{x} = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n$
+       $\mathbf{w} \cdot \mathbf{x} = \sum_{i=1}^n w_i x_i$\
+       That sum is $w_1 x_1 + w_2 x_2 + \cdots + w_n x_n$.
     2. **Add one bias $b$.** Adding a single learned offset shifts the result to $\mathbf{w} \cdot \mathbf{x} + b$. Without a bias, an all-zero input $\mathbf{x} = \mathbf{0}$ would always force the output to $0$; the bias lets the output have any baseline value.
     3. **Stack every output into one matrix formula.** A layer with multiple outputs gives each output its own row of weights and its own bias entry. Stacking the weight rows into a **weight matrix** $W$ and the biases into a vector $\mathbf{b}$ computes every output at once:\
        $W\mathbf{x} + \mathbf{b}$
+  supplementary:
+    - title: 'One output from three inputs'
+      content: |-
+        Suppose a layer receives inputs $(1, 2, 3)$, and one output has weights $(0.5, -1, 2)$ and bias $1$.
 
-    **Putting it together:** suppose a layer receives inputs $(1, 2, 3)$, and one output has weights $(0.5, -1, 2)$ and bias $1$:
+        | Input | Weight | Product |
+        | --- | --- | --- |
+        | $1$ | $0.5$ | $0.5$ |
+        | $2$ | $-1$ | $-2$ |
+        | $3$ | $2$ | $6$ |
+        | | **Weighted sum** | **$4.5$** |
 
-    | Input | Weight | Product |
-    | --- | --- | --- |
-    | $1$ | $0.5$ | $0.5$ |
-    | $2$ | $-1$ | $-2$ |
-    | $3$ | $2$ | $6$ |
-    | | **Weighted sum** | **$4.5$** |
-
-    Adding the bias $1$ gives the output $4.5 + 1 = 5.5$.
-
-    **Why it exists:** weights let training decide which inputs matter for each output (and in which direction), while the bias lets each output slide its baseline threshold up or down independently of the inputs.
-
-    **Where you'll meet it again:** almost all of an LLM's learned parameters live inside weight matrices $W$ like this one.
+        Adding the bias $1$ gives the output $4.5 + 1 = 5.5$.
+    - title: 'Why it exists'
+      content: |-
+        Weights let training decide which inputs matter for each output (and in which direction), while the bias lets each output slide its baseline threshold up or down independently of the inputs.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        Almost all of an LLM's learned parameters live inside weight matrices $W$ like this one.

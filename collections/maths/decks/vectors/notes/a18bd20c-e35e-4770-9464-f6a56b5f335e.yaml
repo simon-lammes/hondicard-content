@@ -11,27 +11,32 @@ content:
       isCorrect: false
     - text: Nothing; a negative result only means one vector has negative entries
       isCorrect: false
-  explanation: |-
-    **In plain words:** a vector's length is never negative, so a negative dot product can only come from the angle factor $\cos\theta$ being negative—which happens whenever the two arrows lie more than $90°$ apart (pointing in broadly opposite directions).
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Separate length from direction'
+        result: '$-3=\lVert\mathbf a\rVert\lVert\mathbf b\rVert\cos\theta$'
+        reasoning: |-
+          The geometric dot product multiplies the two lengths by the cosine of the angle $\theta$ between the arrows.
+      - action: 'Find the sign of the cosine'
+        result: '$\cos\theta<0$'
+        reasoning: |-
+          Each length is positive because neither vector is zero. Dividing $-3$ by their product keeps the minus sign.
+      - action: 'Locate the angle'
+        result: '$90^\circ<\theta\leq180^\circ$'
+        reasoning: |-
+          The cosine is zero at a right angle. Beyond it, one arrow points partly back along the other, giving a negative projection.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It is exactly $180°$** — Opposite arrows do give a negative score. But if the product of their lengths is $6$, then a score of $-3$ means $\cos\theta=-3/6=-0.5$. That gives $120^\circ$. Only a cosine of $-1$ would force $180^\circ$.
+        - **It is less than $90°$** — An angle below $90^\circ$ has a positive cosine, which would give a positive dot product.
+        - **Nothing; a negative result only means one vector has negative entries** — The signs of the individual coordinates depend on the axes. Pairing two negative entries contributes a positive product. The sign of the sum tells us which side of a right angle the arrows lie on.
+    - title: 'What the sign can tell you'
+      content: |-
+        A dot product of $-3$ can come from several angles. Pair $(1,0)$ with $(-3,0)$ for an angle of $180°$, or with $(-3,3)$ for $135°$. Both give $-3$. You’d also need the lengths to recover the exact angle.
 
-    **Starting point:**
-
-    - **Geometric dot product:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$, where $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$ are the two lengths and $\theta$ is the angle between them (from $0°$ to $180°$).
-    - **Sign of $\cos\theta$:** $\cos\theta$ is positive for angles from $0°$ up to $90°$ (starting at $1$), equals $0$ at $90°$, and is negative for angles strictly above $90°$ up to $180°$ (reaching $-1$).
-
-    **Step by step:**
-
-    1. **Write the given dot product using lengths and angle.** We know $\mathbf{a} \cdot \mathbf{b} = -3$, which is strictly negative:\
-       $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta = -3 < 0$
-    2. **Deduce the sign of $\cos\theta$.** Because both vectors are non-zero, $\lVert \mathbf{a} \rVert > 0$ and $\lVert \mathbf{b} \rVert > 0$, so their product $\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert$ is positive. Multiplying a positive number by $\cos\theta$ yields a negative result only when $\cos\theta$ itself is negative:\
-       $\cos\theta < 0$
-    3. **Translate $\cos\theta < 0$ into an angle range.** On $[0°, 180°]$, cosine is negative strictly above $90°$:\
-       $90° < \theta \le 180°$
-
-    **Why the others are tempting:**
-
-    - **It is exactly $180°$:** opposite arrows ($180°$) do give a negative dot product, but *any* obtuse angle between $90°$ and $180°$ does too—and without knowing the lengths $\lVert \mathbf{a} \rVert$ and $\lVert \mathbf{b} \rVert$, we cannot tell whether $\cos\theta$ is $-1$ or something like $-0.5$. For instance, $(1, 0) \cdot (-1, 1) = -1$ even though those arrows are $135°$ apart, not $180°$.
-    - **It is less than $90°$:** any angle below $90°$ has $\cos\theta > 0$, which would force $\mathbf{a} \cdot \mathbf{b} > 0$, contradicting $-3$.
-    - **Nothing; a negative result only means one vector has negative entries:** the sign of the dot product depends on *relative* direction, not on whether entries happen to be negative. For example, $(-1, -2) \cdot (-3, -1) = (-1)(-3) + (-2)(-1) = 3 + 2 = 5$: every single entry is negative, yet the dot product is positive because both arrows point down-left in broadly the same direction.
-
-    **Where you'll meet it again:** in transformer attention, a token whose key has a negative dot product with the current query gets a low score before softmax, causing it to receive very little attention weight.
+        Even if every coordinate is negative, the dot product can be positive. The arrows $(-1,-2)$ and $(-3,-1)$ both point down and left. Their paired products are $(-1)(-3)=3$ and $(-2)(-1)=2$, giving $3+2=5$.
+    - title: 'Where you’ll meet it again'
+      content: |-
+        In transformer attention, a negative query–key dot product lowers a token’s score relative to a positive one. Softmax gives more weight to higher scores. The comparison matters even if every score is negative. The least negative one still gets the most weight.

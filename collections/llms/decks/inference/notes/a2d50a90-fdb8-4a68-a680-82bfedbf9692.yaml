@@ -6,29 +6,43 @@ content:
   gaps:
     - number: 1
       hint: five factors
-  explanation: |-
-    **In plain words:** build the cache size from the inside out—count the key and value numbers stored for one token in one layer, multiply across all layers and all tokens in the text, and convert numbers into bytes.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Count one token in one layer'
+        result: '$2d_{\text{model}}$ numbers'
+        reasoning: |-
+          In standard multi-head attention, the key vectors across all heads together have width $d_{\text{model}}$. The value vectors take the same space. Each new query uses those stored keys and values.
+      - action: 'Include every layer'
+        result: '$2n_{\text{layers}}d_{\text{model}}$ numbers'
+        reasoning: |-
+          Each of the $n_{\text{layers}}$ layers builds its own keys and values. This is the total stored for one token throughout the model.
+      - action: 'Keep all $n$ positions'
+        result: '$2n_{\text{layers}}n d_{\text{model}}$ numbers'
+        reasoning: |-
+          Full causal attention can look back at any of the $n$ tokens in the text, so we retain a separate set of entries for every position.
+      - action: 'Convert the count to bytes'
+        result: '$2n_{\text{layers}}n d_{\text{model}} b$ bytes'
+        reasoning: |-
+          Each stored number costs $b$ bytes. For example, at 16 bits per number we use $b=2$. This gives the entire product in the gap.
+  supplementary:
+    - title: 'When sharing changes the formula'
+      content: |-
+        Grouped-query attention shares keys and values across several query heads. In that case, use the combined width of the key–value heads in place of $d_{\text{model}}$.
 
-    **Starting point:**
+        If each key–value head serves four queries, the cache falls to a quarter of its standard size at the same head width. *Making LLMs efficient* explores this trade-off.
+    - title: 'Why queries have no place in the cache'
+      content: |-
+        A query is needed only while processing its own position. Under a causal mask, appending tokens cannot change an earlier token's keys and values. The new query can reuse those vectors throughout the prompt and the generated answer.
 
-    - **Why queries are not cached:** at each decode step, only the single newest token needs a query vector to attend over the past, while every earlier token's key and value vectors are reused unchanged (under the causal mask). Queries are discarded as soon as their step finishes.
-    - **Combined width across heads:** in standard multi-head attention, $d_{\text{model}}$ is split evenly across $n_{\text{heads}}$ heads of width $d_k = d_{\text{model}} / n_{\text{heads}}$ (with value width $d_v = d_k$). Concatenating all heads' keys for one token therefore gives $n_{\text{heads}} \cdot d_k = d_{\text{model}}$ numbers, and all heads' values likewise give $d_{\text{model}}$ numbers.
+        In standard attention with $n_{\text{heads}}$ heads, key and value widths are $d_k=d_v=d_{\text{model}}/n_{\text{heads}}$. Multiplying by the head count gives the full model width once for keys and once for values.
+    - title: 'A full context in GPT-2 small'
+      content: |-
+        GPT-2 small has $n_{\text{layers}}=12$ layers and model width $d_{\text{model}}=768$. With $n=1{,}024$ prompt and answer tokens combined, the product $2\cdot12\cdot1{,}024\cdot768$ gives $18{,}874{,}368$ numbers in the cache.
 
-    **Step by step:**
+        | Precision | Bytes per number $b$ | Total bytes | Cache size |
+        | --- | --- | --- | --- |
+        | 32-bit | $4$ | $75{,}497{,}472$ | $72$ MiB, about $75.5$ MB |
+        | 16-bit | $2$ | $37{,}748{,}736$ | $36$ MiB, about $37.7$ MB |
 
-    1. **Count the numbers stored for one token in one layer.** Each token stores $2$ vectors—one key and one value—each $d_{\text{model}}$ numbers long across all heads:\
-       $2 \cdot d_{\text{model}}$
-    2. **Multiply across all $n_{\text{layers}}$ transformer blocks.** Every layer has its own attention projections and therefore keeps its own separate cache:\
-       $2 \cdot n_{\text{layers}} \cdot d_{\text{model}}$
-    3. **Multiply across all $n$ tokens in the text.** The cache holds every token seen so far (prompt plus generated answer), so $n$ tokens take $n$ times as many numbers:\
-       $2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}}$
-    4. **Convert stored numbers into bytes using $b$.** Since $8\text{ bits} = 1\text{ byte}$, a 32-bit floating-point number uses $b = 4$ bytes and a 16-bit number uses $b = 2$ bytes:\
-       $\text{KV cache bytes} = 2 \cdot n_{\text{layers}} \cdot n \cdot d_{\text{model}} \cdot b$
-
-    **Putting it together** (GPT-2 small with $n_{\text{layers}} = 12$, $d_{\text{model}} = 768$, and a full context of $n = 1{,}024$ tokens):
-
-    - Stored numbers: $2 \cdot 12 \cdot 1{,}024 \cdot 768 = 18{,}874{,}368$.
-    - In 32-bit storage ($b = 4$): $18{,}874{,}368 \cdot 4 = 75{,}497{,}472\text{ bytes}$ (exactly $72\text{ MiB}$, or about $75.5\text{ MB}$).
-    - In 16-bit storage ($b = 2$): half that—$37{,}748{,}736\text{ bytes}$ (exactly $36\text{ MiB}$, or about $37.7\text{ MB}$).
-
-    **Watch out:** this formula assumes standard multi-head attention, where every query head has its own key and value head. Many newer models let several query heads share a single key–value head (covered in *Making LLMs efficient*), dividing the cache by the sharing factor by replacing $d_{\text{model}}$ with the smaller total key–value width.
+        A byte is eight bits. Dividing the precision by eight gives $32/8=4$ or $16/8=2$ bytes per stored number. One binary MiB is $2^{20}$ bytes and one decimal MB is $10^6$ bytes.

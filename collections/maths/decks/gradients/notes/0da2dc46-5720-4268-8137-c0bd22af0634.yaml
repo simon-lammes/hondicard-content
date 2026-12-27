@@ -4,21 +4,26 @@ stage: warmUp
 content:
   front: Gear A turns 3 times for every turn of gear B, and gear B turns 2 times for every turn of gear C. How many times does A turn for every turn of C?
   back: '$6$'
-  explanation: |-
-    **In plain words:** when one quantity drives a second, which in turn drives a third, the overall rate of change is the product of the individual link rates. Turning gear C drives gear B, and each turn of B triggers multiple turns of gear A.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Turn gear C once'
+        result: '$2$ turns of B'
+        reasoning: |-
+          Every turn of C makes B turn twice. B links the gear you start with to the gear you want to count.
+      - action: 'Count A''s turns'
+        result: '$2\cdot3=6$ turns of A'
+        reasoning: |-
+          The first turn of B makes A turn three times. Its second turn gives A three more turns.
+  supplementary:
+    - title: 'How this relates to the chain rule'
+      content: |-
+        The rates have units of turns of A per turn of B and turns of B per turn of C. Multiplying gives turns of A per turn of C. The chain rule combines rates in exactly this way, even when the rates vary from point to point.
 
-    **Step by step:**
-
-    1. **Count how many times B turns for one turn of C.** By the gear ratio between C and B, $1$ turn of C makes B turn $2$ times:\
-       $\dfrac{dB}{dC} = 2$
-    2. **Count how many times A turns for those $2$ turns of B.** Each single turn of B makes A turn $3$ times ($\frac{dA}{dB} = 3$), so $2$ turns of B drive A through:\
-       $3 \cdot 2 = 6\text{ turns}$
-    3. **Write the combined rate as a product.** Putting both ratios together gives the **chain rule**:\
-       $\dfrac{dA}{dC} = \dfrac{dA}{dB} \cdot \dfrac{dB}{dC} = 3 \cdot 2 = 6$\
-       In words: "d $A$ by d $C$ equals d $A$ by d $B$ times d $B$ by d $C$."
-
-    **Why it matters:** this is the core idea of the chain rule. Even across a long chain of dependencies, each link only needs to know its own local rate—multiplying those local rates recovers the end-to-end sensitivity.
-
-    **Where you'll meet it again:** a neural network is a long chain of functions: weights drive one layer, which drives the next layer, and so on until the loss. Backpropagation computes how strongly the loss reacts to any weight by multiplying local derivatives backward along that chain.
-
-    **Where the analogy breaks:** gears have *fixed* ratios that never change as they spin. In most functions (like $x^2$ or $e^x$), a link's rate changes from point to point, so you evaluate each link's derivative at its current value.
+        Let $A$, $B$ and $C$ count turns, ignoring the sense of rotation. The two rates are $dA/dB=3$ and $dB/dC=2$. Read the chain rule as “d $A$ by d $C$ equals d $A$ by d $B$ times d $B$ by d $C$”. The combined rate is $\dfrac{dA}{dC}=\dfrac{dA}{dB}\dfrac{dB}{dC}=3\cdot2=6$.
+    - title: 'Where the gear analogy breaks'
+      content: |-
+        Gears have *fixed* ratios that never change as they spin. In most functions (like $x^2$ or $e^x$), a link's rate changes from point to point, so you evaluate each link's derivative at its current value.
+    - title: 'How a weight affects a distant output'
+      content: |-
+        In a neural network one layer feeds the next until we can measure a prediction error called the *loss*. To find how strongly the loss reacts to an early weight, *backpropagation* works backwards, multiplying local derivatives along each chain. Even in a very long chain each link needs only its own local rate.

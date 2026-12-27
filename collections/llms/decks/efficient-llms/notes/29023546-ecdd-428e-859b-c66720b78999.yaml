@@ -3,36 +3,39 @@ type: flashcard
 content:
   front: How much memory do the weights of a model with 7 billion parameters take at 16, 8 and 4 bits per weight?
   back: '14 GB, 7 GB and 3.5 GB'
-  explanation: |-
-    **In plain words:** weight memory is simply the number of parameters multiplied by the bytes stored for each weight. Because $1\text{ byte} = 8\text{ bits}$, halving the bit width cuts the model's weight footprint exactly in half.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Start with 8 bits per weight'
+        result: '$7$ billion bytes $=7$ GB'
+        reasoning: |-
+          Eight bits make one byte. There are $7$ billion weights, and one decimal gigabyte contains a billion bytes.
+      - action: 'Double the width to 16 bits'
+        result: '$7\cdot 2 = 14$ GB'
+        reasoning: |-
+          Each weight now occupies two bytes. We still store the same number of weights.
+      - action: 'Halve the original width to 4 bits'
+        result: '$7/2 = 3.5$ GB'
+        reasoning: |-
+          Two 4-bit weights fit side by side in one byte. We can count each as half a byte when they are packed together.
+  supplementary:
+    - title: 'Why the actual model needs more space'
+      content: |-
+        Quantized weights often share a scale that tells the program how to interpret the stored integers. One 16-bit scale per $64$ weights adds $16/64=0.25$ bits per weight, bringing the 4-bit example to about $3.72$ GB. Generating text also takes memory for intermediate values and the cache of past keys and values.
+    - title: 'Comparing common formats with 32-bit floats'
+      content: |-
+        Multiply the number of parameters $N$ by bytes per weight $b$ to get $Nb$ bytes. With $7$ billion parameters, that is $7b$ decimal GB.
 
-    **Starting point:**
+        | Format | Bits | Bytes per weight | Weight memory |
+        | --- | --- | --- | --- |
+        | `fp32` | $32$ | $4$ | $28$ GB |
+        | `fp16` or `bf16` | $16$ | $2$ | $14$ GB |
+        | `int8` | $8$ | $1$ | $7$ GB |
+        | Packed `int4` | $4$ | $0.5$ | $3.5$ GB |
 
-    - **Weight memory formula:** for a model with $N$ parameters stored at $b$ bytes per parameter, total weight memory is $N \cdot b$ bytes.
-    - **Gigabytes (GB):** in model-sizing estimates, $1\text{ GB} = 10^9\text{ bytes}$ (decimal gigabytes), so $7\text{ billion} = 7 \cdot 10^9$ weights at $1\text{ byte}$ each equals $7\text{ GB}$.
+        A device with $16$ GB has only $2$ GB left after loading the 16-bit weights. The packed weights could fit even on an $8$ GB laptop. *Inference and sampling* gives a second reason to count bytes. Reading those weights once per generated token can set the speed limit for a single user.
+    - title: 'How to shrink the cache separately'
+      content: |-
+        The key–value (KV) cache grows with both context length and the number of sequences in the batch. Storing cached keys and values in `int8` instead of 16 bits roughly halves their size.
 
-    **Step by step:**
-
-    1. **Convert each bit width to bytes per weight by dividing by $8$.** That gives $2\text{ bytes}$ at $16$ bits, $1\text{ byte}$ at $8$ bits, and $0.5\text{ bytes}$ at $4$ bits (two $4$-bit integers packed per byte).
-    2. **Multiply $N = 7 \cdot 10^9$ parameters by bytes per weight at $16$ bits:**\
-       $7 \cdot 10^9 \cdot 2\text{ bytes} = 14 \cdot 10^9\text{ bytes} = 14\text{ GB}$
-    3. **Halve again for $8$ bits and $4$ bits:**\
-       $7 \cdot 10^9 \cdot 1\text{ byte} = 7\text{ GB}, \qquad 7 \cdot 10^9 \cdot 0.5\text{ bytes} = 3.5\text{ GB}$
-
-    **Putting it together** (including $32$-bit float for reference):
-
-    | Format | Bits | Bytes per weight | Calculation | Weight memory |
-    | --- | --- | --- | --- | --- |
-    | `fp32` (32-bit float) | $32$ | $4$ | $7 \cdot 10^{9} \cdot 4$ | $28\text{ GB}$ |
-    | `fp16` / `bf16` (16-bit float) | $16$ | $2$ | $7 \cdot 10^{9} \cdot 2$ | $14\text{ GB}$ |
-    | `int8` (8-bit integer) | $8$ | $1$ | $7 \cdot 10^{9} \cdot 1$ | $7\text{ GB}$ |
-    | `int4` (4-bit integer) | $4$ | $0.5$ | $7 \cdot 10^{9} \cdot 0.5$ | $3.5\text{ GB}$ |
-
-    **Why it matters:** this calculation decides which hardware can run a model at all—at $16$ bits a $7$B model needs a dedicated GPU with at least $16\text{ GB}$ of memory, whereas at $4$ bits it fits comfortably on a laptop.
-
-    **Watch out:** weights are only part of the runtime memory bill:
-
-    - **Quantization metadata:** practical $4$-bit formats also store a higher-precision scale factor for every small group of weights (for example one $16$-bit scale per $64$ weights adds $0.25$ bits/weight, nudging $3.5\text{ GB}$ up to $\approx 3.72\text{ GB}$).
-    - **Activations and the KV cache:** during inference, the KV cache grows linearly with context length and batch size. Alongside weight quantization, models shrink the KV cache itself by quantizing cached keys and values (e.g. to `int8`) or by sharing key–value heads across multiple query heads—**grouped-query attention (GQA)** shares $n_{\text{kv}}$ key–value heads across $n_{\text{heads}}$ query heads (shrinking the KV cache by a factor of $n_{\text{heads}} / n_{\text{kv}}$), and **multi-query attention (MQA)** takes that to the limit with $n_{\text{kv}} = 1$ (shrinking by $n_{\text{heads}}$).
-
-    **Where you'll meet it again:** *Inference and sampling* showed that streaming these weight bytes from GPU memory sets the speed limit of single-user text generation.
+        **Grouped-query attention (GQA)** shares $n_{\text{kv}}$ sets of keys and values among $n_{\text{heads}}$ query heads. For a fixed head width and precision, divide the usual cache size by $n_{\text{heads}}/n_{\text{kv}}$. **Multi-query attention (MQA)** takes this to the limit. One set serves all the heads, so the cache shrinks by a factor of $n_{\text{heads}}$.

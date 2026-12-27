@@ -4,30 +4,47 @@ content:
   front: |-
     In one training step, which rows of the embedding table get a non-zero gradient?
   back: 'Only the rows of tokens that occur in that batch'
-  explanation: |-
-    **In plain words:** a row of the embedding table enters the loss only if its token actually occurs in the current batch. Nudging an unused row cannot change any prediction in that step, so its gradient is identically $0$; only the rows looked up in the batch receive non-zero gradients.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Trace the input lookup alone'
+        result: 'One token selects one row'
+        reasoning: |-
+          Consider the gradient from the embedding lookup alone. Changing a row the token never reads cannot affect the loss through this lookup. The selected row receives the gradient flowing back to that token's vector.
+      - action: 'Collect repeated uses'
+        result: 'Row 2 gets two contributions'
+        reasoning: |-
+          Take a batch with IDs `[2, 0, 2]`. A gradient measures how the loss responds to a small change. A change to row 2 affects both appearances, so their two contributions add. Row 0 has one contribution.
+      - action: 'Check the remaining rows'
+        result: 'Unused rows get zero from the lookup'
+        reasoning: |-
+          There is no path from those rows to the loss through these inputs. Only the rows used in the batch can receive a nonzero gradient this way. Even for a used row, contributions can cancel.
+  supplementary:
+    - title: 'All five rows for a batch of three IDs'
+      content: |-
+        The IDs are `[2, 0, 2]`, with positions counted from zero. The table shows contributions from the input lookup alone.
 
-    **Starting point:**
+        | Row (token ID) | Times looked up | Gradient in this step |
+        | --- | --- | --- |
+        | $0$ | Once (position $1$) | Gradient from $1$ position |
+        | $1$ | Never | $0$ |
+        | $2$ | Twice (positions $0$ and $2$) | Sum of the gradients from both positions |
+        | $3$ | Never | $0$ |
+        | $4$ | Never | $0$ |
 
-    - **Gradient as sensitivity:** the partial derivative $\frac{\partial L}{\partial w}$ measures how much the loss $L$ moves per tiny nudge of parameter $w$. If $w$ was never used to compute $L$, nudging it changes $L$ by $0$, so $\frac{\partial L}{\partial w} = 0$.
-    - **Lookup in one-hot form:** at position $t$ in a batch, the fetched embedding is $\mathbf{e}_t = \mathbf{x}_t^\top E = \sum_i x_{t,i} E_{i,:}$, where $x_{t,i}$ ("$x$ sub $t$, $i$") is $1$ if position $t$ holds token $i$ and $0$ otherwise.
+        Common tokens have many chances to learn. Rare tokens get fewer contributions through this path and can end up with poorly trained rows.
+    - title: 'The chain rule for a repeated ID'
+      content: |-
+        At position $t$, let $x_{t,i}$ be $1$ if the token is $i$ and $0$ otherwise. These indicators form a one-hot vector. The embedding is $\mathbf{e}_t=\sum_i x_{t,i}E_{i,:}$, where $E_{i,:}$ is row $i$ of the table. The coefficient $x_{t,i}$ is the local derivative for each coordinate of that row.
 
-    **Step by step:**
+        For loss $L$, sum the incoming gradients over positions.
 
-    1. **Apply the chain rule at one sequence position $t$.** Inside $\mathbf{e}_t = \sum_i x_{t,i} E_{i,:}$, row $i$ of $E$ is multiplied by the scalar $x_{t,i}$. Multiplying the upstream gradient $\frac{\partial L}{\partial \mathbf{e}_t}$ by that local factor $x_{t,i}$ gives position $t$'s gradient contribution to row $i$:\
-       $\text{Contribution from position } t = x_{t,i} \dfrac{\partial L}{\partial \mathbf{e}_t}$
-    2. **See why absent rows get a gradient of $0$.** Whenever token $i$ is *not* at position $t$, $x_{t,i} = 0$, wiping out that position's contribution. If token $i$ does not appear anywhere in the batch, every position contributes $\mathbf{0}$, so row $i$'s total gradient is $\mathbf{0}$.
-    3. **Sum across all positions in the batch.** By the multivariable chain rule, if token $i$ appears at multiple positions in the batch, its row receives the sum of the gradients from every position where it was looked up:\
-       $\dfrac{\partial L}{\partial E_{i,:}} = \sum_{t} x_{t,i} \dfrac{\partial L}{\partial \mathbf{e}_t}$
+        $$
+        \frac{\partial L}{\partial E_{i,:}}
+        =\sum_t x_{t,i}\frac{\partial L}{\partial\mathbf{e}_t}.
+        $$
 
-    **Putting it together** (a 5-token vocabulary and a batch containing token ids $[2, 0, 2]$):
-
-    | Row (token id) | Times looked up | Gradient in this step |
-    | --- | --- | --- |
-    | $0$ | Once (position $1$) | Gradient from $1$ position |
-    | $1$ | Never | $0$ |
-    | $2$ | Twice (positions $0$ and $2$) | Sum of the gradients from both positions |
-    | $3$ | Never | $0$ |
-    | $4$ | Never | $0$ |
-
-    **Why it matters:** each token's row learns only on steps where that token occurs. Common tokens receive millions of updates over training, whereas rare tokens receive only a handful and often end up poorly trained.
+        A partial derivative $\partial L/\partial w$ measures the loss’s sensitivity to a small change in one weight $w$. Changing an unused row cannot alter any of these lookups. Its derivative through the lookup is therefore zero. Even for a row that was selected, the contributions can vanish or cancel.
+    - title: 'When the output shares the table'
+      content: |-
+        With **weight tying**, the same rows also score possible next tokens. Every candidate can affect the output probabilities, so the output layer can send gradients to rows that were never looked up in this batch.

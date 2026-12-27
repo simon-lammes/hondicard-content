@@ -20,23 +20,38 @@ content:
       isCorrect: false
     - text: Line 1 prints `0.0`, line 2 prints `-inf`
       isCorrect: false
-  explanation: |-
-    **In plain words:** multiplying $1{,}000$ small probabilities directly underflows past the smallest floating-point number NumPy can hold and collapses to `0.0`, whereas taking the natural log *first* converts the product into a sum of $1{,}000$ ordinary negative numbers that stays completely accurate.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the exact product on line 1'
+        result: '$(10^{-2})^{1000}=10^{-2000}$'
+        reasoning: |-
+          The array contains a thousand copies of $0.01$, or $10^{-2}$. Multiplying them adds a thousand copies of the exponent $-2$.
+      - action: 'Account for rounding'
+        result: 'Line 1 prints `0.0`'
+        reasoning: |-
+          The default `float64` format has a smallest positive value of about $5\times10^{-324}$. The exact product is so much smaller that the stored result rounds to zero.
+      - action: 'Take each log on line 2'
+        result: '$\ln(0.01)=-2\ln 10$'
+        reasoning: |-
+          `np.log` takes the natural logarithm of each original entry. Line 1 hasn’t changed the array, so all the inputs are still positive.
+      - action: 'Sum the logs'
+        result: '$1000\ln(0.01)\approx-4605.17$'
+        reasoning: |-
+          `np.sum` adds a thousand ordinary negative numbers. The program can represent their sum even though it can’t represent the tiny product.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Line 1 prints `1e-2000`, line 2 prints about `-4605.17`** — The exact mathematical product is right. Its exponent is beyond the range of `float64`.
+        - **Both print `0.0`** — Each line starts from the original array. Line 2 first turns each $0.01$ into $\ln(0.01)\approx-4.60517$. Adding a thousand numbers of that size gives a large negative sum. The zero from line 1 never enters it.
+        - **Line 1 prints `0.0`, line 2 prints `-inf`** — Reversing the order to `np.log(np.prod(p))` first rounds the tiny product to `0.0`. Taking its log then gives `-inf` with a divide-by-zero warning under NumPy’s default settings. Summing the individual logs avoids that step.
+    - title: 'Why one line loses the number'
+      content: |-
+        NumPy’s `float64` format has less precision below about $2.2\times10^{-308}$ and its smallest positive value is about $5\times10^{-324}$. The product $10^{-2000}$ is too small even for that range.
 
-    **Step by step:**
+        The log calculation starts from the original entries. Since $\ln 10\approx2.30259$, each log is $-2\ln 10\approx-4.60517$. Adding $1{,}000$ of those gives about $-4605.17$, well within range.
 
-    1. **Trace line 1 (`np.prod(p)`): compute the true product.** `np.full(1000, 0.01)` creates an array of $1{,}000$ copies of $0.01 = 10^{-2}$, and `np.prod(p)` multiplies all $1{,}000$ entries together. Adding exponents gives:\
-       $0.01^{1000} = (10^{-2})^{1000} = 10^{-2000}$
-    2. **Compare with float64's floor.** NumPy's default 64-bit float (`float64`) loses full precision around $10^{-308}$ and rounds every positive value below roughly $5 \times 10^{-324}$ to exact `0.0`. Because $10^{-2000}$ is far smaller, line 1 underflows and prints `0.0`.
-    3. **Trace line 2 (`np.sum(np.log(p))`): take logs *before* combining.** In NumPy (and PyTorch), `np.log` is the **natural logarithm** $\ln$, applied entry by entry. By the log power rule $\ln(a^n) = n \ln a$ (with $\ln 10 \approx 2.30259$):\
-       $\ln 0.01 = \ln(10^{-2}) = -2 \ln 10 \approx -4.60517$
-    4. **Sum all $1{,}000$ log-probabilities.** `np.sum` adds $1{,}000$ copies of $-4.60517$, producing an ordinary floating-point number with zero underflow:\
-       $1000 \cdot (-4.60517) \approx -4605.17$
-
-    **Why the others are tempting:**
-
-    - **"Line 1 prints `1e-2000`, line 2 prints about `-4605.17`"** gives the mathematically exact product, forgetting that fixed-size 64-bit hardware floats cannot store exponents down to `-2000`.
-    - **"Both print `0.0`"** assumes that once the raw product underflows, the log calculation must vanish too. In reality, line 2 never computes the raw product—it converts every safe entry `0.01` into `-4.60517` *first*, and adding numbers around `-4.6` never approaches zero.
-    - **"Line 1 prints `0.0`, line 2 prints `-inf`"** is what happens if you reverse the order and write `np.log(np.prod(p))`: first `np.prod(p)` underflows to `0.0`, and then $\ln 0$ returns `-inf` ($-\infty$). Always take logs *first* and sum, never multiply first and take the log.
-
-    **Why it matters:** this two-line contrast is why every real language model works in **log-probabilities** (`log_probs.sum()`) instead of multiplying raw probabilities (`probs.prod()`).
+        NumPy’s `np.log` and PyTorch’s `torch.log` both use natural logs. A base-ten log would have given $-2$ per entry and a total of $-2{,}000$.
+    - title: 'Why it matters'
+      content: |-
+        To compare whole texts, a language model can sum log-probabilities with `log_probs.sum()`. Multiplying the raw probabilities with `probs.prod()` can round very different scores to the same zero.

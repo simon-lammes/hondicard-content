@@ -2,33 +2,42 @@ id: 383cc11f-5a1a-43d0-8e7d-89a1c158a173
 type: cloze
 content:
   text: 'The **entropy** of a distribution $p$ is its average surprise: $H(p) =$ {{c1::$-\sum_x p(x) \ln p(x)$}}.'
-  explanation: |-
-    **In plain words:** entropy—written $H(p)$ ("$H$ of $p$" or "the entropy of $p$")—is the expected value of your surprise when you draw from $p$: take each outcome's surprise and average them, weighting every outcome by how often it happens. Higher entropy means harder to predict on average.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Find the surprise for one outcome'
+        result: '$-\ln p(x)$'
+        reasoning: |-
+          Here $p(x)$ is the probability of outcome $x$. A smaller probability gives a larger surprise. The natural logarithm measures it in nats.
+      - action: 'Weight it by how often it happens'
+        result: '$-p(x)\ln p(x)$'
+        reasoning: |-
+          A rare outcome can be very surprising when it happens, but it appears in only a small fraction of trials. Its probability supplies that fraction.
+      - action: 'Add over all outcomes'
+        result: '$H(p)=-\sum_x p(x)\ln p(x)$'
+        reasoning: |-
+          Adding the weighted contributions gives the expected surprise, called entropy. The sum runs over the possible values of $x$.
+  supplementary:
+    - title: 'Reading the formula'
+      content: |-
+        Read $H(p)$ as “the entropy of p”. Draw $X$ from $p$ and record its surprise $-\ln p(X)$. Entropy is the mean of that quantity, written $\mathbb E[-\ln p(X)]$. Each possible outcome appears in the sum with its own probability as the weight.
 
-    **Starting point:**
+        - $x$: one possible outcome; $\sum_x$ sums over all possible outcomes.
+        - $p(x)$: the probability of $x$, used as its weight in the average.
+        - $-\ln p(x)$: the surprise you experience when $x$ happens.
+    - title: 'Entropy of a biased coin'
+      content: |-
+        Suppose a coin lands heads $90\%$ of the time. The table uses nats, with each column rounded from exact values.
 
-    - **Expectation as a probability-weighted average:** for any quantity $f(X)$ attached to a random outcome $X$, its expected value is $\mathbb{E}[f(X)] = \sum_x p(x) f(x)$, summing over every possible outcome $x$.
-    - **Surprise of outcome $x$:** $-\ln p(x)$ in nats (or $-\log_2 p(x)$ in bits).
+        | Outcome | $p(x)$ | Surprise | Weighted surprise |
+        | --- | --- | --- | --- |
+        | Heads | $0.9$ | $0.105$ | $0.095$ |
+        | Tails | $0.1$ | $2.303$ | $0.230$ |
+        | **Sum** | | | **$0.325$** |
 
-    **Step by step:**
+        Tails contributes more to the average even though it happens less often. Its surprise is large enough to outweigh its low frequency.
+    - title: 'If an outcome is impossible'
+      content: |-
+        An outcome with probability zero contributes nothing to the average because it never occurs. The convention $0\ln0=0$ in this sum matches the limit of $p\ln p$ as $p$ approaches zero from above.
 
-    1. **Substitute surprise into the expectation formula.** Set $f(x) = -\ln p(x)$ to write the expected surprise:\
-       $H(p) = \mathbb{E}[-\ln p(X)] = \sum_x p(x) \cdot (-\ln p(x))$
-    2. **Pull the common minus sign outside the sum.** Every term is multiplied by $-1$, so factoring it out gives the standard compact form ("minus the sum over $x$ of $p(x)$ times $\ln p(x)$"):\
-       $H(p) = -\sum_x p(x) \ln p(x)$
-
-    **Reading the formula:**
-
-    - $x$: one possible outcome; $\sum_x$ sums over all possible outcomes.
-    - $p(x)$: the probability of $x$, used as its weight in the average.
-    - $-\ln p(x)$: the surprise you experience when $x$ happens.
-
-    **Putting it together:** for a bent coin with $p(\text{heads}) = 0.9$ and $p(\text{tails}) = 0.1$ (in nats, rounded to three decimals):
-
-    | $x$ | $p(x)$ | Surprise $-\ln p(x)$ | Weighted $p(x) \cdot (-\ln p(x))$ |
-    | --- | --- | --- | --- |
-    | heads | $0.9$ | $0.105$ | $0.095$ |
-    | tails | $0.1$ | $2.303$ | $0.230$ |
-    | **sum** | | | **$0.325$** |
-
-    **Watch out:** if an outcome has probability $p(x) = 0$, $\ln 0$ is undefined, yet that term adds $0$ to the sum. By convention $0 \cdot \ln 0 = 0$: as $p$ approaches $0$, $p$ shrinks faster than $-\ln p$ grows, matching the common sense that an impossible outcome never occurs and never adds to your average surprise.
+        The logarithm itself is undefined at zero. In the product, the probability shrinks faster than the magnitude of its logarithm grows, so the limiting contribution is zero.

@@ -11,18 +11,22 @@ content:
     1. **Majority label bias tracks label frequency.** In natural text, a category or word that dominates a list tends to keep recurring. When three of four examples carry *positive*, conditioning raises the baseline probability of *positive* even before the model evaluates the new review.
     2. **Recency bias favours labels nearest the prediction slot.** Ordinary documents often group similar items together, and attention often puts heavy weight on recent tokens—so whichever label closed the last example or two gets an extra probability boost regardless of the new input.
     3. **Reordering flips predictions without changing the task.** Because both biases shift the label prior independently of the test review, swapping the exact same examples into a different order can tip a borderline—or even a clear—prediction from one class to the other.
+  supplementary:
+    - title: 'How the order of the labels changes a prediction'
+      content: |-
+        Use the same new review in each prompt. The probabilities of the label *positive* illustrate the pattern. They aren’t measurements of a particular model.
 
-    **Putting it together** (illustrative probabilities for *positive* on the exact same new review):
+        | Example labels, in order | $P(\text{positive})$ |
+        | --- | --- |
+        | neg, neg, pos, pos | $0.70$ |
+        | pos, pos, neg, neg | $0.45$ |
+        | pos, pos, pos, neg | $0.75$ |
+        | neg, neg, neg, pos | $0.35$ |
 
-    | Example labels, in order | $P(\text{positive})$ |
-    | --- | --- |
-    | neg, neg, pos, pos | $0.70$ |
-    | pos, pos, neg, neg | $0.45$ |
-    | pos, pos, pos, neg | $0.75$ |
-    | neg, neg, neg, pos | $0.35$ |
-
-    Rows 1 and 2 contain the exact same balanced set of examples in reversed order, yet the label at the end pulls the probability its way (recency bias). Rows 3 and 4 tip the class counts, pulling the probability toward the frequent label (majority label bias).
-
-    **Why it matters:** evaluating a few-shot prompt with one fixed example ordering can hide large swings in accuracy. Balancing class counts, alternating or shuffling example orders across runs, and testing across many inputs (or calibrating label probabilities against a neutral input) makes few-shot classifiers far more trustworthy.
-
-    **Watch out:** how strongly majority and recency biases show up depends heavily on the model, its size, and the task—measure them on your own workload rather than assuming a newer model is immune. The probabilities in the table are illustrative to show the pattern.
+        Rows 1 and 2 contain the exact same balanced set of examples in reversed order, yet the label at the end pulls the probability its way (recency bias). Rows 3 and 4 tip the class counts, pulling the probability toward the frequent label (majority label bias).
+    - title: 'Why it matters'
+      content: |-
+        Evaluating a few-shot prompt with one fixed example ordering can hide large swings in accuracy. Balancing class counts, alternating or shuffling example orders across runs, and testing across many inputs (or calibrating label probabilities against a neutral input) makes few-shot classifiers far more trustworthy.
+    - title: 'Watch out'
+      content: |-
+        How strongly majority and recency biases show up depends heavily on the model, its size, and the task—measure them on your own workload rather than assuming a newer model is immune.

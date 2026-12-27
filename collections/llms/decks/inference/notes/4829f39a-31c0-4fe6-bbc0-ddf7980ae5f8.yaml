@@ -3,31 +3,45 @@ type: flashcard
 content:
   front: How does *speculative decoding* make a large model generate faster?
   back: 'A small draft model guesses several tokens, and the large model checks them all in one pass, keeping those it agrees with'
-  explanation: |-
-    **In plain words:** a large model is slow per decode step because it waits on reading its huge weight matrices from memory—not because its arithmetic units are busy. Checking $4$ already-guessed tokens in one parallel pass therefore costs the large model almost the same time as generating $1$ token, so a tiny fast *draft* model writes ahead and the large model verifies the whole draft at once like a short prefill.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Draft after *The cat sat*'
+        result: '`on` `the` `mat` `and`'
+        reasoning: |-
+          A small model can propose several tokens cheaply. In this example both models choose their most likely token at each step, a rule called greedy decoding.
+      - action: 'Check the draft in one large pass'
+        result: '`on` `the` `mat` `,`'
+        reasoning: |-
+          The draft supplies candidate prefixes up front. With causal masking each prediction sees only earlier tokens, so the large model can evaluate those prefixes in parallel.
+      - action: 'Keep the matching prefix'
+        result: '`on` `the` `mat`'
+        reasoning: |-
+          These three tokens match what the large model would have produced one by one. At the first disagreement, later guesses would depend on the wrong prefix and must be discarded too.
+      - action: 'Use the large model''s fourth token'
+        result: '*The cat sat on the mat,*'
+        reasoning: |-
+          The large model already supplied the comma. We have advanced four tokens using one verification pass. This can save time when reading the large model's weights is the expensive part.
+  supplementary:
+    - title: 'When does it help?'
+      content: |-
+        If the first guess is often rejected, drafting can cost more than it saves. If the entire draft matches, the large model can even supply one more token after it.
 
-    **Starting point:**
+        Ordinary single-user decoding can leave arithmetic units idle while weights travel from GPU memory. Verifying four guesses resembles a short prefill, the parallel pass over a prompt. A single weight read can serve all four positions. In a bandwidth-limited setting this pass may take little more time than checking one token, although the four small-model passes still cost time.
 
-    - **Why verifying $k$ tokens costs nearly the same as generating $1$:** two properties work together. First, a causal mask lets one forward pass compute the large model's next-token predictions at all $k$ drafted positions in parallel (just like prefill). Second, decode is memory-bandwidth-bound, so loading the large model's weights once for $k$ tokens takes nearly the same wall-clock time as loading them for $1$ token.
+        For example, consider 16-bit weights on a GPU that can read $2$ trillion bytes and perform $300$ trillion floating-point operations per second. That is a peak rate of $150$ operations per byte read. One token needs roughly two operations for two bytes per weight. If weight reads set the pace, that uses only about $1/150$ of the peak arithmetic rate, leaving over $99\%$ unused. This illustrates the room for parallel checks. Actual utilisation depends on the hardware and workload.
+    - title: 'What if we sample?'
+      content: |-
+        With random sampling, simply demanding matching tokens would distort the probabilities. Speculative sampling uses a probability-based acceptance test and draws a corrected replacement on rejection.
 
-    **Step by step** (using greedy decoding for simplicity, with a $4$-token draft):
+        With the correct acceptance and replacement rules, the resulting distribution matches that of the large model. Independent groups proposed this approach in 2022 and 2023.
+    - title: 'Following the draft after “The cat sat”'
+      content: |-
+        | Position | Draft proposes | Large model's own choice | Result |
+        | --- | --- | --- | --- |
+        | $1$ | `on` | `on` | accept |
+        | $2$ | `the` | `the` | accept |
+        | $3$ | `mat` | `mat` | accept |
+        | $4$ | `and` | `,` | replace with `,` |
 
-    1. **Draft several tokens cheaply.** The much smaller draft model runs $4$ fast passes to guess the next $4$ tokens.
-    2. **Verify all $4$ tokens in one large-model pass.** The large model processes all $4$ drafted tokens together in **one** parallel forward pass, producing its own next-token prediction at every drafted position simultaneously.
-    3. **Keep the matching prefix and replace the first mismatch.** Walking left to right, every drafted token that matches the large model's choice is accepted. At the first disagreement, the mismatched token and everything drafted after it are discarded (rolling back their KV cache entries), and the large model's own choice at that position is appended instead.
-    4. **Collect the speed-up—always at least $1$ token per large pass.** Even if the very first draft token is rejected, the large model's prediction at position $1$ still gives $1$ token (the same as normal decode). If $3$ match and the $4\text{th}$ is replaced, $1$ large-model pass yields $4$ tokens; if all $4$ match, the large model's logits at position $4$ even give a $5\text{th}$ bonus token for free.
-
-    **Putting it together** (illustrative $4$-token greedy check after *The cat sat*):
-
-    | Position | Draft proposes | Large model's own choice | Result |
-    | --- | --- | --- | --- |
-    | $1$ | `on` | `on` | accept |
-    | $2$ | `the` | `the` | accept |
-    | $3$ | `mat` | `mat` | accept |
-    | $4$ | `and` | `,` | reject: use the large model's `,` and discard the rest of the draft |
-
-    Three drafted tokens match and the fourth is replaced by `,`, yielding $4$ tokens (`on`, `the`, `mat`, `,`) for $1$ large-model pass instead of $4$.
-
-    **Why it exists:** ordinary decode leaves the GPU's arithmetic units idle over $99\%$ of the time; verifying several positions at once puts that idle compute to work without changing the output. Under random sampling, a probabilistic acceptance rule likewise reproduces the large model's exact distribution (shown in another note of this deck). Two research groups proposed the method independently, in 2022 and 2023.
-
-    **Watch out:** the speed-up depends on how often the large model agrees with the draft. A poorly matched draft model that is usually rejected adds extra passes without saving large-model steps—though the output still stays faithful to the large model.
+        The rejected token and anything after it must also be removed from the key–value cache. If the first guess fails, the large model still supplies one token. If all four match, its final prediction can supply a fifth token.

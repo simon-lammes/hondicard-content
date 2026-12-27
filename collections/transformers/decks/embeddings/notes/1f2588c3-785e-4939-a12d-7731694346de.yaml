@@ -17,13 +17,14 @@ content:
     - **Gradient descent edits entries, not dimensions.** Before step 1, the framework allocates a fixed $\lvert V \rvert \times d_{\text{model}}$ table filled with random starting numbers. Every gradient update nudges those existing entries—it cannot add or remove columns mid-training.
     - **Every later layer is wired to this exact width.** In a transformer, every token position carries a vector of length $d_{\text{model}}$ all the way through the model, so the dimensions of every downstream layer depend on $d_{\text{model}}$ being fixed upfront.
     - **Width trades expressiveness against cost.** A larger $d_{\text{model}}$ gives each token more room to represent distinct features, but it increases the embedding table's parameter count $\lvert V \rvert \cdot d_{\text{model}}$ (for GPT-2's smallest model, $50{,}257 \cdot 768 = 38{,}597{,}376$, about $38.6$ million parameters) and scales up every later layer even faster.
-
-    **Published sizes for comparison:**
-
-    | Model | $d_{\text{model}}$ |
-    | --- | --- |
-    | GPT-2, smallest | $768$ |
-    | GPT-2, largest | $1{,}600$ |
-    | GPT-3, largest ($175$ billion parameters) | $12{,}288$ |
-
-    **Watch out:** choosing $768$ numbers per token does not create $768$ human-named features. Training decides which directions in that $768$-dimensional space come to carry meaning.
+  supplementary:
+    - title: 'Embedding widths in published models'
+      content: |-
+        | Model | $d_{\text{model}}$ |
+        | --- | --- |
+        | GPT-2, smallest | $768$ |
+        | GPT-2, largest | $1{,}600$ |
+        | GPT-3, largest ($175$ billion parameters) | $12{,}288$ |
+    - title: 'Watch out'
+      content: |-
+        Choosing $768$ numbers per token does not create $768$ human-named features. Training decides which directions in that $768$-dimensional space come to carry meaning.

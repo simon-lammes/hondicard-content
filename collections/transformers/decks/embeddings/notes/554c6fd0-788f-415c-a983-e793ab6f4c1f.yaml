@@ -27,11 +27,12 @@ content:
     2. **Check which rows enter a batch's loss.** In any training step, only tokens appearing in that mini-batch have their rows looked up and passed into the network. Every absent token's row never touches the forward computation, so its gradient with respect to the loss is identically $0$.
     3. **Compare total updates over training.** A common token like ` the` shows up in almost every batch and receives millions of gradient updates, whereas a token seen $3$ times receives only about $3$ updates—keeping its row close to its random start (at most slowly shrunk toward $0$ if weight decay is used).
     4. **See what happens if the token appears later.** If that under-trained token turns up in a prompt, the lookup hands the rest of the network a near-random vector it never learned how to interpret, which can produce erratic outputs.
-
-    **Why the others are tempting:**
-
-    - **It is the average of the other rows, because training fills in the gaps:** filling missing entries with an average sounds tidy, but standard gradient descent updates each row strictly from its own gradient—nothing blends neighbouring rows into unused ones.
-    - **It is all zeros, because unused rows are cleared:** it is easy to mix up a zero *gradient* with a zero *weight*. A gradient of $0$ means "change the row by $0$", leaving the row at its random initial values rather than zeroing it out.
-    - **It is as well trained as every other row, because each step updates the whole table:** dense weight matrices later in the network really *do* participate in every step and get updated every time, so it is tempting to assume the embedding table behaves the same way—but a lookup selects only the rows present in the batch, giving every other row a gradient of $0$.
-
-    **Why it matters:** researchers have linked bizarre behaviour in some LLMs on rare "glitch tokens" (tokens present in the tokenizer's vocabulary that barely appeared in the model's training text) to exactly these under-trained rows. That is one reason to train a tokenizer on data matching the model's own training corpus.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **It is the average of the other rows, because training fills in the gaps:** filling missing entries with an average sounds tidy, but standard gradient descent updates each row strictly from its own gradient—nothing blends neighbouring rows into unused ones.
+        - **It is all zeros, because unused rows are cleared:** it is easy to mix up a zero *gradient* with a zero *weight*. A gradient of $0$ means "change the row by $0$", leaving the row at its random initial values rather than zeroing it out.
+        - **It is as well trained as every other row, because each step updates the whole table:** dense weight matrices later in the network really *do* participate in every step and get updated every time, so it is tempting to assume the embedding table behaves the same way—but a lookup selects only the rows present in the batch, giving every other row a gradient of $0$.
+    - title: 'Why it matters'
+      content: |-
+        Researchers have linked bizarre behaviour in some LLMs on rare "glitch tokens" (tokens present in the tokenizer's vocabulary that barely appeared in the model's training text) to exactly these under-trained rows. That is one reason to train a tokenizer on data matching the model's own training corpus.

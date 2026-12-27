@@ -4,23 +4,35 @@ stage: mastery
 content:
   front: Two arrows have lengths $2$ and $3$, and the angle between them is $60°$. What is their dot product?
   back: '$3$'
-  explanation: |-
-    **In plain words:** we are given the arrows' lengths and the angle between them rather than their coordinates, so we use the geometric dot-product formula: multiply the two lengths together, then scale by $\cos\theta$ to capture how closely their directions agree.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Project the longer arrow onto the shorter one'
+        result: '$3\cos60^\circ=3\cdot\tfrac12=1.5$'
+        reasoning: |-
+          A projection measures how far one arrow reaches along the direction of another. At $60^\circ$ the adjacent side of a right triangle is half the hypotenuse, so only half the longer arrow’s length counts.
+      - action: 'Multiply by the shorter length'
+        result: '$2\cdot1.5=3$'
+        reasoning: |-
+          The dot product multiplies one length by the part of the other that points along it. This gives the familiar rule “length times length times cosine”.
+  supplementary:
+    - title: 'Why is the cosine one half?'
+      content: |-
+        Draw an equilateral triangle with all three sides of length one. Each angle is $60°$. Drop a perpendicular from the top corner. It hits the midpoint of the base, so the horizontal shadow of the sloping side has length $1/2$. That’s $\cos60°$.
 
-    **Starting point:**
+        The same picture helps you remember three other angles. A unit arrow pointing right has horizontal component $1$ at $0°$, an upright one has $0$ at $90°$, and one pointing left has $-1$ at $180°$.
+    - title: 'Checking with coordinates'
+      content: |-
+        Lay $\mathbf a=(2,0)$ along the horizontal axis. An arrow $\mathbf b$ of length $3$ tilted at $60°$ has a horizontal shadow of $3\cos 60°=1.5$ and a vertical height of $3\sin 60°\approx 2.60$.
 
-    - **Geometric dot product:** $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$, where $\lVert \mathbf{a} \rVert$ ("the norm of $\mathbf{a}$") and $\lVert \mathbf{b} \rVert$ are the two arrow lengths and $\theta$ ("theta") is the angle between them.
-    - **Why $\cos 60° = 0.5$:** $\cos\theta$ is the shadow cast by a length-$1$ arrow tilted at angle $\theta$. In an equilateral triangle with all sides $1$ and all angles $60°$, the top corner sits directly over the midpoint of the base, so the shadow of a slanted side along the base is exactly half its length: $\cos 60° = 0.5$. (Landmark values: $\cos 0° = 1$, $\cos 60° = 0.5$, $\cos 90° = 0$, $\cos 180° = -1$.)
+        That gives $\mathbf b\approx (1.5,2.60)$. From the entries we get $2\cdot 1.5+0\cdot 2.60=3$. Rounding the height makes no difference because its partner is zero.
+    - title: 'Why it matters'
+      content: |-
+        For two nonzero vectors with angle $\theta$ between them, the rule is
 
-    **Step by step:**
+        $$
+        \mathbf a\cdot\mathbf b
+        =\lVert\mathbf a\rVert\,\lVert\mathbf b\rVert\cos\theta.
+        $$
 
-    1. **Substitute the lengths and angle into the geometric formula.** With $\lVert \mathbf{a} \rVert = 2$, $\lVert \mathbf{b} \rVert = 3$, and $\theta = 60°$:\
-       $\mathbf{a} \cdot \mathbf{b} = 2 \cdot 3 \cdot \cos 60°$
-    2. **Replace $\cos 60°$ with $0.5$.** At $60°$, the arrows agree halfway:\
-       $\mathbf{a} \cdot \mathbf{b} = 2 \cdot 3 \cdot 0.5$
-    3. **Multiply to get the final dot product.** The largest possible score for lengths $2$ and $3$ is $2 \cdot 3 = 6$ (at $0°$), and halfway alignment gives half of that:\
-       $\mathbf{a} \cdot \mathbf{b} = 6 \cdot 0.5 = 3$
-
-    **Check with coordinates:** lay $\mathbf{a} = (2, 0)$ flat along the horizontal axis. An arrow $\mathbf{b}$ of length $3$ tilted at $60°$ has horizontal shadow $3 \cos 60° = 1.5$ and vertical height $3 \sin 60° \approx 2.60$ (rounded to two decimals), giving $\mathbf{b} \approx (1.5, 2.60)$. Computing from entries gives $\mathbf{a} \cdot \mathbf{b} = 2 \cdot 1.5 + 0 \cdot 2.60 = 3$—both formulas agree, as they must.
-
-    **Why it matters:** the geometric formula lets you predict a dot product from a picture and sanity-check a computed score at a glance: here $3$ is half of $2 \cdot 3 = 6$, immediately telling you the arrows sit $60°$ apart.
+        Here $\theta$ is read “theta”. You can use the picture to predict the score or work backwards to check the angle. A dot product of $3$ is half the product of the lengths, $2\cdot3=6$. That means $\cos\theta=1/2$, so the arrows are $60°$ apart.

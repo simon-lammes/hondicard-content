@@ -13,30 +13,43 @@ content:
       isCorrect: false
     - text: 'Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`'
       isCorrect: false
-  explanation: |-
-    **In plain words:** batched multi-head attention keeps `(batch, n_heads)` as leading parallel axes and runs standard `(seq, d_k)` attention independently on the last two axes. Every head of every text gets its own `(10, 10)` table of weights, and concatenating the $12$ head outputs of width $64$ back side by side restores `(2, 10, 768)`.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Split the model width among 12 heads'
+        result: '$768/12=64$'
+        reasoning: |-
+          Each token gives each head a query, key and value of 64 numbers in this setup. Keep the two texts and twelve heads on separate leading axes.
+      - action: 'Score all query and key pairs'
+        result: 'Weights `(2, 12, 10, 10)`'
+        reasoning: |-
+          Every head has ten queries, each matched against ten keys. A dot product sums over the 64 coordinates and leaves one score per pair. Softmax changes scores into weights without changing the axes.
+      - action: 'Mix the values'
+        result: 'Head outputs `(2, 12, 10, 64)`'
+        reasoning: |-
+          Each row of ten weights combines ten value vectors into one vector of length 64. Each text still has ten output positions in each head.
+      - action: 'Join the heads at each position'
+        result: 'Output `(2, 10, 768)`'
+        reasoning: |-
+          Move the head axis next to the 64 coordinates and join the two axes. The resulting $12\cdot64=768$ numbers per position also match the width of the final output projection.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`** — `(2, 12, 10, 64)` fits `q`, `k`, `v` and `weights @ v`. The weights themselves give each of the $10$ queries a number for each of the $10$ keys, so their last two axes are `(10, 10)`.
+        - **Weights `(2, 10, 10)`, output `(2, 10, 64)`** — These shapes describe just one head. All twelve heads compute their own weights and contribute to the final width.
+        - **Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`** — The `(64, 64)` grid would compare features by computing $Q^\top K$. The query and key matrices $Q,K$ should instead give $QK^\top$, comparing positions. The proposed output also stops before joining the heads.
+    - title: 'Every tensor in multi-head attention'
+      content: |-
+        The $768\times768$ projections each preserve width. After splitting, `@` multiplies the last two axes, leaving $2\cdot12=24$ independent query-by-key products. The key transpose has shape `(2, 12, 64, 10)`. Dividing scores by $\sqrt{64}=8$ and applying row-wise softmax preserve their shape.
 
-    **Step by step** (with $d_k = d_{\text{model}} / n_{\text{heads}} = 768 / 12 = 64$):
+        | Tensor / operation | Shape |
+        | --- | --- |
+        | input `x` | `(2, 10, 768)` |
+        | `q`, `k`, `v` after projections | `(2, 10, 768)` each |
+        | `q.view(2, 10, 12, 64).transpose(1, 2)` | `(2, 12, 10, 64)` |
+        | scores `q @ k.transpose(-2, -1)`, then weights | `(2, 12, 10, 10)` |
+        | `weights @ v` | `(2, 12, 10, 64)` |
+        | heads concatenated back side by side | `(2, 10, 768)` |
+        | after output projection $W_O$ | `(2, 10, 768)` |
 
-    1. **Project the batched input into $Q, K, V$.** Two texts of $10$ tokens with $768$ features each form `(2, 10, 768)`. Multiplying on the last axis by the combined $768 \times 768$ projection matrices yields `q`, `k`, and `v`, each still `(2, 10, 768)`.
-    2. **Split into $12$ heads and put `(seq, d_k)` on the last two axes.** Reshaping `768` into `(12, 64)` gives `(2, 10, 12, 64)`, and `transpose(1, 2)` swaps `seq` and `n_heads` to `(2, 12, 10, 64)`. Because batched matrix multiplication `@` acts on the last two axes, all $2 \times 12 = 24$ heads now run in parallel.
-    3. **Compute the attention weights via `q @ k.transpose(-2, -1)`.** Transposing only the last two axes of `k` turns `(2, 12, 10, 64)` into `(2, 12, 64, 10)`. Matching the inner axis `64` gives one `(10, 10)` query-by-key score table per batch item and head; dividing by $\sqrt{64}$ and applying row-wise softmax preserve that exact shape **`(2, 12, 10, 10)`**.
-    4. **Average the values and merge the heads back together.** Multiplying `weights @ v` pairs `(2, 12, 10, 10)` with `(2, 12, 10, 64)` to give `(2, 12, 10, 64)`. Transposing back to `(2, 10, 12, 64)` and flattening the last two axes ($12 \times 64 = 768$) restores **`(2, 10, 768)`**, and the $768 \times 768$ output projection $W_O$ keeps the final output **`(2, 10, 768)`**.
-
-    **Shape trace through every tensor:**
-
-    | Tensor / operation | Shape |
-    | --- | --- |
-    | input `x` | `(2, 10, 768)` |
-    | `q`, `k`, `v` after projections | `(2, 10, 768)` each |
-    | `q.view(2, 10, 12, 64).transpose(1, 2)` | `(2, 12, 10, 64)` |
-    | scores `q @ k.transpose(-2, -1)`, then weights | `(2, 12, 10, 10)` |
-    | `weights @ v` | `(2, 12, 10, 64)` |
-    | heads concatenated back side by side | `(2, 10, 768)` |
-    | after output projection $W_O$ | `(2, 10, 768)` |
-
-    **Why the others are tempting:**
-
-    - **Weights `(2, 12, 10, 64)`, output `(2, 10, 768)`:** `(2, 12, 10, 64)` is the shape of `q`, `k`, `v`, or `weights @ v`, not the weights—attention weights pair every query token with every key token, so their last two axes must be `(seq, seq) = (10, 10)`.
-    - **Weights `(2, 10, 10)`, output `(2, 10, 64)`:** drops the `n_heads = 12` axis entirely, describing a single $64$-wide head rather than $12$ heads concatenated back to $768$.
-    - **Weights `(2, 12, 64, 64)`, output `(2, 12, 10, 64)`:** `(2, 12, 64, 64)` comes from computing $Q^\top K$ (transposing the wrong matrix and pairing feature dimensions instead of token positions), and `(2, 12, 10, 64)` stops before merging the $12$ heads back into $768$.
+        Before joining heads, transpose back to `(2, 10, 12, 64)`. The learned output projection $W_O$ mixes the $768$ resulting coordinates.

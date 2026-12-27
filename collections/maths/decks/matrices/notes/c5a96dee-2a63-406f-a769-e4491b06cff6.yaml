@@ -5,26 +5,32 @@ content:
     32 inputs of 3 numbers each are stacked as the rows of a matrix $X$. A layer's weight matrix
     $W$ has shape $2 \times 3$. What is the shape of $XW^\top$?
   back: '$32 \times 2$'
-  explanation: |-
-    **In plain words:** stacking all $32$ inputs as rows of $X$ lets a single matrix product $XW^\top$ ("$X$ times $W$ transpose") run the layer on every input at once, producing one $2$-number output row for every input row.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Write the batch shape'
+        result: '$X:\ 32\times3$'
+        reasoning: |-
+          Each input occupies one row. The three columns hold the three numbers that describe each input.
+      - action: 'Transpose the weight matrix'
+        result: '$W^\top:\ 3\times2$'
+        reasoning: |-
+          Each of the two rows of $W$ contains three weights for one output. Turning those rows into columns lines them up with the input rows.
+      - action: 'Multiply and keep the outer sizes'
+        result: '$(32\times3)(3\times2)\ \to\ 32\times2$'
+        reasoning: |-
+          The inner threes match. Each input row pairs with both weight columns, giving two outputs for each of the 32 inputs.
+  supplementary:
+    - title: 'Why the transpose is needed'
+      content: |-
+        On paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
 
-    **Starting point:**
+        Read $XW^\top$ as “$X$ times $W$ transpose”. Entry $(i,k)$ pairs input row $i$ of $X$ with column $k$ of $W^\top$. That column holds row $k$ of $W$. If we took just input $i$ as a column $\mathbf x$, output $k$ of $W\mathbf x$ would use exactly the same products and sum.
+    - title: 'The same calculation in code'
+      content: |-
+        In NumPy, `X @ W.T` computes the two weighted sums for every row. Adding a bias of shape `(2,)` applies the same two offsets to every example. This is also the calculation performed by PyTorch’s `nn.Linear(3, 2)`.
 
-    - **Transpose ($W^\top$):** flips rows into columns, swapping shape $r \times c$ to $c \times r$.
-    - **Matrix-product shape rule:** $(m \times n)(n \times p) = (m \times p)$—the two inner sizes must match, and the outer sizes give the result's shape.
-
-    **Step by step:**
-
-    1. **Read off the shape of $X$.** With $32$ inputs stacked as rows and $3$ numbers in each input, $X$ has shape **$32 \times 3$**.
-    2. **Find the shape of $W^\top$.** $W$ is $2 \times 3$ ($2$ output rows, $3$ input columns), so transposing swaps rows and columns to **$3 \times 2$**—now each column of $W^\top$ holds the weights for one output.
-    3. **Apply the shape rule to $XW^\top$.** Line up the shapes side by side; the inner $3$s match and vanish into the dot products, leaving the outer sizes:\
-       $(32 \times 3)(3 \times 2) = (32 \times 2)$
-    4. **Verify that every entry computes the right output.** Entry $(i, k)$ of $XW^\top$ is row $i$ of $X$ (input $i$) dotted with column $k$ of $W^\top$ (which is row $k$ of $W$, the weights for output $k$)—giving the exact same weighted sum as output $k$ of $W\mathbf{x}$ for that single input.
-
-    **Why the transpose is needed:** on paper, one input is a column vector $\mathbf{x}$ ($3 \times 1$), so $W\mathbf{x}$ is $(2 \times 3)(3 \times 1) = (2 \times 1)$. In code, a batch of inputs is stored as *rows* of $X$ ($32 \times 3$), where $XW$ would be $(32 \times 3)(2 \times 3)$ and fail because $3 \neq 2$. Putting $X$ on the left and transposing $W$ keeps each example as a row while aligning the shared input dimension $3$.
-
-    **Where you'll meet it again:** this is literally what PyTorch's `nn.Linear(3, 2)` computes, adding the $2$-entry bias $\mathbf{b}$ to every row:
-
-    ```python
-    Y = X @ W.T + b   # X: (32, 3), W: (2, 3), b: (2,), Y: (32, 2)
-    ```
+        ```python
+        # X: (32, 3), W: (2, 3), b: (2,)
+        Y = X @ W.T + b  # (32, 2)
+        ```

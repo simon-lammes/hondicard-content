@@ -2,42 +2,40 @@ id: 07d13948-362f-4a97-96f4-0fe5b4206e7f
 type: cloze
 content:
   text: 'Softmax with temperature $T$ divides every logit by $T$ first: $p_i =$ {{c1::$\dfrac{e^{z_i / T} }{\sum_j e^{z_j / T} }$}}.'
-  explanation: |-
-    **In plain words:** dividing every logit by a positive temperature $T$ stretches or squeezes the gaps between scores before softmax exponentiates them. Values of $T$ below $1$ widen the gaps and sharpen the distribution; values above $1$ shrink the gaps and flatten it; $T = 1$ gives plain softmax.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Rescale the scores'
+        result: '$s_i=z_i/T$'
+        reasoning: |-
+          The logit $z_i$ is the raw score for class $i$. Divide every score by the same positive temperature $T$. A temperature below one widens score gaps, and one above one narrows them.
+      - action: 'Turn each score into a weight'
+        result: '$w_i=e^{s_i}$'
+        reasoning: |-
+          An exponential is positive even for a negative input. It also preserves the ranking of the scores.
+      - action: 'Divide by the sum of all weights'
+        result: '$p_i=\dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}$'
+        reasoning: |-
+          The index $j$ runs over every class, including $i$. Each probability is its share of one common total, so the probabilities sum to one.
+  supplementary:
+    - title: 'How temperature changes the odds'
+      content: |-
+        For classes $i$ and $k$, the common denominator cancels in $p_i/p_k=e^{(z_i-z_k)/T}$. With a one-point lead, the ratio at $T=1$ is $e\approx2.72$. At $T=0.5$ it grows to $e^2\approx7.39$.
 
-    **Starting point:** plain softmax is $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$, and dividing two exponentials subtracts their exponents: $\dfrac{e^a}{e^b} = e^{a - b}$.
+        At $T=1$ the ordinary softmax returns. For $T>1$, the gaps shrink and the ratios move closer to $e^0=1$. Every positive temperature preserves the order of the scores. This lets a language model change the variety of sampled text without retraining its weights.
 
-    **Step by step** (why dividing by $T > 0$ dials sharpness without changing the ranking):
+        The algebra uses $e^a/e^b=e^{a-b}$. Here $a=z_i/T$ and $b=z_k/T$. At $T=1$ the probability itself is $p_i=e^{z_i}/\sum_j e^{z_j}$. A sampler can set $T$ at inference time.
+    - title: 'Tea, cake and rain at three temperatures'
+      content: |-
+        Give *tea*, *cake* and *rain* scores $(2,1,0)$. At $T=2$, dividing first gives $(1,0.5,0)$. Exponentiation gives weights $(e,e^{0.5},1)$. These are approximately $(2.718,1.649,1.000)$ with total about $5.367$. Divide each weight by the same total. Here’s the result alongside two cooler settings, each column rounded to three decimals from exact values.
 
-    1. **Compare any two classes $i$ and $k$ using their probability ratio.** The shared denominator $\sum_j e^{z_j / T}$ cancels, leaving an exponential of the scaled gap:\
-       $\dfrac{p_i}{p_k} = \dfrac{e^{z_i / T}}{e^{z_k / T}} = e^{(z_i - z_k) / T}$
-    2. **See why $T < 1$ makes the distribution sharper.** Dividing a positive gap $z_i - z_k$ by a number between $0$ and $1$ makes it *larger* (dividing by $0.5$ doubles it). Raising $e$ to a larger positive gap multiplies the leader's lead over every rival, pulling probability mass onto the top class.
-    3. **See why $T > 1$ makes the distribution flatter.** Dividing $z_i - z_k$ by a number larger than $1$ shrinks the gap toward $0$. As the exponent shrinks toward $0$, $e^{(z_i - z_k) / T}$ approaches $e^0 = 1$, pushing classes closer to equal probabilities.
-    4. **Check $T = 1$ and why the order never changes.** At $T = 1$, $z_i / 1 = z_i$ recovers plain softmax. And because $T > 0$, dividing every score by the same positive number preserves every inequality ($z_i > z_k$ implies $z_i / T > z_k / T$), so the ranking of classes never flips.
+        | Word | $T = 0.5$ | $T = 1$ | $T = 2$ |
+        | --- | --- | --- | --- |
+        | *tea* | $0.867$ | $0.665$ | $0.506$ |
+        | *cake* | $0.117$ | $0.245$ | $0.307$ |
+        | *rain* | $0.016$ | $0.090$ | $0.186$ |
 
-    **Reading the formula** ($p_i = \dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$, read "$p_i$ equals $e$ to the $z_i$ over $T$, divided by the sum over $j$ of $e$ to the $z_j$ over $T$"):
-
-    - **$z_i$:** the raw logit of class $i$; $p_i$ is its resulting probability.
-    - **$T$:** the temperature, a positive number chosen at inference time.
-    - **$\sum_j e^{z_j / T}$:** the sum across all classes ensuring all probabilities total $1$.
-
-    **Putting it together** (logits *tea* $2$, *cake* $1$, *rain* $0$ at $T = 2$, keeping three decimals):
-
-    1. **Divide every logit by $T = 2$.**\
-       $(2, 1, 0) \div 2 = (1,\; 0.5,\; 0)$
-    2. **Exponentiate and sum.**\
-       $e^1 \approx 2.718,\quad e^{0.5} \approx 1.649,\quad e^0 = 1.000,\quad \text{total} = 5.367$
-    3. **Divide each by the total.**\
-       $p_{\text{tea}} = \dfrac{2.718}{5.367} \approx 0.506,\quad p_{\text{cake}} = \dfrac{1.649}{5.367} \approx 0.307,\quad p_{\text{rain}} = \dfrac{1.000}{5.367} \approx 0.186$
-
-    Comparing the same logits $(2, 1, 0)$ across three temperatures (rounded to three decimals):
-
-    | Word | $T = 0.5$ | $T = 1$ | $T = 2$ |
-    | --- | --- | --- | --- |
-    | *tea* | $0.867$ | $0.665$ | $0.506$ |
-    | *cake* | $0.117$ | $0.245$ | $0.307$ |
-    | *rain* | $0.016$ | $0.090$ | $0.186$ |
-
-    Notice that *tea* remains the favourite at every temperature—only how strongly it dominates changes.
-
-    **Why it exists:** temperature lets you dial an LLM's sampling smoothly between safe and adventurous without retraining any weights.
+        *Tea* remains the favourite. Its lead over the other words changes, and rounded shares can sum to slightly less than one.
+    - title: 'Reading the fraction aloud'
+      content: |-
+        “$p_i$ equals $e$ to the power $z_i$ over $T$, divided by the sum over $j$ of $e$ to the power $z_j$ over $T$.” In both places the division by $T$ happens inside the exponent. The index $i$ picks one class for the numerator while $j$ ranges over every class for the denominator.

@@ -4,37 +4,43 @@ content:
   front: |-
     A model is writing `{"stars": ` and the schema requires a digit next. Its logits for four candidate tokens are `"` $2.0$, `3` $1.5$, `}` $1.0$ and `4` $0.5$. Constrained decoding allows only digits. What probability does `3` get?
   back: '$\approx 0.73$'
-  explanation: |-
-    **In plain words:** before sampling each token, constrained decoding checks the schema's grammar to see which tokens can still lead to valid output, then overwrites every invalid token's logit with $-\infty$. Because softmax exponentiates every logit and $e^{-\infty} = 0$, forbidden tokens get probability $0$ and the allowed tokens renormalise to share all the probability mass.
+  explanation:
+    type: derivation
+    steps:
+      - action: 'Keep the valid tokens'
+        result: '`3` at $1.5$ and `4` at $0.5$'
+        reasoning: |-
+          The schema requires a digit. The quote and closing brace are invalid at this point, even though the quote has the highest original score. Masking gives both invalid tokens probability zero.
+      - action: 'Exponentiate the allowed logits'
+        result: '$e^{1.5}$ and $e^{0.5}$'
+        reasoning: |-
+          Softmax turns each allowed score into a positive weight. A masked score behaves like negative infinity and contributes nothing to the sum.
+      - action: 'Find the share for `3`'
+        result: '$\dfrac{e^{1.5}}{e^{1.5}+e^{0.5}}$'
+        reasoning: |-
+          The two digits must now share all the probability. Dividing by the sum of their weights preserves the odds between the remaining tokens.
+      - action: 'Cancel the common factor'
+        result: '$\dfrac{e}{e+1}\approx 0.73$'
+        reasoning: |-
+          Divide the numerator and denominator by $e^{0.5}$. The one-point logit gap makes `3` about $2.72$ times as likely as `4`.
+  supplementary:
+    - title: 'What does the constraint guarantee?'
+      content: |-
+        It guarantees a digit at this position. It cannot tell whether three stars or four stars is the right rating for the review.
+    - title: 'The masked softmax in numbers'
+      content: |-
+        Before masking, the quote scores $2.0$ and the closing brace scores $1.0$. The quote has the highest probability, about $0.46$. A quoted string could be legal JSON but would violate the numeric schema here. As a logit tends to $-\infty$, its exponential tends to zero, removing it from both the numerator and the denominator.
 
-    **Starting point:**
+        | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
+        | --- | --- | --- | --- | --- |
+        | `"` | no | $-\infty$ | $0$ | $0$ |
+        | `3` | yes | $1.5$ | $4.482$ | $0.73$ |
+        | `}` | no | $-\infty$ | $0$ | $0$ |
+        | `4` | yes | $0.5$ | $1.649$ | $0.27$ |
 
-    - **Softmax over logits:** from *Linear models and softmax*, given logits $z_1, \dots, z_k$, softmax assigns token $i$ the probability $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$.
-    - **Masking with $-\infty$:** as $z \to -\infty$, $e^z \to 0$ (written shorthand as $e^{-\infty} = 0$, "e to the minus infinity is zero"), so a masked token contributes $0$ to both the numerator and the normalising sum.
+        The surviving weights sum to about $6.130$. The exponentials and probabilities are rounded independently from exact values, so adding the displayed weights can differ in the last digit. The unrounded weights give about $0.731$ for `3`. You can also use the shift invariance of softmax. Subtracting $0.5$ from both allowed logits leaves $1$ and $0$. The weights are then $e$ and $1$, so the share for `3` stays $e/(e+1)$.
+    - title: 'How this connects to attention and tool calls'
+      content: |-
+        In *Linear models and softmax*, the exponential of each score is divided by the sum of all the exponentials. If token $i$ has score $z_i$, its probability is $p_i=e^{z_i}/\sum_j e^{z_j}$, where $j$ runs over candidates. The shorthand $e^{-\infty}=0$ describes the limit as the score falls without bound. Masking a score before this division removes its weight from the sum too.
 
-    **Step by step:**
-
-    1. **Mask every token that violates the schema.** After `{"stars": `, the schema requires a digit, so `"` (logit $2.0$) and `}` (logit $1.0$) are set to $-\infty$, while the allowed digits `3` ($1.5$) and `4` ($0.5$) keep their logits unchanged.
-    2. **Exponentiate the masked logits.** The two masked tokens vanish ($e^{-\infty} = 0$), leaving only the two valid digits:\
-       $e^{1.5} \approx 4.482$ and $e^{0.5} \approx 1.649$ (rounded to three decimals)
-    3. **Sum the surviving weights to get the new denominator.** Only allowed tokens remain in the softmax denominator:\
-       $4.482 + 1.649 = 6.131$
-    4. **Divide `3`'s weight by the total.** That renormalises `3`'s probability (leaving `4` with $1.649 / 6.131 \approx 0.27$):\
-       $\dfrac{4.482}{6.131} \approx 0.731 \approx 0.73$ (rounded)
-
-    By softmax's shift invariance (subtracting $0.5$ from both surviving logits), only their gap $1.5 - 0.5 = 1.0$ matters: $\dfrac{e^1}{e^1 + 1} \approx 0.73$.
-
-    **Putting it together** (masked softmax, intermediate values rounded to three decimals and final probabilities to two):
-
-    | Token | Allowed? | Logit after masking | $e^{\text{logit}}$ | Probability |
-    | --- | --- | --- | --- | --- |
-    | `"` | no | $-\infty$ | $0$ | $0$ |
-    | `3` | yes | $1.5$ | $4.482$ | $0.73$ |
-    | `}` | no | $-\infty$ | $0$ | $0$ |
-    | `4` | yes | $0.5$ | $1.649$ | $0.27$ |
-
-    Without the mask, `"` had the highest logit ($2.0$, unmasked probability $\approx 0.46$) and would have been the favourite, breaking the numeric schema.
-
-    **Why it exists:** a single misplaced quote or comma makes JSON unreadable to a parser. Masking invalid logits to $-\infty$ guarantees valid syntax at every decoding step, whatever prose the model would have preferred.
-
-    **Where it connects:** this reuses the exact same $-\infty$-before-softmax trick as the causal mask in *Attention*, plugging into the decoding loop of *Inference and sampling* as one more logit transform before sampling. In *Retrieval, tools and agents*, tool calling relies on this mechanism so generated function calls match a strict schema.
+        *Attention* applies the same negative-infinity mask before softmax to hide future positions. In the loop from *Inference and sampling*, a grammar can instead hide next tokens that cannot lead to a valid completion. *Retrieval, tools and agents* uses this idea for structured arguments to functions. A complete call must also satisfy the tool's requirements for the actual values.

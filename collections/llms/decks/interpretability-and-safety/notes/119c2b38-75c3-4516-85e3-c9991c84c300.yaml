@@ -26,9 +26,10 @@ content:
     2. **Account for other heads, MLPs, and earlier layers.** By the time the last layer runs, every earlier layer's attention heads and MLPs have already transformed the residual stream. Interpretability studies often find factual links like *Louvre $\to$ Paris* retrieved by earlier MLPs and moved to the final token position long before the last layer.
     3. **Account for non-uniqueness of attention patterns.** Because earlier layers have already mixed token information across positions and downstream components can compensate, quite different attention patterns—even ones putting much less weight on *Louvre*—can sometimes yield nearly identical outputs.
     4. **Test causality with an intervention rather than weights alone.** To find out whether this last-layer head actually matters for *Paris*, you have to ablate it or *activation-patch* its output from a counterfactual prompt (such as *Which city is the Prado in?*) and measure whether the probability of *Paris* really drops.
-
-    **Why the others are tempting:**
-
-    - **Attention weights are random and carry no information:** hearing three strong caveats about attention maps makes it tempting to conclude they are meaningless. In fact, attention weights are learned, input-dependent softmax scores computed from queries $Q$, keys $K$, and key dimension $d_k$ via $\mathrm{softmax}(QK^\top / \sqrt{d_k})$—they give real diagnostic clues about where a head reads, just not a complete causal explanation on their own.
-
-    **Where it connects:** *Attention* derived the weighted sum $\sum_j a_{ij}\mathbf{v}_j$ and projection $W_O$, and *The transformer block* showed how heads and MLPs accumulate into one shared residual stream across all $n_{\text{layers}}$ blocks.
+  supplementary:
+    - title: 'Why the others are tempting'
+      content: |-
+        - **Attention weights are random and carry no information:** hearing three strong caveats about attention maps makes it tempting to conclude they are meaningless. In fact, attention weights are learned, input-dependent softmax scores computed from queries $Q$, keys $K$, and key dimension $d_k$ via $\mathrm{softmax}(QK^\top / \sqrt{d_k})$—they give real diagnostic clues about where a head reads, just not a complete causal explanation on their own.
+    - title: 'Where it connects'
+      content: |-
+        *Attention* derived the weighted sum $\sum_j a_{ij}\mathbf{v}_j$ and projection $W_O$, and *The transformer block* showed how heads and MLPs accumulate into one shared residual stream across all $n_{\text{layers}}$ blocks.
