@@ -41,3 +41,10 @@ content:
     - title: 'Why scale during training?'
       content: |-
         For dropout probability $0\leq p<1$, surviving values get multiplied by $1/(1-p)$. This *inverted dropout* convention leaves no extra rescaling to do at inference. In PyTorch, `model.train()` enables the random masking and rescaling in `nn.Dropout`. With `model.eval()`, the layer passes each value through unchanged.
+    - title: 'What happens as the dropout rate approaches one?'
+      content: |-
+        Suppose an activation is $2$ and the dropout rate is $0.99$. It survives only one time in a hundred on average. When it does, multiplying by $1/(1-0.99)=100$ gives $200$.
+
+        Its expected value is still $0.01\cdot200=2$. Most individual passes see zero, and a few see a very large value. Keeping the average fixed doesn’t keep the variation fixed.
+
+        At a dropout rate of exactly one, nothing survives. No finite multiplier can restore a nonzero average.

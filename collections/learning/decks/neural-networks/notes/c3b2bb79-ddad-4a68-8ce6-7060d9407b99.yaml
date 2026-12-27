@@ -31,3 +31,10 @@ content:
     - title: 'Why it exists'
       content: |-
         GELU keeps ReLU's clean behaviour far from zero while staying smooth everywhere (no sharp corner at $x = 0$) and keeping a small non-zero slope for moderately negative inputs rather than hard-zeroing them. Transformers such as BERT and GPT-2 adopted it; GPT-2's implementation uses a fast $\tanh$-based approximation rather than evaluating the exact normal CDF.
+    - title: 'Can a more negative input give a higher GELU output?'
+      content: |-
+        Yes. For the exact GELU function, the output is $x\Phi(x)$, where $\Phi(x)$ is the fraction of a standard normal distribution lying to the left of $x$.
+
+        At $x=-1$ the multiplier is about $0.159$, giving about $-0.159$. At $x=-2$ the multiplier is only about $0.023$, giving about $-0.046$. All figures are rounded from the underlying values.
+
+        The input doubled in magnitude, but the multiplier shrank by much more. This makes the output move back towards zero on the far negative side.

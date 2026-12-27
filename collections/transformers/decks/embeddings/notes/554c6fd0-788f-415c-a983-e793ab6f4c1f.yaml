@@ -36,3 +36,10 @@ content:
     - title: 'Why it matters'
       content: |-
         Researchers have linked bizarre behaviour in some LLMs on rare "glitch tokens" (tokens present in the tokenizer's vocabulary that barely appeared in the model's training text) to exactly these under-trained rows. That is one reason to train a tokenizer on data matching the model's own training corpus.
+    - title: 'What if the input and output share the table?'
+      content: |-
+        The rare-token argument assumes the row is learned through input lookups alone. Some models also use that very row to score the token as a possible next word. This is called **weight tying**.
+
+        Suppose the correct next word is *tea* and the model gives a rare alternative some probability. Training can lower the alternative’s score even though the alternative never appeared in the input. That signal can reach its shared row through the output calculation.
+
+        A rare token still gets few chances to learn from being read in context. How far its row moves also depends on the other jobs the table does.

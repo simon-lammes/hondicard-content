@@ -31,3 +31,11 @@ content:
     - title: 'Watch out'
       content: |-
         `loss.backward()` only computes gradients—it never changes `w` (an optimiser does that), and calling `backward()` again adds onto existing `.grad` values unless you clear them first.
+    - title: 'What if I have one loss per example?'
+      content: |-
+        Suppose two examples give losses $L_1$ and $L_2$. For one weight, their slopes are $6$ and $-2$. Before asking for a single gradient, decide how the two examples should count.
+
+        - Adding the losses gives a slope of $6-2=4$.
+        - Averaging them gives a slope of $(6-2)/2=2$.
+
+        For a tensor called `losses`, `losses.sum().backward()` and `losses.mean().backward()` make those two choices explicit. The distinction matters when you change the number of examples in a batch.

@@ -47,3 +47,10 @@ content:
         Notice how the single confident miss at position $3$ ($p = 0.1$, penalty $2.303$) accounts for half of the entire batch's loss.
 
         *Pretraining* minimises this exact loss over trillions of tokens, and exponentiating it gives perplexity, $e^{L}$ (here $e^{1.151} \approx 3.16$), from *Language modeling*.
+    - title: 'What if a few positions have no target?'
+      content: |-
+        Imagine four positions with actual next-token losses of $1$, $2$ and $3$ nats and one padding position. The mean over the three scored positions is $(1+2+3)/3=2$ nats.
+
+        If you replace the padding loss by zero but still divide by four, you report $1.5$ nats. The score just improved without a single better prediction.
+
+        Exclude padding from both the total and the count. If no positions remain, that batch has no mean token loss to report.

@@ -36,3 +36,10 @@ content:
         Across a long reply, many draws give the model repeated chances to sample something from the tail of unlikely tokens. A cutoff can reduce those surprises while leaving variety among likely continuations.
 
         At $k=1$ the result is greedy decoding. At $k=\lvert V\rvert$, where $\lvert V\rvert$ is the vocabulary size, sampling is unrestricted. A fixed $k$ keeps the same number of candidates whether one word dominates or dozens are plausible.
+    - title: 'Who gets the last place in a tie?'
+      content: |-
+        Imagine *mat* has probability $0.6$, while *floor* and *sofa* each have $0.2$. We want the top two.
+
+        A sampler that keeps exactly two tokens needs a rule to break the tie. If *floor* wins, its new probability is $0.2/0.8=0.25$ and *sofa* has no chance.
+
+        A sampler that keeps every token at least as likely as the second-ranked token retains all three. Both tied words keep their original $0.2$. When reproducing a result, check how the cutoff is implemented.

@@ -34,3 +34,14 @@ content:
     - title: 'What counts as SGD?'
       content: |-
         In the single-example version of *stochastic gradient descent* (SGD), $B=1$. In practice people also call the mini-batch version SGD. Using all $N$ examples exactly once per update gives full-batch gradient descent.
+    - title: 'What if some examples get picked more often?'
+      content: |-
+        Imagine a training set of two examples. At the current parameter value their slopes are $+2$ and $-2$. Giving each equal weight yields a full gradient of zero.
+
+        If we draw independently with replacement and pick the first example three times as often as the second, the expected slope of a single draw is
+
+        $$
+        0.75\cdot2+0.25\cdot(-2)=1.
+        $$
+
+        Bigger batches make the estimate concentrate around $1$. To estimate the original equal-weight gradient, change how you sample or compensate for the unequal chances in the weights.

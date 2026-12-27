@@ -41,3 +41,8 @@ content:
         `masked_fill` overwrites every entry where `mask` is `True` with $-\infty$ and leaves visible scores untouched.
 
         Some implementations use a large negative number such as `-1e9`. Whether it is representable and produces a zero weight depends on the number format and the other scores. Simply zeroing future weights *after* softmax would leave the visible weights summing to less than $1$ unless you normalised them again.
+    - title: 'What if every position is masked?'
+      content: |-
+        A masked position contributes zero to the softmax denominator. With an entire row masked, the denominator is zero too. The usual formula would ask for $0/0$ at every position. There is no way to give every position zero weight and still have the row sum to one.
+
+        This explains a useful detail of the ordinary causal mask. The first token can see itself, giving it one valid key with weight one. If a separate padding mask can remove even that key, the implementation needs an explicit rule for those empty rows.

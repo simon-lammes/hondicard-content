@@ -25,3 +25,10 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         In the *Embeddings* deck, each token id looks up one row of a learned table—its **embedding vector**. Because the model trains those vectors from data, embeddings of similar meanings *do* end up close together, regardless of their ids.
+    - title: 'Could we deliberately renumber the vocabulary?'
+      content: |-
+        Suppose `hug` and `bug` exchange IDs. If you also exchange the corresponding rows of the input embedding table, each word still retrieves its original vector.
+
+        At the other end, exchange the two output scores and any associated biases in the same way, so each score still names the right token. Use the updated ID map for decoding too.
+
+        With every use of those IDs changed consistently, the probabilities attached to the words stay the same. Changing only the tokenizer would send each word to the other word’s learned parameters.

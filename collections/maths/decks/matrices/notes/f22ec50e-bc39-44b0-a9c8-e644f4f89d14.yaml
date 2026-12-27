@@ -29,3 +29,8 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         Tensor shapes in PyTorch and LLM code almost always begin with a batch axis, as in `(batch, seq, d_model)`.
+    - title: 'Can a different batch change one example’s answer?'
+      content: |-
+        For a fixed matrix multiplication, each output row uses just its own input row and the shared weights. Replacing a different input row leaves this calculation alone.
+
+        Now add an operation that subtracts the batch average. For values $2$ and $4$, the average is $3$, so the first value becomes $-1$. Replace $4$ with $10$ and the average becomes $6$. That same first value now becomes $-4$. Whenever a layer uses statistics from the whole batch, it’s worth asking which examples went into those statistics.

@@ -32,3 +32,10 @@ content:
     - title: 'Can a column sum to more than one?'
       content: |-
         The weights a token *gives* (one row of the weight matrix) sum to $1$, not the weights a token *receives* (one column). A key word can be attended to heavily by many tokens—so its column can sum to far more than $1$—while an ignored word's column can sum to near $0$.
+    - title: 'Can repeating an identical key change the result?'
+      content: |-
+        Suppose two visible positions have equal scores and carry values $2$ and $8$. Each gets half the weight, so the output is $5$.
+
+        Now add an exact copy of the first key and value, keeping all scores equal. Each position gets a third of the weight. The output becomes $(2+2+8)/3=4$.
+
+        The original and its copy now receive two thirds of the weight together. Softmax gives a share to each position, even when two positions carry the same information.

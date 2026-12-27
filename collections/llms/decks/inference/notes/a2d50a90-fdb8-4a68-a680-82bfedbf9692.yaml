@@ -46,3 +46,10 @@ content:
         | 16-bit | $2$ | $37{,}748{,}736$ | $36$ MiB, about $37.7$ MB |
 
         A byte is eight bits. Dividing the precision by eight gives $32/8=4$ or $16/8=2$ bytes per stored number. One binary MiB is $2^{20}$ bytes and one decimal MB is $10^6$ bytes.
+    - title: 'Can two chats share the same cached tokens?'
+      content: |-
+        Suppose two chats start with the same $1{,}000$ tokens of instructions. Each then adds a different $100$-token question. With separate caches you store $2{,}200$ token positions. Sharing the prefix brings that down to $1{,}200$.
+
+        Why is sharing possible? In a causal model the instructions can’t attend to the questions that come later. With the same model, positions and inputs, their keys and values are the same in both chats.
+
+        If the chats diverge and later both say *thank you*, those words can already depend on different histories. Matching words alone are no longer enough to reuse their cached states.

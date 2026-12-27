@@ -49,3 +49,10 @@ content:
     - title: 'What the embedding lookup adds'
       content: |-
         In the *Embeddings* deck, the model's first layer takes this `(4, 6)` grid of IDs and looks up one learned vector of length $d_{\text{model}}$ for every ID, producing a tensor of shape `(4, 6, d_model)`. A one-hot representation would instead store $4\cdot6\cdot20=480$ entries for the same $24$ IDs, most of them zeros.
+    - title: 'How much of this batch is padding?'
+      content: |-
+        The four texts contain $4$, $3$, $6$ and $2$ real tokens. Together that’s $15$ tokens in $4\cdot6=24$ slots. The remaining $9$ slots are padding, or $37.5\%$ of the batch.
+
+        Try grouping similar lengths. The texts of lengths $6$ and $4$ need $12$ slots together. The texts of lengths $3$ and $2$ need just $6$. Now there are $18$ slots and only $3$ padding slots.
+
+        The same text fits in less space. Whether two smaller batches run faster also depends on the overhead of running them separately.

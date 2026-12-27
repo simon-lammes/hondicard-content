@@ -46,3 +46,14 @@ content:
         While the selected set stays fixed, the softmax weights change smoothly with the router's scores. Gradients through the weighted outputs can train the linear layer that produces those scores. The discrete choice of which experts enter the set can still change abruptly.
 
         An expert chosen a little more often may get more updates, improve faster and win even more tokens. Other experts then get little practice. An auxiliary **load-balancing loss** can penalise uneven routing alongside the usual cross-entropy.
+    - title: 'What happens if the router keeps just one expert?'
+      content: |-
+        Take a router that selects the top expert and **then** applies softmax over the selected scores. For any winning score $z$, its weight is
+
+        $$
+        \frac{e^z}{e^z}=1.
+        $$
+
+        Raising that score a little leaves the weight unchanged. As long as the winner stays the same, this mixing weight gives the router no gradient from the answer loss.
+
+        The order matters here. Applying softmax over all experts and retaining the winner’s original probability without rescaling would leave a weight that still varies with the scores.

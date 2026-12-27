@@ -41,3 +41,8 @@ content:
         Each layer norm standardises the entries of one position’s vector to mean zero and approximately unit standard deviation, then applies its own learned scale $\boldsymbol{\gamma}$ and shift $\boldsymbol{\beta}$. This controls each branch’s input scale while leaving a direct path for gradients through both additions.
 
         In GPT-2, attention mixes information from visible positions across several heads and uses the output projection $W_O$ to restore the model width $d_{\text{model}}$. The MLP applies the same two layers at each position. It expands to $4d_{\text{model}}$, applies the GELU activation and projects back to $d_{\text{model}}$.
+    - title: 'What happens if a whole block learns to do nothing?'
+      content: |-
+        Suppose both the attention branch and the MLP branch return zero vectors. The first addition leaves $\mathbf h=\mathbf x$. The second leaves $\mathbf y=\mathbf h$. The complete block returns exactly what it received.
+
+        The layer norms can still change the copies sent into the two branches. Those copies affect the running stream only through the corrections the branches return. When both corrections are zero, the original passes straight through.

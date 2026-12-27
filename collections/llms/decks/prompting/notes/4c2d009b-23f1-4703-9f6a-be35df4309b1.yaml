@@ -35,3 +35,10 @@ content:
     - title: 'Why it matters'
       content: |-
         Always design extraction schemas with an explicit escape hatch for missing or invalid inputs—such as nullable fields (`"total": null`), optional keys, or a boolean flag (`"is_invoice": false`)—and check that flag in application code before trusting extracted numbers.
+    - title: 'Why is a missing total different from zero?'
+      content: |-
+        One invoice lists a charge of £20 and a credit of £20. Another photo cuts off just above the total. If the extractor returns `0` for both, the two records look equally complete.
+
+        Suppose a third invoice has a total of £60. Treating the missing amount as zero gives an average of £20 across the three records. Recording it as `null` lets you report an average of £30 **across the two known totals** and flag one invoice for review.
+
+        The true average across all three is still unknown. A distinct value for “missing” keeps that uncertainty visible.

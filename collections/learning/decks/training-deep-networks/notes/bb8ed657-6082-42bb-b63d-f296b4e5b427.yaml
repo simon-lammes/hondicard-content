@@ -28,3 +28,11 @@ content:
     - title: 'What global means in a large model'
       content: |-
         For global norm clipping, imagine packing all parameters’ partial derivatives into one long vector $\mathbf g$. For $d$ entries, its length (the **Euclidean norm**) is $\lVert\mathbf g\rVert=\sqrt{g_1^2+\cdots+g_d^2}$, just like Pythagoras in two dimensions. Multiplying by any positive number $k$ gives $\lVert k\mathbf g\rVert=k\lVert\mathbf g\rVert$, with every component scaled in the same proportion. A common cap in language model training is $c=1.0$. When clipping is needed, every entry receives the same positive factor $c/\lVert\mathbf g\rVert$.
+    - title: 'Does it matter whether we clip before or after averaging?'
+      content: |-
+        Imagine two examples with gradients $10$ and $-2$ for a single weight. Set the maximum magnitude to $3$.
+
+        - **Average first.** The mean is $(10-2)/2=4$. Clipping gives $3$.
+        - **Clip first.** The two values become $3$ and $-2$. Their mean is $0.5$.
+
+        Clipping each example separately limits how much any one example can influence the average. Clipping the batch gradient limits the size of the combined gradient. The two procedures can lead to very different updates.

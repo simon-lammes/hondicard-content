@@ -39,3 +39,10 @@ content:
         A large outlier sets a wide step for its whole group. Small weights can then round to zero. Using smaller groups limits the damage.
 
         For nonnegative activations after a ReLU, the negative half of a symmetric grid sits unused. **Asymmetric quantization** introduces an integer offset called the zero-point, moving the code for zero so all $256$ levels can cover the useful range.
+    - title: 'What if every weight in a group is zero?'
+      content: |-
+        The largest absolute weight is then zero, so the usual scale would be $0/127=0$. Dividing any weight by that scale would ask for $0/0$, which is undefined.
+
+        Yet the group is easy to store exactly. Use integer code zero everywhere and choose a positive scale, say $1$. When we read the weights back, every entry is $0\cdot1=0$.
+
+        This is a useful test case for a quantiser. A group that contains only zeros should come back as zeros without ever dividing by zero.

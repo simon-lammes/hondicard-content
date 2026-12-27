@@ -45,3 +45,10 @@ content:
         For $n$ tokens, $QK^\top$ has shape $n\times n$. Each of the $n^2$ cells holds one query–key score. Doubling the number of positions doubles both the rows and the columns of the score matrix, giving four times as many scores.
 
         For example, ten tokens give $100$ entries and twenty give $400$. This quadratic growth makes full attention expensive even in implementations that avoid storing all the scores at once.
+    - title: 'Is the score table symmetric?'
+      content: |-
+        A square table has room for a score in each direction. Those scores can differ. Imagine two tokens whose queries and keys each have just one entry.
+
+        The first query is $2$ and the second key is $3$, so the first token gives the second a score of $6$. The second query is $1$ and the first key is $4$, so the reverse score is $4$.
+
+        If each token used the same vector for its query and its key, reversing the pair would just reverse a dot product. The raw scores would then be symmetric.

@@ -30,3 +30,10 @@ content:
     - title: 'Two uses in a language model'
       content: |-
         At the output, $K=\lvert V\rvert$ is the number of vocabulary tokens. Softmax gives probabilities for the next token. Inside *attention*, the candidates are positions in the text. Softmax turns similarity scores into weights that add to one, controlling how strongly each position contributes.
+    - title: 'Can we work backwards from probabilities to scores?'
+      content: |-
+        Try the probabilities $(0.75,0.25)$. The first is three times the second, so the first score must exceed the second by $\log 3$, where $\log$ is the natural logarithm.
+
+        The scores $(\log 3,0)$ give weights $(3,1)$ before normalisation. The scores $(\log 3+5,5)$ give both weights an extra factor of $e^5$. Dividing by their sum cancels that factor.
+
+        The probabilities pin down every score difference. To recover one particular list of scores, you can choose a reference class and set its score to zero.

@@ -68,3 +68,10 @@ content:
         A large model can verify several proposed positions in parallel, reusing one read of its weights. A better draft can yield a longer accepted prefix for the same verification cost. With greedy decoding, the verifier simply keeps matching choices and substitutes its own first disagreement.
 
         Pruning weights or aggressively reducing their precision can change model predictions. Speculative sampling preserves the target distribution in exact arithmetic. Individual random runs, floating-point results and finite benchmark scores can still differ.
+    - title: 'Can the model emit a token the draft never proposes?'
+      content: |-
+        Imagine the draft always proposes *tea*. The large model wants *tea* with probability $0.7$ and *coffee* with probability $0.3$.
+
+        The verifier accepts *tea* with probability $0.7/1=0.7$. On a rejection it looks at what the draft undersupplied. The entire shortfall is on *coffee*, so every rejection produces *coffee*.
+
+        That gives *coffee* exactly the required $30\%$ of draws in the long run. There’s no need to divide by its zero draft probability. The acceptance ratio is evaluated only for tokens the draft actually proposed.

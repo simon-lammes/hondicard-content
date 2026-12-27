@@ -31,3 +31,10 @@ content:
     - title: 'Watch out'
       content: |-
         A single leak anywhere in the pipeline—such as a broken causal mask or an unshifted target tensor—destroys prefix independence, giving a deceptively tiny training loss and a model that cannot generate coherent text.
+    - title: 'Is masking the last block enough?'
+      content: |-
+        Imagine two attention layers. In the first, position two is allowed to read position three. It can copy a clue about token three into its own vector.
+
+        In the second layer, a causal mask lets position two read only positions one and two. That still includes the vector that already carries the clue. Predicting token three from it would leak the answer.
+
+        A mask controls the route information can take in that layer. To protect the prediction, every earlier operation that mixes positions must respect the same boundary.

@@ -58,3 +58,12 @@ content:
     - title: 'Embedding a sequence at once'
       content: |-
         For a whole sequence of $n$ tokens, stacking the $n$ one-hot rows into a matrix $X$ ($n \times \lvert V \rvert$) lets $XE$ ($n \times d_{\text{model}}$) embed every token in the sequence at once.
+    - title: 'What if the input has two nonzero entries?'
+      content: |-
+        Suppose the first two rows of the embedding table are $(2,0)$ and $(0,4)$. A one-hot vector selects one row. Give those rows weights $0.75$ and $0.25$ instead, with zero elsewhere. The first row contributes $(1.5,0)$ and the second contributes $(0,1)$. Adding them gives
+
+        $$
+        (1.5,0)+(0,1)=(1.5,1).
+        $$
+
+        This is the average vector you’d expect from repeatedly drawing one token with those probabilities. Feeding the average vector through a nonlinear network can give a different result from running each token through the network and averaging the answers afterwards.

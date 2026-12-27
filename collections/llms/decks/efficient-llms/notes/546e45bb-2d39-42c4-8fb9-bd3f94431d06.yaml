@@ -46,3 +46,11 @@ content:
     - title: 'What gets faster and what stays the same?'
       content: |-
         The projections $W_K$ and $W_V$ that produce keys and values get smaller. At each step of autoregressive decoding, every query head still scores the entire visible history. The benefit in decoding comes from fetching fewer cached bytes for those scores and weighted sums. That can leave room for longer contexts or more users per batch.
+    - title: 'Do heads that share keys have to look at the same word?'
+      content: |-
+        Imagine two tokens with one-number keys $1$ and $-1$. Two heads share these keys. The first head has query $2$ and the second has query $-2$.
+
+        - The first head’s dot products are $2$ and $-2$. It favours the first token.
+        - The second head’s dot products are $-2$ and $2$. It favours the second.
+
+        Even the values can be shared. If the tokens carry different values, combining them in different proportions gives the heads different outputs. The shared cache still leaves each head free to ask its own question.

@@ -27,3 +27,11 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         LLM pretraining sets are so enormous that much of the data is seen only once or a few times, so LLM training is usually tracked in *steps* and *tokens seen* rather than epochs.
+    - title: 'What happens to a partly filled batch?'
+      content: |-
+        Try $10{,}050$ examples with room for $100$ in each batch. After $100$ full batches there are $50$ examples left.
+
+        - Keep those $50$ together and you get $101$ updates, assuming one update per batch.
+        - Drop the incomplete batch and you get $100$ updates. Those last $50$ examples contribute nothing on this pass.
+
+        If the order stays fixed, dropping the last batch can exclude the same examples every time. Shuffling changes which examples miss out.

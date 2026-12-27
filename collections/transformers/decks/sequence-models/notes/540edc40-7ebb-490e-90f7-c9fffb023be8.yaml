@@ -44,3 +44,12 @@ content:
     - title: 'How memory survives many steps'
       content: |-
         With forget gate near $1$ and input gate near $0$, the old value can carry forward without a repeated matrix multiplication or $\tanh$ on that direct path. The same path can carry gradients back through many steps, even hundreds if the forget factors stay sufficiently close to one.
+    - title: 'Do the forget and input gates have to add up to one?'
+      content: |-
+        Each gate has its own setting. Imagine one memory slot containing $0.8$, a candidate value of $0.8$ and both gates set to $0.9$. The new memory is
+
+        $$
+        0.9\cdot0.8+0.9\cdot0.8=1.44.
+        $$
+
+        That exceeds both starting values. The cell can keep much of the old memory and write a lot of new information at the same time. Its stored value can grow beyond one even though the $\tanh$ used to read it out stays between $-1$ and $1$.

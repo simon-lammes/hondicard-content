@@ -43,3 +43,10 @@ content:
     - title: 'Why it matters'
       content: |-
         An LLM consists of billions of weights, so choosing between $4$, $2$, $1$, and $0.5$ bytes per number directly determines which hardware can hold the model and how many bytes must stream from memory for every generated token.
+    - title: 'How do you store half a byte?'
+      content: |-
+        A byte has eight bits. You can put one four-bit code in its first four bits and another in its last four. For instance, `0011` and `0101` fit together as `00110101`.
+
+        What if there are five codes? Two bytes hold the first four, and a third byte holds the last one with four bits to spare. The codes occupy $20$ bits, but a separate buffer of whole bytes needs $24$ bits.
+
+        For a large packed array this last half-byte matters very little. Padding every short row separately can waste more space.

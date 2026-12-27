@@ -35,3 +35,14 @@ content:
     - title: 'Why it matters'
       content: |-
         Keep a strict split even during prompt engineering—iterate and compare variants on a *development* set, then evaluate the final chosen prompt once on a separate *held-out test* set.
+    - title: 'What if all thirty variants make the same mistakes?'
+      content: |-
+        Imagine thirty prompts that produce identical pass and fail results on every case. Choosing the highest score gives exactly the same result as using the first prompt. There is still uncertainty from testing on only fifty cases, but the choice among prompts adds none.
+
+        At the other extreme, imagine each prompt has an independent $1\%$ chance of getting a particularly lucky score. The chance that at least one of thirty gets lucky is
+
+        $$
+        1-0.99^{30}\approx0.26.
+        $$
+
+        Real variants often share successes and mistakes. The number of variants alone can’t tell you the size of the selection effect. A fresh test set checks the winner without reusing the cases that helped it win.

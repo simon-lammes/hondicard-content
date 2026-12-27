@@ -117,6 +117,30 @@ part they missed.
   into one entry and give it a specific title. Turn any context in the old heading into a
   sentence in the body. Remove the repeated label and check that the remaining prose still flows.
 
+**Questions a curious learner might ask next**
+
+Read the card once for the answer and again for the questions it raises. Do this for both
+Markdown and derivations, including cards whose original background is already intact.
+
+- Notice a condition such as “positive”, “independent”, “nonzero” or “on average”. Why does
+  the solution rely on it? What happens at the boundary, just inside it and beyond it? Try
+  changing one assumption at a time. Look for an exception or an easy mistake to make.
+- On a conceptual or code card, try a different question. What information was lost? Could
+  two different inputs produce the same result? Would a change of units, a tie, an empty
+  input or a different order change the conclusion? Can a small example settle it?
+- Keep the condition itself visible where the solution relies on it. Put the deeper question
+  in an independently readable `content.supplementary` entry with a short plain-text title.
+  Answer it with a mechanism, a contrasting pair of cases or a worked counterexample. Explain
+  what the example establishes and where the claim stops. Check the numbers and the units.
+- For the calculator exercise, “Why must x be positive?” follows naturally from the first
+  step. Successive halvings explain why no real exponent gives zero or a negative number.
+  A positive input of one half gives a negative logarithm. This distinction helps a learner
+  who would otherwise rule out a perfectly valid answer.
+- Check the entire note, including closed reasons, quiz feedback and existing topics. Look at
+  related cards too. A short local explanation can make the card self-contained even when a
+  separate card covers the idea in depth. Skip a new entry if it would simply repeat what the
+  reader can already find here. There is no quota. Never remove an existing insight to make room.
+
 **Teaching principles for both forms**
 
 - **Take 1–3 steps back, right where the prerequisite is needed.** Never bury prerequisites in a
@@ -168,7 +192,7 @@ part they missed.
 
 ### Validation checklist
 
-Read every explanation back against six tests before considering it done:
+Apply all seven checks to every explanation.
 
 1. **2–3 steps behind test:** can a learner who forgot 1–3 layers of prerequisites follow every step
    from top to bottom and genuinely understand the solution?
@@ -186,6 +210,9 @@ Read every explanation back against six tests before considering it done:
 6. **Independent reading.** Can a learner follow the solution with every section closed, then
    open any single reason or background topic and understand it? Read tables, formulas and code
    at phone width. Split long expressions at meaningful points and keep all the reasoning.
+7. **Follow-up question.** What might a learner ask after understanding the answer? Does
+   changing one condition reveal something useful? If so, can they find the answer under a
+   clear title without needing to open a second topic?
 
 ### The kinds of notes
 
@@ -354,6 +381,26 @@ content:
         $$
 
         Base $1$ fails for two related reasons. Every power of $1$ is $1$, so there’s no unique exponent to recover, and $\ln 1=0$ would make us divide by zero.
+    - title: 'Why must x be positive?'
+      content: |-
+        A logarithm asks which exponent $y$ makes $2^y=x$. Start at $2^0=1$ and lower the exponent one step at a time. Each step halves the result.
+
+        | Exponent $y$ | Result $2^y$ |
+        | --- | --- |
+        | $1$ | $2$ |
+        | $0$ | $1$ |
+        | $-1$ | $1/2$ |
+        | $-2$ | $1/4$ |
+        | $-3$ | $1/8$ |
+        | $-10$ | $1/1{,}024$ |
+
+        **Can we reach zero?** Every halving leaves something positive. Fractional exponents work too. For example, $2^{-1/2}=1/\sqrt{2}$ lies between $1/2$ and $1$. In general, $2^{-a}=1/2^a$ for $a>0$, so even a very negative exponent still gives a positive result.
+
+        As $x$ approaches zero from above, $\log_2 x$ falls without bound. That describes a limit. The logarithm at zero itself is undefined.
+
+        **What about a negative input?** No real power of $2$ gives $-4$, for example. Powers of $e$ stay positive too, so switching to the calculator’s $\ln$ key won’t help.
+
+        **Can the answer be negative?** Yes. Try $\ln(1/2)$ divided by $\ln 2$. You get $-1$, exactly the exponent that gives $2^{-1}=1/2$. The input has to be positive. The answer can have either sign or be zero.
 ```
 
 ### Workflow for agents
@@ -364,7 +411,7 @@ content:
    where a concept is already taught and to avoid duplicates.
 2. Write new notes as files in the deck's `notes/` directory, one note each, any file name.
 3. Run `node .hondicard/validate.mjs --assign-ids` and fix every error and warning.
-4. Read every note back against the six validation tests above, including the original note when
+4. Read every note back against the seven validation tests above, including the original note when
    revising. Verify that the short answer stays short, every claim and computed number is
    accurate, and the full background is there for readers who want it.
 

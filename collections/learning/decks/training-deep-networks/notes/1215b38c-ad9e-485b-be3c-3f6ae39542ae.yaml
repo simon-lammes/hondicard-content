@@ -51,3 +51,10 @@ content:
     - title: 'Why all zeros can be worse'
       content: |-
         In a plain stack of ReLU layers with all weights and biases zero, all hidden outputs are zero. The output weights multiply zero activations, so their gradients are zero too. Going backwards, the zero outgoing weights cut off the gradients to hidden layers. With an ordinary linear output layer, only its biases can learn in this situation.
+    - title: 'Is starting at zero a problem for a single straight line?'
+      content: |-
+        Take the prediction $wx+b$ and the squared error on input $2$ with target $3$. Start at $w=b=0$. The prediction is zero and the error before squaring is $-3$.
+
+        The slope for the bias is $2(-3)=-6$. The slope for the weight is $2(-3)\cdot2=-12$. Both can move on the first update.
+
+        Here the input and the constant bias already play different roles. The symmetry problem arises when interchangeable hidden neurons start with identical roles and keep receiving identical updates.

@@ -43,3 +43,10 @@ content:
     - title: 'Why attention divides by the square root'
       content: |-
         In *Attention Is All You Need*, dividing dot products by $\sqrt{d_k}$ brings the standard deviation back to $1$ under these assumptions. This reduces the risk that a wide head’s softmax concentrates almost all its weight on one position before training.
+    - title: 'What if the two random vectors are identical?'
+      content: |-
+        Start with $64$ independent entries, each with mean zero and variance one. Dot the vector with a copy of itself. Each product is now a square, so the signs can no longer cancel.
+
+        The mean square of each entry is $1$. The sum of $64$ squares therefore has expected value $64$. Dividing by $\sqrt{64}=8$ leaves an expected score of $8$.
+
+        For independent vectors the dot product is centred at zero and $8$ describes its typical spread. Reusing the same vector changes the calculation even though the individual entries still have the same distribution.

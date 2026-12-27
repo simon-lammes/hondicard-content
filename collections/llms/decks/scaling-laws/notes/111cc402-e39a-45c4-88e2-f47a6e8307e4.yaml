@@ -26,3 +26,10 @@ content:
         This fit predicts held-out cross-entropy, the average surprise on fresh text. With $\log$ the natural logarithm, the unit is nats per token. The floor $E$ estimates the uncertainty inherent in predicting the text from the available context, also called its *conditional entropy*.
 
         At fixed data count $D$, unlimited model size leaves $E+B/D^\beta$. At fixed parameter count $N$, unlimited data leaves $E+A/N^\alpha$. Here $A,B$ set the sizes of the two penalties and $\alpha$ (“alpha”) and $\beta$ (“beta”) control how fast they shrink. Hoffmann et al. (2022) minimised the fitted law subject to the approximate training budget $C\approx6ND$ to study how much of each resource to buy.
+    - title: 'Must the two loss penalties be equal at the best split?'
+      content: |-
+        Imagine keeping training compute fixed, so doubling the parameter count $N$ requires halving the token count $D$. Suppose the two penalties in the fitted law are currently equal at $0.4$ each.
+
+        For a toy example, take the parameter exponent $\alpha=1$ and the data exponent $\beta=1/2$. Doubling $N$ halves the first penalty to $0.2$. Halving $D$ multiplies the second by $\sqrt2$, taking it to about $0.566$.
+
+        The sum falls from $0.8$ to about $0.766$. The fixed loss floor stays put. Equal penalties didn’t give the best split because they respond at different rates to a change in budget allocation.

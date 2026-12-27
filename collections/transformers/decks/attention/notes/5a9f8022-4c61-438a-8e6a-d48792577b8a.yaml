@@ -51,3 +51,10 @@ content:
         Caching turns each decode step from reprocessing the whole prefix into computing one new attention row—at the cost of memory that grows linearly with sequence length, unlike an RNN's fixed-size hidden state.
 
         *Inference and sampling* analyses KV-cache memory use and why reading cached keys and values from memory often limits generation speed.
+    - title: 'Can we reuse the cache after editing the prompt?'
+      content: |-
+        Imagine changing token four of a ten-token prompt, with the first three token IDs and their positions unchanged. A causal model couldn’t see token four when it processed those first three. Their cached keys and values are still valid for the same model.
+
+        Starting at token four, the computation can change. Even an unchanged word later in the prompt may now be read in a different context. A safe rule is to reuse the longest unchanged prefix and recompute from the first changed token.
+
+        Compare token IDs when finding that boundary. Editing one character can change how a nearby piece of text is tokenised.

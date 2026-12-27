@@ -38,3 +38,10 @@ content:
     - title: 'Which axis holds the classes?'
       content: |-
         For batched inputs, PyTorch’s `F.cross_entropy` treats axis `1` as the classes. Passing `(batch, seq, vocab)` directly would put the sequence length in that role. Alongside the flattened approach, you can move the vocabulary axis to the middle with `logits.transpose(1, 2)` and keep targets shaped `(batch, seq)`.
+    - title: 'Can the shapes be right while the labels are wrong?'
+      content: |-
+        Imagine two texts with three targets each. Their rows are `[1, 2, 3]` and `[4, 5, 6]`. Reading across each row puts the six targets in order `1, 2, 3, 4, 5, 6`.
+
+        Now swap the batch and sequence axes of the targets alone before flattening them. The order becomes `1, 4, 2, 5, 3, 6`. There are still six labels, yet the second row of predictions is now graded against label `4` instead of `2`.
+
+        Check one or two original positions by hand. The loss function sees the right number of rows either way.

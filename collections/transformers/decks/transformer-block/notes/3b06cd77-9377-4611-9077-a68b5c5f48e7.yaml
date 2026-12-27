@@ -67,3 +67,10 @@ content:
         With RoPE, moving both positions forward by $97$ adds the same rotation to both vectors in each coordinate pair. A head can use the same geometric relationship for “four places back” anywhere in a text. Learned absolute position tables have no built-in guarantee of this symmetry.
 
         The starting vectors must match. In real text the context can change the queries and keys. Even equal scores can get different softmax weights when other visible tokens change.
+    - title: 'Do equal relative positions guarantee equal attention weights?'
+      content: |-
+        Suppose moving a query and a key together preserves their raw score. The attention weight also depends on the scores of every other visible key.
+
+        With two equally scoring keys, each gets $1/2$. Add a third key with the same score and each gets $1/3$. The original query–key score has stayed exactly the same.
+
+        A rotation can preserve the effect of a relative offset on a pair. It doesn’t guarantee that the rest of the context, or even the number of competitors, stays the same.

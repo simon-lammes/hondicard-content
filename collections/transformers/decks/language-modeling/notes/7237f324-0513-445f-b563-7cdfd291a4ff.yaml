@@ -35,3 +35,10 @@ content:
         The model predicts from its own earlier outputs. In this basic loop, token $t$ must be chosen before the model can condition on it to predict token $t+1$, so there is one model run per new token.
 
         The *Inference and sampling* deck compares greedy selection (argmax, taking the highest probability) with random sampling. Temperature adjusts how concentrated the probabilities are. Top-$k$ and top-$p$ restrict the pool of candidates by count or cumulative probability.
+    - title: 'Does choosing the favourite each time give the likeliest text?'
+      content: |-
+        Imagine a model that generates a two-word title. The first word is *River* with probability $0.7$ or *Moon* with probability $0.3$.
+
+        After *River*, the model splits its probability equally among four endings. Each complete title starting with *River* has probability $0.7/4=0.175$. After *Moon*, it chooses *Valley* with probability $0.9$. The title *Moon Valley* therefore has probability $0.3\cdot0.9=0.27$.
+
+        If each word is a single token, choosing the most likely next token commits to *River* before the model gets to compare the endings. The most likely complete title starts with *Moon*.
