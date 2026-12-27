@@ -184,6 +184,61 @@
         }
       ]
     },
+    "derivedFrom": {
+      "type": "object",
+      "properties": {
+        "publicationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "The publication this was copied from."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "description": "The address of the publication on Discover."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "The title of the publication."
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Who the publication credits: \"by {attribution}\"."
+        },
+        "license": {
+          "type": "string",
+          "const": "CC-BY-SA-4.0",
+          "description": "The license the publication was copied under."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?:\\/\\/\\S+$",
+          "description": "Where the publication was read when it was copied."
+        },
+        "forkedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "description": "When the copy was made, in UTC."
+        }
+      },
+      "required": [
+        "publicationId",
+        "slug",
+        "title",
+        "attribution",
+        "license",
+        "url",
+        "forkedAt"
+      ],
+      "description": "The publication this is a copy of, whose credit it carries under CC BY-SA 4.0. Written by Hondicard; leave it as it is."
+    },
     "createdAt": {
       "description": "When this was created, in UTC. Written by Hondicard.",
       "type": "string",
