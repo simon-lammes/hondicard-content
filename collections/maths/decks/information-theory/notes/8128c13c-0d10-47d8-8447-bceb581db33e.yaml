@@ -45,3 +45,11 @@ content:
         $$
 
         Adding the log-probabilities gives the log of that product. For a fixed number of tokens, a smaller mean loss therefore means the model gave the whole text higher probability.
+    - title: 'Should every text get the same weight?'
+      content: |-
+        Suppose a two-token text has mean loss $1$ nat per token and an eight-token text has mean loss $3$ nats per token.
+
+        - **Choose a text uniformly.** Averaging the two means gives $(1+3)/2=2$ nats per token.
+        - **Choose a token uniformly.** The short text contributes $2\cdot1=2$ nats and the long one $8\cdot3=24$. Over ten tokens the mean is $26/10=2.6$ nats per token.
+
+        Both averages have clear meanings. To report loss per token across the whole collection, add the losses and divide by the number of tokens that were actually scored.

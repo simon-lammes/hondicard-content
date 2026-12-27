@@ -25,3 +25,8 @@ content:
     - title: 'Watch out'
       content: |-
         The embedding table is a regular trainable layer, not a fixed preprocessing step. In PyTorch, `nn.Embedding` stores the table in `emb.weight`, which receives gradients and updates alongside every other parameter.
+    - title: 'Could two tokens start with identical embeddings?'
+      content: |-
+        Imagine two separate rows with exactly the same numbers. A training example looks up the first token and gives its row a nonzero gradient. The second row is unused. If the table serves only as an input lookup, the first row can now move while the second stays put.
+
+        The token IDs already tell the learning algorithm which row was used. This is different from two hidden neurons that receive identical inputs and identical feedback. Equal starting numbers alone don’t guarantee equal updates.

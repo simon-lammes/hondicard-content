@@ -67,3 +67,16 @@ content:
         | Nucleus | | $2$ tokens | $3$ tokens | $4$ tokens |
 
         Applying temperature first changes variety in two ways. Raising it flattens the probabilities among surviving tokens and can also let more words into the nucleus. Top-k would keep the same names at every positive temperature here.
+    - title: 'Does it matter which setting we apply first?'
+      content: |-
+        Suppose two tokens have probabilities $0.6$ and $0.4$ at temperature $1$. Set the top-p threshold to $0.65$ and the temperature to $0.5$.
+
+        **Filter first.** The leading token falls short of $0.65$, so both survive. Cooling then squares their probabilities and rescales them. The leader gets
+
+        $$
+        \frac{0.6^2}{0.6^2+0.4^2}\approx0.69.
+        $$
+
+        **Cool first.** The leader already has about $0.69$ when we apply the cutoff. It clears the threshold by itself and ends up with probability $1$.
+
+        The ranking stays the same in both orders. What changes is the probability the filter sees when it decides where to stop.

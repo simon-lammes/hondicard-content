@@ -48,3 +48,14 @@ content:
     - title: 'Where a language model’s learning signal starts'
       content: |-
         At each position, the model compares a vector $\mathbf p$ of predicted next-token probabilities with a one-hot target $\mathbf y$. The difference $\mathbf p-\mathbf y$ gives the slopes of that position’s loss with respect to the logits. *Backpropagation* carries those slopes back through the layers to find how the model’s actual parameters should change.
+    - title: 'What changes if we use a temperature?'
+      content: |-
+        Let $z_i$ be a raw score and $T>0$ the temperature. Softmax now receives $u_i=z_i/T$. If $p_i$ is the resulting probability and $y_i$ is the target entry, the loss slope with respect to $u_i$ is $p_i-y_i$.
+
+        One more link in the chain connects $u_i$ to the original score. Its slope is $1/T$, so
+
+        $$
+        \frac{\partial L}{\partial z_i}=\frac{p_i-y_i}{T}.
+        $$
+
+        Changing $T$ also changes the probabilities themselves. Doubling the temperature therefore needn’t halve the original gradient.

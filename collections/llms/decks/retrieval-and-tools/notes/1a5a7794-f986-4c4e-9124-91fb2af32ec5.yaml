@@ -37,3 +37,10 @@ content:
     - title: 'What overlap costs'
       content: |-
         On a long document, moving by $250$ instead of $300$ creates about $300/250=1.2$ times as many chunks. That means roughly $20\%$ more vectors to store and search. Retrieving neighbouring chunks can also put duplicate text into the prompt. Splitting at sentence or paragraph boundaries first can prevent many breaks before adding overlap.
+    - title: 'What is the longest passage guaranteed to fit?'
+      content: |-
+        Number tokens from zero. The first chunk covers tokens $0$ through $299$, the next $250$ through $549$. Both include the $50$ tokens from $250$ through $299$.
+
+        The trickiest place to start is token $249$, just before the second chunk begins. From there, **51 tokens** still fit in the first chunk, counting both $249$ and $299$. Start one token later and you can use the second chunk instead.
+
+        A passage of $52$ tokens from $249$ through $300$ defeats both chunks. The first misses its last token and the second misses its first. This pattern repeats at every boundary, so with these fixed windows and the final part of the document included, $51$ is the guarantee. Much longer passages can fit if they start in a better place.

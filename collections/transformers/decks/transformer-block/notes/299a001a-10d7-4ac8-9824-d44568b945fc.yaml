@@ -32,3 +32,13 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         GPT-2 learns its position vectors as a trainable table; the original 2017 transformer computed them from fixed sine and cosine waves; many newer models use RoPE, which rotates queries and keys inside attention instead of adding a vector to the input. Other notes of this deck cover all three.
+    - title: 'How can the same position vector help different words?'
+      content: |-
+        Imagine the words *cat* and *dog* at the same position in two sentences. Let their token vectors be $\mathbf c$ and $\mathbf d$, and let $\mathbf p$ be the shared position vector. Subtract the two combined inputs.
+
+        $$
+        (\mathbf c+\mathbf p)-(\mathbf d+\mathbf p)
+        =\mathbf c-\mathbf d
+        $$
+
+        Adding the same vector moves both points by the same amount. Their difference survives intact. Conversely, if the word stays fixed and only its position changes, subtracting the two inputs cancels the word vector and leaves the position difference.

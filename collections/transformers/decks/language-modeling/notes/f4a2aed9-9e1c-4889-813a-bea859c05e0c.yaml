@@ -27,3 +27,10 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         GPT-2's vocabulary of $50{,}257$ tokens is made of $256$ raw bytes, $50{,}000$ BPE merges, and $1$ special end-of-text token written `<|endoftext|>`. During pretraining, that same token also separates independent documents packed into one training sequence.
+    - title: 'Does an end token guarantee that generation stops?'
+      content: |-
+        Imagine that at every step the model assigns the end token probability $0.1$ and one other token probability $0.9$.
+
+        If you always choose the more likely token, the end token never wins. If you sample afresh at each step, the chance of continuing for at least ten choices without stopping is $0.9^{10}$, about $35\%$. That chance keeps falling as you allow more steps.
+
+        A separate length limit gives a firm stopping point even when the model keeps choosing to continue.

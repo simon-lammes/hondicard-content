@@ -32,3 +32,10 @@ content:
     - title: 'Watch out'
       content: |-
         *Generating* new text one token at a time is sequential for *both* RNNs and transformers, because no model can read token $6$ before it has generated token $5$. The huge parallelization gap appears during training (and when reading a known prompt), where all input tokens are already available.
+    - title: 'Which part can we still compute in parallel?'
+      content: |-
+        At each step a simple recurrent network adds two contributions before applying its activation. One comes from the current input, $W_x\mathbf x_t$. The other comes from the previous hidden state, $W_h\mathbf h_{t-1}$.
+
+        During training the whole input text is available. You can multiply every input vector by the same matrix $W_x$ in one batch and set those results aside.
+
+        You still have to wait for the preceding state before computing the second contribution. Preparing all the inputs early saves work inside the loop while leaving the chain of dependencies in place.

@@ -40,3 +40,11 @@ content:
     - title: 'Why slicing still needs a mask'
       content: |-
         At position $t$, the intended label is column $t+1$ of the original text. Except for the last label, it also occurs one column later in the input slice. Causal masking keeps that future information out of the prediction, while still allowing the model to use the current input.
+    - title: 'How could we train on the first token too?'
+      content: |-
+        Put a special start token before the first real token. Suppose its ID is `0`. For the text `[5, 9, 2, 7]` the shifted rows become
+
+        - Inputs `[0, 5, 9, 2]`
+        - Targets `[5, 9, 2, 7]`
+
+        Now the first prediction asks which token begins a text. Its only clue is the start marker. The following three predictions still use the real words before them. If a sequence is a continuation of an earlier chunk, using the actual preceding context asks a different question.

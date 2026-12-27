@@ -47,3 +47,16 @@ content:
     - title: 'Why use temperature in distillation?'
       content: |-
         A confident teacher can put almost all its probability on one token, hiding distinctions among plausible alternatives. For each model's vector of logits $\mathbf{z}$, using $\mathrm{softmax}(\mathbf{z}/T)$ at temperature $T>1$ makes those alternatives more visible. When combining this soft target with a hard label, a common convention multiplies the soft-target loss by $T^2$ to compensate for the change in gradient scale.
+    - title: 'What if the student rules out a possible answer?'
+      content: |-
+        Suppose the teacher gives one token probability $0.1$. If the student gives it probability $q$, that token contributes $-0.1\log q$ to the cross-entropy, using the natural logarithm.
+
+        | Student probability | Contribution in nats |
+        | ---: | ---: |
+        | $0.1$ | $0.230$ |
+        | $0.01$ | $0.461$ |
+        | $0.001$ | $0.691$ |
+
+        Each tenfold cut adds about $0.230$ nats, however small the probability already is. At exactly zero the loss is infinite because the teacher still assigns the token positive probability.
+
+        If the teacher itself gives a token zero probability, that token contributes zero to the average. It would never be drawn from the teacher.

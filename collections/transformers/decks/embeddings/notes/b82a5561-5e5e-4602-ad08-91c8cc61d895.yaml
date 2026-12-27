@@ -57,3 +57,10 @@ content:
         Averaging token vectors to represent a whole text is called *mean pooling*. If *dog bites man* and *man bites dog* use the same three token IDs in different orders, pooling these raw embeddings gives identical vectors. Addition ignores order. *The transformer block* shows how models can add positional information before processing the vectors.
 
         Each lookup selects one row of the embedding table. You could get it by multiplying a one-hot row of length $5{,}000$ by the table. The lookup skips that intermediate vector and returns just the $32$ features.
+    - title: 'Should padding count towards the average?'
+      content: |-
+        Suppose two real tokens have vectors $(2,0)$ and $(0,4)$. Their mean is $(1,2)$. Append two padding positions with vectors $(0,0)$. A plain mean over all four positions becomes $(0.5,1)$.
+
+        Even zero padding changes the divisor. To keep the result independent of padding, add only the real vectors and divide by the number of real positions. A mask records which positions count.
+
+        An entirely padded row has no real positions. Decide how to handle it before dividing, since the mean of an empty set is undefined.

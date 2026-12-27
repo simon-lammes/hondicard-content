@@ -46,3 +46,10 @@ content:
     - title: 'What would make a key stand out?'
       content: |-
         With query $\mathbf{q}_i$ at row $i$, common key $\mathbf{k}$ and key width $d_k$, every column gets the same score $\mathbf{q}_i\cdot\mathbf{k}/\sqrt{d_k}$. Call the common score $c_i$. Then $a_{ij}=e^{c_i}/(n e^{c_i})=1/n$ even when $c_i$ changes from row to row. Adding the same constant to an entire row leaves softmax unchanged. Selectivity in this unmasked calculation requires differences between the scores of individual keys.
+    - title: 'What if we put the causal mask back?'
+      content: |-
+        With identical keys, every visible position in a row still gets the same score. The mask changes which positions are visible.
+
+        Try the values $2$, $4$ and $9$ in that order. The first position can use only itself and returns $2$. The second returns $(2+4)/2=3$. The third returns $(2+4+9)/3=5$.
+
+        The head now computes a running average. Different positions can give different outputs even though the keys provide no way to favour one visible position over another.

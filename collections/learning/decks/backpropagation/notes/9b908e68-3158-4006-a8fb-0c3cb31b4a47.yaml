@@ -52,3 +52,10 @@ content:
     - title: 'Why many shortcuts help'
       content: |-
         Stacking residual blocks creates a route through the additions all the way back to early layers. This direct contribution is sometimes called a *gradient highway*. It can keep a useful signal alive when the learned branches shrink theirs. Other branches can still reinforce or cancel it. *Training deep networks* and *The transformer block* explore this mechanism.
+    - title: 'Can a shortcut ever pass back zero gradient?'
+      content: |-
+        Take a one-number residual block $y=x+F(x)$ and choose the correction $F(x)=-x$. The shortcut has slope $1$. The correction has slope $-1$. Adding the contributions gives zero.
+
+        You can see the same cancellation in the forward pass. Every input produces $y=x-x=0$, so no nudge to the input can affect a loss that depends on it only through $y$.
+
+        The shortcut gives the gradient a direct path. The other path still gets a vote in the total.

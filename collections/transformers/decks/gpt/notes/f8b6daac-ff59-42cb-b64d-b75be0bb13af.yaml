@@ -55,3 +55,10 @@ content:
         This loop recomputes every position in the input window each time. While the prefix and its positions stay fixed, the causal mask keeps earlier states unchanged as tokens are appended. A *KV cache* saves their keys and values. Once this code crops and renumbers the input, that simple reuse no longer applies.
 
         *Inference and sampling* expands the two lines between `logits[:, -1, :]` and `torch.cat` to add greedy decoding, temperature scaling, top-k, and top-p.
+    - title: 'What if the last column contains padding?'
+      content: |-
+        Suppose two prompts share a batch. One has three tokens and the other has five. With padding on the right, the first row might look like `[A, B, C, PAD, PAD]`.
+
+        The index `-1` selects the second padding position for that row. Even a mask that hides padding keys doesn’t move the index to `C`. The distribution you want is the one at the last real token.
+
+        For this layout, select position $2$ in the first row and position $4$ in the second, counting from zero. A single shared index works only when the prompts end in the same column.

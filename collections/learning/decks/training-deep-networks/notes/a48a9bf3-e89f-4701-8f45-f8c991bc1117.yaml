@@ -45,3 +45,10 @@ content:
     - title: 'Where GPT uses layer norm'
       content: |-
         In a *pre-norm* GPT block, layer norm acts on each position’s vector before attention, which mixes information across positions, and before the MLP, which transforms one position at a time. Because the statistics come from that vector alone, the same calculation works in training and single-example generation.
+    - title: 'What if all the entries are identical?'
+      content: |-
+        Try $(5,5,5)$. The mean is $5$, so subtracting it gives $(0,0,0)$. The variance is zero too. Without the small positive constant $\epsilon$, every entry would ask for $0/0$.
+
+        With the stabiliser, each entry becomes $0/\sqrt{\epsilon}=0$. Multiplying by the learned scale still gives zero. The final output is just the learned shift vector $\boldsymbol{\beta}$.
+
+        The same happens for $(9,9,9)$. After centring, layer norm has no way to recover which common value you started with.

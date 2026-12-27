@@ -41,3 +41,11 @@ content:
     - title: 'What adding one to a score does'
       content: |-
         Since the odds are $e^z$, increasing $z$ by one multiplies the odds by $e\approx2.72$. With many classes in softmax, the analogous quantity is a score gap. For class probabilities $p_i,p_k$ and scores $z_i,z_k$, the shared denominator cancels to give $\log(p_i/p_k)=z_i-z_k$.
+    - title: 'What scores would give exactly zero or one?'
+      content: |-
+        The inverse sigmoid asks for the natural log of the odds $p/(1-p)$.
+
+        - At $p=0$, the odds are zero. No finite real number has an exponential of zero.
+        - At $p=1$, the denominator is zero. As $p$ approaches one from below, the odds grow without bound.
+
+        Finite scores can get you very close to either endpoint. For example, $p=0.99$ requires odds of $99$ to one, so the score is $\log 99\approx4.60$, with $\log$ the natural logarithm. A rounded display can hide the remaining gap.

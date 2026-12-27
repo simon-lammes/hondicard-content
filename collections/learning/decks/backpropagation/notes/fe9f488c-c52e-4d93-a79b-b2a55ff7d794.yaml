@@ -69,3 +69,10 @@ content:
         A dense layer’s forward pass uses one matrix product, $W\mathbf x$. The backward pass needs two products when both gradients are required, one for the weights and one for the inputs. Across a batch these products have comparable arithmetic costs, making the backward pass roughly twice the forward work.
 
         For a dense language model with $N$ parameters processing $D$ tokens, counting one multiply and one add per weight per token gives about $2ND$ floating-point operations for the forward pass. Including both backward products gives the familiar $6ND$ training estimate. It’s a rule of thumb that leaves out costs such as attention between token positions and the optimiser update.
+    - title: 'Why can two examples change the same weight in opposite ways?'
+      content: |-
+        Take one weight $w$ in a layer. For each example its gradient contribution is the incoming loss slope times the input on that connection.
+
+        Suppose two examples both send a slope of $3$ but their input values are $2$ and $-2$. Their contributions are $6$ and $-6$. The batch gradient for that weight is zero.
+
+        The examples disagree about which way the weight should move. Looking only at the batch average would hide how strongly each example pushes.

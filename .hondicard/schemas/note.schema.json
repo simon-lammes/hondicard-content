@@ -115,9 +115,130 @@
                 "maxLength": 120
               },
               "explanation": {
-                "description": "Markdown shown below the answer once either card is revealed; never part of a question.",
-                "type": "string",
-                "maxLength": 20000
+                "description": "Shown below the answer once either card is revealed; never part of a question. Markdown, or `type: derivation` with `steps` for a result worked out line by line. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "if": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                },
+                "then": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "derivation",
+                      "errorMessage": "the only structured explanation is \"type: derivation\"; write any other as Markdown text",
+                      "description": "Names the structured form of an explanation: always `derivation`."
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs an action: what is done"
+                              }
+                            ],
+                            "description": "Markdown: what is done in this step, in a few words. Hondicard numbers the steps."
+                          },
+                          "result": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs a result: what the action gives"
+                              }
+                            ],
+                            "description": "Markdown: what the step gives, most often a formula, shown beside the action."
+                          },
+                          "reasoning": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs its reasoning: why it holds"
+                              }
+                            ],
+                            "description": "Markdown: why the step holds, read once a learner opens it."
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "result",
+                          "reasoning"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The steps in order, 1 to 50."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "steps"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "x-maxDerivationLength": 20000,
+                      "errorMessage": "the texts of a derivation may be at most 20000 characters long together"
+                    }
+                  ]
+                },
+                "else": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "supplementary": {
+                "description": "Background a learner may open once the answer is shown, below the explanation or without one: a list of sections, each closed under its title until it is opened. Leave it out when there is none. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs a title"
+                        }
+                      ],
+                      "description": "Markdown: what the section is about, shown while it is closed."
+                    },
+                    "content": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs content"
+                        }
+                      ],
+                      "description": "Markdown: the section, as deep as its topic asks for, with formulas, tables, code blocks and lists."
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "allOf": [
+                  {
+                    "x-maxSupplementaryLength": 100000,
+                    "errorMessage": "the supplementary sections of a note may be at most 100000 characters long together"
+                  }
+                ]
               },
               "imageWidths": {
                 "description": "Image sizes chosen in the editor, per side.",
@@ -244,9 +365,130 @@
                 ]
               },
               "explanation": {
-                "description": "Markdown shown once the quiz is answered.",
-                "type": "string",
-                "maxLength": 20000
+                "description": "Shown once the quiz is answered. Markdown, or `type: derivation` with `steps` for a result worked out line by line. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "if": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                },
+                "then": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "derivation",
+                      "errorMessage": "the only structured explanation is \"type: derivation\"; write any other as Markdown text",
+                      "description": "Names the structured form of an explanation: always `derivation`."
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs an action: what is done"
+                              }
+                            ],
+                            "description": "Markdown: what is done in this step, in a few words. Hondicard numbers the steps."
+                          },
+                          "result": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs a result: what the action gives"
+                              }
+                            ],
+                            "description": "Markdown: what the step gives, most often a formula, shown beside the action."
+                          },
+                          "reasoning": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs its reasoning: why it holds"
+                              }
+                            ],
+                            "description": "Markdown: why the step holds, read once a learner opens it."
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "result",
+                          "reasoning"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The steps in order, 1 to 50."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "steps"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "x-maxDerivationLength": 20000,
+                      "errorMessage": "the texts of a derivation may be at most 20000 characters long together"
+                    }
+                  ]
+                },
+                "else": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "supplementary": {
+                "description": "Background a learner may open once the answer is shown, below the explanation or without one: a list of sections, each closed under its title until it is opened. Leave it out when there is none. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs a title"
+                        }
+                      ],
+                      "description": "Markdown: what the section is about, shown while it is closed."
+                    },
+                    "content": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs content"
+                        }
+                      ],
+                      "description": "Markdown: the section, as deep as its topic asks for, with formulas, tables, code blocks and lists."
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "allOf": [
+                  {
+                    "x-maxSupplementaryLength": 100000,
+                    "errorMessage": "the supplementary sections of a note may be at most 100000 characters long together"
+                  }
+                ]
               }
             },
             "required": [
@@ -564,9 +806,130 @@
                 }
               },
               "explanation": {
-                "description": "Markdown shown once the gaps are revealed.",
-                "type": "string",
-                "maxLength": 20000
+                "description": "Shown once the gaps are revealed. Markdown, or `type: derivation` with `steps` for a result worked out line by line. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "if": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                },
+                "then": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "derivation",
+                      "errorMessage": "the only structured explanation is \"type: derivation\"; write any other as Markdown text",
+                      "description": "Names the structured form of an explanation: always `derivation`."
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs an action: what is done"
+                              }
+                            ],
+                            "description": "Markdown: what is done in this step, in a few words. Hondicard numbers the steps."
+                          },
+                          "result": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs a result: what the action gives"
+                              }
+                            ],
+                            "description": "Markdown: what the step gives, most often a formula, shown beside the action."
+                          },
+                          "reasoning": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs its reasoning: why it holds"
+                              }
+                            ],
+                            "description": "Markdown: why the step holds, read once a learner opens it."
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "result",
+                          "reasoning"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The steps in order, 1 to 50."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "steps"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "x-maxDerivationLength": 20000,
+                      "errorMessage": "the texts of a derivation may be at most 20000 characters long together"
+                    }
+                  ]
+                },
+                "else": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "supplementary": {
+                "description": "Background a learner may open once the answer is shown, below the explanation or without one: a list of sections, each closed under its title until it is opened. Leave it out when there is none. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs a title"
+                        }
+                      ],
+                      "description": "Markdown: what the section is about, shown while it is closed."
+                    },
+                    "content": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "pattern": "\\S",
+                          "errorMessage": "every supplementary section needs content"
+                        }
+                      ],
+                      "description": "Markdown: the section, as deep as its topic asks for, with formulas, tables, code blocks and lists."
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "allOf": [
+                  {
+                    "x-maxSupplementaryLength": 100000,
+                    "errorMessage": "the supplementary sections of a note may be at most 100000 characters long together"
+                  }
+                ]
               }
             },
             "required": [
@@ -916,9 +1279,89 @@
                 "type": "boolean"
               },
               "explanation": {
-                "description": "Markdown shown once any card of the note is answered. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
-                "type": "string",
-                "maxLength": 20000
+                "description": "Shown once any card of the note is answered. Markdown, or `type: derivation` with `steps` for a result worked out line by line. An image is referenced as `![](hondicard-asset:<id>)`, the id of a `media/*.yaml` sidecar.",
+                "if": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                },
+                "then": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "derivation",
+                      "errorMessage": "the only structured explanation is \"type: derivation\"; write any other as Markdown text",
+                      "description": "Names the structured form of an explanation: always `derivation`."
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs an action: what is done"
+                              }
+                            ],
+                            "description": "Markdown: what is done in this step, in a few words. Hondicard numbers the steps."
+                          },
+                          "result": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs a result: what the action gives"
+                              }
+                            ],
+                            "description": "Markdown: what the step gives, most often a formula, shown beside the action."
+                          },
+                          "reasoning": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "allOf": [
+                              {
+                                "pattern": "\\S",
+                                "errorMessage": "every step needs its reasoning: why it holds"
+                              }
+                            ],
+                            "description": "Markdown: why the step holds, read once a learner opens it."
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "result",
+                          "reasoning"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The steps in order, 1 to 50."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "steps"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "x-maxDerivationLength": 20000,
+                      "errorMessage": "the texts of a derivation may be at most 20000 characters long together"
+                    }
+                  ]
+                },
+                "else": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
               }
             },
             "required": [

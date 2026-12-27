@@ -61,3 +61,10 @@ content:
     - title: 'Where the factor of 3.16 comes from'
       content: |-
         The first raw average $m_1$ keeps $1-0.9=0.1$ of the gradient. The second, $v_1$, keeps only $1-0.999=0.001$ of its square. That makes the numerator $10$ times smaller and the denominator $\sqrt{1000}\approx31.62$ times smaller. Before bias correction their ratio is therefore too large by a factor of $\sqrt{1000}/10=\sqrt{10}\approx3.16$, ignoring $\epsilon$.
+    - title: 'What if the first gradient is exactly zero?'
+      content: |-
+        On Adam’s first step both running averages start at zero. With a first gradient of zero, their corrected values are zero too. Dropping the small positive constant $\epsilon$ would give the undefined fraction $0/0$.
+
+        Keep it and the ratio is $0/(0+\epsilon)=0$. Adam’s gradient update leaves the parameter still. Even a nonzero gradient can give a small first step. If its magnitude equals $\epsilon$, the ratio in magnitude is $\epsilon/(2\epsilon)=1/2$.
+
+        That’s why the familiar estimate of one learning rate assumes a first gradient much larger in magnitude than $\epsilon$.

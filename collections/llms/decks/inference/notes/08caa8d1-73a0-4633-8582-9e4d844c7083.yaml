@@ -36,3 +36,11 @@ content:
     - title: 'Why use a probability threshold?'
       content: |-
         Holtzman et al. (2020) proposed **nucleus sampling** to let the number of candidates adapt to the model's certainty. Here $p=0.8$ keeps three of five entries, only $60\%$ of the vocabulary. Even in a vocabulary of $50{,}000$ tokens, one very likely token could cover $80\%$ on its own. When many words are plausible, the same threshold can keep a much larger set. Top-k fixes the number instead.
+    - title: 'What if the running total hits the cutoff exactly?'
+      content: |-
+        With *mat* at $0.50$ and *floor* at $0.20$, the first two words reach $0.70$ exactly. The rule is to keep the shortest prefix whose probability is **at least** the threshold.
+
+        - At $p=0.70$, we can stop there. The chance of *mat* after rescaling is $0.50/0.70\approx0.71$.
+        - At $p=0.71$, we must include *sofa* with its full $0.15$. Now the chance of *mat* is $0.50/0.85\approx0.59$.
+
+        A tiny change in the threshold can move quite a lot of probability. The sampler adds a whole word to the pool even when it needs only a fraction of that word’s probability to reach the cutoff.

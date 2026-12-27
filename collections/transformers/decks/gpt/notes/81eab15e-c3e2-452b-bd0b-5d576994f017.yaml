@@ -37,3 +37,10 @@ content:
         - Masking future keys $3$ and $4$ sets their scores to $-\infty$, giving $(2, 1, -\infty, -\infty)$.
         - Exponentiating turns $e^{-\infty}$ into exact $0$, giving $(e^2, e^1, 0, 0)$, about $(7.389, 2.718, 0, 0)$.
         - Dividing by their sum $7.389 + 2.718 = 10.107$ gives weights $(0.731, 0.269, 0, 0)$—even though future key $3$ had the highest raw score ($5$), its weight is forced to exact $0$.
+    - title: 'How many new pairs does one more token add?'
+      content: |-
+        For four tokens the visible row lengths are $1,2,3,4$, giving ten allowed pairs. Append token five. It can attend to all five positions, including itself. The first four positions still can’t see it, so their rows stay unchanged.
+
+        The total grows from $10$ to $15$. In general, going from $n$ tokens to $n+1$ adds just $n+1$ visible pairs.
+
+        This is why the total number of pairs grows quadratically with length while the work of scoring a single new query against cached keys grows linearly.

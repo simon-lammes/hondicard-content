@@ -46,14 +46,233 @@
         }
       ]
     },
+    "icon": {
+      "description": "The icon beside the collection's name: an emoji or one of Hondicard's icons. Leave it out to keep what Hondicard has on a merge; `null` clears it.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "emoji"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "One emoji, written as the character itself."
+                }
+              },
+              "required": [
+                "type",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "lucide"
+                },
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "book-open",
+                    "library",
+                    "notebook",
+                    "notebook-pen",
+                    "graduation-cap",
+                    "school",
+                    "pencil",
+                    "pen-tool",
+                    "lightbulb",
+                    "bookmark",
+                    "languages",
+                    "speech",
+                    "message-circle",
+                    "spell-check",
+                    "brain",
+                    "heart",
+                    "heart-pulse",
+                    "stethoscope",
+                    "pill",
+                    "syringe",
+                    "microscope",
+                    "flask-conical",
+                    "atom",
+                    "dna",
+                    "activity",
+                    "test-tube",
+                    "cross",
+                    "calculator",
+                    "sigma",
+                    "chart-no-axes-combined",
+                    "code",
+                    "code-xml",
+                    "terminal",
+                    "database",
+                    "server",
+                    "monitor",
+                    "laptop",
+                    "smartphone",
+                    "cpu",
+                    "binary",
+                    "bug",
+                    "braces",
+                    "git-branch",
+                    "network",
+                    "wifi",
+                    "cloud",
+                    "shield",
+                    "lock",
+                    "settings",
+                    "bot",
+                    "leaf",
+                    "flower",
+                    "trees",
+                    "sprout",
+                    "mountain",
+                    "sun",
+                    "moon",
+                    "snowflake",
+                    "flame",
+                    "droplets",
+                    "waves",
+                    "bird",
+                    "fish",
+                    "cat",
+                    "dog",
+                    "rabbit",
+                    "paw-print",
+                    "apple",
+                    "cherry",
+                    "carrot",
+                    "globe",
+                    "map",
+                    "map-pin",
+                    "compass",
+                    "plane",
+                    "train-front",
+                    "car",
+                    "bike",
+                    "building",
+                    "landmark",
+                    "house",
+                    "flag",
+                    "music",
+                    "headphones",
+                    "palette",
+                    "paintbrush",
+                    "camera",
+                    "film",
+                    "clapperboard",
+                    "puzzle",
+                    "gamepad-2",
+                    "rocket",
+                    "star",
+                    "sparkles",
+                    "trophy",
+                    "target",
+                    "coffee",
+                    "briefcase",
+                    "folder",
+                    "calendar",
+                    "clock",
+                    "users",
+                    "smile",
+                    "bolt"
+                  ],
+                  "description": "The name of one of the icons Hondicard offers."
+                }
+              },
+              "required": [
+                "type",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "visibility": {
-      "description": "Who may see the collection. Applies only when the import creates it; an existing one keeps its own.",
+      "description": "Ignored on import; publishing happens in Hondicard.",
       "type": "string",
       "enum": [
         "private",
         "unlisted",
         "public"
       ]
+    },
+    "license": {
+      "description": "The license a collection published on Discover is under: always `CC-BY-SA-4.0`. Written for the record; ignored on import.",
+      "type": "string"
+    },
+    "attribution": {
+      "description": "Who a collection published on Discover credits. Written for the record; ignored on import.",
+      "type": "string"
+    },
+    "derivedFrom": {
+      "type": "object",
+      "properties": {
+        "publicationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "The publication this was copied from."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "description": "The address of the publication on Discover."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "The title of the publication."
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Who the publication credits: \"by {attribution}\"."
+        },
+        "license": {
+          "type": "string",
+          "const": "CC-BY-SA-4.0",
+          "description": "The license the publication was copied under."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?:\\/\\/\\S+$",
+          "description": "Where the publication was read when it was copied."
+        },
+        "forkedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "description": "When the copy was made, in UTC."
+        }
+      },
+      "required": [
+        "publicationId",
+        "slug",
+        "title",
+        "attribution",
+        "license",
+        "url",
+        "forkedAt"
+      ],
+      "description": "The publication this is a copy of, whose credit it carries under CC BY-SA 4.0. Written by Hondicard; leave it as it is."
     },
     "createdAt": {
       "description": "When this was created, in UTC. Written by Hondicard.",

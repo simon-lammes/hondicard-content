@@ -41,3 +41,10 @@ content:
         Even though *snug* never appeared in training, BPE reuses the `ug` chunk it learned from words like *hug* and *bug* and fills in the rest with known base letters—so nothing becomes `<unk>` ("unknown").
 
         This letter-level fallback only works because `s` and `n` were already in the starting vocabulary (from training words like `hugs` and `bun`). A word containing a letter never seen in training—such as `p` in *pug*—would get stuck on `p`. That is why byte-level tokenizers start from all $256$ possible byte values rather than just the letters seen in training.
+    - title: 'Why does the order of the merge rules matter?'
+      content: |-
+        Imagine two rules that could both apply to `hug`. One joins `h` with `u`. The other joins `u` with `g`.
+
+        If the first rule has priority, you get `hu`, `g`. The separate `u` needed by the second rule is gone. Reverse the priority and you get `h`, `ug` instead. Suppose there are no more rules. Both results use two tokens and spell the same word.
+
+        The list of available pieces alone can’t tell you which result a merge-based tokenizer will choose. You also need their merge priorities.

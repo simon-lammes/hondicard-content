@@ -44,3 +44,14 @@ content:
         A heat map suggests where a head routes information. It leaves out values, the output projection, other heads, MLPs and the residual stream across layers. In *Attention is not Explanation*, Jain and Wallace (2019) found cases where very different attention patterns led to nearly identical predictions. Later work debated how broadly the critique applies and what counts as an explanation.
 
         One way to test a clue is to zero the head's output or replace it with an output from another run, then check whether the prediction changes as expected.
+    - title: 'Can two large contributions add up to nothing?'
+      content: |-
+        Keep the attention weights $0.9$ and $0.1$, but let the values be $1$ and $-9$. The output is
+
+        $$
+        0.9\cdot1+0.1\cdot(-9)=0.
+        $$
+
+        The second token gets only a tenth of the attention and still cancels the first token’s entire contribution. Changing its value to zero while keeping the weights fixed would raise the output to $0.9$.
+
+        A zero output can mean that the values were all zero or that strong contributions pulled in opposite directions. The output alone can’t distinguish those cases.

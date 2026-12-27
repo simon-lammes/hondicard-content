@@ -48,3 +48,14 @@ content:
     - title: 'If the loss is in bits'
       content: |-
         If $L_{\text{bits}}$ is measured in **bits** (using $\log_2$) instead of nats, perplexity uses base $2$, giving $\mathrm{PPL} = 2^{L_{\text{bits}}}$. Using the same exponent rules with base $2$ lands on the exact same probability product $\left(\prod_{t=1}^{n} p_t\right)^{-1/n}$, which is why perplexity never depends on the log base.
+    - title: 'Can I average two perplexities?'
+      content: |-
+        Take two equally long texts with perplexities $2$ and $8$. The combined perplexity is $4$. The ordinary average would give $5$.
+
+        Perplexity comes from exponentiating the mean loss. Undo that operation first. Using $\log$ for the natural logarithm, the combined mean loss is
+
+        $$
+        \frac{\log 2+\log 8}{2}=\log 4.
+        $$
+
+        Exponentiating gives $4$, the geometric mean. If the texts have different lengths, weight each mean loss by the number of scored tokens before exponentiating.

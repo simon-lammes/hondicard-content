@@ -54,3 +54,10 @@ content:
         - **Adding the biases directly.** The first bias goes through $W_2$ along with the first weighted sum. For instance, take $\mathbf b_1=(1,0)$ and $\mathbf b_2=(0,1)$ with $W_2$ doubling the first coordinate and leaving the second alone. Adding the biases directly gives $(1,1)$. Applying $W_2$ first gives the correct merged bias $(2,1)$.
 
         The rule behind the bias calculation is **distributivity**. For vectors $\mathbf u$ and $\mathbf v$ of matching length, $A(\mathbf u+\mathbf v)=A\mathbf u+A\mathbf v$. Here $\mathbf u=W_1\mathbf x$ and $\mathbf v=\mathbf b_1$, so $W_2$ must act on both.
+    - title: 'Could a narrow middle layer limit the result?'
+      content: |-
+        Suppose two inputs are reduced to a single number and then expanded to two outputs, with no activation between the layers. If the middle number is $x_1+x_2$, the inputs $(1,0)$ and $(0,1)$ both give one. No choice of the second layer can tell those two inputs apart.
+
+        Changing the first layer’s weights changes which pairs collide. A single weighted sum of two unrestricted numbers always loses at least one direction. For example, with weights $(a,b)$, adding $(b,-a)$ changes the sum by $ab-ba=0$. If both weights are zero, every input collides.
+
+        The combined layer has room for two outputs, yet it can’t even copy every two-dimensional input unchanged.

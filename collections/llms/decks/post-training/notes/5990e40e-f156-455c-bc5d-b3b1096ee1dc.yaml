@@ -37,3 +37,10 @@ content:
     - title: 'Watch out'
       content: |-
         "Usually" matters—some SFT recipes do include prompt tokens (for example, to help the model adapt to domain-specific input formats), so loss masking is a widely used design choice rather than an absolute rule.
+    - title: 'Can the prompt still influence the gradient?'
+      content: |-
+        Consider a toy chat model with a single weight $w$. It reads a number $x$ from the user’s message and predicts the reply $wx$. Suppose we score only the reply with squared error against target $6$.
+
+        At $w=1$, a prompt with $x=2$ gives the weight a slope of $2(2-6)\cdot2=-16$. A prompt with $x=3$ gives $2(3-6)\cdot3=-18$.
+
+        There was no loss for predicting the prompt itself. Its contents still changed the answer and the resulting gradient. In a transformer, the reply loss can likewise train the way the model reads the prompt.

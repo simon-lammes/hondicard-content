@@ -32,3 +32,8 @@ content:
     - title: 'Why it matters'
       content: |-
         During training, the target sequence is shifted by one token so all $5$ predictions are graded in parallel from a single forward pass—giving $n$ training examples from an $n$-token sequence. During generation, we ignore positions $1$ through $4$ and sample only from position $5$'s distribution to append the next token.
+    - title: 'Where does the fifth training label come from?'
+      content: |-
+        Suppose a passage contains the six token IDs `[4, 8, 2, 9, 6, 3]`. Feed in just the first five. The five targets are `[8, 2, 9, 6, 3]`. The final target comes from one position beyond the input window.
+
+        If you have only five recorded tokens, the model still produces five distributions. You have four ordinary next-token labels inside the passage. To score the last distribution too, you need a known continuation or an end marker if the passage really ends there.

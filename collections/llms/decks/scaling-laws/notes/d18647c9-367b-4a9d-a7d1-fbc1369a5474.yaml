@@ -50,3 +50,12 @@ content:
         | $10$ | $800$ | $80$ | $4.8\cdot10^{22}$ |
 
         The $40$-billion model on $200$ billion tokens is undertrained by this guideline. It illustrates the pre-Chinchilla pattern of spending heavily on model size while giving each parameter relatively few training tokens. The $10$-billion model on $800$ billion tokens is overtrained by the same criterion. That second choice can still make sense if low serving cost is worth spending more training tokens on a compact model.
+    - title: 'What if the rule changes from 20 to 40 tokens per parameter?'
+      content: |-
+        Keep the compute budget $C$ fixed and use $C\approx6ND$, where $N$ counts parameters and $D$ counts training tokens. If each parameter gets $r$ tokens, then $D=rN$. Substitution gives
+
+        $$
+        N\approx\sqrt{\frac{C}{6r}}.
+        $$
+
+        Doubling $r$ divides the parameter count by $\sqrt2$. Because the product $ND$ stays fixed, the token count grows by $\sqrt2$. The new model has about $71\%$ as many parameters and sees about $41\%$ more tokens. The rule changed by a factor of two, but neither count did.

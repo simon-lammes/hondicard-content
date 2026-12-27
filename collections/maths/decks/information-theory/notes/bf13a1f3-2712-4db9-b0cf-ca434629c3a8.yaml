@@ -41,3 +41,13 @@ content:
     - title: 'Do the other scores matter?'
       content: |-
         Yes. When a model converts scores to probabilities, every score contributes to a shared denominator. Raising a competing token’s score can lower $q(y)$ and increase the loss.
+    - title: 'What if the target gives credit to two answers?'
+      content: |-
+        Let the target put $0.75$ on *blue* and $0.25$ on *grey*. Suppose the model gives each word probability $0.5$. The two surprises are equal, so their weighted average is $\ln2$, about $0.69$ nats.
+
+        Now let the model put $0.75$ on *blue* and $0.25$ on *grey*. The two contributions to the average are
+
+        - $-0.75\ln0.75\approx0.216$ nats
+        - $-0.25\ln0.25\approx0.347$ nats
+
+        Using unrounded values, the total is about $0.56$ nats. With two nonzero target weights, both terms count. Giving *grey* zero probability would make the expected loss infinite.

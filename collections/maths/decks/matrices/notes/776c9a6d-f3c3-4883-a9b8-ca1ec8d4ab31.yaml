@@ -37,3 +37,13 @@ content:
         A product $(m\times n)(n\times p)$ has outer dimensions $m\times p$. The shared $n$ counts how many entries go into each dot product. In a chain, check each neighbouring pair this way. You can group valid products differently while keeping the matrices in the same order.
 
         Here $BC$ has shape $3\times2$, so $A(BC)$ has shape $2\times2$, just like $(AB)C$. Regrouping changes the intermediate shape and leaves the final entries unchanged.
+    - title: 'Which grouping does less work?'
+      content: |-
+        For ordinary matrix multiplication, count one multiplication for every pair of entries in a dot product. A product with shapes $(m\times n)(n\times p)$ needs $mnp$ multiplications.
+
+        | Grouping | First product | Second product | Total |
+        | --- | --- | --- | --- |
+        | $(AB)C$ | $2\cdot3\cdot4=24$ | $2\cdot4\cdot2=16$ | $40$ |
+        | $A(BC)$ | $3\cdot4\cdot2=24$ | $2\cdot3\cdot2=12$ | $36$ |
+
+        Both give the same result in exact arithmetic. Computing $BC$ first makes the intermediate table smaller and saves four multiplications. With larger, more uneven shapes the saving can be much bigger.

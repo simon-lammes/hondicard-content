@@ -45,3 +45,10 @@ content:
         If a new language model gives every token nearly the same probability, expect its initial loss to be near $\ln\lvert V\rvert$, where $\lvert V\rvert$ is the vocabulary size. Here that’s about $10.8$ nats.
 
         A much higher loss is a reason to check how spread out the initial scores are and whether the targets line up with the predictions. A model can start with uneven scores even if the code is correct. On the same held-out text, each nat below the uniform baseline measures an improvement in average log-probability.
+    - title: 'How much does doubling the vocabulary cost?'
+      content: |-
+        For a uniform prediction, doubling the vocabulary halves the probability assigned to each token. Halving that probability adds exactly $\ln 2$ nats, or one bit, to the loss on that token.
+
+        You can picture the extra bit as a yes-or-no question. First decide which half of the new vocabulary contains the answer. You’re then back to the original number of possibilities.
+
+        This comparison holds per prediction under uniform guesses. A larger vocabulary can also change how many tokens a sentence needs.

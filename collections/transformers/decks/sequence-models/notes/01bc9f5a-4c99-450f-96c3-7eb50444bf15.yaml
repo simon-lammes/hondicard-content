@@ -47,3 +47,12 @@ content:
         A recurrent neural network (RNN) uses an ordinary neural network layer with feedback. It uses its own previous output as part of the next input. The nonlinear $\tanh$ prevents repeated updates from collapsing into a single affine transformation.
 
         The weights carry no time index. Adding steps costs computation but adds no parameters. A rule learned at position $2$ can also be used at position $200$.
+    - title: 'Where does the first hidden state come from?'
+      content: |-
+        Before reading the first token, the network needs a starting vector $\mathbf h_0$. A simple choice is an all-zero vector. The term $W_h\mathbf h_0$ then vanishes, so the first update uses only the first input $\mathbf x_1$, its weight matrix $W_x$ and the bias $\mathbf b$.
+
+        $$
+        \mathbf h_1=\tanh(W_x\mathbf x_1+\mathbf b)
+        $$
+
+        If the input is another chunk of the same story, you might carry over the previous chunk’s final state. Doing that between unrelated stories would let the end of one influence the beginning of the other.

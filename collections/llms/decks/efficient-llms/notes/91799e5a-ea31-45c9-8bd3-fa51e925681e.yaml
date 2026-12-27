@@ -40,3 +40,14 @@ content:
         Doubling $r$ from $8$ to $16$ doubles the trainable count to $131{,}072$.
 
         Now suppose the update $\Delta W=BA$ has input width $d_{\text{in}}$ and output width $d_{\text{out}}$. The two factors can have different sizes. Count the $r\times d_{\text{in}}$ entries of $A$ and the $d_{\text{out}}\times r$ entries of $B$ separately. Together that gives $r(d_{\text{in}}+d_{\text{out}})$. An MLP projection from $d$ to $4d$ therefore needs $5dr$ adapter parameters.
+    - title: 'At what rank does LoRA stop saving trainable parameters?'
+      content: |-
+        For a square matrix of width $d$, training every entry costs $d^2$ trainable parameters. LoRA uses two factors with $2dr$ entries between them. The counts meet when
+
+        $$
+        2dr=d^2,\qquad r=d/2.
+        $$
+
+        At width $4{,}096$, rank $2{,}048$ already uses as many trainable numbers as the whole matrix. At that rank the update can still only have half the full rank.
+
+        The parameter count and the range of updates the factors can express are different questions. Counting the entries in the factors answers only the first.

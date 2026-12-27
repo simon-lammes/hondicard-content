@@ -44,3 +44,12 @@ content:
         In *Linear models and softmax*, the exponential of each score is divided by the sum of all the exponentials. If token $i$ has score $z_i$, its probability is $p_i=e^{z_i}/\sum_j e^{z_j}$, where $j$ runs over candidates. The shorthand $e^{-\infty}=0$ describes the limit as the score falls without bound. Masking a score before this division removes its weight from the sum too.
 
         *Attention* applies the same negative-infinity mask before softmax to hide future positions. In the loop from *Inference and sampling*, a grammar can instead hide next tokens that cannot lead to a valid completion. *Retrieval, tools and agents* uses this idea for structured arguments to functions. A complete call must also satisfy the tool's requirements for the actual values.
+    - title: 'Is filtering each token the same as keeping only valid answers?'
+      content: |-
+        Imagine two equally likely opening tokens, *A* and *B*. Each can start a valid two-token answer. After *A*, every possible ending is valid. After *B*, only one in ten endings drawn from the model is valid.
+
+        **Filter at each step.** Both openings are legal, so each keeps its $50\%$ chance. If the model picks *B*, the filter forces a legal ending.
+
+        **Draw complete answers and discard invalid ones.** Out of $100$ draws you’d expect about $50$ valid answers starting with *A* and only $5$ with *B*. Among valid answers, *A* now accounts for about $91\%$.
+
+        Checking which next tokens are allowed tells us whether a legal completion exists. It says nothing about how likely the model is to reach one on its own.

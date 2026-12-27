@@ -34,3 +34,10 @@ content:
     - title: 'Why it matters'
       content: |-
         The document index and the query encoder must always use the **exact same embedding model** (and version). Upgrading the embedder requires re-embedding every chunk in the index, which is why vector indexes record which model generated their vectors.
+    - title: 'How can a change of coordinates spoil a perfect match?'
+      content: |-
+        Imagine an old embedding gives *cats* the vector $(1,0)$ and *dogs* the vector $(0,1)$. Now rotate every vector a quarter turn anticlockwise. In the new coordinates, *cats* becomes $(0,1)$ and *dogs* becomes $(-1,0)$.
+
+        Within either version, *cats* and *dogs* remain at right angles. Every angle is preserved by the rotation. But a new query for *cats* now points exactly at the **old** vector for *dogs*.
+
+        The two sides of a search need compatible coordinates. They can even use different encoders if the encoders were trained to place questions and passages in a shared space. Matching vector lengths alone gives no such guarantee.

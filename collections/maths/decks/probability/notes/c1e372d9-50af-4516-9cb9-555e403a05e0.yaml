@@ -33,3 +33,10 @@ content:
     - title: 'Where you’ll meet it again'
       content: |-
         In language model training, add the log-probabilities of the observed tokens, change the sign and divide by the number of predictions. Here the log-probability of the text is $\ln 0.001\approx -6.91$. The mean cross-entropy loss is $-\ln(0.001)/3\approx 2.30$ nats per token.
+    - title: 'Does the text end after “sat”?'
+      content: |-
+        Multiplying the three word probabilities gives $0.001$ for the prefix “the cat sat”. This includes continuations such as “the cat sat down”.
+
+        Suppose the model has a special end token and gives it probability $0.2$ after those three words. The probability of generating exactly those words and then stopping is $0.001\cdot0.2=0.0002$.
+
+        If you always cut the output off after three words yourself, you never ask the model to choose that end token. The prefix probability answers that version of the question.
